@@ -73,7 +73,7 @@ describe('rxdb contract', () => {
   }
 
   describe('type contract', () => {
-    it('MUST accept a real RxDB instance and getEntityMetadata without any assertion', () => {
+    it('MUST accept a real AiaoRX instance and getEntityMetadata without any assertion', () => {
       const rxdb = createRxDB();
 
       // 这一行就是断言本身：它一旦编译不过，三端 demo 就得重新长回 `as any`。
@@ -81,7 +81,7 @@ describe('rxdb contract', () => {
       expect(() => connector.init(rxdb, getEntityMetadata)).not.toThrow();
     });
 
-    it('MUST keep the real RxDB assignable to DevToolsRxDB and EntityMetadata to DevToolsEntityMetadata', () => {
+    it('MUST keep the real AiaoRX assignable to DevToolsRxDB and EntityMetadata to DevToolsEntityMetadata', () => {
       // 纯编译期断言：赋值方向必须是「真实类型 → devtools 类型」。
       // 反向不成立是刻意的，devtools 的形状比上游宽（见 DevToolsEntityMetadata 的 @remarks）。
       const rxdb: DevToolsRxDB = createRxDB();
@@ -155,7 +155,7 @@ describe('rxdb contract', () => {
       expect(forwarded[0].payload.data['entity']).toBe('RxDBBranch');
     });
 
-    it('MUST NOT subscribe an event name that RxDB does not dispatch', () => {
+    it('MUST NOT subscribe an event name that AiaoRX does not dispatch', () => {
       // SYNC_START 这类拼错的事件名不会报错，只会静默订阅一个永不触发的键
       // ——本仓的两条边界用例就曾这样对着零事件跑绿。反向核对：清单里的每个名字
       // 都必须能在真实实例上完成一次「派发 → 收到」闭环。
@@ -197,7 +197,7 @@ describe('rxdb contract', () => {
     // `SchemaManager.init()` 往里补系统实体，插件 `install()` 往里 push 自己的实体。
     // `dev-rx-http` / `dev-rx-supabase` 都是先 `connector.init()` 再 `rxdb.init()`，
     // 于是快照式的注册表连 `RxDBChange` 都看不见 —— 面板报「实体不存在」的那条路。
-    it('MUST see entities that RxDB registers after the connector was initialised', () => {
+    it('MUST see entities that AiaoRX registers after the connector was initialised', () => {
       const rxdb = new RxDB({
         dbName: 'devtools-contract-late',
         entities: [],

@@ -6,7 +6,7 @@ const setupModules = import.meta.glob('./setup_rx_*', {
   query: '?raw'
 });
 
-describe('RxDB setup inventory', () => {
+describe('AiaoRX setup inventory', () => {
   it('keeps only the production sqlite-wasm setup', () => {
     expect(Object.keys(setupModules)).toEqual(['./setup_rx_sqlite-wasm.ts']);
   });

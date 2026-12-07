@@ -26,7 +26,7 @@ INVEST 检查清单:
 ## 作为/我想要/以便
 
 **作为** 使用 Aiao 构建 Electron 桌面应用的开发者
-**我想要** 将 RxDB 连接到应用本地的 SQLite 文件
+**我想要** 将 AiaoRX 连接到应用本地的 SQLite 文件
 **以便** 数据可以跨应用重启持久化，并能通过桌面系统的文件备份和迁移机制管理，而不是只存在于 WebView 的 OPFS 或 IndexedDB 中
 
 ## 拆分说明
@@ -59,7 +59,7 @@ INVEST 检查清单:
 - 提供明确的桌面存储配置，使用可辨识联合区分存储引擎；配置的联合形状必须能在不破坏现有取值的前提下容纳 [US-208](./US-208-electron-pglite-data-directory.md) 的 PGlite data directory，且不得把 PGlite 描述成单文件数据库。
 - 抽出可被桌面 host 实现的 renderer client / host protocol 契约与 Electron 安全基线，供 [US-208](./US-208-electron-pglite-data-directory.md) 与 [US-210](./US-210-tauri-sqlite-local-database.md) 复用。
 - Electron 在主进程中打开 SQLite 文件，renderer 只通过类型化、参数校验后的 IPC 使用数据库能力；不得开启 `nodeIntegration` 或关闭 `contextIsolation`/`sandbox`。
-- 必须保持现有 RxDB 的查询、事务、变更通知、系统 schema 迁移与加密能力，不允许用功能降级换取文件持久化。
+- 必须保持现有 AiaoRX 的查询、事务、变更通知、系统 schema 迁移与加密能力，不允许用功能降级换取文件持久化。
 - `disconnect()` 必须等待在途事务和持久化刷新完成，再释放数据库句柄；同一路径允许在当前进程内安全断开并重连。
 - `dev-rx-electron` 提供最小接入示例，并用真实临时文件验证重启后的数据恢复。
 
@@ -250,7 +250,7 @@ registry 上。改名成本当时是「改 21 个引用点」，拖下去就变�
 
 | #      | 任务                                                                                                                                                                                           | 完成判据                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| E8 ✅  | 判定逻辑从内联 `? :` 里拆出来：**纯函数**选择器，输入是应用给的候选表（`{ adapter, create, isAvailable }` 之类），输出成对的名字 + 工厂；不内建候选，`isTauriRuntime()` 这类探针随各运行时包走 | 选择器**不依赖任何适配器包**（内建候选表会让它反向依赖全部适配器）；两个 demo 改用它，`dev-rx-electron` 补齐缺的那一半；探针可注入，单测不靠真实 `globalThis`。两个 demo 各有一份 `src/app/local-backend.ts`（`selectLocalBackend()` + `LocalBackendCandidate`），单测一律注入假 `runtime`，不碰真实 `globalThis`；两侧 `setup_rx.ts` 都只剩一张候选表，`app.config.ts` 的调用点共用同一次判定；选择器只 import `@aiao/rx` 的 `RxDBError` / `RxDBAdapterName`，适配器由候选表带入。Electron 侧连带把两个 RxDB 实例合并成一个（详见下方「Electron 半边补齐时改了什么」）                                                                                                                                                                                                                                                                                                                                                   |
+| E8 ✅  | 判定逻辑从内联 `? :` 里拆出来：**纯函数**选择器，输入是应用给的候选表（`{ adapter, create, isAvailable }` 之类），输出成对的名字 + 工厂；不内建候选，`isTauriRuntime()` 这类探针随各运行时包走 | 选择器**不依赖任何适配器包**（内建候选表会让它反向依赖全部适配器）；两个 demo 改用它，`dev-rx-electron` 补齐缺的那一半；探针可注入，单测不靠真实 `globalThis`。两个 demo 各有一份 `src/app/local-backend.ts`（`selectLocalBackend()` + `LocalBackendCandidate`），单测一律注入假 `runtime`，不碰真实 `globalThis`；两侧 `setup_rx.ts` 都只剩一张候选表，`app.config.ts` 的调用点共用同一次判定；选择器只 import `@aiao/rx` 的 `RxDBError` / `RxDBAdapterName`，适配器由候选表带入。Electron 侧连带把两个 AiaoRX 实例合并成一个（详见下方「Electron 半边补齐时改了什么」）                                                                                                                                                                                                                                                                                                                                                 |
 | E9 ✅  | 后端身份可观测：选中结果暴露给应用（连接状态旁边就能读到「现在跑在哪个后端」），且候选表禁止复用同一个 `dbName`                                                                                | demo 已有的 `desktop_demo` / `test_6` 分名不是巧合，要变成选择器的**断言**：同名候选直接拒绝构造——`dbName` 与 `adapter` 重复都由 `RxDBLocalBackendTableError` 在问探针**之前**拒掉，两个 demo 的候选名不再重复（`dev-rx-tauri` 桌面候选名为 `desktop_demo`、与 Electron 对齐，README 与 e2e 的 `DATABASE_FILE` 一并更新）；页面上能看出当前后端，不靠猜——首页那张卡的「当前后端 / 库名」两行直接读判定结果（`data-testid="rx-backend"` / `rxdb-db-name`），不是模板里另写一遍的字面量；`desktop-persistence.spec.ts` 断言它等于 `DESKTOP_ADAPTER_NAME`                                                                                                                                                                                                                                                                                                                                                                    |
 | E10 ✅ | storage 插件后端跟随同一次判定，不独立探测                                                                                                                                                     | meta 落桌面 SQLite、文件落 OPFS 的组合在构造期即被拒 —— 正是 [US-505](../plugin/US-505-tauri-local-file-storage.md) AC#11 `adapter_mismatch` 禁的备份域撕裂，只是判定点从插件内移到选择器上，错误码沿用不新造。`.use(rxDBPluginStorage, …)` 写在**建库工厂模块内部** —— `setup_rx_desktop.ts` 装 `createDesktopStorageFilesystem()`，`setup_rx_wa-sqlite.ts` 吃插件默认的 OPFS。工厂模块是被选中之后才 `import()` 的，所以「storage 用哪个后端」根本没有第二个判定点可言，不是靠约定对齐。撕裂组合仍由 `adapter_mismatch` 兜底（`createDesktopStorageFilesystem` 的 TSDoc 写明），本条把它降为不可达路径而非替代它                                                                                                                                                                                                                                                                                                        |
 | E11 ✅ | 候选走动态 `import()`，桌面分支不进 web bundle                                                                                                                                                 | 改前 `setup_rx.ts` 是**静态** import 两条分支，浏览器预览的 bundle 里带着 Tauri transport；US-505 AC#10「Tauri 传输客户端代码不进浏览器 bundle」在包一级成立、改前在应用一级被绕开。改后需有产物断言，否则这条只是口头承诺。三端 provider 统一收 `RxDBSource = RxDB \| Promise<RxDB> \| (() => RxDB \| Promise<RxDB>)`，`await import()` 可以直接交给 `provideRxDB` / `<RxDBProvider db>`，不必再自建异步 initializer + token。两个 demo 的 `create` 都是 `async () => (await import('./setup_rx_*')).default()`，产物断言落成 `scripts/audit/desktop-lazy-backend.mjs`（两个 demo 由一张 `DEMOS` 表参数化，自身 11 条单测），经各 demo 的 `audit-lazy-backend` target 进 CI 的 `extras` job。实测 electron 首屏 9 chunk / 惰性 39，tauri 首屏 4 / 惰性 41，9 个标记全在惰性侧。仅有源码门禁时，`setup_rx.ts` 只 import 一个字符串常量就把整个桌面传输客户端带进了 `main.js`——详见下方「barrel 会把实现一起带进主 chunk」 |
@@ -274,7 +274,7 @@ registry 上。改名成本当时是「改 21 个引用点」，拖下去就变�
 
 #### Electron 半边补齐时改了什么
 
-`dev-rx-tauri` 是**一个** RxDB 按运行时二选一；`dev-rx-electron` 原本是**两个** RxDB 并存 ——
+`dev-rx-tauri` 是**一个** AiaoRX 按运行时二选一；`dev-rx-electron` 原本是**两个** AiaoRX 并存 ——
 主库写死 wa-sqlite，桌面库另挂在 `DesktopDatabaseService` 上，且它是**无条件构造**的，
 浏览器预览里必然抛 `host_unavailable`。把主库也交给选择器之后，Electron 窗口里选中的就是
 `desktop_demo`，而 `DesktopDatabaseService` 开的还是 `desktop_demo` —— 同一个文件两个会话，
@@ -284,7 +284,7 @@ registry 上。改名成本当时是「改 21 个引用点」，拖下去就变�
 `desktop-database.service.ts` 里写明的教学意图（"两张卡片摆在一起才看得出 US-207 换掉的
 到底是什么"），**2026-08-18 判定合并**：那句教学意图由 E9 的「当前后端」一行接手 ——
 一张卡上写着 `sqlite-electron` 还是 `wa-sqlite`，比两张卡并排更直接地回答同一个问题，
-而且不必为此多开一个必然失败的 RxDB 实例。
+而且不必为此多开一个必然失败的 AiaoRX 实例。
 
 落地范围：`DesktopDatabaseService` 删除，`LocalDatabaseService` 取而代之（读的是
 `selectLocalBackend()` 的结果）；`home.page.ts` / `home.page.html` 合并成一张
@@ -324,7 +324,7 @@ barrel 成为实际的打包边界。
 
 ### 运行时边界
 
-- renderer 中的 RxDB adapter 不得直接接触 `fs`、Electron `ipcRenderer` 或任意 Tauri `invoke`；桌面 host 通过窄接口实现 `SqliteClientLike` 契约。该契约的抽象方式需要同时能承载 US-208 的 PGlite 客户端，避免 US-208 推翻本故事的 host protocol。
+- renderer 中的 AiaoRX adapter 不得直接接触 `fs`、Electron `ipcRenderer` 或任意 Tauri `invoke`；桌面 host 通过窄接口实现 `SqliteClientLike` 契约。该契约的抽象方式需要同时能承载 US-208 的 PGlite 客户端，避免 US-208 推翻本故事的 host protocol。
 - Electron 主进程只接受来自当前主 frame 的请求，校验数据库标识、SQL 参数、事务 ID 和请求大小；preload 只暴露本故事需要的方法，不暴露原始 `ipcRenderer`。
 - Tauri 半边的路径解析、权限面与事务门禁见 [US-210](./US-210-tauri-sqlite-local-database.md)，本故事不重做。
 

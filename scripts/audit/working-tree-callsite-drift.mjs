@@ -150,7 +150,7 @@ export const LINE_DRIFT_TOLERANCE = 40;
  */
 export const KNOWN_NON_PRIMITIVE_RECEIVERS = Object.freeze({
   versionManager: 'VersionManager 的公开 API，不是适配器写原语；它内部那次 adapter.switchBranch 才是（登记表 #1）',
-  'rxdb.versionManager': '同上，经 RxDB 门面拿到的 VersionManager',
+  'rxdb.versionManager': '同上，经 AiaoRX 门面拿到的 VersionManager',
   remoteAdapter: '远端 mergeChanges 重载；epic-006「受信调用点登记表」明确把它排除在 4 个挂载点之外'
 });
 

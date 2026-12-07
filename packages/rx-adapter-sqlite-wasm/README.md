@@ -1,6 +1,6 @@
 # @aiao/rx-adapter-sqlite-wasm
 
-RxDB SQLite 适配器，基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm)。
+AiaoRX SQLite 适配器，基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm)。
 
 与 `@aiao/rx-adapter-wa-sqlite` 共享 `@aiao/rx-adapter-sqlite-core` 中的核心能力；差异在于底层 SQLite WASM 由 subframe 包提供（自定义 wa-sqlite，支持 FTS5 / UPDATE DELETE LIMIT，内置 typesafe VFS 预设）。
 

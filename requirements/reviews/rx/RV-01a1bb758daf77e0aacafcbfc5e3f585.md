@@ -36,7 +36,7 @@ pr: null
 
 `packages/rx/README.md:103` 的快速开始直接把普通对象传给 Repository.create；同文件 :36、:44 附近的事务示例也采用此形态。`packages/rx/src/repository/Repository.ts:443` 的 create() 先调用 assertMountedTableSet，后者在 `packages/rx/src/entity/worktree-table-set-guard.ts:30` 附近从 entity.constructor 读取元数据。普通对象的 constructor 是 Object，因此还没触碰底层写入就被拒绝。核心 API 类型也要求 InstanceType<T>，并没有普通对象的自动构造重载。
 
-本次使用 README 的实体属性声明与实际 RxDB / Repository / PGlite 内存适配器复现：connect() 成功后，create({title:write docs,done:false}) 抛 RxDBError：Target has no entity metadata: it is not decorated with @Entity。对照 create(new Todo({title:control,done:false})) 成功且返回有 id 的实体。适配器创建占位函数已替换为真实实现，故错误不是未填写示例占位导致。
+本次使用 README 的实体属性声明与实际 AiaoRX / Repository / PGlite 内存适配器复现：connect() 成功后，create({title:write docs,done:false}) 抛 RxDBError：Target has no entity metadata: it is not decorated with @Entity。对照 create(new Todo({title:control,done:false})) 成功且返回有 id 的实体。适配器创建占位函数已替换为真实实现，故错误不是未填写示例占位导致。
 
 同包生成的组合指南 `packages/rx/skills/aiao-rx/SKILL.md:190` 附近已采用 entityManager.instantiate 后再 create 的正确形态；README 未同步。
 

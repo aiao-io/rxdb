@@ -25,7 +25,7 @@ export class RxDBPluginP2PFiles extends RxDBPluginBase implements IRxDBPlugin {
   constructor(rxdb: RxDB) {
     super(rxdb);
     if (rxdb.initialized) {
-      throw new Error('rxDBPluginP2PFiles must be used before connect(): entities are bound when RxDB initializes');
+      throw new Error('rxDBPluginP2PFiles must be used before connect(): entities are bound when AiaoRX initializes');
     }
     const entities = rxdb.config.entities as RxDB['config']['entities'];
     if (!entities.includes(P2PFileManifestEntity)) entities.push(P2PFileManifestEntity);

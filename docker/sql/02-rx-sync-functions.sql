@@ -1,5 +1,5 @@
 -- ============================================
--- RxDB 通用函数定义
+-- AiaoRX 通用函数定义
 -- ============================================
 -- 用途: 定义变更追踪和同步所需的通用函数
 -- 依赖: 必须在 init-system-tables.sql 之后执行
@@ -1056,7 +1056,7 @@ GRANT EXECUTE ON FUNCTION public.rxdb_pull_bucket_changes(integer, integer, text
 GRANT EXECUTE ON FUNCTION public.rxdb_pull_bucket_snapshot(text, text, text, jsonb, text, integer) TO anon, authenticated;
 
 -- ============================================
--- 启用 RxDB 同步的辅助函数
+-- 启用 AiaoRX 同步的辅助函数
 -- ============================================
 CREATE OR REPLACE FUNCTION public.rxdb_enable_sync_for_table(
     p_table_name text,

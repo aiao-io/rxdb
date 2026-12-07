@@ -29,7 +29,7 @@ const isThenable = <T>(value: T | PromiseLike<T>): value is PromiseLike<T> =>
 
 /** 数据库尚未就绪时 {@link useRxDB} / `inject(RxDB)` 的报错文案。 */
 const NOT_READY_MESSAGE =
-  'RxDB is not ready yet: the source passed to provideRxDB() is still resolving. ' +
+  'AiaoRX is not ready yet: the source passed to provideRxDB() is still resolving. ' +
   'Await it in an app initializer, or read it with useRxDBOptional() and render a loading state.';
 
 /** holder 的对外形状；仅供本模块的 providers 使用，不出包。 */
@@ -86,7 +86,7 @@ const createHolder = (source: RxDBSource, destroyRef: DestroyRef): RxDBHolder =>
   if (owned) {
     destroyRef.onDestroy(() => {
       // 销毁可能早于 resolve：挂在 ready 之后才不会漏掉「还在建库时就被销毁」这一路。
-      void ready.then(() => instance?.destroy()).catch(error => console.error('RxDB shutdown failed', error));
+      void ready.then(() => instance?.destroy()).catch(error => console.error('AiaoRX shutdown failed', error));
     });
   }
 

@@ -1153,7 +1153,7 @@ describe('installation and lifecycle boundaries', () => {
     expect([...rxdb.listeners.values()].every(listeners => listeners.size === 0)).toBe(true);
   });
 
-  it.each([1, 2, 3])('第 %i 个 RxDB 监听器注册失败时完整回滚并允许重试', async failureAt => {
+  it.each([1, 2, 3])('第 %i 个 AiaoRX 监听器注册失败时完整回滚并允许重试', async failureAt => {
     vi.stubGlobal('BroadcastChannel', BroadcastChannelStub as unknown as typeof BroadcastChannel);
     const rxdb = createMockRxDB();
     const originalAddEventListener = rxdb.addEventListener.getMockImplementation()!;

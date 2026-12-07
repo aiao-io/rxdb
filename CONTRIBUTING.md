@@ -1,4 +1,4 @@
-# Contributing to RxDB
+# Contributing to AiaoRX
 
 Thank you for taking the time to contribute. This guide covers the workflow required to change code, documentation, packages, and examples in this repository.
 

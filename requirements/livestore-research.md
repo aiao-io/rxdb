@@ -1,14 +1,14 @@
 # LiveStore 竞品调研与后续决策依据
 
 > 调研日期：2026-11-10。范围：LiveStore 主仓 main（提交 `487b95e4`，2026-11-09；包版本仍是 0.5.0，另含 CHANGELOG「Unreleased」段的未发布改动）的源码、
-> `docs/` 文档与 `context/` 设计记录，[livestore-contrib](https://github.com/livestorejs/livestore-contrib) 的包清单，与当前 RxDB main 对照。
+> `docs/` 文档与 `context/` 设计记录，[livestore-contrib](https://github.com/livestorejs/livestore-contrib) 的包清单，与当前 AiaoRX main 对照。
 > 本文记录功能差异、可借鉴方向、最小验证和边界；不创建用户故事，不代表排期或交付承诺。
 > 「源码实证」指读过对应代码或测试，「文档声明」只来自双方文档，**推断**是未经用例验证的判断。
 > LiveStore 仍是 beta，当前状态与未完成项以其官方文档为准，后续立项时需要按当时版本重新核对。
 
 ## 结论
 
-**✅ 值得借鉴，但不建议把 RxDB 改造成 LiveStore。**
+**✅ 值得借鉴，但不建议把 AiaoRX 改造成 LiveStore。**
 
 LiveStore 的核心心智模型是：
 
@@ -16,15 +16,15 @@ LiveStore 的核心心智模型是：
 事件日志 → SQLite 投影 → 响应式查询 → 事件同步
 ```
 
-RxDB 当前的核心模型是：
+AiaoRX 当前的核心模型是：
 
 ```text
 实体 / 关系模型 → 本地数据库 → Repository / 响应式查询 → 可插拔同步、历史与插件
 ```
 
-LiveStore 的优势是事件日志、投影重建和同步协议高度统一，并在同步正确性与可诊断性上做了大量工程；RxDB 的优势是实体关系、树、图、QueryCache、加密、历史分支、三框架和多宿主适配器。
+LiveStore 的优势是事件日志、投影重建和同步协议高度统一，并在同步正确性与可诊断性上做了大量工程；AiaoRX 的优势是实体关系、树、图、QueryCache、加密、历史分支、三框架和多宿主适配器。
 
-RxDB 的同步冲突方向已经确定：依托现有的分支与工作树，冲突处理与 git 一致。远端相当于一条分支，拉取相当于 fetch 加 merge：
+AiaoRX 的同步冲突方向已经确定：依托现有的分支与工作树，冲突处理与 git 一致。远端相当于一条分支，拉取相当于 fetch 加 merge：
 不重叠的改动自动合并，重叠的改动与删改冲突停在工作树的合并状态，由用户裁决后提交。无需决策、可自动合并的 CRDT 类数据暂不支持。
 
 | 日期       | 事项         | 结论性质 | 记录                                                                                                                                                      |
@@ -47,44 +47,44 @@ RxDB 的同步冲突方向已经确定：依托现有的分支与工作树，冲
 
 ### 数据与同步
 
-| 维度                   | LiveStore 当前能力                                                                                                                                             | RxDB 当前能力                                                                                                                                                                                                      | 判断                                                                                                      |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| 事实源                 | 不可变、按顺序排列的事件日志；SQLite 是可随时重建的投影                                                                                                        | 实体数据是主模型；`RxDBChange` 是带 `transactionId` 的行级变更日志                                                                                                                                                 | LiveStore 的审计、重放和故障重现更自然                                                                    |
-| 写模型 / 读模型        | 事件定义与 SQLite 表、materializer、查询分开声明；服务端客户端可以用不同的 state schema                                                                        | `@Entity` 统一生成表、类型、Repository、关系和查询入口                                                                                                                                                             | RxDB 更适合传统业务与复杂关系                                                                             |
-| 事务                   | materializer 总在事务里执行，`store.commit` 一次提交的多个事件同一事务物化；store 之间、客户端之间都没有事务，「online transactions」要由应用自行建模          | `saveMany` / `removeMany` 的跨实体写入在适配器的一个本地事务里提交，事件缓冲到 COMMIT 后才派发；推送到 Supabase 按逐实体回执，一条被拒不拖垮同批其它变更，本地事务到远端不整体生效                                 | 两边都只有本地事务，没有跨端事务；跨端的业务不变量按 P1 在合并时由约束校验                                |
-| 读取路径               | 每个会话在主线程持有一份内存 SQLite，查询同步返回、没有加载态；持久库归 leader 线程                                                                            | 查询经适配器异步执行，hook 返回带 `isLoading` 的资源                                                                                                                                                               | LiveStore 首帧不闪烁；代价是每个标签页一份内存副本，数据要装得进内存                                      |
-| 查询                   | 内置查询构建器 + 任意 SQLite SQL；signals 式响应式图（`queryDb` / `computed` / `signal`）                                                                      | 类型化实体查询、Observable、游标、树查询、图查询、全文搜索                                                                                                                                                         | LiveStore SQL 能力更直接，RxDB 业务语义更强                                                               |
-| 本地存储               | Web 只支持 OPFS，无痕模式退为内存并经 `storageMode` 告知；Node 适配器同样用 SQLite WASM，Expo 用原生 `expo-sqlite`                                             | wa-sqlite（默认 IndexedDB，OPFS 实验性）、sqlite-wasm、官方 SQLite、SQLiteAI、PGlite、Electron、Tauri、小程序                                                                                                      | RxDB 的运行时覆盖更广；LiveStore 的 OPFS 路径更成熟                                                       |
-| 多标签页               | SharedWorker 代理 + 单个 leader worker 写入；Android Chrome 没有 SharedWorker 时自动退为单标签页                                                               | Web Locks 选 leader + BroadcastChannel 事件网关；wa-sqlite 可选把一条连接放进 SharedWorker 共用                                                                                                                    | 思路接近；LiveStore 的降级是默认行为                                                                      |
-| 同步                   | 事件 push/pull：先 pull 后 push，后端串行处理 push 并维持全局总序，客户端对 pending events 做 rebase                                                           | `Full`、`Filter`、`QueryCache`；`syncManager` 连接 Supabase、HTTP 等适配器，拉取以远端 change id 为游标                                                                                                            | LiveStore 协议更统一；RxDB 更适合远端行模型                                                               |
-| 冲突                   | 无字段级合并，也不交给用户；按后端裁定的总序自动重放，「后写者胜」指总序靠后，与客户端时钟无关                                                                 | 现状：同一实体有未推送变更即判冲突，LWW 比较两侧 `createdAt`、相等时按 `clientId` 字典序决胜，resolver 只能落在 `KEEP_LOCAL` / `KEEP_REMOTE`；方向：与 git 一致，依托分支与工作树由用户裁决                        | 方向不同：RxDB 走 git 式合并、由用户裁决，LiveStore 走自动 rebase；现行 LWW 比较两侧的编辑时刻，见 P0     |
-| 语义合并               | 文档写明 merge conflict handling 尚未实现；command replay 仍是 RFC                                                                                             | `MERGE` / `DEFER` 让整轮拉取抛错回滚、水位不推进，并派发 `ConflictPendingEvent`；`Conflict.base`（三方合并用的共同基线）已在类型里声明，同步拉取不填；远端同步与分支合并的结果都以未提交变更进工作树，没有合并状态 | 两边都没有持久化的待处理冲突；RxDB 按 git 的方式用工作树的合并状态补齐，见 P1；不应把 rebase 当成领域合并 |
-| 无需决策的数据（CRDT） | 不内建；文档建议与 Yjs / Automerge / Loro 并行同步，结构化数据里只存文档引用                                                                                   | 暂不支持；代码编辑器是单人编辑，P2P 不做无中心的多方收敛                                                                                                                                                           | 两边都没有；LiveStore 的并行同步模式可作过渡                                                              |
-| 历史与版本             | Undo/Redo 与版本控制只有方向说明，示例仍是 TODO                                                                                                                | 历史、Undo/Redo、分支、对比与合并预览（按字段标出四类冲突，合并本身单向覆盖）、只读检出、带 CAS 的工作树提交、会话回放                                                                                             | RxDB 明显领先                                                                                             |
-| 迁移                   | state schema 变化时新建 state DB 并重放全部事件，可配批次、中断后重试；未知事件按 `warn` / `ignore` / `fail` / `callback` 处理；存储格式版本变化会重置本地数据 | 应用迁移只有 `up()`（`down()` 预留、运行时不调用）；系统 schema 或 change codec 高于自身版本时拒绝连接；迁移发布走桥接版本门禁                                                                                     | LiveStore 的投影迁移轻；RxDB 对既有数据库更可控                                                           |
-| 加密                   | 不支持，文档建议用自定义 Schema 变换自行加密事件                                                                                                               | 字段级加密内建在 sqlite-core 与 PGlite 适配器                                                                                                                                                                      | RxDB 领先                                                                                                 |
-| 搜索、文件、P2P        | 无内建；文件、富文本、在线状态只给集成建议；同步必须经中心后端，不能 P2P                                                                                       | FTS5 / pg-tsvector 搜索、文件存储、已认证的 P2P 文件共享                                                                                                                                                           | RxDB 领先                                                                                                 |
-| 框架                   | 主仓只有 React；Solid、Svelte 在 livestore-contrib；Vue 是社区包 `vue-livestore`（beta）；另有 Custom Elements 文档；没有 Angular                              | Angular / React / Vue 三端 API 与插件绑定，对称性有门禁                                                                                                                                                            | RxDB 的三框架对称是差异化优势                                                                             |
-| 平台                   | 主仓：Web、Cloudflare Durable Objects；contrib：Node（含 Bun / Deno）、Expo（不含 Expo Web）；Electron / Tauri 走 Web 适配器，原生适配器仍在 issue 跟踪        | Web、Electron、Tauri、PWA、小程序；Node 侧有以 RxDB 引擎实现的参考后端（US-216）                                                                                                                                   | RxDB 的宿主矩阵更完整；LiveStore 多了 React Native 与边缘运行时                                           |
-| 同步后端               | Cloudflare（主仓；DO SQLite 或 D1，WebSocket / HTTP / DO RPC，可在 celld 上自托管）；ElectricSQL、S2（contrib）；可自定义 provider；官方不提供托管后端         | Supabase（RLS 与逐实体回执）、HTTP（只支持 `QueryCache`）                                                                                                                                                          | LiveStore 的 Cloudflare 参考实现更完整；RxDB 能对接已有 Postgres                                          |
-| 鉴权                   | 不内建；客户端经 `syncPayload` 按连接传凭证，后端在 `validatePayload` 里校验，官方建议 Durable Object 内再校验一次                                             | 不内建用户体系：`userId` 由应用经 `rxdb.context` 提供，Supabase 侧靠应用传入的客户端会话与 RLS，被拒的变更逐实体回执进 `lastRejections`；P2P 的认证与授权由应用实现                                                | 两边都把鉴权交给后端或应用；RxDB 借 RLS 做到行级，被拒能逐条回到客户端                                    |
-| 产品边界               | 文档列明不适合：已有数据库作事实源、高连接度社交业务、完全去中心化 P2P、数据装不进内存                                                                         | 支持已有远端数据、QueryCache 海量数据、树、图、P2P、复杂关系                                                                                                                                                       | 两者应保持不同定位                                                                                        |
+| 维度                   | LiveStore 当前能力                                                                                                                                             | AiaoRX 当前能力                                                                                                                                                                                                    | 判断                                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| 事实源                 | 不可变、按顺序排列的事件日志；SQLite 是可随时重建的投影                                                                                                        | 实体数据是主模型；`RxDBChange` 是带 `transactionId` 的行级变更日志                                                                                                                                                 | LiveStore 的审计、重放和故障重现更自然                                                                      |
+| 写模型 / 读模型        | 事件定义与 SQLite 表、materializer、查询分开声明；服务端客户端可以用不同的 state schema                                                                        | `@Entity` 统一生成表、类型、Repository、关系和查询入口                                                                                                                                                             | AiaoRX 更适合传统业务与复杂关系                                                                             |
+| 事务                   | materializer 总在事务里执行，`store.commit` 一次提交的多个事件同一事务物化；store 之间、客户端之间都没有事务，「online transactions」要由应用自行建模          | `saveMany` / `removeMany` 的跨实体写入在适配器的一个本地事务里提交，事件缓冲到 COMMIT 后才派发；推送到 Supabase 按逐实体回执，一条被拒不拖垮同批其它变更，本地事务到远端不整体生效                                 | 两边都只有本地事务，没有跨端事务；跨端的业务不变量按 P1 在合并时由约束校验                                  |
+| 读取路径               | 每个会话在主线程持有一份内存 SQLite，查询同步返回、没有加载态；持久库归 leader 线程                                                                            | 查询经适配器异步执行，hook 返回带 `isLoading` 的资源                                                                                                                                                               | LiveStore 首帧不闪烁；代价是每个标签页一份内存副本，数据要装得进内存                                        |
+| 查询                   | 内置查询构建器 + 任意 SQLite SQL；signals 式响应式图（`queryDb` / `computed` / `signal`）                                                                      | 类型化实体查询、Observable、游标、树查询、图查询、全文搜索                                                                                                                                                         | LiveStore SQL 能力更直接，AiaoRX 业务语义更强                                                               |
+| 本地存储               | Web 只支持 OPFS，无痕模式退为内存并经 `storageMode` 告知；Node 适配器同样用 SQLite WASM，Expo 用原生 `expo-sqlite`                                             | wa-sqlite（默认 IndexedDB，OPFS 实验性）、sqlite-wasm、官方 SQLite、SQLiteAI、PGlite、Electron、Tauri、小程序                                                                                                      | AiaoRX 的运行时覆盖更广；LiveStore 的 OPFS 路径更成熟                                                       |
+| 多标签页               | SharedWorker 代理 + 单个 leader worker 写入；Android Chrome 没有 SharedWorker 时自动退为单标签页                                                               | Web Locks 选 leader + BroadcastChannel 事件网关；wa-sqlite 可选把一条连接放进 SharedWorker 共用                                                                                                                    | 思路接近；LiveStore 的降级是默认行为                                                                        |
+| 同步                   | 事件 push/pull：先 pull 后 push，后端串行处理 push 并维持全局总序，客户端对 pending events 做 rebase                                                           | `Full`、`Filter`、`QueryCache`；`syncManager` 连接 Supabase、HTTP 等适配器，拉取以远端 change id 为游标                                                                                                            | LiveStore 协议更统一；AiaoRX 更适合远端行模型                                                               |
+| 冲突                   | 无字段级合并，也不交给用户；按后端裁定的总序自动重放，「后写者胜」指总序靠后，与客户端时钟无关                                                                 | 现状：同一实体有未推送变更即判冲突，LWW 比较两侧 `createdAt`、相等时按 `clientId` 字典序决胜，resolver 只能落在 `KEEP_LOCAL` / `KEEP_REMOTE`；方向：与 git 一致，依托分支与工作树由用户裁决                        | 方向不同：AiaoRX 走 git 式合并、由用户裁决，LiveStore 走自动 rebase；现行 LWW 比较两侧的编辑时刻，见 P0     |
+| 语义合并               | 文档写明 merge conflict handling 尚未实现；command replay 仍是 RFC                                                                                             | `MERGE` / `DEFER` 让整轮拉取抛错回滚、水位不推进，并派发 `ConflictPendingEvent`；`Conflict.base`（三方合并用的共同基线）已在类型里声明，同步拉取不填；远端同步与分支合并的结果都以未提交变更进工作树，没有合并状态 | 两边都没有持久化的待处理冲突；AiaoRX 按 git 的方式用工作树的合并状态补齐，见 P1；不应把 rebase 当成领域合并 |
+| 无需决策的数据（CRDT） | 不内建；文档建议与 Yjs / Automerge / Loro 并行同步，结构化数据里只存文档引用                                                                                   | 暂不支持；代码编辑器是单人编辑，P2P 不做无中心的多方收敛                                                                                                                                                           | 两边都没有；LiveStore 的并行同步模式可作过渡                                                                |
+| 历史与版本             | Undo/Redo 与版本控制只有方向说明，示例仍是 TODO                                                                                                                | 历史、Undo/Redo、分支、对比与合并预览（按字段标出四类冲突，合并本身单向覆盖）、只读检出、带 CAS 的工作树提交、会话回放                                                                                             | AiaoRX 明显领先                                                                                             |
+| 迁移                   | state schema 变化时新建 state DB 并重放全部事件，可配批次、中断后重试；未知事件按 `warn` / `ignore` / `fail` / `callback` 处理；存储格式版本变化会重置本地数据 | 应用迁移只有 `up()`（`down()` 预留、运行时不调用）；系统 schema 或 change codec 高于自身版本时拒绝连接；迁移发布走桥接版本门禁                                                                                     | LiveStore 的投影迁移轻；AiaoRX 对既有数据库更可控                                                           |
+| 加密                   | 不支持，文档建议用自定义 Schema 变换自行加密事件                                                                                                               | 字段级加密内建在 sqlite-core 与 PGlite 适配器                                                                                                                                                                      | AiaoRX 领先                                                                                                 |
+| 搜索、文件、P2P        | 无内建；文件、富文本、在线状态只给集成建议；同步必须经中心后端，不能 P2P                                                                                       | FTS5 / pg-tsvector 搜索、文件存储、已认证的 P2P 文件共享                                                                                                                                                           | AiaoRX 领先                                                                                                 |
+| 框架                   | 主仓只有 React；Solid、Svelte 在 livestore-contrib；Vue 是社区包 `vue-livestore`（beta）；另有 Custom Elements 文档；没有 Angular                              | Angular / React / Vue 三端 API 与插件绑定，对称性有门禁                                                                                                                                                            | AiaoRX 的三框架对称是差异化优势                                                                             |
+| 平台                   | 主仓：Web、Cloudflare Durable Objects；contrib：Node（含 Bun / Deno）、Expo（不含 Expo Web）；Electron / Tauri 走 Web 适配器，原生适配器仍在 issue 跟踪        | Web、Electron、Tauri、PWA、小程序；Node 侧有以 AiaoRX 引擎实现的参考后端（US-216）                                                                                                                                 | AiaoRX 的宿主矩阵更完整；LiveStore 多了 React Native 与边缘运行时                                           |
+| 同步后端               | Cloudflare（主仓；DO SQLite 或 D1，WebSocket / HTTP / DO RPC，可在 celld 上自托管）；ElectricSQL、S2（contrib）；可自定义 provider；官方不提供托管后端         | Supabase（RLS 与逐实体回执）、HTTP（只支持 `QueryCache`）                                                                                                                                                          | LiveStore 的 Cloudflare 参考实现更完整；AiaoRX 能对接已有 Postgres                                          |
+| 鉴权                   | 不内建；客户端经 `syncPayload` 按连接传凭证，后端在 `validatePayload` 里校验，官方建议 Durable Object 内再校验一次                                             | 不内建用户体系：`userId` 由应用经 `rxdb.context` 提供，Supabase 侧靠应用传入的客户端会话与 RLS，被拒的变更逐实体回执进 `lastRejections`；P2P 的认证与授权由应用实现                                                | 两边都把鉴权交给后端或应用；AiaoRX 借 RLS 做到行级，被拒能逐条回到客户端                                    |
+| 产品边界               | 文档列明不适合：已有数据库作事实源、高连接度社交业务、完全去中心化 P2P、数据装不进内存                                                                         | 支持已有远端数据、QueryCache 海量数据、树、图、P2P、复杂关系                                                                                                                                                       | 两者应保持不同定位                                                                                          |
 
 ### 工程与工具
 
-| 维度          | LiveStore 当前能力                                                                                                                                                                     | RxDB 当前能力                                                                                                                                             | 判断                                                            |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| 同步状态      | `store.syncStatus()` 给出 localHead / upstreamHead / pendingCount / isSynced，另有 `useSyncStatus`、`networkStatus`                                                                    | 三端 `useSyncState()` 给出 online / pendingCount / syncing / lastError / lastConflict / lastRejections；`RepositorySyncStatus` 带推拉游标与可推、可拉计数 | 基本对等；RxDB 多了错误与拒绝信息，LiveStore 多了 head 位置     |
-| DevTools 内容 | 数据浏览（可编辑）、活查询检视、事件日志、同步头、导入导出、响应式图、SQLite playground、模拟离线的同步开关                                                                            | Events、Database 查询、分支、OPFS、Storage、I18n、Settings                                                                                                | RxDB 缺查询检视、同步诊断、SQL playground 与模拟离线            |
-| DevTools 协议 | 版本化消息协议，会话广播发现，版本不匹配时显式回复；面板单独发布                                                                                                                       | v2 协议有版本协商、能力档位（`none` / `readonly` / `full`）、授权与分块传输，并有 control / data plane 一致性套件；只支持一个 RxDB 实例                   | 协议层对等，RxDB 的权限控制更细；LiveStore 支持多会话发现       |
-| 调试入口      | `__debugLiveStore.<storeId>._dev` 可下载状态库与事件日志、硬重置、查看同步状态；源码另有 `overrideNetworkStatus`，从控制台切换模拟离线                                                 | 备份恢复（US-217）是应用侧 API；没有开发态控制台入口                                                                                                      | 可补开发态入口                                                  |
-| 可观测性      | 内建 OpenTelemetry，默认 no-op tracer，由应用提供 provider；Cloudflare 后端可接 OTLP                                                                                                   | 没有 OpenTelemetry 接入                                                                                                                                   | LiveStore 领先                                                  |
-| 测试与验证    | 同步 provider 一致性套件（Cloudflare 三种传输 × 两种存储加 mock，共 7 个实现）；开发模式比对 session 与 leader 的物化哈希；适配器与框架一致性套件、确定性 oracle、性能阈值都登记为未建 | 跨后端共享套件（事务、QueryCache 行契约、约束、加密等）、工作树 capture / commit 一致性用例、三端 e2e golden 语义对拍                                     | RxDB 在适配器与框架层领先；LiveStore 的运行时确定性守卫值得借鉴 |
-| 性能基线      | 仿 js-framework-benchmark 的场景测交互延迟（Event Timing API，15 次取中位数与 IQR）和主线程堆内存，每次提交运行，没有阈值门禁                                                          | 浏览器多后端吞吐与延迟基准；搜索与工作树有阈值门禁；工作树 UI 有三端首帧计时                                                                              | RxDB 的门禁更硬；LiveStore 覆盖了日常读写交互                   |
-| 面向 AI       | npm 包附带完整 `docs/` 并给出 AGENTS.md 规则；实验性 CLI 与 MCP：文档与示例 schema、连接实例跑只读 SQL、提交事件、同步导出导入                                                         | 核心包附带 `skills/aiao-rx/SKILL.md`，文档站生成 llms.txt（US-602）；没有 MCP                                                                             | 文档投递对等；运行时 MCP 工具 LiveStore 领先                    |
-| 设计记录      | `context/` 意图层：子系统各有 intuition / requirements / spec，`.decisions/` 记录被否决方案，`.delta/` 记录规格与实现的已知差距，`ontology.md` 统一术语                                | `requirements/` 管故事、状态与能力矩阵，评审问题入 `reviews/`；架构取舍散在 TSDoc 与迁移文档                                                              | LiveStore 的取舍与差距更容易追溯                                |
+| 维度          | LiveStore 当前能力                                                                                                                                                                     | AiaoRX 当前能力                                                                                                                                           | 判断                                                              |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 同步状态      | `store.syncStatus()` 给出 localHead / upstreamHead / pendingCount / isSynced，另有 `useSyncStatus`、`networkStatus`                                                                    | 三端 `useSyncState()` 给出 online / pendingCount / syncing / lastError / lastConflict / lastRejections；`RepositorySyncStatus` 带推拉游标与可推、可拉计数 | 基本对等；RxDB 多了错误与拒绝信息，LiveStore 多了 head 位置       |
+| DevTools 内容 | 数据浏览（可编辑）、活查询检视、事件日志、同步头、导入导出、响应式图、SQLite playground、模拟离线的同步开关                                                                            | Events、Database 查询、分支、OPFS、Storage、I18n、Settings                                                                                                | AiaoRX 缺查询检视、同步诊断、SQL playground 与模拟离线            |
+| DevTools 协议 | 版本化消息协议，会话广播发现，版本不匹配时显式回复；面板单独发布                                                                                                                       | v2 协议有版本协商、能力档位（`none` / `readonly` / `full`）、授权与分块传输，并有 control / data plane 一致性套件；只支持一个 AiaoRX 实例                 | 协议层对等，AiaoRX 的权限控制更细；LiveStore 支持多会话发现       |
+| 调试入口      | `__debugLiveStore.<storeId>._dev` 可下载状态库与事件日志、硬重置、查看同步状态；源码另有 `overrideNetworkStatus`，从控制台切换模拟离线                                                 | 备份恢复（US-217）是应用侧 API；没有开发态控制台入口                                                                                                      | 可补开发态入口                                                    |
+| 可观测性      | 内建 OpenTelemetry，默认 no-op tracer，由应用提供 provider；Cloudflare 后端可接 OTLP                                                                                                   | 没有 OpenTelemetry 接入                                                                                                                                   | LiveStore 领先                                                    |
+| 测试与验证    | 同步 provider 一致性套件（Cloudflare 三种传输 × 两种存储加 mock，共 7 个实现）；开发模式比对 session 与 leader 的物化哈希；适配器与框架一致性套件、确定性 oracle、性能阈值都登记为未建 | 跨后端共享套件（事务、QueryCache 行契约、约束、加密等）、工作树 capture / commit 一致性用例、三端 e2e golden 语义对拍                                     | AiaoRX 在适配器与框架层领先；LiveStore 的运行时确定性守卫值得借鉴 |
+| 性能基线      | 仿 js-framework-benchmark 的场景测交互延迟（Event Timing API，15 次取中位数与 IQR）和主线程堆内存，每次提交运行，没有阈值门禁                                                          | 浏览器多后端吞吐与延迟基准；搜索与工作树有阈值门禁；工作树 UI 有三端首帧计时                                                                              | AiaoRX 的门禁更硬；LiveStore 覆盖了日常读写交互                   |
+| 面向 AI       | npm 包附带完整 `docs/` 并给出 AGENTS.md 规则；实验性 CLI 与 MCP：文档与示例 schema、连接实例跑只读 SQL、提交事件、同步导出导入                                                         | 核心包附带 `skills/aiao-rx/SKILL.md`，文档站生成 llms.txt（US-602）；没有 MCP                                                                             | 文档投递对等；运行时 MCP 工具 LiveStore 领先                      |
+| 设计记录      | `context/` 意图层：子系统各有 intuition / requirements / spec，`.decisions/` 记录被否决方案，`.delta/` 记录规格与实现的已知差距，`ontology.md` 统一术语                                | `requirements/` 管故事、状态与能力矩阵，评审问题入 `reviews/`；架构取舍散在 TSDoc 与迁移文档                                                              | LiveStore 的取舍与差距更容易追溯                                  |
 
-RxDB 侧的复验入口：
+AiaoRX 侧的复验入口：
 [`LWWConflictResolver`](../packages/rx/src/sync-contract/LWWConflictResolver.ts)、
 [`ConflictResolution`](../packages/rx/src/sync-contract/conflict.ts)、
 [`SyncState`](../packages/rx/src/sync-state.ts)、
@@ -111,7 +111,7 @@ LiveStore 的事件包含事件名、参数、全局序号、父序号、客户�
 - 调试时可以看到“谁在什么时候提交了什么”；
 - 同步冲突可以先处理事件顺序，再重放状态。
 
-RxDB 的 `RxDBChange` 已经保存了变更和反向补丁，但它表达的是行变化，不一定表达业务意图。例如“把任务移动到下一列”与“更新 `columnId`”在行日志里相同，在事件日志里可以是不同的领域事件。
+AiaoRX 的 `RxDBChange` 已经保存了变更和反向补丁，但它表达的是行变化，不一定表达业务意图。例如“把任务移动到下一列”与“更新 `columnId`”在行日志里相同，在事件日志里可以是不同的领域事件。
 
 ### 2. 全局总序和 rebase 规则容易解释
 
@@ -148,7 +148,7 @@ LiveStore 文档同时说明了什么时候适合、什么时候不适合，并�
 `.delta/` 记录规格与实现之间的已知差距和关闭条件，`ontology.md` 规定术语并列出「避免使用」的近义词。
 RFC 只是提案通道，接受后并入对应节点；文档站从这棵树派生。目录结构的不变量有测试守着，连「CI 吞掉这组测试的失败」本身也被记成了一条 delta。
 
-## RxDB 已具备或领先的部分
+## AiaoRX 已具备或领先的部分
 
 以下能力 LiveStore 没有或仍在规划，借鉴时不要重复建设：
 
@@ -183,7 +183,7 @@ const now = new Date().toISOString();
 [同步策略](../website/docs/collaboration/sync.md)里「较新的修改获胜」的说法与此不一致。
 
 LiveStore 由后端串行处理 push 并分配全局序号，冲突胜负只看总序，不看任何客户端时钟。
-按 RxDB 的既定方向，冲突处理与 git 一致、由用户裁决，LWW 只是 git 式合并上线前的默认行为，不值得为它投入新的时钟方案；
+按 AiaoRX 的既定方向，冲突处理与 git 一致、由用户裁决，LWW 只是 git 式合并上线前的默认行为，不值得为它投入新的时钟方案；
 这一项要做的是让现行行为可预期、文档如实。
 
 最小验证：A、B 两个客户端，A 离线编辑、稍后推送，B 在两者之间编辑且未推送；断言 B 拉取后的结果与文档语义一致。结果出来后由 owner 拍板：
@@ -241,9 +241,9 @@ B 拉取后被判负，title 变成 A 那条更早的编辑。owner 选第二项
 
 ### P1：按 git 的方式处理同步冲突：远端即分支，冲突留在工作树
 
-RxDB 已经有分支、工作树、提交图和可写检出位，冲突处理按 git 对齐即可，不另起一套冲突机制。逐项对照：
+AiaoRX 已经有分支、工作树、提交图和可写检出位，冲突处理按 git 对齐即可，不另起一套冲突机制。逐项对照：
 
-| git                                                          | RxDB 对应                                                                        | 现状                                                                                                                                                                                                                                                     |
+| git                                                          | AiaoRX 对应                                                                      | 现状                                                                                                                                                                                                                                                     |
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 远端跟踪分支（`origin/main`）                                | 远端变更流作为一条只读分支                                                       | 缺。拉取直接写进当前工作树，记为 `origin = 'remote_sync'` 的未提交变化，随下一次 `commit()` 一起提交（见[工作树插件说明](../website/docs/plugins/rx-plugin-working-tree/README.md)）                                                                     |
 | `git fetch` 总能完成                                         | 拉取游标照常推进，远端变更先落到远端分支                                         | 缺。`MERGE` / `DEFER` 让整轮拉取回滚、游标不推进，[`ConflictResolution`](../packages/rx/src/sync-contract/conflict.ts) 注释写明原因是「引擎没有逐实体的挂起冲突存储来接住它」                                                                            |
@@ -264,7 +264,7 @@ RxDB 已经有分支、工作树、提交图和可写检出位，冲突处理按
 
 LiveStore 的做法相当于每次都自动 rebase、从不停下来。它的 [command replay RFC](https://github.com/livestorejs/livestore/blob/487b95e45461b5865686bd2e90a68a6601ae4971/contributor-docs/rfcs/0002-command-replay.md)
 承认这只保证各端收敛，不保证业务不变量仍然成立，并举了三个场景：评论指向已删除的任务、房间超员、同一座位分给两人。
-第一个就是 git 的删改冲突；后两个属于 git 自己发现不了的语义冲突，RxDB 可以靠数据库约束在合并时发现。工作树插件 v1 不提供 rebase，按 merge 对齐与这一选择一致。
+第一个就是 git 的删改冲突；后两个属于 git 自己发现不了的语义冲突，AiaoRX 可以靠数据库约束在合并时发现。工作树插件 v1 不提供 rebase，按 merge 对齐与这一选择一致。
 
 **推断**：现在远端变更在本地违反约束时，同一条变更每轮都会再次失败，同步可能一直卡住；对齐 git 后，它应当停在合并状态等用户处理。
 
@@ -276,7 +276,7 @@ LiveStore 的做法相当于每次都自动 rebase、从不停下来。它的 [c
 
 在 [compare](../website/docs/getting-started/compare.md)（目前只对比 rxdb.info）基础上扩展：
 
-- RxDB、LiveStore、ElectricSQL、Zero、PowerSync 各自的事实源；
+- AiaoRX、LiveStore、ElectricSQL、Zero、PowerSync 各自的事实源；
 - 适合已有远端数据库还是新建事件系统；
 - `Full`、`Filter`、`QueryCache` 以及将来事件模式的选择条件；
 - 历史、分支、工作树和同步的边界；
@@ -332,7 +332,7 @@ store.commit(events.todoCreated({ id, text }));
 - 未知事件策略集中配置；
 - 重建状态和失败原因暴露给框架层和 DevTools。
 
-这不能替代 RxDB 现有 migration。普通实体继续使用显式 migration，事件模式使用 replay-based migration。
+这不能替代 AiaoRX 现有 migration。普通实体继续使用显式 migration，事件模式使用 replay-based migration。
 
 ### P2：其余候选
 
@@ -348,13 +348,13 @@ store.commit(events.todoCreated({ id, text }));
 
 ## 不建议照搬的部分
 
-1. **不把事件溯源变成所有应用的唯一模型。** LiveStore 自己也把已有数据库、高连接度社交业务和完全去中心化 P2P 列为不适合场景。RxDB 的实体关系、树、图和 QueryCache 仍应作为默认优势。
+1. **不把事件溯源变成所有应用的唯一模型。** LiveStore 自己也把已有数据库、高连接度社交业务和完全去中心化 P2P 列为不适合场景。AiaoRX 的实体关系、树、图和 QueryCache 仍应作为默认优势。
    事件日志还有增长成本：LiveStore 的 eventlog 只增不减（compaction 仍在长期路线图），同步队列没有上限，每一步 rebase 都重放整段 pending，离线越久，重连时的 rebase 越重。
-2. **不照搬自动 rebase 式的冲突处理。** LiveStore 当前同步文档明确写着 semantic merge 尚未实现，自动 rebase 只保证收敛。RxDB 的方向是 git 式冲突，由用户裁决；富文本、多人同时编辑同一字段这类无需决策的数据需要 CRDT，两边目前都不支持。
-3. **不只押注 OPFS 和中心同步。** RxDB 的 Electron、Tauri、小程序、PGlite、Supabase、HTTP 和 P2P 组合是重要差异化。
+2. **不照搬自动 rebase 式的冲突处理。** LiveStore 当前同步文档明确写着 semantic merge 尚未实现，自动 rebase 只保证收敛。AiaoRX 的方向是 git 式冲突，由用户裁决；富文本、多人同时编辑同一字段这类无需决策的数据需要 CRDT，两边目前都不支持。
+3. **不只押注 OPFS 和中心同步。** AiaoRX 的 Electron、Tauri、小程序、PGlite、Supabase、HTTP 和 P2P 组合是重要差异化。
 4. **不把 client document 等同于业务实体。** UI 草稿、客户端状态、工作树和业务数据的持久化、同步、历史语义不同，必须分别定义。
 5. **不把「每个标签页一份内存 SQLite」作为默认架构。** 同步读取的代价是每个会话一份内存副本、数据必须装得进内存，与 QueryCache 面向海量数据的定位冲突；首帧体验另找办法。
-6. **不在公共 API 里绑定重型基础库。** LiveStore 的 schema 与 Store API 直接暴露 Effect 类型，0.4 → 0.5 升级要求所有 `@livestore/*` 包与 `effect@^4` 一起迁移，排障文档还专门处理多版本 Effect 并存的报错。RxDB 公开 API 已以 RxJS 为基础，新增能力不再引入同类耦合。
+6. **不在公共 API 里绑定重型基础库。** LiveStore 的 schema 与 Store API 直接暴露 Effect 类型，0.4 → 0.5 升级要求所有 `@livestore/*` 包与 `effect@^4` 一起迁移，排障文档还专门处理多版本 Effect 并存的报错。AiaoRX 公开 API 已以 RxJS 为基础，新增能力不再引入同类耦合。
 
 ## 最小验证顺序
 
@@ -390,7 +390,7 @@ LiveStore 官方项目当前为 beta，minor release 仍可能包含 API、客�
 官方建议应用数据能放进内存 SQLite（约 1GB 内）；同步场景面向同一 eventlog 上的几十到低几百并发用户，横向扩展靠拆分多个 store。
 语义冲突合并、eventlog compaction、多 eventlog 分区、生产检查清单和部分框架 / 平台支持仍在演进；0.5 起依赖 Effect 4。
 
-因此本文只把 LiveStore 的同步语义、诊断工具、确定性守卫、事件建模和设计记录方法当作学习对象，不把其 beta 状态下的未完成能力写入 RxDB 的交付承诺。
+因此本文只把 LiveStore 的同步语义、诊断工具、确定性守卫、事件建模和设计记录方法当作学习对象，不把其 beta 状态下的未完成能力写入 AiaoRX 的交付承诺。
 
 ## 后续决策入口
 

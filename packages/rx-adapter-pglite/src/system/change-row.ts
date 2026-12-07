@@ -64,7 +64,7 @@ export const decodeRxDBChangeRow = (
     : undefined;
   const decodePatch = (patch: unknown): Record<string, unknown> | null | undefined => {
     if (patch == null || !metadata) return patch as Record<string, unknown> | null | undefined;
-    if (typeof patch !== 'object' || Array.isArray(patch)) throw new TypeError('Invalid RxDB change patch');
+    if (typeof patch !== 'object' || Array.isArray(patch)) throw new TypeError('Invalid AiaoRX change patch');
     const decoded = decodeRxDBChangePatch(
       metadata,
       patch as Readonly<Record<string, unknown>>,

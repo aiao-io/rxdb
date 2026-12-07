@@ -118,7 +118,7 @@ export class RxDBPluginSync extends RxDBPluginBase implements IRxDBPlugin {
               () => undefined,
               (error: unknown) => {
                 const message = error instanceof Error ? error.message : String(error);
-                console.warn(`[RxDB Sync] 重算待拉数失败：${message}。`);
+                console.warn(`[AiaoRX Sync] 重算待拉数失败：${message}。`);
               }
             )
           )

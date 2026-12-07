@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS public.demo_categories (
   "updatedBy" varchar
 );
 
--- 订单项—分类的中间表，表名即 RxDB 生成的中间表实体名（两端实体名排序后拼接）。US-228 的契约：
+-- 订单项—分类的中间表，表名即 AiaoRX 生成的中间表实体名（两端实体名排序后拼接）。US-228 的契约：
 -- id 唯一（客户端按两端派生，推送按它定位行），两端外键 NOT NULL + ON DELETE CASCADE 并作主键
 -- （PostgREST 只把外键在主键里的表认作多对多中间表），删掉任一端时关联行随之删掉
 CREATE TABLE IF NOT EXISTS public."DemoCategory_DemoOrderItem" (

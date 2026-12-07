@@ -1,6 +1,6 @@
 # @aiao/rx-angular
 
-Angular integration for Aiao RxDB. The package connects RxDB repositories and observables to Angular Signals, dependency injection, change detection, async initialization, infinite scrolling, persisted state, and sync state.
+Angular integration for AiaoRX. The package connects AiaoRX repositories and observables to Angular Signals, dependency injection, change detection, async initialization, infinite scrolling, persisted state, and sync state.
 
 ## Install
 

@@ -1,10 +1,10 @@
 ---
 name: aiao-rx
-description: Aiao RxDB fixture skill {{version}}
+description: AiaoRX fixture skill {{version}}
 license: MIT
 ---
 
-# Aiao RxDB fixture
+# AiaoRX fixture
 
 事实摘要：{{digest}}
 

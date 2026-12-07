@@ -151,7 +151,7 @@ export interface DevToolsProviderOptions {
   providerRegistry?: DevToolsProviderRegistry;
 }
 
-/** RxDB DevTools 配置选项。 */
+/** AiaoRX DevTools 配置选项。 */
 export interface DevToolsOptions {
   /** 当前应用显式提供的国际化实例；省略时协议行为保持原样。 */
   i18n?: DevToolsI18nPort;

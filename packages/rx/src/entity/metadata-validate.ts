@@ -500,7 +500,7 @@ const validateSyncStrategy = (
       'sync',
       'missingQueryCacheAdapter',
       `SyncType.QueryCache 生效，但库级 sync 未注册 ${sides} 适配器。` +
-        `RxDB.init() 只读 rxdb.config.sync 来注册适配器，实体级 sync 上的 adapter 名不参与注册；` +
+        `AiaoRX.init() 只读 rxdb.config.sync 来注册适配器，实体级 sync 上的 adapter 名不参与注册；` +
         `缺这一侧时 ${streams} 一次都不发射，该实体的查询会永远挂起——不产出、不报错、也不超时。` +
         `请在库级 sync 上补齐 ${sides}。`
     );

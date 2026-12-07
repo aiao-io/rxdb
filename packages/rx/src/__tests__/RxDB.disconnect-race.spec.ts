@@ -67,7 +67,7 @@ afterEach(async () => {
  * 查询缓存全部留存；更糟的是重连之后，旧链路的写回会用**已断开的实例**覆盖掉新实例，
  * 而那正是 `localAdapterSync` 交给插件的东西。
  */
-describe('RxDB 断连与在飞 connect 的仲裁', () => {
+describe('AiaoRX 断连与在飞 connect 的仲裁', () => {
   it('引导期 disconnect 后，connect 不得把适配器标回已连接', async () => {
     const { database, adapter, release } = createStalledDatabase();
 

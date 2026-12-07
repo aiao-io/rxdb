@@ -752,7 +752,7 @@ export class RxdbFileStorage {
     this.assertActive();
     const localAdapter = this.rxdb.config.sync?.local;
     if (!localAdapter) {
-      throw new StorageUnavailableError('RxDB local adapter is required for storage plugin');
+      throw new StorageUnavailableError('AiaoRX local adapter is required for storage plugin');
     }
 
     const adapterName = localAdapter.adapter as LocalAdapterName;
@@ -765,7 +765,7 @@ export class RxdbFileStorage {
     const localAdapter = this.rxdb.config.sync?.local;
 
     if (!localAdapter) {
-      throw new StorageUnavailableError('RxDB local adapter is required for storage plugin');
+      throw new StorageUnavailableError('AiaoRX local adapter is required for storage plugin');
     }
 
     const adapterName = localAdapter.adapter as LocalAdapterName;

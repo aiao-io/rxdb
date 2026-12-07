@@ -525,11 +525,13 @@ export class RxDB {
   public get localAdapterSync(): LocalRxDBAdapter {
     const adapterName = this.#config.sync.local?.adapter;
     if (adapterName === undefined) {
-      throw new Error('[RxDB] local adapter is not configured (sync.local.adapter)');
+      throw new Error('[AiaoRX] local adapter is not configured (sync.local.adapter)');
     }
     const adapter = this.#connected_adapter_instances.get(adapterName);
     if (adapter === undefined) {
-      throw new Error(`[RxDB] local adapter '${adapterName}' is not connected; await connect('${adapterName}') first`);
+      throw new Error(
+        `[AiaoRX] local adapter '${adapterName}' is not connected; await connect('${adapterName}') first`
+      );
     }
     // 这里不重复判定：能进 #connected_adapter_instances 就说明 `connect()` 的 local 分支
     // 已经过了 assertLocalAdapterCapabilities，缺成员的适配器在那一步就抛掉了。
@@ -777,13 +779,13 @@ export class RxDB {
     // 「已初始化」的承诺，而 #shutdown() 随后会把插件、网关、versionManager 逐个销毁，
     // 留下一个空壳。抛错让调用方等拆卸结束后重来。
     if (this.#shutting_down) {
-      throw new Error('[RxDB] init() rejected: instance is shutting down');
+      throw new Error('[AiaoRX] init() rejected: instance is shutting down');
     }
     // 终态不可逆，与停机窗口分开判：destroy() 之后 reachability / syncState 已经释放，
     // 放行只会交出一个「面板永远停在销毁那一刻」的空壳，而那种故障静默且极难排查。
     // connect() 会把这个同步抛出转成 reject（见其尾部对 init() 的 try/catch）。
     if (this.#destroyed) {
-      throw new Error('[RxDB] init() rejected: instance is destroyed');
+      throw new Error('[AiaoRX] init() rejected: instance is destroyed');
     }
     if (this.#rxdb_initialized) return;
     // `sync` 在 RxDBOptions 上是必填，且 `rx.private.ts` 的 isLocalAdapter 直接
@@ -795,7 +797,7 @@ export class RxDB {
     // 校验排在置位之前：它在下面回滚用的 try 之外，置位之后再抛，标志就停在 true，
     // 再次 init() 命中上一行的早退，交出的是一个没装插件、没绑实体的空壳。
     if (!this.#config.sync) {
-      throw new Error('[RxDB] init() 失败：配置缺少库级 sync，无法确定 local / remote 适配器');
+      throw new Error('[AiaoRX] init() 失败：配置缺少库级 sync，无法确定 local / remote 适配器');
     }
     this.#rxdb_initialized = true;
     if (!this.#context.clientId) {
@@ -1169,7 +1171,7 @@ export class RxDB {
     // 于是 destroy() 的拆卸窗口内（disconnectAll 尚未清空该 map）连一个正要被断开的
     // 适配器会被交出去，而这个实例已经没有第二次 init() 了。
     if (this.#destroyed) {
-      return Promise.reject(new Error('[RxDB] connect() rejected: instance is destroyed'));
+      return Promise.reject(new Error('[AiaoRX] connect() rejected: instance is destroyed'));
     }
     // 拆卸仲裁同样排在缓存之前，理由相同：拆卸窗口里缓存交出去的是正在关闭的那一份（见 #teardown_map）。
     // 拆卸成败都要重来一遍，失败的拆卸也已经把缓存清掉了。
@@ -1765,7 +1767,7 @@ export class RxDB {
    */
   #assert_connect_alive(adapterName: string, epoch: number): void {
     if ((this.#connect_epochs.get(adapterName) ?? 0) === epoch) return;
-    throw new Error(`[RxDB] connect('${adapterName}') aborted: disconnect() ran during connection bootstrap`);
+    throw new Error(`[AiaoRX] connect('${adapterName}') aborted: disconnect() ran during connection bootstrap`);
   }
 
   /** 清空已连接集合与实例表并推送一次空快照（拆卸路径专用）。 */
@@ -1950,7 +1952,7 @@ export class RxDB {
     if (candidates.includes(instance)) return;
     candidates.push(instance);
     console.warn(
-      `[RxDB] Duplicate plugin name '${instance.name}': ${candidates.length} plugins are registered under it. ` +
+      `[AiaoRX] Duplicate plugin name '${instance.name}': ${candidates.length} plugins are registered under it. ` +
         `Injecting 'plugin:${instance.name}' will fail until one of them is renamed.`
     );
   }
@@ -2180,7 +2182,7 @@ export class RxDB {
   #assign_branch_materialization_source(source: BranchMaterializationSource): void {
     const current = this.#branch_materialization_source;
     if (current !== undefined && current !== source) {
-      throw new Error('[RxDB] 这条连接已经登记了一个分支物化来源；一条连接至多一个，先撤销前一个再登记。');
+      throw new Error('[AiaoRX] 这条连接已经登记了一个分支物化来源；一条连接至多一个，先撤销前一个再登记。');
     }
     this.#branch_materialization_source = source;
   }
@@ -2327,7 +2329,7 @@ export class RxDB {
     if (!contribution) return;
     if (this.#rxdb_initialized) {
       throw new Error(
-        `[RxDB] 插件 "${plugin.name}" 贡献了系统能力，必须在 connect() 之前 use()：` +
+        `[AiaoRX] 插件 "${plugin.name}" 贡献了系统能力，必须在 connect() 之前 use()：` +
           '系统表随建表一次建出，此刻已经来不及了'
       );
     }
@@ -2335,7 +2337,7 @@ export class RxDB {
     const registered = this.#system_contributions.get(contribution.capability);
     if (registered && registered !== contribution) {
       throw new Error(
-        `[RxDB] 能力 "${contribution.capability}" 已由 ${registered.packageSpecifier} 认领，` +
+        `[AiaoRX] 能力 "${contribution.capability}" 已由 ${registered.packageSpecifier} 认领，` +
           `${contribution.packageSpecifier} 不能重复认领`
       );
     }

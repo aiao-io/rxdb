@@ -77,7 +77,7 @@ describe('QueryBuilder（真实组件）', () => {
     expect(host.container.querySelector('.rx-query-group')).toBeTruthy();
   });
 
-  it('规则变化时 emit RxDB 查询结构', () => {
+  it('规则变化时 emit AiaoRX 查询结构', () => {
     addFirstRule(host);
 
     const last = host.emitted.at(-1);

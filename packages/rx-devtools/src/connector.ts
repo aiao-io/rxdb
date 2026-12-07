@@ -124,7 +124,7 @@ const BRANCH_QUERY_LIMIT = 1000;
 const BRANCH_ENTITY_NAME = 'RxDBBranch' as const;
 
 /**
- * RxDB DevTools 连接器。
+ * AiaoRX DevTools 连接器。
  *
  * 当前协议只支持一个 RxDB 实例；同实例重复初始化是幂等操作。
  */
@@ -233,7 +233,7 @@ export class DevToolsConnector {
     if (!this.#options.enabled || typeof window === 'undefined') return;
     if (!this.#assertUsableOrigin()) return;
     if (this.#rxdbInstance && this.#rxdbInstance !== rxdb) {
-      throw new Error('DevToolsConnector supports a single RxDB instance');
+      throw new Error('DevToolsConnector supports a single AiaoRX instance');
     }
     const changed =
       options !== undefined &&
@@ -802,7 +802,13 @@ export class DevToolsConnector {
     // 只判「有没有 init 过」。`entityManager` 在真实 `RxDB` 上是构造期就赋值的必填成员，
     // 再加一层 `!rxdb.entityManager` 是给鸭子类型留的兜底 —— 而 init 的入参现在就是真类型。
     if (!rxdb) {
-      this.#replyEntityData(payload.entityName, 'RxDB 未初始化', [], { errorCode: 'RX_NOT_READY' }, payload.namespace);
+      this.#replyEntityData(
+        payload.entityName,
+        'AiaoRX 未初始化',
+        [],
+        { errorCode: 'RX_NOT_READY' },
+        payload.namespace
+      );
       return;
     }
 
@@ -868,7 +874,7 @@ export class DevToolsConnector {
       this.#replyEntityData(entityName, message, [], { errorCode: 'KEYRING_LOCKED', encryptedFields }, namespace);
       return;
     }
-    console.error('[RxDB DevTools Connector] Query error:', error);
+    console.error('[AiaoRX DevTools Connector] Query error:', error);
     this.#replyEntityData(entityName, message, [], undefined, namespace);
   }
 
@@ -917,7 +923,7 @@ export class DevToolsConnector {
         },
         error => {
           this.#branchQueryInFlight = false;
-          console.error('[RxDB DevTools Connector] Get branches error:', error);
+          console.error('[AiaoRX DevTools Connector] Get branches error:', error);
           this.#postMessage(createMessage('BRANCHES', 'page-to-devtools', [], this.#sequence.next()));
         },
         {
@@ -928,7 +934,7 @@ export class DevToolsConnector {
       );
     } catch (error) {
       this.#branchQueryInFlight = false;
-      console.error('[RxDB DevTools Connector] Get branches error:', error);
+      console.error('[AiaoRX DevTools Connector] Get branches error:', error);
       this.#postMessage(createMessage('BRANCHES', 'page-to-devtools', [], this.#sequence.next()));
     }
   }
@@ -951,21 +957,21 @@ export class DevToolsConnector {
   #runBranchOp(run: (versionManager: DevToolsVersionManager) => Promise<unknown>, logLabel: string): void {
     const rxdb = this.#rxdbInstance;
     if (!rxdb) {
-      console.error('[RxDB DevTools Connector] RxDB 未初始化');
+      console.error('[AiaoRX DevTools Connector] AiaoRX 未初始化');
       this.#handleGetBranches();
       return;
     }
 
     const versionManager = rxdb.versionManager;
     if (!versionManager) {
-      console.error(`[RxDB DevTools Connector] ${logLabel} 不可用：宿主未安装 @aiao/rx-plugin-history`);
+      console.error(`[AiaoRX DevTools Connector] ${logLabel} 不可用：宿主未安装 @aiao/rx-plugin-history`);
       this.#handleGetBranches();
       return;
     }
 
     run(versionManager)
       .catch((error: unknown) => {
-        console.error(`[RxDB DevTools Connector] ${logLabel} error:`, error);
+        console.error(`[AiaoRX DevTools Connector] ${logLabel} error:`, error);
       })
       .finally(() => {
         this.#handleGetBranches();
@@ -1088,13 +1094,13 @@ export class DevToolsConnector {
 
 let globalConnector: DevToolsConnector | null = null;
 
-/** 获取或创建全局 RxDB DevTools 连接器。 */
+/** 获取或创建全局 AiaoRX DevTools 连接器。 */
 export function getDevToolsConnector(options?: DevToolsOptions): DevToolsConnector {
   if (!globalConnector) globalConnector = new DevToolsConnector(options);
   return globalConnector;
 }
 
-/** 重置全局 RxDB DevTools 连接器。 */
+/** 重置全局 AiaoRX DevTools 连接器。 */
 export function resetDevToolsConnector(): void {
   if (!globalConnector) return;
   globalConnector.disconnect();

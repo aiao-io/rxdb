@@ -1,6 +1,6 @@
 # rx-vue
 
-Vue 3.5 integration for Aiao RxDB. The package provides dependency injection, reactive query composables, cursor infinite scrolling, async actions, persisted state, entity-change rendering, and sync state.
+Vue 3.5 integration for AiaoRX. The package provides dependency injection, reactive query composables, cursor infinite scrolling, async actions, persisted state, entity-change rendering, and sync state.
 
 ## Install
 
@@ -70,7 +70,7 @@ pnpm  nx test rx-vue --run
 
 Read the [English Vue guide](https://rx.aiao.io/en/docs/frameworks/vue) and the [Chinese mirror](https://github.com/aiao-io/rx/blob/main/packages/rx-vue/README.zh-CN.md) for the complete API.
 
-Aiao RxDB 的 Vue 3 绑定。
+AiaoRX 的 Vue 3 绑定。
 提供依赖注入和响应式 Vue 组合式函数。
 
 ## Interfaces

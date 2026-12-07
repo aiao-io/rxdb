@@ -133,7 +133,7 @@ export function getMiniProgramRuntimeReferences(runtime: MiniProgramDemoRuntime)
   );
   if (missing.length > 0) {
     throw new Error(
-      `${runtime.host.displayName}运行时缺少 RxDB 必需能力: ${missing.map(capability => capability.name).join(', ')}`
+      `${runtime.host.displayName}运行时缺少 AiaoRX 必需能力: ${missing.map(capability => capability.name).join(', ')}`
     );
   }
   if (!runtime.wasmRuntime) throw new Error(`${runtime.host.displayName}运行时初始化失败`);

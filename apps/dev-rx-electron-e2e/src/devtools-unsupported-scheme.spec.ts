@@ -21,7 +21,7 @@ import {
  * 判据有三半，缺一条都不算：
  * 1. 状态仍是 `unsupported` —— **不许**为了「能连上」去放宽 `permissionPatternForUrl`。
  *    放宽会让状态伪装成 `granted`，面板从诚实的「不支持」变成永远转圈的
- *    「Waiting for RxDB connection...」，那正是仓库禁止的兜底。
+ *    「Waiting for AiaoRX connection...」，那正是仓库禁止的兜底。
  * 2. 文案点出**合法 scheme 集**（http / https / file / ftp），开发者据此判断自己这一页属不属于其中。
  * 3. 文案**不写死宿主**：同一个分支在浏览器的 `chrome://` 内部页上也会出现。
  *
@@ -79,7 +79,7 @@ test.describe('打包态 app:// 入口下面板说明不可注入的原因（US-
       // ① 结论仍在，且**没有**掉进「已授权但永远转圈」那个假象里。
       expect(panel, `面板正文：《${panel}》`).toContain('does not support extension injection');
       expect(panel, 'app:// 下不该出现等待连接态 —— 那说明状态被伪装成了 granted').not.toContain(
-        'Waiting for RxDB connection'
+        'Waiting for AiaoRX connection'
       );
 
       // ② 原因给全：合法 scheme 集逐个列出。

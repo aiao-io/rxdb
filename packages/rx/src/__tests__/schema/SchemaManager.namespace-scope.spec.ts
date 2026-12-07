@@ -43,7 +43,7 @@ const entityIn = (namespace: string, name: string): EntityType => {
   return Scoped;
 };
 
-describe('命名空间不能占用 RxDB 实例成员', () => {
+describe('命名空间不能占用 AiaoRX 实例成员', () => {
   it('方法名（destroy）作命名空间时注册期拒绝，销毁入口保持可用', () => {
     const database = createDatabase([entityIn('destroy', 'DestroyScopedRow')]);
 

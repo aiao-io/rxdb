@@ -23,7 +23,7 @@ describe('isDesktopHostRuntime', () => {
     expect(isDesktopHostRuntime({})).toBe(false);
   });
 
-  it('探的是 RxDB 的桥接，不是 demo 自己的 window.electron', () => {
+  it('探的是 AiaoRX 的桥接，不是 demo 自己的 window.electron', () => {
     expect(isDesktopHostRuntime({ electron: { ping: () => undefined } })).toBe(false);
   });
 

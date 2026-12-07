@@ -84,11 +84,13 @@ describe('encodeRxDBChangePatch 的二进制入参形态', () => {
 
   it('既不是 buffer 也不是视图时抛错，而不是落一段乱码进库', () => {
     expect(() => encodeRxDBChangePatch(metadata, { payload: 42 })).toThrow(TypeError);
-    expect(() => encodeRxDBChangePatch(metadata, { payload: 42 })).toThrow('Invalid RxDB binary change value');
+    expect(() => encodeRxDBChangePatch(metadata, { payload: 42 })).toThrow('Invalid AiaoRX binary change value');
   });
 
   it('bigint 列收到非 bigint 时抛错', () => {
-    expect(() => encodeRxDBChangePatch(metadata, { amount: '1' })).toThrow('RxDB bigint change value must be a bigint');
+    expect(() => encodeRxDBChangePatch(metadata, { amount: '1' })).toThrow(
+      'AiaoRX bigint change value must be a bigint'
+    );
   });
 
   it('null / undefined 原样透传，不包信封', () => {
@@ -116,7 +118,7 @@ describe('encodeRxDBChangePatch 的二进制入参形态', () => {
 describe('decodeRxDBChangePatch 的信封校验', () => {
   it('信封位上不是对象时抛错', () => {
     expect(() => decodeRxDBChangePatch(metadata, { amount: { [RX_CHANGE_VALUE_ENVELOPE_KEY]: 'nope' } })).toThrow(
-      'Invalid RxDB change value envelope'
+      'Invalid AiaoRX change value envelope'
     );
   });
 
@@ -131,14 +133,14 @@ describe('decodeRxDBChangePatch 的信封校验', () => {
     ['payload 不是字符串', { type: 'bigint', value: 1 }]
   ])('%s 时抛错', (_label, fields) => {
     expect(() => decodeRxDBChangePatch(metadata, { amount: envelope(fields) })).toThrow(
-      'Invalid RxDB change value envelope'
+      'Invalid AiaoRX change value envelope'
     );
   });
 
   it('信封 type 与列类型不符时抛错，并把两者都写进消息', () => {
     // 一条 binary 列上收到了 bigint 信封：两边都是合法信封，错的是配对。
     expect(() => decodeRxDBChangePatch(metadata, { payload: envelope({ type: 'bigint', value: '1' }) })).toThrow(
-      'RxDB change value type mismatch: expected binary, received bigint'
+      'AiaoRX change value type mismatch: expected binary, received bigint'
     );
   });
 
@@ -160,7 +162,7 @@ describe('decodeRxDBChangePatch 的信封校验', () => {
       ['布尔', true]
     ])('bigint 列上的 %s 抛错', (_label, value) => {
       expect(() => decodeRxDBChangePatch(metadata, { amount: value })).toThrow(
-        'Invalid legacy RxDB bigint change value'
+        'Invalid legacy AiaoRX bigint change value'
       );
     });
   });
@@ -172,7 +174,7 @@ describe('decodeRxDBChangeEntityId', () => {
   });
 
   it('既不是字符串也不是数值时抛错', () => {
-    expect(() => decodeRxDBChangeEntityId({})).toThrow('Invalid RxDB change entityId');
+    expect(() => decodeRxDBChangeEntityId({})).toThrow('Invalid AiaoRX change entityId');
   });
 
   it('带前缀但 JSON 解不开时抛错，并保留原始异常作为 cause', () => {
@@ -184,7 +186,7 @@ describe('decodeRxDBChangeEntityId', () => {
     }
 
     expect(caught).toBeInstanceOf(TypeError);
-    expect((caught as Error).message).toBe('Invalid RxDB change entityId envelope');
+    expect((caught as Error).message).toBe('Invalid AiaoRX change entityId envelope');
     expect((caught as Error).cause).toBeInstanceOf(Error);
   });
 
@@ -192,7 +194,7 @@ describe('decodeRxDBChangeEntityId', () => {
     ['JSON 解出来不是对象', entityIdEnvelope(123)],
     ['JSON 解出来是 null', entityIdEnvelope(null)]
   ])('%s 时抛错', (_label, value) => {
-    expect(() => decodeRxDBChangeEntityId(value)).toThrow('Invalid RxDB change entityId envelope');
+    expect(() => decodeRxDBChangeEntityId(value)).toThrow('Invalid AiaoRX change entityId envelope');
   });
 
   it('版本对不上时抛 UnsupportedRxDBChangeVersionError', () => {
@@ -226,7 +228,9 @@ describe('decodeRxDBChangeEntityId', () => {
       }
     ]
   ])('%s 时抛错', (_label, payload) => {
-    expect(() => decodeRxDBChangeEntityId(entityIdEnvelope(payload))).toThrow('Invalid RxDB change entityId envelope');
+    expect(() => decodeRxDBChangeEntityId(entityIdEnvelope(payload))).toThrow(
+      'Invalid AiaoRX change entityId envelope'
+    );
   });
 
   it('number 型 payload 不是有限数时抛错，而不是返回 NaN', () => {
@@ -237,13 +241,13 @@ describe('decodeRxDBChangeEntityId', () => {
       value: 'not-a-number'
     });
 
-    expect(() => decodeRxDBChangeEntityId(notFinite)).toThrow('Invalid numeric RxDB change entityId');
+    expect(() => decodeRxDBChangeEntityId(notFinite)).toThrow('Invalid numeric AiaoRX change entityId');
   });
 });
 
-describe('RxDB entity identity 的字节格式', () => {
+describe('AiaoRX entity identity 的字节格式', () => {
   it.each([[Number.NaN], [Number.POSITIVE_INFINITY]])('编码非有限数值 id（%s）时抛错', id => {
-    expect(() => encodeRxDBEntityIdentity(id)).toThrow('RxDB entity number id must be finite');
+    expect(() => encodeRxDBEntityIdentity(id)).toThrow('AiaoRX entity number id must be finite');
   });
 
   it('魔数对上但版本字节不认识时，抛的是 identity 那条版本轴的错', () => {
@@ -257,7 +261,7 @@ describe('RxDB entity identity 的字节格式', () => {
     const encoded = encodeRxDBEntityIdentity(1);
     encoded[4] = 0x7a;
 
-    expect(() => decodeRxDBEntityIdentity(encoded)).toThrow('Invalid RxDB entity identity type');
+    expect(() => decodeRxDBEntityIdentity(encoded)).toThrow('Invalid AiaoRX entity identity type');
   });
 
   it('number 型 payload 不是有限数时抛错', () => {
@@ -268,6 +272,6 @@ describe('RxDB entity identity 的字节格式', () => {
     corrupted.set(prefix);
     corrupted.set(payload, prefix.byteLength);
 
-    expect(() => decodeRxDBEntityIdentity(corrupted)).toThrow('Invalid numeric RxDB entity identity');
+    expect(() => decodeRxDBEntityIdentity(corrupted)).toThrow('Invalid numeric AiaoRX entity identity');
   });
 });

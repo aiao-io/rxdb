@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rx-plugin-querycache",
   "version": "0.0.28",
-  "description": "Query-cache read engine (SyncType.QueryCache) for Aiao RxDB.",
+  "description": "Query-cache read engine (SyncType.QueryCache) for AiaoRX.",
   "homepage": "https://rx.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rx/issues"

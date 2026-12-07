@@ -181,7 +181,7 @@ test.describe('Electron 43 MV3 扩展可行性（US-904 阶段 A）', () => {
     expect(detail.serviceWorkers[0].scriptUrl).toContain('service-worker');
   });
 
-  test('AC#2 RxDB panel 真实出现并完成一次完整往返', () => {
+  test('AC#2 AiaoRX panel 真实出现并完成一次完整往返', () => {
     const detail = expectOk('AC2').detail as {
       tabs: string[];
       tabIds: string[];
@@ -215,12 +215,12 @@ test.describe('Electron 43 MV3 扩展可行性（US-904 阶段 A）', () => {
       ].join('\n')
     ).toMatch(/rx/i);
     // 选中后它必然回到可见 tab 条 —— 守住「面板真挂上了 tab 条」，而不是只在内存里注册过。
-    expect(detail.tabs, `DevTools tab 条：${detail.tabs.join(' | ')}`).toContain('RxDB');
+    expect(detail.tabs, `DevTools tab 条：${detail.tabs.join(' | ')}`).toContain('AiaoRX');
     expect(detail.panelHtmlFrameLoaded).toBe(true);
     // 四段中继逐段留痕：background 注入的 bridge 发 PING → 页面回 HANDSHAKE →
     // 面板协商机回 HANDSHAKE_ACK（走私有 MessagePort，页面记 `port:HANDSHAKE_ACK`）。
     // 面板侧的 HANDSHAKE 收据由连接守卫 UI 传递性证明：协商机只在暂存握手后才发 ACK，
-    // 而守卫在收到 HANDSHAKE 时离开「Waiting for RxDB connection」。
+    // 而守卫在收到 HANDSHAKE 时离开「Waiting for AiaoRX connection」。
     expect(detail.inspectedPage.seen).toEqual(expect.arrayContaining(['PING', 'HANDSHAKE', 'port:HANDSHAKE_ACK']));
     expect(detail.panelUi.connected, `面板 UI 文本：${detail.panelUi.bodyText}`).toBe(true);
   });

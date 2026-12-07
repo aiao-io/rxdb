@@ -1,10 +1,10 @@
 ---
 name: aiao-rx
-description: Aiao RxDB（@aiao/rx）包选型、槽位组合、插件时序与事务规则，覆盖 {{version}} 发布范围。
+description: AiaoRX（@aiao/rx）包选型、槽位组合、插件时序与事务规则，覆盖 {{version}} 发布范围。
 license: MIT
 ---
 
-# Aiao RxDB 组合指南
+# AiaoRX 组合指南
 
 事实摘要：`{{digest}}`。由事实源、manifest、插件源码与已验证样例生成，仅列 {{version}} 已发布包。
 

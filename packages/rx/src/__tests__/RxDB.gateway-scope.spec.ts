@@ -80,7 +80,7 @@ describe('网关随连接纪元作用域释放', () => {
     await database.connect('sqlite');
     await expect(database.disconnectAll()).resolves.toBeUndefined();
 
-    // 停机窗口没关上的话，这里只会抛 `[RxDB] init() rejected: instance is shutting down`
+    // 停机窗口没关上的话，这里只会抛 `[AiaoRX] init() rejected: instance is shutting down`
     expect(() => database.init()).not.toThrow();
     // 复位到底：适配器名已解绑、已连接集合已清空，重连走的是完整的一轮引导
     await expect(database.connect('sqlite')).resolves.not.toThrow();

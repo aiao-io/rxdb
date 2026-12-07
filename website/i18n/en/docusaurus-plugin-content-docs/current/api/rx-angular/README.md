@@ -1,6 +1,6 @@
 # rx-angular
 
-Angular integration for Aiao RxDB. The package connects RxDB repositories and observables to Angular Signals, dependency injection, change detection, async initialization, infinite scrolling, persisted state, and sync state.
+Angular integration for AiaoRX. The package connects RxDB repositories and observables to Angular Signals, dependency injection, change detection, async initialization, infinite scrolling, persisted state, and sync state.
 
 ## Install
 
@@ -57,7 +57,7 @@ pnpm  nx test rx-angular --run
 
 Read the [English Angular guide](https://rx.aiao.io/en/docs/frameworks/angular) and the [Chinese mirror](https://github.com/aiao-io/rx/blob/main/packages/rx-angular/README.zh-CN.md) for the full API.
 
-Aiao RxDB 的 Angular 绑定。
+AiaoRX 的 Angular 绑定。
 提供 Signals、依赖注入和变更检测集成。
 
 ## Classes

@@ -37,7 +37,7 @@ export type LaunchRecordDatabase = Pick<RxDB, 'entityManager'>;
  * # 为什么库是**参数**而不是 `inject(RxDB)`（TAURI-07）
  *
  * `provideRxDB` 的 source 自 US-207 E11 起是异步的（后端走动态 `import()`），未就绪时
- * `inject(RxDB)` 会抛「RxDB is not ready yet」。而拉起本服务的那个 initializer 与
+ * `inject(RxDB)` 会抛「AiaoRX is not ready yet」。而拉起本服务的那个 initializer 与
  * `provideRxDB` 自带的 initializer 是**并发**跑的 —— 字段上写 `inject(RxDB)` 的话，
  * 服务在构造那一刻就抛，整条「建库→连接→记一次启动→上报」连第一行都到不了：
  * 自检结论永远不上报，宿主侧只剩 60s 看门狗超时，报告里写着「renderer 从没上报」，

@@ -305,7 +305,7 @@ export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Prom
             `${getSchemaName(migrationMetadata, WorktreeTableSet.MAIN)}\u0000${migrationMetadata.tableName}`
           )
         ) {
-          throw new RxdbAdapterPGliteError('RxDB system migration table is missing.');
+          throw new RxdbAdapterPGliteError('AiaoRX system migration table is missing.');
         }
 
         const migrationTable = getTableNameByMetadata(migrationMetadata, WorktreeTableSet.MAIN);

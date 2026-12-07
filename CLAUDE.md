@@ -4,9 +4,9 @@
 
 ## 项目概述
 
-**rx** — Local-first rx monorepo（开源版），核心 rx 引擎、三框架绑定（Angular 22 / React 19 / Vue 3.5）、多存储适配器与开发者工具。
+**AiaoRX** — Local-first AiaoRX monorepo（开源版），核心 AiaoRX 引擎、三框架绑定（Angular 22 / React 19 / Vue 3.5）、多存储适配器与开发者工具。
 
-核心能力：装饰器驱动实体 → 类型安全 Repository → RxDB 响应式查询 → 多存储后端（wa-sqlite / sqlite-wasm / PGlite / Supabase / sqliteai / electron / tauri）。
+核心能力：装饰器驱动实体 → 类型安全 Repository → AiaoRX 响应式查询 → 多存储后端（wa-sqlite / sqlite-wasm / PGlite / Supabase / sqliteai / electron / tauri）。
 
 ## 技术栈
 

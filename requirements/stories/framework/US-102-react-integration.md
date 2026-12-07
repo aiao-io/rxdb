@@ -21,7 +21,7 @@ tags: [framework, react]
 
 | #   | 前置条件                                                 | 操作                                | 预期结果                       | 状态 |
 | --- | -------------------------------------------------------- | ----------------------------------- | ------------------------------ | ---- |
-| 1   | 包裹 `<RxDBProvider>`                                    | 子组件调用 `useRxDB()`              | 获取 RxDB 实例                 | ✅   |
+| 1   | 包裹 `<RxDBProvider>`                                    | 子组件调用 `useRxDB()`              | 获取 AiaoRX 实例               | ✅   |
 | 2   | 使用 `useFind(Entity, options)`                          | 数据变更                            | 触发 React 重渲染              | ✅   |
 | 3   | 返回 `RxDBResource<T>`                                   | 与 Angular/Vue 对比                 | 跨框架 API 一致                | ✅   |
 | 4   | 组件卸载                                                 | `useEffect` cleanup 触发            | 自动取消 RxJS 订阅             | ✅   |

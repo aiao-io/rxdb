@@ -1,8 +1,8 @@
 # @aiao/rx-adapter-supabase
 
-RxDB Supabase 适配器 — 基于 PostgreSQL 的远程同步实现。
+AiaoRX Supabase 适配器 — 基于 PostgreSQL 的远程同步实现。
 
-作为 RxDB 的 **remote** 适配器使用：本地用 SQLite（wa-sqlite / PGlite）离线读写，远程用 Supabase 做多端同步、实时推送与云端备份。
+作为 AiaoRX 的 **remote** 适配器使用：本地用 SQLite（wa-sqlite / PGlite）离线读写，远程用 Supabase 做多端同步、实时推送与云端备份。
 
 ## 特性
 
@@ -10,7 +10,7 @@ RxDB Supabase 适配器 — 基于 PostgreSQL 的远程同步实现。
 - ✅ **批量操作** — `saveMany` / `removeMany`（非事务）、`mutations`（RPC 事务）
 - ✅ **事务支持** — 基于 PostgreSQL RPC `rxdb_mutations` 的原子写入
 - ✅ **实时订阅** — 监听 `rxdb_change` 表的 INSERT，自动派发远程事件（带指数退避重连）
-- ✅ **双向同步** — `pullChanges` / `mergeChanges` / `pullChangesBatch` 配合 RxDB VersionManager
+- ✅ **双向同步** — `pullChanges` / `mergeChanges` / `pullChangesBatch` 配合 AiaoRX VersionManager
 - ✅ **树形结构** — `SupabaseTreeRepository`（按层 `select` 逐级展开，不依赖任何数据库函数）
 - ✅ **RLS 自检** — 连接时校验目标表是否开启行级安全（可配 `warn` / `throw`）
 - ✅ **瞬时错误重试** — 写入/事务路径对网关超时等瞬时错误自动重试
@@ -65,7 +65,7 @@ pnpm add @aiao/rx-adapter-wa-sqlite
 
 ## 快速开始
 
-### 1. 配置 RxDB（本地 wa-sqlite + 远程 supabase）
+### 1. 配置 AiaoRX（本地 wa-sqlite + 远程 supabase）
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';

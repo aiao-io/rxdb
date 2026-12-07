@@ -131,7 +131,7 @@ SSR 下（无 `window`）不会发起订阅，资源停在 `isLoading: true` 的
 - `useFindAll`
 - `useCount`
 
-Graph API：`useGraphNeighbors`、`useCountNeighbors`、`useGraphPaths`。实体仍需安装并配置对应的 RxDB graph 能力。
+Graph API：`useGraphNeighbors`、`useCountNeighbors`、`useGraphPaths`。实体仍需安装并配置对应的 AiaoRX graph 能力。
 
 树查询（`useFindDescendants`、`useCountDescendants`、`useFindAncestors`、`useCountAncestors`）不在本包，由 [`@aiao/rx-plugin-tree-vue`](../rx-plugin-tree-vue/README.md) 提供。
 

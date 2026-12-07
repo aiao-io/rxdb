@@ -32,7 +32,7 @@ const mountWithProvider = <T>(source: RxDBVue.RxDBInput<RxDB>, consume: () => T)
 };
 
 describe('rx-vue dependency injection', () => {
-  it('provides and consumes a synchronous RxDB instance through real Vue injection', () => {
+  it('provides and consumes a synchronous AiaoRX instance through real Vue injection', () => {
     const database = createRxDB('sync');
     const mounted = mountWithProvider(database, () => ({
       injected: RxDBVue.injectRxDB(),
@@ -62,7 +62,7 @@ describe('rx-vue dependency injection', () => {
     const mounted = mountWithProvider(shallowRef<RxDB>(), () => {
       // 有 provider、只是还没就绪 —— 文案必须与「压根没有 provider」区分开，
       // 否则会反过来提示用户去 call provideRxDB()，而他们正调用着它。
-      expect(() => RxDBVue.useRxDB()).toThrow('RxDB is not ready yet');
+      expect(() => RxDBVue.useRxDB()).toThrow('AiaoRX is not ready yet');
       return true;
     });
 
@@ -109,7 +109,7 @@ describe('rx-vue dependency injection', () => {
   it('throws from useRxDBRef when no provider exists', () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const Consumer = createSetupHarness(() => {
-      expect(() => RxDBVue.useRxDBRef()).toThrow('RxDB instance not found');
+      expect(() => RxDBVue.useRxDBRef()).toThrow('AiaoRX instance not found');
     });
     const wrapper = mount(Consumer);
 
@@ -236,7 +236,7 @@ describe('异步 source', () => {
 
     // 创建异常原样抛出，不包一层 —— 与 Angular / React 同语义。
     expect(seen.at(-1)).toBe(failure);
-    expect(seen.at(0)).toHaveProperty('message', expect.stringContaining('RxDB is not ready yet'));
+    expect(seen.at(0)).toHaveProperty('message', expect.stringContaining('AiaoRX is not ready yet'));
     wrapper.unmount();
   });
 

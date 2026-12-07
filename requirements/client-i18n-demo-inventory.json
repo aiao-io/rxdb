@@ -297,8 +297,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.angular.fec6700699",
-    "value": "RxDB",
+    "key": "demo.angular.0fa50a0599",
+    "value": "AiaoRX",
     "symbol": "template.text",
     "file": "apps/dev-rx-angular/src/app/components/app-sidebar.ts",
     "line": 26,
@@ -2547,8 +2547,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.angular.4abda5e889",
-    "value": "Aiao RxDB",
+    "key": "demo.angular.0fa50a0599",
+    "value": "AiaoRX",
     "symbol": "template.text",
     "file": "apps/dev-rx-angular/src/app/pages/home/home.page.html",
     "line": 4,
@@ -2556,8 +2556,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.angular.0db5d5c248",
-    "value": "Local-first application with RxDB",
+    "key": "demo.angular.575f177680",
+    "value": "Local-first application with AiaoRX",
     "symbol": "template.text",
     "file": "apps/dev-rx-angular/src/app/pages/home/home.page.html",
     "line": 5,
@@ -4968,7 +4968,7 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.angular.668ce515a6",
+    "key": "demo.angular.f6952d6d11",
     "value": "带 data-rx-replay-block 的区块：回放里只是同尺寸的占位块，这段文字不进录像。",
     "symbol": "template.text",
     "file": "apps/dev-rx-angular/src/app/pages/replay/replay.page.html",
@@ -5265,8 +5265,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.angular.a91e2c9c13",
-    "value": "仅搜索当前 RxDB 中由你创建的数据",
+    "key": "demo.angular.632dffdf82",
+    "value": "仅搜索当前 AiaoRX 中由你创建的数据",
     "symbol": "template.text",
     "file": "apps/dev-rx-angular/src/app/pages/search/search.page.html",
     "line": 4,
@@ -7137,8 +7137,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.angular.58cdc48fda",
-    "value": "Back to RxDB Demo",
+    "key": "demo.angular.5508ce206e",
+    "value": "Back to AiaoRX Demo",
     "symbol": "template.text",
     "file": "apps/dev-rx-angular/src/app/pages/working-tree/working-tree.page.html",
     "line": 58,
@@ -7992,8 +7992,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.angular.178abe196e",
-    "value": "RxDB Demo - Angular",
+    "key": "demo.angular.030fad437c",
+    "value": "AiaoRX Demo - Angular",
     "symbol": "template.text",
     "file": "apps/dev-rx-angular/src/index.html",
     "line": 5,
@@ -8361,8 +8361,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.react.fec6700699",
-    "value": "RxDB",
+    "key": "demo.react.0fa50a0599",
+    "value": "AiaoRX",
     "symbol": "AppSidebar",
     "file": "apps/dev-rx-react/src/app/components/AppSidebar.tsx",
     "line": 28,
@@ -10755,8 +10755,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.react.4abda5e889",
-    "value": "Aiao RxDB",
+    "key": "demo.react.0fa50a0599",
+    "value": "AiaoRX",
     "symbol": "HomePage",
     "file": "apps/dev-rx-react/src/app/pages/home.tsx",
     "line": 8,
@@ -10764,8 +10764,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.react.0db5d5c248",
-    "value": "Local-first application with RxDB",
+    "key": "demo.react.575f177680",
+    "value": "Local-first application with AiaoRX",
     "symbol": "HomePage",
     "file": "apps/dev-rx-react/src/app/pages/home.tsx",
     "line": 9,
@@ -13023,8 +13023,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.react.194c477673",
-    "value": "Seeded articles and comments from the current RxDB only.",
+    "key": "demo.react.215121d5d2",
+    "value": "Seeded articles and comments from the current AiaoRX only.",
     "symbol": "SearchPage",
     "file": "apps/dev-rx-react/src/app/pages/search/SearchPage.tsx",
     "line": 446,
@@ -15687,8 +15687,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.react.58cdc48fda",
-    "value": "Back to RxDB Demo",
+    "key": "demo.react.5508ce206e",
+    "value": "Back to AiaoRX Demo",
     "symbol": "WorkingTreePage",
     "file": "apps/dev-rx-react/src/app/pages/working-tree/index.tsx",
     "line": 1239,
@@ -16893,8 +16893,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.vue.fec6700699",
-    "value": "RxDB",
+    "key": "demo.vue.0fa50a0599",
+    "value": "AiaoRX",
     "symbol": "template.text",
     "file": "apps/dev-rx-vue/src/app/components/AppSidebar.vue",
     "line": 192,
@@ -18162,8 +18162,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.vue.4abda5e889",
-    "value": "Aiao RxDB",
+    "key": "demo.vue.0fa50a0599",
+    "value": "AiaoRX",
     "symbol": "template.text",
     "file": "apps/dev-rx-vue/src/pages/HomePage.vue",
     "line": 7,
@@ -18171,8 +18171,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.vue.0db5d5c248",
-    "value": "Local-first application with RxDB",
+    "key": "demo.vue.575f177680",
+    "value": "Local-first application with AiaoRX",
     "symbol": "template.text",
     "file": "apps/dev-rx-vue/src/pages/HomePage.vue",
     "line": 8,
@@ -18495,8 +18495,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.vue.194c477673",
-    "value": "Seeded articles and comments from the current RxDB only.",
+    "key": "demo.vue.215121d5d2",
+    "value": "Seeded articles and comments from the current AiaoRX only.",
     "symbol": "template.text",
     "file": "apps/dev-rx-vue/src/pages/SearchPage.vue",
     "line": 411,
@@ -19233,8 +19233,8 @@
     "status": "应用业务文案，保留原文"
   },
   {
-    "key": "demo.vue.58cdc48fda",
-    "value": "Back to RxDB Demo",
+    "key": "demo.vue.5508ce206e",
+    "value": "Back to AiaoRX Demo",
     "symbol": "template.text",
     "file": "apps/dev-rx-vue/src/pages/WorkingTreePage.vue",
     "line": 1160,

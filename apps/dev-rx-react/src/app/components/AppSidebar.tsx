@@ -25,7 +25,7 @@ export function AppSidebar() {
             aria-label='sidebar toggle'
           >
             <Database size={16} />
-            {sidebarPinned && <span id='logo-name'>RxDB</span>}
+            {sidebarPinned && <span id='logo-name'>AiaoRX</span>}
           </button>
         </div>
         <button className='btn btn-ghost btn-sm' onClick={toggleSidebar} aria-label='sidebar toggle'>

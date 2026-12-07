@@ -364,7 +364,7 @@ export const transitionMetadata = (
     metadata.foreignKeyRelations.map(d => {
       const { columnName } = d as EntityRelationManyToOneMetadata;
       if (!columnName) {
-        throw new Error(`[RxDB] ${metadata.namespace}:${metadata.name} 的外键关系 '${d.name}' 缺少 columnName`);
+        throw new Error(`[AiaoRX] ${metadata.namespace}:${metadata.name} 的外键关系 '${d.name}' 缺少 columnName`);
       }
       return columnName;
     })

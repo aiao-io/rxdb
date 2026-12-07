@@ -1,1 +1,1 @@
-chrome.devtools.panels.create('RxDB', 'icon-32.png', 'panel.html');
+chrome.devtools.panels.create('AiaoRX', 'icon-32.png', 'panel.html');

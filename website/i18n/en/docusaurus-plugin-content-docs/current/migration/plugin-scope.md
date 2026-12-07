@@ -147,7 +147,7 @@ The `storage` accessor on the plugin instance is honestly marked optional:
 
 Code that holds the plugin instance directly (instead of going through `db.storage`) needs a null check.
 
-When two storage plugin instances are installed on the same RxDB instance, the later one's whole `install()` is a no-op — there is no more `#ownsStorage`-style bookkeeping; "who installs, tears down" is guaranteed by the scope.
+When two storage plugin instances are installed on the same AiaoRX instance, the later one's whole `install()` is a no-op — there is no more `#ownsStorage`-style bookkeeping; "who installs, tears down" is guaranteed by the scope.
 
 ### The search plugin no longer calls `connect()` itself
 
@@ -162,7 +162,7 @@ When two storage plugin instances are installed on the same RxDB instance, the l
 Missing that line looks like this: the plugin stays waiting, `db.search()` throws "plugin not installed", and the console shows
 
 ```text
-[RxDB] Plugin 'search' is not installed: unsatisfied dependencies [adapter:local]
+[AiaoRX] Plugin 'search' is not installed: unsatisfied dependencies [adapter:local]
 ```
 
 Applications with route-based lazy loading should put `connect()` in the guard that enters the search page; do not expect the search plugin to bring the connection up as a side effect.

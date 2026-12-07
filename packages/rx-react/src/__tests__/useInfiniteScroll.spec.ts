@@ -302,7 +302,7 @@ describe('useInfiniteScroll', () => {
 
   it('throws when no database provider exists', () => {
     expect(() => renderHook(() => useInfiniteScroll(CursorEntity, { key: 'missing-db' }))).toThrow(
-      'No RxDB instance found, use RxDBProvider to provide one'
+      'No AiaoRX instance found, use RxDBProvider to provide one'
     );
   });
 

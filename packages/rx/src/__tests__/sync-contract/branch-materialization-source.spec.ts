@@ -51,7 +51,7 @@ afterEach(async () => {
   await Promise.all(pending.map(database => database.disconnectAll()));
 });
 
-describe('RxDB.branchMaterializationSource 槽位', () => {
+describe('AiaoRX.branchMaterializationSource 槽位', () => {
   it('没登记时取出 undefined——交给工作树去报 source_unavailable', () => {
     expect(createDatabase().getBranchMaterializationSource()).toBeUndefined();
   });

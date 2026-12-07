@@ -23,7 +23,7 @@ export function withSqliteGraphRepositories(options: WaSqliteOptions): WaSqliteO
 
 export default () => {
   const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  if (!isBrowser) throw new Error('RxDB setup requires a browser platform');
+  if (!isBrowser) throw new Error('AiaoRX setup requires a browser platform');
 
   // 使用 PlatformLocation.getBaseHrefFromDOM() 获取 base href
   // 这是 Angular 官方推荐的方式，直接从 DOM 读取 <base href>

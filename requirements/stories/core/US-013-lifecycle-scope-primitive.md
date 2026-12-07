@@ -23,7 +23,7 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** rx 核心与插件的开发者
+**作为** AiaoRX 核心与插件的开发者
 **我想要** 一个「获取资源时就同时登记它的释放方式，作用域结束时逆序自动释放」的原语
 **以便** 新增一处资源获取时**没有地方**可以忘记写它的释放，而不是靠我记得在 `destroy()` 里补对称的一半
 
@@ -149,7 +149,7 @@ INVEST 检查清单:
 | 方案                            | 主要风险                                                                                                                   | 结论        |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | `LifecycleScope` + `acquire()`  | `acquire` 对「把实体推进 `config.entities` 数组」这类**注册**型副作用略显勉强                                              | ✅ **推荐** |
-| `ResourceScope` + `acquire()`   | 同上；且「resource」在 rx 里已被适配器/存储语境占用                                                                        | ❌          |
+| `ResourceScope` + `acquire()`   | 同上；且「resource」在 AiaoRX 里已被适配器/存储语境占用                                                                    | ❌          |
 | 保留 `EffectScope` + `effect()` | 与 Vue 3.5 的 `EffectScope`/`effectScope()`、Angular 的 `effect()` 同名不同义；`rx-vue` 中一个文件同时 import 两者必然混淆 | ❌          |
 
 方法名一并冻结：`acquire()` / `child()` / `dispose()`；
@@ -214,7 +214,7 @@ INVEST 检查清单:
 `getEntries()` 照搬这个形状，读的是 `this` 已经持有的东西，一条跨实例登记都不需要。
 
 真正的收益在**测试口径**。cordis 的 `packages/core/tests/dispose.spec.ts:53-68` 是在**释放之前**
-直接断言树形的；rx 这边若没有读出口，AC#9 / AC#10 只能先造带副作用的 disposer、释放、再断言序列。
+直接断言树形的；AiaoRX 这边若没有读出口，AC#9 / AC#10 只能先造带副作用的 disposer、释放、再断言序列。
 有了 AC#9b，同一个状态先验结构再验顺序，两条 AC 失败时指向的缺陷也就分得开：
 结构错 = 登记时挂错父；顺序错 = 释放时排序错。
 
@@ -319,10 +319,10 @@ cordis 的 `Fiber.effect()`（`packages/core/src/fiber.ts`）是同类原语的�
 **收集 / 逆序 / 异步等待 / 嵌套** 四项语义可以直接借鉴。**不要**连带引入它的另外三样东西：
 
 - `FiberState` 六态与 epoch 重激活——那是插件加载态，属 US-014 / US-015 系列的范围
-- `getTraceable` 的 Proxy 追踪——rx 已有 `EntityProxy` 一层代理，再叠一层会让栈与调试同时变糟
+- `getTraceable` 的 Proxy 追踪——AiaoRX 已有 `EntityProxy` 一层代理，再叠一层会让栈与调试同时变糟
 - `composeError` / `buildOuterStack` 长栈——可独立交付的诊断增强，不在本故事
 
-同样**不要**把 cordis 作为运行时依赖引入：它是 0.x 且自述 API 未稳定，而 rx 要发布的公开包数量众多。
+同样**不要**把 cordis 作为运行时依赖引入：它是 0.x 且自述 API 未稳定，而 AiaoRX 要发布的公开包数量众多。
 
 ### 公开类型的形状
 

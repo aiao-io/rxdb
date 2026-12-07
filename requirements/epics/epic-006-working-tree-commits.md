@@ -10,7 +10,7 @@ owner: jimmy
 
 ## 愿景
 
-把 RxDB 的本地变更组织成 Git 式工作流：用户刷新页面、重启应用或意外关闭后，工作树、当前提交和历史恢复结果仍然存在且语义一致，且不引入 Git 的远程仓库、权限与代码评审。
+把 AiaoRX 的本地变更组织成 Git 式工作流：用户刷新页面、重启应用或意外关闭后，工作树、当前提交和历史恢复结果仍然存在且语义一致，且不引入 Git 的远程仓库、权限与代码评审。
 
 **v1 不做暂存区。** 隔离一条工作线用**分支**——要就 `mergeBranch()`，不要就 `removeBranch()`；
 `commit(message)` 把 HEAD 之后的**全部**工作树变更打成一个提交点，不提供「只提交其中一部分」。
@@ -86,7 +86,7 @@ owner: jimmy
 「编辑器里还没保存的内容」，而是「磁盘上编译器真的能读到的内容」。在编辑器里改了没按 Ctrl+S，
 `git status` 看不见它——git 只看磁盘。
 
-对照到 RxDB，「查询真的能读到的内容」是**主库业务表**，因为 `db.find()` 读的是它；
+对照到 AiaoRX，「查询真的能读到的内容」是**主库业务表**，因为 `db.find()` 读的是它；
 `@aiao/rx-plugin-workspace` 的 IndexedDB 草稿对应的是**编辑器未保存 buffer**，Git 从来不管这一层。
 因此本 Epic 的分层是：
 
@@ -467,7 +467,7 @@ patch / inverse patch 换成新的完整快照、`type` 按 baseline 与新值�
 
 ### raw SQL / adapter 直写的 bypass 门禁判定
 
-上表的登记只能约束 RxDB **自己的内部路径**。[`rawQuery?()`](../../packages/rx/src/rx-adapter.ts) 是 `IRxDBAdapter`
+上表的登记只能约束 AiaoRX **自己的内部路径**。[`rawQuery?()`](../../packages/rx/src/rx-adapter.ts) 是 `IRxDBAdapter`
 的**公开可选原语**，用途明确包含绕过 ORM 的条件 UPDATE，6 个 v1 后端全部实现（SQLite 五家共用
 `RxDBAdapterSqliteBase`，PGlite 单独实现）。**「启用后 rawQuery 整体只读」不可行**：
 [`@aiao/rx-plugin-search`](../../packages/rx-plugin-search/src/core/fts5-runtime.ts) 的 FTS5 建表与回填本身就走
@@ -509,7 +509,7 @@ raw 写路径，先补一条能证明身份的传递通道，判据见 `git show
 
 **能力边界（写进公开文档，不假装拦得住）**：本门禁只覆盖**经 adapter 的 `rawQuery`** 与 adapter 公开批量写方法。
 绕过 adapter 的外部数据库句柄——另开 `sqlite3` 连接、直接打开 OPFS 文件、用 psql 连 PGlite——**拦不住**，v1 也不承诺
-拦得住；启用提交能力的数据库必须在文档中声明「业务表只能经 RxDB 写入」。数据库 trigger fail-closed 是唯一能拦住外部
+拦得住；启用提交能力的数据库必须在文档中声明「业务表只能经 AiaoRX 写入」。数据库 trigger fail-closed 是唯一能拦住外部
 句柄的方案，但受信标记的载体在 6 个后端不统一（PGlite 用 session GUC、SQLite 侧需 temp table 或 pragma 承载），
 且每张版本化表要挂 3 个 trigger，留作后续故事，不在本 Epic 范围内。
 
@@ -1037,7 +1037,7 @@ US-312 提供分支对比与合并覆盖预览，US-313 提供完整只读数据
 - **暂存区（index / staging area）与任何形式的选择性提交**（已裁决）：v1 没有 stage / unstage，
   `commit(message)` 只能提交当前分支工作树的**全部**未提交变更，没有子集、没有字段级或行级部分暂存。
   隔离一条工作线的唯一手段是**分支**：`createBranch()` → 改 → 要就 `mergeBranch()`、不要就 `removeBranch()`。
-  理由是 RxDB 已有的分支能力覆盖了绝大多数「先隔离再决定」的场景，而暂存区要额外背上
+  理由是 AiaoRX 已有的分支能力覆盖了绝大多数「先隔离再决定」的场景，而暂存区要额外背上
   依赖闭包与环检测、staged snapshot 冻结、commit 后的 residual rebase、`HEAD ↔ index` 第二条 diff 轴
   以及第三个 revision——这些复杂度全部为「一次只提交一部分」这一个能力服务，性价比不成立。
   **已知代价**：commit 因此对并发编辑敏感，另一个 Tab 在 status 与 commit 之间 `save()` 会让本次 commit

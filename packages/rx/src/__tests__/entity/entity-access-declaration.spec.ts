@@ -355,7 +355,7 @@ describe('US-029 AC#2 规则形式的配置错误', () => {
     expect(violations[0].message).toMatch(/EdgeRepository[\s\S]*边表的写不经门面写入口/);
   });
 
-  it('RxDB.init() 汇总后抛错，消息带实体名、键与原因', () => {
+  it('AiaoRX.init() 汇总后抛错，消息带实体名、键与原因', () => {
     @Entity({
       name: 'BadScope',
       properties: [{ name: 'tenantId', type: PropertyType.string, nullable: true }],

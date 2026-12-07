@@ -293,7 +293,7 @@ AC#10 的关闭：阶段 A 一侧已验——未声明 `manualOrder` 的实体�
 | 15  | `manual-order-group.spec.ts`「AC#15 分组实体的 reorder()」（含 `staleTarget` / `notFound` / `PermissionDeniedError`）、契约套件「组内移动…跨组移到两邻之间…」「跨组追加到目标组末尾…」「邻居不同组报 staleTarget…」                                                                                                                                        |
 | 16  | `manual-order-group.spec.ts`「AC#16 改分组字段的用户写入追加到新组末尾」、`manual-order-primary.spec.ts`（remote-only / QueryCache 主端改组缺键报 `unsupportedPrimary`、零写）、契约套件「分组：boolean completed…」（含 `mergeChanges` 原样落库）                                                                                                         |
 
-阶段 B 的证据（三端用例同名；real spec 用真实组件 + 内存 RxDB，e2e 用 Playwright 在 canvas 场景树上取手柄坐标真实拖拽，刷新后再读）：
+阶段 B 的证据（三端用例同名；real spec 用真实组件 + 内存 AiaoRX，e2e 用 Playwright 在 canvas 场景树上取手柄坐标真实拖拽，刷新后再读）：
 
 | AC  | 测试                                                                                                                                                                                                                                                                                                                          |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

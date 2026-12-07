@@ -1,6 +1,6 @@
 ---
 id: US-216
-title: 参考后端以 RxDB 引擎实现：后端可初始化 RxDB、前后端共享 schema 与查询逻辑
+title: 参考后端以 AiaoRX 引擎实现：后端可初始化 AiaoRX、前后端共享 schema 与查询逻辑
 status: Done
 priority: Medium
 epic: epic-004-future-features
@@ -13,18 +13,18 @@ tags: [adapter, http, server, node, pglite, shared-domain]
 INVEST 检查清单:
 - [x] Independent: 前置 US-212 / US-213 / US-214 / US-215 / US-023 全部 Done。本故事只动 `apps/` 下两个 demo 项目 + 新建共享模块，不改 `packages/` 生产代码
 - [x] Negotiable: 共享模块位置与命名、阶段 B 的 SSE 接线细节、pglite 落盘路径可协商；「wire 协议逐字不变（server.spec.ts + dev-rx-http-e2e 全绿）」「前端行为零变化」不可协商
-- [x] Valuable: 协议语义只有一份实现（引擎的 RuleGroup 编译）；后端直接用 RxDB 的类型安全仓储与 rxjs 查询能力，照抄 http-protocol.md 实现后端的开发者不必复制 SQL
+- [x] Valuable: 协议语义只有一份实现（引擎的 RuleGroup 编译）；后端直接用 AiaoRX 的类型安全仓储与 rxjs 查询能力，照抄 http-protocol.md 实现后端的开发者不必复制 SQL
 - [x] Estimable: 阶段 A / B 各自可估（A ≈ 共享模块 + 全端点迁移，B ≈ SSE 事件驱动 + 控制端点 + 落盘）
 - [x] Small: 体量偏大，按「大故事分阶段」拆 A / B（同一文件、同一条状态）
 - [x] Testable: server.spec.ts 端点级契约 + dev-rx-http-e2e 套件是验收主体（US-213 套件测的是适配器 vs 其自有 reference-server，本故事不触碰，只作回归）；每条 AC 都有可执行的用例
 -->
 
-# 用户故事：参考后端以 RxDB 引擎实现
+# 用户故事：参考后端以 AiaoRX 引擎实现
 
 ## 作为/我想要/以便
 
-**作为** 照 [http-protocol.md](../../../website/docs/adapters/http-protocol.md) 实现自己后端、并希望在后端复用 RxDB 查询能力的开发者
-**我想要** 参考后端本身就是「后端初始化 RxDB」的活样板——七个协议端点由 RxDB 的 Repository / EntityManager 实现、SSE 变更通知由 RxDB 事件驱动、Recipe 实体与前端共享同一份 schema 定义
+**作为** 照 [http-protocol.md](../../../website/docs/adapters/http-protocol.md) 实现自己后端、并希望在后端复用 AiaoRX 查询能力的开发者
+**我想要** 参考后端本身就是「后端初始化 AiaoRX」的活样板——七个协议端点由 AiaoRX 的 Repository / EntityManager 实现、SSE 变更通知由 AiaoRX 事件驱动、Recipe 实体与前端共享同一份 schema 定义
 **以便** 协议语义不再由两份实现各自维护，且我能照抄这个后端：同一套实体定义、同一个 `repo.find()` 查询方法、同一段 rxjs 组合计算，在前后端两端都能执行
 
 ## 问题现状
@@ -51,7 +51,7 @@ Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modul
 （前端的 [recipe.ts](../../../apps/dev-rx-http/src/app/recipe.ts) 只是 re-export）。字段名被协议文档的示例 curl 钉死，
 单一来源让文档里的示例不会因漏改一处而成为跑不通的伪代码。实体级同步策略的处理见 D1。
 
-### 病灶三：「后端不能初始化 RxDB」这个前提并不存在
+### 病灶三：「后端不能初始化 AiaoRX」这个前提并不存在
 
 核心包 [@aiao/rx](../../../packages/rx/package.json) 的依赖只有 `rxjs` / `uuid` / `type-fest` / `@aiao/utils`，
 零 DOM 依赖；查询面全部是 Observable——[`Repository.find()`](../../../packages/rx/src/repository/Repository.ts)
@@ -89,9 +89,9 @@ Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modul
 
 - 新建共享领域模块 `modules/recipes-domain`：Recipe schema 常量单一来源 +
   共享的 `Recipe` 类（装饰器声明前端 QueryCache 策略，后端用实例级覆盖，见 D1）+ 共享的查询函数与 rxjs 组合（被两端 demo 实际调用，A9）
-- 后端 [dev-rx-http-server](../../../apps/dev-rx-http-server/) 初始化 RxDB（pglite 适配器，Node 26），
+- 后端 [dev-rx-http-server](../../../apps/dev-rx-http-server/) 初始化 AiaoRX（pglite 适配器，Node 26），
   七个协议端点改为 Repository / EntityManager 实现
-- SSE 变更通知由 RxDB 实体事件（`ENTITY_LOCAL_CREATE` / `ENTITY_LOCAL_UPDATE` / `ENTITY_LOCAL_REMOVE`）驱动
+- SSE 变更通知由 AiaoRX 实体事件（`ENTITY_LOCAL_CREATE` / `ENTITY_LOCAL_UPDATE` / `ENTITY_LOCAL_REMOVE`）驱动
 - `__control/*` 全部适配新存储层；确定性种子经新路径写入；pglite 文件落盘（B3）
 - 前端 demo 切换到共享实体，wire 行为逐字不变
 - 参考后端 README 随之修订（B6）：「零依赖」一节改为如实声明新增依赖，照抄者须知
@@ -238,7 +238,7 @@ demo 的变更通知开关就是留给这类实验的。
 外部 pub/sub 实体粒度失效广播——各进程的订阅靠失效重查，**无本地增量**（D8 模型的 server-to-server 版）；
 要么主从复制——secondary 进程用引擎既有 Full-sync 机制（`pullChanges` / `mergeChanges`）把 changelog
 复制进**各自本地实例**，订阅回到真本地增量（本地事件驱动），读扩容 + SSE 本地广播，代价是复制延迟与单写者。
-两条路都要求每个进程持有自己的 RxDB 实例，单机多 Node 与跨机分布式同理。
+两条路都要求每个进程持有自己的 AiaoRX 实例，单机多 Node 与跨机分布式同理。
 
 **浏览器专属机制一律不生效**：跨 tab 协调（`RxDBTabsGateway`，BroadcastChannel + Web Locks）用
 `multiInstance: false` 显式关闭——该开关的既有先例就是「单 realm 且没有这些 Web API」的微信小程序逻辑层
@@ -249,10 +249,10 @@ demo 的变更通知开关就是留给这类实验的。
 
 ## 交付阶段
 
-| 阶段 | 内容                                                                                                           | 关闭条件                                                          | 状态 |
-| :--- | :------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------- | ---- |
-| A    | 共享模块 + 后端 RxDB 装配（pglite memory）+ 确定性种子 + **七个协议端点全部**迁移（读+写一体）+ 前端切共享实体 | AC A1–A10 全绿；server.spec.ts 断言内容不变 + 既有 e2e 零差异     | ✅   |
-| B    | SSE 改事件驱动 + `__control/*` 适配 + 文件落盘 + 退役手写 SQL + README 修订                                    | AC B1–B6 全绿；`rule-group-to-sql.ts` / `recipes-store.ts` 已删除 | ✅   |
+| 阶段 | 内容                                                                                                             | 关闭条件                                                          | 状态 |
+| :--- | :--------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------- | ---- |
+| A    | 共享模块 + 后端 AiaoRX 装配（pglite memory）+ 确定性种子 + **七个协议端点全部**迁移（读+写一体）+ 前端切共享实体 | AC A1–A10 全绿；server.spec.ts 断言内容不变 + 既有 e2e 零差异     | ✅   |
+| B    | SSE 改事件驱动 + `__control/*` 适配 + 文件落盘 + 退役手写 SQL + README 修订                                      | AC B1–B6 全绿；`rule-group-to-sql.ts` / `recipes-store.ts` 已删除 | ✅   |
 
 ## 验收标准
 
@@ -294,10 +294,10 @@ demo 的变更通知开关就是留给这类实验的。
 - **订阅协调（D8）的实现落点**：SSE 广播订阅 `ENTITY_LOCAL_CREATE / UPDATE / REMOVE` 三个事件即可——
   事件载荷带实体名与 namespace（[rx-events.ts](../../../packages/rx/src/rx-events.ts) 的 `EntityLocalCreatedEvent` 等三个事件类），
   正是 `broadcastChange({ entity, clientId })` 需要的字段。覆盖范围与现行后端同判据：
-  只有经本 RxDB 实例落库的行变更才产生事件，外部进程直写数据库文件不会被广播。
+  只有经本 AiaoRX 实例落库的行变更才产生事件，外部进程直写数据库文件不会被广播。
 - **D4 的时间戳机制确认点**：`EntityBase` 声明 `readonly createdAt/updatedAt: Date`，wire 上是 ISO 字符串。
   实现阶段先写一个「时间戳归属」用例（服务端写 → 回执 `updatedAt` 是服务端时钟且非入参），再按结果选盖章机制。
-- **`reset` 的语义**：销毁 RxDB 实例 → 删 `dataDir` → 重建 → 经引擎写种子。
+- **`reset` 的语义**：销毁 AiaoRX 实例 → 删 `dataDir` → 重建 → 经引擎写种子。
   `__control/reset` 的广播与 `HEAD` 行为必须保持（现行 README 里它们有明确的契约）。
   实例热替换的并发语义：在途请求与 SSE 连接要么看见旧实例、要么看见新实例，不存在半替换态；
   替换点收口后旧实例 `destroy`（释放 pglite 句柄）。
@@ -317,7 +317,7 @@ demo 的变更通知开关就是留给这类实验的。
 | 文件                                                                                                                      | 阶段 | 说明                                                                    |
 | ------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------- |
 | `modules/recipes-domain/`（新建）                                                                                         | A    | schema 常量 + `Recipe` 类 + 共享查询函数 / rxjs 组合（A9 两端实际调用） |
-| [apps/dev-rx-http-server/src/](../../../apps/dev-rx-http-server/src/) 新增 RxDB 装配模块                                  | A    | 后端 `RxDB` + pglite 初始化，替代 `db.ts` 的直接 `DatabaseSync` 路径    |
+| [apps/dev-rx-http-server/src/](../../../apps/dev-rx-http-server/src/) 新增 AiaoRX 装配模块                                | A    | 后端 `RxDB` + pglite 初始化，替代 `db.ts` 的直接 `DatabaseSync` 路径    |
 | `apps/dev-rx-http-server/src/recipes-store.ts`                                                                            | B    | 删除；读+写路径已在 A 全迁到 Repository / EntityManager                 |
 | `apps/dev-rx-http-server/src/rule-group-to-sql.ts`                                                                        | B    | 删除；翻译职责回引擎（D6）                                              |
 | [apps/dev-rx-http-server/src/change-feed.ts](../../../apps/dev-rx-http-server/src/change-feed.ts) / change-subscribers.ts | B    | 广播改由 `rxdb.addEventListener` 驱动，SSE 传输层不动                   |

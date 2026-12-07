@@ -1,5 +1,5 @@
 /**
- * @fileoverview RxDB DevTools 集成包 —— 页面侧连接器与 `window.postMessage` 线协议。
+ * @fileoverview AiaoRX DevTools 集成包 —— 页面侧连接器与 `window.postMessage` 线协议。
  *
  * @remarks
  * 入口导出的是**协议的完整表面**：连接器 + 消息类型 + 类型守卫 + 消息工厂。

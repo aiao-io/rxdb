@@ -305,7 +305,7 @@ describe('第二轮评审：真实 SearchHandle 与 React 生命周期', () => {
     expect(control.search).not.toHaveBeenCalled();
   });
 
-  it.each(['missing-plugin', 'not-installed'] as const)('真实 RxDB 的 %s 不伪装 empty，交给异常边界', async mode => {
+  it.each(['missing-plugin', 'not-installed'] as const)('真实 AiaoRX 的 %s 不伪装 empty，交给异常边界', async mode => {
     const db = database(`review-round2-search-${mode}`);
     if (mode === 'not-installed') db.use(rxDBPluginSearch);
     const caught = vi.fn();

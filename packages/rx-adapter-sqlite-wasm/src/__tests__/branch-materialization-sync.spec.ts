@@ -618,7 +618,7 @@ describe('metadata-only 远端分支的首次物化（官方 sync + working-tree
   );
 
   it(
-    '进程重启：换一个 RxDB 实例打开同一个持久化库，从 durable staging 续传',
+    '进程重启：换一个 AiaoRX 实例打开同一个持久化库，从 durable staging 续传',
     async () => {
       const state = createRemoteState();
       const dbName = uniqueDbName();

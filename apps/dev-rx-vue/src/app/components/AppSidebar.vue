@@ -196,7 +196,7 @@ const { sidebarPinned, toggleSidebar } = useAppService();
             id="logo-name"
             v-if="sidebarPinned"
           >
-            RxDB
+            AiaoRX
           </span>
         </button>
       </div>

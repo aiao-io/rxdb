@@ -183,7 +183,7 @@ describe('抖音 host 接入客户端', () => {
     expect(() =>
       assertMiniProgramRuntimeCapabilities({ moduleFactory, wasmRuntime: {} as MiniProgramWasmRuntime, host })
     ).toThrow(
-      '抖音小程序运行时缺少 RxDB 必需能力: TTWebAssembly.instantiate, tt.getFileSystemManager, tt.getEnvInfoSync().common.USER_DATA_PATH'
+      '抖音小程序运行时缺少 AiaoRX 必需能力: TTWebAssembly.instantiate, tt.getFileSystemManager, tt.getEnvInfoSync().common.USER_DATA_PATH'
     );
   });
 

@@ -106,7 +106,7 @@ describe('DevToolsConnector', () => {
       expect(msg.payload).toEqual({ protocolVersion: 2, capabilities: 'full' });
     });
 
-    it('MUST subscribe to RxDB events', () => {
+    it('MUST subscribe to AiaoRX events', () => {
       const rxdb = createMockRxDB();
       connector.init(rxdb);
 
@@ -204,7 +204,7 @@ describe('DevToolsConnector', () => {
       expect(connector.connected).toBe(false);
     });
 
-    it('MUST disconnect RxDB instances and reply with result', async () => {
+    it('MUST disconnect AiaoRX instances and reply with result', async () => {
       const disconnectAll = vi.fn().mockResolvedValue(undefined);
       connector.disconnect();
       vi.restoreAllMocks();
@@ -436,7 +436,7 @@ describe('DevToolsConnector', () => {
       });
     });
 
-    it('MUST report RxDB 未初始化 once the observed instance has been detached', async () => {
+    it('MUST report AiaoRX 未初始化 once the observed instance has been detached', async () => {
       const rxdb = createMockRxDB();
       connector.init(rxdb);
       const send = (type: string, payload: unknown): void => {
@@ -458,7 +458,7 @@ describe('DevToolsConnector', () => {
       expect(dataMsgs).toHaveLength(1);
       expect(dataMsgs[0][0].payload).toEqual({
         entityName: 'User',
-        error: 'RxDB 未初始化',
+        error: 'AiaoRX 未初始化',
         data: [],
         _meta: { errorCode: 'RX_NOT_READY' }
       });
@@ -708,7 +708,7 @@ describe('DevToolsConnector', () => {
 
         sendCommand(type, payload);
 
-        expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('RxDB 未初始化'));
+        expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('AiaoRX 未初始化'));
       }
     );
   });

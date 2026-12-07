@@ -187,7 +187,7 @@ tags: [domain, board, angular, react, vue, ui]
 产生 US-536 AC#7 的三次撤销。历史入口沿 US-302 反转本次会话内最近的变更事务，不按实体或操作类型跳过
 板 / 列删除、标签定义管理等后来操作；只剩一个页面时刷新，此前的事务不再可撤销。看板保存横跨 task 与
 `task_label`，三端都用数据库级 history（仓储级范围会抛 `RxDBCrossScopeTransactionError`）；看板使用独立的
-RxDB 实例，它的历史不包含宿主其他页面的写入。
+AiaoRX 实例，它的历史不包含宿主其他页面的写入。
 
 **恢复入口不等于覆盖当前库。** 首轮持久化闭环使用 sqlite-wasm 主线程 `vfs: 'idb'`。首次打开在 `connect()`
 与装载演示数据前选择恢复；已连接时，确认后断开、恢复到新库名、整页重载，读回成功才保存新的活动位置。
@@ -195,7 +195,7 @@ RxDB 实例，它的历史不包含宿主其他页面的写入。
 重载，不会与新库共用网关。
 
 **三端宿主。** 现有 `dev-rx-{angular,react,vue}` 各加一个看板页与 e2e 用例。看板页是绑定包的外壳（启动选择 / 工具栏 /
-恢复编排，见 US-537），每个看板库是独立的 RxDB 实例：sqlite-wasm 主线程 `vfs: 'idb'`、库名由外壳分配、看板实体在 `board`
+恢复编排，见 US-537），每个看板库是独立的 AiaoRX 实例：sqlite-wasm 主线程 `vfs: 'idb'`、库名由外壳分配、看板实体在 `board`
 命名空间，启动选择之后才创建并连接，绑定经自己的注入入口拿到这个实例，不复用宿主的 `provideRxDB`。宿主主实例用的是 OPFS 专用 Worker / IDB SharedWorker
 （备份返回 `unsupported_combination`），注册了 rx-test 的 `Task`，Todo 页还有数据库级撤销；独立实例让看板的存储、
 实体与撤销历史都不与之相交。整页重载式切换会重载整个宿主应用。

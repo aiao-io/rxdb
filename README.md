@@ -1,6 +1,6 @@
 <div align="center">
 
-# RxDB
+# AiaoRX
 
 [![PR CI](https://github.com/aiao-io/rx/actions/workflows/pr.yml/badge.svg?branch=main)](https://github.com/aiao-io/rx/actions/workflows/pr.yml)
 [![npm](https://img.shields.io/npm/v/@aiao/rx)](https://www.npmjs.com/package/@aiao/rx)
@@ -32,11 +32,11 @@ Chinese readers can use the [简体中文 README](README.zh-CN.md).
 | React     | [rx.aiao.io/demo/react](https://rx.aiao.io/demo/react)     |
 | Vue       | [rx.aiao.io/demo/vue](https://rx.aiao.io/demo/vue)         |
 
-## What problem does RxDB solve?
+## What problem does AiaoRX solve?
 
 Web applications often maintain database schemas, TypeScript types, state management, client-server communication, and offline behavior separately. A change in one layer then requires manual updates in several others.
 
-RxDB brings these concerns together around one model declaration. The same entity definition drives database access, queries, changes, generated client code, and UI integration. This is useful for offline-first applications, rich data models, and strongly typed teams working across multiple frameworks.
+AiaoRX brings these concerns together around one model declaration. The same entity definition drives database access, queries, changes, generated client code, and UI integration. This is useful for offline-first applications, rich data models, and strongly typed teams working across multiple frameworks.
 
 ## Core capabilities
 

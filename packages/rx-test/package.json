@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rx-test",
   "version": "0.0.28",
-  "description": "Cross-framework fixtures and test utilities for Aiao RxDB packages.",
+  "description": "Cross-framework fixtures and test utilities for AiaoRX packages.",
   "homepage": "https://rx.aiao.io/docs/frameworks",
   "bugs": {
     "url": "https://github.com/aiao-io/rx/issues"

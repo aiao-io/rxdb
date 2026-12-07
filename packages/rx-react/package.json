@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rx-react",
   "version": "0.0.28",
-  "description": "React integration for Aiao RxDB reactive data.",
+  "description": "React integration for AiaoRX reactive data.",
   "homepage": "https://rx.aiao.io/docs/frameworks/react",
   "bugs": {
     "url": "https://github.com/aiao-io/rx/issues"

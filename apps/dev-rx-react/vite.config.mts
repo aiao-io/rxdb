@@ -27,7 +27,7 @@ const pwaOptions: Partial<VitePWAOptions> = {
         purpose: 'any maskable'
       }
     ],
-    name: 'RxDB React PWA',
+    name: 'AiaoRX React PWA',
     short_name: 'rxdb',
     theme_color: '#ffffff'
   },

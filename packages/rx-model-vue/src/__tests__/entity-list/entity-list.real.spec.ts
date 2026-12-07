@@ -1402,7 +1402,7 @@ describe('EntityList（真实组件）', () => {
     expect(el.textContent).not.toContain('+ 新增');
   });
 
-  it('键盘：无历史时 Ctrl+Z / Ctrl+Shift+Z 不拦截（独立 RxDB 实例）', async () => {
+  it('键盘：无历史时 Ctrl+Z / Ctrl+Shift+Z 不拦截（独立 AiaoRX 实例）', async () => {
     // 共享 rxdb 的历史变更日志跨用例只增不减，canUndo 不可控；
     // 用全新实例保证 undoCount 从 0 开始；用完 destroy 解除实体类全局绑定，
     // 否则后续用例 new Todo() 会撞上「multiple RxDB instances」。

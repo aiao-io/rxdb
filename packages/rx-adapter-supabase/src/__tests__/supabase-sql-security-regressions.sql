@@ -3878,7 +3878,7 @@ BEGIN
   WHERE (item->>'rlsEnabled')::boolean IS NOT TRUE;
   PERFORM rxdb_sql_regression.assert_true(
     v_rls_disabled IS NULL,
-    pg_catalog.format('production-change-grants: the adapter RLS self-check must pass on RxDB tables: %s', v_rls_disabled)
+    pg_catalog.format('production-change-grants: the adapter RLS self-check must pass on AiaoRX tables: %s', v_rls_disabled)
   );
 
   -- 10. 开 RLS 之后读取照旧
@@ -5694,7 +5694,7 @@ BEGIN
 END;
 $$;
 
--- US-225 AC#18：生产库从旧版本升级（迁移指南第 2 步）。以属主身份把 RxDB 对象退回升级前的样子：
+-- US-225 AC#18：生产库从旧版本升级（迁移指南第 2 步）。以属主身份把 AiaoRX 对象退回升级前的样子：
 -- 没有所有者表、日志表没有 bucket 列、日志表在 Realtime 发布里、01 的整库授权留下的日志与分支表权限、
 -- 协议函数对 PUBLIC 与 anon 开放。再在 public 下建一张预先收紧权限的业务表：只给 authenticated 两列的读权限，成本列谁都读不到
 CREATE FUNCTION rxdb_sql_regression.prepare_sync_access_upgrade()
@@ -5742,7 +5742,7 @@ BEGIN
 END;
 $$;
 
--- US-225 AC#18：升级只动 RxDB 自己的对象。业务表的权限原样保留，RxDB 对象达到生产模型
+-- US-225 AC#18：升级只动 AiaoRX 自己的对象。业务表的权限原样保留，AiaoRX 对象达到生产模型
 CREATE FUNCTION rxdb_sql_regression.test_sync_access_upgrade()
 RETURNS void
 LANGUAGE plpgsql
@@ -6109,7 +6109,7 @@ ROLLBACK TO SAVEPOINT caller_grants_default;
 \endif
 
 -- US-225 AC#18：生产库从旧版本升级。按迁移指南第 2 步的顺序执行参考 SQL，随外层 ROLLBACK 撤销。
--- 必须放在最后：它把 RxDB 对象先退回升级前的样子，前面的用例都不该看到这个中间状态
+-- 必须放在最后：它把 AiaoRX 对象先退回升级前的样子，前面的用例都不该看到这个中间状态
 SELECT :'test_case' IN ('all', 'sync-access-upgrade') AS run_sync_access_upgrade \gset
 \if :run_sync_access_upgrade
 SELECT rxdb_sql_regression.prepare_sync_access_upgrade();

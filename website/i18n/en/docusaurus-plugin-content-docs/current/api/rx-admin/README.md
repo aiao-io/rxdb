@@ -1,6 +1,6 @@
 # rx-admin
 
-Framework-independent admin-shell state for Aiao RxDB. It provides preferences, themes, layouts, tabs, shortcuts, command palette state, storage helpers, widgets, and the shared i18n wiring used by the Angular, React, and Vue templates.
+Framework-independent admin-shell state for AiaoRX. It provides preferences, themes, layouts, tabs, shortcuts, command palette state, storage helpers, widgets, and the shared i18n wiring used by the Angular, React, and Vue templates.
 
 The package owns state and contracts. Framework packages render the shell and connect lifecycle events to their native reactive systems.
 
@@ -40,7 +40,7 @@ pnpm  nx test rx-admin --run
 
 Read the [English admin-shell guide](https://rx.aiao.io/en/docs/admin-shell/) and the [Chinese mirror](https://github.com/aiao-io/rx/blob/main/packages/rx-admin/README.zh-CN.md) for template setup.
 
-Aiao RxDB 管理后台的共享外壳状态。
+AiaoRX 管理后台的共享外壳状态。
 
 ## Classes
 

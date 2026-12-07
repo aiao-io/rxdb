@@ -101,7 +101,7 @@ const retryProbePlugin: Plugin = () => ({
 /** 贡献方的能力认领行；它与迁移同链，因此也会被认领执行权。 */
 const RETRY_PROBE_CLAIM_ROW = capabilityWatermarkName(retryProbeContribution);
 
-describe('RxDB 连接、迁移与插件生命周期', () => {
+describe('AiaoRX 连接、迁移与插件生命周期', () => {
   it('registers and retrieves repository configuration', () => {
     const database = createDatabase();
     const repositoryConfig = database.getRepositoryConfig('Repository');
@@ -543,13 +543,13 @@ describe('RxDB 连接、迁移与插件生命周期', () => {
     database.init();
 
     await vi.waitFor(() => {
-      expect(consoleError).toHaveBeenCalledWith("[RxDB] Plugin 'asyncCoverage' install failed:", installFailure);
+      expect(consoleError).toHaveBeenCalledWith("[AiaoRX] Plugin 'asyncCoverage' install failed:", installFailure);
     });
     expect(consoleWarn).toHaveBeenCalledWith('plugin already installed');
     expect(vi.mocked(asyncFactory)).toHaveBeenCalledTimes(1);
     expect(asyncPlugin.install).toHaveBeenCalledTimes(1);
     expect(consoleError).toHaveBeenCalledWith(
-      "[RxDB] Plugin 'syncCoverage' install failed:",
+      "[AiaoRX] Plugin 'syncCoverage' install failed:",
       synchronousInstallFailure
     );
 
@@ -557,7 +557,7 @@ describe('RxDB 连接、迁移与插件生命周期', () => {
 
     await disposeDatabase(database);
 
-    expect(consoleError).toHaveBeenCalledWith("[RxDB] Plugin 'asyncCoverage' destroy failed:", destroyFailure);
+    expect(consoleError).toHaveBeenCalledWith("[AiaoRX] Plugin 'asyncCoverage' destroy failed:", destroyFailure);
   });
 
   it('init 之后 use() 立即安装插件，install/destroy 保持对称', async () => {
@@ -595,7 +595,7 @@ describe('RxDB 连接、迁移与插件生命周期', () => {
     database.init();
 
     expect(() => database.use(factory)).not.toThrow();
-    expect(consoleError).toHaveBeenCalledWith("[RxDB] Plugin 'lateFailure' install failed:", installFailure);
+    expect(consoleError).toHaveBeenCalledWith("[AiaoRX] Plugin 'lateFailure' install failed:", installFailure);
     await expect(database.connect('local')).rejects.toBe(installFailure);
 
     await disposeDatabase(database);

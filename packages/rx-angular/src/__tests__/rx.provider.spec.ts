@@ -46,7 +46,7 @@ describe('rx.provider', () => {
       expectTypeOf(provideRxDB).toEqualTypeOf<(source: RxDBSource) => EnvironmentProviders>();
     });
 
-    it('should provide RxDB instance using factory function', () => {
+    it('should provide AiaoRX instance using factory function', () => {
       const mockRxDB = createMockRxDB();
       const factory = vi.fn(() => mockRxDB);
 
@@ -69,7 +69,7 @@ describe('rx.provider', () => {
       expect((providers as unknown as { ɵproviders: unknown[] }).ɵproviders).toBeDefined();
     });
 
-    it('should allow injecting RxDB in components', () => {
+    it('should allow injecting AiaoRX in components', () => {
       const mockRxDB = createMockRxDB();
 
       @Component({
@@ -88,7 +88,7 @@ describe('rx.provider', () => {
       expect(fixture.componentInstance.rxdb).toBe(mockRxDB);
     });
 
-    it('should throw error when RxDB is not provided', () => {
+    it('should throw error when AiaoRX is not provided', () => {
       @Component({
         selector: 'rxdb-test-no-provider',
         template: '<div>Test</div>'
@@ -192,7 +192,7 @@ describe('rx.provider', () => {
       });
 
       TestBed.runInInjectionContext(() => {
-        expect(() => useRxDB()).toThrow(/RxDB is not ready yet/);
+        expect(() => useRxDB()).toThrow(/AiaoRX is not ready yet/);
         expect(useRxDBOptional()).toBeUndefined();
       });
     });
@@ -263,7 +263,7 @@ describe('rx.provider', () => {
       const pending = new Promise<RxDB>(resolve => (settle = resolve));
       const injector = createEnvironmentInjector([provideRxDB(() => pending)], TestBed.inject(EnvironmentInjector));
       // 这次读取只为把 holder 建出来（子注入器没有 app initializer 替它等），必然抛「未就绪」。
-      expect(() => injector.get(RxDB)).toThrow(/RxDB is not ready yet/);
+      expect(() => injector.get(RxDB)).toThrow(/AiaoRX is not ready yet/);
 
       injector.destroy();
       settle(mockRxDB);
@@ -273,7 +273,7 @@ describe('rx.provider', () => {
   });
 
   describe('injectRxDB (via inject)', () => {
-    it('should inject RxDB instance in injection context', () => {
+    it('should inject AiaoRX instance in injection context', () => {
       const mockRxDB = createMockRxDB();
 
       TestBed.configureTestingModule({
@@ -302,7 +302,7 @@ describe('rx.provider', () => {
   });
 
   describe('component usage', () => {
-    it('should allow using RxDB in component constructor', () => {
+    it('should allow using AiaoRX in component constructor', () => {
       const mockRxDB = createMockRxDB();
 
       @Component({
@@ -325,7 +325,7 @@ describe('rx.provider', () => {
       expect(fixture.componentInstance.hasRxDB).toBe(true);
     });
 
-    it('should allow using RxDB in services', () => {
+    it('should allow using AiaoRX in services', () => {
       const mockRxDB = createMockRxDB();
 
       TestBed.configureTestingModule({

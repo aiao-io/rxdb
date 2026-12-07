@@ -1,6 +1,6 @@
 # @aiao/rx-model
 
-Framework-independent entity-model utilities for Aiao RxDB. The package derives form fields, detail layouts, editable table columns, validation, formatting, and query-builder state from `EntityMetadata`.
+Framework-independent entity-model utilities for AiaoRX. The package derives form fields, detail layouts, editable table columns, validation, formatting, and query-builder state from `EntityMetadata`.
 
 It has no Angular, React, or Vue runtime dependency. Use the framework bindings in `@aiao/rx-model-angular`, `@aiao/rx-model-react`, or `@aiao/rx-model-vue` when you need ready-made components.
 

@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rx-i18n-angular",
   "version": "0.0.28",
-  "description": "Angular bindings for reactive Aiao RxDB internationalization.",
+  "description": "Angular bindings for reactive AiaoRX internationalization.",
   "homepage": "https://rx.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rx/issues"

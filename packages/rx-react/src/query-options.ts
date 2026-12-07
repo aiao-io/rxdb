@@ -25,7 +25,7 @@ export const resolveOptionsWithKey = <T>(options: UseOptions<T>): ResolvedUseOpt
   const value = resolveOptions(options);
   const key = createOptionsKey(value);
   if (isOptionsFactory(options) && createOptionsKey(options()) !== key) {
-    throw new TypeError('RxDB query options factory must return a stable value during one render');
+    throw new TypeError('AiaoRX query options factory must return a stable value during one render');
   }
   return { value, key };
 };
@@ -42,6 +42,6 @@ export const resolveOptionsWithKey = <T>(options: UseOptions<T>): ResolvedUseOpt
  * 把真实实体当游标（「从某条继续往下滚」）会在 **render 阶段**抛 `TypeError`，炸掉整棵组件树。
  * 现在游标按 `orderBy` 字段投影成确定快照后再参与 key。
  */
-export const createOptionsKey = (options: unknown): string => createQueryOptionsKey(options, 'RxDB query options');
+export const createOptionsKey = (options: unknown): string => createQueryOptionsKey(options, 'AiaoRX query options');
 
 export const toError = (cause: unknown): Error => (cause instanceof Error ? cause : new Error(String(cause)));

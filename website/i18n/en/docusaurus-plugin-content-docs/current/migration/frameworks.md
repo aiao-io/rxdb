@@ -68,7 +68,7 @@ The inputs on all three sides were **relaxed** — `() => RxDB` and a ready inst
 
 **Angular: the factory now runs before bootstrap.** Previously the factory in `provideRxDB(() => setup())` ran on the first `inject(RxDB)`; now `provideRxDB` also registers an app initializer, so the factory runs **before** bootstrap. `inject(RxDB)` remains synchronous; the difference is only that "database creation happens earlier" — if you relied on deferring it until a component first injects (for example, to wait for some runtime configuration), move that waiting into the factory itself.
 
-Also, the app initializer only takes effect in the **root** environment injector. If `provideRxDB` sits on route-level `providers` with an async source, nobody waits for you, and `inject(RxDB)` throws `RxDB is not ready yet`; in that scenario use `useRxDBOptional()` and render the loading state yourself.
+Also, the app initializer only takes effect in the **root** environment injector. If `provideRxDB` sits on route-level `providers` with an async source, nobody waits for you, and `inject(RxDB)` throws `AiaoRX is not ready yet`; in that scenario use `useRxDBOptional()` and render the loading state yourself.
 
 **React: the error message for "a Provider exists but `db` is empty" changed.**
 `No RxDB instance found, use RxDBProvider to provide one` became `RxDBProvider received no database: …`

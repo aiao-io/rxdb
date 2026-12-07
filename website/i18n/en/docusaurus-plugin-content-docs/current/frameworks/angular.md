@@ -1,6 +1,6 @@
 # Angular integration
 
-`@aiao/rx-angular` exposes Angular services, Signals, and directives for RxDB.
+`@aiao/rx-angular` exposes Angular services, Signals, and directives for AiaoRX.
 
 ## Install
 

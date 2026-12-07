@@ -52,7 +52,7 @@ const cases = [
   ]
 ] as const;
 
-describe('RxDB error codes', () => {
+describe('AiaoRX error codes', () => {
   it.each(cases)('%s exposes a stable code', (_name, error, code) => {
     expect(error.code).toBe(code);
   });

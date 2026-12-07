@@ -45,7 +45,7 @@ export function firstValue<T>(source: ObservableLike<T>): Promise<T> {
       complete() {
         if (settled) return;
         settled = true;
-        reject(new Error('RxDB 查询没有返回结果'));
+        reject(new Error('AiaoRX 查询没有返回结果'));
       }
     });
   });

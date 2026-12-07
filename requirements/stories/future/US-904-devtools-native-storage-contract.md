@@ -58,7 +58,7 @@ INVEST 检查清单:
 ## 作为/我想要/以便
 
 **作为** 使用 Aiao 构建浏览器、Electron 或 Tauri 应用的开发者
-**我想要** 在同一个 RxDB DevTools 面板中检查逻辑实体、实时事件、Storage metadata 与真实的物理存储（OPFS / 桌面 SQLite / 原生文件）
+**我想要** 在同一个 AiaoRX DevTools 面板中检查逻辑实体、实时事件、Storage metadata 与真实的物理存储（OPFS / 桌面 SQLite / 原生文件）
 **以便** 不离开现有调试工作流，就能定位数据库记录、文件索引与文件本体之间的持久化不一致，而不会误查 WebView fallback
 
 ## 背景与缺口
@@ -91,7 +91,7 @@ Tauri:    shared panel（rx-devtools WebView window）→ 定向 Tauri transport
 
 - Tauri WebView 不支持安装 Chrome Manifest V3 扩展，因此 **不承诺「把 CRX 装进 Tauri」**；它复用面板与
   协议，以标签固定的受限调试窗口承载。
-- 调试窗口 / 扩展都不是第二个 RxDB writer：不直接打开 SQLite，不持有文件根句柄或业务
+- 调试窗口 / 扩展都不是第二个 AiaoRX writer：不直接打开 SQLite，不持有文件根句柄或业务
   service 实例，只通过宿主页面中的 connector 使用受限调试能力。
 
 ## 依赖图与门禁
@@ -357,7 +357,7 @@ content script 也可能还没注入（注入要等 `chrome.permissions.request`
 
 - v2 不再使用含糊的 `CLEAR`：`CLEAR_EVENT_BUFFER` 只清本 session 的事件缓冲，不清数据库、Storage、
   OPFS 或文件；Settings 清理由 `settings.clear` 定义。v1 facade 可在边界内映射 legacy `CLEAR`
-- `none` 不只是拒绝入站查询：connector 不创建 RxDB event subscription，不把事件写入 buffer，也不发送
+- `none` 不只是拒绝入站查询：connector 不创建 AiaoRX event subscription，不把事件写入 buffer，也不发送
   DB_INFO、EVENT、BRANCHES、实体、Storage、文件或错误中的业务数据
 - `readonly` / `full` 只由 connector/provider owner 的本地可信配置决定；HANDSHAKE 和 descriptor 中的
   capability 是告知，不是权限输入。客户端回显或请求中的更高档位一律忽略
@@ -608,7 +608,7 @@ shared panel → chrome.runtime.Port → MV3 background service worker → conte
 | #   | 前置条件                           | 操作                                              | 预期结果                                                                                                                                                                                                                                      | 状态 |
 | --- | ---------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
 | 1   | Electron 43 与工作区扩展已构建     | 通过 `session.defaultSession.loadExtension` 加载  | 返回有效 extension，MV3 service worker 启动；失败时记录稳定复现步骤、版本和原始错误                                                                                                                                                           | ✅   |
-| 2   | 打开 fixture 页面的 DevTools       | 扩展执行 `chrome.devtools.panels.create`          | RxDB panel 真实出现并能完成一次 panel → service worker → inspected page → panel 往返                                                                                                                                                          | ✅   |
+| 2   | 打开 fixture 页面的 DevTools       | 扩展执行 `chrome.devtools.panels.create`          | AiaoRX panel 真实出现并能完成一次 panel → service worker → inspected page → panel 往返                                                                                                                                                        | ✅   |
 | 3   | fixture 初始未授予目标 origin 权限 | 由扩展请求权限并执行 `chrome.scripting`           | host permission 按需授予，脚本只注入目标页面；拒绝权限时返回可见错误，不扩大 manifest 常驻权限。若仅 `chrome.permissions.request` 不可用，可按「关键项与可容忍差异」改用 fixture 静态窄 host permission 并记录 variance，注入本身仍须真实通过 | ✅   |
 | 4   | runtime Port 已建立                | 刷新 inspected page、关闭 DevTools 和应用         | Port 断开与 service worker/session 清理可观察，不残留能接收下一次启动消息的旧连接                                                                                                                                                             | ✅   |
 | 5   | AC#1～#4 已逐项执行                | 写入 `evidence` 指向的可行性记录并更新 `decision` | 每项都有版本、命令、结果与日志，并逐条标注关键/可容忍差异；用到 AC#3 差异时必须同时记录 variance 与「Chrome 生产 manifest 未改动」核对；`decision` 只能从 `pending` 变为 `supported` 或 `unsupported`，不得写"理论可行"或用 mock 补证据       | ✅   |

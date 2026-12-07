@@ -386,7 +386,7 @@ describe('useInfiniteScroll', () => {
       useInfiniteScroll(ScrollEntity, createOptions('missing', 2));
     });
 
-    expect(() => mount(Consumer)).toThrow('RxDB not provided. Make sure to call provideRxDB() in parent component.');
+    expect(() => mount(Consumer)).toThrow('AiaoRX not provided. Make sure to call provideRxDB() in parent component.');
     expect(warning).toHaveBeenCalled();
   });
 

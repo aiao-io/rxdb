@@ -282,7 +282,7 @@ export class PluginDependencyScheduler {
       if (activation.state !== 'waiting' || activation.everInstalled || activation.warned) continue;
       activation.warned = true;
       console.warn(
-        `[RxDB] Plugin '${plugin.name}' is not installed: unsatisfied dependencies [${activation.missing.join(', ')}]`
+        `[AiaoRX] Plugin '${plugin.name}' is not installed: unsatisfied dependencies [${activation.missing.join(', ')}]`
       );
     }
   }
@@ -537,7 +537,7 @@ export class PluginDependencyScheduler {
   #startTransition(activation: PluginActivation, work: () => Promise<void>): void {
     const task: Promise<void> = work()
       .catch((error: unknown) => {
-        console.error('[RxDB] Plugin scheduler transition failed:', error);
+        console.error('[AiaoRX] Plugin scheduler transition failed:', error);
       })
       .then(() => {
         if (activation.inFlight !== task) return;

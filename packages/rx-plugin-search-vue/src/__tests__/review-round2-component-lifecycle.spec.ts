@@ -332,7 +332,7 @@ describe('第二轮收尾：Vue 真实组件与搜索所有权', () => {
     }
   });
 
-  it('真实 RxDB 缺少插件或插件未连接时显式失败，不返回假空态', async () => {
+  it('真实 AiaoRX 缺少插件或插件未连接时显式失败，不返回假空态', async () => {
     const database = new RxDB({
       dbName: 'review-round2-search-vue-prerequisite',
       entities: [],

@@ -64,7 +64,7 @@ class FreezeProbeUser extends EntityBase {
  */
 const { trackRxDB, trackSharedRxDB } = registerRxDBTeardown();
 
-describe('RxDB 配置冻结边界', () => {
+describe('AiaoRX 配置冻结边界', () => {
   let options: RxDBOptions;
   let rxdb: RxDB;
 

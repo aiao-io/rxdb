@@ -1,6 +1,6 @@
 # Documentation map
 
-RxDB gives Angular, React, and Vue applications an in-browser database, reactive queries, and a shared entity model. Start with the local read/write path, then add UI bindings, internationalization, collaboration, or synchronization as needed.
+AiaoRX gives Angular, React, and Vue applications an in-browser database, reactive queries, and a shared entity model. Start with the local read/write path, then add UI bindings, internationalization, collaboration, or synchronization as needed.
 
 - [Getting Started](/getting-started/README.md) covers the smallest model, database, read/write, and UI path.
 - [Capabilities and examples](/getting-started/capabilities.md) lists the runnable applications and current boundaries.

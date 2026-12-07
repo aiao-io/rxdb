@@ -49,7 +49,7 @@ describe('startApp：启动的两个阶段', () => {
   });
 
   it('会话读到了、应用启动失败：说的是应用启动失败，不是读不到会话', async () => {
-    const cause = new Error('RxDB 初始化失败');
+    const cause = new Error('AiaoRX 初始化失败');
     const { report, start } = setup({
       prepareSession: () => Promise.resolve(),
       bootstrap: () => Promise.reject(cause)
@@ -58,7 +58,7 @@ describe('startApp：启动的两个阶段', () => {
     await start();
 
     expect(report).toHaveBeenCalledTimes(1);
-    expect(report).toHaveBeenCalledWith('应用启动失败：RxDB 初始化失败。', cause);
+    expect(report).toHaveBeenCalledWith('应用启动失败：AiaoRX 初始化失败。', cause);
   });
 
   it('本地模式应用启动失败：根本没读过会话，原因里不提 Supabase', async () => {

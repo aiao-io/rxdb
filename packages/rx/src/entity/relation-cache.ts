@@ -93,7 +93,7 @@ const getScopedEntityType = (entity: InstanceType<EntityType>, EntityType: Entit
   const manager = managerOf(entity, metadata);
   const scoped = manager.rxdb.schemaManager.getEntityType(metadata.name, metadata.namespace);
   if (!scoped) {
-    throw new RxDBError(`关系缓存无法解析 ${metadata.namespace}:${metadata.name}：该实体未注册到本 RxDB 实例`);
+    throw new RxDBError(`关系缓存无法解析 ${metadata.namespace}:${metadata.name}：该实体未注册到本 AiaoRX 实例`);
   }
   return scoped;
 };

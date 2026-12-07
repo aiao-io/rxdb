@@ -47,7 +47,7 @@ afterEach(async () => {
  * `#rxdb_initialized` 仍是 `true`，`#gateway` 仍指向已销毁的实例，事务游标停在断连那一刻。
  * 于是重连时 `init()` 静默早退 —— 得到的是一个「连上了但什么都不工作」的壳。
  */
-describe('RxDB 断连后重连', () => {
+describe('AiaoRX 断连后重连', () => {
   it('disconnectAll 后不再读到已销毁网关的状态', async () => {
     const connectedAt = new Date('2026-01-02T03:04:05.000Z');
     vi.spyOn(RxDBTabsGateway.prototype, 'firstConnectedAt', 'get').mockReturnValue(connectedAt);

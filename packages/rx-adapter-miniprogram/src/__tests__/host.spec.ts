@@ -250,7 +250,7 @@ describe('按 host 预检运行时能力', () => {
     expect(() =>
       assertMiniProgramRuntimeCapabilities({ moduleFactory, wasmRuntime: {} as MiniProgramWasmRuntime, host })
     ).toThrow(
-      '测试小程序运行时缺少 RxDB 必需能力: FakeWebAssembly.instantiate, fake.getFileSystemManager, fake.env.USER_DATA_PATH'
+      '测试小程序运行时缺少 AiaoRX 必需能力: FakeWebAssembly.instantiate, fake.getFileSystemManager, fake.env.USER_DATA_PATH'
     );
   });
 });

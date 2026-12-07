@@ -105,7 +105,7 @@ export async function tryGracefulDisconnect(
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   try {
     const timeout = new Promise<never>((_, reject) => {
-      timeoutId = setTimeout(() => reject(new Error('等待 RxDB 断开超时')), timeoutMs);
+      timeoutId = setTimeout(() => reject(new Error('等待 AiaoRX 断开超时')), timeoutMs);
     });
     await Promise.race([disconnectAll(), timeout]);
     return null;

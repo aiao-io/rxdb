@@ -152,7 +152,7 @@ const addFixedDeclarationImportSymbols = (table: GeneratedSymbolTable, generator
   scopes.forEach(([scope, scopeMetadata]) => {
     const addImport = (symbol: string, source: string): void =>
       table.add({ entity: symbol, kind: 'declaration import', scope, source, symbol });
-    FIXED_RX_TYPE_IMPORTS.forEach(symbol => addImport(symbol, `fixed RxDB import "${symbol}"`));
+    FIXED_RX_TYPE_IMPORTS.forEach(symbol => addImport(symbol, `fixed AiaoRX import "${symbol}"`));
     FIXED_RXJS_TYPE_IMPORTS.forEach(symbol => addImport(symbol, `fixed RxJS import "${symbol}"`));
     // 插件基类接口（如树的 `ITreeEntity`）不是固定的 RxDB 导入：它随生成器的
     // `entityBaseModuleSpecifier` 从插件包取，只有该作用域里确实有这类实体时才占名。
@@ -240,11 +240,11 @@ const addRxDBInterfaceSymbols = (table: GeneratedSymbolTable, metadataSet: Reado
     const symbol = namespace === NAMESPACE_PUBLIC ? first.name : namespace;
     const source =
       namespace === NAMESPACE_PUBLIC ?
-        `entity "${first.name}" RxDB interface member "${symbol}"`
-      : `namespace "${namespace}" RxDB interface member "${symbol}"`;
+        `entity "${first.name}" AiaoRX interface member "${symbol}"`
+      : `namespace "${namespace}" AiaoRX interface member "${symbol}"`;
     table.add({
       entity: first.name,
-      kind: 'RxDB interface member',
+      kind: 'AiaoRX interface member',
       scope: 'module:@aiao/rx:RxDB',
       source,
       symbol

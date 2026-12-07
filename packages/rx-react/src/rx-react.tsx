@@ -93,7 +93,7 @@ interface RxDBSlot<T extends RxDB> {
 }
 
 /** 组件树中没有 Provider 时的文案；与改动前逐字相同。 */
-const NO_PROVIDER_MESSAGE = 'No RxDB instance found, use RxDBProvider to provide one';
+const NO_PROVIDER_MESSAGE = 'No AiaoRX instance found, use RxDBProvider to provide one';
 
 /** 有 Provider 但没拿到 `db` 时的文案（类型上必填，只有绕过类型检查才会走到）。 */
 const NO_DATABASE_MESSAGE =
@@ -102,7 +102,7 @@ const NO_DATABASE_MESSAGE =
 
 /** 异步 source 尚未解析完成时的文案。 */
 const NOT_READY_MESSAGE =
-  'RxDB is not ready yet: the source passed to RxDBProvider is still resolving. ' +
+  'AiaoRX is not ready yet: the source passed to RxDBProvider is still resolving. ' +
   'Read it with useRxDBOptional() and render a loading state.';
 
 /** 已被断开过的 Promise source 又被接通（`<Activity>` 重显、source 换回来）时的文案。 */
@@ -167,7 +167,7 @@ const releasedDatabases = new WeakSet<RxDB>();
 
 const shutdown = (database: RxDB): void => {
   releasedDatabases.add(database);
-  void database.destroy().catch(error => console.error('RxDB shutdown failed', error));
+  void database.destroy().catch(error => console.error('AiaoRX shutdown failed', error));
 };
 
 /**

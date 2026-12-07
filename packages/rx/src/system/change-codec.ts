@@ -98,7 +98,7 @@ export class UnsupportedRxDBChangeVersionError extends Error {
 
   constructor(codecVersion: unknown, schemaVersion: unknown) {
     super(
-      `Unsupported RxDB change codec/schema version: codec=${String(codecVersion)}, schema=${String(schemaVersion)}`
+      `Unsupported AiaoRX change codec/schema version: codec=${String(codecVersion)}, schema=${String(schemaVersion)}`
     );
   }
 }
@@ -118,7 +118,7 @@ export class UnsupportedRxDBEntityIdentityVersionError extends Error {
 
   constructor(actualVersion: unknown, supportedVersion: number) {
     super(
-      `Unsupported RxDB entity identity version: stored=${String(actualVersion)}, supported=${String(supportedVersion)}`
+      `Unsupported AiaoRX entity identity version: stored=${String(actualVersion)}, supported=${String(supportedVersion)}`
     );
   }
 }
@@ -165,7 +165,7 @@ const bytesToHex = (bytes: Uint8Array): string => {
  */
 const hexToBytes = (value: string): Uint8Array => {
   if (value.length % 2 !== 0 || !/^[0-9a-f]*$/i.test(value)) {
-    throw new TypeError('Invalid RxDB binary change value');
+    throw new TypeError('Invalid AiaoRX binary change value');
   }
   const result = new Uint8Array(value.length / 2);
   for (let i = 0; i < result.length; i++) {
@@ -192,7 +192,7 @@ const copyBinary = (value: unknown): Uint8Array => {
   if (value instanceof Uint8Array) return value.slice();
   if (value instanceof ArrayBuffer) return new Uint8Array(value.slice(0));
   if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength).slice();
-  throw new TypeError('Invalid RxDB binary change value');
+  throw new TypeError('Invalid AiaoRX binary change value');
 };
 
 type ChangeSpecialPropertyType = typeof PropertyType.bigint | typeof PropertyType.binary;
@@ -236,7 +236,7 @@ const encodeSpecialValue = (type: ChangeSpecialPropertyType, value: unknown): un
   if (value === null || value === undefined) return value;
   let encoded: EncodedChangeValue;
   if (type === PropertyType.bigint) {
-    if (typeof value !== 'bigint') throw new TypeError('RxDB bigint change value must be a bigint');
+    if (typeof value !== 'bigint') throw new TypeError('AiaoRX bigint change value must be a bigint');
     encoded = {
       codecVersion: RX_CHANGE_CODEC_VERSION,
       schemaVersion: RX_CHANGE_SCHEMA_VERSION,
@@ -257,12 +257,12 @@ const encodeSpecialValue = (type: ChangeSpecialPropertyType, value: unknown): un
 const getEncodedChangeValue = (value: unknown): EncodedChangeValue | undefined => {
   if (typeof value !== 'object' || value === null || !(RX_CHANGE_VALUE_ENVELOPE_KEY in value)) return undefined;
   const encoded = Reflect.get(value, RX_CHANGE_VALUE_ENVELOPE_KEY);
-  if (typeof encoded !== 'object' || encoded === null) throw new TypeError('Invalid RxDB change value envelope');
+  if (typeof encoded !== 'object' || encoded === null) throw new TypeError('Invalid AiaoRX change value envelope');
   assertSupportedVersion(encoded as { codecVersion?: unknown; schemaVersion?: unknown });
   const type = Reflect.get(encoded, 'type');
   const payload = Reflect.get(encoded, 'value');
   if ((type !== 'bigint' && type !== 'binary') || typeof payload !== 'string') {
-    throw new TypeError('Invalid RxDB change value envelope');
+    throw new TypeError('Invalid AiaoRX change value envelope');
   }
   return encoded as EncodedChangeValue;
 };
@@ -274,7 +274,7 @@ const decodeSpecialValue = (type: ChangeSpecialPropertyType, value: unknown): un
     if (type === PropertyType.bigint) {
       if (typeof value === 'bigint') return value;
       if (typeof value === 'string' || (typeof value === 'number' && Number.isSafeInteger(value))) return BigInt(value);
-      throw new TypeError('Invalid legacy RxDB bigint change value');
+      throw new TypeError('Invalid legacy AiaoRX bigint change value');
     }
     return copyBinary(value);
   }
@@ -382,27 +382,27 @@ export const getRxDBChangeEntityIdQueryValues = (ids: readonly RxDBEntityId[]): 
  */
 export const decodeRxDBChangeEntityId = (value: unknown): RxDBEntityId => {
   if (typeof value === 'number' || typeof value === 'bigint') return value;
-  if (typeof value !== 'string') throw new TypeError('Invalid RxDB change entityId');
+  if (typeof value !== 'string') throw new TypeError('Invalid AiaoRX change entityId');
   if (!value.startsWith(RX_CHANGE_ENTITY_ID_PREFIX)) return value;
   let encoded: unknown;
   try {
     encoded = JSON.parse(value.slice(RX_CHANGE_ENTITY_ID_PREFIX.length));
   } catch (cause) {
-    throw new TypeError('Invalid RxDB change entityId envelope', { cause });
+    throw new TypeError('Invalid AiaoRX change entityId envelope', { cause });
   }
-  if (typeof encoded !== 'object' || encoded === null) throw new TypeError('Invalid RxDB change entityId envelope');
+  if (typeof encoded !== 'object' || encoded === null) throw new TypeError('Invalid AiaoRX change entityId envelope');
   assertSupportedVersion(encoded as { codecVersion?: unknown; schemaVersion?: unknown });
   const type = Reflect.get(encoded, 'type');
   const payload = Reflect.get(encoded, 'value');
-  if (typeof payload !== 'string') throw new TypeError('Invalid RxDB change entityId envelope');
+  if (typeof payload !== 'string') throw new TypeError('Invalid AiaoRX change entityId envelope');
   if (type === 'string') return payload;
   if (type === 'bigint') return BigInt(payload);
   if (type === 'number') {
     const result = Number(payload);
-    if (!Number.isFinite(result)) throw new TypeError('Invalid numeric RxDB change entityId');
+    if (!Number.isFinite(result)) throw new TypeError('Invalid numeric AiaoRX change entityId');
     return result;
   }
-  throw new TypeError('Invalid RxDB change entityId envelope');
+  throw new TypeError('Invalid AiaoRX change entityId envelope');
 };
 
 /**
@@ -432,7 +432,7 @@ const concatBytes = (prefix: Uint8Array, payload: Uint8Array): Uint8Array => {
  */
 export const encodeRxDBEntityIdentity = (id: RxDBEntityId): Uint8Array => {
   if (typeof id === 'string') return new TextEncoder().encode(id);
-  if (typeof id === 'number' && !Number.isFinite(id)) throw new TypeError('RxDB entity number id must be finite');
+  if (typeof id === 'number' && !Number.isFinite(id)) throw new TypeError('AiaoRX entity number id must be finite');
   const type = typeof id === 'number' ? IDENTITY_NUMBER : IDENTITY_BIGINT;
   const value = typeof id === 'number' && Object.is(id, -0) ? '-0' : String(id);
   return concatBytes(Uint8Array.of(...IDENTITY_MAGIC, IDENTITY_VERSION, type), new TextEncoder().encode(value));
@@ -461,10 +461,10 @@ export const decodeRxDBEntityIdentity = (encoded: Uint8Array): RxDBEntityId => {
   if (encoded[4] === IDENTITY_BIGINT) return BigInt(payload);
   if (encoded[4] === IDENTITY_NUMBER) {
     const value = Number(payload);
-    if (!Number.isFinite(value)) throw new TypeError('Invalid numeric RxDB entity identity');
+    if (!Number.isFinite(value)) throw new TypeError('Invalid numeric AiaoRX entity identity');
     return value;
   }
-  throw new TypeError('Invalid RxDB entity identity type');
+  throw new TypeError('Invalid AiaoRX entity identity type');
 };
 
 /**

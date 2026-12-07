@@ -5,7 +5,7 @@ import type { AdapterFactory } from './adapter-factory.js';
 
 /** RxDB SQLite 适配器测试：适配器核心行为（连接、建表、查询）。 */
 export function rxdbAdapterSuite(factory: AdapterFactory) {
-  describe(`RxDB SQLite 适配器 [${factory.name}]`, () => {
+  describe(`AiaoRX SQLite 适配器 [${factory.name}]`, () => {
     let adapter: RxDBAdapterSqliteBase;
 
     beforeAll(async () => {

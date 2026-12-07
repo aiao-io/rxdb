@@ -1,6 +1,6 @@
 # rx-model
 
-Framework-independent entity-model utilities for Aiao RxDB. The package derives form fields, detail layouts, editable table columns, validation, formatting, and query-builder state from `EntityMetadata`.
+Framework-independent entity-model utilities for AiaoRX. The package derives form fields, detail layouts, editable table columns, validation, formatting, and query-builder state from `EntityMetadata`.
 
 It has no Angular, React, or Vue runtime dependency. Use the framework bindings in `@aiao/rx-model-angular`, `@aiao/rx-model-react`, or `@aiao/rx-model-vue` when you need ready-made components.
 
@@ -66,7 +66,7 @@ pnpm nx test rx-model --run
 
 Read the [English entity model guide](https://rx.aiao.io/en/docs/entity-model/) and the [Chinese mirror](https://github.com/aiao-io/rx/blob/main/packages/rx-model/README.zh-CN.md) for the full API examples.
 
-Aiao RxDB 的实体模型工具，供各框架共用。
+AiaoRX 的实体模型工具，供各框架共用。
 
 ## Classes
 

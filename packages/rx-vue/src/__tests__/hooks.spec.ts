@@ -213,7 +213,7 @@ const resetQueryMocks = (): void => {
   );
 };
 
-describe('RxDB Vue repository hooks', () => {
+describe('AiaoRX Vue repository hooks', () => {
   beforeEach(() => {
     resetQueryMocks();
   });

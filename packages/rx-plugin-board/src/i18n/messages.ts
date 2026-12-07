@@ -24,7 +24,7 @@ export const boardZhMessages = {
 
   // —— 外壳：启动选择 / 准备中 / 恢复中 / 工具栏 ——
   'shell.startup.ariaLabel': '选择如何开始',
-  'shell.startup.eyebrow': 'RxDB 本地优先看板',
+  'shell.startup.eyebrow': 'AiaoRX 本地优先看板',
   'shell.startup.heading': '任务看板',
   'shell.startup.hint': '选择如何开始；选择前不会连接或创建任何数据。',
   'shell.startup.emptyTitle': '新建空看板',
@@ -273,7 +273,7 @@ export const boardEnMessages = {
   'common.confirmDelete': 'Confirm delete',
 
   'shell.startup.ariaLabel': 'Choose how to start',
-  'shell.startup.eyebrow': 'RxDB local-first board',
+  'shell.startup.eyebrow': 'AiaoRX local-first board',
   'shell.startup.heading': 'Task board',
   'shell.startup.hint': 'Choose how to start; nothing is connected or created before you choose.',
   'shell.startup.emptyTitle': 'Start with an empty board',

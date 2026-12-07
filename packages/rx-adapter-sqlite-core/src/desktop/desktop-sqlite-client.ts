@@ -108,7 +108,7 @@ export function resolveDesktopHostTransport(): DesktopHostTransport {
     throw new RxDBAdapterDesktopError(
       'host_unavailable',
       `no desktop host transport is exposed on globalThis.${DESKTOP_HOST_TRANSPORT_KEY}; ` +
-        `the preload script must contextBridge.exposeInMainWorld it before RxDB connects`
+        `the preload script must contextBridge.exposeInMainWorld it before AiaoRX connects`
     );
   }
   return injected;
@@ -208,7 +208,7 @@ const assertTransportInjected = (transport: DesktopHostTransport): void => {
   if (!isDesktopHostTransport(transport)) {
     throw new RxDBAdapterDesktopError(
       'host_unavailable',
-      'no desktop host transport was injected; the preload script must expose one before RxDB connects'
+      'no desktop host transport was injected; the preload script must expose one before AiaoRX connects'
     );
   }
 };

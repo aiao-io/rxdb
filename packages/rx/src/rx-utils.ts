@@ -98,7 +98,7 @@ export const getEntityType = (metadata: EntityMetadata): EntityType => {
  */
 export const getEntityStatus = <T extends EntityType>(target: object): EntityStatus<T> => {
   const status = readSymbolSlot<EntityStatus<T>>(target, STATUS);
-  if (!status) throw new RxDBError('Target has no entity status: it is not an attached RxDB entity');
+  if (!status) throw new RxDBError('Target has no entity status: it is not an attached AiaoRX entity');
   return status;
 };
 

@@ -76,7 +76,7 @@ export function createTauriConnectorTransport(): DevToolsConnectorTransport {
       const payload = JSON.stringify(message);
       void inboundReady
         .then(() => invoke('devtools_message', { payload }))
-        .catch(error => console.error('[RxDB DevTools] Failed to relay message', error));
+        .catch(error => console.error('[AiaoRX DevTools] Failed to relay message', error));
     },
 
     subscribe(callback) {
@@ -135,7 +135,7 @@ export function createTauriConnectorTransport(): DevToolsConnectorTransport {
       // 闸门：两条监听都登记落定才放出站帧。讣告那条一起等，是因为它与帧信道同属
       // 「这个 transport 的入站面」——分开放行只会多出一个「哪一条已经就绪」的状态。
       inboundReady = Promise.all([frames, peerGone]).catch(error => {
-        console.error('[RxDB DevTools] Failed to register inbound listeners', error);
+        console.error('[AiaoRX DevTools] Failed to register inbound listeners', error);
       });
 
       return () => {

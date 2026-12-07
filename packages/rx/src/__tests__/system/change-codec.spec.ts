@@ -43,7 +43,7 @@ const accountMetadata = {
 const resolveEntityMetadata = (entity: string, namespace: string): EntityMetadata | undefined =>
   entity === accountMetadata.name && namespace === accountMetadata.namespace ? accountMetadata : undefined;
 
-describe('RxDB change codec', () => {
+describe('AiaoRX change codec', () => {
   it('round-trips bigint and copies the current binary view', () => {
     const source = new Uint8Array([9, 1, 2, 8]);
     const view = source.subarray(1, 3);
@@ -201,7 +201,7 @@ describe('RxDB change codec', () => {
   });
 });
 
-describe('RxDB hex codec', () => {
+describe('AiaoRX hex codec', () => {
   // 下面这组是给 bytesToHex / hexToBytes 换实现兜底的特征测试。两个函数都不导出，
   // 只能经 binary patch 与 identity key 这两条公开路径打到；它们同时是热路径
   // （cleanup-expired 的每条记录都要算一次 identity key），所以实现会被换掉，

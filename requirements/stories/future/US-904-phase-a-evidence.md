@@ -74,7 +74,7 @@ fixture：
 
 ### AC#2 — `chrome.devtools.panels.create` + 一次完整往返 ✅ 关键项
 
-RxDB panel 真实出现在 DevTools **主** tab 条中。tab 元素的 id 才是稳定标识（内建面板 `tab-elements`，
+AiaoRX panel 真实出现在 DevTools **主** tab 条中。tab 元素的 id 才是稳定标识（内建面板 `tab-elements`，
 扩展面板 `tab-chrome-extension://<扩展 id><面板标题>`）—— 标题随 DevTools locale 变，id 不变：
 
 ```text

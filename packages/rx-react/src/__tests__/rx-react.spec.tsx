@@ -94,7 +94,7 @@ describe('makeRxDBProvider', () => {
   });
 
   it('throws when neither an argument nor provider value exists', () => {
-    expect(() => renderHook(() => useRxDB())).toThrow('No RxDB instance found, use RxDBProvider to provide one');
+    expect(() => renderHook(() => useRxDB())).toThrow('No AiaoRX instance found, use RxDBProvider to provide one');
   });
 
   // RRE-008：README 明确「RxDBProvider 必须接收已创建的数据库」，
@@ -122,7 +122,7 @@ describe('makeRxDBProvider', () => {
   });
 });
 
-// 三框架统一异步契约：provider 收 `RxDB | Promise<RxDB> | (() => RxDB | Promise<RxDB>)`，
+// 三框架统一异步契约：provider 收 `RxDB | Promise<RxDB> | (() => AiaoRX | Promise<RxDB>)`，
 // 读取分 useRxDB（未就绪抛错）与 useRxDBOptional（未就绪返回 undefined）两条。
 describe('异步 source', () => {
   it('exposes a ready instance synchronously on the first render', () => {
@@ -150,7 +150,7 @@ describe('异步 source', () => {
     const { database } = makeFakeDatabase('pending');
 
     expect(() => renderHook(() => useRxDB(), { wrapper: wrap(() => Promise.resolve(database)) })).toThrow(
-      'RxDB is not ready yet'
+      'AiaoRX is not ready yet'
     );
   });
 
@@ -357,7 +357,7 @@ describe('切换 source 的首个提交', () => {
     view.rerender(tree(sourceB, record));
 
     expect(record.mock.calls.map(([outcome]) => messageOf(outcome))).toEqual([
-      expect.stringContaining('RxDB is not ready yet')
+      expect.stringContaining('AiaoRX is not ready yet')
     ]);
   });
 
@@ -410,7 +410,7 @@ describe('切换 source 的首个提交', () => {
     });
 
     expect(record).not.toHaveBeenCalledWith(a.database);
-    expect(messageOf(record.mock.calls[0]?.[0])).toContain('RxDB is not ready yet');
+    expect(messageOf(record.mock.calls[0]?.[0])).toContain('AiaoRX is not ready yet');
   });
 
   it('换走后再换回同一个 Promise：它的实例已随断开销毁，报明确错误而不交出它', async () => {
@@ -454,7 +454,7 @@ describe('切换 source 的首个提交', () => {
     view.rerender(tree(() => deferred<RxDB>().promise, record));
 
     expect(record.mock.calls.map(([outcome]) => messageOf(outcome))).toEqual([
-      expect.stringContaining('RxDB is not ready yet')
+      expect.stringContaining('AiaoRX is not ready yet')
     ]);
   });
 });
@@ -525,7 +525,7 @@ describe('<Activity> 隐藏再显示', () => {
       record.mockClear();
       flushSync(() => root.render(tree(source, 'visible', record)));
 
-      expect(messageOf(record.mock.calls[0]?.[0])).toContain('RxDB is not ready yet');
+      expect(messageOf(record.mock.calls[0]?.[0])).toContain('AiaoRX is not ready yet');
       await waitFor(() => expect(messageOf(record.mock.lastCall?.[0])).toContain(RELEASED_PROMISE));
       expect(record).not.toHaveBeenCalledWith(database);
     } finally {

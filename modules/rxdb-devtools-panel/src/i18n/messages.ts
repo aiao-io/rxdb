@@ -65,15 +65,15 @@ export const panelZhMessages = {
     '导出已停用：面板不再把整个 OPFS 目录打包下载。该操作会绕过应用自己的加密与访问控制，把原始 SQLite / WAL 字节交到调试通道上。请改用应用侧的备份能力。',
   'settings.clearTitle': '清理数据库',
   'settings.clearDescription':
-    '清理所有本地存储数据，包括 RxDB、OPFS、IndexedDB 和 localStorage。清理完成后页面会自动刷新。',
+    '清理所有本地存储数据，包括 AiaoRX、OPFS、IndexedDB 和 localStorage。清理完成后页面会自动刷新。',
   'settings.clearing': '清理中...',
   'settings.clearAll': '清理所有数据',
   'settings.clearConfirm': '确定要清理所有本地数据吗？此操作不可撤销。',
   'settings.clearFailed': '清理失败',
 
-  'storage.sourceTooltip': '数据来源：RxDB StorageFileMeta 实体',
+  'storage.sourceTooltip': '数据来源：AiaoRX StorageFileMeta 实体',
   'storage.pluginMissingTitle': '当前页面未安装 @aiao/rx-plugin-storage',
-  'storage.pluginMissingBody': '被检查页面的 RxDB 没有注册 storage:StorageFileMeta 实体，因此这里没有文件可列。',
+  'storage.pluginMissingBody': '被检查页面的 AiaoRX 没有注册 storage:StorageFileMeta 实体，因此这里没有文件可列。',
   'storage.empty': '无存储文件',
   'storage.path': '路径',
   'storage.version': '版本',
@@ -190,16 +190,16 @@ export const panelEnMessages = {
     'Export is disabled: the panel no longer downloads the whole OPFS directory as a package. That operation would bypass the app’s own encryption and access control and put raw SQLite / WAL bytes on the debug channel. Use the app-side backup capability instead.',
   'settings.clearTitle': 'Clear database',
   'settings.clearDescription':
-    'Clears all local storage data, including RxDB, OPFS, IndexedDB and localStorage. The page reloads automatically when finished.',
+    'Clears all local storage data, including AiaoRX, OPFS, IndexedDB and localStorage. The page reloads automatically when finished.',
   'settings.clearing': 'Clearing…',
   'settings.clearAll': 'Clear all data',
   'settings.clearConfirm': 'Clear all local data? This cannot be undone.',
   'settings.clearFailed': 'Clear failed',
 
-  'storage.sourceTooltip': 'Data source: RxDB StorageFileMeta entity',
+  'storage.sourceTooltip': 'Data source: AiaoRX StorageFileMeta entity',
   'storage.pluginMissingTitle': 'The inspected page does not have @aiao/rx-plugin-storage installed',
   'storage.pluginMissingBody':
-    'The inspected page’s RxDB does not register the storage:StorageFileMeta entity, so there are no files to list here.',
+    'The inspected page’s AiaoRX does not register the storage:StorageFileMeta entity, so there are no files to list here.',
   'storage.empty': 'No storage files',
   'storage.path': 'Path',
   'storage.version': 'Version',

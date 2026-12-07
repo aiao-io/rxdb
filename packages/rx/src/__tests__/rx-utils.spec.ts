@@ -131,12 +131,12 @@ describe('rx-utils', () => {
   });
 
   describe('isRxDBEntity', () => {
-    it('should return true for RxDB entity', () => {
+    it('should return true for AiaoRX entity', () => {
       const instance = new TestEntity({ id: uuid(), title: 'test' });
       expect(isRxDBEntity(instance)).toBe(true);
     });
 
-    it('should return false for non-RxDB entity', () => {
+    it('should return false for non-AiaoRX entity', () => {
       const plainObject = { id: uuid(), title: 'test' };
       expect(isRxDBEntity(plainObject)).toBe(false);
     });

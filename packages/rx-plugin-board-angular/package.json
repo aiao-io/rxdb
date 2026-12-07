@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rx-plugin-board-angular",
   "version": "0.0.28",
-  "description": "Angular bindings for the Aiao RxDB board plugin.",
+  "description": "Angular bindings for the AiaoRX board plugin.",
   "homepage": "https://rx.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rx/issues"

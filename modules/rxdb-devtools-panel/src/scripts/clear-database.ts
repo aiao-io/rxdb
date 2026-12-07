@@ -175,7 +175,7 @@ export async function clearDatabase() {
 
       timeoutId = window.setTimeout(() => {
         cleanup();
-        resolve({ success: false, error: '等待 RxDB 断开超时' });
+        resolve({ success: false, error: '等待 AiaoRX 断开超时' });
       }, 3000);
 
       window.addEventListener('message', onMessage);
@@ -198,7 +198,7 @@ export async function clearDatabase() {
     try {
       const disconnectResult = await disconnectRxdb();
       if (!disconnectResult.success) {
-        throw new Error(disconnectResult.error || '断开 RxDB 失败');
+        throw new Error(disconnectResult.error || '断开 AiaoRX 失败');
       }
 
       // 等待底层 SQLite 句柄释放，避免 wal/journal 仍被占用

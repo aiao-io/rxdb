@@ -25,7 +25,7 @@ tags: [search, plugin]
 | 2   | 搜索关键词           | 调用 `setQuery()`     | `results$` 流式返回按相关性排序的结果，300ms 防抖                                                                          | ✅   |
 | 3   | 搜索结果             | 在三端 demo 页面展示  | `useSearch()` 三端 API 对称（Angular / React / Vue）                                                                       | ✅   |
 | 4   | SQLite 适配器        | 使用 FTS5 虚拟表      | 高性能全文搜索；adapter 缺失能力时构造期 fail-fast 抛 `SearchUnsupportedAdapterError`（带可判别 reason），不挂载 `.search` | ✅   |
-| 5   | 集合变更             | 触发再查询            | 反应式刷新绕过 debounce，与 RxDB 变更同步                                                                                  | ✅   |
+| 5   | 集合变更             | 触发再查询            | 反应式刷新绕过 debounce，与 AiaoRX 变更同步                                                                                | ✅   |
 | 6   | 跨框架               | Angular / React / Vue | 三端实现 + e2e parity 通过                                                                                                 | ✅   |
 | 7   | PGlite 适配器        | tsvector / tsquery    | PG 原生全文搜索（由 US-703 跟进）                                                                                          | ✅   |
 

@@ -1,6 +1,6 @@
 # @aiao/rx-i18n
 
-A framework-independent client internationalization runtime for Aiao RxDB. It handles ICU messages, locale negotiation, date and number formatting, catalog overlays, persistence, diagnostics, and reactive updates.
+A framework-independent client internationalization runtime for AiaoRX. It handles ICU messages, locale negotiation, date and number formatting, catalog overlays, persistence, diagnostics, and reactive updates.
 
 ## Use in the workspace
 

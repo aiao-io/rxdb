@@ -1,4 +1,4 @@
-# RxDB Admin Vue 应用模板
+# AiaoRX Admin Vue 应用模板
 
 `rxdb-admin-template-vue` 是模型驱动本地数据工作台的 Vue 版本，与 React 模板使用同一套功能和浏览器验收场景：资产、分类、维护记录，模型驱动录入 / 编辑 / 筛选，全文搜索，备份恢复，以及后台外壳的主题、页签、命令面板、锁屏与中英文。
 

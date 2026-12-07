@@ -1,4 +1,4 @@
-# Supabase RxDB demo
+# Supabase AiaoRX demo
 
 ## 一键本地开发
 

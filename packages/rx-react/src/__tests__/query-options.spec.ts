@@ -32,7 +32,7 @@ describe('createOptionsKey', () => {
     ['symbol', { value: Symbol('invalid') }]
   ])('rejects %s values', (_name, options) => {
     expect(() => createOptionsKey(options)).toThrow(
-      new TypeError('RxDB query options must contain serializable values')
+      new TypeError('AiaoRX query options must contain serializable values')
     );
   });
 
@@ -41,7 +41,7 @@ describe('createOptionsKey', () => {
     options.self = options;
 
     expect(() => createOptionsKey(options)).toThrow(
-      new TypeError('RxDB query options must not contain circular references')
+      new TypeError('AiaoRX query options must not contain circular references')
     );
   });
 
@@ -130,7 +130,7 @@ describe('resolveOptionsWithKey', () => {
     let offset = 0;
 
     expect(() => resolveOptionsWithKey(() => ({ offset: offset++ }))).toThrow(
-      new TypeError('RxDB query options factory must return a stable value during one render')
+      new TypeError('AiaoRX query options factory must return a stable value during one render')
     );
   });
 });

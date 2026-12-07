@@ -362,7 +362,7 @@ export class I18n {
       return;
     }
     const adapterName = this.#db.config.sync.local?.adapter;
-    if (!adapterName) throw new Error('I18n requires a local RxDB adapter');
+    if (!adapterName) throw new Error('I18n requires a local AiaoRX adapter');
     this.#db.init();
     for (const Entity of i18nEntities()) {
       const metadata = getEntityMetadata(Entity);
@@ -562,7 +562,7 @@ export class I18n {
 
   #requireDb(): RxDB {
     this.#assertActive();
-    if (!this.#db) throw new Error('This operation requires an RxDB instance');
+    if (!this.#db) throw new Error('This operation requires an AiaoRX instance');
     return this.#db;
   }
   #assertActive(): void {

@@ -164,7 +164,7 @@ INVEST 检查清单:
 - **id 公式**按技术笔记实现：`junctionEntityId(junction, [端点, 端点])`，命名空间 `9fb02b21-84d4-40f2-8847-bb5c3878b0e0`，从 `@aiao/rx` 导出（连同 `JUNCTION_ID_NAMESPACE`、`JunctionName`、`JunctionEndpointKey`）。端点是否 uuid 按端点实体 `id` 属性的类型判。
 - **`add()`**：先在两端的关系缓存与待删集合里按外键找（旧的随机 id 行也找得到），找不到再看身份缓存里有没有这个派生 id 的活实例，都没有才按派生 id 新建。已删的实例不复用：新建的接管身份缓存的槽位。
 - **已关联未加载**：没有走 upsert，而是让中间表的插入在同 id 时保留库里那一行（SQLite：`INSERT … ON CONFLICT (id) DO NOTHING`，`generate_entity_inserts_sql` 的新选项 `ignoreExisting`；PGlite：插入生成器的冲突模式 `ignore`）。同 id 就是同一对，没有可更新的值，也不该多记一条变更；读回时实例接管库里那一行。单条新建原本走仓储的单行插入，`EntityManager.create` 对中间表改走批量写，两条路径都落到这一处。
-- **同步类型跟随两端**：`createEntitySyncResolver` 的第三个参数 `junctionEndpointsOf`（类型 `JunctionEndpointsLookup`）；RxDB 传 `schemaManager.junctionEndpointsOf`，因为解析器先于 `init()` 建好、中间表在 `init()` 时才生成。两端按 `namespace:name` 排序，取第一个解析为 `local` / `none` 的端点的配置。
+- **同步类型跟随两端**：`createEntitySyncResolver` 的第三个参数 `junctionEndpointsOf`（类型 `JunctionEndpointsLookup`）；AiaoRX 传 `schemaManager.junctionEndpointsOf`，因为解析器先于 `init()` 建好、中间表在 `init()` 时才生成。两端按 `namespace:name` 排序，取第一个解析为 `local` / `none` 的端点的配置。
 - **DDL 契约与草案不同**：主键留在两端外键上，`id` 改为 `UNIQUE`。草案把主键换成 `id`，shop 迁过去之后 `test-many-to-many.spec.ts` 的三条跨中间表关系查询全部失败（`Could not find a relationship between 'order_item' and 'category'`）：PostgREST 只把外键在主键里的表认作多对多中间表。推送与触发器只需要 `id` 唯一（`ON CONFLICT (id)`、`NEW.id`），不需要它是主键；成对唯一由主键保证。
 - **shop 迁移**：`03-business-tables.sql` 的建表语句改成契约形状，另有一段可重复执行的迁移把旧形状（以及中途的 `id` 主键形状）收敛过来；两张中间表登记同步。没有提供 SQL 版的 `rxdb_junction_id`：`uuid-ossp` 不一定装在每个部署里，文档给出 `extensions.uuid_generate_v5` 的写法（Supabase 默认就有）。
 - **旧的随机 id 行**：迁移文档 [many-to-many-junction-id.md](../../../website/docs/migration/many-to-many-junction-id.md) 写明先把远端已有行改成派生 id、再登记同步、最后升级客户端；本机升级前推不上去的旧关联取消后重新关联一次。

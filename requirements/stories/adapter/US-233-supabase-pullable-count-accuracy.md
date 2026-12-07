@@ -35,7 +35,7 @@ dev 栈实测（Alice）：订单页新建一位客户、商品页新建一件�
 1. 实时通知跳过本实例推的变更（[`handle_supabase_change.ts`](../../../packages/rx-adapter-supabase/src/handle_supabase_change.ts)
    按 `clientId` 认），所以推送之后、不刷新，待拉数不变。
 2. 刷新之后订阅恢复，按水位线重算（[`getChangeCount`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)）。推送不推进本地的拉取游标，
-   自己推上去的变更在游标之后，被当成待拉。按 `clientId` 排除也不行：它是每个 RxDB 实例启动时新生成的，刷新之后上一次会话推的修改带着另一个
+   自己推上去的变更在游标之后，被当成待拉。按 `clientId` 排除也不行：它是每个 AiaoRX 实例启动时新生成的，刷新之后上一次会话推的修改带着另一个
    `clientId`。真拉下来时 [`pull-round.ts`](../../../packages/rx-plugin-sync/src/pull-round.ts) 同样按 `clientId` 分，把它们当成别人的、幂等地再应用一遍，数据不动。
 3. 按区同步的实体曾按变更号差计数（[`checkRepositoryUpdates`](../../../packages/rx-plugin-sync/src/check-repository-updates.ts)）：快照点与游标都是全库共用的
    `rxdb_change.id`，两者之差把这期间所有实体、所有区的变更都算了进来。75 里 74 是商品按变更号差算的（实际只有 1 条，就是刚推的那件），1 是刚推的客户。

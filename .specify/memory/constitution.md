@@ -15,7 +15,7 @@ Sync Impact Report
   - ✅ .specify/templates/tasks-template.md (no changes needed — task categorization remains principle-agnostic)
 - Follow-up TODOs: none
 -->
-# RxDB Constitution
+# AiaoRX Constitution
 
 ## Core Principles
 

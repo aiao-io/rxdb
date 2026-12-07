@@ -34,7 +34,7 @@ function domainsOf(ports: Parameters<typeof createConnectorProviders>[0]): reado
 }
 
 describe('页内 provider 装配', () => {
-  it('没给 RxDB 入口时不宣告 database', () => {
+  it('没给 AiaoRX 入口时不宣告 database', () => {
     // 「接了一半」在类型上就不存在（三项是一个整体），所以这里只有接与不接两种形态。
     expect(domainsOf({})).not.toContain('database');
   });

@@ -43,4 +43,4 @@ bootstrapApplication(AppComponent, {
     },
     { provide: DEVTOOLS_PANEL_VERSION, useValue: pkg.version }
   ]
-}).catch(err => console.error('[RxDB DevTools] Bootstrap error:', err));
+}).catch(err => console.error('[AiaoRX DevTools] Bootstrap error:', err));

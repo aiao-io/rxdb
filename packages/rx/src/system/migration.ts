@@ -180,7 +180,9 @@ export class UnsupportedRxDBSystemVersionError extends Error {
     // 核心两个号的消息**逐字节不变**（`migration.spec.ts` 按 `stringContaining` 认它们）；
     // 能力号多渲染一个能力名前缀，这样「升哪个包」不用再猜。
     const label = typeof kind === 'string' ? kind : `${kind.capability} ${kind.kind}`;
-    super(`Unsupported RxDB ${label} version: stored=${String(actualVersion)}, supported=${String(supportedVersion)}`);
+    super(
+      `Unsupported AiaoRX ${label} version: stored=${String(actualVersion)}, supported=${String(supportedVersion)}`
+    );
   }
 }
 
@@ -200,7 +202,7 @@ export class RxDBSystemMigrationLockError extends Error {
   override readonly name = 'RxDBSystemMigrationLockError';
 
   constructor(cause: unknown) {
-    super('Cannot acquire the exclusive RxDB system migration lock; another writer may still be active.', { cause });
+    super('Cannot acquire the exclusive AiaoRX system migration lock; another writer may still be active.', { cause });
   }
 }
 
@@ -244,7 +246,7 @@ export class RxDBMigrationClaimConflictError extends Error {
     readonly migrationName: string,
     override readonly cause: unknown
   ) {
-    super(`Migration '${migrationName}' was claimed by another RxDB instance.`, { cause });
+    super(`Migration '${migrationName}' was claimed by another AiaoRX instance.`, { cause });
   }
 }
 

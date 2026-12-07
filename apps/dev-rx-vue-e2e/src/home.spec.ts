@@ -7,7 +7,7 @@ test.describe('Home Page', () => {
 
   test('should display home page', async ({ page }) => {
     // 验证页面加载完成
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Aiao RxDB');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('AiaoRX');
   });
 
   test('should navigate to different pages from home', async ({ page }) => {

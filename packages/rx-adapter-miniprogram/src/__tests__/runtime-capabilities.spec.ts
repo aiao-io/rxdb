@@ -107,7 +107,7 @@ describe('微信小程序运行时能力', () => {
       'wx.getFileSystemManager().unlinkSync'
     ]);
     expect(() => assertMiniProgramRuntimeCapabilities(options)).toThrow(
-      '微信小程序运行时缺少 RxDB 必需能力: wx.getFileSystemManager().mkdirSync, wx.getFileSystemManager().unlinkSync'
+      '微信小程序运行时缺少 AiaoRX 必需能力: wx.getFileSystemManager().mkdirSync, wx.getFileSystemManager().unlinkSync'
     );
   });
 

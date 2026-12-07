@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rx-plugin-tree-angular",
   "version": "0.0.28",
-  "description": "Angular bindings for the Aiao RxDB tree plugin.",
+  "description": "Angular bindings for the AiaoRX tree plugin.",
   "homepage": "https://rx.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rx/issues"

@@ -51,7 +51,7 @@ describe('订单演示的实体（US-227）', () => {
     });
   });
 
-  it('阶段 B：订单项与分类多对多，中间表 DemoCategory_DemoOrderItem 由 RxDB 生成（外键 categoriesId / orderItemsId）', () => {
+  it('阶段 B：订单项与分类多对多，中间表 DemoCategory_DemoOrderItem 由 AiaoRX 生成（外键 categoriesId / orderItemsId）', () => {
     expect(relation(DemoOrderItem, 'categories')).toMatchObject({
       kind: RelationKind.MANY_TO_MANY,
       mappedEntity: 'DemoCategory',

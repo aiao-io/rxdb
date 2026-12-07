@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rx-i18n-react",
   "version": "0.0.28",
-  "description": "React bindings for reactive Aiao RxDB internationalization.",
+  "description": "React bindings for reactive AiaoRX internationalization.",
   "homepage": "https://rx.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rx/issues"

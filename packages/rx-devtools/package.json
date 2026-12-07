@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rx-devtools",
   "version": "0.0.28",
-  "description": "Runtime development tools for inspecting Aiao RxDB databases.",
+  "description": "Runtime development tools for inspecting AiaoRX databases.",
   "homepage": "https://rx.aiao.io/docs/devtools",
   "bugs": {
     "url": "https://github.com/aiao-io/rx/issues"

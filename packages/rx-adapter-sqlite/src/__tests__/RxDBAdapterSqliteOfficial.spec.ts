@@ -20,7 +20,7 @@ describe('RxDBAdapterSqlite', () => {
     vi.clearAllMocks();
   });
 
-  it('应该保留 options，并用 RxDB dbName 创建 client', async () => {
+  it('应该保留 options，并用 AiaoRX dbName 创建 client', async () => {
     const client = { id: 'client' };
     createSqliteClientMock.mockResolvedValue(client);
     const rxdb = { config: { dbName: 'adapter-db' } } as RxDB;

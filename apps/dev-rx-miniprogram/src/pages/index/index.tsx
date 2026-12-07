@@ -169,13 +169,13 @@ export default function Index() {
     setCapabilities(inspected);
     if (inspected.some(capability => !capability.available && !capability.polyfillable)) {
       setPhase('blocked');
-      setOperation(`${runtime.host.displayName}运行时缺少 RxDB 依赖能力`);
+      setOperation(`${runtime.host.displayName}运行时缺少 AiaoRX 依赖能力`);
       return;
     }
 
     setBusy(true);
     setPhase('checking');
-    setOperation('正在引导运行时并加载 RxDB 与 wa-sqlite');
+    setOperation('正在引导运行时并加载 AiaoRX 与 wa-sqlite');
     try {
       const result = await openMiniProgramRxdbDemo(getMiniProgramRuntimeReferences(runtime));
       demoRef.current = result.demo;
@@ -287,7 +287,7 @@ export default function Index() {
       <View className='topline'>
         <View>
           <Text className='eyebrow'>{host ? `${host.platform.toUpperCase()} MINIPROGRAM` : 'MINIPROGRAM'}</Text>
-          <Text className='title'>wa-sqlite x RxDB</Text>
+          <Text className='title'>wa-sqlite x AiaoRX</Text>
         </View>
         <View className={`phase phase-${phase}`}>
           <Text>{phaseText(phase)}</Text>

@@ -13,7 +13,7 @@ tags: [tooling, devtools, desktop, electron, dx]
 INVEST 检查清单:
 - [x] Independent: 只依赖 US-904 阶段 D 已交付的四段 relay 与 `--serve` 启动路径，不等任何未开工故事
 - [x] Negotiable: dev 变体的承载形式（vite mode / 独立 build configuration / 构建后改写）可在 plan 阶段冻结
-- [x] Valuable: 桌面开发者需要一条正式路径在 Electron 上打开 RxDB 面板，且没有等价 workaround（桌面 SQLite / 原生文件后端在浏览器端不存在）
+- [x] Valuable: 桌面开发者需要一条正式路径在 Electron 上打开 AiaoRX 面板，且没有等价 workaround（桌面 SQLite / 原生文件后端在浏览器端不存在）
 - [x] Estimable: 一个构建变体 + 一份 README + 一处面板文案 + E2E fixture 收敛，范围已分项
 - [x] Small: 不改协议、不改面板数据面、不动生产 manifest，单 PR 可审
 - [x] Testable: manifest 正负契约、真实 Electron dev 流程握手、e2e 全绿三处均可自动验收
@@ -24,7 +24,7 @@ INVEST 检查清单:
 ## 作为/我想要/以便
 
 **作为** 调试 Electron 桌面应用数据层的开发者
-**我想要** 有一条正式的、开箱可跑的方式在桌面应用里打开 RxDB DevTools 面板并连上数据库
+**我想要** 有一条正式的、开箱可跑的方式在桌面应用里打开 AiaoRX DevTools 面板并连上数据库
 **以便** 不必为了看一眼桌面 SQLite / 原生文件后端的数据就退回浏览器端（那里根本没有这两个后端），也不必自己复刻 E2E 内部的临时 manifest 副本
 
 ## 问题：两条路都不通
@@ -54,20 +54,20 @@ INVEST 检查清单:
 
 - 让 `app://` 能被扩展注入 —— Chromium 侧不可能，别再试
 - 往生产 manifest 加 `host_permissions` 或显式 `web_accessible_resources` —— 已实测无效并回滚，`manifest.config.spec.ts` 的两条负契约必须保住
-- 放宽 `permissionPatternForUrl` 让 `app:` 返回非 `null` —— 那会把状态伪装成 `granted`，面板从诚实的「不支持」变成永远转圈的「Waiting for RxDB connection...」，正是仓库禁止的兜底
+- 放宽 `permissionPatternForUrl` 让 `app:` 返回非 `null` —— 那会把状态伪装成 `granted`，面板从诚实的「不支持」变成永远转圈的「Waiting for AiaoRX connection...」，正是仓库禁止的兜底
 - Tauri 侧的等价能力（归 [US-905](./US-905-tauri-native-devtools.md)）
 - 把 DevTools 扩展打进任何发布产物
 
 ## 验收标准
 
-| #   | 前置条件                                                  | 操作                                                            | 预期结果                                                                                                                                                                                      | 状态 |
-| --- | --------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 工作区已安装依赖                                          | 跑 dev-only 扩展构建变体                                        | 源配置不显式覆盖 `web_accessible_resources`，构建产物保留 crxjs 默认资源声明；dev 与默认产物仅相差 `host_permissions: ['http://localhost/*']`，默认产物无静态 host permission                 | ✅   |
-| 2   | AC#1 的变体已构建；`nx serve dev-rx-electron` 已起在 4120 | 按文档启动 `nx dev dev-rx-electron`，打开 DevTools 的 RxDB 面板 | 面板进入 `granted`、四段 relay 握手完成，Database 页读到真实实体行；证据全程经过真实 extension/renderer/preload/main/host，无 mock 替代（人按文档手跑一遍的确认已移出承诺范围，见下方证据链） | ✅   |
-| 3   | AC#1 的变体已存在                                         | 跑 `nx e2e dev-rx-electron-e2e`                                 | `devtools-restart-persistence.spec.ts` 不再在测试内改写 manifest（`devtoolsExtensionCopy()` 收敛为指向 dev 变体或删除），全套 e2e 仍全绿                                                      | ✅   |
-| 4   | 跑打包产物（`app://` 入口），DevTools 打开 RxDB 面板      | 观察面板                                                        | 面板说明**原因**（当前页面协议不在扩展可注入的 scheme 集内），而非只给结论；状态仍为 `unsupported`，`permissionPatternForUrl('app://…')` 仍返回 `null`                                        | ✅   |
-| 5   | 仓库文档                                                  | 读 `apps/rxdb-devtools-extension/README.md`                     | 写明桌面端调试的唯一成立形态、四个 env 开关的含义，以及打包态为什么不行（上面两条实测约束）                                                                                                   | ✅   |
-| 6   | production 模式（不设 `DEV_RX_DEVTOOLS*` 任何 env）       | 启动打包产物                                                    | 一个扩展都不加载，产物内无扩展源码与加载路径（`devtools-extension-loading.spec.ts` 现有断言不得回退）                                                                                         | ✅   |
+| #   | 前置条件                                                  | 操作                                                              | 预期结果                                                                                                                                                                                      | 状态 |
+| --- | --------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 工作区已安装依赖                                          | 跑 dev-only 扩展构建变体                                          | 源配置不显式覆盖 `web_accessible_resources`，构建产物保留 crxjs 默认资源声明；dev 与默认产物仅相差 `host_permissions: ['http://localhost/*']`，默认产物无静态 host permission                 | ✅   |
+| 2   | AC#1 的变体已构建；`nx serve dev-rx-electron` 已起在 4120 | 按文档启动 `nx dev dev-rx-electron`，打开 DevTools 的 AiaoRX 面板 | 面板进入 `granted`、四段 relay 握手完成，Database 页读到真实实体行；证据全程经过真实 extension/renderer/preload/main/host，无 mock 替代（人按文档手跑一遍的确认已移出承诺范围，见下方证据链） | ✅   |
+| 3   | AC#1 的变体已存在                                         | 跑 `nx e2e dev-rx-electron-e2e`                                   | `devtools-restart-persistence.spec.ts` 不再在测试内改写 manifest（`devtoolsExtensionCopy()` 收敛为指向 dev 变体或删除），全套 e2e 仍全绿                                                      | ✅   |
+| 4   | 跑打包产物（`app://` 入口），DevTools 打开 AiaoRX 面板    | 观察面板                                                          | 面板说明**原因**（当前页面协议不在扩展可注入的 scheme 集内），而非只给结论；状态仍为 `unsupported`，`permissionPatternForUrl('app://…')` 仍返回 `null`                                        | ✅   |
+| 5   | 仓库文档                                                  | 读 `apps/rxdb-devtools-extension/README.md`                       | 写明桌面端调试的唯一成立形态、四个 env 开关的含义，以及打包态为什么不行（上面两条实测约束）                                                                                                   | ✅   |
+| 6   | production 模式（不设 `DEV_RX_DEVTOOLS*` 任何 env）       | 启动打包产物                                                      | 一个扩展都不加载，产物内无扩展源码与加载路径（`devtools-extension-loading.spec.ts` 现有断言不得回退）                                                                                         | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -91,7 +91,7 @@ INVEST 检查清单:
 面板正文是：
 
 ```text
-DevTools 未连接 … Waiting for RxDB connection... Make sure the page has RxDB DevTools plugin enabled.
+DevTools 未连接 … Waiting for AiaoRX connection... Make sure the page has RxDB DevTools plugin enabled.
 ```
 
 两件事同时得证：① 面板 tab **登记成功**（`attachPanel` 通过），说明失败不在加载环节；

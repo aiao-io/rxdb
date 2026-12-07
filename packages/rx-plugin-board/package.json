@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rx-plugin-board",
   "version": "0.0.28",
-  "description": "Board entities, kanban domain services and deterministic seeds for Aiao RxDB.",
+  "description": "Board entities, kanban domain services and deterministic seeds for AiaoRX.",
   "homepage": "https://rx.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rx/issues"

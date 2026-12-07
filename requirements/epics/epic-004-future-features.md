@@ -64,7 +64,7 @@ owner: jimmy
 - [US-215 条件请求被静默停用时给出可观测信号](../stories/adapter/US-215-conditional-request-silence.md) — 出自 US-214：跨源读不到 `ETag` 时 transport 静默降级；加可选诊断 hook，**不引入 console**、不改数据路径
 - [US-023 QueryCache 远端变更的失效上报口与实时同步](../stories/core/US-023-querycache-remote-invalidation.md) — 出自 US-214：别的客户端改了数据，本客户端永不更新；三阶段（core 失效上报口 → HTTP 可选 SSE 通道 → demo 双页面收敛），**承接 US-212 AC#29**，失效粒度=整实体、通知不带行数据
 - [US-024 PGlite 侧 QueryCache 远端行的列契约](../stories/core/US-024-pglite-querycache-row-contract.md) — US-022 的 PGlite 半边：`upsert_many_sql.ts` 落地前执行同一份列契约，缺列整批拒绝；共享的是契约语义与消息骨架，必填列判据按各后端 DDL 各自实现（uuid 主键与 `SET NULL` 外键列两处**故意不同**）
-- [US-216 参考后端以 RxDB 引擎实现](../stories/adapter/US-216-server-side-rx.md) — 参考后端初始化 RxDB（pglite），七个协议端点改由 Repository / EntityManager 实现、SSE 由 RxDB 事件驱动，前后端共享 schema 模块；wire 逐字不变；单类收敛由 US-026 承接
+- [US-216 参考后端以 AiaoRX 引擎实现](../stories/adapter/US-216-server-side-rx.md) — 参考后端初始化 AiaoRX（pglite），七个协议端点改由 Repository / EntityManager 实现、SSE 由 AiaoRX 事件驱动，前后端共享 schema 模块；wire 逐字不变；单类收敛由 US-026 承接
 - [US-026 实例级实体同步配置覆盖](../stories/core/US-026-instance-sync-override.md) — 按实例与实体整体选择同步配置，不修改共享元数据；前后端 HTTP demo 复用同一个实体类
 - [US-027 实体操作权限模型](../stories/core/US-027-entity-permission-model.md) — 实体级 create/update/delete 逐操作声明 `'both' | 'system'`：公开写入口快速失败（不是防御边界，适配器 / 执行器层不判定）+ 全部系统表显式声明 + rx-model 三框架 UI 能力派生；四阶段交付（0 只读行查看 / A 声明与系统表 / B 公开写入口判定 / C UI 能力派生）
 - [US-028 可排序实体](../stories/core/US-028-sortable-entity.md) — sortOrder + fractional indexing 从树形实体解耦到普通实体：core 排序语义 + rx-model 拖放持久化；排序域 = 分组字段组合（整表为空组合、NULL 值算一组），A～E 五阶段（D 分组排序域与跨组移动，E 三端 Todo 按 `completed` 分组手动排序）；依赖方向 tree → sortable，可排序字段强制非空；与 US-025 阶段 E 无先后约束

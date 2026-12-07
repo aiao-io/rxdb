@@ -173,7 +173,7 @@ await adapter.transaction(async (executor: TransactionExecutor) => {
 
 ### Triggers
 
-PGlite supports database triggers (through RxDB's hook mechanism):
+PGlite supports database triggers (through AiaoRX's hook mechanism):
 
 ```typescript
 @Entity({
@@ -364,7 +364,7 @@ if ('storage' in navigator && 'persist' in navigator.storage) {
 
 ### From SQLite to PGlite
 
-RxDB has no whole-database export/import API. The data-preserving migration path: keep the old database connected, move the data with the public query/write APIs into a target database with a **new `dbName`**, and disconnect the old one after verifying (see [Adapter switching and data migration](/migration/adapters.md) for the approach).
+AiaoRX has no whole-database export/import API. The data-preserving migration path: keep the old database connected, move the data with the public query/write APIs into a target database with a **new `dbName`**, and disconnect the old one after verifying (see [Adapter switching and data migration](/migration/adapters.md) for the approach).
 
 ```typescript
 import { firstValueFrom } from 'rxjs';

@@ -185,7 +185,7 @@ describe('PGlite restore only writes into empty, idle targets (AC#7)', () => {
     expect(await readNotes(adapter, target.entities)).toEqual(SEEDED_NOTES);
   });
 
-  it('refuses the RxDB instance itself once it is connected', async () => {
+  it('refuses the AiaoRX instance itself once it is connected', async () => {
     const { archive } = await sharedSource();
     const target = idbTarget();
     opened.push(target.rxdb);
@@ -221,7 +221,7 @@ describe('PGlite memory restore hands its database only to the verified target (
     expect(await readNotes(adapter, target.entities)).toEqual(SEEDED_NOTES);
   };
 
-  it('refuses another RxDB instance with the same name but a different schema', async () => {
+  it('refuses another AiaoRX instance with the same name but a different schema', async () => {
     const dbName = uniqueDbName('backup-fail-dst');
     const { target, database } = await restoreToMemory(dbName);
     const impostor = createBackupRxDB(dbName, [...PLAIN_ENTITIES, BackupFailureTag], { store: 'memory' });
@@ -230,7 +230,7 @@ describe('PGlite memory restore hands its database only to the verified target (
     await expectStillAdoptableBy(target, database);
   });
 
-  it('refuses another RxDB instance with the same name and an encrypted schema', async () => {
+  it('refuses another AiaoRX instance with the same name and an encrypted schema', async () => {
     const dbName = uniqueDbName('backup-fail-dst');
     const { target, database } = await restoreToMemory(dbName);
     const impostor = createBackupRxDB(dbName, ENCRYPTED_ENTITIES, { store: 'memory' });

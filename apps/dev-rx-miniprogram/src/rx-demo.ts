@@ -264,7 +264,7 @@ export class MiniProgramRxdbDemo {
       throw new Error('断开重连后未从 SQLite 读到已更新记录');
     }
     const reopened = await this.findProbe(key);
-    if (!reopened) throw new Error('断开重连后 RxDB 未读到探针记录');
+    if (!reopened) throw new Error('断开重连后 AiaoRX 未读到探针记录');
     await reopened.remove();
 
     if ((await this.readProbeValue(reopenedAdapter, key)) !== undefined) {
@@ -320,7 +320,7 @@ export async function openMiniProgramRxdbDemo(runtime: MiniProgramRuntimeReferen
   const runtimePackage = await import('@aiao/rx-adapter-miniprogram/runtime');
   await runtimePackage.prepareMiniProgramHostRuntime(runtime.host);
 
-  logStep('加载 RxDB 与 adapter');
+  logStep('加载 AiaoRX 与 adapter');
   const [rxdb, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
   // glue 与 wasm 都来自 `@subframe7536/sqlite-wasm`（编入 FTS5），adapter 负责定位 glue，
   // wasm 由 `@aiao/rx-taro` 放到产物根的 `wa-sqlite/`，三个平台的宿主都指向它（支付宝另有 base64 副本）。
@@ -335,11 +335,11 @@ export async function openMiniProgramRxdbDemo(runtime: MiniProgramRuntimeReferen
   const missing = capabilities.filter(capability => !capability.available);
   if (missing.length > 0) {
     throw new Error(
-      `${runtime.host.displayName}运行时缺少 RxDB 必需能力: ${missing.map(capability => capability.name).join(', ')}`
+      `${runtime.host.displayName}运行时缺少 AiaoRX 必需能力: ${missing.map(capability => capability.name).join(', ')}`
     );
   }
 
-  logStep('创建 RxDB 实例');
+  logStep('创建 AiaoRX 实例');
   const entities = defineEntities(rxdb);
   const database = new rxdb.RxDB({
     dbName: 'dev-rx-miniprogram',

@@ -1,4 +1,4 @@
-# RxDB DevTools Extension (Angular)
+# AiaoRX DevTools Extension (Angular)
 
 Chrome DevTools 扩展（Manifest V3），用于检查任意接入 [`@aiao/rx-devtools`](../../packages/rx-devtools) 的本地优先应用：实时事件流、数据库/实体数据、分支管理、文件浏览与存储管理。
 
@@ -6,7 +6,7 @@ Chrome DevTools 扩展（Manifest V3），用于检查任意接入 [`@aiao/rx-de
 
 ## 功能面板
 
-- **Events** —— 实时 RxDB 事件流与详情
+- **Events** —— 实时 AiaoRX 事件流与详情
 - **Database** —— 数据库信息、实体列表与数据查询
 - **OPFS** —— 浏览 / 上传 / 下载 / 删除文件与目录（浏览器端是 OPFS，桌面端是原生文件后端）
 - **Storage** —— `StorageFileMeta` 存储元数据
@@ -50,7 +50,7 @@ pnpm nx run rxdb-devtools-extension:lint
 pnpm nx run rxdb-devtools-extension:test
 ```
 
-加载到 Chrome：`chrome://extensions` → 开启「开发者模式」→「加载已解压的扩展程序」→ 选择 `dist/`。随后对目标页面打开 DevTools，切到 **RxDB** 面板。
+加载到 Chrome：`chrome://extensions` → 开启「开发者模式」→「加载已解压的扩展程序」→ 选择 `dist/`。随后对目标页面打开 DevTools，切到 **AiaoRX** 面板。
 
 ## 桌面端（Electron）调试
 
@@ -78,7 +78,7 @@ env -u ELECTRON_RUN_AS_NODE \
 
 ③ 里的 `electron dist/apps/dev-rx-electron --serve` 就是 `nx dev` 那个 target 的命令本体；这里直接跑它，是为了绕开下面那条依赖链问题。首次跑之前（或改过主进程代码后）需要有 `dist/apps/dev-rx-electron/src-electron/`，由 `pnpm nx run dev-rx-electron:watch-main` 产出。
 
-应用窗口起来后打开 DevTools（`Cmd/Ctrl + Option/Shift + I`）→ 切到 **RxDB** 面板。面板应当直接进入已连接状态（Electron 上没有运行时授权模型，静态 host permission 在安装时即生效，不会出现「允许访问当前站点」按钮）。
+应用窗口起来后打开 DevTools（`Cmd/Ctrl + Option/Shift + I`）→ 切到 **AiaoRX** 面板。面板应当直接进入已连接状态（Electron 上没有运行时授权模型，静态 host permission 在安装时即生效，不会出现「允许访问当前站点」按钮）。
 
 ### 为什么不能只跑 `nx dev`
 
@@ -142,5 +142,5 @@ electron: Failed to load URL: http://localhost:4120/ with error: ERR_CONNECTION_
 
 - **文件上传**：经 base64 走消息通道传输，超大文件较慢（>50MB 会有提示）。
 - **数据库导出**：**已停用**。按钮常量禁用，强制发命令固定返回 `export_unsupported`（面板与 connector 各拒一次）。原先的整库 tar 打包路径会把 OPFS 全读进内存，且对热文件（SQLite WAL）只能拿到不一致快照。
-- **清理所有数据**：会清空被检查源下的 **RxDB + OPFS + IndexedDB + localStorage**，不仅限 RxDB，且不可撤销。宿主未声明该能力时返回 `provider_unsupported`。
+- **清理所有数据**：会清空被检查源下的 **AiaoRX + OPFS + IndexedDB + localStorage**，不仅限 AiaoRX，且不可撤销。宿主未声明该能力时返回 `provider_unsupported`。
 - **权限**：浏览器端首次检查站点时按当前 origin 请求可选 host 权限，导航到新 origin 后重新判定；Electron 端没有这个运行时模型，见上文。

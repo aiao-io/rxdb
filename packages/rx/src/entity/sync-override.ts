@@ -63,7 +63,7 @@ export class RxDBSyncOverrideError extends RxDBError {
     readonly entity: string | undefined,
     detail: string
   ) {
-    super(`[RxDB] syncOverrides[${index}]${entity ? `（${entity}）` : ''} 非法 [${reason}]：${detail}`);
+    super(`[AiaoRX] syncOverrides[${index}]${entity ? `（${entity}）` : ''} 非法 [${reason}]：${detail}`);
     this.name = 'RxDBSyncOverrideError';
     Object.setPrototypeOf(this, RxDBSyncOverrideError.prototype);
   }
@@ -212,7 +212,7 @@ const assertTarget = (
   seen: ReadonlyMap<EntityMetadata, SyncOptions>
 ): void => {
   if (isSystem(entity)) {
-    throw new RxDBSyncOverrideError('system-entity', index, label, '系统表的同步策略由 RxDB 决定，不接受实例覆盖');
+    throw new RxDBSyncOverrideError('system-entity', index, label, '系统表的同步策略由 AiaoRX 决定，不接受实例覆盖');
   }
   if (!registered.has(entity)) {
     throw new RxDBSyncOverrideError(
@@ -247,6 +247,6 @@ export function assertNoSystemEntityOverride(
     'system-entity',
     index,
     entityLabel(getEntityMetadata(overrides[index].entity)),
-    '系统表的同步策略由 RxDB 决定，不接受实例覆盖'
+    '系统表的同步策略由 AiaoRX 决定，不接受实例覆盖'
   );
 }

@@ -113,7 +113,7 @@ owner 2026-10-02 决定）。核心包零框架依赖，承载实体、仓储、
 `./testing` 种子；三框架绑定是 `rx-plugin-board-{angular,react,vue}` 三个独立包，与 search / tree / replay
 同构（[US-539](US-539-board-tri-framework-ui.md)）。看板实体放在独立命名空间 `board`。**不复用 `rx-test`
 的 `Task` 实体**——现有 [`Task`](../../../packages/rx-test/entities/Task.ts) 是带排序的 Todo 数据，不包含
-Board / Column / 跨列移动产品，看板需要自己的三个实体；同一 RxDB 实例里同名同命名空间的实体会在建表时报
+Board / Column / 跨列移动产品，看板需要自己的三个实体；同一 AiaoRX 实例里同名同命名空间的实体会在建表时报
 「实体命名冲突」，独立命名空间避免这一点。
 
 **删除级联为什么不靠存储层触发器。** 级联本身可以由外键 `ON DELETE CASCADE` 表达，但看板的

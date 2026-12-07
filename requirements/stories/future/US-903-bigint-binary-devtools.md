@@ -23,7 +23,7 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** 使用 RxDB DevTools 的开发者
+**作为** 使用 AiaoRX DevTools 的开发者
 **我想要** 检查 bigint/binary 字段和 change
 **以便** 文档、事件和冲突不会因 JSON 序列化限制而消失
 

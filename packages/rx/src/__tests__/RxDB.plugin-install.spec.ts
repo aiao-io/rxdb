@@ -50,7 +50,7 @@ afterEach(async () => {
   }
 });
 
-describe('RxDB 适配器连接信号与插件安装', () => {
+describe('AiaoRX 适配器连接信号与插件安装', () => {
   it('remote 连上不会把 local 的 adapterConnected$ 拉起来', async () => {
     const database = createDatabase();
     const local = track(database, 'sqlite');

@@ -1,6 +1,6 @@
 <div align="center">
 
-# RxDB
+# AiaoRX
 
 [![PR CI](https://github.com/aiao-io/rx/actions/workflows/pr.yml/badge.svg?branch=main)](https://github.com/aiao-io/rx/actions/workflows/pr.yml)
 [![npm](https://img.shields.io/npm/v/@aiao/rx)](https://www.npmjs.com/package/@aiao/rx)
@@ -49,11 +49,11 @@
 
 支持与反馈：可复现的 bug 请提交 [Bug Issue](https://github.com/aiao-io/rx/issues/new?template=bug_report.yml)，功能建议提交 [Feature Issue](https://github.com/aiao-io/rx/issues/new?template=feature_request.yml)，使用问题请提交 [Question Issue](https://github.com/aiao-io/rx/issues/new?template=question.yml)。
 
-## RxDB 解决什么问题？
+## AiaoRX 解决什么问题？
 
 传统 Web 应用中，数据库 schema、TypeScript 类型、状态管理、前后端通信、离线能力往往各自维护 —— 改一处就要同步多处，维护成本高。
 
-RxDB 把这些能力统一到一份模型声明里：同一份实体定义，同时驱动数据库、查询、变更、客户端代码和 UI 集成。面对离线优先、复杂数据结构与强类型协作场景，这套方案会更顺手。
+AiaoRX 把这些能力统一到一份模型声明里：同一份实体定义，同时驱动数据库、查询、变更、客户端代码和 UI 集成。面对离线优先、复杂数据结构与强类型协作场景，这套方案会更顺手。
 
 ## 核心特点
 

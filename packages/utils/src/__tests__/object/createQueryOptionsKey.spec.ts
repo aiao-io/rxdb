@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createQueryOptionsKey } from '../../object/createQueryOptionsKey.js';
 import { createStableKey } from '../../object/createStableKey.js';
 
-const LABEL = 'RxDB query options';
+const LABEL = 'AiaoRX query options';
 
 /** 模拟 RxDB 实体：原型不是 `Object.prototype`，正是 createStableKey 显式拒绝的形状。 */
 class ProbeEntity {

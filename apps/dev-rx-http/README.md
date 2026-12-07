@@ -203,7 +203,7 @@ pnpm nx build rxdb-devtools-extension    # 产物在 apps/rxdb-devtools-extensio
 ```
 
 Chrome 打开 `chrome://extensions` → 开发者模式 → 「加载已解压的扩展程序」选上面那个 `dist/`，
-然后在 4300 这一页按 F12，多出来的就是 **RxDB** 面板。
+然后在 4300 这一页按 F12，多出来的就是 **AiaoRX** 面板。
 
 看这个 demo 时值得对着两张表读的是 **Events**：一次「重新查询」在「协议流量」页签上是
 `POST recipes/metadata` + `POST recipes/ids`，在 Events 面板上是同一次操作落进 wa-sqlite

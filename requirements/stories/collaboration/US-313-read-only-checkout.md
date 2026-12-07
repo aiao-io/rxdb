@@ -44,7 +44,7 @@ epic-006 多检出位[场景二](../../epics/epic-006-working-tree-commits.md#�
 
 - **检出位登记**：本地、不进同步（设计指点 9）。每个检出位有自己的 HEAD（一条分支，或一个提交）、建立时刻的源点、归属
   （标签页会话 / 持久）与最后访问时间（设计指点 1、8）
-- **只读快照库**：把业务表复制进一个独立库，叠上从源点走到目标点的增量，用第二个 RxDB 实例只读打开
+- **只读快照库**：把业务表复制进一个独立库，叠上从源点走到目标点的增量，用第二个 AiaoRX 实例只读打开
   （epic-006 [共同前提](../../epics/epic-006-working-tree-commits.md#共同前提不切换也能读到另一条线)的「只读快照库」）
   - 分支视图：增量取 `compute_branch_transition_actions`（当前 active 分支 tip → 目标分支 tip）。目标分支的未提交变更就是它的变更行，一并可见
   - 提交视图：当前分支的快照，沿 restore 的可达路径从 HEAD 往回逐个反向应用提交的变更单元（见技术笔记「提交视图」）
@@ -218,7 +218,7 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
     被漏掉；现在只排除只有远端一侧的实体与查询缓存实体
   - VTable 接键盘焦点的隐藏输入框不带标签，axe 判 `label`（critical）：此前没有用例在实体列表上跑 axe。三端共用的 `createListTable`
     建完表给它补可读名
-  - 三端把 `view.rxdb` 交出去的方式：React 嵌套 `RxDBProvider`；Vue 右栏组件里 `provideRxDB`，视图放 `shallowRef`（RxDB 的私有字段
+  - 三端把 `view.rxdb` 交出去的方式：React 嵌套 `RxDBProvider`；Vue 右栏组件里 `provideRxDB`，视图放 `shallowRef`（AiaoRX 的私有字段
     过不了深层响应式代理）；Angular 经 `NgComponentOutlet` 的注入器 `{ provide: RxDB }`。React 的对话框外壳只认面板 DOM 里发出的
     Escape：React 事件沿组件树冒泡，实体列表经 portal 开的对话框按 Escape 不该连查看器一起关
 

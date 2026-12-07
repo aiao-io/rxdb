@@ -43,7 +43,7 @@ INV-1～INV-7 与 D1～D5 对两个阶段同时生效，是本故事的唯一真
 
 ## 作为/我想要/以便
 
-**作为** rx 插件的作者
+**作为** AiaoRX 插件的作者
 **我想要** 声明「我需要什么才能工作」，由宿主决定何时安装我、何时释放我
 **以便** 我不必自己写一套「等依赖 → 判断有没有被中途拆掉 → 记录失败态以便重试」的状态机
 
@@ -164,7 +164,7 @@ INV-1～INV-7 与 D1～D5 对两个阶段同时生效，是本故事的唯一真
 ## 调度器采用目标纪元，不照搬 Cordis Fiber
 
 Cordis `Fiber._setEpoch()` / `_reload()` / `_unload()` 的可迁移部分是“最新目标最终胜出”的单飞算法，不是它的
-`Context` 或完整宿主模型。RxDB 调度器必须冻结以下行为：
+`Context` 或完整宿主模型。AiaoRX 调度器必须冻结以下行为：
 
 - 每个插件维护一个由依赖实例身份组成的 `targetEpoch`，同一时间最多一个 `install` 或 scope dispose 过渡；
 - 依赖在 `install()` 未 settle 时消失：等待该 install settle，释放已经登记的 scope，丢弃该 epoch 的成功结果，不能短暂标记
@@ -343,7 +343,7 @@ adapter.connect()
 - **拆卸错误在 `RxDB` 边界的出口**——与 [US-014 D5](./US-014-plugin-scope-contract.md) 保持一致，仍为 `console.error`
 - **workspace 的 `#installPromise` / `#installFailed`**：它等的是 IndexedDB 恢复
   （[RxDBPluginWorkspace.ts](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts) 的 `#installPromise` / `#installFailed`），
-  **不是 rx 侧的依赖**，`inject` 帮不上忙。两个阶段都不动它
+  **不是 AiaoRX 侧的依赖**，`inject` 帮不上忙。两个阶段都不动它
 - **三框架绑定接入**——原归 `US-017`，已移出 epic-008 承诺范围（三端各自的原生作用域
   `DestroyRef` / `useEffect` cleanup / `onScopeDispose` 已在用），解锁条件见 Epic
 

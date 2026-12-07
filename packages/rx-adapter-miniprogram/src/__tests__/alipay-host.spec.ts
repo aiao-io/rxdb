@@ -188,7 +188,7 @@ describe('支付宝 host 接入客户端', () => {
         host: host
       })
     ).toThrow(
-      '支付宝小程序运行时缺少 RxDB 必需能力: WebAssembly.instantiate, my.getFileSystemManager, my.env.USER_DATA_PATH'
+      '支付宝小程序运行时缺少 AiaoRX 必需能力: WebAssembly.instantiate, my.getFileSystemManager, my.env.USER_DATA_PATH'
     );
   });
 

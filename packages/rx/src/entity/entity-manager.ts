@@ -861,7 +861,7 @@ const resolveEntityManager = (EntityType: EntityType): EntityManager => {
 
   const managers = entityManagers.get(EntityType);
   const entityName = getEntityMetadata(EntityType).name;
-  if (!managers || managers.size === 0) throw new RxDBError(`Entity '${entityName}' needs an initialized RxDB`);
+  if (!managers || managers.size === 0) throw new RxDBError(`Entity '${entityName}' needs an initialized AiaoRX`);
   if (managers.size === 1) return managers.values().next().value!;
   // 只读实例是可写实例旁边的视图（如只读检出位的快照实例，US-313）。两者共用的类——核心系统实体每个实例都登记——
   // 静态调用指的是可写的那个；可写的不止一个才是真歧义。一个可写的都没有（只剩几个只读实例）同样无从选，
@@ -869,7 +869,7 @@ const resolveEntityManager = (EntityType: EntityType): EntityManager => {
   const writable = [...managers].filter(manager => !manager.rxdb.readOnly);
   if (writable.length === 1) return writable[0];
   throw new RxDBError(
-    `Entity '${entityName}' is registered with multiple RxDB instances; use rxdb.entityManager or repository`
+    `Entity '${entityName}' is registered with multiple AiaoRX instances; use rxdb.entityManager or repository`
   );
 };
 
@@ -905,6 +905,6 @@ const PROTOTYPE_METHODS: Record<string, (this: InstanceType<EntityType>) => unkn
 
 const getEntityManager = (entity: InstanceType<EntityType>): EntityManager => {
   const manager = (entity as unknown as { [ENTITY_MANAGER]?: EntityManager })[ENTITY_MANAGER];
-  if (!manager) throw new RxDBError('Entity is not attached to an initialized RxDB');
+  if (!manager) throw new RxDBError('Entity is not attached to an initialized AiaoRX');
   return manager;
 };

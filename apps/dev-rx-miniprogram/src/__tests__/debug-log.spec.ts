@@ -41,9 +41,9 @@ describe('控制台输出', () => {
   it('logStep 用 info 打带前缀的步骤名', () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined);
 
-    logStep('加载 RxDB');
+    logStep('加载 AiaoRX');
 
-    expect(info).toHaveBeenCalledWith('[dev-rx-miniprogram] 加载 RxDB');
+    expect(info).toHaveBeenCalledWith('[dev-rx-miniprogram] 加载 AiaoRX');
   });
 
   it('logFailure 用 error 打展开后的文本，并附上原始错误对象', () => {

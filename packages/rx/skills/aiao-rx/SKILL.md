@@ -1,10 +1,10 @@
 ---
 name: aiao-rx
-description: Aiao RxDB（@aiao/rx）包选型、槽位组合、插件时序与事务规则，覆盖 v0.0.28 发布范围。
+description: AiaoRX（@aiao/rx）包选型、槽位组合、插件时序与事务规则，覆盖 v0.0.28 发布范围。
 license: MIT
 ---
 
-# Aiao RxDB 组合指南
+# AiaoRX 组合指南
 
 事实摘要：`032f23d05eea24798ee4dc9f4de9ca59d02cb0c19bff406888b46922190c7410`。由事实源、manifest、插件源码与已验证样例生成，仅列 v0.0.28 已发布包。
 

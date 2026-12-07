@@ -621,7 +621,7 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
       );
 
       expect(() => rerender({ unstable: true })).toThrow(
-        new TypeError('RxDB query options factory must return a stable value during one render')
+        new TypeError('AiaoRX query options factory must return a stable value during one render')
       );
     });
   });

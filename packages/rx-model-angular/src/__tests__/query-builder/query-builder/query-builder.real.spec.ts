@@ -71,7 +71,7 @@ describe('QueryBuilderComponent（真实组件）', () => {
     expect(host.fixture.nativeElement.textContent).not.toContain('还没有任何查询条件');
   });
 
-  it('规则变化时 emit RxDB 查询结构', () => {
+  it('规则变化时 emit AiaoRX 查询结构', () => {
     host.component.addFirstRule();
     host.fixture.detectChanges();
 

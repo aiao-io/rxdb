@@ -1,6 +1,6 @@
 # @aiao/rx-adapter-pglite
 
-RxDB 适配器，使用 PGlite 在浏览器中运行 PostgreSQL。
+AiaoRX 适配器，使用 PGlite 在浏览器中运行 PostgreSQL。
 
 ## 功能特性
 
@@ -92,7 +92,7 @@ await restorePGliteDatabase(file.stream(), { rxdb: target, options: { store: 'id
 await target.connect('pglite');
 ```
 
-恢复到内存目标时，结果里的 `database` 句柄要交给 adapter 的 `restoredDatabase` 选项领取（只能领取一次，且只能由恢复时传入的那个 RxDB 实例、以同一组扩展领取，否则报 `invalid_state`）：
+恢复到内存目标时，结果里的 `database` 句柄要交给 adapter 的 `restoredDatabase` 选项领取（只能领取一次，且只能由恢复时传入的那个 AiaoRX 实例、以同一组扩展领取，否则报 `invalid_state`）：
 
 ```typescript
 const { database } = await restorePGliteDatabase(stream, { rxdb: target, options: { store: 'memory' } });

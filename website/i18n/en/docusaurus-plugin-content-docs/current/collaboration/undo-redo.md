@@ -18,10 +18,10 @@ This section describes the three core design principles of Undo/Redo, which ensu
 
 ### 1. Time boundary
 
-**Only data changes made after RxDB initialization can be undone.**
+**Only data changes made after AiaoRX initialization can be undone.**
 
-- Historical data from before RxDB initialization has no change records, so it cannot be tracked or restored
-- The system records the RxDB initialization time as the starting boundary for undo/redo
+- Historical data from before AiaoRX initialization has no change records, so it cannot be tracked or restored
+- The system records the AiaoRX initialization time as the starting boundary for undo/redo
 - This guarantees every undoable operation has a complete change log behind it
 
 ### 2. Transaction integrity

@@ -44,7 +44,7 @@ A、B 两端改同一个实体：A 离线编辑，B 随后编辑且未推送，A
 - `packages/rx/src/sync-contract/LWWConflictResolver.ts:39`：比较两侧 `createdAt`，两种时间混在一起比。
 - `website/docs/collaboration/sync.md:113`、`:114`：文档描述与代码不符。
 
-复现：真栈用例 `packages/rx-adapter-supabase/src/__tests__/conflict-time-semantics.spec.ts`，A、B 两个独立的 RxDB 实例（各自内存 wa-sqlite）连同一个 Supabase。
+复现：真栈用例 `packages/rx-adapter-supabase/src/__tests__/conflict-time-semantics.spec.ts`，A、B 两个独立的 AiaoRX 实例（各自内存 wa-sqlite）连同一个 Supabase。
 A 编辑 `14:21:53.544Z`、B 编辑 `53.597Z`、A 推送 `53.648Z`，远端日志记成 `53.651Z`；B 拉取后 `conflictsResolved = 1`，title 是 A 的编辑。
 
 ## 修复方向

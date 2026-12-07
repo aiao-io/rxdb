@@ -68,7 +68,7 @@ export function App() {
         <div className='flex min-w-0 flex-1 items-center gap-2'>
           <span className='data-cube' aria-hidden />
           <h1 className='truncate text-sm font-semibold tracking-tight'>
-            <span className='text-primary'>RxDB</span> Benchmarks
+            <span className='text-primary'>AiaoRX</span> Benchmarks
           </h1>
           <ThemeToggle />
         </div>

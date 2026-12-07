@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rx-angular",
   "version": "0.0.28",
-  "description": "Angular integration for Aiao RxDB reactive data.",
+  "description": "Angular integration for AiaoRX reactive data.",
   "homepage": "https://rx.aiao.io/docs/frameworks/angular",
   "bugs": {
     "url": "https://github.com/aiao-io/rx/issues"
