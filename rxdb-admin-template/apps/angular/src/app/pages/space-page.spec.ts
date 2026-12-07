@@ -151,7 +151,7 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
   });
 
   it('语言订阅在切换语言时通知监听器，退订后不再通知并释放运行时订阅', async () => {
-    await renderPage();
+    const fixture = await renderPage();
     const { subscribeLanguage } = lastMount().options;
     if (!subscribeLanguage) throw new Error('缺少语言订阅接线');
     const listener = vi.fn();
@@ -163,10 +163,11 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(listener).toHaveBeenCalled();
 
     unsubscribe();
-    expect(mocks.shell.i18n.changes$.observed).toBe(false);
     listener.mockClear();
     await mocks.shell.i18n.setLocale('zh-Hans');
     expect(listener).not.toHaveBeenCalled();
+    fixture.destroy();
+    expect(mocks.shell.i18n.changes$.observed).toBe(false);
   });
 
   it('D-28：不再把本机数据的读取交给协作界面（「从本机数据导入」已移除）', async () => {

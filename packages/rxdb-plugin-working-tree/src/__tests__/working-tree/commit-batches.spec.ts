@@ -11,13 +11,15 @@
  * - 签名只收上限（AC#4）：上限类型只有两个字段，没有任何条目过滤。
  */
 
-import type { EntityMetadata } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, type EntityMetadata } from '@aiao/rxdb';
 import { describe, expect, expectTypeOf, it } from 'vitest';
+import type { CommitChangeUnitContent } from '../../commit/change-unit.js';
 import {
   assertCommitLimit,
   estimateChangeUnitBytes,
   orderEntriesForCommitBatches,
-  takeFirstCommitBatch,
+  planCommitBatches,
+  splitCommitBatches,
   type WorkingTreeCommitLimit
 } from '../../working-tree/commit-batches.js';
 import type { CommitOptions } from '../../working-tree/commit-command.js';
@@ -29,6 +31,8 @@ const metadata = (name: string, relations: { name: string; mappedEntity: string 
     namespace: 'app',
     name,
     foreignKeyRelations: relations,
+    foreignKeys: [],
+    foreignKeyRelationMap: new Map(),
     indexMap: new Map(),
     propertyMap: new Map()
   }) as unknown as EntityMetadata;
@@ -139,26 +143,151 @@ describe('orderEntriesForCommitBatches', () => {
   });
 });
 
-describe('takeFirstCommitBatch', () => {
+@Entity({
+  name: 'UniqueLabel',
+  namespace: 'app',
+  properties: [
+    { name: 'code', type: PropertyType.string, nullable: true, unique: true },
+    { name: 'name', type: PropertyType.string }
+  ],
+  indexes: [{ name: 'normalized_name', properties: ['name'], normalized: true, unique: true }]
+})
+class UniqueLabel extends EntityBase {}
+
+const uniqueMetadata = (namespace: string, entity: string) =>
+  namespace === 'app' && entity === 'UniqueLabel' ? getEntityMetadata(UniqueLabel) : undefined;
+
+const changeLabel = (id: string, before: Record<string, unknown>, after: Record<string, unknown>) => ({
+  ...entry('UniqueLabel', id, 'update', after),
+  inversePatch: before
+});
+
+const toUnit = (item: WorkingTreeEntry): CommitChangeUnitContent => ({
+  unitId: item.id,
+  transactionId: null,
+  namespace: item.namespace,
+  entity: item.entity,
+  entityId: item.entityId,
+  operation: item.operation,
+  patch: item.patch,
+  inversePatch: item.inversePatch,
+  origin: 'local'
+});
+
+describe('唯一值依赖与提交段', () => {
+  it('删除先释放唯一值，随后新建可以在同一段接手；空值不占普通唯一键', () => {
+    const owner = entry('UniqueLabel', 'old', 'delete', { code: 'shared', name: 'OLD' });
+    const replacement = entry('UniqueLabel', 'new', 'insert', { code: 'shared', name: 'old' });
+    const nullable = entry('UniqueLabel', 'null', 'insert', { code: null, name: 'other' });
+    const plan = planCommitBatches([replacement, owner, nullable], uniqueMetadata);
+    expect(plan.ordered).toEqual([nullable, owner, replacement]);
+    expect(splitCommitBatches(plan.ordered, { maxEntries: 3 }, toUnit, plan.previousBatch)).toEqual([plan.ordered]);
+  });
+
+  it('重放先插入再更新，因此释放唯一值的更新要留在先前一段', () => {
+    const release = changeLabel('old', { code: 'shared', name: 'same' }, { code: null, name: 'same' });
+    const claim = entry('UniqueLabel', 'new', 'insert', { code: 'shared', name: 'new' });
+    const plan = planCommitBatches([claim, release], uniqueMetadata);
+    expect(plan.ordered).toEqual([release, claim]);
+    expect(splitCommitBatches(plan.ordered, { maxEntries: 2 }, toUnit, plan.previousBatch)).toEqual([
+      [release],
+      [claim]
+    ]);
+    const resumed = planCommitBatches([claim], uniqueMetadata);
+    expect(splitCommitBatches(resumed.ordered, { maxEntries: 2 }, toUnit, resumed.previousBatch)).toEqual([[claim]]);
+  });
+
+  it('单个条目靠自身引用不构成外部依赖，同一行的重复依赖也只计算一次', () => {
+    const linkedMetadata = {
+      ...metadata('Node', [
+        { name: 'parent', mappedEntity: 'Node' },
+        { name: 'owner', mappedEntity: 'Node' }
+      ]),
+      foreignKeyRelations: [
+        { name: 'parent', mappedEntity: 'Node', mappedNamespace: 'app', kind: RelationKind.ONE_TO_ONE },
+        { name: 'owner', mappedEntity: 'Node', mappedNamespace: 'app', kind: RelationKind.MANY_TO_ONE, unique: true }
+      ] as EntityMetadata['foreignKeyRelations']
+    };
+    const parent = entry('Node', 'a', 'insert', { parentId: 'a' });
+    const child = entry('Node', 'b', 'insert', { parentId: 'a', ownerId: 'a' });
+    expect(planCommitBatches([child, parent], () => linkedMetadata).ordered).toEqual([parent, child]);
+  });
+
+  it('复合外键改指时先建立新目标，再移动引用，最后删除旧目标', () => {
+    const relation = {
+      ...metadata('Assignment'),
+      foreignKeys: [
+        {
+          name: 'label_key',
+          properties: ['name', 'rank'],
+          mappedNamespace: 'app',
+          mappedEntity: 'Label',
+          mappedProperties: ['name', 'rank']
+        }
+      ]
+    } satisfies EntityMetadata;
+    const label = {
+      ...metadata('Label'),
+      indexMap: new Map([['name_rank', { name: 'name_rank', properties: ['name', 'rank'], unique: true }]])
+    } satisfies EntityMetadata;
+    const schema = (_namespace: string, name: string) => (name === 'Label' ? label : relation);
+    const created = entry('Label', 'new', 'insert', { name: '标签', rank: '新' });
+    const removed = entry('Label', 'old', 'delete', { name: '标签', rank: '旧' });
+    const moved = { ...entry('Assignment', 'task', 'update', { rank: '新' }), inversePatch: { rank: '旧' } };
+    const plan = planCommitBatches([removed, moved, created], schema, row =>
+      row === moved ? { name: '标签' } : undefined
+    );
+    expect(plan.ordered).toEqual([created, moved, removed]);
+    expect(splitCommitBatches(plan.ordered, { maxEntries: 3 }, toUnit, plan.previousBatch)).toEqual([
+      [created, moved],
+      [removed]
+    ]);
+  });
+
+  it('有相同名称的不同命名空间各自拥有唯一键', () => {
+    const label = getEntityMetadata(UniqueLabel);
+    const old = entry('UniqueLabel', 'old', 'delete', { code: 'shared' });
+    const next = { ...entry('UniqueLabel', 'new', 'insert', { code: 'shared' }), namespace: 'other' };
+    expect(planCommitBatches([old, next], () => label).ordered).toEqual([next, old]);
+  });
+
+  it('两个既有记录互换唯一值时不生成违反约束的前缀', () => {
+    const left = changeLabel('left', { code: 'A' }, { code: 'B' });
+    const right = changeLabel('right', { code: 'B' }, { code: 'A' });
+    expect(() => planCommitBatches([left, right], uniqueMetadata)).toThrow(/唯一键循环转让/);
+  });
+});
+
+describe('splitCommitBatches', () => {
   const unitOf = (item: WorkingTreeEntry) =>
     ({ entity: item.entity, entityId: item.entityId, patch: item.patch }) as never;
   const rows = Array.from({ length: 5 }, (_, index) => entry('Label', `l${index}`, 'insert', { name: 'x'.repeat(10) }));
 
-  it('只给条数：取前 maxEntries 条', () => {
-    expect(idsOf(takeFirstCommitBatch(rows, { maxEntries: 2 }, unitOf))).toEqual(['Label#l0', 'Label#l1']);
-    expect(takeFirstCommitBatch(rows, { maxEntries: 9 }, unitOf)).toHaveLength(5);
-    expect(takeFirstCommitBatch([], { maxEntries: 9 }, unitOf)).toEqual([]);
+  it('只给条数：按上限依次取各批', () => {
+    expect(splitCommitBatches(rows, { maxEntries: 2 }, unitOf).map(idsOf)).toEqual([
+      ['Label#l0', 'Label#l1'],
+      ['Label#l2', 'Label#l3'],
+      ['Label#l4']
+    ]);
+    expect(splitCommitBatches(rows, { maxEntries: 9 }, unitOf)).toEqual([rows]);
+    expect(splitCommitBatches([], { maxEntries: 9 }, unitOf)).toEqual([]);
   });
 
   it('同时给字节：两条上限都不越过', () => {
     const size = estimateChangeUnitBytes(unitOf(rows[0]));
-    expect(takeFirstCommitBatch(rows, { maxEntries: 4, maxBytes: size * 3 }, unitOf)).toHaveLength(3);
-    expect(takeFirstCommitBatch(rows, { maxEntries: 2, maxBytes: size * 3 }, unitOf)).toHaveLength(2);
-    expect(takeFirstCommitBatch(rows, { maxEntries: 4, maxBytes: size * 3 - 1 }, unitOf)).toHaveLength(2);
+    expect(splitCommitBatches(rows, { maxEntries: 4, maxBytes: size * 3 }, unitOf).map(batch => batch.length)).toEqual([
+      3, 2
+    ]);
+    expect(splitCommitBatches(rows, { maxEntries: 2, maxBytes: size * 3 }, unitOf).map(batch => batch.length)).toEqual([
+      2, 2, 1
+    ]);
+    expect(
+      splitCommitBatches(rows, { maxEntries: 4, maxBytes: size * 3 - 1 }, unitOf).map(batch => batch.length)
+    ).toEqual([2, 2, 1]);
   });
 
   it('单条自己就超过字节上限：整次拒绝', () => {
-    expect(() => takeFirstCommitBatch(rows, { maxEntries: 4, maxBytes: 1 }, unitOf)).toThrow(/Label#l0 自己就超过/);
+    expect(() => splitCommitBatches(rows, { maxEntries: 4, maxBytes: 1 }, unitOf)).toThrow(/Label#l0 自己就超过/);
   });
 
   it('字节按 UTF-8 计：中文一个字三个字节', () => {

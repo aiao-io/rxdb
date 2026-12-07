@@ -25,10 +25,10 @@ export const readCommitBatchRows = async (
     const type = schema.getEntityType(entry.entity, entry.namespace);
     if (!type) continue;
     const metadata = getEntityMetadata(type);
-    const composite = [...metadata.indexMap.values()].some(
-      index => index.unique && (index.properties?.length ?? 0) > 1
+    const needsCurrent = [...metadata.indexMap.values()].some(
+      index => index.unique && (index.where !== undefined || (index.properties?.length ?? 0) > 1)
     );
-    if (!composite && !metadata.foreignKeys.length) continue;
+    if (!needsCurrent && !metadata.foreignKeys.length) continue;
     const rows = byType.get(type) ?? [];
     rows.push(entry);
     byType.set(type, rows);

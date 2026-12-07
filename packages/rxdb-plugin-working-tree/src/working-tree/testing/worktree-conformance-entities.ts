@@ -53,9 +53,19 @@ export class WorktreeConformanceTask extends EntityBase {
   properties: [
     { name: 'name', type: PropertyType.string },
     { name: 'code', type: PropertyType.string, nullable: true, unique: true },
-    { name: 'rankKey', type: PropertyType.string, nullable: true }
+    { name: 'rankKey', type: PropertyType.string, nullable: true },
+    { name: 'slot', type: PropertyType.string, nullable: true },
+    { name: 'released', type: PropertyType.boolean, default: false }
   ],
-  indexes: [{ name: 'name_rank', properties: ['name', 'rankKey'], unique: true }],
+  indexes: [
+    { name: 'name_rank', properties: ['name', 'rankKey'], unique: true },
+    {
+      name: 'active_slot',
+      properties: ['slot'],
+      unique: true,
+      where: { combinator: 'and', rules: [{ field: 'released', operator: '=', value: false }] }
+    }
+  ],
   relations: [
     {
       name: 'tasks',
@@ -72,6 +82,10 @@ export class WorktreeConformanceLabel extends EntityBase {
   code!: string | null;
   /** 与标签名组成复合键。 */
   rankKey!: string | null;
+  /** 未释放的行才占用的槽位。 */
+  slot!: string | null;
+  /** 是否已经释放槽位。 */
+  released!: boolean;
   /** 多对多：贴了这个标签的任务 */
   declare tasks$: RelationEntitiesObservable<typeof WorktreeConformanceTask>;
 }

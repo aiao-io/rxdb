@@ -48,8 +48,9 @@ import {
 } from './branch-from-commit.js';
 import { installWorkingTreeCapture } from './capture-install.js';
 import { readActiveBranchToken } from './capture-runtime.js';
-import { assertCommitLimit, type WorkingTreeCommitBatch, type WorkingTreeCommitLimit } from './commit-batches.js';
+import { type CommitBatchPlan, type WorkingTreeCommitBatch, type WorkingTreeCommitLimit } from './commit-batches.js';
 import {
+  readCommitBatches,
   runCommitWorkingTree,
   runCommitWorkingTreeBatch,
   type CommitOptions,
@@ -354,7 +355,10 @@ export class WorkingTreeManager {
   async diff(options: WorkingTreeDiffOptions = {}): Promise<WorkingTreeDiff> {
     return this.runEnabled(async executor => {
       const token = await readActiveBranchToken(executor);
-      return readWorkingTreeDiff(executor, token.branchId, options);
+      const diff = await readWorkingTreeDiff(executor, token.branchId, options);
+      if (!options.commitLimit) return diff;
+      const batches = await readCommitBatches(executor, this.#rxdb.schemaManager, token.branchId, options.commitLimit);
+      return { ...diff, commitBatchCount: batches.length };
     });
   }
 
@@ -736,23 +740,26 @@ export class WorkingTreeManager {
     message: string,
     options: CommitOptions & { readonly limit: WorkingTreeCommitLimit }
   ): Promise<CommitResult> {
-    assertCommitLimit(options.limit);
     const batches: WorkingTreeCommitBatch[] = [];
+    let plan: CommitBatchPlan | undefined;
     let credentials: CommitOptions & { readonly limit: WorkingTreeCommitLimit } = options;
     for (;;) {
       const current = credentials;
+      const continuation = plan && { plan, index: batches.length };
       const run = await this.runEnabled((executor, adapter) =>
         runCommitWorkingTreeBatch(
           executor,
           createCommitWriteContext(adapter),
           message,
           current,
-          this.#rxdb.schemaManager
+          this.#rxdb.schemaManager,
+          continuation
         )
       );
       if (!run.result.ok) return { ...run.result, batches };
       if (!run.written) throw new RxDBError('拆分提交没有写入新的提交：这一段的操作 id 已被占用，拆分无法前进');
       this.#commits.next(run.written);
+      plan = run.plan;
       batches.push({ commitId: run.result.commitId, changeSetCount: run.result.changeSetCount });
       if (run.remaining === 0) {
         const changeSetCount = batches.reduce((sum, batch) => sum + batch.changeSetCount, 0);

@@ -180,10 +180,11 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(listener).toHaveBeenCalled();
 
     unsubscribe();
-    expect(mocks.shell.i18n.changes$.observed).toBe(false);
     listener.mockClear();
     await mocks.shell.i18n.setLocale('zh-Hans');
     expect(listener).not.toHaveBeenCalled();
+    unmountPage();
+    expect(mocks.shell.i18n.changes$.observed).toBe(false);
   });
 
   it('D-28：不再把本机数据的读取交给协作界面（「从本机数据导入」已移除）', () => {

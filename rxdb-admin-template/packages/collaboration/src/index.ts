@@ -43,6 +43,7 @@ export {
 } from './client/workbench-overview.js';
 export type { WorkbenchPageSettings } from './client/workbench-pages.js';
 export {
+  bindWorkbenchRecordSource,
   workbenchRecordSource,
   workbenchSearchEngine,
   type WorkbenchPaletteItem,

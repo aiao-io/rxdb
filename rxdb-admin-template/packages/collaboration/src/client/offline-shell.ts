@@ -26,10 +26,9 @@ function activation(worker: ServiceWorker): Promise<void> {
  * 从其他路由经 SPA 导航进入协作页时永远不会 resolve。
  */
 async function activeWorker(registration: ServiceWorkerRegistration): Promise<ServiceWorker> {
-  const pending = registration.installing ?? registration.waiting;
-  if (!registration.active && pending) await activation(pending);
-  const worker = registration.active ?? pending;
+  const worker = registration.active ?? registration.installing ?? registration.waiting;
   if (!worker) throw new Error('离线页面缓存尚未激活');
+  await activation(worker);
   return worker;
 }
 

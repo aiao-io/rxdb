@@ -403,6 +403,7 @@ h.judge.snapshotGrants = snapshotGrants;
 h.judge.spaceFeatureState = spaceFeatureState;
 
 let window: Window;
+const mounted = new Set<() => void>();
 beforeEach(() => {
   window = new Window({ url: 'https://app.test/' });
   for (const name of [
@@ -434,6 +435,7 @@ beforeEach(() => {
   h.state.grants = { status: 'known', permissions: ['read', 'edit', 'comment', 'review', 'merge', 'manage'] };
 });
 afterEach(() => {
+  for (const dispose of mounted) dispose();
   // 控制器由同步工作台内核持有（按接口前缀单例）：每条用例结束释放，下一条重新建
   resetSyncWorkbenches();
   vi.useRealTimers();
@@ -476,7 +478,7 @@ function setup(
   });
   const route = new FakeRoute();
   route.go(path);
-  const dispose = mountCollaboration(host, {
+  const unmount = mountCollaboration(host, {
     session,
     signIn: vi.fn(),
     createTeamDatabase: vi.fn(),
@@ -484,6 +486,10 @@ function setup(
     route,
     ...extra
   });
+  const dispose = () => {
+    if (mounted.delete(dispose)) unmount();
+  };
+  mounted.add(dispose);
   const controller = h.controllers[0];
   const prs = h.prs[0];
   prepare(controller);

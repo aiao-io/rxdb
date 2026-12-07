@@ -14,7 +14,13 @@
  */
 
 import type { EntityMetadata } from '@aiao/rxdb';
-import { deterministicStringify, RelationKind, RxDBError } from '@aiao/rxdb';
+import {
+  decodeRxDBChangeEntityId,
+  decodeRxDBChangePatch,
+  deterministicStringify,
+  RelationKind,
+  RxDBError
+} from '@aiao/rxdb';
 import type { CommitChangeUnitContent } from '../commit/change-unit.js';
 import type { WorkingTreeEntry } from './working-tree-entry.entity.js';
 
@@ -52,10 +58,6 @@ export interface WorkingTreeCommitBatch {
 /** 按命名空间与实体名取元数据；本库没注册时为 `undefined` */
 export type WorkingTreeEntityMetadataSource = (namespace: string, entity: string) => EntityMetadata | undefined;
 
-/** 一行在本次排序里的身份 */
-const rowKey = (namespace: string, entity: string, entityId: unknown): string =>
-  `${namespace}:${entity}:${String(entityId)}`;
-
 /**
  * 校验上限
  *
@@ -75,21 +77,69 @@ type Operation = WorkingTreeEntry['operation'];
 
 const operationOrder = ['insert', 'update', 'delete'] as const;
 
-interface BatchRow {
+export interface BatchRow {
   readonly entry: WorkingTreeEntry;
   readonly before: RowValues | null;
   readonly after: RowValues | null;
 }
 
-const referencesOf = (metadata: EntityMetadata, values: RowValues | null): string[] =>
-  metadata.foreignKeyRelations.flatMap(relation => {
-    const value = values?.[`${relation.name}Id`];
-    return value == null ? [] : [rowKey(relation.mappedNamespace ?? metadata.namespace, relation.mappedEntity, value)];
+const tupleOf = (fields: readonly string[], row: RowValues | null): unknown[] | undefined => {
+  if (!row) return undefined;
+  const values = fields.map(field => row[field]);
+  return values.some(value => value == null) ? undefined : values;
+};
+
+interface ReferenceTarget {
+  readonly entity: string;
+  readonly namespace: string;
+  readonly fields: readonly string[];
+}
+
+const entityKey = (target: Pick<ReferenceTarget, 'namespace' | 'entity'>): string =>
+  `${target.namespace}:${target.entity}`;
+
+const referenceKey = (target: ReferenceTarget, values: readonly unknown[]): string =>
+  deterministicStringify([target.namespace, target.entity, target.fields, values]);
+
+type Reference = ReferenceTarget & { readonly sourceFields: readonly string[] };
+
+const referencesOf = (metadata: EntityMetadata): Reference[] => [
+  ...metadata.foreignKeyRelations.map(relation => ({
+    namespace: relation.mappedNamespace ?? metadata.namespace,
+    entity: relation.mappedEntity,
+    sourceFields: [`${relation.name}Id`],
+    fields: ['id']
+  })),
+  ...metadata.foreignKeys.map(key => ({
+    namespace: key.mappedNamespace,
+    entity: key.mappedEntity,
+    sourceFields: key.properties,
+    fields: key.mappedProperties
+  }))
+];
+
+const referenceKeysOf = (references: readonly Reference[], row: RowValues | null): string[] =>
+  references.flatMap(reference => {
+    const value = tupleOf(reference.sourceFields, row);
+    return value ? [referenceKey(reference, value)] : [];
   });
+
+const targetFieldsOf = (references: Iterable<readonly Reference[]>): Map<string, Map<string, ReferenceTarget>> => {
+  const targets = new Map<string, Map<string, ReferenceTarget>>();
+  for (const relations of references) {
+    for (const relation of relations) {
+      const group = targets.get(entityKey(relation)) ?? new Map<string, ReferenceTarget>();
+      group.set(JSON.stringify(relation.fields), relation);
+      targets.set(entityKey(relation), group);
+    }
+  }
+  return targets;
+};
 
 interface UniqueKey {
   readonly fields: readonly string[];
   readonly normalized: boolean;
+  readonly condition?: string;
 }
 
 const uniqueKeysOf = (metadata: EntityMetadata): UniqueKey[] => [
@@ -100,10 +150,11 @@ const uniqueKeysOf = (metadata: EntityMetadata): UniqueKey[] => [
     .filter(relation => relation.kind === RelationKind.ONE_TO_ONE || ('unique' in relation && relation.unique))
     .map(relation => ({ fields: [`${relation.name}Id`], normalized: false })),
   ...[...metadata.indexMap.values()]
-    .filter(index => index.unique && index.where === undefined)
+    .filter(index => index.unique)
     .map(index => ({
       fields: index.properties?.length ? index.properties : [index.name],
-      normalized: index.normalized === true
+      normalized: index.normalized === true,
+      condition: index.where && index.name
     }))
 ];
 
@@ -114,12 +165,19 @@ const uniqueValueOf = (row: RowValues | null, key: UniqueKey): string | undefine
   return deterministicStringify(key.normalized ? values.map(value => String(value ?? '').toLowerCase()) : values);
 };
 
-const keyTransitions = (row: BatchRow, keys: readonly UniqueKey[]) =>
+export interface ConditionalUniqueMembership {
+  readonly before: ReadonlySet<string>;
+  readonly after: ReadonlySet<string>;
+}
+
+const keyTransitions = (row: BatchRow, keys: readonly UniqueKey[], membership?: ConditionalUniqueMembership) =>
   keys.flatMap(key => {
-    const before = uniqueValueOf(row.before, key);
-    const after = uniqueValueOf(row.after, key);
+    const before =
+      key.condition === undefined || membership?.before.has(key.condition) ? uniqueValueOf(row.before, key) : undefined;
+    const after =
+      key.condition === undefined || membership?.after.has(key.condition) ? uniqueValueOf(row.after, key) : undefined;
     if (before === after) return [];
-    const identity = [row.entry.namespace, row.entry.entity, key.fields, key.normalized];
+    const identity = [row.entry.namespace, row.entry.entity, key.fields, key.normalized, key.condition];
     return [
       {
         released: before === undefined ? undefined : JSON.stringify([...identity, before]),
@@ -135,10 +193,48 @@ interface DependencyNode {
   remaining: number;
 }
 
-const addPrerequisite = (node: DependencyNode | undefined, prerequisite: DependencyNode | undefined): void => {
-  if (!node || !prerequisite || node === prerequisite || prerequisite.dependents.has(node)) return;
+const addPrerequisite = (
+  node: DependencyNode | undefined,
+  prerequisite: DependencyNode | undefined,
+  separate = false
+): void => {
+  if (!node || !prerequisite || node === prerequisite) return;
+  if (separate) node.previousBatch.add(prerequisite.entry);
+  if (prerequisite.dependents.has(node)) return;
   prerequisite.dependents.add(node);
   node.remaining++;
+};
+
+export const batchRowOf = (
+  entry: WorkingTreeEntry,
+  metadata: EntityMetadata,
+  metadataOf: WorkingTreeEntityMetadataSource,
+  current: RowValues | undefined
+): BatchRow => {
+  const id = decodeRxDBChangeEntityId(entry.entityId);
+  const rowOf = (patch: RowValues | null): RowValues | null => {
+    const decoded = decodeRxDBChangePatch(metadata, patch, (entity, namespace) => metadataOf(namespace, entity));
+    return decoded === null ? null : { ...current, ...decoded, id };
+  };
+  return { entry, before: rowOf(entry.inversePatch), after: rowOf(entry.patch) };
+};
+
+const indexTargets = (
+  row: BatchRow,
+  node: DependencyNode,
+  targets: Iterable<ReferenceTarget>,
+  added: Map<string, DependencyNode>,
+  removed: Map<string, DependencyNode>
+): void => {
+  for (const target of targets) {
+    const before = tupleOf(target.fields, row.before);
+    const after = tupleOf(target.fields, row.after);
+    const oldKey = before && referenceKey(target, before);
+    const newKey = after && referenceKey(target, after);
+    if (oldKey === newKey) continue;
+    if (oldKey) removed.set(oldKey, node);
+    if (newKey) added.set(newKey, node);
+  }
 };
 
 const orderNodes = (nodes: readonly DependencyNode[]): WorkingTreeEntry[] => {
@@ -166,14 +262,16 @@ const orderNodes = (nodes: readonly DependencyNode[]): WorkingTreeEntry[] => {
  *
  * @param entries - 当前分支的工作树
  * @param metadataOf - 按命名空间与实体名取元数据
- * @param currentOf - 需要补齐复合键时已读出的当前行
+ * @param currentOf - 需要补齐复合键或索引条件时已读出的当前行
+ * @param memberships - 改动前后落入的各个条件唯一索引
  * @returns 依赖排在接手其数据的条目前的顺序
  * @throws {@link RxDBError} 条目的依赖成环
  */
 export const planCommitBatches = (
   entries: readonly WorkingTreeEntry[],
   metadataOf: WorkingTreeEntityMetadataSource,
-  currentOf: (entry: WorkingTreeEntry) => RowValues | undefined = () => undefined
+  currentOf: (entry: WorkingTreeEntry) => RowValues | undefined = () => undefined,
+  memberships?: ReadonlyMap<WorkingTreeEntry, ConditionalUniqueMembership>
 ) => {
   const nodes: DependencyNode[] = entries.map(entry => ({
     entry,
@@ -181,43 +279,43 @@ export const planCommitBatches = (
     previousBatch: new Set(),
     remaining: 0
   }));
-  const keyed = (operation: Operation) =>
-    new Map(
-      nodes
-        .filter(node => node.entry.operation === operation)
-        .map(node => {
-          const { namespace, entity, entityId } = node.entry;
-          return [rowKey(namespace, entity, entityId), node];
-        })
-    );
-  const inserts = keyed('insert');
-  const deletes = keyed('delete');
+  const referencesByMetadata = new Map<EntityMetadata, Reference[]>();
+  const known = nodes.flatMap(node => {
+    const { entry } = node;
+    const metadata = metadataOf(entry.namespace, entry.entity);
+    if (!metadata) return [];
+    const references = referencesByMetadata.get(metadata) ?? referencesOf(metadata);
+    referencesByMetadata.set(metadata, references);
+    return [{ node, metadata, references, row: batchRowOf(entry, metadata, metadataOf, currentOf(entry)) }];
+  });
+  const targets = targetFieldsOf(referencesByMetadata.values());
+  const added = new Map<string, DependencyNode>();
+  const removed = new Map<string, DependencyNode>();
+  for (const { node, row } of known) {
+    indexTargets(row, node, targets.get(entityKey(row.entry))?.values() ?? [], added, removed);
+  }
   const releases = new Map<string, DependencyNode>();
   const claims: [string, DependencyNode][] = [];
   const keysByMetadata = new Map<EntityMetadata, UniqueKey[]>();
-  for (const node of nodes) {
-    const { entry } = node;
-    const metadata = metadataOf(entry.namespace, entry.entity);
-    if (!metadata) continue;
-    const current = currentOf(entry);
-    const before = entry.inversePatch === null ? null : { ...current, ...entry.inversePatch };
-    const after = entry.patch === null ? null : { ...current, ...entry.patch };
-    for (const key of referencesOf(metadata, after)) addPrerequisite(node, inserts.get(key));
-    for (const key of referencesOf(metadata, before)) addPrerequisite(deletes.get(key), node);
+  for (const { node, metadata, references, row } of known) {
+    for (const key of referenceKeysOf(references, row.after)) {
+      const parent = added.get(key);
+      addPrerequisite(node, parent, parent?.entry.operation === 'update' && node.entry.operation === 'insert');
+    }
+    for (const key of referenceKeysOf(references, row.before)) {
+      const parent = removed.get(key);
+      addPrerequisite(parent, node, parent?.entry.operation === 'delete' && node.entry.operation === 'update');
+    }
     const uniqueKeys = keysByMetadata.get(metadata) ?? uniqueKeysOf(metadata);
     keysByMetadata.set(metadata, uniqueKeys);
-    for (const { released, claimed } of keyTransitions({ entry, before, after }, uniqueKeys)) {
+    for (const { released, claimed } of keyTransitions(row, uniqueKeys, memberships?.get(row.entry))) {
       if (released !== undefined) releases.set(released, node);
       if (claimed !== undefined) claims.push([claimed, node]);
     }
   }
   for (const [key, node] of claims) {
     const release = releases.get(key);
-    addPrerequisite(node, release);
-    // 重放会先插入再更新。同段有两种操作时，把释放唯一键的更新留在前一段。
-    if (release?.entry.operation === 'update' && node.entry.operation === 'insert') {
-      node.previousBatch.add(release.entry);
-    }
+    addPrerequisite(node, release, release?.entry.operation === 'update' && node.entry.operation === 'insert');
   }
   return {
     ordered: orderNodes(nodes),
@@ -235,40 +333,51 @@ export const orderEntriesForCommitBatches = (
 export const estimateChangeUnitBytes = (unit: CommitChangeUnitContent): number =>
   new TextEncoder().encode(JSON.stringify(unit)).length;
 
+/** 已按依赖与上限拆好的连续提交。 */
+export type CommitBatchPlan = readonly (readonly WorkingTreeEntry[])[];
+
 /**
- * 从排好序的条目里切出第一段
+ * 从排好序的工作树切出全部连续批次。任一条目超限时在写入第一批之前拒绝。
  *
- * @param ordered - {@link orderEntriesForCommitBatches} 排好的条目
+ * @param ordered - 排好依赖顺序的条目
  * @param limit - 单个提交的上限
- * @param unitOf - 条目 → 变更单元（估算字节用）
- * @param previousBatch - 必须在本段之前已完成的条目
- * @returns 第一段；条目为空时为空数组
- * @throws {@link RxDBError} 第一条变更单元自己就超过字节上限
- *
- * @public
+ * @param unitOf - 条目对应的变更单元（估算字节用）
+ * @param previousBatch - 必须在本批之前已经提交的条目
+ * @returns 要写入的各批
  */
-export const takeFirstCommitBatch = (
+export const splitCommitBatches = (
   ordered: readonly WorkingTreeEntry[],
   limit: WorkingTreeCommitLimit,
   unitOf: (entry: WorkingTreeEntry) => CommitChangeUnitContent,
   previousBatch?: ReadonlyMap<WorkingTreeEntry, ReadonlySet<WorkingTreeEntry>>
-): WorkingTreeEntry[] => {
-  const batch: WorkingTreeEntry[] = [];
+): CommitBatchPlan => {
+  const batches: WorkingTreeEntry[][] = [];
   const included = new Set<WorkingTreeEntry>();
+  const byteLimit = limit.maxBytes;
+  let batch: WorkingTreeEntry[] = [];
   let bytes = 0;
-  for (const entry of ordered.slice(0, limit.maxEntries)) {
-    if ([...(previousBatch?.get(entry) ?? [])].some(prerequisite => included.has(prerequisite))) break;
-    const size = limit.maxBytes === undefined ? 0 : estimateChangeUnitBytes(unitOf(entry));
-    if (limit.maxBytes !== undefined && bytes + size > limit.maxBytes) break;
+  for (const entry of ordered) {
+    const size = byteLimit === undefined ? 0 : estimateChangeUnitBytes(unitOf(entry));
+    if (byteLimit !== undefined && size > byteLimit) {
+      throw new RxDBError(
+        `变更单元 ${entry.namespace}:${entry.entity}#${entry.entityId} 自己就超过了单个提交的字节上限 ${byteLimit}，无法拆分`
+      );
+    }
+    const needsEarlierBatch = [...(previousBatch?.get(entry) ?? [])].some(dependency => included.has(dependency));
+    if (
+      needsEarlierBatch ||
+      batch.length === limit.maxEntries ||
+      (byteLimit !== undefined && bytes + size > byteLimit)
+    ) {
+      batches.push(batch);
+      batch = [];
+      included.clear();
+      bytes = 0;
+    }
     batch.push(entry);
     included.add(entry);
     bytes += size;
   }
-  if (batch.length === 0 && ordered.length > 0) {
-    const [first] = ordered;
-    throw new RxDBError(
-      `变更单元 ${first.namespace}:${first.entity}#${first.entityId} 自己就超过了单个提交的字节上限 ${String(limit.maxBytes)}，无法拆分`
-    );
-  }
-  return batch;
+  if (batch.length > 0) batches.push(batch);
+  return batches;
 };

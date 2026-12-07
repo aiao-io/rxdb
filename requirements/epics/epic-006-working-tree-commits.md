@@ -53,7 +53,7 @@ Admin 同步工作台暴露的平台缺口（Admin [ADMIN-US-226](../../rxdb-adm
 - [x] 切换分支进行中发起的写入不静默丢失、不串到别的分支（[US-323](../stories/collaboration/US-323-switch-branch-writes-never-lost.md)，本轮修复）
 - [ ] 拉取不再切到主干镜像：导入提交到非激活分支，或分支级写保护（[US-332](../stories/collaboration/US-332-import-into-inactive-branch-or-branch-write-guard.md)，立项池）
 - [ ] 普通写入口带预期分支与记录基线，在落库的同一事务里核对，不符整笔拒绝、什么都不写（[US-333](../stories/collaboration/US-333-write-preconditions-expected-branch-record-baseline.md)；与 US-332 互不替代，是 Admin ADMIN-US-250 的发布前置）
-- [ ] 工作树净变更超过单个提交的上限时整棵按序拆成几个提交，不引入选择性提交（[US-324](../stories/collaboration/US-324-oversized-working-tree-split-commits.md)）
+- [x] 工作树净变更超过单个提交的上限时整棵按序拆成几个提交，不引入选择性提交（[US-324](../stories/collaboration/US-324-oversized-working-tree-split-commits.md)）
 - [ ] 多标签页共用主检出位在 sqlite-wasm 主线程 + IndexedDB 上有浏览器级证据（[US-325](../stories/collaboration/US-325-multi-tab-main-checkout-browser-evidence.md)）
 - [ ] 同一个库的多条连接在 sqlite-wasm 主线程 + IndexedDB 上争写锁时等待或串行（[US-241](../stories/adapter/US-241-sqlite-wasm-cross-connection-write-wait.md)）
 - [ ] 启用提交能力的库与全文搜索、派生索引的组合验收（[US-326](../stories/collaboration/US-326-working-tree-search-index-acceptance.md)，价值待证）
@@ -1077,11 +1077,11 @@ US-312 提供分支对比与合并覆盖预览，US-313 提供完整只读数据
 Admin 的 [ADMIN-US-260](../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)（同一用户用可写检出位并行编辑多个分支）按本 Epic 的准入条件发起评审；
 Admin D-22 把它列为工作树的三项前置之一，另两项由 [ADMIN-US-226](../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V10 在浏览器里实测。
 
-| 项                                      | 结论       | 依据                                                                                                                                                                                                        |
-| --------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 准入评审                                | **待评审** | 需要平台负责人评审，尚未进行；本轮不评，随 ADMIN-US-260 重新排期一起发起                                                                                                                                    |
-| sqlite-wasm 主线程 + IndexedDB 存储组合 | 不通过     | 一条连接挂主检出位、一条挂可写检出位，成功的写入互不改动，但两条连接争同一个库文件的写锁、以 `database is locked` 失败；立为 [US-241](../stories/adapter/US-241-sqlite-wasm-cross-connection-write-wait.md) |
-| 可写检出位内导出并上传                  | 通过       | `exportCommits()` 导出的版本经 Admin 命令入口上传，服务端接受；可写检出位内导入（`not_main_checkout`）立为 [US-328](../stories/collaboration/US-328-import-commits-in-writable-checkout.md)，价值待证       |
+| 项                                      | 结论         | 依据                                                                                                                                                                                                  |
+| --------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 准入评审                                | **待评审**   | 需要平台负责人评审，尚未进行；本轮不评，随 ADMIN-US-260 重新排期一起发起                                                                                                                              |
+| sqlite-wasm 主线程 + IndexedDB 存储组合 | 场景复验通过 | V10 独立跑 6 次，两个页面各累计 120 轮且零次报锁。[US-241](../stories/adapter/US-241-sqlite-wasm-cross-connection-write-wait.md) 的共用主检出位与超时回滚验收仍待完成。                               |
+| 可写检出位内导出并上传                  | 通过         | `exportCommits()` 导出的版本经 Admin 命令入口上传，服务端接受；可写检出位内导入（`not_main_checkout`）立为 [US-328](../stories/collaboration/US-328-import-commits-in-writable-checkout.md)，价值待证 |
 
 产品负责人已确认 ADMIN-US-260 本轮不交付：Admin 不出现任何工作树界面，分支管理（ADMIN-US-253、ADMIN-US-254）不受影响。ADMIN-US-260 重新排期的前提是 US-241 交付，届时与准入评审一起重新判定。
 本节的评审只针对 Admin 这一个场景，不改变上表「明确不承诺」一列与「三类场景」里场景三的结论。

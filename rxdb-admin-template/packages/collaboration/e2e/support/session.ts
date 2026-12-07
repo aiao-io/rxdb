@@ -153,22 +153,25 @@ export async function secondTab(page: Page, target = page.url()) {
  */
 export async function offlineShellCached(page: Page) {
   await expect
-    .poll(() =>
-      page.evaluate(async () => {
-        // 离线外壳的缓存按应用版本分代（ADMIN-US-239）：取最新的一代
-        const name = (await caches.keys()).filter(key => key.startsWith('admin-collaboration-shell-v4:')).at(-1);
-        if (!name) return false;
-        const cache = await caches.open(name);
-        if (!(await cache.match(new URL('/', location.origin).href))) return false;
-        const scripts = performance
-          .getEntriesByType('resource')
-          .map(entry => new URL(entry.name))
-          .filter(url => url.origin === location.origin && url.search === '' && url.pathname.endsWith('.js'));
-        const cached = await Promise.all(scripts.map(url => cache.match(url.href)));
-        return cached.every(Boolean);
-      })
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          // 离线外壳的缓存按应用版本分代（ADMIN-US-239）：取最新的一代
+          const name = (await caches.keys()).filter(key => key.startsWith('admin-collaboration-shell-v4:')).at(-1);
+          if (!name) return ['离线外壳缓存还未建立'];
+          const cache = await caches.open(name);
+          const shell = new URL('/', location.origin).href;
+          const scripts = performance
+            .getEntriesByType('resource')
+            .map(entry => new URL(entry.name))
+            .filter(url => url.origin === location.origin && url.search === '' && url.pathname.endsWith('.js'));
+          const urls = [...new Set([shell, ...scripts.map(url => url.href)])];
+          const cached = await Promise.all(urls.map(url => cache.match(url)));
+          return urls.filter((_, i) => !cached[i]);
+        }),
+      { timeout: 30_000 }
     )
-    .toBe(true);
+    .toEqual([]);
 }
 /** 让页面所在的浏览器上下文断网，执行 `during` 之后恢复联网（`during` 抛错也恢复）。 */
 export async function whileOffline<T>(page: Page, during: () => Promise<T>): Promise<T> {

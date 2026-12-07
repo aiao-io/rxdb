@@ -7,10 +7,16 @@
  * 查询：查询的 `signal` 中止即销毁搜索句柄、返回空结果。选中一条记录进入该实体在站点根下的页面（结果行直接打开某条记录不在本轮）。
  */
 import { getEntityMetadata, type RxDB } from '@aiao/rxdb';
-import { filter, firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom, type Observable } from 'rxjs';
 import { declaredFieldText, entityText } from './labels.js';
+import type { SyncWorkbench } from './sync-workbench.js';
 import { tx } from './translate.js';
-import { entityPagePath, type WorkbenchEntity } from './workbench-overview.js';
+import {
+  entityPagePath,
+  visibleWorkbenchEntities,
+  type WorkbenchEntity,
+  type WorkbenchEntityVisibility
+} from './workbench-overview.js';
 import type { SearchHit, WorkbenchSearchEngine } from './workbench-search.js';
 
 /** 一条记录（平台 `PaletteItem` 的子集）。 */
@@ -80,6 +86,51 @@ export function workbenchRecordSource(input: {
         handle.destroy();
       }
     }
+  };
+}
+
+/**
+ * 随当前库、分支、授权与语言登记命令面板的记录来源（ADMIN-US-247）。授权快照内容没有变化时保留来源与正在执行的查询。
+ *
+ * @param workbench - 当前布局使用的同步工作台
+ * @param visibility - 与侧栏相同的实体范围
+ * @param shell - 外壳的命令面板与语言状态
+ * @param navigate - 打开实体页
+ * @returns 解除订阅并注销记录来源的函数
+ */
+export function bindWorkbenchRecordSource(
+  workbench: Pick<SyncWorkbench, 'access' | 'spaceDatabase' | 'state' | 'subscribe'>,
+  visibility: WorkbenchEntityVisibility,
+  shell: {
+    readonly i18n: { readonly locale: string; readonly changes$: Observable<unknown> };
+    readonly palette: { readonly registerSource: (source: WorkbenchRecordSource) => () => void };
+  },
+  navigate: (path: string) => void
+): () => void {
+  let active: { database: RxDB; key: string; unregister: () => void } | undefined;
+  const update = () => {
+    const database = workbench.spaceDatabase;
+    const engine = database && workbenchSearchEngine(database);
+    if (!database || !engine) {
+      active?.unregister();
+      active = undefined;
+      return;
+    }
+    const grants = workbench.access;
+    const key = JSON.stringify([workbench.state.branch?.id, grants.status, grants.permissions, shell.i18n.locale]);
+    if (active?.database === database && active.key === key) return;
+    active?.unregister();
+    const entities = visibleWorkbenchEntities(database.config.entities, visibility, grants);
+    const source = workbenchRecordSource({ engine, entities, navigate, groupLabelKey: 'palette.group.records' });
+    active = { database, key, unregister: shell.palette.registerSource(source) };
+  };
+  const unsubscribe = workbench.subscribe(update);
+  const language = shell.i18n.changes$.subscribe(update);
+  update();
+  return () => {
+    language.unsubscribe();
+    unsubscribe();
+    active?.unregister();
   };
 }
 

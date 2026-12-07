@@ -81,6 +81,17 @@ describe('离线页面外壳的准备', () => {
     expect(worker.postMessage).toHaveBeenCalledTimes(1);
   }, 1000);
 
+  it('active 指向仍在激活的 Service Worker 时，等它完成激活再采集资源', async () => {
+    const { worker, become } = fakeWorker('activating');
+    stubBrowser({ active: worker });
+    const prepared = prepareOfflineShell();
+    await flush();
+    expect(worker.postMessage).not.toHaveBeenCalled();
+    become('activated');
+    await expect(prepared).resolves.toBe(true);
+    expect(worker.postMessage).toHaveBeenCalledTimes(1);
+  }, 1000);
+
   it('等待中的 Service Worker 同样等到激活；安装失败（redundant）时明确报错而不是一直等待', async () => {
     const waiting = fakeWorker('installed');
     stubBrowser({ waiting: waiting.worker });

@@ -8,9 +8,9 @@
 
 | 状态           | 数量 |
 | :------------- | :--- |
-| ✅ Done        | 128  |
+| ✅ Done        | 129  |
 | 🚧 In Progress | 13   |
-| 👀 In Review   | 4    |
+| 👀 In Review   | 3    |
 | 📝 Backlog     | 49   |
 | 🚫 Blocked     | 0    |
 | **合计**       | 194  |
@@ -34,11 +34,10 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 - [US-706 服务器兜底与认证](stories/future/US-706-p2p-fallback-auth.md)：未通过 AC#3～#5（3/6）
 - [US-707 跨运行时 demo 与多实例 e2e](stories/future/US-707-p2p-cross-runtime-e2e.md)：未通过 AC#4～#8（5/8）
 
-## 待评审（4 条）
+## 待评审（3 条）
 
 - [US-018 生成器元数据序列化管线与 default 语义](stories/core/US-018-generator-default-serialization.md)：未通过 AC#10（1/10）
 - [US-219 Taro 插件一行接入小程序 adapter 的构建配置](stories/adapter/US-219-taro-plugin.md)：未通过 AC#9、#10、#17（3/17）
-- [US-324 超限拆分：工作树的净变更超过单个提交的上限时，整棵工作树按序拆成几个提交](stories/collaboration/US-324-oversized-working-tree-split-commits.md)：未通过 AC#2（1/6）
 - [US-713 P2P demo 管理后台：管理员总览并处置账号与服务](stories/future/US-713-p2p-admin-console.md)：未通过 AC#11（1/11）
 
 ## 阻塞（0 条）
@@ -161,7 +160,7 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 - ✅ [US-314 可写检出位与从提交建分支：对齐 GitHub Desktop 3.6 的 worktree](stories/collaboration/US-314-writable-worktrees.md)
 - ✅ [US-315 撤销子分支已继承的变更之后，切回父分支写错数据](stories/collaboration/US-315-undo-inherited-change-switch-corruption.md)
 - ✅ [US-323 切换分支进行中发起的写入不静默丢失、不串到别的分支](stories/collaboration/US-323-switch-branch-writes-never-lost.md)
-- 👀 [US-324 超限拆分：工作树的净变更超过单个提交的上限时，整棵工作树按序拆成几个提交](stories/collaboration/US-324-oversized-working-tree-split-commits.md)
+- ✅ [US-324 超限拆分：工作树的净变更超过单个提交的上限时，整棵工作树按序拆成几个提交](stories/collaboration/US-324-oversized-working-tree-split-commits.md)
 - ⬜ [US-325 多标签页共用主检出位的浏览器级证据：sqlite-wasm 主线程 + IndexedDB 上一方切分支、另一方持续保存](stories/collaboration/US-325-multi-tab-main-checkout-browser-evidence.md)
 - ⬜ [US-326 启用提交能力的库与全文搜索、派生索引插件的组合验收：切分支、导入、放弃、恢复之后搜索结果跟随当前分支](stories/collaboration/US-326-working-tree-search-index-acceptance.md)
 - ⬜ [US-327 启用提交能力的库的备份与恢复组合验收：分支、分支头、版本历史与未提交修改原样回来](stories/collaboration/US-327-working-tree-backup-restore-acceptance.md)

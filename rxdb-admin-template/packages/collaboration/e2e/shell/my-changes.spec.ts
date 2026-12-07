@@ -508,6 +508,10 @@ test('分批载入（用例把每批调小到 3 行，按比例复验 100 行一
 test('放弃修改：确认框写明将丢失 3 条记录的修改并逐条列出，写明上次未完成上传的版本不受影响；取消后零变化，确认后 ↑ 从 5 变为 2，侧栏徽标随之变化，未完成上传的版本与芯片上的分支名不变，不发云端请求（AC#8）', async ({
   page
 }) => {
+  // 将周期核对移到测试时限之外，捕获对话框操作发起的全部云端请求。
+  await page.addInitScript(key => {
+    Reflect.set(globalThis, key, { 'workspace-revision-poll-ms': 600_000 });
+  }, testPointsKey);
   await editorOnBranch(page, '放弃一部分');
   await createRecord(page, '资产分类', { 分类名: '版本里甲' });
   await createRecord(page, '资产分类', { 分类名: '版本里乙' });

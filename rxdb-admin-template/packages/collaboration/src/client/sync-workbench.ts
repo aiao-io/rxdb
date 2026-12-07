@@ -69,7 +69,7 @@ import { commandName, operationIdOf, uncertainItem } from './pending-requests.js
 import { foldPending, type PendingRow, type PendingUnit } from './pending-rows.js';
 import type { PullSummary } from './pull-summary.js';
 import { confirmPush, pushSummary, type PushConfirmInput } from './push-confirm.js';
-import { batchCount, currentPushLimits, oversizeReason, type PushLimits } from './push-limits.js';
+import { batchCount, commitLimit, currentPushLimits, oversizeReason, type PushLimits } from './push-limits.js';
 import {
   quotaContactOf,
   quotaMessage,
@@ -1378,19 +1378,27 @@ export class SyncWorkbench {
   }
 
   /**
-   * 推送前读待推送清单：超过单个版本的上限时在存版本之前拦下（计一轮失败），返回 undefined。
-   * @returns 待推送清单（一条记录一行）
+   * 读推送清单与平台规划的批数。单条超限或无法安全拆分时，在存版本之前交回原因。
+   * @returns 待推送清单（一条记录一行）与拆分批数
    */
   async #pushableRows(
     controller: CollaborationController,
     database: TeamDatabase
-  ): Promise<{ rows: PendingRow[]; batches: number } | undefined> {
+  ): Promise<{ rows: PendingRow[]; batches: number | undefined } | undefined> {
     const { entries } = await database.tree.diff();
     const limits = this.#deps.limits ?? currentPushLimits();
     const tooLarge = oversizeReason(entries, limits);
-    if (!tooLarge) return { rows: await readPending(controller), batches: batchCount(entries, limits) };
-    await this.#run('push', () => Promise.reject(new CollaborationError('limit', tooLarge)));
-    return undefined;
+    if (tooLarge) {
+      await this.#run('push', () => Promise.reject(new CollaborationError('limit', tooLarge)));
+      return undefined;
+    }
+    try {
+      const preview = entries.length ? await database.tree.diff({ commitLimit: commitLimit(limits) }) : undefined;
+      return { rows: await readPending(controller), batches: preview?.commitBatchCount };
+    } catch (error) {
+      await this.#run('push', () => Promise.reject(error));
+      return undefined;
+    }
   }
 
   /**

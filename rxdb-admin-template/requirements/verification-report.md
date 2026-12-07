@@ -50,6 +50,11 @@
 - US-546 列表键盘操作。只读成员和审核者使用键盘打开详情并找回原行焦点。平台三端另扫描空列表、有行列表、详情和删除确认。复验入口见 [US-546](../../requirements/stories/domain/US-546-entity-list-row-actions-keyboard.md#验收标准)。
 - US-333、US-547 写入前置条件及表单冲突。六个存储后端验证主干导入、约束拒绝和撤销。三个 Admin 应用实测拉取与切换时的双标签页写入，并以中英文验证冲突区保留输入、键盘可选择及 axe 扫描。复验入口见 [US-333](../../requirements/stories/collaboration/US-333-write-preconditions-expected-branch-record-baseline.md#验收标准) 和 [US-547](../../requirements/stories/domain/US-547-entity-form-write-conflict.md#验收标准)。
 
+## 2026-12-07 浏览器定向复验
+
+- `rxdb-admin-template-fullstack-e2e:e2e` 在三端中文与英文项目通过 33 项定向用例。覆盖语言切换、工作台命令面板、首次载入断网恢复、离线首次进入及放弃修改。入口在 `e2e/app/i18n.spec.ts`、`e2e/shell/search-dashboard.spec.ts`、`first-load.spec.ts`、`offline-start.spec.ts`、`space-session.spec.ts`、`my-changes.spec.ts`。
+- 357 项协作单测与 43 项三端工作台宿主单测通过。覆盖离线外壳等待激活，以及命令面板的记录来源随当前库、分支、授权、语言和卸载变化。
+
 ## 尚未证明
 
 - 独立复制、仓外安装、正式部署或发行；当前继续在本仓库孵化。

@@ -48,9 +48,15 @@ export type TestPoint =
  *   `appSchemaVersion()`）。
  * - `my-changes-page-size`：「我的修改」页两份清单（待推送的记录、待拉取的版本）每批多少行（ADMIN-US-231 AC#7：调小之后用几条修改与几个
  *   版本按比例复验分批载入）。
+ * - `workspace-revision-poll-ms`：后台工作台修订号轮询间隔，用例可让它避开需要逐个核对请求的操作。
  */
 export type TestLimit =
-  'pull-stall-ms' | 'push-max-changes' | 'push-max-bytes' | 'app-schema-version' | 'my-changes-page-size';
+  | 'pull-stall-ms'
+  | 'push-max-changes'
+  | 'push-max-bytes'
+  | 'app-schema-version'
+  | 'my-changes-page-size'
+  | 'workspace-revision-poll-ms';
 
 /** `commit-graph` 注入点收到的现场：要做的操作与它针对的平台分支（切入时是目标分支，其余是当前分支）。 */
 export interface CommitGraphTestDetail {
@@ -112,7 +118,7 @@ export function offerSaveBoundary(manager: { save(...args: never[]): Promise<unk
 }
 
 /**
- * 读一个可由用例调小的时限：页面上以同名的键挂了正的有限数时取它，否则取生产里的值。
+ * 读一个可由用例调整的时限：页面上以同名的键挂了正的有限数时取它，否则取生产里的值。
  *
  * @param limit - 时限的名字
  * @param fallback - 生产里的值（毫秒）

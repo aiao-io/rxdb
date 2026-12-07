@@ -33,6 +33,7 @@ import {
   type CommitResult,
   type WorkingTreeBranchFromCommitRejection,
   type WorkingTreeDiffEntry,
+  type WorkingTreeDiffOptions,
   type WorkingTreeDiscardOptions,
   type WorkingTreeDiscardResult,
   type WorkingTreeRestoreOptions,
@@ -287,13 +288,14 @@ export interface TeamWorkingTree {
   /** 当前分支的工作树摘要。 */
   status(): Promise<TreeStatus>;
   /**
-   * 当前分支工作树的全部条目（ADMIN-US-227 算 ↑N 用；ADMIN-US-236 的轻修复按单元标识认条目）；只声明协作读的字段。
+   * 当前分支工作树的全部条目。推送确认条可以同时拿到整棵工作树按上限提交的批数。
    */
-  diff(): Promise<{
+  diff(options?: Pick<WorkingTreeDiffOptions, 'commitLimit'>): Promise<{
     readonly entries: readonly Pick<
       WorkingTreeDiffEntry,
       'namespace' | 'entity' | 'entityId' | 'operation' | 'patch' | 'inversePatch' | 'unitId'
     >[];
+    readonly commitBatchCount?: number;
   }>;
   /** 把工作树的全部条目提交成一个普通提交。 */
   commit(message: string, options: CommitOptions): Promise<CommitResult>;
@@ -595,7 +597,7 @@ function guardedTree(rxdb: RxDB): TeamWorkingTree {
   const current = async () => (await tree.status()).branchId;
   return {
     status: () => tree.status(),
-    diff: () => tree.diff(),
+    diff: options => tree.diff(options),
     commit: async (message, options) => {
       await commitGraphPoint('commit', current);
       return tree.commit(message, options);

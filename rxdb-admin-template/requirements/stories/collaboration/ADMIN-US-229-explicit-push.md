@@ -81,7 +81,7 @@ capabilities: [rxdb:US-306, rxdb:US-319, rxdb:US-320]
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（全部 AC 通过；按 D-30 浏览器层只在 React 上验收，下列 `e2e/shell/push.spec.ts` 等用例在 GitHub Actions「Admin React e2e」运行 47691314725（`react` 与 `react-en` 两个项目） 上通过；停在待评审是因为硬依赖 ADMIN-US-230、ADMIN-US-250 尚未 Done）。路径相对协作包 `rxdb-admin-template/packages/collaboration/`：
+验收证据（全部 AC 通过；按 D-30 浏览器层只在 React 上验收，下列 `e2e/shell/push.spec.ts` 等用例在 GitHub Actions「Admin React e2e」运行 47691314725（`react` 与 `react-en` 两个项目） 上通过）。路径相对协作包 `rxdb-admin-template/packages/collaboration/`：
 
 - 复验入口：`gh workflow run admin-react-e2e.yml -f specs="e2e/shell/push.spec.ts"`（本机 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e:react`）；单测 `pnpm nx test admin-collaboration`。
 - AC#1：`e2e/shell/push.spec.ts` 的「确认条按实体分组列出每条记录与字段的改前改后，取消不发请求……」；单测 `src/client/push-confirm.spec.ts`、`src/client/pending-rows.spec.ts`。
@@ -90,7 +90,7 @@ capabilities: [rxdb:US-306, rxdb:US-319, rxdb:US-320]
 - AC#4 ✅：`e2e/shell/push.spec.ts` 的「仅在此设备的分支、本机还没检查到主干新版本时直接推送：不因本机落后被拒，分支在云端登记、起点是建分支时的主干版本，芯片为「已推送 · 落后 2」；检查之后同步按钮为「拉取 ↓2」；回应丢失后再推送，云端仍只有这一条分支、1 个版本」；服务端 `src/server/upload-register.spec.ts`，客户端带登记信息 `src/client/team-tasks.spec.ts` 的「未登记的本机分支第一次推送……」。
 - AC#5 ✅：`e2e/shell/push.spec.ts` 的「有未保存的输入时点推送：确认条不打开，焦点移到该表单并提示先保存或取消，保存之后才能推送；离线时推送入口停用并写明原因，不存版本、不发请求，联网后 ↑N 不变、也不自动推送」。没有修改一种按 D-26 只验顶栏与推送命令：`e2e/shell/sync-group.spec.ts` 的「停用情形：离线时……没有可推送的修改时不是停用的推送，而是「已是最新」……」，`src/client/sync-workbench.spec.ts` 的「没有可推送的修改时推送被停用原因拦下：不发请求，轮次不变」；「我的修改」页底部推送入口的停用由 ADMIN-US-231 AC#2 验收。`e2e/shell/sync-group.spec.ts` 在运行 47692360354 上通过。
 - AC#6 ✅：本机写入失败 `e2e/shell/push.spec.ts` 的「推送时本机存版本失败（注入）……」（注入点 `push-commit`）；回应丢失 `e2e/shell/push.spec.ts` 的「上传的回应丢失……」（刷新之后再推送不停用，同一个幂等键与版本，云端只多 1 个版本）；云端已被另一台设备推进 `e2e/shell/needs-attention.spec.ts` 的「推送时云端这条分支在另一台设备上已有新版本……」（服务端以 `diverged` 拒绝、↑2 不变、不显示已推送，出路按 ADMIN-US-232 在「我的修改」页的需要处理里另存为新分支；在运行 47692360354 上通过）。发出之前按原幂等键核对上一次由 ADMIN-US-232 AC#15 验收。
-- AC#7 ✅：`e2e/shell/push.spec.ts` 的「修改超过单个版本的上限（用例把上限调小，使修改需要分 3 批）……」：确认条 `push-confirm-batches` 写明 3 批；第一批上传时同步按钮 `sync-upload-progress` 写明「第 1 批，共 3 批」、列表与拆分前相同；第二批断网时写明已推送 1 批、还剩 2 批，已上传的不重复上传、未上传的仍计入 ↑N；再推送从剩下的批次继续，云端多出 3 个版本，列表与确认条清单相同。拆分由平台的 `commit()` 按上限一次存成连续的版本（根 US-324），不经导出、放弃与重放，业务表与工作树都不被改写，因此原计划里「拆分期间实体页被遮罩」没有可遮的中间状态，不做遮罩；技术笔记「超限分批」原写的 V5 补测假设（放弃后重放逐字一致）随之不适用。
+- AC#7 ✅：`e2e/shell/push.spec.ts` 的「修改超过单个版本的上限（用例把上限调小，使修改需要分 3 批）……」：确认条 `push-confirm-batches` 写明 3 批；第一批上传时同步按钮 `sync-upload-progress` 写明「第 1 批，共 3 批」、列表与拆分前相同；第二批断网时写明已推送 1 批、还剩 2 批，已上传的不重复上传、未上传的仍计入 ↑N；再推送从剩下的批次继续，云端多出 3 个版本，列表与确认条清单相同。拆分由平台的 `commit()` 按上限一次存成连续的版本（根 US-324），不经导出、放弃与重放，业务表与工作树都不被改写，因此原计划里「拆分期间实体页被遮罩」没有可遮的中间状态，不做遮罩；技术笔记「超限分批」原写的 V5 补测假设（放弃后重放逐字一致）随之不适用。 确认条通过 `tree.diff({ commitLimit })` 读取平台批数，与真正提交共用规划。三端复验分批断网续传及本机存版本失败，共 6 项通过。
 - AC#8 ✅：`e2e/shell/push.spec.ts` 的「没有编辑权的审核者与只读成员：同步按钮不出现推送态，绕过界面发带登记信息的上传被以 forbidden 拒绝；编辑者绕过界面向他人的分支上传（带与不带登记信息）、以不在主干历史上的版本为起点登记、上传作者写成他人的版本、用已上传过的版本标识配不同内容再上传，各被拒并返回各自的原因，云端零变化」（`forbidden`、`ancestry`、`forbidden`、`idempotency`）；服务端 `src/server/upload-register.spec.ts`。「我的修改」页底部推送入口的停用由 ADMIN-US-231 AC#10 验收。
 - AC#9 ✅：按 D-30 只在 React 上验收：上列推送用例（含分批）在 `react` 上通过，确认条与结果提示的文案、testid 是协作包写一份的原生 DOM；旧的「同步」「拉取」、过期上传确认按钮、版本信息行与本机提交历史已下线（`src/client/task-view.spec.ts`）。Angular 与 Vue 的浏览器用例不作放行条件。
 - AC#10：`e2e/shell/push.spec.ts` 的「只用键盘……」。

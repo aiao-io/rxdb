@@ -261,6 +261,74 @@ export const workingTreeCommitBatchesConformanceSuite = (context: WorktreeConfor
       });
     });
 
+    it('AC#2 条件唯一键转让：改动索引条件会释放未改动的键，条件外的行保留', async () => {
+      const old = await save(database, WorktreeConformanceLabel, { name: '占用', slot: 'shared' });
+      const retired = await save(database, WorktreeConformanceLabel, {
+        name: '已释放',
+        slot: 'shared',
+        released: true
+      });
+      const baseline = await database.workingTree.commit('基线', await commitOptionsOf(database, undefined));
+      expect(baseline.ok).toBe(true);
+      if (!baseline.ok) throw new Error('未能建立基线');
+
+      const device = await context.createDatabase();
+      const { commits } = await database.workingTree.exportCommits();
+      expect(await device.workingTree.importCommits(commits, await commitOptionsOf(device, undefined))).toMatchObject({
+        ok: true,
+        headCommitId: baseline.commitId
+      });
+      old.released = true;
+      await old.save();
+      const acquired = await save(database, WorktreeConformanceLabel, { name: '接手', slot: 'shared' });
+      const options = { maxEntries: 2 };
+      const beforeSplit = await database.workingTree.status();
+      const preview = await database.workingTree.diff({ commitLimit: options, limit: 1 });
+      expect(preview.entries).toHaveLength(1);
+      expect(preview.commitBatchCount).toBe(2);
+      expect(await database.workingTree.status()).toEqual(beforeSplit);
+      const result = await database.workingTree.commit('转让槽位', await commitOptionsOf(database, options));
+      expect(result.ok).toBe(true);
+      if (!result.ok) throw new Error('未能拆分提交');
+      expect(await Promise.all((result.batches ?? []).map(batch => commitKeys(batch.commitId)))).toEqual([
+        [`WorktreeConformanceLabel#${old.id}:update`],
+        [`WorktreeConformanceLabel#${acquired.id}:insert`]
+      ]);
+
+      const exported = await database.workingTree.exportCommits({ afterCommitId: baseline.commitId });
+      expect(
+        await device.workingTree.importCommits(exported.commits, await commitOptionsOf(device, undefined))
+      ).toMatchObject({
+        ok: true,
+        headCommitId: result.commitId,
+        appliedCount: 2
+      });
+      const records = await (await localAdapterOf(device)).getRepository(WorktreeConformanceLabel).find({
+        where: { combinator: 'and', rules: [] }
+      });
+      expect(records.map(row => [row.id, row.released])).toEqual(
+        expect.arrayContaining([
+          [old.id, true],
+          [retired.id, true],
+          [acquired.id, false]
+        ])
+      );
+      expect(records).toHaveLength(3);
+    });
+
+    it('AC#1 后续单条修改超过字节上限时，在写入第一段之前拒绝', async () => {
+      await save(database, WorktreeConformanceLabel, { name: '短名称' });
+      await save(database, WorktreeConformanceLabel, { name: '长'.repeat(1200) });
+      const before = await database.workingTree.status();
+      const limit = { maxEntries: 1, maxBytes: 2000 };
+      await expect(database.workingTree.diff({ commitLimit: limit })).rejects.toThrow(/自己就超过/);
+      await expect(database.workingTree.commit('有单条超限', await commitOptionsOf(database, limit))).rejects.toThrow(
+        /自己就超过/
+      );
+      expect(await database.workingTree.status()).toEqual(before);
+      expect((await database.workingTree.diff()).entries).toHaveLength(2);
+    });
+
     it('AC#3 拆到一半事务失败：已完成的提交保留，剩余条目仍在工作树里；重读状态后再拆接着拆完，不丢不重', async () => {
       for (let index = 0; index < 5; index++) await save(database, WorktreeConformanceLabel, { name: `标签 ${index}` });
       const original = await workingTreeKeys();

@@ -1,11 +1,18 @@
 import type { RxDB } from '@aiao/rxdb';
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { defaultSyncWorkbench, mountCollaboration, SpaceRouteBridge } from '@rxdb-admin-template/collaboration';
+import {
+  bindWorkbenchRecordSource,
+  defaultSyncWorkbench,
+  mountCollaboration,
+  SpaceRouteBridge,
+  type WorkbenchEntityVisibility
+} from '@rxdb-admin-template/collaboration';
 import { authSession, spaceRouteOf } from '@rxdb-admin-template/collaboration/auth';
 import { filter } from 'rxjs';
 import { collaborationLabels } from '../entities/collaboration-labels';
-import { WORKBENCH_SCHEMA_VERSION } from '../entities/workbench-entities';
+import { WORKBENCH_NAMESPACES } from '../entities/entity-registry';
+import { SPACE_ACCESS, WORKBENCH_SCHEMA_VERSION } from '../entities/workbench-entities';
 import { createTeamDatabase } from '../rxdb/team-database';
 import { loginUrl } from '../shell/auth-gate';
 import { SpaceAccessGate } from '../shell/space-access-gate';
@@ -28,6 +35,8 @@ function keyOf(database: RxDB): number {
   }
   return key;
 }
+
+const ENTITY_VISIBILITY: WorkbenchEntityVisibility = { namespaces: WORKBENCH_NAMESPACES, access: SPACE_ACCESS };
 
 /**
  * 工作台布局（ADMIN-US-237，D-25 改写）：站点根下的工作台路由共用一个宿主挂协作界面，分区与变更请求来自地址（经协作包的
@@ -107,6 +116,7 @@ export default class SpacePage {
         // 应用内置的数据模式编号（ADMIN-US-246 步骤二）：与工作台登记的编号比对
         schemaVersion: WORKBENCH_SCHEMA_VERSION,
         route: bridge,
+        entityVisibility: ENTITY_VISIBILITY,
         // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
         mobile: workbenchShell.isMobile,
         // 概览与搜索页的宿主设置（ADMIN-US-247、ADMIN-US-267）：搜索每页条数偏好与概览快捷操作里本应用的入口
@@ -126,6 +136,11 @@ export default class SpacePage {
       });
       follow();
       destroy.onDestroy(dispose);
+      destroy.onDestroy(
+        bindWorkbenchRecordSource(this.workbench, ENTITY_VISIBILITY, workbenchShell, path => {
+          void this.router.navigateByUrl(path);
+        })
+      );
     });
   }
 }

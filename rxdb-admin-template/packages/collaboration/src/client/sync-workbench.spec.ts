@@ -882,13 +882,20 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(workbench.state.round).toBe(0);
   });
 
-  it('超过单个版本的条数上限（ADMIN-US-229 AC#7）：不再拦下，确认条写明将分几批推送；只有单条修改本身就超过字节上限时存版本之前拦下', async () => {
+  it('推送确认条显示平台根据依赖算出的批数，单条修改超过字节上限时存版本之前拦下（ADMIN-US-229 AC#7）', async () => {
     const { workbench, controllers, confirmPush } = setup({ limits: { changes: 2, bytes: 4 * 1024 * 1024 } });
     workbench.controller();
     await enterWithEdits(controllers[0], ['a', 'b', 'c']);
+    const tree = controllers[0].database!.tree;
+    const diff = tree.diff.bind(tree);
+    const plan = vi.spyOn(tree, 'diff').mockImplementation(async options => ({
+      ...(await diff()),
+      ...(options?.commitLimit ? { commitBatchCount: 3 } : {})
+    }));
     await workbench.state.push();
+    expect(plan).toHaveBeenCalledWith({ commitLimit: { maxEntries: 2, maxBytes: 4 * 1024 * 1024 - 4096 } });
     expect(confirmPush).toHaveBeenCalledOnce();
-    expect(confirmPush.mock.calls[0][0]).toMatchObject({ batches: 2 });
+    expect(confirmPush.mock.calls[0][0]).toMatchObject({ batches: 3 });
     const tiny = setup({ limits: { changes: 100, bytes: 4096 + 10 } });
     tiny.workbench.controller();
     await enterWithEdits(tiny.controllers[0], ['a']);

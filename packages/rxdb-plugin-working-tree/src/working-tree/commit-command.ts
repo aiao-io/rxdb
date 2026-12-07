@@ -38,10 +38,13 @@ import type { Commit } from '../commit/commit.entity.js';
 import { readCommitBranchRef } from '../commit/list-commits.js';
 import { writeCommit, type WriteCommitOutcome } from '../commit/write-commit.js';
 import { readActiveBranchToken, readBranchEntries, readWorkingTreeStateRow } from './capture-runtime.js';
+import { readConditionalUniqueMemberships } from './commit-batch-conditions.js';
 import { readCommitBatchRows, type CommitBatchSchema } from './commit-batch-rows.js';
 import {
+  assertCommitLimit,
   planCommitBatches,
-  takeFirstCommitBatch,
+  splitCommitBatches,
+  type CommitBatchPlan,
   type WorkingTreeCommitBatch,
   type WorkingTreeCommitLimit
 } from './commit-batches.js';
@@ -377,6 +380,26 @@ export const runCommitWorkingTree = async (
   return finishCommit(executor, { entries, remaining: 0, ref, state, outcome, options, branchId: token.branchId });
 };
 
+/** 以同一事务快照规划全部批次，供读取预览与真正提交共用。 */
+export async function readCommitBatches(
+  executor: TransactionExecutor,
+  schema: CommitBatchSchema,
+  branchId: string,
+  limit: WorkingTreeCommitLimit
+): Promise<CommitBatchPlan> {
+  assertCommitLimit(limit);
+  const entries = await readBranchEntries(executor, branchId);
+  const currentRows = await readCommitBatchRows(executor, schema, entries);
+  const memberships = await readConditionalUniqueMemberships(executor, schema, entries, currentRows);
+  const { ordered, previousBatch } = planCommitBatches(
+    entries,
+    (namespace, entity) => schema.getEntityMetadata(entity, namespace),
+    entry => currentRows.get(entry),
+    memberships
+  );
+  return splitCommitBatches(ordered, limit, toChangeUnit, previousBatch);
+}
+
 /**
  * 拆分提交的一段（US-324）：{@link runCommitWorkingTreeBatch} 的结果
  *
@@ -387,6 +410,8 @@ export const runCommitWorkingTree = async (
 export interface CommitBatchRun extends CommitRun {
   /** 这一段之后仍在工作树里的条目数 */
   readonly remaining: number;
+  /** 首段计算的批次，通过凭据核对后供后续段使用。 */
+  readonly plan?: CommitBatchPlan;
   /** 这一段之后的工作树 revision */
   readonly workingTreeRevision: number;
 }
@@ -399,6 +424,7 @@ export interface CommitBatchRun extends CommitRun {
  * @param message - 用户消息；每一段都用它
  * @param options - 见 {@link CommitOptions}；`limit` 必填，三个捕获位是这一段的期望值
  * @param schema - 当前库的元数据与实体注册表
+ * @param continuation - 首段之后继续同一个计划的位置
  * @returns 见 {@link CommitBatchRun}
  * @throws {@link CommitValidationError} 消息为空、或工作树是干净的（`empty_commit`）
  * @throws {@link RxDBError} 有一条变更单元自己就超过字节上限
@@ -413,7 +439,8 @@ export const runCommitWorkingTreeBatch = async (
   context: CommitWriteContext,
   message: string,
   options: CommitOptions & { readonly limit: WorkingTreeCommitLimit },
-  schema: CommitBatchSchema
+  schema: CommitBatchSchema,
+  continuation?: { readonly plan: CommitBatchPlan; readonly index: number }
 ): Promise<CommitBatchRun> => {
   const token = await readActiveBranchToken(executor);
   await assertCommitGraphIntact(executor, token.branchId);
@@ -433,14 +460,8 @@ export const runCommitWorkingTreeBatch = async (
     };
   }
 
-  const entries = await readBranchEntries(executor, token.branchId);
-  const currentRows = await readCommitBatchRows(executor, schema, entries);
-  const plan = planCommitBatches(
-    entries,
-    (namespace, entity) => schema.getEntityMetadata(entity, namespace),
-    entry => currentRows.get(entry)
-  );
-  const batch = takeFirstCommitBatch(plan.ordered, options.limit, toChangeUnit, plan.previousBatch);
+  const plan = continuation?.plan ?? (await readCommitBatches(executor, schema, token.branchId, options.limit));
+  const batch = plan[continuation?.index ?? 0] ?? [];
   const outcome = await writeCommit(executor, context, {
     branchId: token.branchId,
     branchGeneration: ref.generation,
@@ -451,7 +472,7 @@ export const runCommitWorkingTreeBatch = async (
     operationId: batch.length > 0 ? `${options.operationId}#${batch[0].id}` : options.operationId,
     units: batch.map(toChangeUnit)
   });
-  const remaining = entries.length - batch.length;
+  const remaining = state.entryCount - batch.length;
   const run = await finishCommit(executor, {
     entries: batch,
     remaining,
@@ -461,5 +482,5 @@ export const runCommitWorkingTreeBatch = async (
     options,
     branchId: token.branchId
   });
-  return { ...run, remaining: state.entryCount, workingTreeRevision: state.workingTreeRevision };
+  return { ...run, plan, remaining: state.entryCount, workingTreeRevision: state.workingTreeRevision };
 };

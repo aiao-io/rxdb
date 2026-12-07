@@ -1373,6 +1373,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const version = appVersion();
     host.dataset['offlineReady'] = String(offlineReadyFor(version));
     void (async () => {
+      // 首次载入尚未完成时也要缓存账号菜单的设备数据对话框。先等这次导入完成，资源清单才能包含它。
+      if (navigator.onLine) await import('./device-data.js');
       if (full) await options.prefetch?.();
       const cached = await prepareOfflineShell(version);
       if (full && cached) markOfflineReady(version);

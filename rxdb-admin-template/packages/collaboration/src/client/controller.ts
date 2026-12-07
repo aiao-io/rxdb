@@ -122,7 +122,7 @@ import {
   type TaskView,
   type TeamOpener
 } from './team-tasks.js';
-import { offerTestWrite, type TestWriteExpectation, type TestWriteResult } from './test-points.js';
+import { offerTestWrite, testLimit, type TestWriteExpectation, type TestWriteResult } from './test-points.js';
 import { tx } from './translate.js';
 import { downloadUnpushed, type ExportBranch } from './unpushed-export.js';
 import { VersionFacts, type VersionFact } from './version-facts.js';
@@ -3657,10 +3657,13 @@ export class CollaborationController extends EventTarget {
    */
   private startRevisionWatch(): void {
     if (this.catchUpTimer) return;
-    this.catchUpTimer = setInterval(() => {
-      if (this.disposed) return;
-      void this.catchUp().catch(error => this.failure(error));
-    }, 10_000);
+    this.catchUpTimer = setInterval(
+      () => {
+        if (this.disposed) return;
+        void this.catchUp().catch(error => this.failure(error));
+      },
+      testLimit('workspace-revision-poll-ms', 10_000)
+    );
     this.visibility?.addEventListener('visibilitychange', this.onPageVisible);
   }
   /**

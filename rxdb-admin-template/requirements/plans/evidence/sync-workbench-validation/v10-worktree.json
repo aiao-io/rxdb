@@ -1,14 +1,27 @@
 {
   "data": {
     "mounted": {
-      "id": "01a22fa8-3af5-72fd-8958-520ec7eed385"
+      "id": "01a24e94-7ac6-7628-84ed-50dc7dc0ee1a"
     },
     "main": {
       "expected": {
-        "a1": ["资产-甲-a1-1", "资产-甲-a1-11", "资产-甲-a1-13", "资产-甲-a1-15", "资产-甲-a1-17", "资产-甲-a1-19"],
+        "a1": [
+          "资产-甲-a1-1",
+          "资产-甲-a1-3",
+          "资产-甲-a1-5",
+          "资产-甲-a1-7",
+          "资产-甲-a1-9",
+          "资产-甲-a1-11",
+          "资产-甲-a1-13",
+          "资产-甲-a1-15",
+          "资产-甲-a1-17",
+          "资产-甲-a1-19"
+        ],
         "a2": [
+          "资产-甲-a2-2",
           "资产-甲-a2-4",
           "资产-甲-a2-6",
+          "资产-甲-a2-8",
           "资产-甲-a2-10",
           "资产-甲-a2-12",
           "资产-甲-a2-14",
@@ -18,153 +31,101 @@
         ],
         "main": []
       },
-      "errors": [
-        {
-          "round": 1,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 2,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 3,
-          "error": "RxDBAdapterSqliteError: sqlite-wasm execute() failed for SQL \"UPDATE \"rxdb$rxdb_working_tree_activation\" SET \"activationRevision\" = \"activationRevision\" + 1 WHERE \"id\" = 'default'\": database is locked"
-        },
-        {
-          "round": 4,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 5,
-          "error": "RxDBAdapterSqliteError: sqlite-wasm execute() failed for SQL \"UPDATE \"rxdb$rxdb_working_tree_activation\" SET \"activationRevision\" = \"activationRevision\" + 1 WHERE \"id\" = 'default'\": database is locked"
-        },
-        {
-          "round": 6,
-          "error": "RxDBAdapterSqliteError: sqlite-wasm execute() failed for SQL \"UPDATE \"rxdb$rxdb_working_tree_activation\" SET \"activationRevision\" = \"activationRevision\" + 1 WHERE \"id\" = 'default'\": database is locked"
-        },
-        {
-          "round": 7,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 8,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 9,
-          "error": "RxDBAdapterSqliteError: sqlite-wasm execute() failed for SQL \"UPDATE \"rxdb$rxdb_working_tree_activation\" SET \"activationRevision\" = \"activationRevision\" + 1 WHERE \"id\" = 'default'\": database is locked"
-        },
-        {
-          "round": 10,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        }
-      ],
+      "errors": [],
       "current": "a1",
       "seen": {
-        "a1": ["资产-甲-a1-1", "资产-甲-a1-11", "资产-甲-a1-13", "资产-甲-a1-15", "资产-甲-a1-17", "资产-甲-a1-19"],
+        "a1": [
+          "资产-甲-a1-1",
+          "资产-甲-a1-11",
+          "资产-甲-a1-13",
+          "资产-甲-a1-15",
+          "资产-甲-a1-17",
+          "资产-甲-a1-19",
+          "资产-甲-a1-3",
+          "资产-甲-a1-5",
+          "资产-甲-a1-7",
+          "资产-甲-a1-9"
+        ],
         "a2": [
           "资产-甲-a2-10",
           "资产-甲-a2-12",
           "资产-甲-a2-14",
           "资产-甲-a2-16",
           "资产-甲-a2-18",
+          "资产-甲-a2-2",
           "资产-甲-a2-20",
           "资产-甲-a2-4",
-          "资产-甲-a2-6"
+          "资产-甲-a2-6",
+          "资产-甲-a2-8"
         ]
       }
     },
     "worktree": {
       "expected": {
-        "wt": ["资产-乙-wt-5", "资产-乙-wt-7", "资产-乙-wt-9"],
-        "wt2": ["资产-乙-wt2-12", "资产-乙-wt2-16", "资产-乙-wt2-18", "资产-乙-wt2-20"]
+        "wt": [
+          "资产-乙-wt-1",
+          "资产-乙-wt-3",
+          "资产-乙-wt-5",
+          "资产-乙-wt-7",
+          "资产-乙-wt-9",
+          "资产-乙-wt-11",
+          "资产-乙-wt-13",
+          "资产-乙-wt-15",
+          "资产-乙-wt-17",
+          "资产-乙-wt-19"
+        ],
+        "wt2": [
+          "资产-乙-wt2-2",
+          "资产-乙-wt2-4",
+          "资产-乙-wt2-6",
+          "资产-乙-wt2-8",
+          "资产-乙-wt2-10",
+          "资产-乙-wt2-12",
+          "资产-乙-wt2-14",
+          "资产-乙-wt2-16",
+          "资产-乙-wt2-18",
+          "资产-乙-wt2-20"
+        ]
       },
-      "errors": [
-        {
-          "round": 1,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 2,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 3,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 4,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 5,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 6,
-          "error": "ror: sqlite-wasm execute() failed for SQL \"UPDATE \"rxdb$rxdb_working_tree_activation\" SET \"activationRevision\" = \"activationRevision\" + 1 WHERE \"id\" = '*worktree:wt_459e4ee6516b*'\": database is locked"
-        },
-        {
-          "round": 7,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 8,
-          "error": "ror: sqlite-wasm execute() failed for SQL \"UPDATE \"rxdb$rxdb_working_tree_activation\" SET \"activationRevision\" = \"activationRevision\" + 1 WHERE \"id\" = '*worktree:wt_459e4ee6516b*'\": database is locked"
-        },
-        {
-          "round": 10,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 11,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 12,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 13,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 14,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 15,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 17,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 19,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        },
-        {
-          "round": 20,
-          "error": "atedBy', OLD.\"createdBy\",\n'updatedBy', OLD.\"updatedBy\",\n'summary', OLD.\"summary\",\n'cost', OLD.\"cost\",\n'happenedAt', OLD.\"happenedAt\",\n'assetId', OLD.\"assetId\"), NULL\n    );\n  END;\": database is locked"
-        }
-      ],
+      "errors": [],
       "current": "wt",
       "seen": {
-        "wt": ["资产-乙-wt-5", "资产-乙-wt-7", "资产-乙-wt-9"],
-        "wt2": ["资产-乙-wt2-12", "资产-乙-wt2-16", "资产-乙-wt2-18", "资产-乙-wt2-20"]
+        "wt": [
+          "资产-乙-wt-1",
+          "资产-乙-wt-11",
+          "资产-乙-wt-13",
+          "资产-乙-wt-15",
+          "资产-乙-wt-17",
+          "资产-乙-wt-19",
+          "资产-乙-wt-3",
+          "资产-乙-wt-5",
+          "资产-乙-wt-7",
+          "资产-乙-wt-9"
+        ],
+        "wt2": [
+          "资产-乙-wt2-10",
+          "资产-乙-wt2-12",
+          "资产-乙-wt2-14",
+          "资产-乙-wt2-16",
+          "资产-乙-wt2-18",
+          "资产-乙-wt2-2",
+          "资产-乙-wt2-20",
+          "资产-乙-wt2-4",
+          "资产-乙-wt2-6",
+          "资产-乙-wt2-8"
+        ]
       }
     },
     "upload": {
-      "exported": 1,
+      "exported": 10,
       "task": 200,
       "upload": 200,
       "body": {
-        "taskId": "242f343b-d402-4362-862e-bf1a73f9a5e5",
-        "head": "01a22fa8-3d0e-766f-83f2-52b2682e6de6"
+        "taskId": "006ffe52-64c1-473d-bf08-d3bb453f9f30",
+        "head": "01a24e94-8e4e-7785-8364-4146476771db",
+        "preview": null
       }
     }
   },
-  "measuredAt": "2026-12-01T03:31:28.319Z"
+  "measuredAt": "2026-12-07T03:38:11.961Z"
 }

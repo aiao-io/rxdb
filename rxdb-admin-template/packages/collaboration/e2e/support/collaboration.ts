@@ -213,7 +213,7 @@ export async function showSettings(page: Page): Promise<void> {
 }
 
 /** 经模板的搜索入口打开完整搜索页。 */
-export async function openSearch(page: Page, label = t('搜索')): Promise<void> {
+export async function openSearch(page: Page): Promise<void> {
   const searchMenu = page.getByTestId('space-search').first();
   if (!test.info().project.name.startsWith('react')) {
     await searchMenu.click();
@@ -225,6 +225,8 @@ export async function openSearch(page: Page, label = t('搜索')): Promise<void>
     await page.mouse.click(page.viewportSize()!.width - 8, 400);
     await expect(sidebar).not.toHaveAttribute('data-open', 'true');
   }
+  const lang = await page.locator('html').getAttribute('lang');
+  const label = lang?.startsWith('en') ? 'Search' : '搜索';
   await page.getByTestId('admin-widget-search').click();
   await page.getByTestId('admin-palette-input').fill(label);
   await page

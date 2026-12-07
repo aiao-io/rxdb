@@ -163,6 +163,7 @@ function fill(text: string, values: Record<string, string>): string {
 
 describe('工作台布局接线（ADMIN-US-237）', () => {
   beforeEach(() => {
+    mocks.workbench.canEdit = false;
     mocks.shell.i18n = createWorkbenchI18n();
     mocks.mount.mockReset().mockReturnValue(mocks.dispose);
     mocks.dispose.mockReset();
@@ -285,7 +286,7 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     });
   });
 
-  it('命令面板的数据记录来源（ADMIN-US-247 AC#4、AC#5）：工作台副本装了搜索才登记；切换分支后注销再登记；离开工作台时注销', async () => {
+  it('命令面板的数据记录来源（ADMIN-US-247 AC#4、AC#5）：工作台副本装了搜索才登记；切换分支、权限或语言后重新登记；离开时注销', async () => {
     const unregister = vi.fn();
     mocks.shell.palette.registerSource.mockReset().mockReturnValue(unregister);
     const plain = new RxDB({
@@ -320,8 +321,21 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
       await act(async () => mocks.workbench.listeners.forEach(listener => listener()));
       expect(unregister).toHaveBeenCalledTimes(1);
       expect(mocks.shell.palette.registerSource).toHaveBeenCalledTimes(2);
+      mocks.workbench.canEdit = true;
+      await act(async () => mocks.workbench.listeners.forEach(listener => listener()));
+      await act(async () => mocks.shell.i18n.setLocale('en'));
+      expect(unregister).toHaveBeenCalledTimes(3);
+      expect(mocks.shell.palette.registerSource).toHaveBeenCalledTimes(4);
+      mocks.workbench.spaceDatabase = undefined;
+      await act(async () => mocks.workbench.listeners.forEach(listener => listener()));
+      expect(unregister).toHaveBeenCalledTimes(4);
+      mocks.workbench.spaceDatabase = searchable;
+      await act(async () => mocks.workbench.listeners.forEach(listener => listener()));
+      expect(mocks.shell.palette.registerSource).toHaveBeenCalledTimes(5);
       view.unmount();
-      expect(unregister).toHaveBeenCalledTimes(2);
+      expect(unregister).toHaveBeenCalledTimes(5);
+      expect(mocks.workbench.listeners.size).toBe(0);
+      expect(mocks.shell.i18n.changes$.observed).toBe(false);
     } finally {
       mocks.workbench.spaceDatabase = undefined;
       mocks.workbench.state = { branch: null };

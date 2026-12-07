@@ -1,5 +1,5 @@
 /**
- * 推送的超限预检（ADMIN-US-229 步骤二）：版本一旦存成就不可拆，所以在存版本之前按单个版本的两条上限拦下。
+ * 推送的版本上限（ADMIN-US-229）：工作树按上限拆分，存版本前拦下无法拆分的超大单条修改。
  *
  * @remarks
  * 条目数取工作树状态的 `entryCount`；字节数把工作树明细按交换记录的单元序列化后估算，口径与 `team-tasks.ts` 的
@@ -40,8 +40,7 @@ export function commitLimit(limits: PushLimits): { readonly maxEntries: number; 
 }
 
 /**
- * 工作树要拆成几个版本（ADMIN-US-229 AC#7，确认条写明「将分 n 批推送」）：按明细的先后贪心装箱，每批不超过两条上限，口径与平台的
- * 拆分相同（条数，以及单元按 UTF-8 JSON 估算的字节数）。
+ * 估算更新分支的版本数。更新后的工作树还未写入，使用净变更的条数与 UTF-8 JSON 字节长度估算。
  *
  * @param entries - 工作树明细
  * @param limits - 上限

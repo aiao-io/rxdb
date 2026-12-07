@@ -86,7 +86,7 @@ capabilities: [rxdb:US-306, rxdb:US-314, rxdb:US-319, rxdb:US-302, rxdb:US-320, 
 - AC#7（V7 通过，需要「打开后也清一次」）：`e2e/validation/v7-undo-boundary.spec.ts`，数据 `v7-undo-boundary-*.json`。
 - AC#8（V8 通过）：`e2e/validation/v8-search-activity.spec.ts`，数据 `v8-search-activity.json`；ADMIN-US-247 去掉价值待证。
 - AC#9（V9 通过，五项补充结论都通过）：`e2e/validation/v9-backup-restore.spec.ts`，数据 `v9-backup-restore.json`。
-- AC#10（V10 不通过，本轮不交付）：`e2e/validation/v10-worktree.spec.ts`，数据 `v10-worktree.json`；产品负责人已确认，ADMIN-US-260 标 Blocked，见 [D-27](../../decisions.md#d-27阶段-0-的缺口立项与根需求改写签字本轮范围不含价值待证与受阻的故事) 第 1 条。
+- AC#10（V10 的产品准入评审待办）：`e2e/validation/v10-worktree.spec.ts`，数据 `v10-worktree.json`；产品负责人已确认，ADMIN-US-260 标 Blocked，见 [D-27](../../decisions.md#d-27阶段-0-的缺口立项与根需求改写签字本轮范围不含价值待证与受阻的故事) 第 1 条。 12 月 7 日复验的两个浏览器前置已通过，技术结果见[验证记录](../../plans/sync-workbench-validation-verification.md#步骤二三)。
 - AC#11：缺口立项表见本故事技术笔记「平台缺口立项」与计划缺口表；根需求改写清单五项与两道门禁见验证记录「立项与签字」；产品负责人与平台负责人的签字见 D-27。ADMIN-US-229 的超限分批重放这一项补充观测在验证记录 V5 一行写明未测，移交 229 步骤三作为开工条件，不在本条的判定之内（见本条预期结果里的括注）。
 
 ## 交付阶段
