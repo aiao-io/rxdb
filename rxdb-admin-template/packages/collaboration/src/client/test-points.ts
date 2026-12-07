@@ -117,6 +117,16 @@ export function offerSaveBoundary(manager: { save(...args: never[]): Promise<unk
   });
 }
 
+/** 向浏览器用例提供主动核对远端状态的入口。 */
+export function offerSyncCheck(check: () => Promise<boolean>): () => void {
+  const points: unknown = Reflect.get(globalThis, testPointsKey);
+  if (typeof points !== 'object' || points === null) return () => undefined;
+  Reflect.set(points, 'check-sync', check);
+  return () => {
+    if (Reflect.get(points, 'check-sync') === check) Reflect.deleteProperty(points, 'check-sync');
+  };
+}
+
 /**
  * 读一个可由用例调整的时限：页面上以同名的键挂了正的有限数时取它，否则取生产里的值。
  *

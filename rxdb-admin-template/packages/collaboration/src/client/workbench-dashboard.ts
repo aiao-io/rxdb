@@ -105,18 +105,9 @@ export function mountWorkbenchDashboard(host: HTMLElement, options: WorkbenchDas
     const focused = host.querySelector<HTMLElement>(':focus')?.dataset['focusKey'];
     const page = element('div', '', 'flex flex-col gap-6');
     page.dataset['testid'] = 'dashboard-page';
-    page.append(header(data), metrics(data), statusSection(data), quickActions(data));
+    page.append(element('h1', '概览', 'text-xl font-semibold'), metrics(data), statusSection(data), quickActions(data));
     host.replaceChildren(page);
     if (focused) host.querySelector<HTMLElement>(`[data-focus-key="${focused}"]`)?.focus();
-  }
-  /** 标题与工作台副本的连接状态（副本打开即已连接）。 */
-  function header(data: WorkbenchDashboardData): HTMLElement {
-    const node = element('div', '', 'flex flex-wrap items-center justify-between gap-3');
-    const status = element('span', data.entities ? '数据库已连接' : '正在连接数据库…', 'text-sm text-base-content/70');
-    status.dataset['testid'] = 'dashboard-connection-status';
-    status.setAttribute('role', 'status');
-    node.append(element('h1', '概览', 'text-xl font-semibold'), status);
-    return node;
   }
   /** 统计卡之下的记录总数与空态：各实体的计数都到齐之后才给出。 */
   function totals(entities: readonly WorkbenchEntity[]): HTMLElement[] {

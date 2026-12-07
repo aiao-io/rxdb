@@ -23,15 +23,14 @@ describe('分支菜单里的上下文条（ADMIN-US-249；D-28 从实体页上�
     expect(branchContext(branch('trunk'))).toBeNull();
   });
 
-  it('按状态写明修改去哪、何时对别人可见、是否只存在于此设备（AC#2）；在菜单里是普通文字，不另起读屏的状态区', () => {
-    const local = branchContext(branch('local', 1))!;
-    expect(local.getAttribute('role')).toBeNull();
-    expect(local.dataset['testid']).toBe('branch-context');
-    expect(local.dataset['branchState']).toBe('local');
-    expect(local.textContent).toContain('修改保存在此设备');
-    expect(local.textContent).toContain('推送后工作台有查看权的成员可以看到');
-    expect(branchContext(branch('pushed', 2))!.textContent).toContain('未推送 2 项，只存在于此设备');
-    expect(branchContext(branch('pushed'))!.textContent).not.toContain('未推送');
+  it('普通分支在菜单里只显示芯片状态，审核和合并分支显示下一步', () => {
+    expect(branchContext(branch('local', 1))).toBeNull();
+    expect(branchContext(branch('pushed', 2))).toBeNull();
+    expect(branchContext(branch('pushed'))).toBeNull();
+    const review = branchContext(branch('in-review'))!;
+    expect(review.getAttribute('role')).toBeNull();
+    expect(review.dataset['testid']).toBe('branch-context');
+    expect(review.dataset['branchState']).toBe('in-review');
     expect(branchContext(branch('in-review'))!.textContent).toContain('再次推送会更新变更请求');
     expect(branchContext(branch('merged'))!.textContent).toContain('此分支已合并，不能再推送；拉取后回到主干');
     expect(branchContext(branch('merged', 1))!.textContent).toContain('未推送的修改在拉取时搬到一条新分支');
@@ -39,16 +38,13 @@ describe('分支菜单里的上下文条（ADMIN-US-249；D-28 从实体页上�
 });
 
 describe('「未推送 n 项，只存在于此设备」（ADMIN-US-234 AC#3）', () => {
-  it('未推送记录数大于 0 时上下文条带上这一句（unpushed-device-only，带项数），写明其他设备与成员看不到；推送完归零即不出现', () => {
-    for (const state of ['local', 'pushed', 'in-review'] as const) {
-      const notice = branchContext(branch(state, 2))!.querySelector<HTMLElement>(
-        '[data-testid="unpushed-device-only"]'
-      )!;
-      expect(notice.dataset['unpushed']).toBe('2');
-      expect(notice.textContent).toBe('未推送 2 项，只存在于此设备，其他设备与成员看不到');
-    }
-    expect(branchContext(branch('pushed'))!.querySelector('[data-testid="unpushed-device-only"]')).toBeNull();
-    expect(branchContext(branch('pushed', 1))!.textContent).toContain('已推送的版本成员可见');
+  it('审核分支有未推送修改时标出项数，推送完归零即移除', () => {
+    const notice = branchContext(branch('in-review', 2))!.querySelector<HTMLElement>(
+      '[data-testid="unpushed-device-only"]'
+    )!;
+    expect(notice.dataset['unpushed']).toBe('2');
+    expect(notice.textContent).toBe('未推送 2 项，只存在于此设备，其他设备与成员看不到');
+    expect(branchContext(branch('in-review'))!.querySelector('[data-testid="unpushed-device-only"]')).toBeNull();
   });
 });
 

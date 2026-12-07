@@ -139,33 +139,39 @@ test(
 );
 
 test(
-  '首次保存与首次推送（AC#3、AC#4、AC#7）：第一次保存后上下文区出现说明（role="status"、不抢焦点），再保存仍在，点「知道了」后不再出现；推送失败的那次没有说明，成功的那次结果里多一句，关闭后结果提示照旧、此后不再出现',
+  '首次保存与首次推送（AC#3、AC#4、AC#7）：首次保存说明按应用配置显示，关闭后不再出现；推送失败的那次没有说明，成功的那次结果里多一句，关闭后结果提示照旧、此后不再出现',
   bilingual,
-  async ({ page }) => {
+  async ({ page }, testInfo) => {
     const fixture = await roleFixture(page.request);
     await login(page, fixture.accounts.editor);
     await enterWorkbench(page);
     await createRecord(page, '资产分类', { 分类名: '办公' });
     const hint = saveHint(page);
-    await expect(hint).toContainText(t('修改已保存在此设备的一条分支上（分支芯片显示它的名字），推送之前只有你能看到'));
-    await expect(page.getByTestId('hint-slot')).toHaveAttribute('role', 'status');
-    await expect(hint.getByTestId('hint-dismiss')).not.toBeFocused();
-    // 说明不遮挡同步组：保存之后同步组与说明还在重绘，按两者都有布局时的位置判断
-    await expect
-      .poll(
-        async () => {
-          const [group, box] = await Promise.all([syncGroup(page).boundingBox(), hint.boundingBox()]);
-          return !!group && !!box && box.y >= group.y + group.height - 1;
-        },
-        { message: '首次保存的说明在同步组下方、不遮挡它' }
-      )
-      .toBe(true);
+    const showSaveHint = !testInfo.project.name.startsWith('react');
+    if (showSaveHint) {
+      await expect(hint).toContainText(t('修改已保存在此设备的一条分支上（分支芯片显示它的名字），推送之前只有你能看到'));
+      await expect(page.getByTestId('hint-slot')).toHaveAttribute('role', 'status');
+      await expect(hint.getByTestId('hint-dismiss')).not.toBeFocused();
+      await expect
+        .poll(
+          async () => {
+            const [group, box] = await Promise.all([syncGroup(page).boundingBox(), hint.boundingBox()]);
+            return !!group && !!box && box.y >= group.y + group.height - 1;
+          },
+          { message: '首次保存的说明在同步组下方、不遮挡它' }
+        )
+        .toBe(true);
+    } else {
+      await expect(syncGroup(page).getByTestId('sync-pushable-count')).toBeVisible();
+      await expect(hint).toHaveCount(0);
+    }
     await createRecord(page, '资产分类', { 分类名: '耗材' });
-    await expect(hint).toBeVisible();
-    // 只用键盘关闭
-    await hint.getByTestId('hint-dismiss').focus();
-    await page.keyboard.press('Enter');
-    await expect(saveHint(page)).toHaveCount(0);
+    if (showSaveHint) {
+      await expect(hint).toBeVisible();
+      await hint.getByTestId('hint-dismiss').focus();
+      await page.keyboard.press('Enter');
+    }
+    await expect(hint).toHaveCount(0);
     await createRecord(page, '资产分类', { 分类名: '家具' });
     await expect(saveHint(page)).toHaveCount(0);
     // 推送失败：没有说明，也不算看过

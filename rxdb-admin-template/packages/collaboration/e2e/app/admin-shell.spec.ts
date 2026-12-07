@@ -25,13 +25,29 @@ import {
  * 按 AC#9 删去的断言：品牌回到首页之后「首页没有页签、关闭快捷键之后仍停在首页」（首页下线，站点根落到概览，概览有自己的页签）。
  */
 test.describe('后台外壳：偏好抽屉', () => {
-  test('从设置打开偏好抽屉，五个页签，Esc 关闭', async ({ page, workbench }) => {
+  test('从设置打开偏好抽屉，五个页签，Esc 关闭', async ({ page, workbench }, testInfo) => {
     await openApp(page, workbench, '/search');
     const sidebar = page.getByTestId('admin-sidebar');
+    const account = sidebar.getByTestId('account-menu');
+    const settings = sidebar.getByTestId('workbench-settings');
     await expect(sidebar.getByTestId('space-search')).toHaveCount(0);
-    await expect(sidebar.getByTestId('account-menu')).toBeVisible();
+    await expect(account).toBeVisible();
     await expect(page.getByTestId('admin-widget-search')).toHaveCount(1);
-    await sidebar.getByTestId('workbench-settings').click();
+    if (testInfo.project.name === 'react') {
+      await expect
+        .poll(
+          async () => {
+            const [user, action] = await Promise.all([account.locator('summary').boundingBox(), settings.boundingBox()]);
+            if (!user || !action) return false;
+            const userCenter = user.y + user.height / 2;
+            const actionCenter = action.y + action.height / 2;
+            return action.x >= user.x + user.width && Math.abs(actionCenter - userCenter) < 1;
+          },
+          { message: '设置与账号同一行，位于账号右侧' }
+        )
+        .toBe(true);
+    }
+    await settings.click();
     await expect(sidebar.getByTestId('space-dashboard')).toHaveCount(0);
     await sidebar.getByTestId('workbench-preferences').click();
     const drawer = page.getByTestId('admin-preferences');

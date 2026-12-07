@@ -24,6 +24,8 @@ export type ShellLocation =
       readonly permissions: readonly string[];
       /** 此设备对这个空间的首次载入还没完成（ADMIN-US-237） */
       readonly loading: boolean;
+      /** 工作台本机副本是否已经打开 */
+      readonly databaseConnected: boolean;
     };
 
 const local: ShellLocation = Object.freeze({ kind: 'local' });
@@ -94,6 +96,7 @@ function sameLocation(a: ShellLocation, b: ShellLocation): boolean {
     a.name === b.name &&
     a.role === b.role &&
     a.loading === b.loading &&
+    a.databaseConnected === b.databaseConnected &&
     a.permissions.join() === b.permissions.join()
   );
 }

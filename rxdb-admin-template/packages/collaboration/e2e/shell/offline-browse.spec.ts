@@ -27,15 +27,12 @@ import {
  */
 
 const workbench = (page: Page) => page.locator('.collaboration');
-const offlineStatus = (page: Page) => page.getByTestId('offline-status');
-
-/** 联网进入工作台、停在「我的修改」页（不打开任何实体页），等这一版应用预取完、标明工作台已可离线使用。 */
+/** 联网进入「我的修改」页，等这一版应用预取完成。 */
 async function readyOnMyChanges(page: Page, account: RoleFixture['accounts']['editor']) {
   await login(page, account, '/my-changes');
   await expect(syncGroup(page)).toBeVisible({ timeout: 20_000 });
   await expect(workbench(page)).toHaveAttribute('data-offline-ready', 'true', { timeout: 30_000 });
-  await expect(offlineStatus(page)).toHaveAttribute('data-state', 'ready');
-  await expect(offlineStatus(page)).toHaveText(t('工作台已可离线使用'));
+  await expect(page.getByTestId('offline-status')).toHaveCount(0);
   await expect(editor(page)).toHaveCount(0);
 }
 
@@ -174,7 +171,7 @@ test(
 );
 
 test(
-  '应用升级之后（AC#12）：就绪标记记的是上一版时，在线进入工作台先重新预取，完成之前不标明可离线使用；完成后上一代缓存删去，离线打开没访问过的实体页照样可用',
+  '应用升级后在线进入工作台会重新预取并替换旧缓存，离线时可以打开没访问过的实体页（AC#12）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await mainWithCategory(page, browser, baseURL);

@@ -1333,7 +1333,8 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
       name: '资产团队',
       role: 'custom',
       permissions: ['read', 'edit'],
-      loading: false
+      loading: false,
+      databaseConnected: true
     });
     controllers[0].database!.grants = ['read', 'edit', 'comment'];
     controllers[0].changed();

@@ -122,19 +122,19 @@ function mount(
 }
 
 describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
-  it('组内是同步按钮与下拉开关（状态标识在底部状态栏）；两个按钮、同步中心开关与折叠级别都不在了', () => {
+  it('组内只有同步按钮，状态标识在底部状态栏', () => {
     const { q } = mount();
     const group = q('workbench-sync-group')!;
     expect(group.getAttribute('role')).toBe('group');
     expect(group.getAttribute('aria-label')).toBe('推送与拉取');
     const order = [...group.querySelectorAll<HTMLElement>('[data-testid]')].map(node => node.dataset['testid']);
-    expect(order).toEqual(['sync-action', 'sync-pushable-count', 'sync-action-menu']);
-    for (const retired of ['sync-pull', 'sync-push', 'sync-center-toggle', 'sync-collapsed', 'sync-status'])
+    expect(order).toEqual(['sync-action', 'sync-pushable-count']);
+    for (const retired of ['sync-pull', 'sync-push', 'sync-center-toggle', 'sync-collapsed', 'sync-status', 'sync-action-menu', 'sync-check'])
       expect(q(retired)).toBeNull();
     expect(group.hasAttribute('data-collapse')).toBe(false);
   });
 
-  it('先拉取：只有待拉取是「拉取 ↓2」；同时有时仍是拉取并一并显示 ↑3；只有未推送是「推送 ↑3」；都没有是「已是最新」（AC#11）', () => {
+  it('先拉取：只有待拉取是「拉取 ↓2」；同时有时仍是拉取并一并显示 ↑3；只有未推送是「推送 ↑3」；都没有是「同步」（AC#11）', () => {
     const { q, workbench } = mount({ pushable: 0 });
     workbench.fake.set({}, { pullable: 2 });
     expect(q('sync-action')!.dataset['action']).toBe('pull');
@@ -162,7 +162,7 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     workbench.fake.set({ pushable: 0 }, { checkedAt: at });
     const button = q('sync-action')!;
     expect(button.dataset['action']).toBe('check');
-    expect(button.textContent).toContain('已是最新');
+    expect(button.textContent).toContain('同步');
     expect(button.getAttribute('aria-disabled')).toBeNull();
     expect(button.getAttribute('aria-description')).toContain('上次检查：');
     button.click();
@@ -181,10 +181,10 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(q('sync-action')?.childElementCount).toBe(1);
   });
 
-  it('↓N 尚未检查、没有未推送时也是「已是最新」，可访问名称写明待拉取尚未检查', () => {
+  it('↓N 尚未检查、没有未推送时也是「同步」，可访问名称写明待拉取尚未检查', () => {
     const { q } = mount({ pushable: 0 });
     expect(q('sync-action')!.dataset['action']).toBe('check');
-    expect(q('sync-action')!.getAttribute('aria-label')).toBe('已是最新：待推送 0 条记录，待拉取尚未检查');
+    expect(q('sync-action')!.getAttribute('aria-label')).toBe('同步：待推送 0 条记录，待拉取尚未检查');
   });
 
   it('不可用时保留在原位、可聚焦并关联原因；点击不调用命令（AC#4）', () => {
@@ -210,40 +210,36 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(workbench.push).not.toHaveBeenCalled();
   });
 
-  it('下拉里只有「检查更新」：点它执行检查并收起；Esc 收起并把焦点还给开关；拉取停用时它也停用并写明原因（AC#12）', () => {
-    const { q, workbench } = mount();
-    const toggle = q('sync-action-menu')!;
-    expect(toggle.getAttribute('aria-haspopup')).toBe('menu');
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    toggle.click();
-    expect(q('sync-action-menu')!.getAttribute('aria-expanded')).toBe('true');
-    const items = [...document.querySelectorAll('[role="menuitem"]')];
-    expect(items.map(item => (item as HTMLElement).dataset['testid'])).toEqual(['sync-check']);
-    expect(document.activeElement).toBe(q('sync-check'));
-    q('sync-check')!.click();
-    expect(workbench.check).toHaveBeenCalledOnce();
-    expect(q('sync-check')).toBeNull();
-
-    q('sync-action-menu')!.click();
-    q('sync-check')!.dispatchEvent(
-      new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }) as unknown as Event
-    );
-    expect(q('sync-check')).toBeNull();
-    expect(document.activeElement).toBe(q('sync-action-menu'));
-
-    workbench.fake.set({ online: false });
-    q('sync-action-menu')!.click();
-    expect(q('sync-check')!.getAttribute('aria-disabled')).toBe('true');
-    q('sync-check')!.click();
-    expect(workbench.check).toHaveBeenCalledOnce();
+  it('离线时同步入口停用，写明原因且不执行检查', () => {
+    const { q, workbench } = mount({ pushable: 0, online: false });
+    const button = q('sync-action')!;
+    expect(button.dataset['action']).toBe('check');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(document.getElementById(button.getAttribute('aria-describedby')!)!.textContent).toContain('当前离线');
+    button.click();
+    expect(workbench.check).not.toHaveBeenCalled();
   });
 
-  it('点在下拉之外即收起', () => {
-    const { q } = mount();
-    q('sync-action-menu')!.click();
-    expect(q('sync-check')).not.toBeNull();
-    document.body.click();
-    expect(q('sync-check')).toBeNull();
+  it('推送成功只更新同步状态，首次推送也不弹提示；推送失败仍给出原因', () => {
+    const { q, workbench } = mount();
+    workbench.fake.set({}, {
+      round: 1,
+      lastResult: {
+        round: 1,
+        command: 'push',
+        kind: 'success',
+        message: '已推送 1 项',
+        branchHead: 'pushed-head',
+        hint: { id: 'first-push', message: '已推送到云端' }
+      }
+    });
+    expect(q('workbench-sync-group')?.dataset['syncRound']).toBe('1');
+    expect(q('sync-result')).toBeNull();
+    workbench.fake.set({}, {
+      round: 2,
+      lastResult: { round: 2, command: 'push', kind: 'failure', message: '推送未完成', branchHead: null }
+    });
+    expect(q('sync-result')?.textContent).toContain('推送未完成');
   });
 
   it('紧凑形态（外壳判为移动端）：只显示图标与徽标，可访问名称带单位读出待推送与待拉取；判定变化时重绘（AC#3）', () => {

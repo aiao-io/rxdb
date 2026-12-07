@@ -3,9 +3,7 @@ import type { SyncBranch } from './sync-workbench.js';
 import { tx } from './translate.js';
 
 /**
- * 分支菜单里的上下文条（ADMIN-US-249；D-28 撤下实体页上方的旧面板后移入分支菜单）：按当前分支的状态写明三件事——修改去哪、何时对别人
- * 可见、是否只存在于此设备。「主干」位置不出现；没有编辑权时的只读说明由实体页给出（ADMIN-US-238），这里不重复。在菜单里是普通文字、
- * 不另起状态区：分支菜单（`role="menu"`）给它一个重绘之间不变的标识，经菜单的 `aria-describedby` 引用，焦点进入菜单时作为菜单的描述读出
+ * 分支菜单里的上下文条（ADMIN-US-249）：说明审核、合并和移交对后续操作的影响。菜单经 `aria-describedby` 关联说明
  * （`branch-chip.ts`）。
  *
  * @param branch - 内核快照里的当前位置
@@ -13,12 +11,9 @@ import { tx } from './translate.js';
  */
 export function branchContext(branch: SyncBranch | null): HTMLElement | null {
   if (!branch || branch.state === 'trunk') return null;
+  const said = branch.transferredTo === undefined ? text(branch) : tx('分支已移交给 {v0}，此后的修改不能推送到它', { v0: branch.transferredTo });
+  if (said === null) return null;
   const node = element('p', '', 'rounded-box border border-base-300 bg-base-200 px-3 py-2 text-sm');
-  // 已移交给他人（ADMIN-US-254 AC#9）：写明新所有者与此后的修改不能推送到它，停在原位、修改都在
-  const said =
-    branch.transferredTo === undefined ?
-      text(branch)
-    : tx('分支已移交给 {v0}，此后的修改不能推送到它', { v0: branch.transferredTo });
   node.append(element('span', said, '', true));
   if (branch.transferredTo !== undefined) node.dataset['transferred'] = 'true';
   // 未推送的修改只存在于此设备（ADMIN-US-234 AC#3）：与分支状态「仅在此设备」不是同一个标识，两者可以同时出现
@@ -41,13 +36,12 @@ export function unpushedDeviceOnly(count: number): HTMLElement {
   return node;
 }
 
-/** 四种状态各自的说明（未推送的那一句另由 {@link unpushedDeviceOnly} 给出）。 */
-function text(branch: SyncBranch): string {
+/** 需要提示下一步的分支状态（未推送的那一句另由 {@link unpushedDeviceOnly} 给出）。 */
+function text(branch: SyncBranch): string | null {
   switch (branch.state) {
     case 'local':
-      return tx('修改保存在此设备；推送后工作台有查看权的成员可以看到，合并后才进入主干');
     case 'pushed':
-      return branch.unpushed ? tx('已推送的版本成员可见') : tx('已推送的版本成员可见；合并后才进入主干');
+      return null;
     case 'in-review':
       return tx('这条分支的变更请求在审核中；再次推送会更新变更请求');
     default:

@@ -9,7 +9,8 @@ const space = (permissions: readonly string[], role: 'editor' | 'viewer' | null 
   name: '工作台',
   role,
   permissions,
-  loading: false
+  loading: false,
+  databaseConnected: true
 });
 
 describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {

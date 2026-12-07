@@ -9,7 +9,8 @@ const space = {
   name: '资产团队',
   role: 'editor' as const,
   permissions: ['read', 'edit', 'comment'],
-  loading: false
+  loading: false,
+  databaseConnected: true
 };
 
 describe('外壳的位置信号（ADMIN-US-227）', () => {

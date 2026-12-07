@@ -4,7 +4,7 @@ import { CollaborationError, type Identity, type InvitationPreview } from '../mo
 import { snapshotGrants, spaceFeatureState } from '../space-features.js';
 import type { SpaceLoadState, WorkspaceEntry } from './controller.js';
 import { modal } from './elements.js';
-import { firstSaveHint, type SyncHint } from './hints.js';
+import { firstSaveHint } from './hints.js';
 import { createInvitationLink } from './invitation-link.js';
 import { mountCollaboration, type CollaborationOptions, type SpaceRouteState } from './mount.js';
 import { schemaTabChannelName } from './schema-gate.js';
@@ -433,6 +433,8 @@ beforeEach(() => {
   h.state.mergeButtons = 1;
   h.state.sharedInput = false;
   h.state.grants = { status: 'known', permissions: ['read', 'edit', 'comment', 'review', 'merge', 'manage'] };
+  offline.ready.clear();
+  offline.result = 'cached';
 });
 afterEach(() => {
   for (const dispose of mounted) dispose();
@@ -539,25 +541,20 @@ describe('「我的修改」页（ADMIN-US-231）', () => {
   });
 });
 
-describe('首次保存的说明跟随同步状态（ADMIN-US-240 AC#6）', () => {
-  it('关闭说明只改同步状态、控制器不派发变化：实体页上方的说明照样收起，整块不占位', async () => {
+describe('首次保存（ADMIN-US-240）', () => {
+  it('实体页上方不渲染首次保存提示也不留空位', async () => {
     const page = setup(member, '/entities/assets/Asset');
     await settle();
     const workbench = defaultSyncWorkbench();
-    const state = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(workbench), 'state')!.get!;
-    let hint: SyncHint | null = firstSaveHint();
-    vi.spyOn(workbench, 'state', 'get').mockImplementation(() => ({ ...state.call(workbench), hint }));
+    const state = workbench.state;
+    vi.spyOn(workbench, 'state', 'get').mockReturnValue({ ...state, hint: firstSaveHint() });
     page.controller.changed();
     await settle();
-    const frame = page.host.firstElementChild as HTMLElement;
-    expect(page.host.querySelector('[data-testid="hint-first-save"]')).not.toBeNull();
-    expect(frame.hidden).toBe(false);
-    hint = null;
-    workbench.state.dismissHint('first-save');
-    await settle();
+
     expect(page.host.querySelector('[data-testid="hint-first-save"]')).toBeNull();
-    expect(frame.hidden).toBe(true);
+    expect((page.host.firstElementChild as HTMLElement).hidden).toBe(true);
   });
+
 });
 
 describe('变更请求页的「本机还有 N 项未推送」跟随同步状态（ADMIN-US-262 AC#5）', () => {
@@ -581,7 +578,8 @@ describe('变更请求页的「本机还有 N 项未推送」跟随同步状态�
 });
 
 describe('实体页上方不再有旧「工作台」面板（D-28，ADMIN-US-238）', () => {
-  it('实体路由上不渲染页头、离线状态、上下文条与分支操作条，没有要说明的事时整块不占位；未保存的输入与历史恢复只在出现时单独标出；离线状态在「我的修改」页', async () => {
+  it('输入未保存时实体页上方不显示提示，历史恢复与缓存失败说明仍显示', async () => {
+    offline.result = 'failed';
     const page = setup(member, '/entities/assets/Asset');
     await settle();
     page.controller.task = {
@@ -603,10 +601,8 @@ describe('实体页上方不再有旧「工作台」面板（D-28，ADMIN-US-238
     page.controller.unsavedInput = true;
     page.controller.changed();
     await settle();
-    expect(frame.hidden).toBe(false);
-    expect(page.host.querySelector('[data-unsaved-input]')?.textContent).toBe(
-      '有未保存的输入：先在编辑界面里保存或取消，才能推送或切换分支'
-    );
+    expect(frame.hidden).toBe(true);
+    expect(page.host.querySelector('[data-unsaved-input]')).toBeNull();
     page.controller.unsavedInput = false;
     page.controller.task = { ...(page.controller.task as object), restoring: true };
     page.controller.changed();
@@ -615,7 +611,7 @@ describe('实体页上方不再有旧「工作台」面板（D-28，ADMIN-US-238
     expect(page.host.textContent).toContain('修改来自历史版本的恢复，推送后形成新的版本');
     page.route.go('/my-changes');
     await settle();
-    expect(page.host.querySelector('[data-testid="offline-status"]')).not.toBeNull();
+    expect(page.host.querySelector<HTMLElement>('[data-testid="offline-status"]')?.dataset['state']).toBe('failed');
   });
 });
 
@@ -881,17 +877,12 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     expect(loading()).toBeNull();
     expect(page.host.dataset['section']).toBe('entities');
   });
-  it('工作台库打开之后先预取懒加载路由再交给离线外壳缓存，完成后标明工作台已可离线使用；这一版已预取过即为就绪；缓存失败时写明离线时可能打不开没访问过的页面；离线状态在「我的修改」页（ADMIN-US-239，D-28 撤下实体页上方的面板之后）', async () => {
-    offline.ready.clear();
-    offline.result = 'cached';
+  it('预取和缓存完成后设置离线就绪标记，缓存失败才在「我的修改」页显示警告（ADMIN-US-239）', async () => {
     const prefetch = vi.fn(async () => undefined);
     const page = setup(member, '/my-changes', { prefetch });
-    await settle();
-    const status = () => page.host.querySelector<HTMLElement>('[data-testid="offline-status"]');
-    await vi.waitFor(() => expect(status()?.dataset['state']).toBe('ready'));
+    await vi.waitFor(() => expect(page.host.dataset['offlineReady']).toBe('true'));
     expect(prefetch).toHaveBeenCalledTimes(1);
-    expect(page.host.dataset['offlineReady']).toBe('true');
-    expect(status()?.textContent).toBe('工作台已可离线使用');
+    expect(page.host.querySelector('[data-testid="offline-status"]')).toBeNull();
     page.dispose();
     // 同一版应用已预取过：挂载即为就绪；缓存失败时写明后果，不影响就绪标记
     offline.result = 'failed';
@@ -910,9 +901,8 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     await vi.waitFor(() => expect(prefetch).toHaveBeenCalledTimes(3));
     await settle();
     expect(skipped.host.dataset['offlineReady']).toBe('false');
-    expect(skipped.host.querySelector<HTMLElement>('[data-testid="offline-status"]')?.textContent).toBe('');
+    expect(skipped.host.querySelector('[data-testid="offline-status"]')).toBeNull();
     skipped.dispose();
-    offline.result = 'cached';
   });
   it('实体页有未保存的输入时，去本机数据、工作台里的另一个菜单与后退都被拦下并提示；只换查询参数放行；输入保存或取消后放行；卸载后不再拦（ADMIN-US-237 AC#8、ADMIN-US-238 AC#4）', async () => {
     const entity = '/entities/assets/Asset';
@@ -1172,9 +1162,8 @@ describe('离线打开工作台地址（ADMIN-US-237 AC#5）', () => {
     page.controller.unsavedInput = true;
     page.controller.changed();
     await settle();
-    expect(frame.hidden).toBe(false);
-    expect(page.host.querySelector('header')).toBeNull();
-    expect(page.host.querySelector('[data-unsaved-input]')).not.toBeNull();
+    expect(frame.hidden).toBe(true);
+    expect(page.host.querySelector('[data-unsaved-input]')).toBeNull();
     page.controller.unsavedInput = false;
     // 登记进工作台的自定义页面（ADMIN-US-242 AC#6）同实体页
     page.route.state = { section: 'page', changeId: null, search: '' };
@@ -1183,14 +1172,14 @@ describe('离线打开工作台地址（ADMIN-US-237 AC#5）', () => {
     bare();
     expect(page.route.navigate).not.toHaveBeenCalled();
   });
-  it('离线冷启动打开「我的修改」页：进入之后与在线时是同一个页面（自带页头，离线状态在它之上），不停在载入中（ADMIN-US-231）', async () => {
+  it('离线冷启动正常进入自带页头的「我的修改」页（ADMIN-US-231）', async () => {
     myChangesMounts.length = 0;
     const page = setup(offline(true), '/my-changes');
     await settle();
     expect(page.controller.enterSpaceOffline).toHaveBeenCalledWith(teamA);
     expect(myChangesMounts).toHaveLength(1);
     expect(page.host.contains(myChangesMounts[0].host)).toBe(true);
-    expect(page.host.querySelector('[data-testid="offline-status"]')).not.toBeNull();
+    expect(page.host.querySelector('[data-testid="offline-status"]')).toBeNull();
     expect(page.host.querySelector('header')).toBeNull();
     expect(page.host.textContent).not.toContain('正在进入工作台…');
     expect(page.route.navigate).not.toHaveBeenCalled();

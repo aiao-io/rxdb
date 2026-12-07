@@ -654,6 +654,7 @@ export const collaborationEnglish: Record<string, string> = {
     'The record you just saved ({v0} {v1}) was stored on branch “{v2}”. The save was not rolled back',
   '已拉取 {v0} 个主干版本': 'Pulled {v0} Main versions',
   已是最新: 'Already up to date',
+  同步: 'Sync',
   '合并：{v0}': 'Merged: {v0}',
   合并人: 'Merged by',
   作者: 'Author',
@@ -1066,7 +1067,6 @@ export const collaborationEnglish: Record<string, string> = {
   载入没有完成: 'Loading did not finish',
   '已载入 {v0} 个版本': 'Loaded {v0} versions',
   '已载入 {v0} / 共 {v1} 个版本': 'Loaded {v0} of {v1} versions',
-  工作台已可离线使用: 'The workbench is ready to use offline',
   需要联网: 'Online connection required',
   '这个页面的内容从云端读取，离线时不发请求；恢复联网后即可查看。实体页离线照常可用。':
     'This page is read from the cloud, so no requests are sent while offline; it is available again once you are back online. Entity pages keep working offline.',
@@ -2311,6 +2311,7 @@ export const collaborationEnglish: Record<string, string> = {
   '工作台的{v0}已用到配额的 {v1}%，超过配额后推送会被拒绝':
     'The workbench {v0} is at {v1}% of its quota; pushes are rejected once the quota is exceeded',
   数据库已连接: 'Database connected',
+  数据库未连接: 'Database disconnected',
   '正在连接数据库…': 'Connecting to database…',
   '记录总数：{v0}': 'Total records: {v0}',
   当前分支还没有记录: 'The current branch has no records yet',

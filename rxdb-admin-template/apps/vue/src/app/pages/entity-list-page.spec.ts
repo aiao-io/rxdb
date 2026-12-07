@@ -96,7 +96,8 @@ describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）
       name: '工作台',
       role,
       permissions,
-      loading: false
+      loading: false,
+      databaseConnected: true
     });
   }
 

@@ -4,8 +4,8 @@
  *
  * @remarks
  * 三个槽位各挂一处（D-26：顶栏只留全局入口，分支与状态进底部状态栏）：
- * - {@link mountSyncSlot}：顶栏 `headerEnd`、账号菜单之前，挂同步组（唯一的同步按钮与下拉）；
- * - {@link mountBranchSlot}：底部状态栏左侧扩展位，挂分支芯片（ADMIN-US-249）；
+ * - {@link mountSyncSlot}：顶栏 `headerEnd`、账号菜单之前，挂同步组（唯一的同步按钮）；
+ * - {@link mountBranchSlot}：底部状态栏左侧扩展位，挂数据库连接点与分支芯片（ADMIN-US-249）；
  * - {@link mountStatusSlot}：底部状态栏右侧扩展位，挂状态标识与上次检查时间；
  * - {@link mountNotificationsSlot}：顶栏 `headerEnd`、同步组之后与账号菜单之前，挂通知铃铛（ADMIN-US-265）。
  */
@@ -66,9 +66,37 @@ export function mountSyncSlot(host: HTMLElement, options: SyncSlotOptions = {}):
  * @returns 卸载函数
  */
 export function mountBranchSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
-  return lazySlot(host, options, (module, target, { translate, subscribeLanguage, navigate }) =>
+  const signal = options.signal ?? shellLocation;
+  const branch = document.createElement('span');
+  branch.className = 'contents';
+  const dot = document.createElement('span');
+  dot.dataset['testid'] = 'database-connection-status';
+  dot.setAttribute('role', 'img');
+  const render = () => {
+    const location = signal.value;
+    if (location.kind === 'local') {
+      host.replaceChildren();
+      return;
+    }
+    const { databaseConnected } = location;
+    dot.className = databaseConnected ? 'status status-sm status-success' : 'status status-sm status-error';
+    const label = databaseConnected ? '数据库已连接' : '数据库未连接';
+    dot.title = options.translate?.(`collaboration.${label}`, {}) ?? label;
+    dot.setAttribute('aria-label', dot.title);
+    if (!host.contains(dot)) host.replaceChildren(dot, branch);
+  };
+  const unsubscribe = signal.subscribe(render);
+  const unsubscribeLanguage = options.subscribeLanguage?.(render);
+  const disposeBranch = lazySlot(branch, options, (module, target, { translate, subscribeLanguage, navigate }) =>
     module.mountBranchChip(target, { workbench: module.defaultSyncWorkbench(), translate, subscribeLanguage, navigate })
   );
+  render();
+  return () => {
+    unsubscribe();
+    unsubscribeLanguage?.();
+    disposeBranch();
+    host.replaceChildren();
+  };
 }
 
 /**

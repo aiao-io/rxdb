@@ -2,13 +2,8 @@
  * 顶栏同步组（ADMIN-US-227，D-26 改写）：一份原生 DOM，三端各用一个薄宿主挂到 `headerEnd`、排在账号菜单之前。
  *
  * @remarks
- * 组内是唯一的同步按钮 `sync-action` 与它旁边的下拉开关 `sync-action-menu`；状态标识与上次检查时间在底部状态栏
- * （`sync-status.ts`，ADMIN-US-249 候选阶段 D 同批改挂）。
- * 按钮照 GitHub Desktop 先拉取：有待拉取的版本时为「拉取 ↓M」并一并显示 ↑N，只有未推送的修改时为「推送 ↑N」（点它打开推送
- * 确认条），都没有时为「已是最新」并显示上次检查时间（点它检查一次）；`data-action` 取 `pull`、`push`、`check`。下拉里只有
- * 「检查更新」（`sync-check`）。不可用的按钮用 `aria-disabled` 保留焦点，经 `aria-describedby` 读出原因与下一步；点击时再按
- * 原因表判一次，被拦下不发请求、不计一轮；进行中另带 `aria-busy="true"`。每轮结束（成功或失败）`data-sync-round` 加一，并出一条
- * 带轮次号的结果提示，保留到下一轮开始或被关闭。外壳判为移动端时按钮只显示图标与徽标，可访问名称带单位读出待推送与待拉取。
+ * 顶栏只有一个同步按钮。优先拉取，其次推送，空闲时「同步」读取远端状态。状态与上次检查时间在底部状态栏。
+ * 不可用的按钮经 `aria-describedby` 读出原因。每轮结束更新 `data-sync-round`，推送成功时从分支状态与同步记录查看结果。
  * 当前分支分叉时（原因码 `diverged`，ADMIN-US-232），按钮旁给出前往「我的修改」页需要处理的入口 `sync-attention-link`；结果不确定的
  * 请求随 D-29 不停用按钮，也不给这个入口。
  * 恢复联网之后的联网提示 `sync-reconnect`（ADMIN-US-252）与结果提示在同一区域、排在它之后：不是一轮，不带轮次。
@@ -25,6 +20,7 @@ import { recordListSearch } from './record-filter.js';
 import { workbenchPath } from './space-directory.js';
 import type { SyncDisabledReason } from './sync-reasons.js';
 import type { SyncAction, SyncLanding, SyncPullDetail, SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
+import { offerSyncCheck } from './test-points.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 
 /** 外壳的移动端判定：三端宿主直接交 `workbenchShell.isMobile`（`ReadableStore<boolean>`）。 */
@@ -57,7 +53,7 @@ export interface SyncGroupOptions {
 const actionFaces: Readonly<Record<SyncAction, { readonly label: string; readonly icon: IconName }>> = {
   pull: { label: '拉取', icon: 'cloud-download' },
   push: { label: '推送', icon: 'cloud-upload' },
-  check: { label: '已是最新', icon: 'check' }
+  check: { label: '同步', icon: 'refresh-cw' }
 };
 
 let groupSequence = 0;
@@ -102,10 +98,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   let dismissedRound = 0;
   let dismissedLanding: SyncLanding | null = null;
   let dismissedUpdate: BranchUpdateResult | null = null;
-  let menuOpen = false;
   let disposed = false;
-  // 展开下拉的那次点击冒泡到文档时开关已经重绘过，按事件本身认出来，不当成点在外面
-  let toggling: Event | null = null;
 
   const render = () => {
     if (disposed) return;
@@ -116,8 +109,11 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', tx('推送与拉取'));
     group.dataset['syncRound'] = String(state.round);
-    group.append(actionButton(state), ...checkedTime(state), menuToggle(), ...reasons(state), ...attentionLink(state));
-    if (menuOpen) group.append(menu(state));
+    if (!state.running && state.lastResult?.command === 'push' && state.lastResult.kind === 'success') {
+      group.dataset['kind'] = state.lastResult.kind;
+      if (state.lastResult.branchHead) group.dataset['branchHead'] = state.lastResult.branchHead;
+    }
+    group.append(actionButton(state), ...checkedTime(state), ...reasons(state), ...attentionLink(state));
     const notices = [updateNotice(state) ?? landingNotice(state) ?? resultNotice(state), reconnectNotice(state)].filter(
       (node): node is HTMLElement => !!node
     );
@@ -217,58 +213,6 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     return [time];
   };
 
-  /** 下拉开关：只有「检查更新」一项。 */
-  const menuToggle = (): HTMLButtonElement => {
-    const node = button('更多操作', () => toggle(!menuOpen), false, {
-      tone: 'ghost',
-      icon: 'chevron-down',
-      iconOnly: true
-    });
-    node.dataset['testid'] = 'sync-action-menu';
-    node.setAttribute('aria-haspopup', 'menu');
-    node.setAttribute('aria-expanded', String(menuOpen));
-    node.addEventListener('click', event => {
-      toggling = event;
-    });
-    return node;
-  };
-
-  const menu = (state: SyncWorkbenchState): HTMLElement => {
-    const list = element(
-      'ul',
-      '',
-      'menu dropdown-content absolute right-0 top-full z-50 mt-1 w-56 rounded-box bg-base-100 p-1 shadow-lg'
-    );
-    list.setAttribute('role', 'menu');
-    const li = element('li');
-    li.setAttribute('role', 'none');
-    const check = element('button', '检查更新');
-    check.type = 'button';
-    check.setAttribute('role', 'menuitem');
-    check.dataset['testid'] = 'sync-check';
-    const reason = state.pullDisabledReason;
-    if (reason) {
-      check.setAttribute('aria-disabled', 'true');
-      check.setAttribute('aria-description', reasonText(reason));
-      check.title = reasonText(reason);
-    }
-    check.addEventListener('click', () => {
-      toggle(false, true);
-      if (!workbench.state.pullDisabledReason) void workbench.state.check();
-    });
-    li.append(check);
-    list.append(li);
-    return list;
-  };
-
-  /** 展开或收起下拉；展开时焦点进第一项，收起时按需把焦点还给开关。 */
-  const toggle = (next: boolean, focusToggle = false) => {
-    menuOpen = next;
-    render();
-    if (menuOpen) host.querySelector<HTMLElement>('[data-testid="sync-check"]')?.focus();
-    else if (focusToggle) host.querySelector<HTMLElement>('[data-testid="sync-action-menu"]')?.focus();
-  };
-
   /**
    * 停用原因指向需要处理时（此分支已分叉，ADMIN-US-232）：前往「我的修改」页需要处理的入口。没有导航时不给。
    */
@@ -299,6 +243,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   const resultNotice = (state: SyncWorkbenchState): HTMLElement | undefined => {
     const result = state.lastResult;
     if (!result || state.running || result.round <= dismissedRound) return undefined;
+    if (result.command === 'push' && result.kind === 'success') return undefined;
     const node = floatingNotice(result.kind, [element('p', result.message, '', true)], () => {
       dismissedRound = result.round;
       render();
@@ -306,7 +251,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     if (result.pull) node.firstElementChild!.append(...pullDetail(result.pull, options.navigate));
     // 超过配额或本人份额被拒（ADMIN-US-248 AC#5、AC#7）：按角色给出的联系对象
     if (result.quota) node.firstElementChild!.append(quotaContactNode(result.quota.contact));
-    // 首次推送与首次拉取的说明（ADMIN-US-240）：追加在同一个活动区域里，只播报一次
+    // 首次拉取的说明追加在本轮结果里（ADMIN-US-240）
     if (result.hint) {
       const hint = result.hint;
       node.firstElementChild!.append(hintNode(hint, () => workbench.state.dismissHint(hint.id)));
@@ -418,31 +363,22 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     return node;
   };
 
-  /** 下拉里的键盘：Esc 收起并把焦点还给开关。 */
-  const keys = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || !menuOpen) return;
-    event.preventDefault();
-    toggle(false, true);
-  };
-  /** 点在下拉之外即收起。 */
-  const outside = (event: Event) => {
-    if (event === toggling) return;
-    if (menuOpen && !(event.target instanceof Node && host.contains(event.target))) toggle(false);
-  };
-
+  const detachSyncCheck = offerSyncCheck(async () => {
+    const state = workbench.state;
+    if (state.pullDisabledReason) return false;
+    await state.check();
+    return true;
+  });
   const unsubscribe = workbench.subscribe(render);
   const unsubscribeMobile = mobile?.subscribe(render);
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
-  host.addEventListener('keydown', keys);
-  host.ownerDocument.addEventListener('click', outside);
   render();
   return () => {
     disposed = true;
+    detachSyncCheck();
     unsubscribe();
     unsubscribeMobile?.();
     unsubscribeLanguage?.();
-    host.removeEventListener('keydown', keys);
-    host.ownerDocument.removeEventListener('click', outside);
     host.replaceChildren();
   };
 }

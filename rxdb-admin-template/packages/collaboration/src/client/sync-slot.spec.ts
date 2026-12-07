@@ -16,7 +16,8 @@ const space = {
   name: '工作台',
   role: null,
   permissions: [],
-  loading: false
+  loading: false,
+  databaseConnected: true
 };
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 beforeEach(() => vi.stubGlobal('document', new Window().document));
@@ -80,6 +81,28 @@ describe('同步部件的槽位（ADMIN-US-227；ADMIN-US-249 候选阶段 D：�
     for (const slot of [branch, status]) slot.signal.set({ kind: 'local' });
     expect(branch.unmountChip).toHaveBeenCalledOnce();
     expect(status.unmountStatus).toHaveBeenCalledOnce();
+  });
+
+  it('工作台页脚的连接点随副本开关变色，离开工作台后移除', async () => {
+    const { signal, host, module, dispose } = setup(mountBranchSlot);
+    const dot = () => host.querySelector<HTMLElement>('[data-testid="database-connection-status"]');
+    expect(dot()).toBeNull();
+    signal.set({ ...space, loading: true, databaseConnected: false });
+    expect(dot()?.classList.contains('status-error')).toBe(true);
+    expect(dot()?.title).toBe('数据库未连接');
+    expect(module.mountBranchChip).not.toHaveBeenCalled();
+    signal.set(space);
+    await flush();
+    expect(dot()?.classList.contains('status-success')).toBe(true);
+    expect(dot()?.title).toBe('数据库已连接');
+    expect(dot()?.getAttribute('aria-label')).toBe('数据库已连接');
+    signal.set({ ...space, databaseConnected: false });
+    expect(dot()?.title).toBe('数据库未连接');
+    signal.set({ kind: 'local' });
+    expect(dot()).toBeNull();
+    signal.set(space);
+    dispose();
+    expect(host.childElementCount).toBe(0);
   });
 
   it('首次载入期间（载入中）不挂；导入回来时位置已变就不挂', async () => {

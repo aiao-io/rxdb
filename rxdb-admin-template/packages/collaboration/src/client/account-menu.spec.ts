@@ -229,7 +229,8 @@ describe('账号菜单里的「我的角色」（ADMIN-US-241、契约 C12）', 
     name: '工作台甲',
     role,
     permissions: [],
-    loading: false
+    loading: false,
+    databaseConnected: true
   });
   const roleRow = (host: HTMLElement) => host.querySelector<HTMLElement>('[data-testid="account-role"]');
 
@@ -376,7 +377,8 @@ describe('账号菜单里的「退出工作台」（ADMIN-US-272 AC#7、AC#8）'
     name: '工作台甲',
     role: 'viewer',
     permissions: [],
-    loading: false
+    loading: false,
+    databaseConnected: true
   };
   const leaveItem = (host: HTMLElement) => host.querySelector<HTMLButtonElement>('[data-testid="workbench-leave"]');
 

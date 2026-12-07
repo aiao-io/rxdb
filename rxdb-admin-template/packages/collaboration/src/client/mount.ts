@@ -12,7 +12,6 @@ import type { Disclosures } from './disclosure.js';
 import { alert, button, closeModals, element, emptyState, modalActions, userElement } from './elements.js';
 import { entityPageNotes } from './entity-notes.js';
 import { FormDrafts } from './form-drafts.js';
-import { hintSlot } from './hints.js';
 import { historyView } from './history-view.js';
 import {
   leaveInvitationInAddress,
@@ -213,32 +212,21 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const main = element('div', '', 'flex min-w-0 flex-col gap-4');
   const mainTop = element('div', '', 'flex min-w-0 flex-col gap-4 empty:hidden');
   // 首次保存的说明（ADMIN-US-240）：常驻的区域，紧挨上下文条；不随上下文区重绘，读屏只读一次、焦点不丢
-  const saveHint = hintSlot();
-  main.append(saveHint.node, mainTop);
+  main.append(mainTop);
   body.append(aside, main);
   frame.append(top, alerts, body);
   host.className = 'collaboration page-host group overflow-auto';
   host.replaceChildren(frame);
   let busy = 0;
   let disposed = false;
-  /** 上一次交给离线外壳缓存失败了（ADMIN-US-239）：离线状态写明离线时可能打不开没访问过的页面。 */
   let offlineFailed = false;
-  // 离线状态（ADMIN-US-239）：常驻、原地更新；这一版应用已预取完时写明工作台已可离线使用，缓存失败时写明后果
-  const offlineNote = element('p', '', 'text-xs empty:hidden');
-  offlineNote.dataset['testid'] = 'offline-status';
-  const offlineTexts: Readonly<Record<'ready' | 'failed' | 'preparing', string>> = {
-    ready: '工作台已可离线使用',
-    failed: '离线页面缓存失败：离线时可能打不开没访问过的页面，在线使用不受影响',
-    preparing: ''
-  };
-  const offlineStatus = () => {
-    const ready = host.dataset['offlineReady'] === 'true' ? 'ready' : 'preparing';
-    const state = offlineFailed ? 'failed' : ready;
-    offlineNote.dataset['state'] = state;
-    offlineNote.textContent = offlineTexts[state] && tx(offlineTexts[state]);
-    offlineNote.classList.toggle('text-warning', state === 'failed');
-    offlineNote.classList.toggle('text-base-content/70', state !== 'failed');
-    return offlineNote;
+  const offlineWarning = element('p', '', 'text-xs text-warning');
+  offlineWarning.dataset['testid'] = 'offline-status';
+  offlineWarning.dataset['state'] = 'failed';
+  const offlineWarnings = () => {
+    if (!offlineFailed) return [];
+    offlineWarning.textContent = tx('离线页面缓存失败：离线时可能打不开没访问过的页面，在线使用不受影响');
+    return [offlineWarning];
   };
   /** 当前地址与它对应的分区（ADMIN-US-237：空间与分区来自地址）。 */
   let route = options.route.current();
@@ -727,10 +715,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     aside.replaceChildren(...layout.aside);
     // 自己重绘的页面（「我的修改」）在重绘之间是同一个元素：原样留着，不摘下再插回（那样会丢掉页面里的焦点）
     if (!sameChildren(mainTop, layout.main)) mainTop.replaceChildren(...layout.main);
-    const hint = layout.context ? workbench.state.hint : null;
-    saveHint.show(hint, id => workbench.state.dismissHint(id));
     // 实体页上方没有要说明的事（D-28）：整块不占位
-    frame.hidden = !!layout.context && !layout.main.length && !alerts.childElementCount && !hint;
+    frame.hidden = !!layout.context && !layout.main.length && !alerts.childElementCount;
     if (myChanges && !layout.main.includes(myChanges.node)) dropMyChanges();
     if (branches && !layout.main.includes(branches.node)) dropBranches();
     overview.sweep(layout.main);
@@ -804,13 +790,13 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       loadingPage.show(load);
       return { ...empty, top, main: [loadingPage.node] };
     }
-    if (here) top.push(offlineStatus());
     if (!here) return { ...empty, top, main: [emptyState('refresh-cw', '正在进入工作台…')] };
     if (gated()) return { ...empty, top: [], main: [] };
     if (view === 'workspace') return entityContext();
     if (view === 'my-changes') return myChangesRegions();
     if (view === 'branches') return branchesRegions();
     if (view === 'dashboard' || view === 'search') return overviewRegions(view);
+    top.push(...offlineWarnings());
     const content = {
       prs: () => prs.view(),
       history: () =>
@@ -884,17 +870,17 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   function entityContext(): Regions {
     return { top: [], aside: [], main: [...landed(), ...entityPageNotes(controller)], context: true };
   }
-  /** 「我的修改」页自带页头；在线成员不进本页（D-26，留在变更请求页），不挂工作台的页头。离线状态（ADMIN-US-239）在页头之上。 */
+  /** 「我的修改」页自带页头，缓存失败警告在页头之上。在线成员留在变更请求页（D-26）。 */
   function myChangesRegions(): Regions {
-    return { aside: [], top: [], main: [offlineStatus(), ...landed(), myChangesPage()] };
+    return { aside: [], top: [], main: [...offlineWarnings(), ...landed(), myChangesPage()] };
   }
-  /** 分支页（ADMIN-US-253）：自带标题，自己订阅、自己重绘；离线状态在它之上。 */
+  /** 分支页（ADMIN-US-253）自带标题，自己订阅和重绘。 */
   function branchesRegions(): Regions {
-    return { aside: [], top: [], main: [offlineStatus(), ...landed(), branchesPage()] };
+    return { aside: [], top: [], main: [...offlineWarnings(), ...landed(), branchesPage()] };
   }
-  /** 概览与搜索页（ADMIN-US-247）：自带标题，自己订阅、自己重绘；离线状态在它之上。离线照常打开，只读本机。 */
+  /** 概览与搜索页（ADMIN-US-247）自带标题，自己订阅和重绘。离线时从本机读取。 */
   function overviewRegions(page: 'dashboard' | 'search'): Regions {
-    return { aside: [], top: [], main: [offlineStatus(), ...landed(), overview[page]()] };
+    return { aside: [], top: [], main: [...offlineWarnings(), ...landed(), overview[page]()] };
   }
   /**
    * 离线时（ADMIN-US-237 AC#5）：此设备上这个身份载入过的工作台不联网进入；没载入过（或首次载入没有完成）时说明首次进入需要联网。
@@ -1365,9 +1351,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (found.length === 1) found[0].focus({ preventScroll: true });
   }
   /**
-   * 把已加载的资源交给离线外壳缓存（ADMIN-US-239）。`full`（工作台库打开之后）时先预取工作台的懒加载路由，缓存完成后记下这一版应用
-   * 已可离线使用。宿主的 `data-offline-ready` 按就绪标记：这一版已预取过即为 true，换了版本在预取完成之前为 false。缓存失败时
-   * 离线状态写明离线时可能打不开没访问过的页面，不影响在线使用。
+   * 把已加载的资源交给离线外壳缓存（ADMIN-US-239）。`full` 表示工作台库已打开，先预取懒加载路由再缓存。
+   * 宿主的 `data-offline-ready` 表示本版应用已完成预取和缓存。
    */
   function refreshOfflineShell(full: boolean) {
     const version = appVersion();

@@ -2117,7 +2117,8 @@ export class SyncWorkbench {
           permissions: this.#access.permissions,
           // 首次载入期间与载入停下（暂停、失败）之后位置都带「载入中」：同步组宿主见到它不挂同步组，载入页旁边没有推送与拉取
           // （ADMIN-US-237；ADMIN-US-239 AC#2、AC#11）。重试成功或离开工作台时载入状态清掉，才去掉
-          loading: !!this.#controller?.spaceLoading || !!this.#controller?.spaceLoad
+          loading: !!this.#controller?.spaceLoading || !!this.#controller?.spaceLoad,
+          databaseConnected: !!this.#controller?.teamDatabase()
         }
       : { kind: 'local' }
     );

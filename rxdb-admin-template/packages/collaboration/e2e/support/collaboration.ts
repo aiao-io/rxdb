@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { testPointsKey } from '../../src/client/test-points.js';
 import { fillSettled, showMainMenu } from './editor.js';
 import { t } from './i18n.js';
 import { firstOpenOnNewDevice } from './session.js';
@@ -88,29 +89,26 @@ export async function closeBranchMenu(page: Page) {
 export const syncGroup = (page: Page) => page.getByTestId('workbench-sync-group');
 /** 同步组里唯一的同步按钮（ADMIN-US-227，D-26）：`data-action` 为 `pull`、`push` 或 `check`。 */
 export const syncAction = (page: Page) => syncGroup(page).getByTestId('sync-action');
-/**
- * 经同步按钮旁的下拉「检查更新」一轮（ADMIN-US-227 AC#12）：只重读元数据与 ↓N，等轮次号加一。走键盘：同步组随内核状态整组重绘，
- * 两次点击之间的重绘会让点击落空（按下与抬起落在新旧两个节点上，下拉没有展开）；重绘按标识把焦点还给同一个控件，回车总落在
- * 聚焦的那一个上。
- * @returns 这一轮的结果提示
- */
+/** 主动核对远端状态。测试入口也能在主按钮显示推送或拉取时刷新元数据。 */
 export async function checkUpdates(page: Page) {
   const group = syncGroup(page);
   const round = Number(await group.getAttribute('data-sync-round'));
-  await group.getByTestId('sync-action-menu').press('Enter');
-  const check = group.getByTestId('sync-check');
-  await expect(check).toBeFocused();
-  // 拉取停用时（一轮进行中、本机副本、离线）「检查更新」带 aria-disabled，回车只收起下拉、不开新一轮：等它可用再按（与点击的
-  // 操作超时同为 10 秒）。等待中的重绘保持下拉展开，并把焦点还给同一个 sync-check
-  await expect(check).not.toHaveAttribute('aria-disabled', 'true', { timeout: 10_000 });
-  await check.press('Enter');
+  await expect.poll(() => runSyncCheck(page), { timeout: 30_000 }).toBe(true);
   await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
   return page.getByTestId('sync-result');
+}
+
+/** 尝试主动核对一次。同步不可用时返回 false。 */
+export function runSyncCheck(page: Page): Promise<boolean> {
+  return page.evaluate(key => {
+    const points = Reflect.get(globalThis, key) as { 'check-sync'?: () => Promise<boolean> } | undefined;
+    return points?.['check-sync']?.() ?? false;
+  }, testPointsKey);
 }
 /**
  * 经顶栏推送一轮（ADMIN-US-229）：等同步按钮变成可用的「推送」（有待拉取的版本时按钮先是拉取，调用方先拉取），点它，在确认条里
  * 可改说明再确认，等轮次号加一。
- * @returns 这一轮的结果提示（`sync-result`，成功或失败由调用方断言）
+ * @returns 推送失败的提示或推送成功后的同步状态
  */
 export async function pushRound(page: Page, message?: string) {
   const group = syncGroup(page);
@@ -125,11 +123,11 @@ export async function pushRound(page: Page, message?: string) {
   await sheet.getByTestId('push-confirm-submit').click();
   // 一轮推送是一串命令（Edge 模式下还可能碰上函数冷启动）：整轮负载下会超过默认的 5 秒，只放宽等它结束的时间
   await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
-  return page.getByTestId('sync-result');
+  return (await group.getAttribute('data-kind')) === 'success' ? group : page.getByTestId('sync-result');
 }
 /**
- * 经顶栏推送并等它成功：结果提示为成功，任务状态变成已同步（本机没有已保存未提交的改动，也没有远端头之后的本机提交）。
- * @returns 云端确认后的分支头（结果提示的 `data-branch-head`）
+ * 经顶栏推送成功后等未推送数归零。
+ * @returns 云端确认后的分支头
  */
 export async function pushBranch(page: Page, message?: string): Promise<string> {
   const result = await pushRound(page, message);

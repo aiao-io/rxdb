@@ -147,7 +147,8 @@ describe('工作台路由里的实体页（ADMIN-US-237、ADMIN-US-238 AC#4）',
       name: '工作台',
       role: 'viewer',
       permissions: ['read'],
-      loading: false
+      loading: false,
+      databaseConnected: true
     });
     try {
       const { harness, root } = await page('/entities/assets/Asset');
@@ -181,7 +182,8 @@ describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {
       name: '工作台',
       role,
       permissions,
-      loading: false
+      loading: false,
+      databaseConnected: true
     });
   }
 

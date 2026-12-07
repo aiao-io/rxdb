@@ -123,7 +123,8 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
       name: '工作台',
       role: 'admin',
       permissions,
-      loading: false
+      loading: false,
+      databaseConnected: true
     });
   }
 

@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { testPointsKey } from '../../src/client/test-points.js';
 import { fixtures } from '../fixtures.js';
 import { t } from './i18n.js';
 import type { Account } from './types.js';
@@ -22,6 +23,9 @@ export async function login(page: Page, account: Account, target = '/') {
  * 登录页已经在眼前，只差这一步。
  */
 export async function submitLogin(page: Page, account: Account) {
+  await page.addInitScript(key => {
+    if (!Reflect.has(globalThis, key)) Reflect.set(globalThis, key, {});
+  }, testPointsKey);
   await page.getByLabel(t('邮箱'), { exact: true }).fill(account.email);
   await page.getByLabel(t('验证码'), { exact: true }).fill(account.otp);
   await page.getByRole('button', { name: t('登录'), exact: true }).click();

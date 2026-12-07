@@ -12,7 +12,8 @@ const space = {
   name: '工作台',
   role: null,
   permissions: [],
-  loading: false
+  loading: false,
+  databaseConnected: true
 };
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 beforeEach(() => vi.stubGlobal('document', new Window().document));
