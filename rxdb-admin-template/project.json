@@ -184,6 +184,11 @@
         "command": "node deploy/scripts/env-check.mjs"
       }
     },
+    "hosted-secrets-check": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": { "command": "node rxdb-admin-template/deploy/scripts/hosted-secrets-check.mjs" }
+    },
     "monitor-drill": {
       "executor": "nx:run-commands",
       "cache": false,

@@ -315,9 +315,21 @@ pnpm nx run rxdb-admin-template:migration-check
      "$admin_migration_exports/first" "$admin_migration_exports/second"
    ```
 
-4. 对 staging 跑 `env-check` 的等价检查（产物扫描 + 托管平台的函数密钥清单）与 `secrets-check`。
-5. 用**真实邮箱**完成 AC#4：请求验证码、登录，另取一码等它按真实有效期自然过期后再用它登录被拒，重新请求可用（同时补齐 ADMIN-US-201 AC#2 / #3 的真实邮箱证据）。
+4. 复验 ADMIN-US-270 AC#4。从发布对应的 Git 工作树根目录执行，传入同一次 staging 发布实际上传的三端静态根目录（包含 `index.html`）与各站点的 HTTPS origin。
+
+   ```bash
+   pnpm nx run rxdb-admin-template:hosted-secrets-check -- \
+     --angular-artifact "$ANGULAR_ARTIFACT_DIR" --angular-origin "$ANGULAR_SITE_ORIGIN" \
+     --react-artifact "$REACT_ARTIFACT_DIR" --react-origin "$REACT_SITE_ORIGIN" \
+     --vue-artifact "$VUE_ARTIFACT_DIR" --vue-origin "$VUE_SITE_ORIGIN"
+   ```
+
+   脚本复用 `secrets-check` 规则扫描产品 Git 跟踪文件和静态产物，并匿名请求三端的 `/collaboration-api/config`。在可信发布环境中运行，脚本也会比对环境已注入的数据库连接串、口令及 service role key 的原值。`exactSecretValuesChecked` 是核对过的原值数量。成功时命中数均为 `0`，三个 `configIssue` 均为 `null`。本地预演可用回环地址复跑。
+
+   在该 staging 项目的 Edge Functions 密钥管理页按名称核对 `ADMIN_DATABASE_URL` 等部署配置。对照第 2 节，确认静态托管的构建和运行环境均未配置服务端密钥。将脚本结果和密钥清单核对结果与该 staging 发布 ID 一起归档。
+
+5. 用真实邮箱完成 ADMIN-US-270 AC#5。核对发件域名的 SPF 与 DKIM，收到验证码后登录。另取一码，待它自然过期后确认登录被拒，再请求新码验证可以登录。
 6. 对 staging 的部署地址跑 `e2e-deployed`（三端 + `rls`），结果与发布 ID 关联；复测托管 Edge Function 的冷启动与 CPU 计量（`benchmark-edge` 的规模）。
-7. 在 staging 上跑 AC#6 的规模与预算、配置 pg_cron 的审计归档。
+7. 在 staging 上按 ADMIN-US-217 AC#6 的规模和预算验收，配置 pg_cron 的审计归档。
 8. 接入真正的错误监控（`ADMIN_ERROR_REPORT_URL` 或日志平台），人为触发一次未处理错误核对脱敏；健康检查接入告警。
 9. 在 staging 上实际演练一次「发布新版 → 回滚」，并确认备份与恢复流程。
