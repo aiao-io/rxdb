@@ -1463,7 +1463,7 @@ export class RxDBAdapterSupabase extends RxDBAdapterRemoteBase implements IRxDBA
     ];
     if (problems.length > 0) {
       handleRlsCheckFailure(
-        `[RxDB Supabase] ${problems.join('; ')}. Fix the policies before exposing this adapter to untrusted clients.`,
+        `[rxio Supabase] ${problems.join('; ')}. Fix the policies before exposing this adapter to untrusted clients.`,
         options.failureMode
       );
     }
@@ -1499,14 +1499,14 @@ export class RxDBAdapterSupabase extends RxDBAdapterRemoteBase implements IRxDBA
     // 访客（anon）是正式支持的身份（epic-015 公开数据给 anon），不是配置错误：给 info 提示，不报 warning
     if (!canReceiveChangeNotifications(accessToken)) {
       console.info(
-        '[RxDB Supabase] Change notifications need a signed-in session; skipping the realtime subscription. ' +
+        '[rxio Supabase] Change notifications need a signed-in session; skipping the realtime subscription. ' +
           "Call rxdb.connect('supabase') again after sign-in to receive them."
       );
       return null;
     }
     if (realtimeSubjectOf(accessToken) === undefined) {
       console.warn(
-        '[RxDB Supabase] Cannot tell who the session token belongs to (a signed-in role without "sub"); ' +
+        '[rxio Supabase] Cannot tell who the session token belongs to (a signed-in role without "sub"); ' +
           'skipping the realtime subscription.'
       );
       return null;
@@ -1521,7 +1521,7 @@ export class RxDBAdapterSupabase extends RxDBAdapterRemoteBase implements IRxDBA
       // 频道通知只是拉取提示，权限与正文始终由拉取 RPC 决定；收不到分区通知要让人看得见
       const message = error instanceof Error ? error.message : String(error);
       console.warn(
-        `[RxDB Supabase] Failed to resolve caller buckets; bucket change notifications stay off until a later caller bucket lookup succeeds or the realtime channels reconnect: ${message}.`
+        `[rxio Supabase] Failed to resolve caller buckets; bucket change notifications stay off until a later caller bucket lookup succeeds or the realtime channels reconnect: ${message}.`
       );
     }
     this.#subscribedBuckets = new Set(buckets);
@@ -1550,7 +1550,7 @@ export class RxDBAdapterSupabase extends RxDBAdapterRemoteBase implements IRxDBA
           this.#followRealtimeStatus(channel, status, err);
           batch.settle(channel, status);
         }).catch(error => {
-          console.error('[RxDB Supabase] Realtime status handling failed:', error);
+          console.error('[rxio Supabase] Realtime status handling failed:', error);
         });
       });
 
@@ -1598,13 +1598,13 @@ export class RxDBAdapterSupabase extends RxDBAdapterRemoteBase implements IRxDBA
     );
     const detail = reason?.trim();
     console.warn(
-      `[RxDB Supabase] Realtime channel ${status} detected. Retrying in ${delay}ms (attempt ${this.#reconnectAttempt})${detail ? `: ${detail}` : ''}.`
+      `[rxio Supabase] Realtime channel ${status} detected. Retrying in ${delay}ms (attempt ${this.#reconnectAttempt})${detail ? `: ${detail}` : ''}.`
     );
 
     this.#reconnectTimer = setTimeout(() => {
       this.#reconnectTimer = null;
       void this.#enqueueRealtime(() => this.#reconnectRealtimeChannels()).catch(error => {
-        console.error('[RxDB Supabase] Realtime reconnect failed:', error);
+        console.error('[rxio Supabase] Realtime reconnect failed:', error);
       });
     }, delay);
   }
@@ -1670,7 +1670,7 @@ export class RxDBAdapterSupabase extends RxDBAdapterRemoteBase implements IRxDBA
         const changed = this.#updateRealtimeIdentity(session?.access_token ?? null);
         if (!changed) return;
         void this.#enqueueRealtime(() => this.#rotateRealtimeChannels()).catch(error => {
-          console.error('[RxDB Supabase] Realtime identity rotation failed:', error);
+          console.error('[rxio Supabase] Realtime identity rotation failed:', error);
         });
       });
       this.#authStateSubscription = data.subscription;
@@ -1693,7 +1693,7 @@ export class RxDBAdapterSupabase extends RxDBAdapterRemoteBase implements IRxDBA
   #followRealtimeIdentity(accessToken: string | null): void {
     if (this.#channels.length === 0 || !this.#updateRealtimeIdentity(accessToken)) return;
     void this.#enqueueRealtime(() => this.#rotateRealtimeChannels()).catch(error => {
-      console.error('[RxDB Supabase] Realtime identity rotation failed:', error);
+      console.error('[rxio Supabase] Realtime identity rotation failed:', error);
     });
   }
 
@@ -1712,7 +1712,7 @@ export class RxDBAdapterSupabase extends RxDBAdapterRemoteBase implements IRxDBA
     void this.#enqueueRealtime(async () => {
       if (this.#realtimeBucketsChanged(buckets)) await this.#rotateRealtimeChannels();
     }).catch(error => {
-      console.error('[RxDB Supabase] Realtime bucket rotation failed:', error);
+      console.error('[rxio Supabase] Realtime bucket rotation failed:', error);
     });
   }
 
@@ -1755,7 +1755,7 @@ export class RxDBAdapterSupabase extends RxDBAdapterRemoteBase implements IRxDBA
         await this.#client.removeChannel(channel);
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        console.warn(`[RxDB Supabase] Failed to remove realtime channel: ${message}.`);
+        console.warn(`[rxio Supabase] Failed to remove realtime channel: ${message}.`);
       }
     }
   }

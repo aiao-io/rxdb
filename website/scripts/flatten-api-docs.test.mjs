@@ -133,7 +133,7 @@ test('绝对化包内和跨包链接并保留标题锚点', () => {
 });
 
 test('已是绝对路径或外链的链接原样保留', () => {
-  const content = '见 [绝对链接](/api/rxio/classes/RxDB.md)、[外部链接](https://example.com/a.md) 与 [锚点](#x.md)。';
+  const content = '见 [绝对链接](/api/rxio/classes/rxio.md)、[外部链接](https://example.com/a.md) 与 [锚点](#x.md)。';
 
   assert.equal(rewriteRelativeApiLinks(content, 'rxio/functions/foo.md'), content);
 });

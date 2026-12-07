@@ -197,7 +197,7 @@ describe('SyncManager 仓库级同步 API 公开契约', () => {
     });
   });
 
-  describe('真实 RxDB + 真实 SyncManager 的返回形状', () => {
+  describe('真实 rxio + 真实 SyncManager 的返回形状', () => {
     let syncManager: SyncManagerApi;
 
     beforeAll(async () => {

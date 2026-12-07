@@ -94,13 +94,13 @@ export class UnknownWorkingTreePatchEntityError extends Error {
    * 把已经在 message 里的东西再抄一份，而每多一个自有属性就多一条随诊断序列化外流的路。
    */
   constructor(target: WorkingTreePatchTarget) {
-    super(`Unknown RxDB working tree patch entity: ${target.namespace}.${target.entity}`);
+    super(`Unknown rxio working tree patch entity: ${target.namespace}.${target.entity}`);
   }
 }
 
 const assertPatchShape = (patch: unknown): Readonly<Record<string, unknown>> => {
   if (typeof patch !== 'object' || patch === null || Array.isArray(patch)) {
-    throw new TypeError('Invalid RxDB working tree patch');
+    throw new TypeError('Invalid rxio working tree patch');
   }
   return patch as Readonly<Record<string, unknown>>;
 };

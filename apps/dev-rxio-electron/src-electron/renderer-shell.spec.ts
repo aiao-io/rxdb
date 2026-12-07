@@ -163,7 +163,7 @@ describe('ELEC-10 file: 协议下的生产外壳', () => {
   // 「初始化器确实实例化了数据库」由 packages/rxio-angular 的 rxio.provider.spec.ts 锁定。
   // 这里只钉两件 demo 侧的事：source 确实交给了 provideRxDB（漏掉的话状态卡会永久停在
   // 「连接中…」且零诊断信号：无 worker、无请求、无报错），以及别再手写那一刀补偿式注入。
-  it('RxDB 由 provideRxDB 在 bootstrap 阶段接管', () => {
+  it('rxio 由 provideRxDB 在 bootstrap 阶段接管', () => {
     const source = read('src/app/app.config.ts');
     // US-207 E11 起 source 是个异步工厂（候选的 create 走动态 import），不再是裸函数引用。
     expect(source).toMatch(/provideRxDB\(\(\)\s*=>\s*\{/);

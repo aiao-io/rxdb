@@ -31,7 +31,7 @@ INVEST 检查清单:
 ## 作为/我想要/以便
 
 **作为** 使用 Aiao 构建 Tauri 桌面应用的开发者
-**我想要** 在开发态打开与 `rxdb-devtools-extension` 同源的 RxDB 调试面板，检查 Tauri SQLite、实时事件、
+**我想要** 在开发态打开与 `rxdb-devtools-extension` 同源的 rxio 调试面板，检查 Tauri SQLite、实时事件、
 storage metadata 与应用作用域内的原生文件
 **以便** 在不依赖 Chrome 扩展的前提下，使用一致的界面和诊断语义定位数据库记录、文件索引与文件本体之间的问题
 
@@ -51,7 +51,7 @@ rxio-devtools WebView (共享 DevTools panel)
 US-210 SQLite host / US-505 native file host
 ```
 
-调试窗口不是第二个 RxDB writer，不直接打开 SQLite，也不获得 Tauri SQL / filesystem 原始权限；
+调试窗口不是第二个 rxio writer，不直接打开 SQLite，也不获得 Tauri SQL / filesystem 原始权限；
 它只通过主 WebView 中的 connector 使用受限调试能力。
 
 ## 两阶段与启动门禁
@@ -221,7 +221,7 @@ release 产物静态不含；`devtools-release-isolation.spec.ts` 已钉住三�
 - 调试窗口 capability 按 `rxio-devtools` label 最小授权，不继承主窗口的 SQL / filesystem 权限；dev/release
   使用不同的 capability 输入，release 产物静态检查不得包含只服务调试窗口的授权、command 名或 bootstrap 入口。
   调试窗口 capability 只限制 Rust/WebView 权限，不能替代业务操作授权。
-- 主 WebView 是唯一 RxDB connector 与 provider owner；调试窗口不持有数据库连接与文件根句柄
+- 主 WebView 是唯一 rxio connector 与 provider owner；调试窗口不持有数据库连接与文件根句柄
   或业务 service 实例。provider 只通过 US-210 / US-505 的窄 host 接缝工作，不暴露通用 SQL/filesystem command。
 - session 只做关联，不做授权；capability、descriptor 和 mutation policy 在 connector 与 Rust/host 两侧重复校验。
 - 共享面板固定消费 US-904 阶段 C 的 `modules/rxdb-devtools-panel/`：同 `modules/` 其余成员，经 tsconfig paths
@@ -252,7 +252,7 @@ release 产物静态不含；`devtools-release-isolation.spec.ts` 已钉住三�
 
 - `apps/dev-rxio-tauri/src/` — 共享 panel bootstrap、Tauri transport adapter、provider 注册与开发入口
 - `apps/dev-rxio-tauri/src-tauri/` — label/sender 绑定的窗口、消息桥、受限 Rust host 接线与 dev-only capability
-- `packages/rxio-devtools/src/rxio/` — 数据库域 provider：`devtools.init(rxdb, getEntityMetadata)` 直连应用 RxDB 实例
+- `packages/rxio-devtools/src/rxio/` — 数据库域 provider：`devtools.init(rxdb, getEntityMetadata)` 直连应用 rxio 实例
   （调试窗口不打开数据库；`rxio-adapter-tauri` 刻意零 DevTools 导出，SQLite 只由 Rust host 打开）
 - `packages/rxio-plugin-storage/src/` — Tauri native files 调试 provider（含 snapshot 走查链）
 - `apps/dev-rxio-tauri-e2e/` — 共享 project，由 US-210 / US-905 先开工者创建一次；本故事拥有窗口、

@@ -29,4 +29,4 @@ COMMIT 才重放监听器，那一刻标志早已复位，**事件自身的标�
 两个消费方：
 
 - 网关：跨 tab 事件不再二次广播，防回声成环；
-- [RxDB](/api/rxio/classes/RxDB.md) 的事务回滚：只丢弃本地事件，他 tab 已提交的变更照常派发。
+- [rxio](/api/rxio/classes/RxDB.md) 的事务回滚：只丢弃本地事件，他 tab 已提交的变更照常派发。

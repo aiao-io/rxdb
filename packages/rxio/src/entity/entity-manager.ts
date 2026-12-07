@@ -869,7 +869,7 @@ const resolveEntityManager = (EntityType: EntityType): EntityManager => {
   const writable = [...managers].filter(manager => !manager.rxdb.readOnly);
   if (writable.length === 1) return writable[0];
   throw new RxDBError(
-    `Entity '${entityName}' is registered with multiple RxDB instances; use rxdb.entityManager or repository`
+    `Entity '${entityName}' is registered with multiple rxio instances; use rxdb.entityManager or repository`
   );
 };
 

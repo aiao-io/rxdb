@@ -34,7 +34,7 @@ const cursorOptions = (
 });
 
 // `_mockGetRepository` 单独暴露：RAN-004 需要让仓库查找本身同步抛出
-type MockRxDB = RxDB & {
+type MockRxDB = rxio & {
   _mockFindByCursor: ReturnType<typeof vi.fn>;
   _mockGetRepository: ReturnType<typeof vi.fn>;
 };
@@ -1321,7 +1321,7 @@ describe('useInfiniteScroll', () => {
     TestBed.resetTestingModule();
   });
 
-  it('creates a list from the injected RxDB instance', () => {
+  it('creates a list from the injected rxio instance', () => {
     const mockRxDB = createMockRxDB();
     TestBed.configureTestingModule({
       providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: mockRxDB }]

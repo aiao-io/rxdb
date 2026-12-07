@@ -339,7 +339,7 @@ const runningWorkers = ses => Object.values(ses.serviceWorkers.getAllRunning()).
 /** 面板连接守卫的 UI 状态：收到 HANDSHAKE 后守卫切到内容区，提示语随之消失。 */
 const PANEL_STATE = `(() => {
   const bodyText = document.body.innerText.replace(/\\s+/g, ' ').slice(0, 300);
-  return JSON.stringify({ bodyText, connected: !bodyText.includes('Waiting for RxDB connection') });
+  return JSON.stringify({ bodyText, connected: !bodyText.includes('Waiting for rxio connection') });
 })()`;
 
 const readPanelState = async frame => {

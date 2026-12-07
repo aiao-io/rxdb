@@ -50,7 +50,7 @@ describe('三端 provider 契约', () => {
       expect(read).toBeTypeOf('function');
     });
 
-    it('useRxDBOptional 可能为 undefined，不能直接当 RxDB 用', () => {
+    it('useRxDBOptional 可能为 undefined，不能直接当 rxio 用', () => {
       const read = (): RxDB | undefined => useRxDBOptional();
       const misuse = (): RxDB =>
         // @ts-expect-error 未就绪时是 undefined —— 可选读取必须由调用方显式收窄

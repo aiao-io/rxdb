@@ -16,7 +16,7 @@ import { inject, isRef, onScopeDispose, provide, shallowRef, type InjectionKey, 
  *
  * Vue 侧在此之上还接受 `Ref`，见 {@link RxDBInput}。
  */
-export type RxDBSource<T extends RxDB = RxDB> = T | Promise<T> | (() => T | Promise<T>);
+export type RxDBSource<T extends rxio = RxDB> = T | Promise<T> | (() => T | Promise<T>);
 
 /**
  * `provideRxDB` 接受的数据库形态（Vue 超集）。
@@ -63,11 +63,11 @@ interface RxDBSlot<T extends RxDB> {
 }
 
 /** 组件树中没有 provider 时的文案。 */
-const RXIO_NOT_FOUND_MESSAGE = 'RxDB instance not found. Make sure to call provideRxDB() in your app setup.';
+const RXIO_NOT_FOUND_MESSAGE = 'rxio instance not found. Make sure to call provideRxDB() in your app setup.';
 
 /** 有 provider 但数据库尚未就绪时的文案。 */
 const RXIO_NOT_READY_MESSAGE =
-  'RxDB is not ready yet: the database passed to provideRxDB() has not resolved. ' +
+  'rxio is not ready yet: the database passed to provideRxDB() has not resolved. ' +
   'Read it with useRxDBOptional() or injectRxDBRef() and render a loading state.';
 
 /** 结构化的 thenable 判定；`await import()` 的返回值未必是原生 `Promise` 实例。 */
@@ -84,7 +84,7 @@ const isDeferred = <T extends RxDB>(db: RxDBInput<T>): db is Promise<T> | (() =>
   typeof db === 'function' || isThenable(db);
 
 const shutdown = (database: RxDB): void => {
-  void database.destroy().catch(error => console.error('RxDB shutdown failed', error));
+  void database.destroy().catch(error => console.error('rxio shutdown failed', error));
 };
 
 /**

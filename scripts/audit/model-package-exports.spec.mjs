@@ -75,7 +75,7 @@ test('Angular model 排除旧 binding 与旧 model，明确支持本次发布组
   assert.equal(semver.satisfies('0.0.25', peerRange(angularManifest, '@aiao/rxio')), false);
 });
 
-test('新 binding 排除旧 RxDB，并与 Angular model 使用同一 Angular 版本', () => {
+test('新 binding 排除旧 rxio，并与 Angular model 使用同一 Angular 版本', () => {
   assert.ok(semver.satisfies(rxdbManifest.version, peerRange(bindingManifest, '@aiao/rxio')));
   assert.equal(semver.satisfies('0.0.25', peerRange(bindingManifest, '@aiao/rxio')), false);
   assert.equal(bindingManifest.peerDependencies['@angular/core'], angularManifest.peerDependencies['@angular/core']);

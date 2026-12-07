@@ -1,6 +1,6 @@
 # @aiao/rxio-vue
 
-Vue 3.5 integration for Aiao RxDB. The package provides dependency injection, reactive query composables, cursor infinite scrolling, async actions, persisted state, entity-change rendering, and sync state.
+Vue 3.5 integration for Aiao rxio. The package provides dependency injection, reactive query composables, cursor infinite scrolling, async actions, persisted state, entity-change rendering, and sync state.
 
 ## Install
 

@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-model-angular",
   "version": "0.0.28",
-  "description": "Angular UI components for Aiao RxDB Model: metadata-driven entity list, detail, form, dialog, editable table and query builder.",
+  "description": "Angular UI components for Aiao rxio Model: metadata-driven entity list, detail, form, dialog, editable table and query builder.",
   "homepage": "https://rxio.aiao.io/docs",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

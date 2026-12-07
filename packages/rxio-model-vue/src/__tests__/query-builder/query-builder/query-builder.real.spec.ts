@@ -94,7 +94,7 @@ describe('QueryBuilder（真实组件）', () => {
     expect(host.wrapper.element.textContent).not.toContain('还没有任何查询条件');
   });
 
-  it('规则变化时 emit RxDB 查询结构', async () => {
+  it('规则变化时 emit rxio 查询结构', async () => {
     host.vm.addFirstRule();
     await host.wrapper.vm.$nextTick();
 

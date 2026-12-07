@@ -348,7 +348,7 @@ export const backupFailureSuite = (harness: SqliteBackupHarness): void => {
         expect(await readNotes(await target.connect(), target.entities)).toEqual(SEEDED_NOTES);
       });
 
-      it('refuses a target that only holds RxDB system tables', async () => {
+      it('refuses a target that only holds rxio system tables', async () => {
         const { archive } = await sharedSource();
         const dbName = uniqueDbName('backup-fail-dst');
         await open('persistent', dbName, []).connect();

@@ -1208,7 +1208,7 @@ describe('RxdbFileStorage', () => {
   it('should throw StorageUnavailableError when local adapter is missing', async () => {
     const { service } = createService();
     service['rxdb'].config.sync = {};
-    await expect(service.list()).rejects.toThrow('RxDB local adapter is required for storage plugin');
+    await expect(service.list()).rejects.toThrow('rxio local adapter is required for storage plugin');
   });
 
   it('should download using fallback anchor when showSaveFilePicker is undefined', async () => {

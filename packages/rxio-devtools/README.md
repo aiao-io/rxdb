@@ -1,6 +1,6 @@
 # @aiao/rxio-devtools
 
-RxDB 与浏览器 DevTools Extension 之间的开发期连接器。它通过当前页面的 `window.postMessage` 发送事件、数据库摘要、实体查询结果和分支操作结果。
+rxio 与浏览器 DevTools Extension 之间的开发期连接器。它通过当前页面的 `window.postMessage` 发送事件、数据库摘要、实体查询结果和分支操作结果。
 
 ## 只在开发环境启用
 
@@ -18,13 +18,13 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
 ## 生命周期
 
 - `getDevToolsConnector()` 返回页面级 connector 单例。
-- `init(rxdb, getEntityMetadata)` 注册 RxDB 实例、读取实体 metadata、监听 RxDB 事件并发送 `HANDSHAKE`。
+- `init(rxdb, getEntityMetadata)` 注册 rxio 实例、读取实体 metadata、监听 rxio 事件并发送 `HANDSHAKE`。
 - DevTools 返回 `HANDSHAKE_ACK` 后，connector 发送实时事件，并刷新握手前的内存事件缓冲区。
-- 对同一个 RxDB 对象重复 `init()` 是幂等操作，不会重复握手、读取 metadata 或注册监听。
+- 对同一个 rxio 对象重复 `init()` 是幂等操作，不会重复握手、读取 metadata 或注册监听。
 - `init()` 第三个参数可显式补充 `i18n` 与 `mutationPolicy`；同实例只有选项改变时才清理旧会话并重新握手。
-- 当前协议明确只支持一个 RxDB 实例。第二个不同实例会在读取其 metadata、修改映射或注册监听前抛错。
+- 当前协议明确只支持一个 rxio 实例。第二个不同实例会在读取其 metadata、修改映射或注册监听前抛错。
 - `disconnect()` 只断开 connector 通信、清理监听和缓冲区，不调用 `rxdb.disconnectAll()`。
-- `DISCONNECT_RXDB` 或 `window.__AIAO_RXIO_DEVTOOLS__.disconnectRxdb()` 会请求关闭 RxDB：
+- `DISCONNECT_RXDB` 或 `window.__AIAO_RXIO_DEVTOOLS__.disconnectRxdb()` 会请求关闭 rxio：
   - `graceful`：`disconnectAll()` 成功，随后清理实例和监听；
   - `forced`：graceful 失败，但本地 Worker 终止或 SharedWorker port 关闭成功，随后清理；
   - `failed`：关闭、超时或强制释放失败，保留实例、监听和全局 helper，允许重试；
@@ -64,7 +64,7 @@ connector 只接受：
 
 ### 危险命令
 
-- `DISCONNECT_RXDB`：关闭当前 RxDB 实例；
+- `DISCONNECT_RXDB`：关闭当前 rxio 实例；
 - `QUERY_ENTITY`：读取指定实体，`limit` 仅允许缺省或 `1..1000` 的安全整数；
 - `SWITCH_BRANCH`：切换分支；
 - `CREATE_BRANCH`：创建分支；

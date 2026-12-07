@@ -140,7 +140,7 @@ export function renderLlms({ siteUrl, knowledge, docs, limits = LLMS_LIMITS }) {
   const indexLines = [
     '# Aiao RxDB',
     '',
-    `> 面向 AI 助手的 Aiao RxDB 发布包、组合情景与离线样例索引。发布版本：\`${knowledge.version}\`。`,
+    `> 面向 AI 助手的 Aiao rxio 发布包、组合情景与离线样例索引。发布版本：\`${knowledge.version}\`。`,
     '',
     `- 事实摘要：\`${knowledge.digest}\``,
     `- 文档站：${site.href}`,
@@ -163,7 +163,7 @@ export function renderLlms({ siteUrl, knowledge, docs, limits = LLMS_LIMITS }) {
   const index = indexLines.join('\n');
   const docsText = docs.map(doc => `## ${doc.relativePath}\n\n${stripFrontMatter(doc.source)}\n`).join('\n');
   const full = [
-    '# Aiao RxDB 完整文档',
+    '# Aiao rxio 完整文档',
     '',
     `发布版本：\`${knowledge.version}\``,
     `事实摘要：\`${knowledge.digest}\``,

@@ -332,7 +332,7 @@ export class RxDBBackupArchiveReader {
       const magic = await this.#readExact(MAGIC.length);
       this.#hash.update(magic);
       if (!magic.every((byte, index) => byte === MAGIC[index]))
-        throw corrupt('magic', 'Input is not an RxDB backup archive');
+        throw corrupt('magic', 'Input is not an rxio backup archive');
       const { type, payload } = await this.#readFrame();
       if (type !== FRAME_MANIFEST) throw corrupt('frame', 'Backup archive does not start with a manifest');
       const manifest = parseRxDBBackupManifest(parseJsonFrame(payload, 'manifest'));

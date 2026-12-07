@@ -171,10 +171,10 @@ test('登记了却已不存在的条目同样被报出来', async () => {
   // 只报单向的话，这张表会变成只增不减的历史垃圾堆，而它的全部价值在于「还剩几条」可信。
   await withTempRoot(async root => {
     await writeSourceFile(root, 'RxDB.ts', "import { A } from './system/a.js';");
-    const registry = { 'RxDB.ts·commit/已经拆掉了.js': '陈旧条目' };
+    const registry = { 'rxio.ts·commit/已经拆掉了.js': '陈旧条目' };
     const result = await auditBoundary({ coreRoot: root, registry });
     assert.deepEqual(result.unregistered, []);
-    assert.deepEqual(result.stale, ['RxDB.ts·commit/已经拆掉了.js']);
+    assert.deepEqual(result.stale, ['rxio.ts·commit/已经拆掉了.js']);
   });
 });
 

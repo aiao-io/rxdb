@@ -66,7 +66,7 @@ function expectFailed(result: DevToolsProviderResult): string {
   return result.error.code;
 }
 
-describe('RxDB database provider（AC#46）', () => {
+describe('rxio database provider（AC#46）', () => {
   let rxdb: MockRxDB;
   let emitted: { eventType: string; data: unknown }[];
 
@@ -124,7 +124,7 @@ describe('RxDB database provider（AC#46）', () => {
     ]);
   });
 
-  it('RxDB 未就绪时回 provider_unavailable，而不是空结果', async () => {
+  it('rxio 未就绪时回 provider_unavailable，而不是空结果', async () => {
     expect(expectFailed(await createWith(undefined).invoke('inspect', {}))).toBe('provider_unavailable');
     expect(expectFailed(await createWith(undefined).invoke('query', { entityName: 'Article' }))).toBe(
       'provider_unavailable'

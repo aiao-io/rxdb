@@ -3,7 +3,7 @@ import type { MessageCatalog } from '@aiao/rxio-i18n';
 /** 全局搜索演示页的简体中文文案目录。 */
 export const searchZhMessages = {
   'page.search.title': '全局搜索',
-  'page.search.subtitle': '仅搜索当前 RxDB 中由你创建的数据',
+  'page.search.subtitle': '仅搜索当前 rxio 中由你创建的数据',
   'page.search.inputLabel': '全局搜索',
   'page.search.placeholder': '搜索…（⌘K 或 /）',
   'page.search.scope': '范围',

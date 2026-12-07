@@ -1,6 +1,6 @@
 # @aiao/rxio-plugin-tree
 
-`@aiao/rxio-plugin-tree` 为 RxDB 提供邻接表模型的树形结构：实体基类、装饰器、`TreeRepository`，以及四个树查询的**真增量 merge**。
+`@aiao/rxio-plugin-tree` 为 rxio 提供邻接表模型的树形结构：实体基类、装饰器、`TreeRepository`，以及四个树查询的**真增量 merge**。
 
 这套能力曾经内置在 `@aiao/rxio`。核心里躺着 4 个树查询 task 类型、3 个 merge switch 的树分支和约 1100 行树专属合并逻辑——它们从永远加载的 switch 里可达，tree-shaking 甩不掉，不用树的应用照样付这份体积。外移之后，装插件才有树。
 

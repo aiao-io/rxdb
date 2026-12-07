@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-adapter-sqlite",
   "version": "0.0.28",
-  "description": "Official SQLite WASM adapter for Aiao RxDB.",
+  "description": "Official SQLite WASM adapter for Aiao rxio.",
   "homepage": "https://rxio.aiao.io/docs/adapters/sqlite",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

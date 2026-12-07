@@ -173,7 +173,7 @@ await adapter.transaction(async (executor: TransactionExecutor) => {
 
 ### 触发器
 
-PGlite 支持数据库触发器（通过 RxDB 的钩子机制）：
+PGlite 支持数据库触发器（通过 rxio 的钩子机制）：
 
 ```typescript
 @Entity({
@@ -364,7 +364,7 @@ if ('storage' in navigator && 'persist' in navigator.storage) {
 
 ### 从 SQLite 迁移到 PGlite
 
-RxDB 没有整库导出/导入 API。保留数据的迁移方式是：保持旧库连接，用公开的查询/写入 API 把数据搬进一个**新 `dbName`** 的目标库，校验后再断开旧库（口径见[适配器切换与数据迁移](/migration/adapters.md)）。
+rxio 没有整库导出/导入 API。保留数据的迁移方式是：保持旧库连接，用公开的查询/写入 API 把数据搬进一个**新 `dbName`** 的目标库，校验后再断开旧库（口径见[适配器切换与数据迁移](/migration/adapters.md)）。
 
 ```typescript
 import { firstValueFrom } from 'rxjs';

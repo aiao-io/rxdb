@@ -47,7 +47,7 @@ export class MalformedRxDBCapabilityWatermarkError extends Error {
     readonly watermarkName: string,
     reason: string
   ) {
-    super(`Malformed RxDB capability watermark "${watermarkName}": ${reason}`);
+    super(`Malformed rxio capability watermark "${watermarkName}": ${reason}`);
   }
 }
 
@@ -57,7 +57,7 @@ export class UnclaimedRxDBCapabilityError extends Error {
 
   constructor(readonly claims: readonly RxDBCapabilityClaim[]) {
     super(
-      '这个数据库启用了当前进程未认领的 RxDB 能力，缺少对应插件时写入不受该能力管辖，因此拒绝连接：\n' +
+      '这个数据库启用了当前进程未认领的 rxio 能力，缺少对应插件时写入不受该能力管辖，因此拒绝连接：\n' +
         claims.map(claim => `  - ${claim.capability} v${claim.version} —— 安装 ${claim.packageSpecifier}`).join('\n')
     );
   }

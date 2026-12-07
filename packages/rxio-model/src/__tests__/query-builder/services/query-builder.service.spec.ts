@@ -174,7 +174,7 @@ describe('QueryBuilderService', () => {
   });
 
   describe('toRxDBQuery / fromRxDBQuery', () => {
-    it('应该正确转换到 RxDB Query 格式', () => {
+    it('应该正确转换到 rxio Query 格式', () => {
       service.addRule(null, {
         field: 'name' as keyof object,
         operator: 'contains',
@@ -190,7 +190,7 @@ describe('QueryBuilderService', () => {
       expect('id' in rule).toBe(false);
     });
 
-    it('应该从 RxDB Query 加载', () => {
+    it('应该从 rxio Query 加载', () => {
       service.fromRxDBQuery({
         combinator: 'or',
         rules: [
@@ -236,7 +236,7 @@ describe('QueryBuilderService', () => {
   });
 
   describe('Observables', () => {
-    it('query$ 应该发出 RxDB Query 格式', async () => {
+    it('query$ 应该发出 rxio Query 格式', async () => {
       const query = await firstValueFrom(service.query$);
       expect(query.combinator).toBeDefined();
       expect(query.rules).toBeDefined();

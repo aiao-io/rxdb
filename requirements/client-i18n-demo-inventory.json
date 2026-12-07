@@ -298,7 +298,7 @@
   },
   {
     "key": "demo.angular.fec6700699",
-    "value": "RxDB",
+    "value": "rxio",
     "symbol": "template.text",
     "file": "apps/dev-rxio-angular/src/app/components/app-sidebar.ts",
     "line": 26,
@@ -2548,7 +2548,7 @@
   },
   {
     "key": "demo.angular.4abda5e889",
-    "value": "Aiao RxDB",
+    "value": "Aiao rxio",
     "symbol": "template.text",
     "file": "apps/dev-rxio-angular/src/app/pages/home/home.page.html",
     "line": 4,
@@ -2557,7 +2557,7 @@
   },
   {
     "key": "demo.angular.0db5d5c248",
-    "value": "Local-first application with RxDB",
+    "value": "Local-first application with rxio",
     "symbol": "template.text",
     "file": "apps/dev-rxio-angular/src/app/pages/home/home.page.html",
     "line": 5,
@@ -5266,7 +5266,7 @@
   },
   {
     "key": "demo.angular.a91e2c9c13",
-    "value": "仅搜索当前 RxDB 中由你创建的数据",
+    "value": "仅搜索当前 rxio 中由你创建的数据",
     "symbol": "template.text",
     "file": "apps/dev-rxio-angular/src/app/pages/search/search.page.html",
     "line": 4,
@@ -7138,7 +7138,7 @@
   },
   {
     "key": "demo.angular.58cdc48fda",
-    "value": "Back to RxDB Demo",
+    "value": "Back to rxio Demo",
     "symbol": "template.text",
     "file": "apps/dev-rxio-angular/src/app/pages/working-tree/working-tree.page.html",
     "line": 58,
@@ -7993,7 +7993,7 @@
   },
   {
     "key": "demo.angular.178abe196e",
-    "value": "RxDB Demo - Angular",
+    "value": "rxio Demo - Angular",
     "symbol": "template.text",
     "file": "apps/dev-rxio-angular/src/index.html",
     "line": 5,
@@ -8362,7 +8362,7 @@
   },
   {
     "key": "demo.react.fec6700699",
-    "value": "RxDB",
+    "value": "rxio",
     "symbol": "AppSidebar",
     "file": "apps/dev-rxio-react/src/app/components/AppSidebar.tsx",
     "line": 28,
@@ -10756,7 +10756,7 @@
   },
   {
     "key": "demo.react.4abda5e889",
-    "value": "Aiao RxDB",
+    "value": "Aiao rxio",
     "symbol": "HomePage",
     "file": "apps/dev-rxio-react/src/app/pages/home.tsx",
     "line": 8,
@@ -10765,7 +10765,7 @@
   },
   {
     "key": "demo.react.0db5d5c248",
-    "value": "Local-first application with RxDB",
+    "value": "Local-first application with rxio",
     "symbol": "HomePage",
     "file": "apps/dev-rxio-react/src/app/pages/home.tsx",
     "line": 9,
@@ -13024,7 +13024,7 @@
   },
   {
     "key": "demo.react.194c477673",
-    "value": "Seeded articles and comments from the current RxDB only.",
+    "value": "Seeded articles and comments from the current rxio only.",
     "symbol": "SearchPage",
     "file": "apps/dev-rxio-react/src/app/pages/search/SearchPage.tsx",
     "line": 446,
@@ -15688,7 +15688,7 @@
   },
   {
     "key": "demo.react.58cdc48fda",
-    "value": "Back to RxDB Demo",
+    "value": "Back to rxio Demo",
     "symbol": "WorkingTreePage",
     "file": "apps/dev-rxio-react/src/app/pages/working-tree/index.tsx",
     "line": 1239,
@@ -16894,7 +16894,7 @@
   },
   {
     "key": "demo.vue.fec6700699",
-    "value": "RxDB",
+    "value": "rxio",
     "symbol": "template.text",
     "file": "apps/dev-rxio-vue/src/app/components/AppSidebar.vue",
     "line": 192,
@@ -18163,7 +18163,7 @@
   },
   {
     "key": "demo.vue.4abda5e889",
-    "value": "Aiao RxDB",
+    "value": "Aiao rxio",
     "symbol": "template.text",
     "file": "apps/dev-rxio-vue/src/pages/HomePage.vue",
     "line": 7,
@@ -18172,7 +18172,7 @@
   },
   {
     "key": "demo.vue.0db5d5c248",
-    "value": "Local-first application with RxDB",
+    "value": "Local-first application with rxio",
     "symbol": "template.text",
     "file": "apps/dev-rxio-vue/src/pages/HomePage.vue",
     "line": 8,
@@ -18496,7 +18496,7 @@
   },
   {
     "key": "demo.vue.194c477673",
-    "value": "Seeded articles and comments from the current RxDB only.",
+    "value": "Seeded articles and comments from the current rxio only.",
     "symbol": "template.text",
     "file": "apps/dev-rxio-vue/src/pages/SearchPage.vue",
     "line": 411,
@@ -19234,7 +19234,7 @@
   },
   {
     "key": "demo.vue.58cdc48fda",
-    "value": "Back to RxDB Demo",
+    "value": "Back to rxio Demo",
     "symbol": "template.text",
     "file": "apps/dev-rxio-vue/src/pages/WorkingTreePage.vue",
     "line": 1160,

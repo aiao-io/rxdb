@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-admin-react",
   "version": "0.0.28",
-  "description": "React bindings for the Aiao RxDB admin shell: layout, preferences drawer, tab bar, command palette and lock screen.",
+  "description": "React bindings for the Aiao rxio admin shell: layout, preferences drawer, tab bar, command palette and lock screen.",
   "homepage": "https://rxio.aiao.io/docs",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

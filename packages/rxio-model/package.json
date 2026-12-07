@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-model",
   "version": "0.0.28",
-  "description": "Framework-agnostic entity model core for Aiao RxDB: metadata-driven forms, details, editable tables and query builder.",
+  "description": "Framework-agnostic entity model core for Aiao rxio: metadata-driven forms, details, editable tables and query builder.",
   "homepage": "https://rxio.aiao.io/docs",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

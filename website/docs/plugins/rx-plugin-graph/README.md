@@ -1,6 +1,6 @@
 # @aiao/rxio-plugin-graph
 
-`@aiao/rxio-plugin-graph` 为 RxDB 提供图结构建模、边关系存储，以及邻居与路径查询能力。
+`@aiao/rxio-plugin-graph` 为 rxio 提供图结构建模、边关系存储，以及邻居与路径查询能力。
 
 它适合这些场景：
 

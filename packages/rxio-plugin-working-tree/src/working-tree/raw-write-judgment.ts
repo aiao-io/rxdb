@@ -843,7 +843,7 @@ export async function applyRawWriteJudgment<T>(
     const target = judgment.tables.length > 0 ? judgment.tables.join(', ') : '无法解析的目标表';
     throw new WorkingTreeWriteRejectedError({
       entrance: 'raw_write',
-      message: `raw 写被工作树门禁拒绝：${target}。启用提交能力的数据库上，业务表只能经 RxDB 写入。`
+      message: `raw 写被工作树门禁拒绝：${target}。启用提交能力的数据库上，业务表只能经 rxio 写入。`
     });
   }
   return await execute();

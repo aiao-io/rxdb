@@ -119,7 +119,7 @@ class ConnectInitBrokenEntity extends EntityBase {
 
 const { trackRxDB, trackSharedRxDB } = registerRxDBTeardown();
 
-describe('RxDB', () => {
+describe('rxio', () => {
   let rxdbOptions: RxDBOptions;
   let rxdb: RxDB;
 
@@ -141,7 +141,7 @@ describe('RxDB', () => {
   });
 
   describe('构造函数', () => {
-    it('应该正确初始化 RxDB 实例', () => {
+    it('应该正确初始化 rxio 实例', () => {
       expect(rxdb).toBeDefined();
       // config 是 options 的副本：dbName 加了库名后缀，entities 另起一份注册表
       expect(rxdb.config).not.toBe(rxdbOptions);
@@ -240,7 +240,7 @@ describe('RxDB', () => {
 
       expect(() => first.init()).not.toThrow();
       expect(() => second.init()).not.toThrow();
-      expect(() => new TestUser()).toThrow(/multiple RxDB instances/);
+      expect(() => new TestUser()).toThrow(/multiple rxio instances/);
       first.entityManager.destroy();
       second.entityManager.destroy();
     });
@@ -292,8 +292,8 @@ describe('RxDB', () => {
       expect(first.repository.create).toHaveBeenNthCalledWith(1, entity);
       expect(first.repository.create).toHaveBeenNthCalledWith(2, freshEntity);
       expect(second.repository.create).not.toHaveBeenCalled();
-      expect(() => new RebindUser()).toThrow(/multiple RxDB instances/);
-      expect(() => RebindUser.findAll({ where: { combinator: 'and', rules: [] } })).toThrow(/multiple RxDB instances/);
+      expect(() => new RebindUser()).toThrow(/multiple rxio instances/);
+      expect(() => RebindUser.findAll({ where: { combinator: 'and', rules: [] } })).toThrow(/multiple rxio instances/);
       first.instance.entityManager.destroy();
       second.instance.entityManager.destroy();
     });
@@ -792,7 +792,7 @@ describe('RxDB', () => {
   });
 
   describe('实例字段', () => {
-    it('不应在 RxDB 实例上意外暴露 options 字段', () => {
+    it('不应在 rxio 实例上意外暴露 options 字段', () => {
       // defineProperty 的 key 列表与实际类成员对齐，options 不存在；
       // 不应通过 defineProperty 静默创建 undefined 字段。
       expect(Object.prototype.hasOwnProperty.call(rxdb, 'options')).toBe(false);

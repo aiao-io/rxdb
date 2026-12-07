@@ -13,7 +13,7 @@ const constructed = vi.hoisted(() => ({
 }));
 vi.mock('@aiao/rxio', async importOriginal => ({
   ...(await importOriginal<typeof import('@aiao/rxio')>()),
-  RxDB: class {
+  rxio: class {
     constructor(options: unknown) {
       constructed.options.push(options);
     }

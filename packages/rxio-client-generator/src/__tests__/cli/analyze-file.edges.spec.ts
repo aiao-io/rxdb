@@ -159,7 +159,7 @@ describe('analyzeFile edge branches', () => {
     expect(child?.extendMetadataOptions.some(m => m.name === 'Base')).toBe(true);
   });
 
-  it('does not treat a local class named EntityBase as the RxDB built-in base', async () => {
+  it('does not treat a local class named EntityBase as the rxio built-in base', async () => {
     const filePath = await createEntityFile(`
       import { Entity } from '@aiao/rxio';
 

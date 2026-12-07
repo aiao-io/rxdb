@@ -72,7 +72,7 @@ QueryCache 的实体标识 `queryCacheEntityIdentifier(namespace, entity)` 由�
 只装了本包、忘了装历史插件时，本包停在 `waiting` 永远装不上——依赖来源尘埃落定后宿主会点名一次：
 
 ```
-[RxDB] Plugin 'sync' is not installed: unsatisfied dependencies [plugin:history]
+[rxio] Plugin 'sync' is not installed: unsatisfied dependencies [plugin:history]
 ```
 
 `syncState` 面板上的待拉数由本包维护：远端适配器在实时订阅恢复后发 `syncState.requestPullableRefresh()`，本包接住它并调 `refreshPullableCount()`。没装本包，那个读数就是无人维护——这正是实情，不是零。

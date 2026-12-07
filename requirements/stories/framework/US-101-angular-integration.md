@@ -21,7 +21,7 @@ tags: [framework, angular]
 
 | #   | 前置条件                                                 | 操作                                    | 预期结果                       | 状态 |
 | --- | -------------------------------------------------------- | --------------------------------------- | ------------------------------ | ---- |
-| 1   | 调用 `provideRxDB(rxdb)`                                 | 注入 providers                          | RxDB 实例可通过 DI 获取        | ✅   |
+| 1   | 调用 `provideRxDB(rxdb)`                                 | 注入 providers                          | rxio 实例可通过 DI 获取        | ✅   |
 | 2   | 使用 `useFind(Entity, options)`                          | 数据变更                                | Signal 自动更新                | ✅   |
 | 3   | 返回 `RxDBResource<T>`                                   | 访问 `.value` / `.isLoading` / `.error` | 提供完整的加载状态             | ✅   |
 | 4   | 组件销毁                                                 | `DestroyRef` 触发                       | 自动取消 RxJS 订阅             | ✅   |

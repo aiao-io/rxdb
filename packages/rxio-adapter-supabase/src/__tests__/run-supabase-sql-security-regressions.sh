@@ -129,7 +129,7 @@ done
 # US-225 AC#19：迁移指南的升级命令整批是一个事务，任一步失败，本次执行里的改动一条也不留下。
 # 哨兵表建在同一次执行的最前面，四份文件按指南的顺序执行，在生产权限脚本之前注入失败。
 # 失败之后哨兵不在，说明前面执行过的语句全部回滚，没有哪份文件自己提交了事务。
-# 升级成功时业务表权限不变、RxDB 对象达到生产模型，由上面的 sync-access-upgrade 用例在事务内验证。
+# 升级成功时业务表权限不变、rxio 对象达到生产模型，由上面的 sync-access-upgrade 用例在事务内验证。
 upgrade_rolls_back_on_failure() {
   local sentinel='public.rxdb_sql_upgrade_sentinel' output
   psql_in_db -qc "DROP TABLE IF EXISTS $sentinel" || return 1

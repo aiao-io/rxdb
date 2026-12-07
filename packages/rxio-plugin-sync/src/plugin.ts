@@ -118,7 +118,7 @@ export class RxDBPluginSync extends RxDBPluginBase implements IRxDBPlugin {
               () => undefined,
               (error: unknown) => {
                 const message = error instanceof Error ? error.message : String(error);
-                console.warn(`[RxDB Sync] 重算待拉数失败：${message}。`);
+                console.warn(`[rxio Sync] 重算待拉数失败：${message}。`);
               }
             )
           )
@@ -160,7 +160,7 @@ function coalesceRefresh(refresh: () => Promise<void>): () => void {
 }
 
 declare module '@aiao/rxio' {
-  interface RxDB {
+  interface rxio {
     /**
      * 推拉同步子系统。
      *

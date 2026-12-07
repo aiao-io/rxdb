@@ -87,7 +87,7 @@ Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx
 | :------------------------------------------------ | :----------------------------------------------------------- |
 | `@aiao/rxio-model` / `-angular` / `-react` / `-vue` | 默认实体 UI 与独立 `/headless` 入口；Headless 不加载 VTable  |
 | `@aiao/rxio-admin` / 三框架绑定                     | 后台导航、布局与偏好管理，复用实体 UI 与国际化               |
-| `@aiao/rxio-i18n` / 三框架绑定                      | ICU 消息与 `Intl.*` 格式化，可选 RxDB 持久化；小程序尚不支持 |
+| `@aiao/rxio-i18n` / 三框架绑定                      | ICU 消息与 `Intl.*` 格式化，可选 rxio 持久化；小程序尚不支持 |
 | `@aiao/rxio-plugin-board` / 三框架绑定              | 单人任务看板；完整宿主首轮使用 sqlite-wasm 主线程 IDB        |
 | `@aiao/rxio-plugin-p2p`                             | 认证会话与文件字节传输；应用提供发现、信令、认证和存储       |
 

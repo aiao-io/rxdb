@@ -2,7 +2,7 @@
 
 > Implements: [US-025 核心插件化拆分](https://github.com/aiao-io/rxio/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
 
-RxDB 树形结构插件：邻接表模型的实体基类、装饰器、`TreeRepository`，以及四个树查询的**真增量 merge**。
+rxio 树形结构插件：邻接表模型的实体基类、装饰器、`TreeRepository`，以及四个树查询的**真增量 merge**。
 
 这套能力曾经内置在 `@aiao/rxio`。核心里躺着 4 个树 task 类型、3 个 merge switch 的树分支和约 1100 行树专属合并逻辑——它们从永远加载的 switch 里可达，tree-shaking 甩不掉，不用树的应用照样付这份体积。外移之后，装插件才有树。
 

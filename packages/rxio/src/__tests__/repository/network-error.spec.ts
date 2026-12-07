@@ -54,7 +54,7 @@ describe('isNetworkError（US-020 AC#16）', () => {
       expect(isNetworkError(Object.assign(new Error('x'), { status: 503, code: 'ECONNRESET' }))).toBe(false);
     });
 
-    it('RxDB 自身的业务错误', () => {
+    it('rxio 自身的业务错误', () => {
       expect(isNetworkError(new RxDBQueryCacheCapabilityError('Todo', 'local', ['upsertMany']))).toBe(false);
     });
 

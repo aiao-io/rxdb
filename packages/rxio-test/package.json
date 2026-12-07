@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-test",
   "version": "0.0.28",
-  "description": "Cross-framework fixtures and test utilities for Aiao RxDB packages.",
+  "description": "Cross-framework fixtures and test utilities for Aiao rxio packages.",
   "homepage": "https://rxio.aiao.io/docs/frameworks",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

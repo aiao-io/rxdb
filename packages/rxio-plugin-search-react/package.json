@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-plugin-search-react",
   "version": "0.0.28",
-  "description": "React bindings for the Aiao RxDB full-text search plugin.",
+  "description": "React bindings for the Aiao rxio full-text search plugin.",
   "homepage": "https://rxio.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

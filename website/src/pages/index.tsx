@@ -348,7 +348,7 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title={copy('浏览器内的数据基础设施')}
-      description={copy('RxDB 为 Angular、React、Vue 提供浏览器内数据库、响应式查询与类型安全的统一模型。')}
+      description={copy('rxio 为 Angular、React、Vue 提供浏览器内数据库、响应式查询与类型安全的统一模型。')}
     >
       <main className='home-shell'>
         <HeroSection />

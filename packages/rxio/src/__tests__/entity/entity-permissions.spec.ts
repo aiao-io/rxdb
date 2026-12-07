@@ -120,7 +120,7 @@ describe('US-027 AC#2 非法值与未知键', () => {
     expect(violationsOf({ create: 'system', update: 'both' })).toEqual([]);
   });
 
-  it('RxDB.init() 汇总后抛错，消息带实体名、键与非法值', () => {
+  it('rxio.init() 汇总后抛错，消息带实体名、键与非法值', () => {
     @Entity({ name: 'BadRate', properties: [], permissions: { update: 'none' as 'system' } })
     class BadRate extends EntityBase {}
 

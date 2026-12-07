@@ -2,7 +2,7 @@
 
 > Implements: [US-502 Storage 插件](https://github.com/aiao-io/rxio/blob/main/requirements/stories/plugin/US-502-storage-plugin.md)、[US-504 Electron 本地文件存储](https://github.com/aiao-io/rxio/blob/main/requirements/stories/plugin/US-504-electron-local-file-storage.md)
 
-RxDB 文件存储插件：文件元数据写入 RxDB，文件内容写入可替换的文件系统后端。
+rxio 文件存储插件：文件元数据写入 rxio，文件内容写入可替换的文件系统后端。
 
 - **浏览器**（默认）—— 内容落在 Origin Private File System（OPFS）。
 - **Electron 桌面**（`@aiao/rxio-plugin-storage/desktop`）—— 内容落在应用数据目录下的原生文件，与桌面 SQLite 库（US-207）同属一个备份域。
@@ -14,7 +14,7 @@ RxDB 文件存储插件：文件元数据写入 RxDB，文件内容写入可替�
 - 重命名文件
 - 从远程 URL 拉取并永久缓存到 OPFS
 - 通过 `Blob` URL 预览或下载文件
-- 通过 RxDB 查询、监听文件元数据
+- 通过 rxio 查询、监听文件元数据
 - 对文件体与元数据的跨存储更新执行补偿回滚
 
 以下能力尚未实现：
@@ -219,7 +219,7 @@ rxdb.use(rxDBPluginStorage, {
 
 ## 一致性策略
 
-文件系统后端与 RxDB 不共享事务。插件采用补偿日志维持用户可见一致性：
+文件系统后端与 rxio 不共享事务。插件采用补偿日志维持用户可见一致性：
 
 - 写入失败：恢复旧文件，或删除本次新建的孤儿文件。
 - 元数据创建/更新失败：恢复对应文件体。

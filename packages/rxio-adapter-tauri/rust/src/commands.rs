@@ -88,7 +88,7 @@ impl DesktopHost {
     /// 窗口（调试窗口、将来某个忘了排除的窗口）都能自行打开插件根与应用作用域的库。
     ///
     /// 参数不给默认值、也不做成可选：「未配置即全放行」是一条兜底，而这里恰恰是不能兜底的
-    /// 地方。宿主必须显式点名哪些窗口是 RxDB 的 owner。
+    /// 地方。宿主必须显式点名哪些窗口是 rxio 的 owner。
     pub fn new(app: &AppHandle, app_data_dir: PathBuf, allowed_windows: &[&str]) -> Self {
         let emitter = app.clone();
         let windows = allowed_windows.iter().map(|label| (*label).to_string()).collect();

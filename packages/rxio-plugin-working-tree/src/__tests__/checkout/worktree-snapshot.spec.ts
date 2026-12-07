@@ -22,7 +22,7 @@ import {
   EntityBase,
   getEntityMetadata,
   RxDBBranch,
-  RxDB as RxDBClass,
+  rxio as RxDBClass,
   RxDBMigration,
   SyncType,
   WorktreeTableSet

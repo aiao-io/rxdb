@@ -92,7 +92,7 @@ export async function trackPluginInstall(
     const result = plugin.install(scope);
     if (isPromise(result)) await result;
   } catch (err) {
-    console.error(`[RxDB] Plugin '${plugin.name}' install failed:`, err);
+    console.error(`[rxio] Plugin '${plugin.name}' install failed:`, err);
     throw err;
   }
 }
@@ -118,7 +118,7 @@ export async function discardPluginScope(
   try {
     await scope.dispose();
   } catch (err) {
-    console.error(`[RxDB] Plugin '${plugin.name}' scope cleanup failed:`, err);
+    console.error(`[rxio] Plugin '${plugin.name}' scope cleanup failed:`, err);
   }
 }
 
@@ -133,7 +133,7 @@ export function releaseConnectionScope(host: PluginLifecycleHost): Promise<void>
   host.pluginScopes.clear();
   if (scope === undefined) return Promise.resolve();
   const release = scope.dispose().catch((error: unknown) => {
-    console.error('[RxDB] Connection scope dispose failed:', error);
+    console.error('[rxio] Connection scope dispose failed:', error);
   });
   host.connection.release = release;
   void release.then(() => {
@@ -213,13 +213,13 @@ export async function destroyPlugin(host: PluginLifecycleHost): Promise<void> {
     try {
       await scope?.dispose();
     } catch (err) {
-      console.error(`[RxDB] Plugin '${plugin.name}' scope dispose failed:`, err);
+      console.error(`[rxio] Plugin '${plugin.name}' scope dispose failed:`, err);
     }
     if (plugin.lifecycle === 'scoped' || !host.scheduler.everInstalled(plugin)) continue;
     try {
       await plugin.destroy?.();
     } catch (err) {
-      console.error(`[RxDB] Plugin '${plugin.name}' destroy failed:`, err);
+      console.error(`[rxio] Plugin '${plugin.name}' destroy failed:`, err);
     }
   }
 }

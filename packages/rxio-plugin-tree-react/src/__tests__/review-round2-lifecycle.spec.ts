@@ -297,7 +297,7 @@ describe('R2-03 树 React 参数与生命周期', () => {
     let entityId = 0;
     const useInvalidOptions = () => useFindDescendants(TreeNode, () => ({ entityId: entityId++ }));
 
-    expect(() => renderHook(useInvalidOptions)).toThrow('RxDB query options factory must return a stable value');
+    expect(() => renderHook(useInvalidOptions)).toThrow('rxio query options factory must return a stable value');
     expect(queries.findDescendants).not.toHaveBeenCalled();
   });
 

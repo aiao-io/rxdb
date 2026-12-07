@@ -426,7 +426,7 @@ describe('search plugin lifecycle', () => {
     expect(() => plugin.searchCollection('Article', 'hello')).toThrow(/not installed/);
   });
 
-  it('publishes the plugin instance as a stable readonly RxDB property', () => {
+  it('publishes the plugin instance as a stable readonly rxio property', () => {
     const fake = buildFakeRxdb();
     const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
     // `use()` 在工厂返回之后才提交索引，这一句就是那一步

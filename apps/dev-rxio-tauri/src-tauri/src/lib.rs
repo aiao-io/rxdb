@@ -117,7 +117,7 @@ fn open_devtools_window(
         devtools_routing::DEVTOOLS_LABEL,
         tauri::WebviewUrl::App("devtools/devtools.html".into()),
     )
-    .title("RxDB DevTools");
+    .title("rxio DevTools");
     // US-905 阶段 1 收尾：驱动档位（provider 源 / snapshot 场景 / VFS 强制）**必须**排在
     // wire 驱动之前挂在**同一个 builder 链**上——`initialization_script` 按注册序执行，
     // 同链注册才有这个保证，而插件 `js_init_script` 与窗口脚本谁先跑是不可下注的事。
@@ -468,7 +468,7 @@ pub fn run() {
                 Some(plan) => plan.app_data_dir.clone(),
                 None => app.path().app_data_dir()?,
             };
-            // 只有主窗口是 RxDB 的 connector 与 provider owner。白名单必填的理由见
+            // 只有主窗口是 rxio 的 connector 与 provider owner。白名单必填的理由见
             // `DesktopHost::new`：应用自有命令不过 capability 门禁，调试窗口（以及将来
             // 任何一扇忘了排除的窗口）否则可以自行开出文件与 SQLite 会话。
             app.manage(DesktopHost::new(app.handle(), app_data_dir, &[MAIN_WINDOW_LABEL]));

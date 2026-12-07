@@ -21,7 +21,7 @@ import {
  * 允许 Promise 是为了「候选走动态 `import()`」这类场景（US-207 E11）：
  * 桌面分支不应被静态 import 打进 web bundle，而 `await import()` 只能给出 Promise。
  */
-export type RxDBSource<T extends RxDB = RxDB> = T | Promise<T> | (() => T | Promise<T>);
+export type RxDBSource<T extends rxio = RxDB> = T | Promise<T> | (() => T | Promise<T>);
 
 /** 结构化的 thenable 判定；`await import()` 的返回值未必是原生 `Promise` 实例。 */
 const isThenable = <T>(value: T | PromiseLike<T>): value is PromiseLike<T> =>
@@ -29,7 +29,7 @@ const isThenable = <T>(value: T | PromiseLike<T>): value is PromiseLike<T> =>
 
 /** 数据库尚未就绪时 {@link useRxDB} / `inject(RxDB)` 的报错文案。 */
 const NOT_READY_MESSAGE =
-  'RxDB is not ready yet: the source passed to provideRxDB() is still resolving. ' +
+  'rxio is not ready yet: the source passed to provideRxDB() is still resolving. ' +
   'Await it in an app initializer, or read it with useRxDBOptional() and render a loading state.';
 
 /** holder 的对外形状；仅供本模块的 providers 使用，不出包。 */
@@ -39,7 +39,7 @@ interface RxDBHolder {
   /** 取已就绪实例；未就绪或创建失败时抛错。 */
   readonly require: () => RxDB;
   /** 取已就绪实例；未就绪或创建失败时返回 `undefined`。 */
-  readonly optional: () => RxDB | undefined;
+  readonly optional: () => rxio | undefined;
 }
 
 const RXIO_HOLDER = new InjectionToken<RxDBHolder>('RXIO_HOLDER');
@@ -86,7 +86,7 @@ const createHolder = (source: RxDBSource, destroyRef: DestroyRef): RxDBHolder =>
   if (owned) {
     destroyRef.onDestroy(() => {
       // 销毁可能早于 resolve：挂在 ready 之后才不会漏掉「还在建库时就被销毁」这一路。
-      void ready.then(() => instance?.destroy()).catch(error => console.error('RxDB shutdown failed', error));
+      void ready.then(() => instance?.destroy()).catch(error => console.error('rxio shutdown failed', error));
     });
   }
 

@@ -1,5 +1,5 @@
 -- ============================================
--- RxDB 生产增量迁移：日志同步只对已登录身份开放（US-225）
+-- rxio 生产增量迁移：日志同步只对已登录身份开放（US-225）
 -- ============================================
 -- 用途: 已部署旧版参考 SQL 的生产库，补上 01-rxio-system-tables.sql 本次新增的系统对象：
 --   1. rxdb_change 的 bucket 列与按区游标索引；
@@ -7,9 +7,9 @@
 --   3. 分支所有者表 rxdb_branch_owner（开 RLS、不建策略，只经 02 的 rxdb_claim_branch 写入）；
 --   4. 把 rxdb_change 移出 supabase_realtime 发布（变更通知改由 02 的 rxdb_change_broadcast 发送）；
 --   5. 远端变更历史表 rxdb_change_history（US-229，开 RLS 并 FORCE、不建策略）。
--- 只动 RxDB 自己的对象。升级时不要重跑整份 01：它末尾给开发与测试库用的
+-- 只动 rxio 自己的对象。升级时不要重跑整份 01：它末尾给开发与测试库用的
 --   `GRANT ALL ON ALL TABLES IN SCHEMA public` 会连同 public 下业务表的权限一起放宽，
---   而生产权限脚本只收回 RxDB 自己的对象。
+--   而生产权限脚本只收回 rxio 自己的对象。
 -- 执行: 与 02、04、生产权限脚本按顺序放进同一个事务（psql --single-transaction），任一步失败整批回滚；
 --   完整命令见 website/docs/migration/supabase-sync-access.md。幂等，可重复执行。
 -- 回归: rxio-adapter-supabase 的 SQL 回归 sync-access-upgrade 与 sync-access-upgrade-atomic。

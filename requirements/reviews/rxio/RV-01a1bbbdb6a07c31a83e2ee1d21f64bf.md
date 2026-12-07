@@ -37,7 +37,7 @@ pr: null
 
 `packages/rxio/src/entity/entity-manager.ts:634` 附近的 notifyExternalUpdate 直接把传入 patch 放进 EntityLocalUpdatedEvent。`packages/rxio/src/gateway/RxDBTabsGateway.ts:250` 附近的出站广播将完整原 event 交给 topic.emit；`packages/utils/src/@browser/broadcast-channel-pool.ts:76` 附近最终直接 channel.postMessage(message)，途中没有把实体代理快照化。接收端的 cloneGatewayEvent 发生在消息已经经过结构化克隆之后，无法解决出站 Proxy。
 
-有界复现使用真实 RxDB、实体装饰器与 Node 原生 BroadcastChannel / Web Locks：
+有界复现使用真实 rxio、实体装饰器与 Node 原生 BroadcastChannel / Web Locks：
 
 1. 注册一个带 title 的实体和真实 PGlite 适配器工厂，multiInstance=true；只调用 init()，不连接或打开存储。
 2. new Row({title:current}) 得到核心挂载代理。
@@ -74,7 +74,7 @@ pr: null
 - 状态：Open → Fixed
 - 结论：复核成立。`RxDBTabsGateway.#broadcastEntityEvent` 把本地事件原样交给 `topic.emit` → `channel.postMessage`；`notifyExternalUpdate` 的 patch 类型是 `Partial<InstanceType<T>>`，直接传实体实例（Proxy）时 `postMessage` 同步抛 `DataCloneError`，跨 tab 通知送不出去，异常还顺着本地派发抛回调用方。真实浏览器实测另核出：实体实例的展开里带关系属性（如 `author`），值若是另一个实体实例，同样克隆不了。仓库内现有生产者 `packages/rxio-i18n/src/i18n.ts:173` / `:484` 传的是展开后的普通对象，不受影响；需要调用方直接传实体实例，维持 P2。
 - 改动：`packages/rxio/src/gateway/RxDBTabsGateway.ts` 出站前经 `toOutboundEvent()` 生成副本：每条实体记录的 `patch` / `inversePatch` 逐键拷成普通对象，值为实体实例或实体实例数组的属性（关系对象）不跨 tab——克隆不了，在另一个 tab 里也只会变成冒充实体的普通对象，关系身份由外键列携带；其余字段（bigint、Date、二进制视图、表集标签、来源标记）原样交给结构化克隆。本地派发的事件对象不变，接收端仍按原逻辑 `cloneGatewayEvent` 隔离副本。
-- 验证：回归 `packages/rxio/src/__tests__/gateway/gateway-entity-payload.spec.ts`（真实 RxDB 多实例网关 + 同名频道上的真实 `BroadcastChannel` 旁听）3 条：实体实例本身当 patch、patch 夹着另一个实体实例、普通 patch 的 bigint / Date / Uint8Array。修复前（换回 `1b5fb4e4` 的网关）2 failed（`DataCloneError: Failed to execute 'postMessage' on 'BroadcastChannel'`），普通 patch 对照通过；修复后 3/3，`src/__tests__/gateway/` 与 `RxDB.gateway-scope.spec.ts` 共 4 个文件 31/31 通过；本组改动文件 eslint（max-warnings 0）与 `tsc -p packages/rxio/tsconfig.lib.json --noEmit` 通过。
+- 验证：回归 `packages/rxio/src/__tests__/gateway/gateway-entity-payload.spec.ts`（真实 rxio 多实例网关 + 同名频道上的真实 `BroadcastChannel` 旁听）3 条：实体实例本身当 patch、patch 夹着另一个实体实例、普通 patch 的 bigint / Date / Uint8Array。修复前（换回 `1b5fb4e4` 的网关）2 failed（`DataCloneError: Failed to execute 'postMessage' on 'BroadcastChannel'`），普通 patch 对照通过；修复后 3/3，`src/__tests__/gateway/` 与 `RxDB.gateway-scope.spec.ts` 共 4 个文件 31/31 通过；本组改动文件 eslint（max-warnings 0）与 `tsc -p packages/rxio/tsconfig.lib.json --noEmit` 通过。
 - 剩余事项：本组收尾统一跑 `rxdb:test` 整包后 verify。
 
 ### EV-01a1c072b7657870837ceccdf752aee8：复核

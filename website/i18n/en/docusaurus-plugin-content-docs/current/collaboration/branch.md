@@ -1,6 +1,6 @@
 # Branch management
 
-RxDB provides Git-like branch management: create multiple local data branches, experiment safely, then merge or switch selectively.
+rxio provides Git-like branch management: create multiple local data branches, experiment safely, then merge or switch selectively.
 
 ## Quick start
 

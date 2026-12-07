@@ -66,7 +66,7 @@ export class RxDBPluginHistory extends RxDBPluginBase implements IRxDBPlugin {
 }
 
 declare module '@aiao/rxio' {
-  interface RxDB {
+  interface rxio {
     /**
      * 历史 / 撤销重做 / 分支子系统。
      *

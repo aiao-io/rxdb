@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-plugin-board-react",
   "version": "0.0.28",
-  "description": "React bindings for the Aiao RxDB board plugin.",
+  "description": "React bindings for the Aiao rxio board plugin.",
   "homepage": "https://rxio.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

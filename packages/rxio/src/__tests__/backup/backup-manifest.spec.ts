@@ -113,7 +113,7 @@ describe('assertRxDBBackupCompatible', () => {
     expect(() => assertRxDBBackupCompatible(sampleManifest(), target())).not.toThrow();
   });
 
-  it('只记录不比较：RxDB 版本、引擎完整版本、源存储后端、创建时间', () => {
+  it('只记录不比较：rxio 版本、引擎完整版本、源存储后端、创建时间', () => {
     const manifest = sampleManifest({
       rxdb: { version: '9.9.9', systemSchemaVersion: 6, changeCodecVersion: 1 },
       adapter: { ...sampleManifest().adapter, engineVersion: '17.9', storage: 'idb' },

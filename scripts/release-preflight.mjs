@@ -84,7 +84,7 @@ export function assertStableInputs(before, after) {
     ['head', '提交'],
     ['status', '工作区'],
     ['migrationManifestDigest', '迁移清单'],
-    ['packageVersion', 'RxDB 版本'],
+    ['packageVersion', 'rxio 版本'],
     ['releaseProjectsDigest', '发布项目配置'],
     ['artifactDigest', '发布产物']
   ];

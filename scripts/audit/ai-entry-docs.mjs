@@ -41,8 +41,8 @@ export function auditEntryDocs(text, sourcePath) {
         errors.push(`${node.getSourceFile().fileName}: ${label}[${index + 1}] 缺少 ${missing.join('、')}`);
     }
   };
-  requireDocs('RxDB.use', members('RxDB', 'use'), ['普通插件', '立即安装', '仓储', '系统贡献', 'init()', 'connect()']);
-  requireDocs('RxDB.connect', members('RxDB', 'connect').slice(0, 1), ['init()', 'use()']);
+  requireDocs('RxDB.use', members('rxio', 'use'), ['普通插件', '立即安装', '仓储', '系统贡献', 'init()', 'connect()']);
+  requireDocs('RxDB.connect', members('rxio', 'connect').slice(0, 1), ['init()', 'use()']);
   const transactions = members('RxDBAdapterLocalBase', 'transaction');
   if (transactions.length !== 2) errors.push(`${sourcePath}: RxDBAdapterLocalBase.transaction 必须有两个重载`);
   else if (documentation(transactions[0]) !== documentation(transactions[1]))

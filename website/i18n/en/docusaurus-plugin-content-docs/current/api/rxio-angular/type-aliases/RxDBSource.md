@@ -16,7 +16,7 @@ Defined in: [rxio-angular/src/rxio.provider.ts:24](https://github.com/aiao-io/rx
 
 | Type Parameter                                                                | Default type                      | Description                                      |
 | ----------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rxio/classes/RxDB.md) | [`RxDB`](/api/rxio/classes/RxDB.md) | 数据库类型，默认 [RxDB](/api/rxio/classes/RxDB.md) |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rxio/classes/RxDB.md) | [`RxDB`](/api/rxio/classes/RxDB.md) | 数据库类型，默认 [rxio](/api/rxio/classes/RxDB.md) |
 
 ## Remarks
 

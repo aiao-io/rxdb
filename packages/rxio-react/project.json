@@ -16,7 +16,7 @@
         }
       },
       "metadata": {
-        "description": "Run the browser (real chromium) vitest project: real RxDB entities/repositories on wa-sqlite plus React layout/passive commit timing. Gated by VITEST_BROWSER=true in vite.config.mts; without this target these specs never run in CI."
+        "description": "Run the browser (real chromium) vitest project: real rxio entities/repositories on wa-sqlite plus React layout/passive commit timing. Gated by VITEST_BROWSER=true in vite.config.mts; without this target these specs never run in CI."
       }
     }
   }

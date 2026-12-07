@@ -420,7 +420,7 @@ describe('EntityDetail 异步数据库就绪', () => {
   it('数据库引用切换时从旧库移除草稿，并只把新草稿保存到新库', async () => {
     const first = await createDatabase();
     const second = await createDatabase([AsyncDetailReplacement]);
-    const databaseRef = shallowRef<RxDB | undefined>(first.database);
+    const databaseRef = shallowRef<rxio | undefined>(first.database);
     const removeOldDraft = vi.spyOn(first.database.entityManager, 'removeEntityCache');
     const { wrapper, detail, component } = renderDetail(databaseRef, { formData: { title: '旧库草稿' } });
     await vi.waitFor(() => expect(component.draftEntity).not.toBeNull());
@@ -521,7 +521,7 @@ describe('EntityDetail 异步数据库就绪', () => {
     const second = await createDatabase([AsyncDetailReplacement]);
     const original = first.database.entityManager.instantiate(AsyncDetailParent, { title: '旧库记录' });
     if (mode === 'edit') await original.save();
-    const databaseRef = shallowRef<RxDB | undefined>(first.database);
+    const databaseRef = shallowRef<rxio | undefined>(first.database);
     const { wrapper, detail, component, closed } = renderDetail(databaseRef, {
       formMode: mode,
       entityId: mode === 'edit' ? original.id : undefined,

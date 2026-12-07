@@ -244,7 +244,7 @@ export class RxDBReadOnlyError extends RxDBError {
     /** 被写的实体名；批量写入口不止一个实体时为 `undefined` */
     readonly entity?: string
   ) {
-    super(`This RxDB instance is read-only: ${operation}${entity === undefined ? '' : ` on ${entity}`} rejected`);
+    super(`This rxio instance is read-only: ${operation}${entity === undefined ? '' : ` on ${entity}`} rejected`);
     this.name = 'RxDBReadOnlyError';
     Object.setPrototypeOf(this, RxDBReadOnlyError.prototype);
   }

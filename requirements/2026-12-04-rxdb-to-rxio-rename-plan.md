@@ -216,7 +216,7 @@ apps/（nx 项目名与目录）：
 
 13. **e2e-parity golden**：`modules/e2e-parity/board-parity.golden.json` 与 `entity-model-parity.golden.json` 的格式 ID `aiao-rxdb-e2e-board-parity`（golden:2 + spec:33/54/119/136）等、golden 内 boardTitle 'rxio 1.0 发布计划'——改名格式串与重生成全部 golden 必须同提交，否则对拍断言红。
 
-14. **扩展 manifest**：`apps/rxdb-devtools-extension/manifest.config.ts:41` name: 'RxDB DevTools' 与 :42 description——用户可见产品名与商店上架名；拍板 6 要求对外统一全小写 rxio，且「RxDB DevTools」是大写、§7 小写 grep 抓不到，须在方案中显式列出。
+14. **扩展 manifest**：`apps/rxdb-devtools-extension/manifest.config.ts:41` name: 'rxio DevTools' 与 :42 description——用户可见产品名与商店上架名；拍板 6 要求对外统一全小写 rxio，且「rxio DevTools」是大写、§7 小写 grep 抓不到，须在方案中显式列出。
 
 15. **commit-lint upstream 探测**：`scripts/commit-lint.mjs:236-239` 的 `remote.includes('aiao-io/rxdb.git')` 与错误文案改新旧双匹配过渡（aiao-io/rxio.git 与 aiao-io/rxdb.git 均认可），否则仓库改名后探测静默失败、退化为本地最新 commit——门禁的「与 upstream/main 差集」比较静默丢失。
 
@@ -246,13 +246,13 @@ apps/（nx 项目名与目录）：
 
 26. **下游尾巴项**：(a) modules/orbit/src/**tests**/host-route.spec.ts 测试夹具 app id 'rxdb-demo-vue/react/angular'（33 处，纯夹具字符串——改夹具名或豁免）；(b) modules/demo-i18n/remote-cache.ts 文案 '点击按钮触发 `rxdb.storage.fetch(opfsPath, options)`'（rxdb.storage 是演示 app 的真实运行时对象，文案与运行时对象改名须同决策）；(c) aiao-desktop/apps/web/src/app/data/desktop-data.spec.ts:147/232/907 测试标签 'rxdb.connect'；(d) `aiao-desktop/apps/web/src/app/disk/rxdb-disk-store.ts` 与 spec 文件名（aiao-desktop 自身不改名，改名并同步 2 处相对引用，或豁免）；(e) aiao-desktop 根文档（README.md:47、AGENTS.md 包名清单）归入阶段 E。
 
-27. **局部标识符 rxdb 变量（拍板）**：aiao-desktop apps/web/src/app 下 183 个 .ts 含词边界 rxdb（`const rxdb = new RxDB(...)`、this.rxdb 等 47+ 行，desktop-database.ts:140-163、desktop-data.ts:95）——(a) 阶段 E 增加局部标识符改名步骤；或 (b) §7 豁免清单增加一类「镜像 Rx* API 的局部标识符/小写变量名 rxdb」（RxDB 类名本就不动，局部变量改名安全但量大）。同时明确验收 grep 口径：词边界 + 白名单脚本 diff 判定，而非裸 grep——全仓 3,162 个 .ts 文件有 19,058 处小写词边界命中，不写口径阶段 F 每处临场判断、复核量失控。
+27. **局部标识符 rxdb 变量（拍板）**：aiao-desktop apps/web/src/app 下 183 个 .ts 含词边界 rxdb（`const rxdb = new RxDB(...)`、this.rxdb 等 47+ 行，desktop-database.ts:140-163、desktop-data.ts:95）——(a) 阶段 E 增加局部标识符改名步骤；或 (b) §7 豁免清单增加一类「镜像 Rx* API 的局部标识符/小写变量名 rxdb」（rxio 类名本就不动，局部变量改名安全但量大）。同时明确验收 grep 口径：词边界 + 白名单脚本 diff 判定，而非裸 grep——全仓 3,162 个 .ts 文件有 19,058 处小写词边界命中，不写口径阶段 F 每处临场判断、复核量失控。
 
 ### 8.6 §7 验收标准重写
 
 28. **豁免清单扩充**（现三类 → 分类条目）：持久化标识符（含实体命名空间前缀 rxdb:RxDBBranch、rxdb_migration 等逐条枚举）、上游第三方引用、git 历史路径引用、运行时协议标识符、证据区捕获日志、旧包名清单、已拍板不改的基名/文件名清单、代码局部标识符类。
 
-29. **验收 grep 三层口径**：小写 `git grep rxdb` + 大小写不敏感 `git grep -i rxdb`（实测 238 个文件只含大写 RxDB 无小写 rxdb，313 个文件含大写 RXDB_ 标识符——大小写敏感 grep 完全看不到）+ 白名单脚本 diff 判定。补两条裁决：(a) 全大写常量/环境变量（RXDB_SYSTEM_SCHEMA_VERSION、RXDB_EVENT_TYPES、RXDB_PGLITE_NODE_TEST、RXDB_CHANGE_CODEC_VERSION、RXDB_VERSION 等，requirements 内 78+ 处 + 代码 313 个文件）——**已拍板（2026-12-04）：随品牌改 RXIO\_\***，代码与文档同拍，env 契约名与 workflow↔spec 双侧同提交（联动条目 32）；(b) requirements/client-i18n-demo-inventory.json 的 3 处 "value": "rxdb-demo"（历史文案快照，非生成物）随 demo 文案重捕获更新或作为历史快照豁免。另补证据区 token 分类：reviews/ 与 evidence 中的验证命令（pnpm nx run rxdb:test 等）随包名替换；真栈错误消息原文（'rxdb: branch sql-owner-legacy-logged has no owner'）与代码标识符（rxdb.schemaManager.getEntityMetadata）保留原文。
+29. **验收 grep 三层口径**：小写 `git grep rxdb` + 大小写不敏感 `git grep -i rxdb`（实测 238 个文件只含大写 rxio 无小写 rxdb，313 个文件含大写 RXDB_ 标识符——大小写敏感 grep 完全看不到）+ 白名单脚本 diff 判定。补两条裁决：(a) 全大写常量/环境变量（RXDB_SYSTEM_SCHEMA_VERSION、RXDB_EVENT_TYPES、RXDB_PGLITE_NODE_TEST、RXDB_CHANGE_CODEC_VERSION、RXDB_VERSION 等，requirements 内 78+ 处 + 代码 313 个文件）——**已拍板（2026-12-04）：随品牌改 RXIO\_\***，代码与文档同拍，env 契约名与 workflow↔spec 双侧同提交（联动条目 32）；(b) requirements/client-i18n-demo-inventory.json 的 3 处 "value": "rxdb-demo"（历史文案快照，非生成物）随 demo 文案重捕获更新或作为历史快照豁免。另补证据区 token 分类：reviews/ 与 evidence 中的验证命令（pnpm nx run rxdb:test 等）随包名替换；真栈错误消息原文（'rxdb: branch sql-owner-legacy-logged has no owner'）与代码标识符（rxdb.schemaManager.getEntityMetadata）保留原文。
 
 30. **「上游第三方 RxDB 引用」豁免类**：website/docs/getting-started/compare.md（:1 标题「# 与 rxdb.info 的区别」、:3「npm 上的 rxdb…没有任何关系」、:6 表格列 `rxdb`（rxdb.info）必须保留原文——词边界替换会把对比文档改成语义错误）、requirements/domain-research/task-board.md:10「RxDB 上游经典 demo 原型」（本仓 rxio 不是该 demo 上游，替换违反拍板 5）、requirements/data-i18n-research.md:182 与 livestore-research.md:276 的 rxdb.info 外部域名链接（§3-2 的「文档链接中的 rxdb」未区分本仓链接与上游链接）。
 
@@ -262,7 +262,7 @@ apps/（nx 项目名与目录）：
 
 ### 8.7 盲区（执行前置检查）
 
-- [x] **大写残留清单**：RXDB_* 常量/env 已拍板随品牌改 RXIO_*（条目 29a/32，含 env 契约同拍）；238 个只含大写 RxDB 的文件按条目 14/29 三层口径处理
+- [x] **大写残留清单**：RXDB_* 常量/env 已拍板随品牌改 RXIO_*（条目 29a/32，含 env 契约同拍）；238 个只含大写 rxio 的文件按条目 14/29 三层口径处理
 - [ ] **二进制/静态资产**：51 个已跟踪 png/ico/svg/jpg 路径含 rxdb（全在 apps/dev-rxio-*/public 下，目录 mv 可覆盖路径），但 git grep 不扫二进制内容——图标/图片内部含 rxdb 字样的需人工/图像层盘点
 - [ ] **外部仓库**：aiao-model-design、aiao-pool、rxdb-todo-react/vue/angular 等外部仓库锁 @aiao/rxio 的依赖与文案（阶段 E 只「各自验证」，其引用规模本仓扫描看不到）
 - [ ] **改名后新合入内容**：012-web-desktop-product、admin-template 等分支 merge main 时带进的旧名内容需要二次验收——§5-10 只排了合并冲突顺序，没排「改名后新合入内容的验收时机」

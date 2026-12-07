@@ -53,7 +53,7 @@ WECHAT_DEVTOOLS_WS_ENDPOINT=ws://localhost:9420 pnpm nx e2e-devtools dev-rxio-mi
 | ---------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `runtime-bootstrap.spec.ts`  | 运行时能力全部就绪；`crypto.getRandomValues` 来源是**微信桥接**而非缺失或降级；CRUD 自检与断开重连通过 |
 | `secure-random.spec.ts`      | 真实 `wx.getRandomValues` 下的随机池：单池同步连发、跨池轮换无重复无全零、超出整池容量时抛错而不降级   |
-| `todo-crud.spec.ts`          | 增 / 改 / 删 / 重进页面后仍在——整条 Taro → RxDB → wa-sqlite → 落盘链路                                 |
+| `todo-crud.spec.ts`          | 增 / 改 / 删 / 重进页面后仍在——整条 Taro → rxio → wa-sqlite → 落盘链路                                 |
 | `launch-persistence.spec.ts` | 清探针 → 待重启 → 重启 → 通过的完整状态迁移                                                            |
 
 ### 与单元测试的分工

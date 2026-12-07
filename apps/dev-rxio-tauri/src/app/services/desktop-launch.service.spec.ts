@@ -20,7 +20,7 @@ describe('DesktopLaunchService', () => {
    *
    * 所以本服务**不得在构造时取 RxDB**：数据库由调用方在 `await` 之后显式传进 `record()`。
    */
-  it('数据库尚未就绪时也必须能被注入（构造期不得读 RxDB）', () => {
+  it('数据库尚未就绪时也必须能被注入（构造期不得读 rxio）', () => {
     TestBed.configureTestingModule({
       // 永不 resolve 的 source = bootstrap 期间「还在建库」那一瞬间的忠实复刻。
       providers: [provideRxDB(() => new Promise(() => undefined))]

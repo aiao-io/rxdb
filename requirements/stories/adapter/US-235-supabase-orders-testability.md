@@ -11,7 +11,7 @@ tags: [adapter, supabase, demo, ux, e2e]
 
 <!--
 INVEST 检查清单:
-- [x] Independent (独立): 只动订单页、它的单测与远端 e2e；用到的 RxDB 能力（待推送清单 US-317、关联行 id US-228）都已落地
+- [x] Independent (独立): 只动订单页、它的单测与远端 e2e；用到的 rxio 能力（待推送清单 US-317、关联行 id US-228）都已落地
 - [x] Negotiable (可协商): 布局、文案与场景划分留待实现时定；单窗口验证与不新增 SQL 已定
 - [x] Valuable (有价值): 订单页只有表单和一段说明，测一步就要再开一个浏览器登录 Bob，推上去没有、远端级联删了什么都看不见
 - [x] Estimable (可估算): 场景指引 + 远端数据面板 + 未推送标记 + 示例数据 + 嵌套布局；一个 PR

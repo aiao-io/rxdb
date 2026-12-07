@@ -1,4 +1,4 @@
-declare class RxDB {
+declare class rxio {
   /** 普通插件在 init() 后立即安装；贡献仓储的插件与系统贡献必须在首次 connect() / init() 前 use()。 */
   use(plugin: unknown): this;
   /** 首次 connect() 同步调用 init()；必须先 use() 插件再连接。 */

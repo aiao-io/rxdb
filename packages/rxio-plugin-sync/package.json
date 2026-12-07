@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-plugin-sync",
   "version": "0.0.28",
-  "description": "Push/pull synchronization, conflict resolution and offline outbox for Aiao RxDB.",
+  "description": "Push/pull synchronization, conflict resolution and offline outbox for Aiao rxio.",
   "homepage": "https://rxio.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

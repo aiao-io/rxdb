@@ -1,6 +1,6 @@
 # @aiao/rxio-adapter-tauri
 
-RxDB 适配器，把数据落到 **Tauri 应用私有目录里的真实 SQLite 文件**。
+rxio 适配器，把数据落到 **Tauri 应用私有目录里的真实 SQLite 文件**。
 
 数据由 Rust 侧用 `rusqlite` 直接读写；WebView 只通过 `invoke` / `listen` 发协议请求，因此它既拿不到文件系统句柄，也拿不到物理路径。
 
@@ -127,7 +127,7 @@ await rxdb.disconnectAll();
 
 `databaseName` 是**应用作用域内的逻辑名**。WebView 无从得知、也不需要得知物理根目录。
 
-省略时按 `${rxdb.config.dbName}.sqlite3` 推导；只有接管一个已存在的库、或多个 RxDB 实例共用同一个文件时才需要显式指定。
+省略时按 `${rxdb.config.dbName}.sqlite3` 推导；只有接管一个已存在的库、或多个 rxio 实例共用同一个文件时才需要显式指定。
 
 允许集是白名单 `/^[A-Za-z0-9][A-Za-z0-9._@-]*$/`（≤ 128 字符）而非黑名单：字符集里没有 `/`、`\`、`:`，也不允许以 `.` 开头，于是 `..`、绝对路径、盘符、`~` 展开、URL scheme 全部落在集合外，不需要逐一枚举攻击形态。违反时抛 `invalid_database_name`。
 

@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-model-vue",
   "version": "0.0.28",
-  "description": "Vue UI components for Aiao RxDB Model: metadata-driven entity list, detail, form, dialog, editable table and query builder.",
+  "description": "Vue UI components for Aiao rxio Model: metadata-driven entity list, detail, form, dialog, editable table and query builder.",
   "homepage": "https://rxio.aiao.io/docs",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

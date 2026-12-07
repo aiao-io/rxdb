@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-i18n-vue",
   "version": "0.0.28",
-  "description": "Vue bindings for reactive Aiao RxDB internationalization.",
+  "description": "Vue bindings for reactive Aiao rxio internationalization.",
   "homepage": "https://rxio.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

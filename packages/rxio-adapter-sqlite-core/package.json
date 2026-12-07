@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-adapter-sqlite-core",
   "version": "0.0.28",
-  "description": "Shared SQLite storage primitives for Aiao RxDB adapters.",
+  "description": "Shared SQLite storage primitives for Aiao rxio adapters.",
   "homepage": "https://rxio.aiao.io/docs/adapters",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

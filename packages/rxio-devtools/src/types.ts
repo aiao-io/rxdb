@@ -6,13 +6,13 @@ import {
   isRecord
 } from './internal/guards.js';
 
-/** RxDB DevTools 消息来源标识符。 */
+/** rxio DevTools 消息来源标识符。 */
 export const RXIO_DEVTOOLS_MESSAGE = '@aiao/rxio-devtools' as const;
 
-/** RxDB DevTools 消息方向。 */
+/** rxio DevTools 消息方向。 */
 export type MessageDirection = 'page-to-devtools' | 'devtools-to-page';
 
-/** RxDB DevTools 消息类型。 */
+/** rxio DevTools 消息类型。 */
 export type MessageType =
   | 'HANDSHAKE'
   | 'HANDSHAKE_ACK'
@@ -400,7 +400,7 @@ export interface DeleteBranchMessage extends DevToolsMessage<string> {
   direction: 'devtools-to-page';
 }
 
-/** 所有合法 RxDB DevTools 消息。 */
+/** 所有合法 rxio DevTools 消息。 */
 export type AnyDevToolsMessage =
   | HandshakeMessage
   | HandshakeAckMessage
@@ -709,7 +709,7 @@ export function isDevToolsCommandMessage(message: AnyDevToolsMessage): message i
 export type MessageOfType<T extends MessageType> = Extract<AnyDevToolsMessage, { type: T }>;
 
 /**
- * 创建 RxDB DevTools 消息。
+ * 创建 rxio DevTools 消息。
  *
  * @param type - 消息类型；它同时决定了 `direction` 与 `payload` 的合法取值
  * @param direction - 该类型允许的方向

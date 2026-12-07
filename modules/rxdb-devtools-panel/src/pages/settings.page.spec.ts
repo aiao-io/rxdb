@@ -121,7 +121,7 @@ describe('SettingsPage', () => {
     await vi.waitFor(() => expect(page.clearLoading()).toBe(false));
 
     expect(page.error()).toBe(
-      'RxDB: rxdb failed; OPFS: opfs failed; IndexedDB: idb failed; localStorage: storage failed'
+      'rxio: rxdb failed; OPFS: opfs failed; IndexedDB: idb failed; localStorage: storage failed'
     );
     expect(hostAccess.reloadCount).toBe(0);
   });

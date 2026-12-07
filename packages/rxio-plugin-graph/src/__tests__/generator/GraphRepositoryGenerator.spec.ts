@@ -236,7 +236,7 @@ describe('graph', () => {
         /**
          * RxDB
          */
-        interface RxDB {
+        interface rxio {
           /**
            * 用户
            */

@@ -39,7 +39,7 @@ function createFixture() {
   return { ...first, createDatabase, ReviewEntity, failure };
 }
 
-describe('评审：仓储销毁异常不能中断 RxDB 全部拆卸', () => {
+describe('评审：仓储销毁异常不能中断 rxio 全部拆卸', () => {
   it('仓储抛错后仍应断开已打开的 adapter', async () => {
     const fixture = createFixture();
     const { db, adapter, ReviewEntity, failure } = fixture;

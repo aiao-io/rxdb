@@ -1,6 +1,6 @@
 # Query operators
 
-RxDB describes query conditions with one unified `RuleGroup` structure.
+rxio describes query conditions with one unified `RuleGroup` structure.
 
 ## Basic structure
 

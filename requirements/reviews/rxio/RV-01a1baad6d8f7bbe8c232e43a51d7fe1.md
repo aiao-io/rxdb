@@ -37,7 +37,7 @@ pr: null
 
 `packages/rxio/src/RxDB.ts:1324` 至 `packages/rxio/src/RxDB.ts:1336` 的收尾按名字直接删除 Map 项并撤回名字，没有比较 await 之前捕获的 Promise / 实例或连接纪元。旧异步调用可在新纪元建立之后才运行到这里。
 
-公共 RxDB 入口、隔离适配器替身复现：
+公共 rxio 入口、隔离适配器替身复现：
 
 1. 连接 local 与 remote；安装只 inject adapter:local 的 scoped 插件，首次 install 等手动 Promise，后续安装立即完成。
 2. 启动 disconnect(local)，不等待；随后 await disconnectAll()。

@@ -2,7 +2,7 @@
 
 > Implements: [US-503 图数据插件](https://github.com/aiao-io/rxio/blob/main/requirements/stories/plugin/US-503-graph-data.md)
 
-RxDB 图数据插件，提供有向/无向图、可选边权重与属性、邻居查询和路径查询。
+rxio 图数据插件，提供有向/无向图、可选边权重与属性、邻居查询和路径查询。
 
 ## 安装
 

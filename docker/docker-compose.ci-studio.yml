@@ -53,7 +53,7 @@ services:
       POSTGRES_USER_READ_WRITE: postgres
       PG_META_CRYPTO_KEY: rxdb-local-studio-pg-meta-crypto-key
       PGRST_DB_SCHEMAS: public,shop,storage,p2p
-      DEFAULT_ORGANIZATION_NAME: RxDB Local
+      DEFAULT_ORGANIZATION_NAME: rxio Local
       DEFAULT_PROJECT_NAME: dev-rxio-supabase
       SUPABASE_URL: http://kong:8000
       # 浏览器里展示与直连的 API 地址：Kong 的宿主端口是起栈后才知道的动态值，由 supabase-ci-compose.sh 从状态文件导出。

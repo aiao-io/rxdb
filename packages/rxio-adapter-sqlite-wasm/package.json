@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-adapter-sqlite-wasm",
   "version": "0.0.28",
-  "description": "SQLite WASM adapter with browser persistence for Aiao RxDB.",
+  "description": "SQLite WASM adapter with browser persistence for Aiao rxio.",
   "homepage": "https://rxio.aiao.io/docs/adapters/sqlite-wasm",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

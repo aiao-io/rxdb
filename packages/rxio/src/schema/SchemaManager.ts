@@ -452,11 +452,11 @@ export class SchemaManager {
     if (namespace !== 'public') {
       if (!this.#is_instance_member(namespace)) return;
       throw new RxDBError(
-        `命名空间 '${namespace}' 与 RxDB 实例成员同名：实体按命名空间挂在实例上，会覆盖该成员或写进共享原型`
+        `命名空间 '${namespace}' 与 rxio 实例成员同名：实体按命名空间挂在实例上，会覆盖该成员或写进共享原型`
       );
     }
     if (!(name in this.rxdb) || Reflect.get(this.rxdb, name) === entity) return;
-    throw new RxDBError(`实体名 '${name}' 与 RxDB 实例成员同名：public 实体直接挂在实例上，会覆盖该成员`);
+    throw new RxDBError(`实体名 '${name}' 与 rxio 实例成员同名：public 实体直接挂在实例上，会覆盖该成员`);
   }
 
   /** 命名空间容器：public 是实例本身，其余是实例上同名的对象（含插件挂的服务），没有就新建。 */

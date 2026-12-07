@@ -24,7 +24,7 @@ INVEST 检查清单:
 ## 作为/我想要/以便
 
 **作为** 在浏览器和 Node.js 服务端共享领域模型的应用开发者
-**我想要** 在创建 RxDB 实例时，为指定实体配置该实例使用的同步策略
+**我想要** 在创建 rxio 实例时，为指定实体配置该实例使用的同步策略
 **以便** 同一个实体类在浏览器使用远端权威与本地行缓存，在服务端使用纯本地数据库，而无需复制实体类或修改共享装饰器元数据
 
 ## 现状与证据
@@ -69,7 +69,7 @@ INVEST 检查清单:
 
 ### 实例隔离与配置生命周期
 
-- 覆盖只属于创建它的 RxDB 实例。实体装饰器元数据、其他实例与生成器读取的模型描述均不被修改。
+- 覆盖只属于创建它的 rxio 实例。实体装饰器元数据、其他实例与生成器读取的模型描述均不被修改。
 - 覆盖配置在初始化时形成实例自己的稳定配置；调用方随后修改原始条目或嵌套选项不能改变运行中的路由。
   这不要求冻结调用方的实体类、函数对象或其他外部对象。
 - 元数据校验、适配器选择、Repository 查询、EntityManager 单条与批量写、事务路由、同步调度及同步状态
@@ -168,7 +168,7 @@ INVEST 检查清单:
 
 ## References
 
-- [US-216 参考后端以 RxDB 引擎实现](../adapter/US-216-server-side-rxio.md) — 单类收敛的使用场景
+- [US-216 参考后端以 rxio 引擎实现](../adapter/US-216-server-side-rxio.md) — 单类收敛的使用场景
 - [US-020 将 QueryCache 接入统一 Repository](./US-020-querycache-repository.md) — 读写路由边界
 - [US-021 QueryCache 远端适配器缺席时配置期 fail-fast](./US-021-querycache-adapter-fail-fast.md) — 生效策略的配置校验
 - [US-023 QueryCache 远端失效上报与实时同步](./US-023-querycache-remote-invalidation.md) — 失效通知行为回归

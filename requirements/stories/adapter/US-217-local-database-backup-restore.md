@@ -121,7 +121,7 @@ AC#1～14 是公共契约，从阶段 A 起执行，后续每个新增支持组�
 认证域写入归档元数据，并在恢复前匹配；不匹配时拒绝。保留 `rxdb_db_keyring` 的 salt、kid、KDF 标识、verifier 等非秘密元数据。
 备份和恢复不要求解锁，恢复库默认保持锁定；缺少或错误的密钥只导致解锁失败，不改变已恢复的密文。
 
-支持矩阵必须逐项列出 adapter 标识、源 / 目标存储后端、运行环境、引擎版本 / 必需扩展、RxDB 版本以及 system schema / change-codec 版本。
+支持矩阵必须逐项列出 adapter 标识、源 / 目标存储后端、运行环境、引擎版本 / 必需扩展、rxio 版本以及 system schema / change-codec 版本。
 相同引擎或相同 adapter 族不自动代表兼容；首版只承诺矩阵中同一 adapter 的组合。
 归档记录格式版本、上述兼容性信息、schema 指纹、加密认证域（适用时）及完整性摘要。
 schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知版本、缺失依赖或未声明的组合必须拒绝。
@@ -176,7 +176,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
 - AC#11：`backup-interrupt.spec.ts` 在真实 module Worker 里恢复，到达 `streaming` / `marker-written` / `files-written` / `verified` /
   `persisted` / `returned` 后由主线程 `terminate()`，再以新实例检查状态、清理并重新恢复；「提交之后、关闭落盘完成之前」被杀的
   中间态以「部分文件 + 标记」构造，同样报 `restore_incomplete` 并可清理。
-- AC#12：竞争实例以同页面的第二个 RxDB 实例代表。独占依赖 Web Locks 与 IndexedDB 标记，两者都按 origin 生效，与请求来自哪个
+- AC#12：竞争实例以同页面的第二个 rxio 实例代表。独占依赖 Web Locks 与 IndexedDB 标记，两者都按 origin 生效，与请求来自哪个
   标签页无关；浏览器里没有跨进程访问同一 IndexedDB 的路径。
 - AC#14（保留已由阶段 C 关闭）：`scope: { database: 'included', externalFiles: 'excluded' }` 是库级常量，写入结果与 manifest 并在往返测试中断言；
   README 与 `RxDBBackupResult` 的 TSDoc 说明外置文件须另行备份。没有在启用 `rxio-plugin-storage` 的库上实跑一遍。
@@ -282,8 +282,8 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
   manifest → 每个条目一个条目头帧加若干数据帧 → 结束标记。数据帧不超过 `RXIO_BACKUP_CHUNK_SIZE`（64 KiB），JSON 帧不超过 64 KiB；
   读取方拒绝超限帧。结束标记记录条目数、文件字节数，以及此前全部归档字节的 SHA-256。
 - **manifest 与兼容性**：`format` / `formatVersion`、`scope`、adapter（名称、引擎、完整引擎版本、引擎数据兼容键、扩展、源存储）、
-  RxDB 版本、system schema 版本、change-codec 版本、schema 指纹、加密认证域。比较项为 adapter 名、引擎、兼容键、两个内部版本、
-  schema 指纹，扩展只要求目标提供归档用到的全部；RxDB 版本、完整引擎版本、源存储与创建时间只记录不比较。
+  rxio 版本、system schema 版本、change-codec 版本、schema 指纹、加密认证域。比较项为 adapter 名、引擎、兼容键、两个内部版本、
+  schema 指纹，扩展只要求目标提供归档用到的全部；rxio 版本、完整引擎版本、源存储与创建时间只记录不比较。
 - **schema 指纹**：用户实体的 `namespace` / `name` / `tableName` / `extends` / 属性 / 计算属性 / 关系 / 索引等存储相关字段，
   经规范化 JSON（键按码点排序、丢弃展示文案、bigint / 日期 / 二进制带类型标签）后 SHA-256，与实体声明顺序无关；系统实体不参与。
 - **成功提交边界**：备份在输出端 `close()` resolve 后才返回；恢复到内存目标时返回一个只能被指定库领取一次的句柄，
@@ -332,7 +332,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
   PGlite 探针是一个完整的内存 PGlite 实例，关掉之后 WASM 堆何时还给操作系统取决于 GC 与内核，与操作是否叠在一起不确定，
   所以操作本身在探针被桩掉的 host 上量，探针单独量；最坏情况按两者之和计（备份 1536、恢复 1792）。
 
-- **支持矩阵（阶段 C）**：只承诺同一 adapter、同一 RxDB 版本线的组合：system schema / change-codec 版本取 `RXIO_SYSTEM_SCHEMA_VERSION` / `RXIO_CHANGE_CODEC_VERSION` 的当前值（manifest 按相等比较，低版本客户端产出的归档恢复时报 `incompatible_archive`，见 [`backup-manifest.ts`](../../../packages/rxio/src/backup/backup-manifest.ts) 的 `assertRxDBBackupCompatible`），归档格式 1、桌面协议 2（`DESKTOP_HOST_PROTOCOL_VERSION`）。
+- **支持矩阵（阶段 C）**：只承诺同一 adapter、同一 rxio 版本线的组合：system schema / change-codec 版本取 `RXIO_SYSTEM_SCHEMA_VERSION` / `RXIO_CHANGE_CODEC_VERSION` 的当前值（manifest 按相等比较，低版本客户端产出的归档恢复时报 `incompatible_archive`，见 [`backup-manifest.ts`](../../../packages/rxio/src/backup/backup-manifest.ts) 的 `assertRxDBBackupCompatible`），归档格式 1、桌面协议 2（`DESKTOP_HOST_PROTOCOL_VERSION`）。
 
   | adapter           | 源 / 目标存储                | 运行环境                                   | 引擎 / 必需扩展                                          | 跨 OS                                     |
   | ----------------- | ---------------------------- | ------------------------------------------ | -------------------------------------------------------- | ----------------------------------------- |

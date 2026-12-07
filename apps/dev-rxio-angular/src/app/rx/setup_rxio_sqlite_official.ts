@@ -16,7 +16,7 @@ let rxdb: RxDB | null | undefined;
 
 export default () => {
   const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  if (!isBrowser) throw new Error('RxDB setup requires a browser platform');
+  if (!isBrowser) throw new Error('rxio setup requires a browser platform');
 
   const baseHref = inject(APP_BASE_HREF);
 

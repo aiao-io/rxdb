@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "//": "阶段 A（US-216）起，协议端点由 RxDB 引擎（pglite memory）实现，因此新增 workspace 依赖。「零第三方依赖」属性随依赖引入消失（README「零依赖」一节在阶段 B 修订）。",
+  "//": "阶段 A（US-216）起，协议端点由 rxio 引擎（pglite memory）实现，因此新增 workspace 依赖。「零第三方依赖」属性随依赖引入消失（README「零依赖」一节在阶段 B 修订）。",
   "dependencies": {
     "@aiao/rxio": "workspace:*",
     "@aiao/rxio-adapter-pglite": "workspace:*",

@@ -138,7 +138,7 @@ describe('useSyncState', () => {
     const second = createFixture();
     first.hub.reportOutboxCount(1);
     second.hub.reportOutboxCount(20);
-    const databaseRef = shallowRef<RxDB | undefined>(first.rxdb);
+    const databaseRef = shallowRef<rxio | undefined>(first.rxdb);
     const { state, wrapper } = mountWithProvider(databaseRef);
     expect(state().pendingCount.value).toBe(1);
 
@@ -158,7 +158,7 @@ describe('useSyncState', () => {
     const first = createFixture();
     const second = createFixture();
     second.hub.reportOutboxCount(3);
-    const databaseRef = shallowRef<RxDB | undefined>(first.rxdb);
+    const databaseRef = shallowRef<rxio | undefined>(first.rxdb);
     const { state } = mountWithProvider(databaseRef);
 
     databaseRef.value = undefined;
@@ -183,6 +183,6 @@ describe('useSyncState', () => {
   // 没有库就没有同步状态可言。这里不返回一份「一切正常」的默认值：
   // 那会把「面板没接上」伪装成「没有待推变更」，恰好是最需要出声的时候不出声。
   it('没有 provider 时抛错，不返回伪造的正常态', () => {
-    expect(() => mount(createSetupHarness(() => useSyncState()))).toThrow(/RxDB instance not found/);
+    expect(() => mount(createSetupHarness(() => useSyncState()))).toThrow(/rxio instance not found/);
   });
 });

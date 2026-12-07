@@ -79,7 +79,7 @@ test.describe('打包态 app:// 入口下面板说明不可注入的原因（US-
       // ① 结论仍在，且**没有**掉进「已授权但永远转圈」那个假象里。
       expect(panel, `面板正文：《${panel}》`).toContain('does not support extension injection');
       expect(panel, 'app:// 下不该出现等待连接态 —— 那说明状态被伪装成了 granted').not.toContain(
-        'Waiting for RxDB connection'
+        'Waiting for rxio connection'
       );
 
       // ② 原因给全：合法 scheme 集逐个列出。

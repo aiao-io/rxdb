@@ -4,8 +4,8 @@
   <div class="hero bg-base-200 min-h-screen">
     <div class="hero-content text-center">
       <div class="max-w-md">
-        <h1 class="text-5xl font-bold">Aiao RxDB</h1>
-        <p class="py-6">Local-first application with RxDB</p>
+        <h1 class="text-5xl font-bold">Aiao rxio</h1>
+        <p class="py-6">Local-first application with rxio</p>
 
         <div class="card bg-base-100 w-full shadow-xl">
           <div class="card-body items-center text-center">

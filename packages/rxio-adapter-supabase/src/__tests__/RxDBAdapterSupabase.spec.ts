@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
 
-describe('RxDB Supabase 适配器', () => {
+describe('rxio Supabase 适配器', () => {
   let rxdb: RxDB;
   let adapter: RxDBAdapterSupabase;
 

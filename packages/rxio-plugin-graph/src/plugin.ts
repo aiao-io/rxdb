@@ -35,7 +35,7 @@ export class RxDBPluginGraph extends RxDBPluginBase implements IRxDBPlugin {
 }
 
 declare module '@aiao/rxio' {
-  interface RxDB {
+  interface rxio {
     graph: RxDBPluginGraph;
   }
   /**

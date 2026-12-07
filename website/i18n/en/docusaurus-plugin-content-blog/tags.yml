@@ -1,7 +1,7 @@
 rxdb:
-  label: RxDB
+  label: rxio
   permalink: /rxdb
-  description: Updates and thoughts related to the RxDB project
+  description: Updates and thoughts related to the rxio project
 
 Local-first:
   label: Local-first

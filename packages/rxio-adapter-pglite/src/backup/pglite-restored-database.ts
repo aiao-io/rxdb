@@ -49,7 +49,7 @@ export class PGliteRestoredDatabase {
    */
   assertAdoptableBy(rxdb: RxDB, extensions: readonly string[]): void {
     if (rxdb !== this.#rxdb) {
-      throw new RxDBBackupError('invalid_state', 'Restored PGlite database belongs to a different RxDB instance', {
+      throw new RxDBBackupError('invalid_state', 'Restored PGlite database belongs to a different rxio instance', {
         details: { field: 'rxdb', expected: this.#rxdb.config.dbName, actual: rxdb.config.dbName }
       });
     }
@@ -81,7 +81,7 @@ export class PGliteRestoredDatabase {
   #assertClaim(dbName: string, extensions: readonly string[]): PGlite {
     const expectedDbName = this.#rxdb.config.dbName;
     if (dbName !== expectedDbName) {
-      throw new RxDBBackupError('invalid_state', 'Restored PGlite database belongs to a different RxDB instance', {
+      throw new RxDBBackupError('invalid_state', 'Restored PGlite database belongs to a different rxio instance', {
         details: { field: 'dbName', expected: expectedDbName, actual: dbName }
       });
     }

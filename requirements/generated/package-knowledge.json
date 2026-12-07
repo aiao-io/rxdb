@@ -99,7 +99,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 适配器，把数据落到 **Electron 应用私有目录里的真实文件**。本包提供两个并列的适配器，可同时注册：",
+        "description": "rxio 适配器，把数据落到 **Electron 应用私有目录里的真实文件**。本包提供两个并列的适配器，可同时注册：",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/adapters",
         "hosts": [
@@ -163,7 +163,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB HTTP 适配器 — 让**你自己的 REST API** 充当 QueryCache 的远端事实源。",
+        "description": "rxio HTTP 适配器 — 让**你自己的 REST API** 充当 QueryCache 的远端事实源。",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/adapters/http",
         "hosts": [
@@ -186,7 +186,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rxio-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，",
+        "description": "实验性的微信 / 抖音 / 支付宝小程序单连接 rxio adapter。它复用 `rxio-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/adapters",
         "hosts": [
@@ -221,7 +221,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 适配器，使用 PGlite 在浏览器中运行 PostgreSQL。",
+        "description": "rxio 适配器，使用 PGlite 在浏览器中运行 PostgreSQL。",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/adapters/pglite",
         "hosts": [
@@ -344,7 +344,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB SQLite 适配器，基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm)。",
+        "description": "rxio SQLite 适配器，基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm)。",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/adapters/sqlite-wasm",
         "hosts": [
@@ -406,7 +406,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB Supabase 适配器 — 基于 PostgreSQL 的远程同步实现。",
+        "description": "rxio Supabase 适配器 — 基于 PostgreSQL 的远程同步实现。",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/adapters/supabase",
         "hosts": [
@@ -435,7 +435,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 适配器，把数据落到 **Tauri 应用私有目录里的真实 SQLite 文件**。",
+        "description": "rxio 适配器，把数据落到 **Tauri 应用私有目录里的真实 SQLite 文件**。",
         "framework": null,
         "homepage": null,
         "hosts": [
@@ -463,7 +463,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 适配器，使用 wa-sqlite 在浏览器中运行 SQLite。",
+        "description": "rxio 适配器，使用 wa-sqlite 在浏览器中运行 SQLite。",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/adapters",
         "hosts": [
@@ -497,7 +497,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "Angular 框架集成库，为 Angular 应用提供 RxDB 支持。基于 Angular Signals 实现响应式数据流。",
+        "description": "Angular 框架集成库，为 Angular 应用提供 rxio 支持。基于 Angular Signals 实现响应式数据流。",
         "framework": "angular",
         "homepage": "https://rxdb.aiao.io/docs/frameworks/angular",
         "hosts": [
@@ -529,7 +529,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 客户端代码生成器，从实体定义生成 JavaScript 实体入口和 TypeScript 声明。",
+        "description": "rxio 客户端代码生成器，从实体定义生成 JavaScript 实体入口和 TypeScript 声明。",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/client-generator",
         "hosts": [
@@ -555,7 +555,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 与浏览器 DevTools Extension 之间的开发期连接器。它通过当前页面的 `window.postMessage` 发送事件、数据库摘要、实体查询结果和分支操作结果。",
+        "description": "rxio 与浏览器 DevTools Extension 之间的开发期连接器。它通过当前页面的 `window.postMessage` 发送事件、数据库摘要、实体查询结果和分支操作结果。",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/devtools",
         "hosts": [
@@ -575,7 +575,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "框架无关的 RxDB 实体模型核心库：从实体元数据（`EntityMetadata`）派生表单、详情页、可编辑表格与可视化查询构建器所需的全部纯逻辑，并配套 VTable 表格运行时基础设施。",
+        "description": "框架无关的 rxio 实体模型核心库：从实体元数据（`EntityMetadata`）派生表单、详情页、可编辑表格与可视化查询构建器所需的全部纯逻辑，并配套 VTable 表格运行时基础设施。",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs",
         "hosts": [
@@ -1272,7 +1272,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 本地工作树与提交历史插件：把「未提交的改动」与「提交历史」作为一等概念加进 `@aiao/rxio`。",
+        "description": "rxio 本地工作树与提交历史插件：把「未提交的改动」与「提交历史」作为一等概念加进 `@aiao/rxio`。",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/getting-started",
         "hosts": [
@@ -1406,7 +1406,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB Workspace 插件为**尚未入库的 NEW 实体草稿**提供本地恢复能力：草稿保存在内存和 IndexedDB 中，并通过 BroadcastChannel 同步同源标签页。刷新或重开页面后，草稿会自动恢复，可继续编辑、保存或丢弃。",
+        "description": "rxio Workspace 插件为**尚未入库的 NEW 实体草稿**提供本地恢复能力：草稿保存在内存和 IndexedDB 中，并通过 BroadcastChannel 同步同源标签页。刷新或重开页面后，草稿会自动恢复，可继续编辑、保存或丢弃。",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/collaboration",
         "hosts": [
@@ -1490,7 +1490,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 测试资源包，集中放测试实体、跨 adapter 契约套件、跨框架行为夹具和可复用的测试辅助函数。",
+        "description": "rxio 测试资源包，集中放测试实体、跨 adapter 契约套件、跨框架行为夹具和可复用的测试辅助函数。",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/frameworks",
         "hosts": [
@@ -1863,7 +1863,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 适配器，把数据落到 **Electron 应用私有目录里的真实文件**。本包提供两个并列的适配器，可同时注册：",
+        "description": "rxio 适配器，把数据落到 **Electron 应用私有目录里的真实文件**。本包提供两个并列的适配器，可同时注册：",
         "framework": null,
         "homepage": "https://rxio.aiao.io/docs/adapters",
         "hosts": [
@@ -1927,7 +1927,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB HTTP 适配器 — 让**你自己的 REST API** 充当 QueryCache 的远端事实源。",
+        "description": "rxio HTTP 适配器 — 让**你自己的 REST API** 充当 QueryCache 的远端事实源。",
         "framework": null,
         "homepage": "https://rxio.aiao.io/docs/adapters/http",
         "hosts": [
@@ -1950,7 +1950,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rxio-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，",
+        "description": "实验性的微信 / 抖音 / 支付宝小程序单连接 rxio adapter。它复用 `rxio-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，",
         "framework": null,
         "homepage": "https://rxio.aiao.io/docs/adapters",
         "hosts": [
@@ -1985,7 +1985,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 适配器，使用 PGlite 在浏览器中运行 PostgreSQL。",
+        "description": "rxio 适配器，使用 PGlite 在浏览器中运行 PostgreSQL。",
         "framework": null,
         "homepage": "https://rxio.aiao.io/docs/adapters/pglite",
         "hosts": [
@@ -2108,7 +2108,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB SQLite 适配器，基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm)。",
+        "description": "rxio SQLite 适配器，基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm)。",
         "framework": null,
         "homepage": "https://rxio.aiao.io/docs/adapters/sqlite-wasm",
         "hosts": [
@@ -2170,7 +2170,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB Supabase 适配器 — 基于 PostgreSQL 的远程同步实现。",
+        "description": "rxio Supabase 适配器 — 基于 PostgreSQL 的远程同步实现。",
         "framework": null,
         "homepage": "https://rxio.aiao.io/docs/adapters/supabase",
         "hosts": [
@@ -2199,7 +2199,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 适配器，把数据落到 **Tauri 应用私有目录里的真实 SQLite 文件**。",
+        "description": "rxio 适配器，把数据落到 **Tauri 应用私有目录里的真实 SQLite 文件**。",
         "framework": null,
         "homepage": null,
         "hosts": [
@@ -2227,7 +2227,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 适配器，使用 wa-sqlite 在浏览器中运行 SQLite。",
+        "description": "rxio 适配器，使用 wa-sqlite 在浏览器中运行 SQLite。",
         "framework": null,
         "homepage": "https://rxio.aiao.io/docs/adapters",
         "hosts": [
@@ -2342,7 +2342,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "Angular 框架集成库，为 Angular 应用提供 RxDB 支持。基于 Angular Signals 实现响应式数据流。",
+        "description": "Angular 框架集成库，为 Angular 应用提供 rxio 支持。基于 Angular Signals 实现响应式数据流。",
         "framework": "angular",
         "homepage": "https://rxio.aiao.io/docs/frameworks/angular",
         "hosts": [
@@ -2374,7 +2374,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 客户端代码生成器，从实体定义生成 JavaScript 实体入口和 TypeScript 声明。",
+        "description": "rxio 客户端代码生成器，从实体定义生成 JavaScript 实体入口和 TypeScript 声明。",
         "framework": null,
         "homepage": "https://rxio.aiao.io/docs/client-generator",
         "hosts": [
@@ -2400,7 +2400,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 与浏览器 DevTools Extension 之间的开发期连接器。它通过当前页面的 `window.postMessage` 发送事件、数据库摘要、实体查询结果和分支操作结果。",
+        "description": "rxio 与浏览器 DevTools Extension 之间的开发期连接器。它通过当前页面的 `window.postMessage` 发送事件、数据库摘要、实体查询结果和分支操作结果。",
         "framework": null,
         "homepage": "https://rxio.aiao.io/docs/devtools",
         "hosts": [
@@ -2420,7 +2420,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "框架无关的 ICU 客户端国际化运行时，语言偏好与目录覆盖存入本地 RxDB。",
+        "description": "框架无关的 ICU 客户端国际化运行时，语言偏好与目录覆盖存入本地 rxio。",
         "framework": null,
         "homepage": "https://rxio.aiao.io/docs/plugins",
         "hosts": [
@@ -2504,7 +2504,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "框架无关的 RxDB 实体模型核心库：从实体元数据（`EntityMetadata`）派生表单、详情页、可编辑表格与可视化查询构建器所需的全部纯逻辑，并配套 VTable 表格运行时基础设施。",
+        "description": "框架无关的 rxio 实体模型核心库：从实体元数据（`EntityMetadata`）派生表单、详情页、可编辑表格与可视化查询构建器所需的全部纯逻辑，并配套 VTable 表格运行时基础设施。",
         "framework": null,
         "homepage": "https://rxio.aiao.io/docs",
         "hosts": [
@@ -3379,7 +3379,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 本地工作树与提交历史插件：把「未提交的改动」与「提交历史」作为一等概念加进 `@aiao/rxio`。",
+        "description": "rxio 本地工作树与提交历史插件：把「未提交的改动」与「提交历史」作为一等概念加进 `@aiao/rxio`。",
         "framework": null,
         "homepage": "https://rxio.aiao.io/docs/getting-started",
         "hosts": [
@@ -3513,7 +3513,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB Workspace 插件为**尚未入库的 NEW 实体草稿**提供本地恢复能力：草稿保存在内存和 IndexedDB 中，并通过 BroadcastChannel 同步同源标签页。刷新或重开页面后，草稿会自动恢复，可继续编辑、保存或丢弃。",
+        "description": "rxio Workspace 插件为**尚未入库的 NEW 实体草稿**提供本地恢复能力：草稿保存在内存和 IndexedDB 中，并通过 BroadcastChannel 同步同源标签页。刷新或重开页面后，草稿会自动恢复，可继续编辑、保存或丢弃。",
         "framework": null,
         "homepage": "https://rxio.aiao.io/docs/collaboration",
         "hosts": [
@@ -3597,7 +3597,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 测试资源包，集中放测试实体、跨 adapter 契约套件、跨框架行为夹具和可复用的测试辅助函数。",
+        "description": "rxio 测试资源包，集中放测试实体、跨 adapter 契约套件、跨框架行为夹具和可复用的测试辅助函数。",
         "framework": null,
         "homepage": "https://rxio.aiao.io/docs/frameworks",
         "hosts": [

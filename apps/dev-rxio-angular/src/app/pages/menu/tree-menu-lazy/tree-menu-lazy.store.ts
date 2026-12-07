@@ -37,7 +37,7 @@ export const HISTORY = new InjectionToken<HistoryScopeAPI>('HISTORY');
 
 function resolveEntityClass<C extends TreeMenuEntityConstructor>(value: unknown): C {
   if (typeof value !== 'function' || !('findAll' in value) || typeof value.findAll !== 'function') {
-    throw new TypeError('ENTITY_CLASS must be an RxDB entity constructor');
+    throw new TypeError('ENTITY_CLASS must be an rxio entity constructor');
   }
   return value as C;
 }

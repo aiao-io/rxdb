@@ -39,7 +39,7 @@ async function seedSearchParityData(db: RxDB) {
 
 export default () => {
   const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  if (!isBrowser) throw new Error('RxDB setup requires a browser platform');
+  if (!isBrowser) throw new Error('rxio setup requires a browser platform');
   const baseHref = inject(APP_BASE_HREF);
   if (rxdb) return rxdb;
   const startupReady: Promise<unknown> = inject(ApplicationInitStatus).donePromise;

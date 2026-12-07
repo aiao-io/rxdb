@@ -26,9 +26,9 @@ describe('benchmarks 目录', () => {
   });
 
   it('界面装饰文案与清理诊断均按语言解析', () => {
-    expect(zh.t('app.footer', { adapter: 'wa-sqlite' })).toBe('RxDB Benchmarks · 本地优先数据基础设施 · wa-sqlite ·');
+    expect(zh.t('app.footer', { adapter: 'wa-sqlite' })).toBe('rxio Benchmarks · 本地优先数据基础设施 · wa-sqlite ·');
     expect(en.t('app.footer', { adapter: 'wa-sqlite' })).toBe(
-      'RxDB Benchmarks · local-first data infrastructure · wa-sqlite ·'
+      'rxio Benchmarks · local-first data infrastructure · wa-sqlite ·'
     );
     expect(zh.t('results.awaitingRun')).toBe('等待运行 · 空闲');
     expect(en.t('results.awaitingRun')).toBe('awaiting run · idle');

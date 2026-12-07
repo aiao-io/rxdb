@@ -12,7 +12,7 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock('@aiao/rxio', async importOriginal => ({
   ...(await importOriginal<typeof import('@aiao/rxio')>()),
-  RxDB: vi.fn(function (options: unknown) {
+  rxio: vi.fn(function (options: unknown) {
     state.constructed.push(options);
     return {
       use: (plugin: unknown) => void state.plugins.push(plugin),

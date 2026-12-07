@@ -1238,7 +1238,7 @@ export default function WorkingTreePage(): React.JSX.Element {
                       Edit Todo data
                     </Link>
                     <Link className='gd-menu-row' onClick={closeRepoMenu} to='/home'>
-                      Back to RxDB Demo
+                      Back to rxio Demo
                     </Link>
                   </div>
                 </>

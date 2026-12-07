@@ -435,8 +435,8 @@ describe('RxDBAdapterSqliteBase', () => {
   // RxDB.connect() 的顺序是：adapter.connect() → 建表/系统迁移/水位线。就绪门若只看
   // 「适配器自己连上了没」，那么这两步之间到达的**外部**写会立刻入队执行，打在还没建出来的表上
   // （实测症状：`no such table: public$xxx`，e2e 里表现为偶发的写失败弹窗）。
-  describe('就绪门：RxDB 引导窗口', () => {
-    it('适配器已连上但 RxDB 建表未完成时，外部写必须等引导结束再入队', async () => {
+  describe('就绪门：rxio 引导窗口', () => {
+    it('适配器已连上但 rxio 建表未完成时，外部写必须等引导结束再入队', async () => {
       let finishBootstrap!: () => void;
       const bootstrap = new Promise<void>(resolve => {
         finishBootstrap = resolve;
@@ -462,7 +462,7 @@ describe('RxDBAdapterSqliteBase', () => {
       expect(executedSqls(client).some(sql => sql.includes('INSERT INTO "public$todo"'))).toBe(true);
     });
 
-    it('引导期事务跳过就绪门，不等 RxDB.connect() 自己', async () => {
+    it('引导期事务跳过就绪门，不等 rxio.connect() 自己', async () => {
       const rxdb = createRxdbMock();
       // RxDB.connect() 尚未 settle —— 引导期调用若也去等它，就是等自己
       vi.mocked(rxdb.connect).mockReturnValue(new Promise<never>(() => undefined) as never);
@@ -474,7 +474,7 @@ describe('RxDBAdapterSqliteBase', () => {
       await expect(adapter.bootstrapTransaction(async tx => tx.execute('SELECT 1'), false)).resolves.toBeDefined();
     });
 
-    it('connect 未完成时 rawQuery 不得再等 RxDB.connect()（插件 install 窗口）', async () => {
+    it('connect 未完成时 rawQuery 不得再等 rxio.connect()（插件 install 窗口）', async () => {
       const rxdb = createRxdbMock();
       vi.mocked(rxdb.connect).mockReturnValue(new Promise<never>(() => undefined) as never);
       const client = createClient();
@@ -831,7 +831,7 @@ describe('RxDBAdapterSqliteBase', () => {
       expect.soft(sqls.filter(sql => sql.includes('COMMIT'))).toHaveLength(2);
     });
 
-    it('BEGIN 监听器抛错后应该解除真实 RxDB 的事件缓冲', async () => {
+    it('BEGIN 监听器抛错后应该解除真实 rxio 的事件缓冲', async () => {
       const rxdb = new RxDB({
         dbName: 'sqlite-core-begin-listener-failure',
         entities: [Todo],

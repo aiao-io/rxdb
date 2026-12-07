@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "description": "RxDB performance benchmarks for SQLite adapter (React version)",
+  "description": "rxio performance benchmarks for SQLite adapter (React version)",
   "scripts": {
     "dev": "vite",
     "build": "pnpm run typecheck && vite build",

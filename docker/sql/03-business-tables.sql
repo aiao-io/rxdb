@@ -566,7 +566,7 @@ BEGIN
 END $$;
 
 -- ============================================
--- 7. 启用 RxDB Sync (Change Tracking)
+-- 7. 启用 rxio Sync (Change Tracking)
 -- ============================================
 DO $$
 BEGIN

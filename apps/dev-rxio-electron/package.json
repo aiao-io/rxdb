@@ -2,7 +2,7 @@
   "name": "dev-rxio-electron",
   "productName": "DevRxDBElectron",
   "version": "0.1.0",
-  "description": "Aiao RxDB Electron Development App",
+  "description": "Aiao rxio Electron Development App",
   "main": "src-electron/main.js",
   "author": {
     "name": "Aiao Team"

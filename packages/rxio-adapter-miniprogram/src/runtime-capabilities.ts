@@ -91,7 +91,7 @@ export function assertMiniProgramHostCapabilities(
 ): void {
   const missing = listMiniProgramHostCapabilities(host, options).filter(capability => !capability.available);
   if (missing.length === 0) return;
-  throw new Error(`${host.displayName}运行时缺少 RxDB 必需能力: ${missing.map(item => item.name).join(', ')}`);
+  throw new Error(`${host.displayName}运行时缺少 rxio 必需能力: ${missing.map(item => item.name).join(', ')}`);
 }
 
 /**

@@ -17,10 +17,10 @@ export const getRxDBChangeKey = <T extends IRxDBChange>(change: T) =>
 export const parseRxDBChangeKey = (entityKey: string) => {
   const first = entityKey.indexOf(':');
   const second = entityKey.indexOf(':', first + 1);
-  if (first < 1 || second < first + 2) throw new TypeError(`Invalid RxDB change key: ${entityKey}`);
+  if (first < 1 || second < first + 2) throw new TypeError(`Invalid rxio change key: ${entityKey}`);
   const namespace = entityKey.slice(0, first);
   const entity = entityKey.slice(first + 1, second);
   const identity = entityKey.slice(second + 1);
-  if (!identity) throw new TypeError(`Invalid RxDB change key: ${entityKey}`);
+  if (!identity) throw new TypeError(`Invalid rxio change key: ${entityKey}`);
   return [namespace, entity, parseRxDBEntityIdentityKey(identity)] as const;
 };

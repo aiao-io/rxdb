@@ -46,7 +46,7 @@ describe('rxio.provider', () => {
       expectTypeOf(provideRxDB).toEqualTypeOf<(source: RxDBSource) => EnvironmentProviders>();
     });
 
-    it('should provide RxDB instance using factory function', () => {
+    it('should provide rxio instance using factory function', () => {
       const mockRxDB = createMockRxDB();
       const factory = vi.fn(() => mockRxDB);
 
@@ -69,7 +69,7 @@ describe('rxio.provider', () => {
       expect((providers as unknown as { ɵproviders: unknown[] }).ɵproviders).toBeDefined();
     });
 
-    it('should allow injecting RxDB in components', () => {
+    it('should allow injecting rxio in components', () => {
       const mockRxDB = createMockRxDB();
 
       @Component({
@@ -88,7 +88,7 @@ describe('rxio.provider', () => {
       expect(fixture.componentInstance.rxdb).toBe(mockRxDB);
     });
 
-    it('should throw error when RxDB is not provided', () => {
+    it('should throw error when rxio is not provided', () => {
       @Component({
         selector: 'rxdb-test-no-provider',
         template: '<div>Test</div>'
@@ -192,7 +192,7 @@ describe('rxio.provider', () => {
       });
 
       TestBed.runInInjectionContext(() => {
-        expect(() => useRxDB()).toThrow(/RxDB is not ready yet/);
+        expect(() => useRxDB()).toThrow(/rxio is not ready yet/);
         expect(useRxDBOptional()).toBeUndefined();
       });
     });
@@ -273,7 +273,7 @@ describe('rxio.provider', () => {
   });
 
   describe('injectRxDB (via inject)', () => {
-    it('should inject RxDB instance in injection context', () => {
+    it('should inject rxio instance in injection context', () => {
       const mockRxDB = createMockRxDB();
 
       TestBed.configureTestingModule({
@@ -302,7 +302,7 @@ describe('rxio.provider', () => {
   });
 
   describe('component usage', () => {
-    it('should allow using RxDB in component constructor', () => {
+    it('should allow using rxio in component constructor', () => {
       const mockRxDB = createMockRxDB();
 
       @Component({
@@ -325,7 +325,7 @@ describe('rxio.provider', () => {
       expect(fixture.componentInstance.hasRxDB).toBe(true);
     });
 
-    it('should allow using RxDB in services', () => {
+    it('should allow using rxio in services', () => {
       const mockRxDB = createMockRxDB();
 
       TestBed.configureTestingModule({

@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-plugin-search",
   "version": "0.0.28",
-  "description": "Reactive full-text search plugin for Aiao RxDB, backed by SQLite FTS5 or PostgreSQL tsvector.",
+  "description": "Reactive full-text search plugin for Aiao rxio, backed by SQLite FTS5 or PostgreSQL tsvector.",
   "homepage": "https://rxio.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

@@ -23,7 +23,7 @@ function resolveEntityClass<C extends FileTreeEntityConstructor>(value: unknown)
     !('findAll' in value) ||
     typeof value.findAll !== 'function'
   ) {
-    throw new TypeError('FILE_ENTITY_CLASS must be an RxDB entity constructor');
+    throw new TypeError('FILE_ENTITY_CLASS must be an rxio entity constructor');
   }
   return value as C;
 }

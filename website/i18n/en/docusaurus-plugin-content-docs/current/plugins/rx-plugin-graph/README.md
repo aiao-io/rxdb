@@ -1,6 +1,6 @@
 # @aiao/rxio-plugin-graph
 
-`@aiao/rxio-plugin-graph` adds graph modeling, edge storage, and neighbor and path queries to RxDB.
+`@aiao/rxio-plugin-graph` adds graph modeling, edge storage, and neighbor and path queries to rxio.
 
 It fits these scenarios:
 

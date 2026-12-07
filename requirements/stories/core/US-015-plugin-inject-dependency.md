@@ -164,7 +164,7 @@ INV-1～INV-7 与 D1～D5 对两个阶段同时生效，是本故事的唯一真
 ## 调度器采用目标纪元，不照搬 Cordis Fiber
 
 Cordis `Fiber._setEpoch()` / `_reload()` / `_unload()` 的可迁移部分是“最新目标最终胜出”的单飞算法，不是它的
-`Context` 或完整宿主模型。RxDB 调度器必须冻结以下行为：
+`Context` 或完整宿主模型。rxio 调度器必须冻结以下行为：
 
 - 每个插件维护一个由依赖实例身份组成的 `targetEpoch`，同一时间最多一个 `install` 或 scope dispose 过渡；
 - 依赖在 `install()` 未 settle 时消失：等待该 install settle，释放已经登记的 scope，丢弃该 epoch 的成功结果，不能短暂标记

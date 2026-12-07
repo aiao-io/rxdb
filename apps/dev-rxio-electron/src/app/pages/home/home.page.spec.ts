@@ -56,7 +56,7 @@ describe('HomePage', () => {
   it('离开首页后不再替已销毁的页面重读分支', async () => {
     const fake = createFakeRxDB();
     const injector = createInjector({
-      RxDB: fake.rxdb,
+      rxio: fake.rxdb,
       ElectronService: { isElectron: false },
       LocalDatabaseService: {
         backend: signal('wa-sqlite'),

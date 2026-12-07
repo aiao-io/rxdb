@@ -673,7 +673,7 @@ describe('DevToolsConnector boundaries', () => {
     connector.init(first, firstMetadata);
     const firstListenerCount = listenerCount(first);
 
-    expect(() => connector.init(second, secondMetadata)).toThrow(/single RxDB instance/i);
+    expect(() => connector.init(second, secondMetadata)).toThrow(/single rxio instance/i);
     expect(secondMetadata).not.toHaveBeenCalled();
     expect(listenerCount(second)).toBe(0);
     expect(listenerCount(first)).toBe(firstListenerCount);

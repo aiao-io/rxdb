@@ -54,7 +54,7 @@ test.describe('英文浏览器的语言偏好', () => {
     const description = page.locator('meta[name="description"]');
     const englishHeading = page.getByRole('heading', { name: 'Get started with your workbench', exact: true });
     const englishDescription =
-      'A local-first, model-driven RxDB workbench for creating, editing, filtering, backing up and restoring data.';
+      'A local-first, model-driven rxio workbench for creating, editing, filtering, backing up and restoring data.';
     await expect(englishHeading).toBeVisible();
     await expect(language).toHaveAttribute('lang', 'en');
     await expect(page).toHaveTitle('Model-driven data workbench');
@@ -94,7 +94,7 @@ test.describe('工作台完整国际化', () => {
     await expect(page).toHaveTitle('Model-driven data workbench');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
-      'A local-first, model-driven RxDB workbench for creating, editing, filtering, backing up and restoring data.'
+      'A local-first, model-driven rxio workbench for creating, editing, filtering, backing up and restoring data.'
     );
     await expect(page.getByRole('link', { name: 'Workbench', exact: true })).toBeVisible();
     await expect(page.getByTestId('admin-menu').getByRole('link', { name: 'Asset categories' })).toBeVisible();

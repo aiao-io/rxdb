@@ -1,6 +1,6 @@
 # @aiao/rxio-angular
 
-Angular 框架集成库，为 Angular 应用提供 RxDB 支持。基于 Angular Signals 实现响应式数据流。
+Angular 框架集成库，为 Angular 应用提供 rxio 支持。基于 Angular Signals 实现响应式数据流。
 
 ## 功能特性
 
@@ -27,7 +27,7 @@ pnpm add @aiao/rxio @aiao/rxio-angular
 
 ## 使用
 
-### 注册 RxDB
+### 注册 rxio
 
 `provideRxDB` 接受 `RxDBSource`：实例、`Promise`，或返回二者之一的工厂。三个框架包收的是同一个联合类型。
 

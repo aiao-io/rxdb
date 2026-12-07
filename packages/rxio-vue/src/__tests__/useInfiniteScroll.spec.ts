@@ -362,7 +362,7 @@ describe('useInfiniteScroll', () => {
     const firstPage = new BehaviorSubject([new ScrollEntity('first-db')]);
     firstDatabase.findByCursor.mockReturnValue(firstPage);
     secondDatabase.findByCursor.mockReturnValue(of([new ScrollEntity('second-db')]));
-    const databaseRef = shallowRef<RxDB | undefined>(firstDatabase.database);
+    const databaseRef = shallowRef<rxio | undefined>(firstDatabase.database);
 
     const { resource } = mountResource(databaseRef, createOptions('switch', 2));
     databaseRef.value = secondDatabase.database;
@@ -386,7 +386,7 @@ describe('useInfiniteScroll', () => {
       useInfiniteScroll(ScrollEntity, createOptions('missing', 2));
     });
 
-    expect(() => mount(Consumer)).toThrow('RxDB not provided. Make sure to call provideRxDB() in parent component.');
+    expect(() => mount(Consumer)).toThrow('rxio not provided. Make sure to call provideRxDB() in parent component.');
     expect(warning).toHaveBeenCalled();
   });
 
@@ -744,7 +744,7 @@ describe('useInfiniteScroll', () => {
       database.findByCursor.mockReturnValue(of([]));
 
       expect(() => mountResource(database.database, withCursor(broken))).toThrow(
-        /RxDB query options must contain serializable values/
+        /rxio query options must contain serializable values/
       );
     });
   });

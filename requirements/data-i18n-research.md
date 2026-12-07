@@ -22,7 +22,7 @@
 ### 2.1 Schema 与迁移
 
 实体使用 `@Entity` 元数据，已有缺失实体表补建与显式库级迁移机制。新增翻译实体与迁出既有文本列是两件事：
-后者需要搬迁、旧客户端兼容与回滚合同。证据入口是 [RxDB](../packages/rxio/src/RxDB.ts) 的建表与迁移流程。
+后者需要搬迁、旧客户端兼容与回滚合同。证据入口是 [rxio](../packages/rxio/src/RxDB.ts) 的建表与迁移流程。
 
 ### 2.2 同步
 
@@ -176,9 +176,9 @@ fallback 列表不重复、缺失翻译不丢主行，以及排序分页稳定�
 ## 参考
 
 - [US-910](stories/future/US-910-data-i18n.md)、[US-911](stories/future/US-911-client-i18n.md)、[客户端国际化研究](client-i18n-research.md)
-- [RxDB](../packages/rxio/src/RxDB.ts)、[SchemaManager](../packages/rxio/src/schema/SchemaManager.ts)
+- [rxio](../packages/rxio/src/RxDB.ts)、[SchemaManager](../packages/rxio/src/schema/SchemaManager.ts)
 - [pull-batch](../packages/rxio-plugin-sync/src/pull-batch.ts)、[cleanup-expired](../packages/rxio-plugin-sync/src/cleanup-expired.ts)
 - [搜索插件](../packages/rxio-plugin-search/src/plugin.ts)
-- [RxDB schema](https://rxdb.info/rxio-schema.html)
+- [RxDB schema](https://rxdb.info/rx-schema.html)
 - [localize_translate](https://hex.pm/packages/localize_translate/0.1.0/files/guides/translatable_database_systems.md)
 - [emdash i18n PR](https://github.com/emdash-cms/emdash/pull/916)

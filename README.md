@@ -1,6 +1,6 @@
 <div align="center">
 
-# RxDB
+# rxio
 
 [![PR CI](https://github.com/aiao-io/rxio/actions/workflows/pr.yml/badge.svg?branch=main)](https://github.com/aiao-io/rxio/actions/workflows/pr.yml)
 [![npm](https://img.shields.io/npm/v/@aiao/rxio)](https://www.npmjs.com/package/@aiao/rxio)
@@ -12,7 +12,7 @@
 
 > **Naming notice:** `@aiao/rxio` is a temporary npm package name. We’ll continue using it for a transition period before switching to a new name. We haven’t chosen a permanent name yet.
 >
-> **Acknowledgment:** Daniel Meyer’s [RxDB](https://rxdb.info), published as `rxdb` on npm, is a great project that inspired many of our ideas. Thank you, Daniel, for creating it. Our project is developed independently and is not affiliated with RxDB. It is neither a fork of RxDB nor a plugin for it.
+> **Acknowledgment:** Daniel Meyer’s [rxio](https://rxdb.info), published as `rxdb` on npm, is a great project that inspired many of our ideas. Thank you, Daniel, for creating it. Our project is developed independently and is not affiliated with RxDB. It is neither a fork of RxDB nor a plugin for it.
 
 This project is a TypeScript data layer for local-first applications. It combines SQL storage, reactive queries, entity management, and Angular, React, and Vue integrations. The current published baseline is `v0.0.28`, and the project is still evolving in the 0.x series. See the [release plan](requirements/release-plan.md) for the published scope and the next migration release.
 
@@ -32,11 +32,11 @@ Chinese readers can use the [简体中文 README](README.zh-CN.md).
 | React     | [rxio.aiao.io/demo/react](https://rxio.aiao.io/demo/react)     |
 | Vue       | [rxio.aiao.io/demo/vue](https://rxio.aiao.io/demo/vue)         |
 
-## What problem does RxDB solve?
+## What problem does rxio solve?
 
 Web applications often maintain database schemas, TypeScript types, state management, client-server communication, and offline behavior separately. A change in one layer then requires manual updates in several others.
 
-RxDB brings these concerns together around one model declaration. The same entity definition drives database access, queries, changes, generated client code, and UI integration. This is useful for offline-first applications, rich data models, and strongly typed teams working across multiple frameworks.
+rxio brings these concerns together around one model declaration. The same entity definition drives database access, queries, changes, generated client code, and UI integration. This is useful for offline-first applications, rich data models, and strongly typed teams working across multiple frameworks.
 
 ## Core capabilities
 

@@ -172,7 +172,7 @@ AC#1～3、AC#5 在 demo 产物上由 `dev-rxio-miniprogram:verify-dist` 断言�
 ### 包名与入口
 
 - 叫 `@aiao/rxio-taro`，对齐 `rxio-angular` / `rxio-react` / `rxio-vue` 的「rxdb-<宿主框架>」命名；**不叫** `rxio-plugin-taro`——
-  `rxio-plugin-*` 在本仓库专指实现 `IRxDBPlugin` 的 RxDB 插件，混用会让读者以为它能 `rxdb.use()`。
+  `rxio-plugin-*` 在本仓库专指实现 `IRxDBPlugin` 的 rxio 插件，混用会让读者以为它能 `rxdb.use()`。
 - 三个入口运行环境不同：`.` 与 `./vite`（Node，加载方式见「可行性结论」）与 `./runtime`（小程序逻辑层，阶段 B）。
   `./runtime` 不得引入 Node 内置模块；`.` / `./vite` 不得引入 adapter 的任何运行时入口（会拖进 sqlite-core / comlink），
   构建产物把 `node:` 内建全部外置。

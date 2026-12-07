@@ -54,7 +54,7 @@ describe('RxDBAdapterElectron', () => {
     expect(createAdapter('notes').name).toBe('sqlite-electron');
   });
 
-  it('derives the database file name from the RxDB database name', async () => {
+  it('derives the database file name from the rxio database name', async () => {
     const adapter = createAdapter('notes');
     expect(adapter.databaseName).toBe('notes.sqlite3');
     expect((await adapter.createTestClient()).resolvedLocation).toContain('notes.sqlite3');

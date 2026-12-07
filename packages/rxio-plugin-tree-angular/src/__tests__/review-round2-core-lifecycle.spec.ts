@@ -147,7 +147,7 @@ afterEach(async () => {
 });
 
 describe('R2-02 真实 core 注册与 Angular signal 契约', () => {
-  it('真实 RxDB 缺 Tree 插件时在 init 拒绝，不退化到普通仓储', () => {
+  it('真实 rxio 缺 Tree 插件时在 init 拒绝，不退化到普通仓储', () => {
     const core = createCoreFixture();
     const missing = new RxDB({
       dbName: 'review-round2-tree-missing',

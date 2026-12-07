@@ -35,7 +35,7 @@ describe('QueryConverter', () => {
       expect(query.rules).toHaveLength(1);
 
       const rule = query.rules[0];
-      expect('id' in rule).toBe(false); // RxDB Query 没有 id
+      expect('id' in rule).toBe(false); // rxio Query 没有 id
       expect('field' in rule && rule.field).toBe('name');
       expect('operator' in rule && rule.operator).toBe('=');
       expect('value' in rule && rule.value).toBe('test');

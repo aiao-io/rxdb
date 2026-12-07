@@ -5,8 +5,8 @@ export default function HomePage() {
     <div className='hero bg-base-200 min-h-screen'>
       <div className='hero-content text-center'>
         <div className='max-w-md'>
-          <h1 className='text-5xl font-bold'>Aiao RxDB</h1>
-          <p className='py-6'>Local-first application with RxDB</p>
+          <h1 className='text-5xl font-bold'>Aiao rxio</h1>
+          <p className='py-6'>Local-first application with rxio</p>
 
           <div className='card bg-base-100 w-full shadow-xl'>
             <div className='card-body items-center text-center'>

@@ -192,7 +192,7 @@ const clientIdHeader = (enabled: boolean, instance: RxDB): Record<string, string
 };
 
 /**
- * 把实例挂到 RxDB DevTools 连接器上，供 Chrome 扩展检查。
+ * 把实例挂到 rxio DevTools 连接器上，供 Chrome 扩展检查。
  *
  * @param instance - 本模块刚组装好的实例
  *

@@ -18,10 +18,10 @@ Undo/Redo 由 [@aiao/rxio-plugin-history](../plugins/rxio-plugin-history/README.
 
 ### 1. 时间边界限制
 
-**只能撤销 RxDB 初始化之后的数据变更。**
+**只能撤销 rxio 初始化之后的数据变更。**
 
-- RxDB 初始化之前的历史数据无变更记录，无法追踪和还原
-- 系统记录 RxDB 初始化时间作为 undo/redo 操作的起始边界
+- rxio 初始化之前的历史数据无变更记录，无法追踪和还原
+- 系统记录 rxio 初始化时间作为 undo/redo 操作的起始边界
 - 确保所有可撤销的操作都有完整的变更日志支持
 
 ### 2. 事务完整性

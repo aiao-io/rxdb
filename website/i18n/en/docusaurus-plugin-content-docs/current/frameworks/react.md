@@ -1,6 +1,6 @@
 # React integration
 
-`@aiao/rxio-react` connects RxDB to React through a provider and reactive Hooks.
+`@aiao/rxio-react` connects rxio to React through a provider and reactive Hooks.
 
 ## Install
 
@@ -25,7 +25,7 @@ export function AppRoot({ rxdb }: { rxdb: RxDB }) {
 
 ## Subscribe to an entity query
 
-Use the query Hooks from the package inside a component below the provider. The query result follows RxDB changes and is cleaned up with the component lifecycle.
+Use the query Hooks from the package inside a component below the provider. The query result follows rxio changes and is cleaned up with the component lifecycle.
 
 ```tsx
 import { useFind } from '@aiao/rxio-react';

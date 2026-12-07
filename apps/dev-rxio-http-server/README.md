@@ -6,7 +6,7 @@
 
 ## 依赖
 
-后端由 RxDB 引擎驱动：协议端点的读写走 `@aiao/rxio` 的 `Repository` / `EntityManager`，存储走
+后端由 rxio 引擎驱动：协议端点的读写走 `@aiao/rxio` 的 `Repository` / `EntityManager`，存储走
 `@aiao/rxio-adapter-pglite`（PostgreSQL 方言、WASM，Node 下主线程直跑），Recipe 的 schema 与查询逻辑
 来自共享模块 `@modules/recipes-domain`。`package.json` 声明了这三个 **workspace 依赖**：
 

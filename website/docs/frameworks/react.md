@@ -1,6 +1,6 @@
 # React 集成
 
-`@aiao/rxio-react` 提供了 React 集成，包括 Context Provider 和一系列响应式 Hooks，让你在 React 应用中轻松使用 RxDB。
+`@aiao/rxio-react` 提供了 React 集成，包括 Context Provider 和一系列响应式 Hooks，让你在 React 应用中轻松使用 rxio。
 
 ## 安装
 
@@ -12,7 +12,7 @@ npm install @aiao/rxio @aiao/rxio-react
 
 ### RxDBProvider
 
-使用 `RxDBProvider` 将 RxDB 实例注入到 React 组件树中：
+使用 `RxDBProvider` 将 rxio 实例注入到 React 组件树中：
 
 ```tsx
 import { RxDBProvider } from '@aiao/rxio-react';

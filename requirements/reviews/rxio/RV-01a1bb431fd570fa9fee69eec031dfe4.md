@@ -38,7 +38,7 @@ pr: null
 
 `packages/rxio/src/entity/primary-adapter.ts:104` 至 122 行按每个实体的生效配置计算 selection，None 无适配器时得到 kind=local、selection=null。整批只有此类实体时找不到非 null 项并抛错；混入继承库级配置的实体后，selections.find() 则取那一项而放行同一无适配器实体。单条 Repository 的 primary$ 只按 selectPrimaryAdapterKind 选择已有的 rxdb.localAdapter$，所以相同实体可以单条保存。
 
-真实 PGlite 内存后端、公共 RxDB 构造/connect 与 EntityManager 保存入口的有界复现：
+真实 PGlite 内存后端、公共 rxio 构造/connect 与 EntityManager 保存入口的有界复现：
 
 1. 注册 DisabledBatchRow、RegularBatchRow；库级 None + local:pglite，给前者设置 syncOverrides={type:None}。
 2. await new DisabledBatchRow({title:single}).save()，物理库有 single。

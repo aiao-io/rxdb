@@ -90,7 +90,7 @@ pr: null
   - 原修复方向不采用：PGRST202 也出现在 PostgREST schema cache 没刷新时，那时服务端已有分区实体，按非分区拉只读 `bucket IS NULL` 的日志（`docker/sql/02-rxio-sync-functions.sql:733`），会静默拉空并被缓存，正是「不加 fallback 兜底」要防的；
   - 子项成立：`checkRepositoryUpdates` 的分区分支逐分区没有错误处理，撤销分区的竞态下整体 reject，与拉取的逐分区降级（`packages/rxio-plugin-sync/src/bucketed-pull.ts:146-174`）不对称。它是一次性 Promise、下一次查询即恢复，定 P3；
   - 上一事件提到的 US-229 新 RPC 门控：比照 US-038 的「能力标志 + PGRST202 → `SupabaseConfigError`」是合理建议，属 US-229 的设计范围，不并入本记录。
-- 验证：静态阅读上述行号；对照 `git show main:docker/sql/02-rxio-sync-functions.sql` 与 `04`：`rxdb_pull_changes`、`rxdb_mutations` 在 main 上签名相同，旧服务端只缺分区那批函数；`rxdb_server_version()`（`docker/sql/04-rxio-utils-functions.sql:1413-1421`）返回的是 PostgreSQL 版本，不是 RxDB SQL 版本。
+- 验证：静态阅读上述行号；对照 `git show main:docker/sql/02-rxio-sync-functions.sql` 与 `04`：`rxdb_pull_changes`、`rxdb_mutations` 在 main 上签名相同，旧服务端只缺分区那批函数；`rxdb_server_version()`（`docker/sql/04-rxio-utils-functions.sql:1413-1421`）返回的是 PostgreSQL 版本，不是 rxio SQL 版本。
 - 剩余事项：按「修复方向」处理逐分区的 42501（P3，排期）；PGRST202 → 配置错误的映射可选。
 
 ### EV-01a212fb69747a2f942db42d9e1b116a：修复

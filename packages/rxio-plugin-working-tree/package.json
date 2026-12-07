@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-plugin-working-tree",
   "version": "0.0.28",
-  "description": "Local working tree and commit history for RxDB: capture uncommitted edits, review diffs, and commit them onto a branch.",
+  "description": "Local working tree and commit history for rxio: capture uncommitted edits, review diffs, and commit them onto a branch.",
   "homepage": "https://rxio.aiao.io/docs/getting-started",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

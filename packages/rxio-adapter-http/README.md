@@ -1,8 +1,8 @@
 # @aiao/rxio-adapter-http
 
-RxDB HTTP 适配器 — 让**你自己的 REST API** 充当 QueryCache 的远端事实源。
+rxio HTTP 适配器 — 让**你自己的 REST API** 充当 QueryCache 的远端事实源。
 
-作为 RxDB 的 **remote** 适配器使用：本地 SQLite 只做行缓存，读写都以远端为准。
+作为 rxio 的 **remote** 适配器使用：本地 SQLite 只做行缓存，读写都以远端为准。
 适合已有一套后端接口、不打算把数据库结构暴露给客户端的场景。
 
 > ⚠️ **v1 只支持 `SyncType.QueryCache`。** `pullChanges` / `mergeChanges` / `getChangeCount`
@@ -22,7 +22,7 @@ RxDB HTTP 适配器 — 让**你自己的 REST API** 充当 QueryCache 的远端
 
 ## 何时使用
 
-- 已有 REST / JSON API，想让它接进 RxDB 的响应式查询
+- 已有 REST / JSON API，想让它接进 rxio 的响应式查询
 - 远端权威、客户端只需要一层结构化行缓存
 - 不想把 SQL 或数据库结构暴露给客户端（请求体是 JSON `RuleGroup`，不是 SQL）
 

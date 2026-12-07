@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-plugin-workspace",
   "version": "0.0.28",
-  "description": "Staging, commit, and restore workflows for Aiao RxDB.",
+  "description": "Staging, commit, and restore workflows for Aiao rxio.",
   "homepage": "https://rxio.aiao.io/docs/collaboration",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

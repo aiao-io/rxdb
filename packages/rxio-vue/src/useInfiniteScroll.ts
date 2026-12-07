@@ -51,7 +51,7 @@ interface PageHandle<T> {
   readonly loadId: number | undefined;
 }
 
-const RXIO_NOT_PROVIDED_MESSAGE = 'RxDB not provided. Make sure to call provideRxDB() in parent component.';
+const RXIO_NOT_PROVIDED_MESSAGE = 'rxio not provided. Make sure to call provideRxDB() in parent component.';
 
 interface CursorRepository<T extends EntityType> {
   findByCursor: (options: EntityStaticType<T, 'findByCursorOptions'>) => Observable<InstanceType<T>[]>;
@@ -161,7 +161,7 @@ export function useInfiniteScroll<T extends EntityType>(
    * 带初始游标挂载会在 **setup 阶段**抛 `TypeError`，一次查询都发不出去。
    * 投影语义见 {@link createQueryOptionsKey}；React 侧共用同一实现。
    */
-  const optionsKey = computed(() => createQueryOptionsKey(resolvedOptions.value, 'RxDB query options'));
+  const optionsKey = computed(() => createQueryOptionsKey(resolvedOptions.value, 'rxio query options'));
   const allItems = computed(() => pages.value.flat().map(item => markRaw(item)));
 
   const clearSubscriptions = (): void => {

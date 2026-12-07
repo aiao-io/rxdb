@@ -88,7 +88,7 @@ v7 起探针走 adapter 包里的**正式支付宝 host**（`packages/rxio-adapt
 - **FS 失败返回错误对象，不抛**：`{ error: 10022, errorMessage }` 这类对象要自己判断。iOS 多一个 `message` 字段，文案与模拟器不同
 - **没有 `openSync` / `readSync` / `writeSync` / `truncateSync`**：只有整文件读写
 - **逻辑层拿不到任何随机源**：`my.getRandomValues` 不存在，`canIUse` 为 `false`，也没有 `crypto`
-- **逻辑层没有 `queueMicrotask`**：adapter 的能力预检把它列为硬依赖。按 v2 的 iOS 形态推演（`dist-smoke.spec.ts`），即使全局对象和 `BigInt` 都在，adapter 也会在打开库之前拒绝，报「缺少 RxDB 必需能力: queueMicrotask」；对照组补上它之后全部实验跑通
+- **逻辑层没有 `queueMicrotask`**：adapter 的能力预检把它列为硬依赖。按 v2 的 iOS 形态推演（`dist-smoke.spec.ts`），即使全局对象和 `BigInt` 都在，adapter 也会在打开库之前拒绝，报「缺少 rxio 必需能力: queueMicrotask」；对照组补上它之后全部实验跑通
 - **读回的 `ArrayBuffer` 可能来自别的 realm**：`instanceof ArrayBuffer` 不可靠，探针改用 `Object.prototype.toString` 判断
 
 模拟器 v3 最初的结果（四轮逐字段一致）：`prepare` 拿不到真实全局对象，核心包模块顶层撞上 `BigInt is not defined`，adapter 一步都没跑。

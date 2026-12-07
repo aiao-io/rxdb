@@ -1,10 +1,10 @@
 ---
 name: aiao-rxio
-description: Aiao RxDB（@aiao/rxio）包选型、槽位组合、插件时序与事务规则，覆盖 v0.0.28 发布范围。
+description: Aiao rxio（@aiao/rxio）包选型、槽位组合、插件时序与事务规则，覆盖 v0.0.28 发布范围。
 license: MIT
 ---
 
-# Aiao RxDB 组合指南
+# Aiao rxio 组合指南
 
 事实摘要：`77952fa27f04c68905801c0d2f94ec76efbf81349e4d355527a662450f05db3d`。由事实源、manifest、插件源码与已验证样例生成，仅列 v0.0.28 已发布包。
 

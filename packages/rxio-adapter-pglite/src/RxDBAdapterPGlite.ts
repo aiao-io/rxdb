@@ -1167,7 +1167,7 @@ export class RxDBAdapterPGlite extends RxDBAdapterLocalBase implements IRxDBAdap
 
   #assertWritable(): void {
     if (this.#lifecycle_state === 'bootstrap' || this.#lifecycle_state === 'ready') return;
-    throw new RxdbAdapterPGliteError(`RxDB adapter is ${this.#lifecycle_state} and requires reconnect.`);
+    throw new RxdbAdapterPGliteError(`rxio adapter is ${this.#lifecycle_state} and requires reconnect.`);
   }
 
   /**

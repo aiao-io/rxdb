@@ -153,7 +153,7 @@ export const useRepositoryQuery = <T extends EntityType, TOptions, RT>(
 
   // 选项的内容 key：watch 直接比较引用会漏掉 reactive/ref 的原地改动，
   // 也会把结构等价的新引用当成新查询。getter 在 watch 内求值，Vue 依赖追踪不丢。
-  const optionsKey = () => createQueryOptionsKey(getOptionsValue(), 'RxDB query options');
+  const optionsKey = () => createQueryOptionsKey(getOptionsValue(), 'rxio query options');
 
   // EntityType / method 是 setup 期捕获的入参，一次 setup 内不会变，无需作为 watch 源
   watch(
@@ -225,7 +225,7 @@ export const useRepositoryQuery = <T extends EntityType, TOptions, RT>(
 
             // 仅在开发环境输出错误
             if (import.meta.env.DEV) {
-              console.error(`RxDB query error in ${String(method)}:`, err);
+              console.error(`rxio query error in ${String(method)}:`, err);
             }
           },
           complete: () => {

@@ -1,6 +1,6 @@
 # Vue 集成
 
-`@aiao/rxio-vue` 提供了 Vue 3 集成，包括一系列响应式 Composables，让你在 Vue 应用中轻松使用 RxDB。
+`@aiao/rxio-vue` 提供了 Vue 3 集成，包括一系列响应式 Composables，让你在 Vue 应用中轻松使用 rxio。
 
 ## 安装
 
@@ -10,7 +10,7 @@ npm install @aiao/rxio @aiao/rxio-vue
 
 ## 核心概念
 
-### 提供 RxDB 实例
+### 提供 rxio 实例
 
 `provideRxDB` 底层是 Vue 的 `provide`，只能在**组件的 setup 中**调用 —— 在 `createApp()` 之后的模块顶层调用没有活动组件实例，Vue 会告警且什么也不会被提供。放在会渲染业务组件的祖先组件里：
 
@@ -36,9 +36,9 @@ provideRxDB(rxdb);
 </template>
 ```
 
-### 注入 RxDB 实例
+### 注入 rxio 实例
 
-在组件中使用 `injectRxDB` 获取 RxDB 实例：
+在组件中使用 `injectRxDB` 获取 rxio 实例：
 
 ```typescript
 import { injectRxDB } from '@aiao/rxio-vue';

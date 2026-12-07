@@ -178,7 +178,7 @@ describe('generated symbol collisions', () => {
     });
   });
 
-  it('rejects a public entity and namespace that emit the same RxDB member', () => {
+  it('rejects a public entity and namespace that emit the same rxio member', () => {
     const generator = new RxDBClientGenerator();
     generator.addEntity(createEntity('Tenant'));
     generator.addEntity(createEntity('User', { namespace: 'Tenant' as Lowercase<string> }));
@@ -186,15 +186,15 @@ describe('generated symbol collisions', () => {
     expectCollision(generator, {
       entity: 'User',
       symbol: 'Tenant',
-      sources: ['entity "Tenant" RxDB interface member', 'namespace "Tenant" RxDB interface member']
+      sources: ['entity "Tenant" rxio interface member', 'namespace "Tenant" rxio interface member']
     });
   });
 
   it.each([
-    ['EntityType', 'fixed RxDB import "EntityType"'],
-    ['IEntity', 'fixed RxDB import "IEntity"'],
-    ['RuleGroupBase', 'fixed RxDB import "RuleGroupBase"'],
-    ['UUID', 'fixed RxDB import "UUID"'],
+    ['EntityType', 'fixed rxio import "EntityType"'],
+    ['IEntity', 'fixed rxio import "IEntity"'],
+    ['RuleGroupBase', 'fixed rxio import "RuleGroupBase"'],
+    ['UUID', 'fixed rxio import "UUID"'],
     ['Observable', 'fixed RxJS import "Observable"']
   ] as const)('rejects entity %s colliding with a fixed declaration import', (name, importSource) => {
     const generator = new RxDBClientGenerator();
@@ -217,7 +217,7 @@ describe('generated symbol collisions', () => {
       expectCollision(generator, {
         entity: name,
         symbol: name,
-        sources: [`fixed RxDB import "${name}"`, `entity declaration "${name}"`]
+        sources: [`fixed rxio import "${name}"`, `entity declaration "${name}"`]
       });
     }
   );

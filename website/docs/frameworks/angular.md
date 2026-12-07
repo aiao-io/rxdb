@@ -1,6 +1,6 @@
 # Angular 集成
 
-`@aiao/rxio-angular` 提供了 Angular 集成，包括服务注入、响应式信号 (Signals) 和指令，让你在 Angular 应用中轻松使用 RxDB。
+`@aiao/rxio-angular` 提供了 Angular 集成，包括服务注入、响应式信号 (Signals) 和指令，让你在 Angular 应用中轻松使用 rxio。
 
 ## 安装
 
@@ -10,9 +10,9 @@ npm install @aiao/rxio @aiao/rxio-angular
 
 ## 核心概念
 
-### 提供 RxDB 实例
+### 提供 rxio 实例
 
-使用 `provideRxDB` 在应用或模块级别提供 RxDB 实例。参数是 `RxDBSource` —— 实例、`Promise`，或返回二者之一的工厂；工厂在注入上下文中执行：
+使用 `provideRxDB` 在应用或模块级别提供 rxio 实例。参数是 `RxDBSource` —— 实例、`Promise`，或返回二者之一的工厂；工厂在注入上下文中执行：
 
 ```typescript
 import { ApplicationConfig } from '@angular/core';

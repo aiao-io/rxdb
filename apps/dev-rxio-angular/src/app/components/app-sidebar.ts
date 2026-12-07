@@ -24,7 +24,7 @@ import { BranchManager } from './branch-manager';
           (click)="app.toggleSidebar()"
         >
           <svg [lucideIcon]="Database" size="16"></svg>
-          <span id="logo-name">RxDB</span>
+          <span id="logo-name">rxio</span>
         </button>
       </div>
       <button

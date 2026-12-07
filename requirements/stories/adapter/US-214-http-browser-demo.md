@@ -1,6 +1,6 @@
 ---
 id: US-214
-title: HTTP 适配器浏览器端到端 demo（Angular 前端 + RxDB/PGlite 参考后端）
+title: HTTP 适配器浏览器端到端 demo（Angular 前端 + rxio/PGlite 参考后端）
 status: Done
 priority: Medium
 epic: epic-004-future-features
@@ -23,9 +23,9 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** 打算把自己的 REST 后端接上 `@aiao/rxio-adapter-http`、并在**浏览器里**跑 RxDB 的开发者
+**作为** 打算把自己的 REST 后端接上 `@aiao/rxio-adapter-http`、并在**浏览器里**跑 rxio 的开发者
 **我想要** 一个能一键起起来的完整 demo——Angular 前端（`SyncType.QueryCache` + wa-sqlite 行缓存）
-打一个由 **RxDB + PGlite 持久化**的 node 后端，两端**不同源**，页面上能看见每一次真实请求
+打一个由 **rxio + PGlite 持久化**的 node 后端，两端**不同源**，页面上能看见每一次真实请求
 **以便** 我在写自己的后端之前，先有一份**照抄就能跑**的参考实现，并且那些 vitest 用例结构上
 够不到的浏览器现实（CORS 预检、`ETag` 要显式暴露才读得到、离线降级、孤儿行清理）
 在 demo 里当场发生、当场看见，而不是等我上线后自己踩。
@@ -35,7 +35,7 @@ INVEST 检查清单:
 ### In Scope
 
 - **`apps/dev-rxio-http-server`**：node 后端，`node:http` 路由，按 `http-protocol.md` 实现七个端点，
-  数据**真落盘**。当前由 RxDB 引擎 + pglite 实现（见 [US-216](./US-216-server-side-rxio.md)）：`where` 由引擎翻译成
+  数据**真落盘**。当前由 rxio 引擎 + pglite 实现（见 [US-216](./US-216-server-side-rxio.md)）：`where` 由引擎翻译成
   参数化 SQL，不再有手写的翻译模块；原 `node:sqlite` 方案的 AC#1 / #3 / #6 与 AC#17 的模块断言按下文「当前验收归属」解释
 - **`apps/dev-rxio-http`**：Angular 前端，`SyncType.QueryCache` + `remote: {adapter:'http'}` +
   `local: {adapter:'wa-sqlite'}`，handlers 走 `createRestHandlers()`
@@ -52,7 +52,7 @@ INVEST 检查清单:
   跨源读不到 ETag 时应不应该告警而不是静默降级），本故事只把症状冻结成用例并记为
   「→ 另开 US」，不动已按 `stable` 发布的包。同 US-213 的处置口径（[roadmap 约束 13](../../roadmap.md#排期约束)）
 - **把 demo 后端做成可发布产物或"官方 SDK"**。它是 `apps/` 下的参考实现，不进 `dist`、不发 npm
-- **在 demo 内另建存储抽象层或 SQL 翻译器**。方言与查询交给 RxDB 引擎；不在参考后端复制一份
+- **在 demo 内另建存储抽象层或 SQL 翻译器**。方言与查询交给 rxio 引擎；不在参考后端复制一份
   `Store` 或已由引擎承担的 SQL 生成逻辑
 - **真实身份认证**。auth hook 返回一个固定的假 token，后端只校验它存在；接 IdP 是另一件事
 - **Full / Filter 同步**。v1 的 HTTP 适配器只支持 `QueryCache`
@@ -83,7 +83,7 @@ INVEST 检查清单:
 
 | 本故事原 AC                                       | 当前契约与验收归属                                                                                                                  |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| #1 的零依赖、`node:sqlite` 与 `.data/demo.sqlite` | [US-216](./US-216-server-side-rxio.md) A1 / B3 / B6：RxDB + PGlite 初始化、dataDir 重启持久化，README 如实声明依赖；服务端口仍为 4301 |
+| #1 的零依赖、`node:sqlite` 与 `.data/demo.sqlite` | [US-216](./US-216-server-side-rxio.md) A1 / B3 / B6：rxio + PGlite 初始化、dataDir 重启持久化，README 如实声明依赖；服务端口仍为 4301 |
 | #3 的手写 `RuleGroup` 翻译与 `?` 绑定             | US-216 A2 / B5：经 Repository 查询，既有协议断言继续通过；手写 `rule-group-to-sql.ts` 已删除                                        |
 | #6 的 reset / seed 落点                           | US-216 B2：控制入口适配当前存储层，两次 reset 读出的 250 行逐字节相同                                                               |
 | #17 的 `rule-group-to-sql.ts` 单测                | US-216 B5：移除翻译模块，保留后端协议回归、浏览器 e2e 与受影响项目门禁                                                              |
@@ -165,9 +165,9 @@ demo 后端两处落地定形：`?pageMode=token` 走不了 `createRestHandlers(
 "不进 `dist`"的文件变成 app 的依赖。**两份独立实现本身也是证据**：协议若只有一种实现方式能跑通，
 它就不是协议。
 
-### 后端选型：`node:http` + RxDB 引擎（pglite），不引入服务端框架
+### 后端选型：`node:http` + rxio 引擎（pglite），不引入服务端框架
 
-后端路由用 `node:http`，存储与查询由 RxDB 引擎承担（[US-216](./US-216-server-side-rxio.md)）：
+后端路由用 `node:http`，存储与查询由 rxio 引擎承担（[US-216](./US-216-server-side-rxio.md)）：
 `@aiao/rxio` + `@aiao/rxio-adapter-pglite` + 共享模块 `@modules/recipes-domain`，三者都是 workspace 包，
 不是外部第三方库。不引入 express / fastify / knex 中的任何一个：
 
@@ -293,7 +293,7 @@ COEP `require-corp` 会给跨源响应再叠一层策略判定——**推断**�
 | A    | `apps/dev-rxio-http-server/project.json`                            | 新增：`serve` / `seed` / `reset` / `lint` / `test` / `typecheck` targets       |
 | A    | `apps/dev-rxio-http-server/package.json`                            | 新增；现声明 3 个 workspace 依赖（US-216），AC#1 的「依赖为空」是阶段 A 口径   |
 | A    | `apps/dev-rxio-http-server/src/server.ts`                           | 新增：`node:http` 路由，七端点 + `__control`                                   |
-| A    | `apps/dev-rxio-http-server/src/db.ts`                               | 已由 US-216 删除；现为 `rxio-store.ts`（RxDB + pglite 装配）                     |
+| A    | `apps/dev-rxio-http-server/src/db.ts`                               | 已由 US-216 删除；现为 `rxio-store.ts`（rxio + pglite 装配）                     |
 | A    | `apps/dev-rxio-http-server/src/rule-group-to-sql.ts`                | 已由 US-216 删除；翻译职责回到引擎                                             |
 | A    | `apps/dev-rxio-http-server/src/__tests__/rule-group-to-sql.spec.ts` | 已由 US-216 删除                                                               |
 | A    | `apps/dev-rxio-http-server/src/seed.ts`                             | 新增：确定性 250 行种子；`reset` 删文件重建                                    |

@@ -115,7 +115,7 @@ INVEST 检查清单:
 | #15     | `website/docs/adapters/supabase.md` 的「日志同步只对已登录身份开放」「适用边界」「非 main 分支按所有者写入」「从旧版本升级」「实时同步」与两处已知限制                                                                                                                                                                           |
 | #16     | SQL 回归的生产段落连续执行两次生产权限脚本，`production-grants-idempotent` 断言策略、触发器各一份且权限符合生产模型                                                                                                                                                                                                              |
 | #17     | `review-regressions.spec.ts`「change notifications need a signed-in session」：anon 令牌、新式 publishable key、非 JSON 载荷、无令牌四种都不订阅且 10 秒内不重试，登录后再连接才订阅，service_role 照常订阅；真栈 `realtime-notifications.spec.ts`「只拿 anon key 的适配器连接时不订阅通知，也不反复重试」                       |
-| #18     | SQL 回归 `sync-access-upgrade`：`prepare_sync_access_upgrade` 把 RxDB 对象退回升级前的样子并建好收紧权限的业务表，按迁移指南的顺序 `\i` 四份文件后，`test_sync_access_upgrade` 逐项比对业务表权限并核对生产模型                                                                                                                  |
+| #18     | SQL 回归 `sync-access-upgrade`：`prepare_sync_access_upgrade` 把 rxio 对象退回升级前的样子并建好收紧权限的业务表，按迁移指南的顺序 `\i` 四份文件后，`test_sync_access_upgrade` 逐项比对业务表权限并核对生产模型                                                                                                                  |
 | #19     | `run-supabase-sql-security-regressions.sh` 的 `sync-access-upgrade-atomic`：与迁移指南相同的 `psql --single-transaction` 命令，在生产权限脚本之前注入失败，同一次执行最前面建的哨兵表不留下                                                                                                                                      |
 | #20     | SQL 回归 `branch-ownership` 的 `backfill_legacy_branch_owners`（迁移指南第 3 步的查询与补登语句）与 `test_branch_owner_backfill`                                                                                                                                                                                                 |
 
@@ -132,7 +132,7 @@ INVEST 检查清单:
 - **校验放在写日志的唯一入口**：非 main 日志只经 `rxdb_insert_changes` 落库（`SECURITY DEFINER`，只接受 `rxdb_mutations` 的调用），所有者校验放在这里，再加上 `rxdb_enable_sync_for_branch`，覆盖全部非 main 写入。
 - **通知按语句聚合**：`realtime.send` 每次调用都开一个子事务并吞掉错误（只发 WARNING）。按行触发时一次推 1000 条就有 1000 个子事务，超过 64 个会让快照子事务溢出、拖慢并发查询；所以用语句级触发器，每 200 条变更聚合成一条通知。通知在推送事务内发出，事务回滚就不会发。广播触发器函数是 `SECURITY DEFINER`：`realtime` schema 的使用权只属于 Supabase 内置角色，不能转授给自定义角色。
 - **远端事件只带 `id`**：远端实体事件只被 sync 插件用来累计可拉取条数（`setupSyncListeners` 按分支过滤，不读载荷），`QueryManager` 不监听远端事件，所以去掉载荷不影响同步结果；devtools 面板看到的远端事件不再带字段。
-- **生产升级不重跑 01**：01 末尾给开发与测试库的 `GRANT ALL ON ALL TABLES IN SCHEMA public` 作用于此刻 public 下的全部表，生产权限脚本只收回 RxDB 自己的对象，业务表被放宽的权限收不回来。所以升级用增量脚本，只补所有者表与发布变化。`ON_ERROR_STOP` 只让 psql 遇错停下，此前已提交的语句不会撤销（[psql 文档](https://www.postgresql.org/docs/current/app-psql.html)），四份文件因此放进 `--single-transaction`。
+- **生产升级不重跑 01**：01 末尾给开发与测试库的 `GRANT ALL ON ALL TABLES IN SCHEMA public` 作用于此刻 public 下的全部表，生产权限脚本只收回 rxio 自己的对象，业务表被放宽的权限收不回来。所以升级用增量脚本，只补所有者表与发布变化。`ON_ERROR_STOP` 只让 psql 遇错停下，此前已提交的语句不会撤销（[psql 文档](https://www.postgresql.org/docs/current/app-psql.html)），四份文件因此放进 `--single-transaction`。
 - **旧分支补登按分支 ID 写**：只随推送上行的祖先分支没有 `rxdb_branch` 登记行，从 `rxdb_branch` 取 ID 的补登语句对它们插入零行。待补登列表与 `rxdb_claim_branch` 判「旧分支」的口径一致：登记过，或写过日志。
 
 ## 实现文件

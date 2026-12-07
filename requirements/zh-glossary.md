@@ -34,9 +34,9 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 | 钉住契约 / 钉死状态 / 钉在一起 | 约束或固定 / 卡死或锁死 / 绑定或保持一致 | 测试契约、并发状态、两个值的关联不是同一语义                                                                                                                                                                                        |
 | 吃掉数据                       | 替换数据 / 抹掉数据                      | 只有确定是占位符替换或数据丢失时才使用对应词                                                                                                                                                                                        |
 | 占着资源                       | 占用资源                                 | 文件句柄、连接、队列等资源；普通叙述可保留“占着”                                                                                                                                                                                    |
-| 挂在 RxDB 上                   | 注册到 RxDB / 由 RxDB 持有               | 分别表达注册关系和生命周期归属                                                                                                                                                                                                      |
+| 挂在 rxio 上                   | 注册到 rxio / 由 rxio 持有               | 分别表达注册关系和生命周期归属                                                                                                                                                                                                      |
 | 清了再连                       | 清理后重连                               | 仅在实际命中该短语时改                                                                                                                                                                                                              |
-| 缓存区                         | 暂存区                                   | 仅在谈 Git 自身的 index / staging 时用。RxDB **不实现**暂存区（已在 [epic-006 非目标](./epics/epic-006-working-tree-commits.md#非目标) 裁决），`Index*` 前缀禁止新增；「缓存区」另会与草稿缓存、`QueryCache` 和保留词「缓冲区」撞车 |
+| 缓存区                         | 暂存区                                   | 仅在谈 Git 自身的 index / staging 时用。rxio **不实现**暂存区（已在 [epic-006 非目标](./epics/epic-006-working-tree-commits.md#非目标) 裁决），`Index*` 前缀禁止新增；「缓存区」另会与草稿缓存、`QueryCache` 和保留词「缓冲区」撞车 |
 
 ### 🟡 可改可不改
 
@@ -57,7 +57,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 | 词                 | 出处                 | 理由                                                           |
 | ------------------ | -------------------- | -------------------------------------------------------------- |
 | 纪元               | rxdb / utils         | 一次 `init() → #shutdown()` 的连接生命周期                     |
-| 宿主               | 多个项目             | `host` 的上下文译法；需说明是 RxDB、应用、DOM 元素还是桌面进程 |
+| 宿主               | 多个项目             | `host` 的上下文译法；需说明是 rxio、应用、DOM 元素还是桌面进程 |
 | 活查询             | rxdb / rxio-test       | 项目内既有术语（live query）                                   |
 | 同步水位线         | rxdb / supabase      | 每个实体的 `sinceId` 游标                                      |
 | 迁移执行标记       | rxdb                 | `rxdb_migration.name` 中已执行的迁移集合                       |
@@ -149,7 +149,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 ### `packages/rxio-plugin-graph`
 
 - 词：已拆掉的纪元、**挂在 rxdb 上**
-- 🔴 “挂在 RxDB 上”按语境改“注册到 RxDB”或“由 RxDB 持有”。
+- 🔴 “挂在 rxio 上”按语境改“注册到 rxio”或“由 rxio 持有”。
 - 🟢 纪元 保留
 
 ### `packages/rxio-adapter-http`
@@ -189,7 +189,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 | 术语         | 锚点                                                                          | 最小解释                                                              |
 | ------------ | ----------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | 纪元         | `RxDB.#ensure_connection_scope()` / `#release_connection_scope()`             | 一次 `init() → #shutdown()` 的完整连接生命周期；作用域不跨纪元复用    |
-| 宿主         | `IRxDBPlugin.install(scope)` 或具体 `host` 类型                               | 说明宿主是谁：RxDB 实例、应用、DOM 元素或桌面进程，不使用全局单一定义 |
+| 宿主         | `IRxDBPlugin.install(scope)` 或具体 `host` 类型                               | 说明宿主是谁：rxio 实例、应用、DOM 元素或桌面进程，不使用全局单一定义 |
 | 认领执行权   | `runMigrations()` / `MIGRATION_CLAIM_RETRIES`（`system/migration-runner.ts`） | 通过唯一键 `INSERT` 竞争迁移执行权；冲突时整批回滚并重试              |
 | 同步水位线   | `RxDBAdapterRemoteBase.pullChangesBatch` 的 `PullBatchRequest.sinceId`        | 某个实体已处理到的远程 change ID，不包含该 ID 本身                    |
 | 迁移执行标记 | `rxdb_migration.name`                                                         | 已成功执行的迁移名称集合，不等同于同步水位线                          |

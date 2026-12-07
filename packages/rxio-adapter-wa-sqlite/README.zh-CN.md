@@ -1,6 +1,6 @@
 # @aiao/rxio-adapter-wa-sqlite
 
-RxDB 适配器，使用 wa-sqlite 在浏览器中运行 SQLite。
+rxio 适配器，使用 wa-sqlite 在浏览器中运行 SQLite。
 
 ## 功能特性
 

@@ -72,7 +72,7 @@ The QueryCache entity identifier `queryCacheEntityIdentifier(namespace, entity)`
 When only this package is installed and the history plugin is forgotten, this package stays in `waiting` and never installs — once the dependency source settles, the host names it once:
 
 ```
-[RxDB] Plugin 'sync' is not installed: unsatisfied dependencies [plugin:history]
+[rxio] Plugin 'sync' is not installed: unsatisfied dependencies [plugin:history]
 ```
 
 The pullable count on the `syncState` panel is maintained by this package: remote adapters call `syncState.requestPullableRefresh()` after a realtime subscription recovers, and this package picks it up and calls `refreshPullableCount()`. Without this package, that reading is simply unmaintained — which is the truth, not zero.

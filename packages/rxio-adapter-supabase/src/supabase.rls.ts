@@ -81,13 +81,13 @@ export function resolveRlsCheckTables(
 export function formatRlsRpcError(rpcName: string, message?: string | null): string {
   const detail = message?.trim() || 'unknown error';
   if (/does not exist/i.test(detail)) {
-    return `[RxDB Supabase] RLS self-check skipped because RPC "${rpcName}" is not installed. Apply docker/sql/04-rxio-utils-functions.sql or set rlsCheck=false if you intentionally manage RLS verification elsewhere.`;
+    return `[rxio Supabase] RLS self-check skipped because RPC "${rpcName}" is not installed. Apply docker/sql/04-rxio-utils-functions.sql or set rlsCheck=false if you intentionally manage RLS verification elsewhere.`;
   }
-  return `[RxDB Supabase] Failed to verify RLS via RPC "${rpcName}": ${detail}`;
+  return `[rxio Supabase] Failed to verify RLS via RPC "${rpcName}": ${detail}`;
 }
 
 export function formatRlsUnexpectedError(error: unknown): string {
-  return `[RxDB Supabase] Failed to verify RLS: ${error instanceof Error ? error.message : String(error)}`;
+  return `[rxio Supabase] Failed to verify RLS: ${error instanceof Error ? error.message : String(error)}`;
 }
 
 export function handleRlsCheckFailure(message: string, mode: 'warn' | 'throw'): void {

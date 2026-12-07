@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxio-plugin-storage",
   "version": "0.0.28",
-  "description": "File and quota storage plugin for Aiao RxDB.",
+  "description": "File and quota storage plugin for Aiao rxio.",
   "homepage": "https://rxio.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rxio/issues"

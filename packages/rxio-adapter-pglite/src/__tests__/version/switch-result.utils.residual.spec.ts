@@ -117,7 +117,7 @@ describe('switch-result.utils residual id normalization', () => {
         inserts: new Map(),
         updates: new Map()
       })
-    ).rejects.toThrow(/Invalid (RxDB change|switch entity) key/);
+    ).rejects.toThrow(/Invalid (rxio change|switch entity) key/);
 
     await expect(
       convertSwitchResultToSql(adapter, {

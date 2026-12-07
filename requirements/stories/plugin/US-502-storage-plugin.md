@@ -21,10 +21,10 @@ tags: [plugin, storage, opfs, remote-cache]
 
 | #   | 前置条件                    | 操作                      | 预期结果                                          | 状态 |
 | --- | --------------------------- | ------------------------- | ------------------------------------------------- | ---- |
-| 1   | Storage 插件已安装          | 上传文件                  | 文件存储到 OPFS，元数据写入 RxDB                  | ✅   |
+| 1   | Storage 插件已安装          | 上传文件                  | 文件存储到 OPFS，元数据写入 rxio                  | ✅   |
 | 2   | OPFS 中有文件               | 下载文件                  | showSaveFilePicker / `<a>` 回退                   | ✅   |
 | 3   | OPFS 中有图片               | 预览图片                  | 生成临时 Object URL，含 dispose()                 | ✅   |
-| 4   | RxDB 元数据管理             | 查询文件列表              | 元数据通过 StorageFileMeta 管理                   | ✅   |
+| 4   | rxio 元数据管理             | 查询文件列表              | 元数据通过 StorageFileMeta 管理                   | ✅   |
 | 5   | 离线状态                    | 访问文件                  | 从 OPFS 本地读取，无需网络                        | ✅   |
 | 6   | 插件遵循 `IRxDBPlugin` 接口 | 通过 factory 注册         | 符合插件架构规范                                  | ✅   |
 | 7   | 目录管理                    | 创建/重命名目录           | OPFS 目录正确操作，路径规范化                     | ✅   |
@@ -40,7 +40,7 @@ tags: [plugin, storage, opfs, remote-cache]
 ## 技术笔记
 
 - 本地存储：OPFS (Origin Private File System) 高性能读写
-- 元数据：`StorageFileMeta` 实体（name/mimeType/size/opfsPath/contentVersion），RxDB 管理，`opfs_path` 唯一索引
+- 元数据：`StorageFileMeta` 实体（name/mimeType/size/opfsPath/contentVersion），rxio 管理，`opfs_path` 唯一索引
 - 插件接口：`IRxDBPlugin` + `RxDBPluginBase`
 - 离线优先：完全离线可用；`StorageFileMeta` 实体声明 `SyncType.None`（本地专属），metadata 不上行到远端
 - Object URL 管理：`ObjectUrlRegistry` 追踪活跃 URL，`destroy()` 时全部释放
@@ -50,8 +50,8 @@ tags: [plugin, storage, opfs, remote-cache]
 
 - API 签名：`fetch(opfsPath: string, options: { url: string; mimeType?: string }): Promise<Blob>`，`url` **必传**（调用方维护，不从 meta 反查）
 - 策略：**OPFS-first**。先按 `opfsPath` 查 `StorageFileMeta`，命中即从 OPFS 读 Blob 返回；未命中则 `globalThis.fetch(url)` 下载 → 写入 OPFS → upsert `StorageFileMeta` → 返回 Blob
-- 元数据始终落盘：未命中分支**必然**在 RxDB 中创建/更新 `StorageFileMeta`，确保「meta 在 storage 里」这一前提成立；不引入新字段（无 `remoteUrl`）
-- Blob 与 meta 都不参与同步：远程缓存策略**只覆盖单机 OPFS**，blob 二进制不走 RxDB attachments；其他设备需要同名 opfsPath 时，由各端调用方独立 `fetch(opfsPath, { url })`
+- 元数据始终落盘：未命中分支**必然**在 rxio 中创建/更新 `StorageFileMeta`，确保「meta 在 storage 里」这一前提成立；不引入新字段（无 `remoteUrl`）
+- Blob 与 meta 都不参与同步：远程缓存策略**只覆盖单机 OPFS**，blob 二进制不走 rxio attachments；其他设备需要同名 opfsPath 时，由各端调用方独立 `fetch(opfsPath, { url })`
 - 缓存语义：**永久缓存**。不做 ETag/TTL 失效；需主动 `delete(fileId)` 或 `clear(path?)` 才刷新。后续若需 revalidate 走独立 story
 - 离线检测：通过 `navigator.onLine === false` 或 fetch 抛 `TypeError`（网络失败）判定离线，统一映射为 `StorageOfflineError`
 - 错误类型（新增导出）：

@@ -81,7 +81,7 @@ describe('pendingRows', () => {
 });
 
 describe('attachmentId', () => {
-  it('订单项挂分类的关联行 id 与 RxDB 派生的一致：中间表、两端外键名同 supabase/orders-demo.sql', () => {
+  it('订单项挂分类的关联行 id 与 rxio 派生的一致：中间表、两端外键名同 supabase/orders-demo.sql', () => {
     const itemId = '0190f3a2-0000-7000-8000-000000000001';
     const categoryId = '0190f3a2-0000-7000-8000-000000000002';
 

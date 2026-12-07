@@ -213,7 +213,7 @@ const resetQueryMocks = (): void => {
   );
 };
 
-describe('RxDB Vue repository hooks', () => {
+describe('rxio Vue repository hooks', () => {
   beforeEach(() => {
     resetQueryMocks();
   });
@@ -573,7 +573,7 @@ describe('RxDB Vue repository hooks', () => {
       const options = { key: 'bad', mode: (() => 'value') as unknown as QueryMode };
 
       expect(() => inScope(() => useFind(TestEntity, options))).toThrow(
-        /RxDB query options must contain serializable values/
+        /rxio query options must contain serializable values/
       );
     });
   });

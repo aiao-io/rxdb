@@ -82,7 +82,7 @@ const assertTargetDisconnected = (rxdb: RxDB): void => {
     })
     .unsubscribe();
   if (!connected) return;
-  throw new RxDBBackupError('target_busy', `RxDB "${rxdb.config.dbName}" is already connected`, {
+  throw new RxDBBackupError('target_busy', `rxio "${rxdb.config.dbName}" is already connected`, {
     details: { field: 'rxdb', actual: rxdb.config.dbName }
   });
 };

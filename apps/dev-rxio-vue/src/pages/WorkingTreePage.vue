@@ -1162,7 +1162,7 @@ function clampAsideWidth(width: number): number {
                 @click="closeRepoMenu"
                 to="/home"
               >
-                Back to RxDB Demo
+                Back to rxio Demo
               </RouterLink>
             </div>
           </template>

@@ -1,6 +1,6 @@
 # @aiao/rxio-i18n
 
-框架无关的客户端国际化运行时。ICU MessageFormat 由 `intl-messageformat` 解析，数字、日期、相对时间使用宿主 `Intl.*`。语言偏好和应用覆盖目录可存入 RxDB，组件通过原生响应式绑定即时更新。
+框架无关的客户端国际化运行时。ICU MessageFormat 由 `intl-messageformat` 解析，数字、日期、相对时间使用宿主 `Intl.*`。语言偏好和应用覆盖目录可存入 rxio，组件通过原生响应式绑定即时更新。
 
 ## 静态目录
 

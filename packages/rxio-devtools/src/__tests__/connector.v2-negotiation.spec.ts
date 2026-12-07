@@ -334,7 +334,7 @@ describe('DevToolsConnector v2 negotiation', () => {
       expect(errorsFor(null)).toEqual([]);
     });
 
-    it('MUST push RxDB events out as v2 EVENT frames', async () => {
+    it('MUST push rxio events out as v2 EVENT frames', async () => {
       const rxdb = initWithDatabase();
       connect();
       await new Promise(resolve => setTimeout(resolve, 0));

@@ -32,7 +32,7 @@ const createDatabase = (): RxDB => {
   });
 };
 
-describe('US-025 B1：本插件不在 RxDB 上挂实例槽位', () => {
+describe('US-025 B1：本插件不在 rxio 上挂实例槽位', () => {
   it('装上之后 rxdb 也不多一个 queryCache 属性 —— 类型面与运行时面必须对齐', () => {
     const rxdb = createDatabase();
     rxDBPluginQueryCache(rxdb).install(new LifecycleScope('test-epoch'));
