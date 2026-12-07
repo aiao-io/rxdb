@@ -74,6 +74,18 @@ jobs:
           pnpm exec nx run admin-collaboration:benchmark-growth --output-style=stream
           pnpm exec nx run admin-collaboration:benchmark-edge --output-style=stream
 
+      - name: Collect migration evidence
+        run: pnpm exec nx run rxdb-admin-template:collect-evidence --output-style=stream -- --out "$RUNNER_TEMP/admin-deploy-evidence"
+      - name: Upload migration evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: admin-migration-evidence
+          path: |
+            ${{ runner.temp }}/admin-deploy-evidence/ac1-migration-check.json
+            ${{ runner.temp }}/admin-deploy-evidence/ac1-product-schema.sql
+          retention-days: 7
+          if-no-files-found: error
+
       - name: Upload e2e results on failure
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
