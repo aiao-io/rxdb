@@ -1,4 +1,4 @@
-import { openSearch } from '../support/collaboration.js';
+import { closeMobileDrawer, openSearch } from '../support/collaboration.js';
 import { enterWorkbench } from '../support/index.js';
 import {
   createAsset,
@@ -49,6 +49,7 @@ test.describe('模型驱动数据工作台', () => {
 
     await page.reload();
     await menuToggle.click();
+    await expect(menuToggle).toHaveAttribute('aria-expanded', 'true');
     await openSearch(page);
     await expect(page.getByTestId('search-input')).toBeVisible();
   });
@@ -59,8 +60,7 @@ test.describe('模型驱动数据工作台', () => {
     const menuToggle = page.getByTestId('admin-menu-toggle');
     await menuToggle.click();
     await expect(menuToggle).toHaveAttribute('aria-expanded', 'true');
-    // 抽屉占左侧 240px，点击右侧遮罩区域
-    await page.mouse.click(340, 400);
+    await closeMobileDrawer(page);
     await expect(menuToggle).toHaveAttribute('aria-expanded', 'false');
   });
 

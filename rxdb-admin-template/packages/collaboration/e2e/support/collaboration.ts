@@ -212,6 +212,15 @@ export async function showSettings(page: Page): Promise<void> {
   if (await trigger.count()) await trigger.click();
 }
 
+/** 点击抽屉右侧的遮罩，等工作台的临时模态层让出点击。 */
+export async function closeMobileDrawer(page: Page): Promise<void> {
+  const { width, height } = page.viewportSize()!;
+  await page.locator('.admin-backdrop[data-open="true"]').click({
+    position: { x: width - 8, y: height / 2 }
+  });
+  await expect(page.getByTestId('admin-sidebar')).toHaveAttribute('data-open', 'false');
+}
+
 /** 经模板的搜索入口打开完整搜索页。 */
 export async function openSearch(page: Page): Promise<void> {
   const searchMenu = page.getByTestId('space-search').first();
@@ -221,10 +230,7 @@ export async function openSearch(page: Page): Promise<void> {
   }
   // 移动端抽屉开着时盖住顶栏（含切换按钮）：点抽屉右侧的遮罩收起
   const sidebar = page.getByTestId('admin-sidebar');
-  if ((await sidebar.getAttribute('data-open')) === 'true') {
-    await page.mouse.click(page.viewportSize()!.width - 8, 400);
-    await expect(sidebar).not.toHaveAttribute('data-open', 'true');
-  }
+  if ((await sidebar.getAttribute('data-open')) === 'true') await closeMobileDrawer(page);
   const lang = await page.locator('html').getAttribute('lang');
   const label = lang?.startsWith('en') ? 'Search' : '搜索';
   await page.getByTestId('admin-widget-search').click();
