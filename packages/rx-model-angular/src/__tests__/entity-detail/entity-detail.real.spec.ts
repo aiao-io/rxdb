@@ -110,7 +110,7 @@ describe('EntityDetailComponent（真实组件）', () => {
   afterAll(async () => {
     // beforeAll 建的数据库跨所有 it 共用，不随 TestBed 的 destroyAfterEach 一起回收；
     // 这里是它唯一的拆卸点，不销毁会让下一个合跑的 suite 对同一实体类触发
-    // 「registered with multiple RxDB instances」。先让 TestBed 回收本文件末尾
+    // 「registered with multiple AiaoRX instances」。先让 TestBed 回收本文件末尾
     // 遗留的组件/订阅，再销毁数据库。
     TestBed.resetTestingModule();
     await rxdb.destroy();

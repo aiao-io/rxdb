@@ -85,14 +85,14 @@ describe('同一个类同时挂在只读实例与可写实例上', () => {
     createInstance(false);
     createInstance(true);
 
-    expect(() => SharedAcrossInstances.findAll(allRows)).toThrow(/multiple RxDB instances/);
+    expect(() => SharedAcrossInstances.findAll(allRows)).toThrow(/multiple AiaoRX instances/);
   });
 
   it('两个都只读：没有可写的那个可指，照旧报多实例', () => {
     createInstance(true);
     createInstance(true);
 
-    expect(() => SharedAcrossInstances.findAll(allRows)).toThrow(/multiple RxDB instances/);
+    expect(() => SharedAcrossInstances.findAll(allRows)).toThrow(/multiple AiaoRX instances/);
   });
 
   it('只有一个只读实例：照常解析到它', () => {

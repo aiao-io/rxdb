@@ -453,7 +453,7 @@ describe('useWorkingTree：没有 provider', () => {
   // 没有库就没有工作树可言。返回一份「一切干净」的默认值会把「入口没接上」
   // 伪装成「没有未提交变更」，恰好是最需要出声的时候不出声。
   it('抛错，不返回伪造的干净态', () => {
-    expect(() => renderHook(() => useWorkingTree())).toThrow(/No RxDB instance found/);
+    expect(() => renderHook(() => useWorkingTree())).toThrow(/No AiaoRX instance found/);
   });
 });
 

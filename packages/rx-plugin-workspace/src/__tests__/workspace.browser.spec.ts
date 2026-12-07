@@ -53,7 +53,7 @@ interface DraftLike {
  * 每套夹具一个**全新的实体类**。
  *
  * 核心把 `EntityManager` 挂在实体原型上，同一个类注册进第二个 `RxDB` 之后再 `new`
- * 会直接抛 `Entity 'Draft' is registered with multiple RxDB instances` ——
+ * 会直接抛 `Entity 'Draft' is registered with multiple AiaoRX instances` ——
  * 「刷新」「跨 tab」这类需要两套 RxDB 的用例只能各用各的类。
  * 元数据里的 `namespace:name` 保持一致，恢复路径的 `getEntityType()` 才认得出来。
  */

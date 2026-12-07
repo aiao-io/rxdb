@@ -124,7 +124,7 @@ const awaitCaptureInstalled = async (database: RxDB, label: string): Promise<voi
  * @remarks
  * 建行走 `database.entityManager.createEntityRef()` 而不是 `new ConformanceNote()`：裸构造器要从
  * **全局**注册表把实体类解析回它的 EntityManager，而同一个 realm 里挂着两个实例时那张表有两项，
- * 解析当场抛（`Entity 'ConformanceNote' is registered with multiple RxDB instances`）。
+ * 解析当场抛（`Entity 'ConformanceNote' is registered with multiple AiaoRX instances`）。
  * 这是本用例的形状带来的——真实的两个 tab 是两个 realm，各有各的注册表，碰不到它。
  * 这里直接点名**哪个实例**的管理器，于是那次全局解析根本不发生。
  *
