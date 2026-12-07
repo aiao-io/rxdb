@@ -181,8 +181,8 @@ const page: SpaceDenial = { kind: 'page' };
  */
 export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
   {
-    // 浏览：进入工作台、实体页、历史页与审计页（ADMIN-US-259）等只读页面、拉取、「我的修改」页；读取投影与下发函数按成员关系过滤，
-    // 每条命令先核 read
+    // 浏览：进入工作台、实体页、「我的修改」页（含历史页签，2026-12-08 起历史并入）与审计页（ADMIN-US-259）等只读页面、拉取；读取投影与
+    // 下发函数按成员关系过滤，每条命令先核 read
     key: 'browse',
     requires: [r()],
     objects: [],
@@ -194,7 +194,6 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
       'space-dashboard',
       'space-search',
       'space-my-changes',
-      'space-history',
       // 顶栏通知铃铛（ADMIN-US-265）：取代侧栏的「通知」项
       'shell-notifications',
       'space-entity-nav-link',
@@ -225,15 +224,15 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     entries: ['space-entity-readonly']
   },
   {
-    // 新建分支：分支菜单的「新建分支…」（平台状态栏插槽交付之前在顶栏的分支芯片上）
+    // 新建分支：分支菜单的「新建分支…」（平台状态栏插槽交付之前在顶栏的分支芯片上），与分支页页头右侧的「新建分支」（同一个对话框与判定）
     key: 'create-branch',
     requires: [r('edit')],
     objects: [],
     denied: hidden,
     commands: ['task'],
     reads: [],
-    layers: ['header'],
-    entries: ['branch-new']
+    layers: ['header', 'page'],
+    entries: ['branch-new', 'branches-new']
   },
   {
     // 推送：同步按钮的推送态、「我的修改」页底部的「推送」

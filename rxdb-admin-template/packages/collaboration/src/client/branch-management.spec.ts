@@ -99,6 +99,9 @@ function controllerWith(
     renameBranch: vi.fn(async () => undefined),
     refreshTask: vi.fn(async () => undefined),
     switchBranch: vi.fn(async () => undefined),
+    createBranch: vi.fn(async () => undefined),
+    ensureSaved: vi.fn(),
+    carryBlocker: vi.fn((): string | null => null),
     fork: vi.fn(async () => undefined),
     discardUnpushed: vi.fn(async () => undefined),
     addEventListener: events.addEventListener.bind(events),
@@ -253,7 +256,7 @@ describe('分支管理的数据来源（ADMIN-US-253）', () => {
     expect(controller.run).not.toHaveBeenCalled();
   });
 
-  it('切换、查看改动与变更请求的去处', async () => {
+  it('切换与变更请求的去处', async () => {
     const { management, controller } = controllerWith({
       entries: [entry('b', { registered: true })],
       tasks: [task('b')],
@@ -265,8 +268,43 @@ describe('分支管理的数据来源（ADMIN-US-253）', () => {
     const b = management.rows().mine[0]!;
     await management.switchTo(b);
     expect(controller.switchBranch).toHaveBeenCalledWith('b', 7);
-    expect(management.changesPath(b)).toBe('/history?branch=b');
     expect(management.requestPath(b)).toBe('/changes/pr-b');
+  });
+
+  it('查看改动的只读面板：我自己的已登记分支取团队页里的分支，同事的分支取这一次会话读到的团队分支；两处都没有时抛出', async () => {
+    const { management } = controllerWith({
+      entries: [entry('b', { registered: true })],
+      tasks: [task('b', { name: '我的调价' })],
+      team: [task('b', { name: '我的调价' }), task('peer', { name: '甲的调价', ownerId: 'other' })]
+    });
+    await management.refreshOverview();
+    const { mine, team } = management.rows();
+    expect(management.changes(mine[0]!)).toMatchObject({ id: 'b', name: '我的调价', owner: 'me@example.test' });
+    expect(management.changes(team[0]!)).toMatchObject({ id: 'peer', name: '甲的调价' });
+    expect(() => management.changes({ ...mine[0]!, id: 'ghost' })).toThrow(expect.objectContaining({ code: 'stale' }));
+  });
+
+  it('「主干」一行与切到主干：停在主干位置（含还没起名的工作分支）时是当前所在；切到主干走控制器、带当前分支的 ↑N', async () => {
+    const onTrunk = controllerWith({ entries: [entry('a')] });
+    expect(onTrunk.management.trunk()).toEqual({ current: true });
+    const onBranch = controllerWith({ entries: [entry('a')], current: 'a' });
+    expect(onBranch.management.trunk()).toEqual({ current: false });
+    await onBranch.management.switchToTrunk();
+    expect(onBranch.controller.switchBranch).toHaveBeenCalledWith(null, 7);
+  });
+
+  it('「新建分支」入口（同分支菜单的「新建分支…」）：功能权限表放行时才有；停在主干位置没有未推送修改，在分支上带当前分支的 ↑N；确认交给控制器新建', async () => {
+    const { management, controller } = controllerWith({ entries: [entry('a')], current: 'a' });
+    const creation = management.newBranch()!;
+    expect(creation.unpushed).toBe(7);
+    creation.ensureSaved();
+    expect(controller.ensureSaved).toHaveBeenCalled();
+    controller.carryBlocker.mockReturnValueOnce('先确认上传');
+    expect(creation.carryBlocker()).toBe('先确认上传');
+    await creation.create('新分支', 'carry');
+    expect(controller.createBranch).toHaveBeenCalledWith('新分支', 'carry', 7);
+    expect(controllerWith().management.newBranch()?.unpushed).toBe(0);
+    expect(controllerWith({ granted: false }).management.newBranch()).toBeNull();
   });
 
   it('AC#16、AC#17：在别处删除的分支——没有未推送修改、不是当前分支的本机副本被清掉，不进需要处理；有修改的派生一条 branch-deleted 条目', async () => {

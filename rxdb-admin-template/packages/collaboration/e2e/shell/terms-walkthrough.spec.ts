@@ -37,7 +37,7 @@ import { expectCatalogOnly, expectNoRetiredTerms } from '../support/terms.js';
  *
  * 依赖的 testid：同步组 `workbench-sync-group`、同步按钮 `sync-action`、`sync-status`；芯片 `branch-chip`、`branch-menu`、`branch-new`、
  * `branch-dialog`；推送确认 `push-confirm`、`push-confirm-cancel`；空态 `space-empty-state`；变更请求页的 `pr-merge`、`pr-merge-reason`；
- * 历史页 `history-page`、`history-row`。
+ * 「我的修改」页的历史页签 `history-page`、`history-row`（待拉取的是 `my-changes-incoming-row`）。
  */
 
 const roles: readonly Role[] = ['admin', 'merger', 'editor', 'reviewer', 'viewer'];
@@ -202,11 +202,11 @@ test(
     await pushBranch(page);
     await mergeToMain(page);
     await audit(page, [branch, record]);
-    // 历史页：主干上的那个版本写「合并：〈原标题〉」与合并人，标题不经翻译
+    // 历史页签：主干上的那个版本写「合并：〈原标题〉」与合并人，标题不经翻译
     await openView(page, '历史');
     const merged = page
       .getByTestId('history-page')
-      .getByTestId('history-row')
+      .locator('[data-testid="history-row"], [data-testid="my-changes-incoming-row"]')
       .filter({ hasText: t('合并：{v0}', { v0: branch }) });
     await expect(merged.first()).toBeVisible({ timeout: 20_000 });
     await expect(merged.first()).toContainText(t('{v0}：{v1}', { v0: t('合并人'), v1: fixture.accounts.admin.email }));
@@ -349,11 +349,11 @@ test(
     await expect(page.getByText(`${open.title}的说明：草稿 PR 走免审批`, { exact: true })).toBeVisible();
     await expect(page.getByText(open.comment, { exact: true })).toBeVisible({ timeout: 20_000 });
     await audit(page, entered);
-    // 历史页：合并进主干的那个版本写「合并：〈原标题〉」并标合并人，不出现服务端写入的英文前缀
+    // 历史页签：合并进主干的那个版本（还没拉取时在待拉取一组里）写「合并：〈原标题〉」并标合并人，不出现服务端写入的英文前缀
     await openView(page, '历史');
     const merged = page
       .getByTestId('history-page')
-      .getByTestId('history-row')
+      .locator('[data-testid="history-row"], [data-testid="my-changes-incoming-row"]')
       .filter({ hasText: t('合并：{v0}', { v0: done.title }) });
     await expect(merged.first()).toBeVisible({ timeout: 20_000 });
     await expect(merged.first()).toContainText(t('{v0}：{v1}', { v0: t('合并人'), v1: merger.email }));

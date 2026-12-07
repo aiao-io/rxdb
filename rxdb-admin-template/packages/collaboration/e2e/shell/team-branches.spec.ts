@@ -36,7 +36,8 @@ import {
  * 能跑。分支页是协作包里的一份原生 DOM，挂在站点根下的 `/branches`；通知列表在 `/notifications`。多个账号用多个浏览器上下文。
  *
  * testid：分区 `branches-team`（同事已推送、审核中的分支），离线说明 `branches-team-offline`；「已归档」分区的筛选 `branches-archived-filter`
- * （按钮 `data-filter="mine"`、`data-filter="all"`）；行 `branch-row` 多出 `data-owner-id` 与待接收时的 `data-transfer-pending`
+ * （在该 Box 表头右侧，按钮 `data-filter="mine"`、`data-filter="all"`；分支页默认在「概览」页签上，三个分区都列出）；行 `branch-row` 多出
+ * `data-owner-id` 与待接收时的 `data-transfer-pending`
  * （`outgoing`、`incoming`），所有者一列 `branch-row-owner`，待接收的说明 `branch-row-transfer-state`；行内动作 `branch-row-transfer`、
  * `branch-row-transfer-cancel`、`branch-row-transfer-accept`、`branch-row-transfer-decline`；移交对话框 `branch-transfer-dialog`（接收方下拉
  * `branch-transfer-recipient`、后果说明 `branch-transfer-consequence`、按钮 `data-action="transfer"`、`data-action="cancel"`）；通知行的
@@ -259,7 +260,7 @@ test(
       await page.setViewportSize({ width: 2048, height: 900 });
       await expect.poll(() => panel.evaluate(node => node.clientWidth)).toBeGreaterThan(1536);
       await page.setViewportSize({ width: 390, height: 844 });
-      await panel.getByRole('button', { name: t('返回提交列表') }).click();
+      await panel.getByRole('button', { name: t('返回版本列表') }).click();
       await expect(versions.first()).toBeVisible();
       await versions.first().click();
       await expect(records).toHaveCount(2);

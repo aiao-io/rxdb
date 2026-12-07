@@ -62,11 +62,11 @@ describe('三端工作台菜单的契约断言（ADMIN-US-242 AC#7、AC#8）', (
     const missing = (grants: SpaceGrants) =>
       goodMenu(grants).map(node =>
         node.id === 'space-collaboration' ?
-          { ...node, children: node.children?.filter(child => child.id !== 'space-history') }
+          { ...node, children: node.children?.filter(child => child.id !== 'space-audit') }
         : node
       );
     expect(() => assertSpaceMenuContract('angular/shell/workbench-menu.ts', missing)).toThrow(
-      'angular/shell/workbench-menu.ts [admin]: 缺少 space-history'
+      'angular/shell/workbench-menu.ts [admin]: 缺少 space-audit'
     );
   });
 });

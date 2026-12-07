@@ -362,33 +362,37 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(route.current()).toEqual({ section: 'changes', changeId: 'p1', search: '' });
     const listener = vi.fn();
     route.subscribe(listener);
-    route.navigate('/history');
-    await vi.waitFor(() => expect(route.current().section).toBe('history'));
+    route.navigate('/audit');
+    await vi.waitFor(() => expect(route.current().section).toBe('audit'));
     expect(listener).toHaveBeenCalled();
-    expect(route.current()).toEqual({ section: 'history', changeId: null, search: '' });
+    expect(route.current()).toEqual({ section: 'audit', changeId: null, search: '' });
+    // 旧的历史页地址（2026-12-08 并进「我的修改」页）：换成历史页签并带上要定位的版本
+    route.navigate('/history?version=v1');
+    await vi.waitFor(() => expect(router.url).toBe('/my-changes?tab=history&version=v1'));
+    expect(route.current()).toEqual({ section: 'my-changes', changeId: null, search: '?tab=history&version=v1' });
     route.navigate('/retired');
     await vi.waitFor(() => expect(router.url).toBe('/entities'));
     expect(route.current().section).toBe('entities');
     // 分支页已交付（ADMIN-US-253）：不再替换成第一段
-    route.navigate('/history');
-    await vi.waitFor(() => expect(route.current().section).toBe('history'));
+    route.navigate('/audit');
+    await vi.waitFor(() => expect(route.current().section).toBe('audit'));
     route.navigate('/branches');
     await vi.waitFor(() => expect(router.url).toBe('/branches'));
     expect(route.current().section).toBe('branches');
   });
 
-  it('同一分区里只换了查询（历史页的位置写在查询里，ADMIN-US-258）也通知协作界面按新地址重绘；地址不变不再通知', async () => {
+  it('同一分区里只换了查询（「我的修改」页的页签与要定位的版本写在查询里，ADMIN-US-276）也通知协作界面按新地址重绘；地址不变不再通知', async () => {
     const router = TestBed.inject(Router);
-    await router.navigateByUrl('/history');
+    await router.navigateByUrl('/my-changes');
     await renderPage();
     const { route } = lastMount().options;
     const listener = vi.fn();
     route.subscribe(listener);
-    route.navigate('/history?branch=x');
+    route.navigate('/my-changes?tab=history');
     await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(1));
-    expect(router.url).toBe('/history?branch=x');
-    expect(route.current()).toEqual({ section: 'history', changeId: null, search: '?branch=x' });
-    await router.navigateByUrl('/history?branch=x', { onSameUrlNavigation: 'reload' });
+    expect(router.url).toBe('/my-changes?tab=history');
+    expect(route.current()).toEqual({ section: 'my-changes', changeId: null, search: '?tab=history' });
+    await router.navigateByUrl('/my-changes?tab=history', { onSameUrlNavigation: 'reload' });
     expect(listener).toHaveBeenCalledTimes(1);
   });
 

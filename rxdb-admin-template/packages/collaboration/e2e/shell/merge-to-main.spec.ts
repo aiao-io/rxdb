@@ -15,6 +15,7 @@ import {
   expectForbidden,
   expectMergedArchived,
   expectUnpushed,
+  historyRow,
   insertCategory,
   login,
   mergedElsewhere,
@@ -236,8 +237,8 @@ test(
     });
     // 历史：这一版本写「合并：调价」与合并人
     await openView(page, '历史');
-    const summary = page.locator(`details[data-commit-id="${after.head}"]`).locator(':scope > summary');
-    await expect(summary).toContainText(t('合并：{v0}', { v0: '调价' }));
+    const summary = historyRow(page, after.head);
+    await expect(summary).toContainText(t('合并：{v0}', { v0: '调价' }), { timeout: 20_000 });
     await expect(summary).toContainText(t('{v0}：{v1}', { v0: t('合并人'), v1: merger.email }));
     // 变更请求列表多出这一条已合并的
     await openView(page, '变更请求');

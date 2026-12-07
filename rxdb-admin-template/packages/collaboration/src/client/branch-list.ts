@@ -1,6 +1,6 @@
 /**
  * 分支页的行（ADMIN-US-253 步骤一）：本机记录里仅在此设备的分支与团队页里我名下的已登记分支合成两个分区的行，各带状态、计数与行内动作的
- * 可用性。纯函数，不读任何全局状态；数据来源与命令都在 `branch-management.ts`，画法在 `branches-view.ts`。
+ * 可用性。纯函数，不读任何全局状态；数据来源与命令都在 `branch-management.ts`，画法在 `branches-view.ts`（一行里的各列在 `branch-cells.ts`）。
  *
  * @remarks
  * 状态按 C09 现算，不单独存一列：本机记录里有、云端没有登记的是「仅在此设备」；已被接替（ADMIN-US-256）、名下有已合并的变更请求、带归档
@@ -182,7 +182,10 @@ function blockOf(action: BranchRowAction, row: RowFacts, online: boolean): strin
   return closing && row.requestOpen ? branchBlocks.request : null;
 }
 
-/** 一行的行内动作：转换表里的、管理动作要功能权限表放行、仅在此设备的没有查看改动、当前分支没有切换。 */
+/**
+ * 一行的行内动作：转换表里的、管理动作要功能权限表放行、当前分支没有切换；仅在此设备的分支没有查看改动（云端没有它的版本可读，已归档的
+ * 也一样），已登记的分支（我的与同事的）在只读面板里看。
+ */
 function actionsOf(row: RowFacts, facts: BranchListFacts): BranchRowEntry[] {
   return actionTable[row.state]
     .filter(action => !manageActions.has(action) || facts.manage.has(action as BranchManageAction))
@@ -383,4 +386,22 @@ export function behindLabel(count: number): string {
  */
 export function aheadLabel(count: number): string {
   return count > cap ? tx('领先超过 100 个版本') : tx('领先 {v0} 个版本', { v0: count });
+}
+
+/** 细条占满半边时的版本数：再多也一样长（有上限）。 */
+const barCap = 20;
+
+/** 有版本数时细条最短的占比（百分比）：一两个版本也要一眼看得见。 */
+const barFloor = 15;
+
+/**
+ * 落后与领先细条的长度（GitHub 分支页的双向细条）：占半边的百分比，随版本数成比例增长，到 20 个版本占满；没有版本时没有细条，有
+ * 版本时至少占 15%。
+ *
+ * @param count - 落后的主干版本数或领先的版本数
+ * @returns 0 到 100 的百分比（整数）
+ */
+export function divergenceWidth(count: number): number {
+  if (count <= 0) return 0;
+  return Math.max(barFloor, Math.round((Math.min(count, barCap) / barCap) * 100));
 }

@@ -99,8 +99,13 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       location: { section: 'changes', changeId: null },
       redirect: '/changes'
     });
-    // 信息架构的「协作：变更请求、分支、历史、审计」：历史页只剩版本历史，审计是单独一页（ADMIN-US-259）
-    expect(spaceRoutes.find(route => route.path === 'history')?.menu?.label).toBe('历史');
+    // 信息架构的「协作：变更请求、分支、审计」：历史并进「我的修改」页的历史页签（2026-12-08，照 GitHub Desktop），history 这一段
+    // 没有菜单项，旧地址换到历史页签；审计是单独一页（ADMIN-US-259）
+    expect(spaceRoutes.find(route => route.path === 'history')?.menu).toBeNull();
+    expect(spaceRouteOf('/history', [], '?version=v1')).toEqual({
+      location: { section: 'my-changes', changeId: null },
+      redirect: '/my-changes?tab=history&version=v1'
+    });
     expect(spaceRoutes.find(route => route.path === 'audit')?.menu).toEqual({
       key: 'space-audit',
       label: '审计',
@@ -115,7 +120,6 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'space-my-changes': 'top',
       'space-changes': 'collaboration',
       'space-branches': 'collaboration',
-      'space-history': 'collaboration',
       'space-audit': 'collaboration',
       'space-members': 'settings',
       'space-invite': 'settings',
@@ -281,7 +285,7 @@ describe('侧栏按功能权限表过滤（ADMIN-US-242 AC#1、AC#2、AC#9）', 
       children: [{ id: `${spaceEntityMenuPrefix}assets/Thing` }, { id: `${spaceEntityMenuPrefix}assets/Other` }]
     },
     { id: 'space-my-changes' },
-    { id: 'space-collaboration', children: [{ id: 'space-changes' }, { id: 'space-history' }] },
+    { id: 'space-collaboration', children: [{ id: 'space-changes' }, { id: 'space-audit' }] },
     {
       id: 'space-settings',
       children: [
@@ -319,7 +323,7 @@ describe('侧栏按功能权限表过滤（ADMIN-US-242 AC#1、AC#2、AC#9）', 
       'space-my-changes',
       'space-collaboration',
       'space-changes',
-      'space-history'
+      'space-audit'
     ]);
   });
 });

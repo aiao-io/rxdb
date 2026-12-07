@@ -98,11 +98,11 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
       'space-my-changes',
       'space-collaboration'
     ]);
-    // 审计页已交付（ADMIN-US-259）：在「协作」组里紧跟历史；分支页（ADMIN-US-253）在变更请求之后、历史之前
+    // 「协作」组：变更请求、分支（ADMIN-US-253）、审计（ADMIN-US-259）；历史并进「我的修改」页的历史页签（2026-12-08），侧栏不再有历史
     const ids = all.map(item => item.id);
-    expect(ids.indexOf('space-audit')).toBe(ids.indexOf('space-history') + 1);
     expect(ids.indexOf('space-branches')).toBe(ids.indexOf('space-changes') + 1);
-    expect(ids.indexOf('space-history')).toBe(ids.indexOf('space-branches') + 1);
+    expect(ids.indexOf('space-audit')).toBe(ids.indexOf('space-branches') + 1);
+    expect(ids).not.toContain('space-history');
   });
 
   it('按功能权限表过滤：五个预设、一名自定义成员与授权未知下的菜单标识与协作包的参照逐项相同，多出或缺少一项即失败（ADMIN-US-242 AC#7、AC#8）', () => {

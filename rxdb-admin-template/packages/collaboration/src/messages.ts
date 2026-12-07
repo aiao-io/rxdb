@@ -2092,7 +2092,6 @@ export const collaborationEnglish: Record<string, string> = {
   '修订 {v0}，{v1}': 'Revision {v0}, {v1}',
   没有记下: 'Not recorded',
   没有版本: 'No versions',
-  在历史页查看更早的版本: 'View earlier versions on the history page',
   // 分支页（ADMIN-US-253）
   已归档: 'Archived',
   '管理分支…': 'Manage branches…',
@@ -2184,7 +2183,6 @@ export const collaborationEnglish: Record<string, string> = {
   这条分支还没有版本: 'This branch has no versions yet',
   '分支「{v0}」，所有者 {v1}': 'Branch “{v0}”, owned by {v1}',
   正在读取这条分支的改动: 'Loading the changes on this branch',
-  提交列表: 'Commits',
   实体列表: 'Entities',
   实体类型: 'Entity type',
   全部实体: 'All entities',
@@ -2192,9 +2190,9 @@ export const collaborationEnglish: Record<string, string> = {
   返回实体列表: 'Back to entities',
   字段改动: 'Changed fields',
   选择一条记录查看详情: 'Select a record to view its details',
-  返回提交列表: 'Back to commits',
-  正在读取提交: 'Loading commits',
-  读取提交失败: 'Could not load commits',
+  返回版本列表: 'Back to versions',
+  正在读取版本: 'Loading versions',
+  读取版本失败: 'Could not load versions',
   正在读取分支改动: 'Loading branch changes',
   读取分支改动失败: 'Could not load branch changes',
   这条分支当前无法查看: 'This branch is unavailable',
@@ -2314,7 +2312,55 @@ export const collaborationEnglish: Record<string, string> = {
   当前分支还没有记录: 'The current branch has no records yet',
   '在实体页用「+ 新增」录入，统计卡会随数据变化自动更新':
     'Add records with “+ New” on an entity page; the cards update as the data changes',
-  快捷操作: 'Quick actions'
+  快捷操作: 'Quick actions',
+  // 「我的修改」与历史合成一页、照 GitHub Desktop（2026-12-08）
+  修改与历史: 'Changes and history',
+  筛选修改: 'Filter changes',
+  '{v0} 项修改': '{v0} changed records',
+  没有符合筛选的修改: 'No changes match the filter',
+  '这条分支上没有还没推送的修改。下面是一些可以接着做的事：':
+    'There are no unpushed changes on this branch. Here are some things you can do next:',
+  '拉取 {v0} 个版本': 'Pull {v0} versions',
+  '云端有此设备尚未拉取的版本，拉取后实体页显示最新的数据':
+    'The cloud has versions this device has not pulled yet. Pull them to see the latest data on entity pages',
+  在实体页修改数据: 'Change data on entity pages',
+  '保存即进入当前分支，修改会列在左边，推送之前可以逐条核对':
+    'Saved changes go to the current branch and are listed on the left, so you can review each one before pushing',
+  打开概览: 'Open overview',
+  管理分支: 'Manage branches',
+  '查看我的分支与团队分支，切换、改名、归档或删除':
+    'See your branches and team branches; switch, rename, archive or delete them',
+  打开分支页: 'Open branches',
+  '推送到 {v0}': 'Push to {v0}',
+  本分支: 'This branch',
+  本分支的版本: 'Versions on this branch',
+  '选一个版本，查看它改了哪些记录': 'Select a version to see which records it changed',
+  这个版本不在当前分支的历史里: 'This version is not in the current branch’s history',
+  复制完整的版本标识: 'Copy the full version ID',
+  查看改动的记录: 'View changed records',
+  这个版本没有数据变化: 'This version has no data changes',
+  '改动的记录（{v0}）': 'Changed records ({v0})',
+  改动的记录: 'Changed records',
+  新增后又删除: 'Added then deleted',
+  调整左栏宽度: 'Resize the left column',
+  // 审计页照 GitHub 拉取请求（2026-12-08）
+  今天: 'Today',
+  昨天: 'Yesterday',
+  按类别查看: 'Filter by category',
+  '{v0} 把分支 {v1} 合并进主干': '{v0} merged branch {v1} into main',
+  '{v0} 合并进了主干': '{v0} merged into main',
+  打开变更请求: 'Open the change request',
+  在历史里查看这个主干版本: 'View this main version in history',
+  在变更请求里查看全部版本: 'View all versions on the change request',
+  // 分支页照 GitHub branches（2026-12-08）
+  默认: 'Default',
+  分支视图: 'Branch views',
+  搜索分支: 'Search branches',
+  '搜索分支…': 'Search branches…',
+  没有匹配的分支: 'No matching branches',
+  更新: 'Updated',
+  '落后 | 领先': 'Behind | Ahead',
+  复制分支名称: 'Copy branch name'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

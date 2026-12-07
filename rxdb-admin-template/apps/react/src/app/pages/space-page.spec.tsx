@@ -367,9 +367,14 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(route.current()).toEqual({ section: 'changes', changeId: 'p1', search: '' });
     const listener = vi.fn();
     route.subscribe(listener);
-    await act(async () => route.navigate('/history'));
+    await act(async () => route.navigate('/audit'));
     expect(listener).toHaveBeenCalled();
-    expect(route.current()).toEqual({ section: 'history', changeId: null, search: '' });
+    expect(route.current()).toEqual({ section: 'audit', changeId: null, search: '' });
+    // 旧的历史页地址（2026-12-08 并进「我的修改」页）：换成历史页签并带上要定位的版本
+    await act(async () => route.navigate('/history?version=v1'));
+    await vi.waitFor(() =>
+      expect(route.current()).toEqual({ section: 'my-changes', changeId: null, search: '?tab=history&version=v1' })
+    );
     await act(async () => route.navigate('/retired'));
     expect(route.current().section).toBe('entities');
     // 分支页已交付（ADMIN-US-253）：不再替换成第一段
@@ -377,15 +382,15 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(route.current().section).toBe('branches');
   });
 
-  it('同一分区里只换了查询（历史页的位置写在查询里，ADMIN-US-258）也通知协作界面按新地址重绘；地址不变不再通知', async () => {
-    page('/history');
+  it('同一分区里只换了查询（「我的修改」页的页签与要定位的版本写在查询里，ADMIN-US-276）也通知协作界面按新地址重绘；地址不变不再通知', async () => {
+    page('/my-changes');
     const { route } = lastMount().options;
     const listener = vi.fn();
     route.subscribe(listener);
-    await act(async () => route.navigate('/history?branch=x'));
+    await act(async () => route.navigate('/my-changes?tab=history'));
     expect(listener).toHaveBeenCalledTimes(1);
-    expect(route.current()).toEqual({ section: 'history', changeId: null, search: '?branch=x' });
-    await act(async () => route.navigate('/history?branch=x'));
+    expect(route.current()).toEqual({ section: 'my-changes', changeId: null, search: '?tab=history' });
+    await act(async () => route.navigate('/my-changes?tab=history'));
     expect(listener).toHaveBeenCalledTimes(1);
   });
 

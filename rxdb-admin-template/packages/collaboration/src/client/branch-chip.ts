@@ -1,5 +1,6 @@
 import { CollaborationError } from '../model.js';
 import { branchBehind, branchContext, unpushedDeviceOnly } from './branch-context.js';
+import type { NewBranchRequest } from './branch-management.js';
 import { carryAdvice, carryRefusedLead, problemParts, type CarryProblem } from './carry.js';
 import type { BranchMenuItem, CollaborationController } from './controller.js';
 import {
@@ -419,13 +420,11 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
       return;
     }
     toggle(false);
-    const choices =
-      branch.unpushed && branch.state !== 'trunk' ?
-        { unpushed: branch.unpushed, blocked: controller.carryBlocker() }
-      : null;
-    void ask('新建分支', '', choices, async (value: string, mode?: 'carry' | 'stay') =>
-      controller.createBranch(value, mode ?? 'stay', branch.unpushed)
-    ).catch((error: unknown) => controller.failure(error));
+    void openNewBranchDialog({
+      unpushed: branch.state === 'trunk' ? 0 : branch.unpushed,
+      carryBlocker: () => controller.carryBlocker(),
+      create: (value, mode) => controller.createBranch(value, mode, branch.unpushed)
+    }).catch((error: unknown) => controller.failure(error));
   }
   const unsubscribe = workbench.subscribe(render);
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
@@ -507,6 +506,20 @@ function label(entry: BranchMenuItem): HTMLElement {
 interface CarryChoices {
   readonly unpushed: number;
   readonly blocked: string | null;
+}
+
+/**
+ * 打开「新建分支」对话框（`branch-dialog`）：分支菜单的「新建分支…」与分支页的「新建分支」共用同一个对话框与判定。当前分支有未推送修改
+ * 时多一组「带到新分支 / 留在原分支」的单选，没有默认选中项；失败（空白、重名、带不过去）时在对话框里写明原因并保留对话框，取消时零变化。
+ *
+ * @param request - 当前位置的未推送项数、「带到新分支」此刻能不能选，与确认时执行的新建
+ * @returns 确认后的名称；取消时为 null
+ */
+export function openNewBranchDialog(request: NewBranchRequest): Promise<string | null> {
+  const choices = request.unpushed ? { unpushed: request.unpushed, blocked: request.carryBlocker() } : null;
+  return ask('新建分支', '', choices, async (value: string, mode?: 'carry' | 'stay') =>
+    request.create(value, mode ?? 'stay')
+  );
 }
 
 /**

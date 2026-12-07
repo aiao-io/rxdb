@@ -6,6 +6,8 @@ import { commandTypes, systemAuditActions, unauditedCommands } from '../server/i
 import {
   auditActionsOf,
   auditActor,
+  auditBadgeOf,
+  auditBadges,
   auditCategories,
   auditCategoryLabels,
   auditObjects,
@@ -15,6 +17,7 @@ import {
   describeAudit,
   type AuditContext
 } from './audit-text.js';
+import { icon } from './icons.js';
 import { useTranslation } from './translate.js';
 
 beforeEach(() => {
@@ -739,5 +742,79 @@ describe('写入时的快照（ADMIN-US-259 步骤三，AC#1、AC#2、AC#9）', 
     // 升级前写下的回复与编辑没有快照、详情里也没有变更请求标识
     expect(textOf('reply')).toBe('回复了一条讨论');
     expect(textOf('edit_comment')).toBe('删除了一条评论');
+  });
+});
+
+describe('事件徽章（审计页照 GitHub 对话时间线的圆形图标徽章）', () => {
+  const badgeOf = (action: string, details?: Record<string, unknown>) => auditBadgeOf(event(action, details));
+
+  it('徽章登记表的键与文案登记表相同：全集里的每一种事件都有徽章，图标都在图标表里，色调是五种之一', () => {
+    expect(Object.keys(auditBadges).sort()).toEqual([...audited].sort());
+    const tones = ['merged', 'success', 'danger', 'info', 'neutral'];
+    for (const action of audited) {
+      const badge = badgeOf(action);
+      expect(tones, action).toContain(badge.tone);
+      expect(() => icon(badge.icon), `${action} 的图标 ${badge.icon}`).not.toThrow();
+    }
+  });
+
+  it('合并紫、批准绿、分支蓝、成员与讨论灰：按事件的类别取色', () => {
+    for (const action of ['merge', 'approve_merge', 'merge_branch'])
+      expect(badgeOf(action), action).toEqual({ icon: 'git-merge', tone: 'merged' });
+    expect(badgeOf('review')).toEqual({ icon: 'check', tone: 'success' });
+    for (const action of ['task', 'upload', 'fork', 'succeed', 'rename_task', 'archive_task', 'restore_task'])
+      expect(badgeOf(action).tone, action).toBe('info');
+    for (const action of ['bootstrap', 'set_quota', 'policy', 'schema', 'thread', 'reply', 'edit_comment'])
+      expect(badgeOf(action).tone, action).toBe('neutral');
+    for (const action of ['pr', 'submit'])
+      expect(badgeOf(action), action).toEqual({ icon: 'git-pull-request', tone: 'success' });
+    for (const action of ['revoke_invite', 'decline_invite', 'delete_task'])
+      expect(badgeOf(action).tone, action).toBe('danger');
+    expect(badgeOf('accept_invite')).toEqual({ icon: 'user-plus', tone: 'success' });
+  });
+
+  it('随事件内容变化的徽章：审核结论、变更请求状态、角色调整、移交答复与处理讨论', () => {
+    expect(badgeOf('review', { ...samples['review'], decision: 'request_changes', reason: '价格不对' })).toEqual({
+      icon: 'file-diff',
+      tone: 'danger'
+    });
+    expect(badgeOf('pr_state', { prId: 'pr-1', status: 'review' })).toEqual({
+      icon: 'git-pull-request',
+      tone: 'success'
+    });
+    expect(badgeOf('pr_state', { prId: 'pr-1', status: 'draft' })).toEqual({ icon: 'undo-2', tone: 'danger' });
+    expect(badgeOf('pr_state', { prId: 'pr-1', status: 'closed' })).toEqual({
+      icon: 'git-pull-request-closed',
+      tone: 'danger'
+    });
+    expect(badgeOf('pr_state', { prId: 'pr-1', status: 'merged' }).tone).toBe('neutral');
+    // 角色调整：改角色灰、移出红、重新启用绿
+    expect(badgeOf('member')).toEqual({ icon: 'key-round', tone: 'neutral' });
+    expect(badgeOf('member', { userId: 'u-yi', permissions: [], active: false })).toEqual({
+      icon: 'user-minus',
+      tone: 'danger'
+    });
+    expect(
+      badgeOf('member', {
+        userId: 'u-yi',
+        permissions: rolePresets.viewer,
+        active: true,
+        result: { previousActive: false }
+      })
+    ).toEqual({ icon: 'user-plus', tone: 'success' });
+    // 移交答复：接收蓝、拒绝红
+    expect(badgeOf('answer_transfer')).toEqual({ icon: 'arrow-right-left', tone: 'info' });
+    expect(badgeOf('answer_transfer', { taskId: 'task-1', accept: false })).toEqual({ icon: 'x', tone: 'danger' });
+    // 处理讨论：标为已处理是勾，重新打开是气泡
+    expect(badgeOf('resolve_thread')).toEqual({ icon: 'check', tone: 'neutral' });
+    expect(badgeOf('resolve_thread', { threadId: 'th-1', resolved: false })).toEqual({
+      icon: 'message-square',
+      tone: 'neutral'
+    });
+  });
+
+  it('登记表里没有的动作（未登记的事件）是灰色的信息图标，不丢条目', () => {
+    expect(badgeOf('transfer_branch')).toEqual({ icon: 'info', tone: 'neutral' });
+    expect(badgeOf('hasOwnProperty')).toEqual({ icon: 'info', tone: 'neutral' });
   });
 });

@@ -377,10 +377,14 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(route.current()).toEqual({ section: 'changes', changeId: 'p1', search: '' });
     const listener = vi.fn();
     route.subscribe(listener);
-    route.navigate('/history');
-    await vi.waitFor(() => expect(route.current().section).toBe('history'));
+    route.navigate('/audit');
+    await vi.waitFor(() => expect(route.current().section).toBe('audit'));
     expect(listener).toHaveBeenCalled();
-    expect(route.current()).toEqual({ section: 'history', changeId: null, search: '' });
+    expect(route.current()).toEqual({ section: 'audit', changeId: null, search: '' });
+    // 旧的历史页地址（2026-12-08 并进「我的修改」页）：换成历史页签并带上要定位的版本
+    route.navigate('/history?version=v1');
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/my-changes?tab=history&version=v1'));
+    expect(route.current()).toEqual({ section: 'my-changes', changeId: null, search: '?tab=history&version=v1' });
     route.navigate('/retired');
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/entities'));
     expect(route.current().section).toBe('entities');
@@ -390,17 +394,17 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(router.currentRoute.value.path).toBe('/branches');
   });
 
-  it('同一分区里只换了查询（历史页的位置写在查询里，ADMIN-US-258）也通知协作界面按新地址重绘；地址不变不再通知', async () => {
-    await router.push('/history');
+  it('同一分区里只换了查询（「我的修改」页的页签与要定位的版本写在查询里，ADMIN-US-276）也通知协作界面按新地址重绘；地址不变不再通知', async () => {
+    await router.push('/my-changes');
     mountPage();
     const { route } = lastMount().options;
     const listener = vi.fn();
     route.subscribe(listener);
-    route.navigate('/history?branch=x');
+    route.navigate('/my-changes?tab=history');
     await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(1));
-    expect(router.currentRoute.value.fullPath).toBe('/history?branch=x');
-    expect(route.current()).toEqual({ section: 'history', changeId: null, search: '?branch=x' });
-    await router.push('/history?branch=x#row');
+    expect(router.currentRoute.value.fullPath).toBe('/my-changes?tab=history');
+    expect(route.current()).toEqual({ section: 'my-changes', changeId: null, search: '?tab=history' });
+    await router.push('/my-changes?tab=history#row');
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
@@ -492,4 +496,3 @@ describe('实体页出口的分区门控（ADMIN-US-238）：只有实体分区�
     expect(container.querySelector('[data-testid="entity-probe"]')).toBeNull();
   });
 });
-

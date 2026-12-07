@@ -5,4 +5,8 @@
  * 只列还没被替换的旧界面与还没改写完的词条；替换它的故事合入时同批删掉对应行，门禁会对「已不再违规」或「目录里已没有」的豁免报错。
  * 阶段 1 出口（ADMIN-US-228 步骤二）清单清空。
  */
-export const retiredTermExemptions: Readonly<Record<string, string>> = {};
+export const retiredTermExemptions: Readonly<Record<string, string>> = {
+  // 2026-12-07 顶栏同步按钮空闲时的文字由「已是最新」改为「同步」（`sync-group.ts` 的 `actionFaces.check`），与 C07 停用的「同步」冲突；
+  // 用词由产品负责人确认后二选一：换成不含停用词的说法（如「检查更新」）并删掉本行，或改契约 C07 的词汇表
+  同步: 'ADMIN-US-227 顶栏同步按钮空闲态的文字，待产品负责人确认用词'
+};

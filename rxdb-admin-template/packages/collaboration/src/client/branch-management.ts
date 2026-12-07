@@ -1,7 +1,8 @@
 /**
  * 分支管理的数据来源与命令（ADMIN-US-253）：从控制器读本机记录、团队页与分支概览，合成分支页的行（`branch-list.ts`）；改名、归档、恢复与
  * 删除按行分两路——仅在此设备的分支只写本机记录（删除删平台分支），已登记的分支经控制器的命令队列发服务端命令（结果不确定时按
- * ADMIN-US-232 留待确认记录与「需要处理」条目，D-29 起不停用任何命令）。另交出「分支已在另一台设备删除」的需要处理条目与本机副本清理。
+ * ADMIN-US-232 留待确认记录与「需要处理」条目，D-29 起不停用任何命令）。另交出「分支已在另一台设备删除」的需要处理条目与本机副本清理，
+ * 以及分支页页头与主干一行要的几样：「新建分支」入口（同分支菜单）、「主干」一行此刻是不是当前所在、切到主干。
  *
  * @remarks
  * 只用控制器的公开入口，不改控制器的状态机：命令走 `run()`（串行队列、先查回执、幂等键），本机记录走 `tasks`，状态变化之后 `changed()`
@@ -22,10 +23,33 @@ import {
 } from './branch-list.js';
 import type { CollaborationController } from './controller.js';
 import { personName, shortId } from './format.js';
-import { historyPath } from './history-view.js';
 import { sameSpace, workbenchPath } from './space-directory.js';
 import type { Context, TaskEntry } from './task-ledger.js';
 import { tx } from './translate.js';
+
+/**
+ * 新建分支对话框要的几样：分支菜单的「新建分支…」与分支页的「新建分支」共用同一个对话框（`branch-chip.ts` 的 `openNewBranchDialog()`）。
+ */
+export interface NewBranchRequest {
+  /** 当前分支此刻未推送的修改项数（内核现算）；停在主干位置时为 0 */
+  readonly unpushed: number;
+  /** 「带到新分支」此刻不能选的原因（中文原文）；可以选时为 null */
+  carryBlocker(): string | null;
+  /** 确认：新建分支，按用户的选择带走或留下当前的修改；失败（空白、重名、带不过去）时抛出，对话框里写明原因 */
+  create(name: string, mode: 'carry' | 'stay'): Promise<void>;
+}
+
+/** 分支页「新建分支」的入口：对话框要的几样，外加打开之前对未保存输入的检查（同分支菜单）。 */
+export interface BranchCreation extends NewBranchRequest {
+  /** 编辑界面里还有没保存的输入时抛出 `unsaved`：先保存或取消输入，再新建分支 */
+  ensureSaved(): void;
+}
+
+/** 「主干」一行（GitHub 分支页的默认分支）要的现场。 */
+export interface BranchTrunk {
+  /** 此刻停在主干位置（不在任何命名的分支上） */
+  readonly current: boolean;
+}
 
 /** 分支页要的数据与动作；单测可以换一份桩。 */
 export interface BranchesSource {
@@ -40,9 +64,18 @@ export interface BranchesSource {
   restore(row: BranchRow): Promise<void>;
   remove(row: BranchRow): Promise<void>;
   switchTo(row: BranchRow): Promise<void>;
-  /** 查看改动：历史页里这条分支的版本与逐字段改动（我的分支，ADMIN-US-253） */
-  changesPath(row: BranchRow): string;
-  /** 团队分支的查看改动面板（ADMIN-US-254 AC#1）：同事分支的净改动与版本，只读云端；行不在团队分支里时抛出 */
+  /** 切到主干位置（同分支菜单里的「主干」一项） */
+  switchToTrunk(): Promise<void>;
+  /** 「主干」一行：此刻是否停在主干位置 */
+  trunk(): BranchTrunk;
+  /**
+   * 「新建分支」入口（同分支菜单里的「新建分支…」）：功能权限表的「新建分支」行放行时才有；没有进入工作台、或没有这项权限时为 null
+   */
+  newBranch(): BranchCreation | null;
+  /**
+   * 查看改动的只读面板（ADMIN-US-253、ADMIN-US-254 AC#1）：已登记分支的净改动与版本，只读云端，我的分支与同事的分支同一个面板；
+   * 行不在团队页里（也不在这一次会话读到的团队分支里）时抛出
+   */
   changes(row: BranchRow): BranchChangesSource;
   /** 关联的变更请求页 */
   requestPath(row: BranchRow): string | null;
@@ -126,8 +159,7 @@ export class BranchManagement implements BranchesSource {
     const workspace = controller.workspace;
     if (!user || !workspace) return null;
     const entries = controller.tasks.ledger.list(user.id).filter(entry => sameSpace(entry.context, workspace));
-    const task = controller.task;
-    const current = task && task.nameSource !== 'unnamed' ? task.context.taskId : null;
+    const current = this.#currentId();
     const registered = entries.filter(entry => entry.registered);
     return {
       userId: user.id,
@@ -233,12 +265,33 @@ export class BranchManagement implements BranchesSource {
     await this.#controller.switchBranch(row.id, this.#pushable());
   }
 
-  changesPath(row: BranchRow): string {
-    return historyPath({ branch: row.id });
+  async switchToTrunk(): Promise<void> {
+    await this.#controller.switchBranch(null, this.#pushable());
+  }
+
+  trunk(): BranchTrunk {
+    const { user, workspace } = this.#controller;
+    return { current: !!user && !!workspace && this.#currentId() === null };
+  }
+
+  newBranch(): BranchCreation | null {
+    const controller = this.#controller;
+    if (!controller.user || !controller.workspace || controller.feature('create-branch').state !== 'available')
+      return null;
+    // 停在主干位置时没有未推送的修改（同分支芯片：主干位置的 ↑N 为 0）
+    const unpushed = this.#currentId() ? this.#pushable() : 0;
+    return {
+      unpushed,
+      ensureSaved: () => controller.ensureSaved(),
+      carryBlocker: () => controller.carryBlocker(),
+      create: (name, mode) => controller.createBranch(name, mode, unpushed)
+    };
   }
 
   changes(row: BranchRow): BranchChangesSource {
-    const task = this.#team?.find(item => item.id === row.id);
+    // 我的已登记分支在团队页的分支里；同事的分支取这一次会话读到的团队分支
+    const task =
+      this.#controller.snapshot?.tasks.find(item => item.id === row.id) ?? this.#team?.find(item => item.id === row.id);
     demand(task, 'stale', '版本已变化，请刷新后重试');
     return branchChangesSource(this.#controller, task);
   }
@@ -377,6 +430,12 @@ export class BranchManagement implements BranchesSource {
     }
     await controller.tasks.removeLocal(this.#context(branchId));
     controller.changed();
+  }
+
+  /** 当前所在的命名分支；停在主干位置（含还没起名的工作分支）时为 null。 */
+  #currentId(): string | null {
+    const task = this.#controller.task;
+    return task && task.nameSource !== 'unnamed' ? task.context.taskId : null;
   }
 
   /** 移交之后重读团队分支（团队页由失效通知重读，团队分支是分支页自己读的）。 */

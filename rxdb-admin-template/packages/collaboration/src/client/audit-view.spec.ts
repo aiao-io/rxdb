@@ -16,6 +16,7 @@ import type { AuditFeedFilter, AuditFeedView } from './audit-timeline.js';
 import { auditFilterOf, auditPath, auditQueryKeys, auditView, type AuditViewSource } from './audit-view.js';
 import type { Disclosures } from './disclosure.js';
 import type { Perform } from './elements.js';
+import { historyPath } from './history-view.js';
 import { useLabels } from './labels.js';
 
 let window: Window;
@@ -139,8 +140,11 @@ describe('审计页（ADMIN-US-259 步骤一）', () => {
     const { draw, entries, part } = setup();
     const root = draw();
     expect(root.dataset['testid']).toBe('audit-page');
+    // 每天一个二级标题与一个以它命名的列表
     const list = root.querySelector('ol')!;
-    expect(list.getAttribute('aria-label')).toBe('审计条目');
+    const heading = part(root, 'audit-day')!;
+    expect(heading.tagName).toBe('H2');
+    expect(list.getAttribute('aria-labelledby')).toBe(heading.id);
     const items = entries(root);
     expect(items.map(item => item.dataset['eventId'])).toEqual(['e5', 'e4', 'e3', 'e2', 'e1']);
     expect(items.map(item => item.dataset['action'])).toEqual([
@@ -284,7 +288,227 @@ describe('审计页（ADMIN-US-259 步骤一）', () => {
   });
 });
 
+describe('审计页的呈现：照 GitHub 拉取请求的列表与对话时间线', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  /** 本地某天某时的时刻（组头按本地日期分组，与时区无关）。 */
+  const stamp = (day: number, hour: number) => new Date(2026, 11, day, hour).getTime();
+  const made = (id: string, action: string, time: number, details: Record<string, unknown> = {}): Audit => ({
+    id,
+    actorId: 'u-admin',
+    action,
+    operationId: `op-${id}`,
+    at: time,
+    details
+  });
+  const linesOf = (root: Element) =>
+    [...root.querySelectorAll<HTMLElement>('[data-testid="audit-entry"]')].map(item => item.dataset['eventId']);
+  /** 条目里的竖线：徽章之外、装饰用、没有标识的行内块。 */
+  const connectorsOf = (item: Element) =>
+    [...item.children].filter(
+      child =>
+        child.tagName === 'SPAN' && child.getAttribute('aria-hidden') === 'true' && !child.hasAttribute('data-testid')
+    );
+
+  it('按本地日期分组：今天与昨天写「今天」「昨天」，更早的写完整日期；组与组内都是新的在上，每组一个二级标题与一个以它命名的列表', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(stamp(8, 12));
+    window.document.documentElement.lang = 'en-US';
+    const { draw } = setup({
+      events: [
+        made('a', 'leave', stamp(5, 9)),
+        made('b', 'leave', stamp(7, 22)),
+        made('c', 'leave', stamp(8, 8)),
+        made('d', 'leave', stamp(8, 10))
+      ]
+    });
+    const root = draw();
+    const days = [...root.querySelectorAll<HTMLElement>('[data-testid="audit-day"]')];
+    expect(days.map(day => day.textContent)).toEqual(['今天', '昨天', 'Saturday, December 5, 2026']);
+    expect(days.map(day => day.dataset['day'])).toEqual(['2026-12-08', '2026-12-07', '2026-12-05']);
+    expect(days.every(day => day.tagName === 'H2')).toBe(true);
+    const lists = [...root.querySelectorAll('ol')];
+    expect(lists.map(list => list.getAttribute('aria-labelledby'))).toEqual(days.map(day => day.id));
+    expect(lists.map(list => linesOf(list))).toEqual([['d', 'c'], ['b'], ['a']]);
+    expect(linesOf(root)).toEqual(['d', 'c', 'b', 'a']);
+  });
+
+  it('时间不单调时不重排：同一天不相邻的条目分成两组，组头的标识各不相同', () => {
+    const { draw } = setup({
+      events: [made('a', 'leave', stamp(7, 22)), made('b', 'leave', stamp(8, 8)), made('c', 'leave', stamp(7, 23))]
+    });
+    const root = draw();
+    const days = [...root.querySelectorAll<HTMLElement>('[data-testid="audit-day"]')];
+    expect(days.map(day => day.dataset['day'])).toEqual(['2026-12-07', '2026-12-08', '2026-12-07']);
+    expect(new Set(days.map(day => day.id)).size).toBe(3);
+    expect([...root.querySelectorAll('ol')].map(list => linesOf(list))).toEqual([['c'], ['b'], ['a']]);
+  });
+
+  it('同一天里相邻的条目用竖线串起来：第一条只有往下的一段，最后一条只有往上的一段，一天只有一条时没有；竖线是装饰', () => {
+    const { draw, entries } = setup({
+      events: [
+        made('a', 'leave', stamp(5, 9)),
+        made('b', 'leave', stamp(7, 8)),
+        made('c', 'leave', stamp(7, 9)),
+        made('d', 'leave', stamp(7, 10))
+      ]
+    });
+    const items = entries(draw());
+    expect(items.map(item => item.dataset['eventId'])).toEqual(['d', 'c', 'b', 'a']);
+    expect(items.map(item => connectorsOf(item).length)).toEqual([1, 2, 1, 0]);
+    for (const item of items) for (const line of connectorsOf(item)) expect(line.textContent).toBe('');
+  });
+
+  it('每条左边是按动作着色的圆形图标徽章（装饰，对辅助技术隐藏）：合并紫、批准绿、退回修改红、分支蓝、移出与删除红、工作台灰；未登记的事件是灰色的信息图标', () => {
+    const { draw, part, entries } = setup({
+      events: [
+        made('m', 'merge', stamp(7, 1), { prId: 'pr-1' }),
+        made('r1', 'review', stamp(7, 2), { decision: 'approve' }),
+        made('r2', 'review', stamp(7, 3), { decision: 'request_changes', reason: '价格不对' }),
+        made('t', 'task', stamp(7, 4), { id: 'task-1', name: '报价调整' }),
+        made('x', 'member', stamp(7, 5), { userId: 'u-yi', permissions: [], active: false }),
+        made('p', 'policy', stamp(7, 6), { stages: [] }),
+        made('u', 'transfer_branch', stamp(7, 7))
+      ]
+    });
+    const badges = entries(draw()).map(item => {
+      const mark = part(item, 'audit-entry-badge')!;
+      expect(mark.getAttribute('aria-hidden')).toBe('true');
+      expect(mark.querySelector('svg')).not.toBeNull();
+      return [item.dataset['eventId'], mark.dataset['tone'], mark.dataset['icon']];
+    });
+    expect(badges).toEqual([
+      ['u', 'neutral', 'info'],
+      ['p', 'neutral', 'shield-check'],
+      ['x', 'danger', 'user-minus'],
+      ['t', 'info', 'git-branch'],
+      ['r2', 'danger', 'file-diff'],
+      ['r1', 'success', 'check'],
+      ['m', 'merged', 'git-merge']
+    ]);
+  });
+
+  it('每条第二行：相对时间（悬停是完整时间）、类别名与收起的技术详情，用圆点隔开；未登记的事件没有类别名', () => {
+    const { draw, entries, part } = setup();
+    const items = entries(draw());
+    // 新的在上：policy（工作台）、未登记的 transfer_branch、task（分支）、member（成员与邀请）、bootstrap（工作台）
+    expect(items.map(item => part(item, 'audit-entry-category')?.textContent ?? null)).toEqual([
+      '工作台',
+      null,
+      '分支',
+      '成员与邀请',
+      '工作台'
+    ]);
+    for (const item of items) {
+      const meta = item.querySelector('time')!.parentElement!;
+      expect(meta.contains(part(item, 'audit-entry-details'))).toBe(true);
+      expect(meta.querySelectorAll('[aria-hidden="true"]')).toHaveLength(item.dataset['registered'] === 'true' ? 2 : 1);
+    }
+  });
+
+  it('第一行：头像（装饰）、加粗的操作者与句子；对象名称是用户内容，随句子加粗', () => {
+    const { draw, entries, part } = setup();
+    const created = entries(draw())[2];
+    const line = part(created, 'audit-entry-actor')!.parentElement!;
+    expect(line.firstElementChild!.getAttribute('aria-hidden')).toBe('true');
+    // 头像取操作者称呼的首字
+    expect(line.firstElementChild!.textContent).toBe('已');
+    expect(line.textContent).toContain('新建了分支 报价<b>调整</b>');
+    expect(part(created, 'audit-entry-actor')!.classList.contains('font-semibold')).toBe(true);
+    expect(created.querySelector('[data-user-content]')!.parentElement!.className).toContain('font-semibold');
+  });
+
+  it('表头行：类别的快捷切换是「全部」加六个类别（带图标），当前的加粗并带 aria-current；点了与在类别下拉里选它是同一个跳转，操作者的筛选保留', () => {
+    const { draw, part, navigate } = setup({ search: '?category=members&actor=u-yi' });
+    const root = draw();
+    expect(root.querySelector('nav')!.getAttribute('aria-label')).toBe('按类别查看');
+    const tabs = [...root.querySelectorAll<HTMLAnchorElement>('[data-testid="audit-category-tab"]')];
+    expect(tabs.map(tab => tab.dataset['category'])).toEqual([
+      '',
+      'workbench',
+      'members',
+      'branches',
+      'requests',
+      'main',
+      'discussion'
+    ]);
+    expect(tabs.map(tab => tab.textContent)).toEqual([
+      '全部',
+      '工作台',
+      '成员与邀请',
+      '分支',
+      '变更请求与审核',
+      '进入主干',
+      '讨论'
+    ]);
+    expect(tabs.every(tab => tab.querySelector('svg'))).toBe(true);
+    expect(tabs.filter(tab => tab.hasAttribute('aria-current')).map(tab => tab.dataset['category'])).toEqual([
+      'members'
+    ]);
+    expect(tabs[2].classList.contains('font-semibold')).toBe(true);
+    expect(tabs[0].getAttribute('href')).toBe('/audit?actor=u-yi');
+    expect(tabs[3].getAttribute('href')).toBe('/audit?category=branches&actor=u-yi');
+    const click = new window.MouseEvent('click', { bubbles: true, cancelable: true });
+    tabs[3].dispatchEvent(click as unknown as Event);
+    expect(click.defaultPrevented).toBe(true);
+    expect(navigate).toHaveBeenLastCalledWith('/audit?category=branches&actor=u-yi');
+    tabs[0].dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }) as unknown as Event);
+    expect(navigate).toHaveBeenLastCalledWith('/audit?actor=u-yi');
+    // 取值只来自地址：重绘换掉了点击的链接之后，挂载方按这个键把焦点接回同一个切换项
+    expect(tabs.map(tab => tab.dataset['routeControl'])).toEqual([
+      'audit-category-tab:',
+      'audit-category-tab:workbench',
+      'audit-category-tab:members',
+      'audit-category-tab:branches',
+      'audit-category-tab:requests',
+      'audit-category-tab:main',
+      'audit-category-tab:discussion'
+    ]);
+    // 两个下拉在表头行右边，是无边框的文字下拉，可访问名称不变
+    const bar = part(root, 'audit-filters')!;
+    for (const [testid, name] of [
+      ['audit-filter-category', '类别'],
+      ['audit-filter-actor', '操作者']
+    ] as const) {
+      const control = part(bar, testid)!;
+      expect(control.tagName).toBe('SELECT');
+      expect(control.classList.contains('select-ghost')).toBe(true);
+      expect(control.getAttribute('aria-label')).toBe(name);
+    }
+  });
+
+  it('不筛类别时「全部」是当前的切换项；整页只有这一个页头与一个 Box，列表与分页区都在 Box 里', () => {
+    const { draw, part } = setup();
+    const root = draw();
+    const current = root.querySelectorAll('[data-testid="audit-category-tab"][aria-current]');
+    expect(current).toHaveLength(1);
+    expect((current[0] as HTMLElement).dataset['category']).toBe('');
+    expect(root.querySelectorAll('h1')).toHaveLength(1);
+    expect(root.querySelector('h1')!.textContent).toBe('审计');
+    const box = part(root, 'audit-box')!;
+    expect(box.contains(part(root, 'audit-filters'))).toBe(true);
+    expect(box.contains(root.querySelector('ol'))).toBe(true);
+    expect(box.contains(part(root, 'audit-end'))).toBe(true);
+  });
+});
+
 describe('审计页离线（ADMIN-US-259 AC#7）', () => {
+  it('离线时类别的快捷切换同样停用：保留、可聚焦，写明需要联网，点了不跳转', () => {
+    const { draw, part, navigate } = setup({ online: false, earlier: true });
+    const root = draw();
+    const tabs = [...root.querySelectorAll<HTMLAnchorElement>('[data-testid="audit-category-tab"]')];
+    expect(tabs).toHaveLength(7);
+    for (const tab of tabs) {
+      expect(tab.getAttribute('aria-disabled')).toBe('true');
+      expect(tab.dataset['disabledReason']).toBe('offline');
+      expect(tab.getAttribute('aria-describedby')).toBe(part(root, 'audit-filter-reason')!.id);
+      expect(tab.getAttribute('href')).not.toBeNull();
+      tab.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }) as unknown as Event);
+    }
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it('已加载的条目保留：写明离线与这些条目的读取时间；加载更早与切换筛选停用并写明需要联网，点击不发请求', async () => {
     const { draw, part, entries, controller, state } = setup({ earlier: true });
     draw();
@@ -748,17 +972,105 @@ describe('合并追溯（ADMIN-US-259 AC#5）', () => {
     expect(version.textContent).toBe('合并：三季度报价 · 合并人 yi@example.test');
     expect(version.textContent).not.toContain('Merge');
     const link = version.querySelector('a')!;
-    expect(link.getAttribute('href')).toBe('/history?version=main-1');
+    const inHistory = historyPath({ version: 'main-1' });
+    expect(link.getAttribute('href')).toBe(inHistory);
     link.dispatchEvent(new Event('click', { cancelable: true }));
-    expect(navigate).toHaveBeenCalledWith('/history?version=main-1');
+    expect(navigate).toHaveBeenCalledWith(inHistory);
     const branch = row(trace, 'audit-trace-branch-versions');
     expect([...branch.querySelectorAll('li')].map(item => item.textContent)).toEqual([
       '改价格 · 作者 admin@example.test',
       '加显示器 · 作者 bing@example.test'
     ]);
-    // 分支上还有更早的版本：链到历史页的那条分支
-    expect(branch.querySelector('a')!.getAttribute('href')).toBe('/history?branch=task-1');
+    // 分支上还有更早的版本：链到这条变更请求的页面（那里有完整的版本列表），不再链到历史页
+    const all = branch.querySelector('a')!;
+    expect(all.textContent).toBe('在变更请求里查看全部版本');
+    expect(all.getAttribute('href')).toBe('/changes/pr-1');
     expect(trace.textContent).not.toMatch(/[{}"]/);
+  });
+
+  it('展开后是一张 GitHub 详情页头式的卡片：页头是「合并：〈标题〉」加紫色的「已合并」胶囊，下面一句「〈合并人〉 把分支 〈名称〉 合并进主干」（分支名是胶囊）；九行各一个图标、名称与内容；底部是打开变更请求与在历史里查看这个主干版本两个链接', () => {
+    const { draw, open, entryOf, row, navigate } = traceSetup();
+    open.add('audit-trace:m1');
+    const root = draw();
+    // 进入主干的条目整行紫色强调：徽章是紫色的合并图标
+    expect(row(entryOf(root, 'm1'), 'audit-entry-badge').dataset['tone']).toBe('merged');
+    expect(row(entryOf(root, 'm1'), 'audit-entry-badge').dataset['icon']).toBe('git-merge');
+    const trace = entryOf(root, 'm1').querySelector<HTMLElement>('[data-testid="audit-entry-trace"]')!;
+    expect(trace.querySelector('summary')!.textContent).toBe('合并追溯');
+    const card = row(trace, 'audit-trace-card');
+    const head = row(card, 'audit-trace-head');
+    expect(head.querySelector('h3')!.textContent).toBe('合并：三季度报价');
+    expect(head.querySelector('h3 [data-user-content]')!.textContent).toBe('三季度报价');
+    expect(row(head, 'audit-trace-merged').textContent).toBe('已合并');
+    expect(head.querySelector('p')!.textContent).toBe('yi@example.test 把分支 报价调整 合并进主干');
+    const pill = row(head, 'audit-trace-branch');
+    expect(pill.textContent).toBe('报价调整');
+    expect(pill.dataset['userContent']).toBe('true');
+    // 九行：每行一个图标、名称与内容
+    const lines = [...card.querySelectorAll('dl > div')];
+    expect(lines).toHaveLength(9);
+    for (const line of lines) {
+      expect(line.firstElementChild!.tagName.toLowerCase()).toBe('svg');
+      expect(line.querySelector('dt')).not.toBeNull();
+      expect(line.querySelector('dd')).not.toBeNull();
+    }
+    // 底部两个链接：变更请求页与历史里的那个主干版本
+    const links = [...row(card, 'audit-trace-links').querySelectorAll('a')];
+    expect(links.map(item => item.textContent)).toEqual(['打开变更请求', '在历史里查看这个主干版本']);
+    expect(links.map(item => item.getAttribute('href'))).toEqual(['/changes/pr-1', historyPath({ version: 'main-1' })]);
+    links[0].dispatchEvent(new Event('click', { cancelable: true }));
+    expect(navigate).toHaveBeenLastCalledWith('/changes/pr-1');
+    links[1].dispatchEvent(new Event('click', { cancelable: true }));
+    expect(navigate).toHaveBeenLastCalledWith(historyPath({ version: 'main-1' }));
+  });
+
+  it('卡片的页头不等读取：一键合并的标题与分支名取写入时的快照，读到之前各行占位；事件里没有记下的取已读到的名称、短标识，都没有时只写「合并进了主干」并且没有链接区', () => {
+    const { draw, open, entryOf, row } = traceSetup({ loaded: false, prs: [{ id: 'pr-2', title: '一键合并的分支' }] });
+    open.add('audit-trace:m2');
+    const trace = entryOf(draw(), 'm2').querySelector<HTMLElement>('[data-testid="audit-entry-trace"]')!;
+    const head = row(trace, 'audit-trace-head');
+    expect(head.querySelector('h3')!.textContent).toBe('合并：一键合并的分支');
+    expect(head.querySelector('p')!.textContent).toBe('admin@example.test 把分支 一键合并的分支 合并进主干');
+    expect(row(trace, 'audit-trace-version').dataset['state']).toBe('pending');
+    expect([...row(trace, 'audit-trace-links').querySelectorAll('a')].map(item => item.getAttribute('href'))).toEqual([
+      '/changes/pr-2',
+      historyPath({ version: 'main-2' })
+    ]);
+    // 升级前写下的合并：没有快照，标题取命令里的，分支名取已读到的、再不然是短标识
+    const legacy = (taskId: string | null): Audit => ({
+      ...oneStep,
+      id: 'm9',
+      details: {
+        type: 'merge_branch',
+        ...(taskId === null ? {} : { taskId }),
+        title: '一键合并的分支',
+        result: { head: 'main-2', prId: 'pr-2', ...(taskId === null ? {} : { taskId }) }
+      }
+    });
+    for (const [taskId, shown] of [
+      ['task-2', 'task-2'],
+      ['018f2b9e-0000-7000-8000-00000000abcd', '0000abcd']
+    ] as const) {
+      const named = traceSetup({ merges: [legacy(taskId)] });
+      named.open.add('audit-trace:m9');
+      const pill = named.row(named.entryOf(named.draw(), 'm9'), 'audit-trace-branch');
+      expect(pill.textContent, taskId).toBe(shown);
+    }
+    const known = traceSetup({ merges: [legacy('task-2')] });
+    (known.controller.snapshot as { tasks: unknown }).tasks = [{ id: 'task-2', name: '已读到的分支名' }];
+    known.open.add('audit-trace:m9');
+    expect(known.row(known.entryOf(known.draw(), 'm9'), 'audit-trace-branch').textContent).toBe('已读到的分支名');
+    const bare: Audit = { ...merged, id: 'm8', details: { type: 'merge' } };
+    const unknown = traceSetup({ merges: [bare], prs: [] });
+    unknown.open.add('audit-trace:m8');
+    const trace8 = unknown
+      .entryOf(unknown.draw(), 'm8')
+      .querySelector<HTMLElement>('[data-testid="audit-entry-trace"]')!;
+    const head8 = unknown.row(trace8, 'audit-trace-head');
+    expect(head8.querySelector('h3')).toBeNull();
+    expect(head8.querySelector('p')!.textContent).toBe('yi@example.test 合并进了主干');
+    expect(head8.querySelector('[data-testid="audit-trace-branch"]')).toBeNull();
+    expect(trace8.querySelector('[data-testid="audit-trace-links"]')).toBeNull();
   });
 
   it('一键合并到主干：变更请求取结果里服务端新建的那条，不经批准写「没有批准」；读到之前各部分显示占位，不挡列表', () => {

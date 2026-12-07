@@ -10,32 +10,53 @@ describe('地址与协作界面之间的桥（ADMIN-US-237）', () => {
     bridge.subscribe(listener);
     bridge.follow('/changes/p1');
     expect(listener).not.toHaveBeenCalled();
-    bridge.follow('/history');
+    bridge.follow('/branches');
     expect(listener).toHaveBeenCalledTimes(1);
-    expect(bridge.current().section).toBe('history');
+    expect(bridge.current().section).toBe('branches');
     bridge.navigate('/');
     expect(go).toHaveBeenLastCalledWith('/', false);
   });
 
-  it('同一分区里只换了查询也通知（历史页的位置与要定位的版本写在查询里，ADMIN-US-258）；查询不变、只换片段不通知', () => {
-    const bridge = new SpaceRouteBridge('/history', vi.fn());
+  it('旧的历史页地址（2026-12-08 并进「我的修改」页）：替换成历史页签并带上要定位的版本，不通知；分支改动页（view=changes）仍落在 history 这一段', () => {
+    const go = vi.fn();
+    const bridge = new SpaceRouteBridge('/changes', go);
     const listener = vi.fn();
     bridge.subscribe(listener);
-    bridge.follow('/history?branch=x');
-    expect(listener).toHaveBeenCalledTimes(1);
-    expect(bridge.current()).toEqual({ section: 'history', changeId: null, search: '?branch=x' });
-    bridge.follow('/history?branch=x');
-    bridge.follow('/history?branch=x#row');
-    expect(listener).toHaveBeenCalledTimes(1);
     bridge.follow('/history');
+    expect(go).toHaveBeenLastCalledWith('/my-changes?tab=history', true);
+    bridge.follow('/history?branch=x&version=v1');
+    expect(go).toHaveBeenLastCalledWith('/my-changes?tab=history&version=v1', true);
+    expect(listener).not.toHaveBeenCalled();
+    // 挂载时就是旧地址：位置先按「我的修改」页给出，随后的 follow 替换地址
+    expect(new SpaceRouteBridge('/history?version=v1', vi.fn()).current().section).toBe('my-changes');
+    bridge.follow('/history?branch=x&view=changes&version=v1');
+    expect(go).toHaveBeenCalledTimes(2);
+    expect(bridge.current()).toEqual({
+      section: 'history',
+      changeId: null,
+      search: '?branch=x&view=changes&version=v1'
+    });
+  });
+
+  it('同一分区里只换了查询也通知（「我的修改」页的页签与要定位的版本写在查询里）；查询不变、只换片段不通知', () => {
+    const bridge = new SpaceRouteBridge('/my-changes', vi.fn());
+    const listener = vi.fn();
+    bridge.subscribe(listener);
+    bridge.follow('/my-changes?tab=history');
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(bridge.current()).toEqual({ section: 'my-changes', changeId: null, search: '?tab=history' });
+    bridge.follow('/my-changes?tab=history');
+    bridge.follow('/my-changes?tab=history#row');
+    expect(listener).toHaveBeenCalledTimes(1);
+    bridge.follow('/my-changes');
     expect(listener).toHaveBeenCalledTimes(2);
-    // 挂载时的地址已带查询（直接打开带分支标识的地址）：同一个地址不重复通知
-    const deep = new SpaceRouteBridge('/history?branch=x', vi.fn());
+    // 挂载时的地址已带查询（直接打开带版本标识的地址）：同一个地址不重复通知
+    const deep = new SpaceRouteBridge('/my-changes?tab=history&version=v1', vi.fn());
     const quiet = vi.fn();
     deep.subscribe(quiet);
-    deep.follow('/history?branch=x');
+    deep.follow('/my-changes?tab=history&version=v1');
     expect(quiet).not.toHaveBeenCalled();
-    expect(deep.current()).toEqual({ section: 'history', changeId: null, search: '?branch=x' });
+    expect(deep.current()).toEqual({ section: 'my-changes', changeId: null, search: '?tab=history&version=v1' });
   });
 
   it('位置带上地址的查询（ADMIN-US-259：审计页的筛选写在查询里）：只换查询时位置里的查询跟着变并通知，同一个地址不重复通知；片段不算', () => {
@@ -60,7 +81,7 @@ describe('地址与协作界面之间的桥（ADMIN-US-237）', () => {
 
   it('段不在路由清单里时替换成第一段，不通知；已交付的分支页（ADMIN-US-253）不替换', () => {
     const go = vi.fn();
-    const bridge = new SpaceRouteBridge('/history', go);
+    const bridge = new SpaceRouteBridge('/audit', go);
     const listener = vi.fn();
     bridge.subscribe(listener);
     bridge.follow('/retired');
@@ -77,7 +98,7 @@ describe('地址与协作界面之间的桥（ADMIN-US-237）', () => {
     ];
     const bridge = new SpaceRouteBridge('/report', go, pages);
     expect(bridge.current()).toEqual({ section: 'page', changeId: null, search: '' });
-    bridge.follow('/history');
+    bridge.follow('/audit');
     bridge.follow('/report');
     expect(go).not.toHaveBeenCalled();
     expect(bridge.current().section).toBe('page');

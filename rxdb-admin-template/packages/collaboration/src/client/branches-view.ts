@@ -1,34 +1,60 @@
 /**
  * 「分支」页（ADMIN-US-253，`/branches`）：协作包里的一份原生 DOM，约定同 `mountMyChanges()`——自己订阅数据来源、自己重绘，返回卸载函数；
- * 三端由同一个工作台宿主挂它（路由清单的 `branches` 段），不各写一份。
+ * 三端由同一个工作台宿主挂它（路由清单的 `branches` 段），不各写一份。版式照 GitHub 的 branches 页（`branch-cells.ts` 画一行里的各列）。
  *
  * @remarks
- * 两个分区（`branches-mine`、`branches-archived`），每行 `branch-row` 带 `data-branch-id`、`data-branch-state` 与 `data-current`，列为名称、
- * 状态、未推送项数、领先与落后、最近推送、关联的变更请求；数字的可访问名称带单位，超过 100 写「100+」。行内动作 `branch-row-<动作>`：停用的
- * 保留、可聚焦，`aria-disabled` 加读得出的原因与出路（`aria-description`）。改名与删除各有一个对话框：改名写明空白与重名的原因、名称不变；
- * 删除写明分支名、将丢失的未推送项数、已登记分支云端的版本会保留与删除后不能撤销，取消零变化。
+ * 页头是标题「分支」与右侧绿色的「新建分支」（`branches-new`，同分支菜单里「新建分支…」的同一个对话框与判定，没有这项权限时不出现）；
+ * 下面一条下划线式页签（`branches-tab`，`data-tab` 取 `overview`、`mine`、`team`、`archived`、`all`，页面内状态、不进地址）与一个搜索框
+ * （`branches-search`，按名称过滤各分区，大小写不敏感）。概览依次是四个 Box：主干（`branches-trunk`）、我的分支（`branches-mine`）、
+ * 团队分支（`branches-team`）与已归档（`branches-archived`），照旧全部列出、不截断；其余页签只显示对应的那一个，「全部」是我的、团队
+ * 与全部成员的已归档。每个 Box 顶部是浅灰底的表头行，下面是表格行。
  *
- * 团队分支（ADMIN-US-254）：第三个分区 `branches-team` 列出同事已推送、审核中的分支，行多一列所有者（`data-owner-id`），只读——查看改动，
- * 待我接收时有接收与拒绝；离线时写明需要联网才能刷新，本次会话读到过的行保留并标明读取时间。「已归档」分区带「我的 / 全部成员」筛选
- * （`branches-archived-filter`），切到全部成员时同事的已归档、已合并、已被接替的分支只读列出。待接收的移交在行上标 `data-transfer-pending`
- * （`outgoing` 我发起、`incoming` 待我接收）。移交对话框见 `branch-transfer.ts`。
+ * 每行 `branch-row` 带 `data-branch-id`、`data-branch-state` 与 `data-current`，列为名称（胶囊、当前所在、状态、未推送）、更新（最近推送）、
+ * 落后与领先（双向细条）、关联的变更请求与行内动作；数字的可访问名称带单位，超过 100 写「100+」。行内动作 `branch-row-<动作>` 是图标按钮
+ * （接收与拒绝保留文字），停用的保留、可聚焦，`aria-disabled` 加读得出的原因与出路（`aria-description`）。改名与删除各有一个对话框：改名
+ * 写明空白与重名的原因、名称不变；删除写明分支名、将丢失的未推送项数、已登记分支云端的版本会保留与删除后不能撤销，取消零变化。
+ *
+ * 团队分支（ADMIN-US-254）：`branches-team` 列出同事已推送、审核中的分支，行多所有者（`data-owner-id`），只读——查看改动，待我接收时有
+ * 接收与拒绝；离线时写明需要联网才能刷新，本次会话读到过的行保留并标明读取时间。「已归档」分区带「我的 / 全部成员」筛选
+ * （`branches-archived-filter`，在该 Box 表头右侧），切到全部成员时同事的已归档、已合并、已被接替的分支只读列出。待接收的移交在行上标
+ * `data-transfer-pending`（`outgoing` 我发起、`incoming` 待我接收）。移交对话框见 `branch-transfer.ts`。
+ *
+ * 查看改动：宿主给了 `openChanges`（Angular）时走它；否则已登记的分支（我的与同事的）打开同一个只读面板（`branch-changes.ts`）。
  */
 import { CollaborationError } from '../model.js';
-import { branchChangesPanel } from './branch-changes.js';
 import {
-  aheadLabel,
-  behindLabel,
-  countText,
-  type BranchRow,
-  type BranchRowAction,
-  type BranchRowEntry,
-  type BranchRowState
-} from './branch-list.js';
+  divergenceCell,
+  namePill,
+  pillClass,
+  requestCell,
+  smallAvatar,
+  stateBadge,
+  tableColumns,
+  unpushedBadge,
+  updatedCell
+} from './branch-cells.js';
+import { branchChangesPanel } from './branch-changes.js';
+import { openNewBranchDialog } from './branch-chip.js';
+import type { BranchRow, BranchRowAction, BranchRowEntry, BranchRows } from './branch-list.js';
 import type { BranchesSource } from './branch-management.js';
 import { transferDialog } from './branch-transfer.js';
-import { alert, button, element, input, modal, modalActions, userElement, withUserContent } from './elements.js';
+import {
+  alert,
+  button,
+  element,
+  input,
+  modal,
+  modalActions,
+  tabList,
+  withUserContent,
+  type ButtonTone
+} from './elements.js';
 import { dateTime } from './format.js';
+import { icon, type IconName } from './icons.js';
+import { focusOpenForm } from './space-leave.js';
 import { tx, useTranslation, type Translate } from './translate.js';
+
+export { branchStateLabels } from './branch-cells.js';
 
 /** 挂载分支页的选项。 */
 export interface BranchesViewOptions {
@@ -36,25 +62,26 @@ export interface BranchesViewOptions {
   readonly source: BranchesSource;
   /** 执行一个动作：失败交给控制器统一提示（含结果不确定进需要处理）；不给时直接执行 */
   readonly perform?: (work: () => Promise<unknown>) => Promise<void>;
-  /** 站内导航（查看改动、打开变更请求） */
+  /** 站内导航（打开变更请求） */
   readonly navigate: (path: string) => void;
-  /** 宿主提供的分支改动页入口。 */
+  /** 宿主提供的分支改动页入口（Angular）；不给时「查看改动」打开只读面板。 */
   readonly openChanges?: (branchId: string) => void;
   readonly translate?: Translate;
   readonly subscribeLanguage?: (listener: () => void) => () => void;
 }
 
-/** 状态词（颜色只作辅助，状态一律写出来）。 */
-export const branchStateLabels: Readonly<Record<BranchRowState, string>> = {
-  local: '仅在此设备',
-  pushed: '已推送',
-  'in-review': '审核中',
-  merged: '已合并',
-  succeeded: '已被接替',
-  archived: '已归档'
-};
+/** 页签：概览、我的、团队分支、已归档、全部（页面内状态，不进地址）。 */
+type BranchesTab = 'overview' | 'mine' | 'team' | 'archived' | 'all';
 
-/** 行内动作的文字。 */
+const tabs: readonly { readonly id: BranchesTab; readonly label: string }[] = [
+  { id: 'overview', label: '概览' },
+  { id: 'mine', label: '我的' },
+  { id: 'team', label: '团队分支' },
+  { id: 'archived', label: '已归档' },
+  { id: 'all', label: '全部' }
+];
+
+/** 行内动作的文字：图标按钮的可访问名称与悬停提示，文字按钮的文字。 */
 const actionLabels: Readonly<Record<BranchRowAction, string>> = {
   switch: '切换',
   rename: '改名…',
@@ -82,16 +109,33 @@ const actionTestids: Readonly<Record<BranchRowAction, string>> = {
   'transfer-decline': 'branch-row-transfer-decline'
 };
 
+/** 行内动作的外观：图标按钮（lucide 的图标），接收与拒绝是需要显眼的文字按钮。 */
+const actionLooks: Readonly<
+  Record<BranchRowAction, { readonly icon?: IconName; readonly tone: ButtonTone; readonly className?: string }>
+> = {
+  switch: { icon: 'arrow-right-left', tone: 'ghost' },
+  rename: { icon: 'pencil', tone: 'ghost' },
+  archive: { icon: 'archive', tone: 'ghost' },
+  restore: { icon: 'archive-restore', tone: 'ghost' },
+  delete: { icon: 'trash-2', tone: 'ghost', className: 'text-error' },
+  changes: { icon: 'file-diff', tone: 'ghost' },
+  transfer: { icon: 'user-round-plus', tone: 'ghost' },
+  'transfer-cancel': { icon: 'undo-2', tone: 'ghost' },
+  'transfer-accept': { tone: 'success' },
+  'transfer-decline': { tone: 'default' }
+};
+
 /** 已归档分区的筛选（ADMIN-US-254）：只看我的，或全部成员。 */
 type ArchivedFilter = 'mine' | 'all';
 
-/** 变更请求状态的说法。 */
-const requestLabels: Readonly<Record<'draft' | 'review' | 'closed' | 'merged', string>> = {
-  draft: '未送审',
-  review: '审核中',
-  closed: '已撤回',
-  merged: '已合并'
-};
+/** 一个分区（GitHub 的 Box）：圆角、1 像素边框，顶部是浅灰底的表头行。 */
+const boxClass = 'overflow-hidden rounded-box border border-base-300 bg-base-100';
+
+/** 一行的样式：窄屏是卡片（名称一行、数字一行、动作一行），宽屏是网格里的一行。 */
+const rowClass = [
+  'flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors hover:bg-base-200/50 focus-within:bg-base-200/50 data-[current=true]:bg-primary/5 @4xl:min-h-12 @4xl:py-2',
+  tableColumns
+].join(' ');
 
 /**
  * 挂载分支页。
@@ -105,41 +149,169 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
   const { source } = options;
   const perform = options.perform ?? (async (work: () => Promise<unknown>) => void (await work()));
   let disposed = false;
+  let tab: BranchesTab = 'overview';
   let archivedFilter: ArchivedFilter = 'mine';
+  /** 搜索词（去掉首尾空白、转小写）：不空时每个分区只列名称含它的分支。 */
+  let query = '';
+
+  // 外壳只建一次：重绘只换标题行、页签与分区，搜索框留在原处（输入法组字与光标不被打断）
+  const page = element('div', '', '@container flex min-w-0 flex-col gap-4 pt-4');
+  page.dataset['testid'] = 'branches-page';
+  const heading = element('div', '', 'flex flex-wrap items-center justify-between gap-3');
+  const tabsHost = element('div', '', 'border-b border-base-300');
+  const search = searchBox(text => {
+    query = text.trim().toLowerCase();
+    paintPanel();
+  });
+  const panel = element('div', '', 'flex flex-col gap-4');
+  panel.id = 'branches-panel';
+  panel.setAttribute('role', 'tabpanel');
+  page.append(heading, tabsHost, search.node, panel);
+  host.replaceChildren(page);
+
+  const matches = (name: string) => !query || name.toLowerCase().includes(query);
   const render = () => {
     if (disposed) return;
-    const focused = focusKey(host);
-    const rows = source.rows();
-    const page = element('div', '', 'flex flex-col gap-6');
-    page.dataset['testid'] = 'branches-page';
-    const archived = archivedFilter === 'all' ? [...rows.archived, ...rows.teamArchived] : rows.archived;
-    page.append(
-      element('h1', '分支', 'text-xl font-semibold'),
-      partition('branches-mine', '我的分支', '还没有分支', rows.mine),
-      partition('branches-team', '团队分支', '同事还没有已推送的分支', rows.team, teamNote()),
-      partition('branches-archived', '已归档', '没有已归档的分支', archived, archivedFilterNode())
-    );
-    host.replaceChildren(page);
-    if (focused) host.querySelector<HTMLElement>(focused)?.focus();
+    const focused = focusedKey();
+    search.retitle();
+    paintHeading();
+    paintTabs();
+    paintPanel();
+    restoreFocus(focused);
   };
-  function partition(
+  /** 重绘前焦点所在的按钮（带 `data-focus-key`）：重绘之后把焦点还给同一个。 */
+  function focusedKey(): string | null {
+    const active = document.activeElement;
+    return active instanceof HTMLElement && host.contains(active) ? (active.dataset['focusKey'] ?? null) : null;
+  }
+  function restoreFocus(key: string | null): void {
+    if (!key) return;
+    [...host.querySelectorAll<HTMLElement>('[data-focus-key]')].find(node => node.dataset['focusKey'] === key)?.focus();
+  }
+  /** 页头：标题与「新建分支」（功能权限表放行时才有）。 */
+  function paintHeading(): void {
+    const nodes: HTMLElement[] = [element('h1', '分支', 'text-xl font-semibold')];
+    if (source.newBranch()) {
+      const create = button('新建分支', () => void newBranch(), false, {
+        tone: 'success',
+        icon: 'plus',
+        testid: 'branches-new'
+      });
+      create.dataset['focusKey'] = 'new';
+      nodes.push(create);
+    }
+    heading.replaceChildren(...nodes);
+  }
+  /** 页签：键盘移动之后把焦点放到新选中的页签上。 */
+  function paintTabs(): void {
+    const list = tabList('分支视图', 'branches', tabs, tab, (id, focus) => {
+      tab = id;
+      render();
+      if (focus) tabsHost.querySelector<HTMLElement>(`[data-tab="${id}"]`)?.focus();
+    });
+    list.querySelectorAll<HTMLElement>('[role="tab"]').forEach((node, index) => {
+      const { id } = tabs[index]!;
+      node.dataset['testid'] = 'branches-tab';
+      node.dataset['tab'] = id;
+      node.dataset['focusKey'] = `tab:${id}`;
+    });
+    tabsHost.replaceChildren(list);
+  }
+  function paintPanel(): void {
+    panel.setAttribute('aria-labelledby', `branches-tab-${tab}`);
+    const layout = sections(source.rows());
+    panel.replaceChildren(...layout[tab]().filter(node => node !== null));
+  }
+  /** 每个页签显示的分区：概览是四个，其余只有对应的那一个，「全部」是我的、团队与全部成员的已归档。 */
+  function sections(rows: BranchRows): Record<BranchesTab, () => (HTMLElement | null)[]> {
+    const mine = () => box('branches-mine', '我的分支', '还没有分支', rows.mine);
+    const team = () => box('branches-team', '团队分支', '同事还没有已推送的分支', rows.team, { note: teamNote() });
+    const archived = () => {
+      const everyone = tab === 'all' || archivedFilter === 'all';
+      const list = everyone ? [...rows.archived, ...rows.teamArchived] : rows.archived;
+      return box('branches-archived', '已归档', '没有已归档的分支', list, {
+        control: tab === 'all' ? null : archivedFilterNode()
+      });
+    };
+    return {
+      overview: () => [trunkBox(), mine(), team(), archived()],
+      mine: () => [mine()],
+      team: () => [team()],
+      archived: () => [archived()],
+      all: () => [mine(), team(), archived()]
+    };
+  }
+  /** 「新建分支」：打开同分支菜单里「新建分支…」的对话框；有未保存的输入时与分支菜单同样拦下，焦点回到表单（ADMIN-US-249 AC#19）。 */
+  async function newBranch(): Promise<void> {
+    const creation = source.newBranch();
+    if (!creation) return;
+    try {
+      creation.ensureSaved();
+    } catch (error) {
+      await perform(() => Promise.reject(error));
+      return focusOpenForm();
+    }
+    await openNewBranchDialog(creation).catch((error: unknown) => perform(() => Promise.reject(error)));
+  }
+  /** 一个分区：表头行（标题、数量、列标题、右侧的筛选），说明，然后是行；没有行（或搜索不到）时写明。 */
+  function box(
     testid: string,
     title: string,
     empty: string,
     rows: readonly BranchRow[],
-    extra: HTMLElement | null = null
+    extra: { readonly control?: HTMLElement | null; readonly note?: HTMLElement | null } = {}
   ): HTMLElement {
-    const node = element('section', '', 'flex flex-col gap-2');
+    const shown = rows.filter(row => matches(row.name));
+    const node = element('section', '', boxClass);
     node.dataset['testid'] = testid;
-    const heading = element('h2', title, 'text-base font-semibold');
-    heading.id = `${testid}-title`;
-    node.setAttribute('aria-labelledby', heading.id);
-    const list = element('ul', '', 'flex flex-col divide-y divide-base-300 rounded-box border border-base-300');
-    list.append(...rows.map(rowNode));
-    node.append(heading);
-    if (extra) node.append(extra);
-    node.append(rows.length ? list : element('p', empty, 'text-sm text-base-content/70'));
+    node.setAttribute('aria-labelledby', `${testid}-title`);
+    node.append(boxHeader(testid, title, { count: shown.length, control: extra.control ?? null, columns: true }));
+    if (extra.note) node.append(extra.note);
+    if (!shown.length) {
+      node.append(element('p', query ? '没有匹配的分支' : empty, 'px-4 py-6 text-sm text-base-content/70'));
+      return node;
+    }
+    node.append(rowList(shown.map(rowNode)));
     return node;
+  }
+  /**
+   * 主干一行（GitHub 的默认分支）：「主干」加「默认」标签；停在主干位置时写「当前所在」，否则有「切换」。搜索词对不上「主干」时整个
+   * 分区不出现。
+   */
+  function trunkBox(): HTMLElement | null {
+    if (!matches(tx('主干'))) return null;
+    const { current } = source.trunk();
+    const node = element('section', '', boxClass);
+    node.dataset['testid'] = 'branches-trunk';
+    node.setAttribute('aria-labelledby', 'branches-trunk-title');
+    const line = element(
+      'li',
+      '',
+      'flex min-h-12 flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 transition-colors hover:bg-base-200/50 data-[current=true]:bg-primary/5'
+    );
+    line.dataset['testid'] = 'branches-trunk-row';
+    line.dataset['current'] = String(current);
+    line.append(
+      element('span', '主干', pillClass),
+      element('span', '默认', 'badge badge-sm badge-outline whitespace-nowrap')
+    );
+    if (current) line.append(currentMark('branches-trunk-current'));
+    else line.append(trunkSwitch());
+    node.append(boxHeader('branches-trunk', '主干', { count: null, control: null, columns: false }), rowList([line]));
+    return node;
+  }
+  function trunkSwitch(): HTMLElement {
+    const control = button('切换', () => perform(() => source.switchToTrunk()), false, {
+      tone: 'ghost',
+      size: 'xs',
+      icon: 'arrow-right-left',
+      iconOnly: true,
+      testid: 'branches-trunk-switch'
+    });
+    control.dataset['focusKey'] = 'trunk:switch';
+    const holder = element('span', '', 'ms-auto');
+    holder.append(control);
+    return holder;
   }
   /**
    * 团队分支的离线说明（ADMIN-US-254 AC#3）：离线时写明需要联网才能刷新；本次会话读到过时另写读取时间，从未读到过只有这句说明。
@@ -152,14 +324,14 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
       at === null ?
         tx('需要联网才能刷新团队分支')
       : tx('需要联网才能刷新团队分支；下面是 {v0} 读到的', { v0: dateTime(new Date(at).toISOString()) }),
-      'text-sm text-base-content/70',
+      'border-b border-base-300 px-4 py-2 text-sm text-base-content/70',
       true
     );
     note.dataset['testid'] = 'branches-team-offline';
     note.setAttribute('role', 'note');
     return note;
   }
-  /** 已归档分区的筛选（ADMIN-US-254 AC#1）：我的 / 全部成员。 */
+  /** 已归档分区的筛选（ADMIN-US-254 AC#1）：我的 / 全部成员，在该 Box 表头右侧。 */
   function archivedFilterNode(): HTMLElement {
     const group = element('div', '', 'join');
     group.dataset['testid'] = 'branches-archived-filter';
@@ -181,50 +353,120 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
       );
       choice.classList.add('join-item');
       choice.dataset['filter'] = value;
+      choice.dataset['focusKey'] = `filter:${value}`;
       choice.setAttribute('aria-pressed', String(archivedFilter === value));
       group.append(choice);
     }
     return group;
   }
   function rowNode(row: BranchRow): HTMLElement {
-    const node = element('li', '', 'flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3');
+    const node = element('li', '', rowClass);
     node.dataset['testid'] = 'branch-row';
     node.dataset['branchId'] = row.id;
     node.dataset['branchState'] = row.state;
     node.dataset['current'] = String(row.current);
     node.dataset['ownerId'] = row.ownerId;
     if (row.transferPending) node.dataset['transferPending'] = row.transferPending;
-    node.append(nameCell(row), ...facts(row));
-    const actions = element('div', '', 'ms-auto flex flex-wrap gap-1');
-    actions.append(...row.actions.map(entry => actionButton(row, entry)));
-    node.append(actions);
+    node.append(
+      nameCell(row),
+      updatedCell(row.pushedAt, source.personName(row.ownerId)),
+      divergenceCell(row.ahead, row.behind),
+      requestCell(row, source.requestPath(row), path => options.navigate(path)),
+      actionsCell(row)
+    );
     return node;
   }
+  /** 「分支」一列：名称胶囊、当前所在、状态、未推送；下面一行小字是所有者（团队分支）、移交的标注。 */
+  function nameCell(row: BranchRow): HTMLElement {
+    const team = row.partition === 'team' || row.partition === 'team-archived';
+    const cell = element('div', '', 'flex min-w-0 basis-full flex-col gap-1 @4xl:basis-auto');
+    const line = element('div', '', 'flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1');
+    line.append(namePill(row.name, `copy:${row.id}`));
+    if (row.current) line.append(currentMark('branch-row-current'));
+    line.append(stateBadge(row.state));
+    if (!team && row.unpushed) line.append(unpushedBadge(row.unpushed));
+    cell.append(line);
+    const notes = [team ? ownerNote(row) : null, ...handoverNotes(row), pendingNote(row)].filter(note => note !== null);
+    if (!notes.length) return cell;
+    const meta = element('div', '', 'flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-base-content/70');
+    meta.append(...notes);
+    cell.append(meta);
+    return cell;
+  }
+  /**
+   * 我的分支行上移交来的标注（ADMIN-US-254 AC#4，同分支菜单）：移交自谁（`branch-row-transferred-from`），此设备还没有它时「未取回」
+   * （`branch-row-unfetched`，切过去时先取回它的云端版本）。
+   */
+  function handoverNotes(row: BranchRow): HTMLElement[] {
+    const notes: HTMLElement[] = [];
+    if (row.transferredFrom) {
+      const from = withUserContent('移交自 {v0}', { v0: source.personName(row.transferredFrom) }, 'v0');
+      from.dataset['testid'] = 'branch-row-transferred-from';
+      notes.push(from);
+    }
+    if (row.registered && !row.fetched && row.partition === 'mine') {
+      const unfetched = element('span', '未取回');
+      unfetched.dataset['testid'] = 'branch-row-unfetched';
+      notes.push(unfetched);
+    }
+    return notes;
+  }
+  /** 待接收的移交在行上的说明（ADMIN-US-254 AC#4）：我发起的写「待某人接收」，待我接收的写「待你接收」。 */
+  function pendingNote(row: BranchRow): HTMLElement | null {
+    if (!row.transferPending || !row.transferTo) return null;
+    const node =
+      row.transferPending === 'incoming' ?
+        element('span', '待你接收', 'font-medium')
+      : withUserContent('待 {v0} 接收', { v0: source.personName(row.transferTo) }, 'v0', 'font-medium');
+    node.dataset['testid'] = 'branch-row-transfer-state';
+    return node;
+  }
+  /** 同事分支的所有者（ADMIN-US-254 AC#1）：小头像加「所有者：邮箱」，已离开的成员写明。 */
+  function ownerNote(row: BranchRow): HTMLElement {
+    const name = source.personName(row.ownerId);
+    const owner = withUserContent('所有者：{v0}', { v0: name }, 'v0', 'whitespace-nowrap');
+    owner.dataset['testid'] = 'branch-row-owner';
+    const node = element('span', '', 'inline-flex items-center gap-1');
+    node.append(smallAvatar(name, 'sm'), owner);
+    return node;
+  }
+  /** 行尾的动作：图标按钮，窄屏里单独一行靠左，宽屏里靠右。 */
+  function actionsCell(row: BranchRow): HTMLElement {
+    if (!row.actions.length) return element('div', '', 'hidden @4xl:block');
+    const cell = element(
+      'div',
+      '',
+      'flex basis-full flex-wrap items-center justify-start gap-1 @4xl:basis-auto @4xl:justify-end'
+    );
+    cell.append(...row.actions.map(entry => actionButton(row, entry)));
+    return cell;
+  }
   function actionButton(row: BranchRow, entry: BranchRowEntry): HTMLElement {
+    const look = actionLooks[entry.action];
     const node = button(actionLabels[entry.action], () => run(row, entry.action), false, {
-      tone: entry.action === 'delete' ? 'danger' : 'ghost',
+      tone: look.tone,
       size: 'xs',
-      testid: actionTestids[entry.action]
+      testid: actionTestids[entry.action],
+      ...(look.icon && { icon: look.icon, iconOnly: true }),
+      ...(look.className && { className: look.className })
     });
     node.dataset['action'] = entry.action;
+    node.dataset['focusKey'] = `row:${row.id}:${entry.action}`;
     if (!entry.blocked) return node;
-    // 停用但保留焦点：读屏读出原因与出路，点击不执行（ADMIN-US-227 的保留焦点的停用写法）
+    // 停用但保留焦点：读屏读出原因与出路，点击不执行（ADMIN-US-227 的保留焦点的停用写法）；指针事件放开，鼠标悬停也能读到原因
     const reason = tx(entry.blocked);
     const blocked = node.cloneNode(true) as HTMLButtonElement;
     blocked.setAttribute('aria-disabled', 'true');
     blocked.setAttribute('aria-description', reason);
     blocked.title = reason;
-    blocked.classList.add('btn-disabled');
+    blocked.classList.remove('text-error');
+    blocked.classList.add('btn-disabled', 'pointer-events-auto', 'cursor-not-allowed');
     return blocked;
   }
   function run(row: BranchRow, action: BranchRowAction): Promise<void> | void {
     if (action === 'rename') return renameDialog(row);
     if (action === 'delete') return deleteDialog(row);
-    if (action === 'changes' && options.openChanges) return options.openChanges(row.id);
-    // 查看改动：同事的分支在面板里只读查看（ADMIN-US-254 AC#1），我的分支去历史页（ADMIN-US-253）
-    if (action === 'changes' && (row.partition === 'team' || row.partition === 'team-archived'))
-      return perform(async () => branchChangesPanel(source.changes(row)));
-    if (action === 'changes') return options.navigate(source.changesPath(row));
+    if (action === 'changes') return viewChanges(row);
     if (action === 'transfer')
       return transferDialog({
         row,
@@ -232,6 +474,11 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
         confirm: toId => perform(() => source.transfer(row, toId))
       });
     return perform(() => direct[action](row));
+  }
+  /** 查看改动：宿主给了入口（Angular 的分支改动页）时走它；否则已登记的分支（我的与同事的）在只读面板里看（ADMIN-US-253、ADMIN-US-254 AC#1）。 */
+  function viewChanges(row: BranchRow): Promise<void> | void {
+    if (options.openChanges) return options.openChanges(row.id);
+    return perform(async () => branchChangesPanel(source.changes(row)));
   }
   const direct: Readonly<
     Record<
@@ -299,105 +546,6 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
     dialog.showModal();
     cancel.focus();
   }
-  function nameCell(row: BranchRow): HTMLElement {
-    const cell = element('div', '', 'flex min-w-48 flex-col');
-    const title = element('span', '', 'flex items-center gap-2 font-medium');
-    title.append(userElement('span', row.name, 'truncate'));
-    if (row.current) {
-      const mark = element('span', '当前所在', 'badge badge-sm badge-primary');
-      mark.dataset['testid'] = 'branch-row-current';
-      title.append(mark);
-    }
-    const state = element('span', branchStateLabels[row.state], 'text-xs text-base-content/70');
-    state.dataset['testid'] = 'branch-row-state';
-    cell.append(title, state, ...handoverNotes(row));
-    const pending = pendingNote(row);
-    if (pending) cell.append(pending);
-    return cell;
-  }
-  /**
-   * 我的分支行上移交来的标注（ADMIN-US-254 AC#4，同分支菜单）：移交自谁（`branch-row-transferred-from`），此设备还没有它时「未取回」
-   * （`branch-row-unfetched`，切过去时先取回它的云端版本）。
-   */
-  function handoverNotes(row: BranchRow): HTMLElement[] {
-    const notes: HTMLElement[] = [];
-    if (row.transferredFrom) {
-      const from = withUserContent(
-        '移交自 {v0}',
-        { v0: source.personName(row.transferredFrom) },
-        'v0',
-        'text-xs text-base-content/70'
-      );
-      from.dataset['testid'] = 'branch-row-transferred-from';
-      notes.push(from);
-    }
-    if (row.registered && !row.fetched && row.partition === 'mine') {
-      const unfetched = element('span', '未取回', 'text-xs text-base-content/70');
-      unfetched.dataset['testid'] = 'branch-row-unfetched';
-      notes.push(unfetched);
-    }
-    return notes;
-  }
-  /** 待接收的移交在行上的说明（ADMIN-US-254 AC#4）：我发起的写「待某人接收」，待我接收的写「待你接收」。 */
-  function pendingNote(row: BranchRow): HTMLElement | null {
-    if (!row.transferPending || !row.transferTo) return null;
-    const node =
-      row.transferPending === 'incoming' ?
-        element('span', '待你接收', 'text-xs font-medium')
-      : withUserContent('待 {v0} 接收', { v0: source.personName(row.transferTo) }, 'v0', 'text-xs font-medium');
-    node.dataset['testid'] = 'branch-row-transfer-state';
-    return node;
-  }
-  /** 同事分支的所有者一列（ADMIN-US-254 AC#1）：成员显示邮箱，已离开的成员写明。 */
-  function ownerCell(row: BranchRow): HTMLElement {
-    const node = withUserContent(
-      '所有者：{v0}',
-      { v0: source.personName(row.ownerId) },
-      'v0',
-      'text-sm whitespace-nowrap'
-    );
-    node.dataset['testid'] = 'branch-row-owner';
-    return node;
-  }
-  function facts(row: BranchRow): HTMLElement[] {
-    const team = row.partition === 'team' || row.partition === 'team-archived';
-    const cells = [
-      team ?
-        ownerCell(row)
-      : fact(
-          'branch-row-unpushed',
-          tx('未推送 {v0}', { v0: row.unpushed }),
-          tx('未推送 {v0} 条记录', { v0: row.unpushed })
-        )
-    ];
-    if (row.ahead !== null)
-      cells.push(fact('branch-row-ahead', tx('领先 {v0}', { v0: countText(row.ahead) }), aheadLabel(row.ahead)));
-    if (row.behind !== null)
-      cells.push(fact('branch-row-behind', tx('落后 {v0}', { v0: countText(row.behind) }), behindLabel(row.behind)));
-    if (row.pushedAt) {
-      const at = dateTime(row.pushedAt);
-      cells.push(fact('branch-row-pushed-at', tx('最近推送 {v0}', { v0: at }), tx('最近推送 {v0}', { v0: at })));
-    }
-    const request = requestCell(row);
-    if (request) cells.push(request);
-    return cells;
-  }
-  function requestCell(row: BranchRow): HTMLElement | null {
-    const path = source.requestPath(row);
-    if (row.request && path) {
-      const label = tx('变更请求：{v0}', { v0: tx(requestLabels[row.request.status]) });
-      const link = button(label, () => options.navigate(path), false, {
-        tone: 'ghost',
-        size: 'xs',
-        literal: true,
-        testid: 'branch-row-request'
-      });
-      link.dataset['requestId'] = row.request.id;
-      link.dataset['requestStatus'] = row.request.status;
-      return link;
-    }
-    return row.unsubmitted ? fact('branch-row-request', tx('变更请求：{v0}', { v0: tx('未送审') }), '') : null;
-  }
   const unsubscribe = source.subscribe(render);
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
   render();
@@ -410,26 +558,89 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
   };
 }
 
-/** 一个计数：页面上的短写（对读屏隐藏）与读屏读的带单位的完整说法（视觉隐藏）；没有完整说法时只有短写。 */
-function fact(testid: string, text: string, label: string): HTMLElement {
-  const node = element('span', '', 'text-sm whitespace-nowrap');
-  node.dataset['testid'] = testid;
-  const short = element('span', text, '', true);
-  if (!label) {
-    node.append(short);
-    return node;
-  }
-  short.setAttribute('aria-hidden', 'true');
-  node.append(short, element('span', label, 'sr-only', true));
-  return node;
+/** 「当前所在」标记（行与主干一行共用）。 */
+function currentMark(testid: string): HTMLElement {
+  const mark = element('span', '当前所在', 'badge badge-sm badge-primary whitespace-nowrap');
+  mark.dataset['testid'] = testid;
+  return mark;
 }
 
-/** 重绘前焦点所在的行内动作：重绘之后把焦点还给同一行的同一个动作。 */
-function focusKey(host: HTMLElement): string | null {
-  const active = document.activeElement;
-  if (!(active instanceof HTMLElement) || !host.contains(active)) return null;
-  const row = active.closest<HTMLElement>('[data-testid="branch-row"]');
-  const action = active.dataset['action'];
-  if (!row || !action) return null;
-  return `[data-testid="branch-row"][data-branch-id="${CSS.escape(row.dataset['branchId'] ?? '')}"] [data-action="${action}"]`;
+/** 行列表：语义列表，行间细分隔线。 */
+function rowList(rows: readonly HTMLElement[]): HTMLElement {
+  const list = element('ul', '', 'divide-y divide-base-300');
+  list.setAttribute('role', 'list');
+  list.append(...rows);
+  return list;
+}
+
+/**
+ * 分区的表头行（浅灰底）：标题（分区的可访问名称）与数量，宽屏里依次是「更新」「落后 | 领先」「变更请求」的列标题（对辅助技术隐藏，
+ * 每个单元格自己写明含义），右侧放筛选；窄屏里列标题不出现。
+ */
+function boxHeader(
+  testid: string,
+  title: string,
+  options: { readonly count: number | null; readonly control: HTMLElement | null; readonly columns: boolean }
+): HTMLElement {
+  const header = element(
+    'header',
+    '',
+    options.columns ?
+      `flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-base-300 bg-base-200 px-4 py-2 text-xs font-medium text-base-content/70 ${tableColumns}`
+    : 'flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-base-300 bg-base-200 px-4 py-2 text-xs font-medium text-base-content/70'
+  );
+  const heading = element('div', '', 'flex min-w-0 items-center gap-2');
+  const name = element('h2', title, 'text-sm font-semibold text-base-content');
+  name.id = `${testid}-title`;
+  heading.append(name);
+  if (options.count !== null)
+    heading.append(
+      element('span', String(options.count), 'badge badge-sm border-0 bg-base-content/10 text-base-content', true)
+    );
+  header.append(heading);
+  if (options.columns) {
+    for (const [text, className] of [
+      ['更新', 'hidden @4xl:block'],
+      ['落后 | 领先', 'hidden text-center @4xl:block'],
+      ['变更请求', 'hidden @4xl:block']
+    ]) {
+      const column = element('span', text, className);
+      column.setAttribute('aria-hidden', 'true');
+      header.append(column);
+    }
+  }
+  if (options.control) {
+    const control = element('div', '', 'ms-auto flex justify-end');
+    control.append(options.control);
+    header.append(control);
+  }
+  return header;
+}
+
+/**
+ * 搜索框（`branches-search`）：带放大镜的输入框。输入法组字期间不过滤，组字结束再过滤；占位与可访问名称随界面语言重写（`retitle`）。
+ */
+function searchBox(change: (text: string) => void): { node: HTMLElement; retitle: () => void } {
+  const label = element('label', '', 'input input-sm flex w-full max-w-xs items-center gap-2');
+  const control = element('input', '', 'grow');
+  control.type = 'search';
+  control.autocomplete = 'off';
+  control.dataset['testid'] = 'branches-search';
+  label.append(icon('search', 'size-4 opacity-60'), control);
+  let composing = false;
+  control.addEventListener('compositionstart', () => {
+    composing = true;
+  });
+  control.addEventListener('compositionend', () => {
+    composing = false;
+    change(control.value);
+  });
+  control.addEventListener('input', () => {
+    if (!composing) change(control.value);
+  });
+  const retitle = () => {
+    control.placeholder = tx('搜索分支…');
+    control.setAttribute('aria-label', tx('搜索分支'));
+  };
+  return { node: label, retitle };
 }

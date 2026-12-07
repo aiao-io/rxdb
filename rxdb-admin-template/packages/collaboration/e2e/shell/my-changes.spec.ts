@@ -192,6 +192,47 @@ test('侧栏点「我的修改」进入 /my-changes：入口上的未推送条�
   await expect(page.getByTestId('sync-center')).toHaveCount(0);
 });
 
+test('照 GitHub Desktop 的一页（ADMIN-US-276 AC#1、AC#2）：侧栏没有「历史」；左栏上方是「修改」「历史」两个页签，修改页签是筛选框、「N 项修改」表头、带状态方块的列表与底部的推送框（「推送到 〈分支〉」），右栏是默认选中的第一行的字段差异；筛选只留匹配的行；切到历史页签没有推送框；推送之后右栏是「没有未推送的修改」与建议的下一步', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await editorOnBranch(page, '照桌面端');
+  await createRecord(page, '资产分类', { 分类名: '桌面甲' });
+  await createRecord(page, '资产分类', { 分类名: '桌面乙' });
+  await expect(page.getByTestId('space-history')).toHaveCount(0);
+  await openMyChanges(page);
+  const sidebar = page$(page).getByTestId('my-changes-sidebar');
+  await expect(sidebar.getByRole('tablist')).toBeVisible();
+  await expect(sidebar.getByTestId('my-changes-filter')).toBeVisible();
+  await expect(sidebar.getByTestId('my-changes-count')).toHaveText(t('{v0} 项修改', { v0: 2 }));
+  await expect(sidebar.getByTestId('my-changes-footer')).toBeVisible();
+  await expect(action(page)).toContainText(t('推送到 {v0}', { v0: '照桌面端' }));
+  // 状态方块：读屏读出状态词
+  await expect(rowsOf(page).first().locator('[data-operation="insert"]')).toContainText(t('新增'));
+  // 右栏默认是第一行的字段差异；两栏左右并排
+  await expect(rowsOf(page).first()).toHaveAttribute('aria-selected', 'true');
+  await expect(detail(page).getByTestId('my-changes-field').first()).toBeVisible();
+  const [left, right] = await Promise.all([sidebar.boundingBox(), detail(page).boundingBox()]);
+  expect(left!.x + left!.width).toBeLessThanOrEqual(right!.x + 1);
+  // 筛选框按显示名过滤，只留匹配的行
+  await fillSettled(sidebar.getByTestId('my-changes-filter'), '桌面乙');
+  await expect(rowsOf(page)).toHaveCount(1);
+  await expect(rowsOf(page)).toContainText('桌面乙');
+  await fillSettled(sidebar.getByTestId('my-changes-filter'), '');
+  await expect(rowsOf(page)).toHaveCount(2);
+  // 历史页签：左栏是版本列表，没有推送框
+  await tabOf(page, 'history').click();
+  await expect(page$(page).getByTestId('history-page')).toBeVisible();
+  await expect(page$(page).getByTestId('my-changes-footer')).toHaveCount(0);
+  await tabOf(page, 'changes').click();
+  // 推送之后：右栏是空态与建议的下一步，「打开分支页」进入分支页
+  await pushBranch(page);
+  const empty = page$(page).getByTestId('my-changes-empty');
+  await expect(empty).toContainText(t('没有未推送的修改'));
+  await empty.getByTestId('my-changes-suggest-branches').click();
+  await expect(page).toHaveURL(/\/branches$/);
+});
+
 test('需要处理：本机有修改时云端这条分支在另一台设备上多了版本，拉取后登记一条分叉条目；它在页签之上，数量为 1，写明原因与出路（AC#1）', async ({
   page,
   browser,
@@ -423,6 +464,8 @@ test('离线：页头写明离线与上次检查时间；修改与字段的改�
   await expect(page$(page).getByTestId('my-changes-incoming-row')).toHaveCount(2);
   await expect(page$(page).getByTestId('my-changes-incoming')).toContainText('当前离线：显示的是离线前检查到的结果');
   await expect(page$(page).getByTestId('my-changes-incoming-checked-at')).toContainText('上次检查：');
+  // 推送框照 GitHub Desktop 只在修改页签的左栏底部
+  await tabOf(page, 'changes').click();
   await action(page).focus();
   await expect(action(page)).toBeFocused();
   await expect(action(page)).toHaveAttribute('aria-disabled', 'true');
@@ -748,16 +791,25 @@ test('窄屏（外壳的移动端判定）：列表与详情上下切换，点�
   await expect(back).toBeFocused();
   await back.click();
   await expect(rowsOf(page).nth(1)).toBeFocused();
-  // 只用键盘：回车打开详情、回车返回；Shift+Tab 回到页签，Tab 依次到「导出修改清单」（ADMIN-US-234）、「放弃修改」、说明框与页底按钮
+  // 只用键盘：回车打开详情、回车返回；照 GitHub Desktop 的左栏顺序——页签、筛选框、表头上的「导出修改清单」（ADMIN-US-234）与「放弃修改」、
+  // 列表，再到推送框的说明与按钮
   await page.keyboard.press('Enter');
   await expect(page$(page).getByTestId('my-changes-back')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(rowsOf(page).nth(1)).toBeFocused();
+  for (const testid of ['my-changes-discard', 'unpushed-export', 'my-changes-filter']) {
+    await page.keyboard.press('Shift+Tab');
+    await expect(page$(page).getByTestId(testid)).toBeFocused();
+  }
   await page.keyboard.press('Shift+Tab');
   await expect(tabOf(page, 'changes')).toBeFocused();
+  for (const testid of ['my-changes-filter', 'unpushed-export', 'my-changes-discard']) {
+    await page.keyboard.press('Tab');
+    await expect(page$(page).getByTestId(testid)).toBeFocused();
+  }
   await page.keyboard.press('Tab');
   await expect(rowsOf(page).nth(1)).toBeFocused();
-  for (const testid of ['unpushed-export', 'my-changes-discard', 'my-changes-message', 'my-changes-action']) {
+  for (const testid of ['my-changes-message', 'my-changes-action']) {
     await page.keyboard.press('Tab');
     await expect(page$(page).getByTestId(testid)).toBeFocused();
   }

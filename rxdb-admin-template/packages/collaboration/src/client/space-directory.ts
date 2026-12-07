@@ -159,10 +159,11 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
     page: true
   },
   {
+    // 历史并进「我的修改」页的「历史」页签（2026-12-08，照 GitHub Desktop）：侧栏不再有入口，旧地址 `/history?version=…` 由路由桥换成
+    // `/my-changes?tab=history&version=…`（{@link spaceRouteOf}）；只有分支改动页（`view=changes`，宿主提供时）还落在这一段
     path: 'history',
     section: 'history',
-    // 历史页只剩版本历史（ADMIN-US-258）；审计是单独一页（ADMIN-US-259）
-    menu: { key: 'space-history', label: '历史', icon: 'history', group: 'collaboration' },
+    menu: null,
     feature: 'browse',
     page: true
   },
@@ -297,6 +298,22 @@ export function legacyWorkbenchPath(pathname: string): string | null {
   return rest ? `/${rest}` : '/';
 }
 
+/**
+ * 旧的历史页地址（`/history`，2026-12-08 并进「我的修改」页）换成「我的修改」页的历史页签，带上要定位的版本：`/history?version=X` →
+ * `/my-changes?tab=history&version=X`；位置参数 `branch` 不再生效（历史只看当前分支）。分支改动页（`view=changes`）不换，仍由宿主在这一段渲染。
+ *
+ * @param search - 地址的查询（可带 `?`）
+ * @returns 新地址；分支改动页时为 null
+ */
+export function movedHistoryPath(search: string): string | null {
+  const query = new URLSearchParams(search);
+  if (query.get('view') === 'changes') return null;
+  const target = new URLSearchParams({ tab: 'history' });
+  const version = query.get('version');
+  if (version) target.set('version', version);
+  return `${workbenchPath('my-changes')}?${target}`;
+}
+
 /** 地址解析出的协作位置：分区与 `changes/:id` 里的变更请求。 */
 export interface SpaceRouteLocation {
   readonly section: SpaceSection;
@@ -313,7 +330,8 @@ export interface SpaceRouteLocation {
  */
 export function spaceRouteOf(
   pathname: string,
-  pages: readonly WorkbenchPageEntry[] = []
+  pages: readonly WorkbenchPageEntry[] = [],
+  search = ''
 ): { location: SpaceRouteLocation; redirect: string | null } {
   const path = pathname.split('/').filter(Boolean).join('/');
   const first: SpaceRouteLocation = { section: spaceRoutes[0].section, changeId: null };
@@ -322,6 +340,8 @@ export function spaceRouteOf(
   // 下线的段（ADMIN-US-265）：按清单转到它的去处，协作界面与三端路由同一个落点
   const retired = retiredSpaceRoutes.find(item => item.path === path);
   if (retired) return { location: spaceRouteOf(retired.redirect, pages).location, redirect: retired.redirect };
+  const moved = path === 'history' ? movedHistoryPath(search) : null;
+  if (moved) return { location: { section: 'my-changes', changeId: null }, redirect: moved };
   const route = routeOf(path);
   if (!route?.page) return { location: first, redirect: workbenchPath() };
   const id = path.split('/')[1];

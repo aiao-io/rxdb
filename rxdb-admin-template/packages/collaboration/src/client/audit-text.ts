@@ -17,6 +17,7 @@ import { protectionOf, type ProtectionLevel } from '../protection.js';
 import { roleIds, roleLabel, roleOf, type Role } from '../roles.js';
 import { code, element, userElement } from './elements.js';
 import { shortId } from './format.js';
+import type { IconName } from './icons.js';
 import { tx } from './translate.js';
 import { byteText } from './usage-view.js';
 
@@ -340,10 +341,13 @@ function mergeSentence(event: Audit, context: AuditContext): AuditRendered {
   const result = resultOf(event);
   const previews = result?.['approvalPreviews'];
   const merged = textOf(result, 'candidateId');
-  const carried = Array.isArray(previews) ? previews.flatMap(preview => {
-    const original = textOf(preview, 'originalCandidateId');
-    return original && original !== merged ? [original] : [];
-  }) : [];
+  const carried =
+    Array.isArray(previews) ?
+      previews.flatMap(preview => {
+        const original = textOf(preview, 'originalCandidateId');
+        return original && original !== merged ? [original] : [];
+      })
+    : [];
   const trigger = textOf(result, 'trigger');
   if (merged && carried.length) {
     const previews = {
@@ -608,6 +612,97 @@ export function auditActionsOf(category: AuditCategory): AuditAction[] {
 
 /** 已登记的动作。 */
 const registered = (action: string): action is AuditAction => Object.hasOwn(auditRegistry, action);
+
+/** 条目徽章的色调（照 GitHub 对话时间线的配色）：合并紫、成功绿、危险红、分支蓝、中性灰。颜色只作辅助，做了什么由句子写明。 */
+export type AuditTone = 'merged' | 'success' | 'danger' | 'info' | 'neutral';
+
+/** 一条事件的徽章：图标（lucide 名称）与色调。 */
+export interface AuditBadge {
+  readonly icon: IconName;
+  readonly tone: AuditTone;
+}
+
+/** 与事件内容无关的固定徽章。 */
+const fixedBadge = (icon: IconName, tone: AuditTone) => (): AuditBadge => ({ icon, tone });
+
+/** 角色调整的徽章（判定同 {@link memberSentence}）：移出红、重新启用绿、改角色灰。 */
+function memberBadge(event: Audit): AuditBadge {
+  if (event.details['active'] === false) return { icon: 'user-minus', tone: 'danger' };
+  if (resultOf(event)?.['previousActive'] === false) return { icon: 'user-plus', tone: 'success' };
+  return { icon: 'key-round', tone: 'neutral' };
+}
+/** 变更请求状态的徽章（判定同 {@link stateSentence}）：送审绿，撤回送审与关闭红，其余灰。 */
+function stateBadge(event: Audit): AuditBadge {
+  const status = textOf(event.details, 'status');
+  if (status === 'review') return { icon: 'git-pull-request', tone: 'success' };
+  if (status === 'draft') return { icon: 'undo-2', tone: 'danger' };
+  if (status === 'closed') return { icon: 'git-pull-request-closed', tone: 'danger' };
+  return { icon: 'git-pull-request', tone: 'neutral' };
+}
+/** 审核结论的徽章：批准绿勾，退回修改红。 */
+const reviewBadge = (event: Audit): AuditBadge =>
+  event.details['decision'] === 'approve' ? { icon: 'check', tone: 'success' } : { icon: 'file-diff', tone: 'danger' };
+/** 移交答复的徽章：接收蓝，拒绝红。 */
+const answerBadge = (event: Audit): AuditBadge =>
+  event.details['accept'] === true ? { icon: 'arrow-right-left', tone: 'info' } : { icon: 'x', tone: 'danger' };
+/** 处理讨论的徽章：标为已处理是勾，重新打开是气泡。 */
+const resolveBadge = (event: Audit): AuditBadge =>
+  event.details['resolved'] === false ?
+    { icon: 'message-square', tone: 'neutral' }
+  : { icon: 'check', tone: 'neutral' };
+
+/**
+ * 事件徽章登记表（呈现用，照 GitHub 对话时间线的圆形图标徽章）：键与 {@link auditRegistry} 相同，新增事件不给徽章，类型检查就失败。
+ * 合并紫；批准、送审与加入绿；退回修改、撤回、关闭、移出、删除与撤销邀请红；分支的新建、推送、改名、归档、恢复与移交蓝；
+ * 评论与讨论、工作台、主干保护与配额灰。
+ */
+export const auditBadges: Readonly<Record<AuditAction, (event: Audit) => AuditBadge>> = Object.freeze({
+  bootstrap: fixedBadge('layout-dashboard', 'neutral'),
+  set_quota: fixedBadge('hard-drive', 'neutral'),
+  policy: fixedBadge('shield-check', 'neutral'),
+  schema: fixedBadge('database', 'neutral'),
+  invite: fixedBadge('mail', 'neutral'),
+  revoke_invite: fixedBadge('x', 'danger'),
+  accept_invite: fixedBadge('user-plus', 'success'),
+  decline_invite: fixedBadge('x', 'danger'),
+  member: memberBadge,
+  leave: fixedBadge('log-out', 'neutral'),
+  task: fixedBadge('git-branch', 'info'),
+  upload: fixedBadge('cloud-upload', 'info'),
+  fork: fixedBadge('git-fork', 'info'),
+  succeed: fixedBadge('refresh-cw', 'info'),
+  rename_task: fixedBadge('pencil', 'info'),
+  archive_task: fixedBadge('archive', 'info'),
+  restore_task: fixedBadge('archive-restore', 'info'),
+  delete_task: fixedBadge('trash-2', 'danger'),
+  transfer_task: fixedBadge('arrow-right-left', 'info'),
+  answer_transfer: answerBadge,
+  cancel_transfer: fixedBadge('undo-2', 'neutral'),
+  pr: fixedBadge('git-pull-request', 'success'),
+  submit: fixedBadge('git-pull-request', 'success'),
+  pr_state: stateBadge,
+  candidate: fixedBadge('refresh-cw', 'neutral'),
+  review: reviewBadge,
+  dismiss: fixedBadge('x', 'neutral'),
+  merge: fixedBadge('git-merge', 'merged'),
+  approve_merge: fixedBadge('git-merge', 'merged'),
+  auto_merge: fixedBadge('git-merge', 'neutral'),
+  merge_branch: fixedBadge('git-merge', 'merged'),
+  thread: fixedBadge('message-square', 'neutral'),
+  reply: fixedBadge('message-square', 'neutral'),
+  edit_comment: fixedBadge('message-square', 'neutral'),
+  resolve_thread: resolveBadge
+} satisfies Record<AuditAction, (event: Audit) => AuditBadge>);
+
+/**
+ * 一条事件的徽章。登记表里没有的动作（未登记的事件）是灰色的信息图标，不丢条目。
+ *
+ * @param event - 审计事件
+ * @returns 图标与色调
+ */
+export function auditBadgeOf(event: Audit): AuditBadge {
+  return registered(event.action) ? auditBadges[event.action](event) : { icon: 'info', tone: 'neutral' };
+}
 
 /** 句子的纯文本（已翻译）：模板经词条表，取值原样代入。 */
 function sentenceText(sentence: AuditSentence): string {

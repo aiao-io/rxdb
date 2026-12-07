@@ -5,10 +5,12 @@ import { workbenchPath } from '../../src/client/space-directory.js';
 import { rolePresets } from '../../src/roles.js';
 import { roleFixture, setQuota, type RoleFixture } from '../fixtures.js';
 import {
+  auditDays,
   auditEntries,
   auditEventIds,
   auditFilters,
   auditRows,
+  auditTab,
   chooseByKeys,
   entryOf,
   expectNoUntranslatedText,
@@ -69,7 +71,9 @@ function auditPath(filter: { category?: string | null; actor?: string | null }):
  * `data-registered` 与 `data-event-id`，操作者 `audit-entry-actor` 带 `data-state`，改前与改后 `audit-entry-change`，技术详情
  * `audit-entry-details`（默认收起）；末尾 `audit-load-more` 或 `audit-end`；离线说明 `audit-offline`（`data-reason` 为 `offline` 或
  * `never-loaded`）；筛选条 `audit-filter-category`、`audit-filter-actor`（离线时停用，原因 `audit-filter-reason`），地址里认不出的筛选
- * `audit-filter-unknown` 带清除链接 `audit-filter-reset`。步骤三（审计详情的白名单、写入时的对象名称与脱敏邮箱、合并追溯）：已离开的
+ * `audit-filter-unknown` 带清除链接 `audit-filter-reset`。呈现照 GitHub 拉取请求的列表与对话时间线：页面是一个 Box `audit-box`，表头行
+ * `audit-filters` 里除了两个下拉还有类别的快捷切换 `audit-category-tab`（`data-category`，当前的带 `aria-current`）；条目按天分组
+ * （组头 `audit-day`），左边是按动作着色的徽章 `audit-entry-badge`（`data-tone`、`data-icon`），第二行有类别名 `audit-entry-category`。步骤三（审计详情的白名单、写入时的对象名称与脱敏邮箱、合并追溯）：已离开的
  * 操作者显示写入时记下的脱敏邮箱（`data-state="departed"`）并带「已离开」；合并与一键合并的条目带收起的 `audit-entry-trace`，展开后
  * 各项是 `audit-trace-*`（`data-state` 为 `pending` 或 `loaded`）。
  */
@@ -507,6 +511,50 @@ test(
     await expect(page).toHaveURL(/\/audit$/);
     await expect(unknown).toHaveCount(0);
     await expect(entryOf(page, 'bootstrap')).toHaveCount(1, { timeout: 15_000 });
+    await expectNoRetiredTerms(page, uiLanguage());
+  }
+);
+
+test(
+  '照 GitHub 拉取请求的列表与时间线：条目按天分组、新的在上（刚写下的在「今天」组），左边是按动作着色的徽章（一键合并是紫色的合并图标），第二行有类别名；表头行里类别的快捷切换与类别下拉是同一个跳转——点「分支」写进地址、下拉与当前项跟上、只剩分支类别的条目，点「全部」回到不筛，操作者的筛选保留',
+  bilingual,
+  async ({ page }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const { admin } = fixture.accounts;
+    await login(page, admin);
+    await enterWorkbench(page);
+    await mergedElsewhere(page, fixture, admin.id, '呈现用的分支', insertCategory('呈现'));
+    await openAudit(page);
+    // 按天分组：组头是二级标题，第一组是今天
+    await expect(auditDays(page).first()).toHaveText(t('今天'));
+    await expect(auditDays(page).first()).toHaveJSProperty('tagName', 'H2');
+    // 徽章与类别名：一键合并是紫色的合并图标，首次推送是分支蓝
+    const merged = entryOf(page, 'merge_branch');
+    await expect(merged.getByTestId('audit-entry-badge')).toHaveAttribute('data-tone', 'merged');
+    await expect(merged.getByTestId('audit-entry-badge')).toHaveAttribute('data-icon', 'git-merge');
+    await expect(merged.getByTestId('audit-entry-category')).toHaveText(t('进入主干'));
+    const pushed = entryOf(page, 'upload').first();
+    await expect(pushed.getByTestId('audit-entry-badge')).toHaveAttribute('data-tone', 'info');
+    await expect(pushed.getByTestId('audit-entry-category')).toHaveText(t('分支'));
+    // 快捷切换：当前是「全部」；点「分支」与在下拉里选它是同一个跳转
+    await expect(auditTab(page, '')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-testid="audit-category-tab"][aria-current]')).toHaveCount(1);
+    await auditTab(page, 'branches').click();
+    await expect(page).toHaveURL(/[?&]category=branches/);
+    await expect(auditFilters(page).category).toHaveValue('branches');
+    await expect(auditTab(page, 'branches')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-testid="audit-entry"]:not([data-category="branches"])')).toHaveCount(0, {
+      timeout: 15_000
+    });
+    await expect(entryOf(page, 'upload').first()).toBeVisible();
+    // 选了操作者之后再点「全部」：只去掉类别，操作者保留
+    await auditFilters(page).actor.selectOption(admin.id);
+    await expect(page).toHaveURL(new RegExp(`[?&]actor=${admin.id}`));
+    await auditTab(page, '').click();
+    await expect(page).toHaveURL(new RegExp(`${auditPath({ actor: admin.id }).replace('?', '\\?')}$`));
+    await expect(auditFilters(page).category).toHaveValue('');
+    await expect(auditTab(page, '')).toHaveAttribute('aria-current', 'page');
+    await expect(auditFilters(page).actor).toHaveValue(admin.id);
     await expectNoRetiredTerms(page, uiLanguage());
   }
 );
@@ -1025,10 +1073,22 @@ test(
       'branch-versions'
     ])
       await expect(traceRow(merged, part), part).toHaveAttribute('data-state', 'loaded', live);
+    // 卡片页头（照 GitHub 详情页头）：「合并：〈标题〉」加紫色的「已合并」胶囊，一句话写明谁把哪条分支合并进了主干
+    const head = traceOf(merged).getByTestId('audit-trace-head');
+    await expect(head.getByRole('heading')).toHaveText(t('合并：{v0}', { v0: baseline.pr.title }));
+    await expect(head.getByTestId('audit-trace-merged')).toHaveText(t('已合并'));
+    await expect(head).toContainText(merger.email);
+    await expect(head.getByTestId('audit-trace-branch')).toBeVisible();
     // 变更请求：标题链到变更请求页
     const request = traceRow(merged, 'request').getByRole('link');
     await expect(request).toHaveText(baseline.pr.title);
     await expect(request).toHaveAttribute('href', `/changes/${prId}`);
+    // 卡片底部两个链接：打开变更请求、在历史里查看这个主干版本
+    await expect(traceOf(merged).getByTestId('audit-trace-open-request')).toHaveAttribute('href', `/changes/${prId}`);
+    await expect(traceOf(merged).getByTestId('audit-trace-open-version')).toHaveAttribute(
+      'href',
+      new RegExp(`version=${after.head}$`)
+    );
     // 合并预览：由合并者生成
     await expect(traceRow(merged, 'preview')).toContainText(merger.email);
     // 冲突选择：记录用显示名，写明用了分支的取值，不写取值本身
@@ -1065,13 +1125,15 @@ test(
     // 没有直接推送的条目与写法
     expect(await page.getByTestId('audit-page').innerText()).not.toMatch(/直接推送|direct push/i);
     await expectNoRetiredTerms(page, uiLanguage());
-    // 跳到历史页的那个主干版本：定位到那一行并展开，看得到最终的字段差异
+    // 跳到历史里的那个主干版本（历史并进了「我的修改」的历史页签）：选中并定位到那一行，右边是它的详情
     await version.getByRole('link').click();
-    await expect(page).toHaveURL(new RegExp(`/history\\?version=${after.head}$`));
-    const row = page.locator(`[data-testid="history-row"][data-version-id="${after.head}"]`);
+    await expect(page).toHaveURL(new RegExp(`/my-changes\\?tab=history&version=${after.head}$`));
+    // 这个版本此设备可能还没拉取（在待拉取一组里）：两种行都算
+    const row = page.locator(
+      `[data-testid="history-row"][data-version-id="${after.head}"], [data-testid="my-changes-incoming-row"][data-version-id="${after.head}"]`
+    );
     await expect(row).toHaveAttribute('data-located', 'true', live);
-    await expect(row.locator(':scope > details')).toHaveAttribute('open', '');
-    await expect(row.getByTestId('diff-table')).toBeVisible(live);
+    await expect(page.getByTestId('history-detail')).toHaveAttribute('data-version-id', after.head, live);
   }
 );
 

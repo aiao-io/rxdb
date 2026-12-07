@@ -8,12 +8,12 @@
 
 | 状态           | 数量 |
 | -------------- | ---: |
-| ✅ Done        |   73 |
+| ✅ Done        |   74 |
 | 🚧 In Progress |    0 |
 | 👀 In Review   |    0 |
 | 📝 Backlog     |    1 |
 | 🚫 Blocked     |    5 |
-| **合计**       |   79 |
+| **合计**       |   80 |
 
 ## 进行中（0 条）
 
@@ -114,6 +114,7 @@
 - ✅ [ADMIN-US-258 版本历史、对比与恢复](stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)
 - 🚫 [ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)（V10 与 US-241 的浏览器验收已通过，待平台准入评审）
 - ✅ [ADMIN-US-273 新建分支时带走已推送分支上的未推送修改](stories/collaboration/ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md)
+- ✅ [ADMIN-US-276 协作三页照 GitHub Desktop 与 GitHub：我的修改与历史合成一页、审计与分支页改版](stories/collaboration/ADMIN-US-276-github-style-collaboration-pages.md)
 
 ### ADMIN-EPIC-009 主干保护与审核精简
 

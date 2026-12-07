@@ -9,7 +9,13 @@ import type { SyncActivity } from './activity-log.js';
 import { attentionActions, type AttentionItem } from './attention.js';
 import { useLabels } from './labels.js';
 import { localCopyItem } from './local-copy-item.js';
-import { mountMyChanges, myChangesPath, myChangesTabOf, type MyChangesController } from './my-changes.js';
+import {
+  mountMyChanges,
+  myChangesPath,
+  myChangesTabOf,
+  myChangesVersionOf,
+  type MyChangesController
+} from './my-changes.js';
 import type { PendingRequest } from './pending-requests.js';
 import type { PendingRow } from './pending-rows.js';
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
@@ -210,6 +216,7 @@ class FakeController extends EventTarget {
     name?: string;
     nameSource?: string;
     registered?: boolean;
+    base?: string;
   } | null = {
     context: { taskId: 'task-1' },
     remoteHead: 'remote-head',
@@ -249,6 +256,12 @@ class FakeController extends EventTarget {
   /** 历史页签的本分支与主干两组（ADMIN-US-258）：各位置已读到的版本历史，键是 `shared` 或 `task:<分支>`。 */
   histories = new Map<string, { commits: CommitSummary[]; hasEarlier: boolean }>();
   contents = new Map<string, unknown>();
+  /** 功能权限（恢复到此版本，ADMIN-US-242）：缺省有编辑权 */
+  restorable = true;
+  readonly compareVersions = vi.fn(async () => ({ before: {}, after: {} }));
+  readonly loadEarlierCommits = vi.fn(async () => undefined);
+  readonly changeRequestOf = vi.fn(async (candidateId: string) => `pr-of-${candidateId}`);
+  readonly restoreVersion = vi.fn(async () => undefined);
   pendingRequests() {
     return this.requests;
   }
@@ -260,10 +273,15 @@ class FakeController extends EventTarget {
     return new Map(commits.map(commit => [commit.id, { records: 1, origin: null }]));
   }
   commitContent(id: string) {
-    return this.contents.get(id);
+    return this.contents.get(id) ?? this.emptyContent(id);
+  }
+  feature(key: string) {
+    return key === 'restore-version' && !this.restorable ?
+        { state: 'hidden', reason: 'missing-permission' }
+      : { state: 'available', reason: null };
   }
   loadedCommitContent(id: string) {
-    return this.contents.get(id);
+    return this.contents.get(id) ?? this.emptyContent(id);
   }
   schema() {
     return assetSchema;
@@ -279,6 +297,13 @@ class FakeController extends EventTarget {
   }
   changed() {
     this.dispatchEvent(new Event('change'));
+  }
+  /** 没有专门给出内容的版本：按读到的摘要给一份没有改动的内容（历史页签默认选中最新的版本，详情会读它的内容） */
+  private emptyContent(id: string) {
+    const known = [...this.versions.values(), ...[...this.histories.values()].map(history => history.commits)]
+      .flat()
+      .find(commit => commit.id === id);
+    return known ? { ...known, changes: [], records: {} } : undefined;
   }
   private pages(range: { head: string; until: string }, query: { before?: string; limit?: number }) {
     const all = this.versions.get(`${range.head}..${range.until}`) ?? [];
@@ -305,6 +330,8 @@ function setup(
     mobile?: boolean;
     tab?: 'changes' | 'history';
     controller?: (controller: FakeController) => void;
+    /** 挂上三端路由桥的替身（站内跳转只换了查询时也通知） */
+    route?: boolean;
   } = {}
 ) {
   const fake = fakeWorkbench(options.scene);
@@ -329,6 +356,20 @@ function setup(
       return () => mobileListeners.delete(listener);
     }
   };
+  // 路由桥的替身：位置是分区与查询，`go()` 像三端的路由桥那样换位置并通知（站内跳转不发 popstate）
+  let location = { section: 'my-changes', search: window.location.search };
+  const routeListeners = new Set<() => void>();
+  const route = {
+    current: () => location,
+    subscribe(listener: () => void) {
+      routeListeners.add(listener);
+      return () => void routeListeners.delete(listener);
+    }
+  };
+  const go = (section: string, search: string) => {
+    location = { section, search };
+    for (const listener of [...routeListeners]) listener();
+  };
   const dispose = mountMyChanges(host, {
     workbench: fake.workbench,
     controller: controller as unknown as MyChangesController,
@@ -336,7 +377,8 @@ function setup(
     navigate,
     selectTab,
     tab: options.tab,
-    mobile
+    mobile,
+    ...(options.route ? { address: route } : {})
   });
   const q = (testid: string) => host.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
   const all = (testid: string) => [...host.querySelectorAll<HTMLElement>(`[data-testid="${testid}"]`)];
@@ -345,7 +387,21 @@ function setup(
     compact = next;
     for (const listener of [...mobileListeners]) listener();
   };
-  return { ...fake, controller, host, q, all, navigate, selectTab, perform, dispose, settle, setCompact };
+  return {
+    ...fake,
+    controller,
+    host,
+    q,
+    all,
+    navigate,
+    selectTab,
+    perform,
+    dispose,
+    settle,
+    setCompact,
+    go,
+    routeListeners
+  };
 }
 
 /** 当前分支的分叉条目（ADMIN-US-232 的形状）。 */
@@ -607,6 +663,133 @@ describe('页底的推送与拉取（ADMIN-US-229 落在本页；AC#2、AC#17）
   });
 });
 
+describe('照 GitHub Desktop 的一页（2026-12-08）', () => {
+  it('左栏是页签、筛选框、「N 项修改」表头与列表，底部是推送框；宽屏默认选中第一行，右栏是它的字段差异；按钮写「推送到 〈分支〉」', async () => {
+    const { q, all, settle } = setup();
+    await settle();
+    const sidebar = q('my-changes-sidebar')!;
+    expect(sidebar.querySelector('[role="tablist"]')).not.toBeNull();
+    expect(sidebar.contains(q('my-changes-filter'))).toBe(true);
+    expect(q('my-changes-count')?.textContent).toBe('3 项修改');
+    expect(sidebar.contains(q('my-changes-footer'))).toBe(true);
+    expect(all('my-changes-row')[0].getAttribute('aria-selected')).toBe('true');
+    expect(q('my-changes-detail')?.querySelectorAll('[data-testid="my-changes-field"]').length).toBeGreaterThan(0);
+    expect(q('my-changes-action')?.textContent).toContain('推送到 调整报价');
+    // 行上的状态是方块图标，读屏读出状态词
+    expect(all('my-changes-row').map(row => row.querySelector('[data-operation]')?.textContent)).toEqual([
+      '新增',
+      '修改',
+      '删除'
+    ]);
+  });
+
+  it('筛选框按显示名过滤列表，过滤后输入框不重建（焦点与输入都在）；没有匹配时写明', async () => {
+    const { q, all, settle } = setup();
+    await settle();
+    const filter = q('my-changes-filter') as HTMLInputElement;
+    filter.value = '显示器';
+    filter.dispatchEvent(new window.Event('input') as unknown as Event);
+    expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a2']);
+    expect(q('my-changes-filter')).toBe(filter);
+    filter.value = '没有这条';
+    filter.dispatchEvent(new window.Event('input') as unknown as Event);
+    expect(all('my-changes-row')).toHaveLength(0);
+    expect(q('my-changes-list')?.textContent).toContain('没有符合筛选的修改');
+  });
+
+  it('没有未推送的修改：右栏是大标题与建议的下一步（有待拉取时拉取、打开概览、打开分支页），推送框照常在左栏底部', async () => {
+    const { q, settle, navigate, commands } = setup({ entries: [], scene: { pushable: 0, pullable: 2 } });
+    await settle();
+    const empty = q('my-changes-empty')!;
+    expect(empty.textContent).toContain('没有未推送的修改');
+    expect(q('my-changes-suggest-pull')?.closest('article')?.textContent).toContain('拉取 2 个版本');
+    q('my-changes-suggest-pull')!.click();
+    await vi.waitFor(() => expect(commands.pull).toHaveBeenCalledOnce());
+    q('my-changes-suggest-browse')!.click();
+    expect(navigate).toHaveBeenLastCalledWith('/dashboard');
+    q('my-changes-suggest-branches')!.click();
+    expect(navigate).toHaveBeenLastCalledWith('/branches');
+    expect(q('my-changes-footer')).not.toBeNull();
+  });
+
+  it('历史页签的地址带要定位的版本：挂载时选中它；浏览器前进后退换了版本时跟着换', async () => {
+    expect(myChangesPath('history', 'v9')).toBe('/my-changes?tab=history&version=v9');
+    expect(myChangesVersionOf('?tab=history&version=v9')).toBe('v9');
+    expect(myChangesVersionOf('?tab=history')).toBeNull();
+    window.history.replaceState(null, '', '/my-changes?tab=history&version=m1');
+    const page = setup({
+      entries: [],
+      controller: controller => {
+        controller.mainHead = 'm2';
+        controller.task = {
+          context: { taskId: 'trunk' },
+          remoteHead: 'm2',
+          unpushed: 0,
+          saved: 0,
+          nameSource: 'unnamed'
+        };
+        controller.histories.set('shared', {
+          commits: [version('m2', 'merge', 'Merge 乙'), version('m1', 'merge', 'Merge 甲')],
+          hasEarlier: false
+        });
+      }
+    });
+    await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m1'));
+    expect(page.all('history-row').find(row => row.dataset['versionId'] === 'm1')?.dataset['located']).toBe('true');
+    window.history.replaceState(null, '', '/my-changes?tab=history&version=m2');
+    window.dispatchEvent(new window.PopStateEvent('popstate') as unknown as Event);
+    await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m2'));
+  });
+
+  it('站内跳转只换了查询（经路由桥，不发 popstate）：历史页签上点侧栏「我的修改」回到修改页签，再点历史页签照常写进地址；带 version 的站内地址选中那个版本；离开本页的地址不动页签', async () => {
+    window.history.replaceState(null, '', '/my-changes?tab=history');
+    const page = setup({
+      route: true,
+      entries: [],
+      controller: controller => {
+        controller.mainHead = 'm2';
+        controller.task = {
+          context: { taskId: 'trunk' },
+          remoteHead: 'm2',
+          unpushed: 0,
+          saved: 0,
+          nameSource: 'unnamed'
+        };
+        controller.histories.set('shared', {
+          commits: [version('m2', 'merge', 'Merge 乙'), version('m1', 'merge', 'Merge 甲')],
+          hasEarlier: false
+        });
+      }
+    });
+    await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m2'));
+    // 侧栏的「我的修改」链接：地址回到没有查询的 /my-changes
+    page.go('my-changes', '');
+    await vi.waitFor(() => expect(page.q('my-changes')?.dataset['tab']).toBe('changes'));
+    const history = page.all('my-changes-tab').find(tab => tab.dataset['tab'] === 'history')!;
+    expect(history.getAttribute('aria-selected')).toBe('false');
+    history.click();
+    expect(page.selectTab).toHaveBeenLastCalledWith('history');
+    // 站内地址带要定位的版本（例如审计的合并追溯、变更请求页的版本行）
+    page.go('my-changes', '?tab=history&version=m1');
+    await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m1'));
+    expect(page.q('my-changes')?.dataset['tab']).toBe('history');
+    const row = (id: string) => page.all('history-row').find(node => node.dataset['versionId'] === id);
+    expect(row('m1')?.dataset['located']).toBe('true');
+    // 地址指向的正是已选中的版本：标记照样跟到它
+    row('m2')!.click();
+    await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m2'));
+    page.go('my-changes', '?tab=history&version=m2');
+    await vi.waitFor(() => expect(row('m2')?.dataset['located']).toBe('true'));
+    expect(row('m1')?.dataset['located']).toBeUndefined();
+    // 已经离开本页（卸载之前路由桥还会通知一次）：页签与选中的版本不动
+    page.go('audit', '?category=branches');
+    expect(page.q('my-changes')?.dataset['tab']).toBe('history');
+    expect(page.q('history-detail')?.dataset['versionId']).toBe('m2');
+    page.dispose();
+    expect(page.routeListeners.size).toBe(0);
+  });
+});
+
 describe('页签（AC#2）', () => {
   it('role="tablist"，左右方向键切换；当前页签交给地址（查询参数 tab），按地址打开历史页签', async () => {
     const { q, all, selectTab, settle } = setup();
@@ -673,8 +856,8 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
     expect(detail.querySelector('code')?.title).toBe('b1');
   });
 
-  it('本分支与主干两组（ADMIN-US-258 AC#12）：只列此设备上已有的版本，行与历史页同一个写法；待拉取的行标明尚未拉取；展开后「在历史页查看」带版本标识打开历史页', async () => {
-    const { q, all, settle, navigate } = setup({
+  it('本分支与主干两组（ADMIN-US-258 AC#12，2026-12-08 起历史并进本页）：只列此设备上已有的版本；待拉取的行标明尚未拉取；点一行右栏显示版本详情，主干版本有恢复入口', async () => {
+    const { q, all, settle } = setup({
       tab: 'history',
       scene: { pullable: 3, pushable: 1 },
       entries: [],
@@ -687,7 +870,8 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
           saved: 1,
           name: '调价',
           nameSource: 'user',
-          registered: true
+          registered: true,
+          base: 'm1'
         };
         controller.snapshot = {
           head: 'm3',
@@ -712,6 +896,12 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
           ],
           hasEarlier: false
         });
+        controller.contents.set('m1', {
+          ...version('m1', 'merge', 'Merge 丙'),
+          candidateId: 'k1',
+          changes: [],
+          records: {}
+        });
       }
     });
     await vi.waitFor(() => expect(all('my-changes-incoming-row')).toHaveLength(3));
@@ -723,26 +913,27 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
     ]);
     const groups = all('my-changes-history-group');
     expect(groups.map(group => group.dataset['group'])).toEqual(['branch', 'main']);
-    const ids = (group: HTMLElement) =>
-      [...group.querySelectorAll<HTMLElement>('[data-testid="history-row"]')].map(row => row.dataset['versionId']);
-    expect(ids(groups[0])).toEqual(['b2', 'b1']);
-    expect(ids(groups[1])).toEqual(['m1']);
-    expect(groups[0].querySelector('summary')?.textContent).toContain('作者：');
-    const main = groups[1].querySelector('summary')?.textContent ?? '';
+    const rows = (group: HTMLElement) => [...group.querySelectorAll<HTMLElement>('[data-testid="history-row"]')];
+    // 本分支从本机记下的云端头往下；主干从本机主干头往下
+    expect(rows(groups[0]).map(row => row.dataset['versionId'])).toEqual(['b2', 'b1']);
+    expect(rows(groups[1]).map(row => row.dataset['versionId'])).toEqual(['m1']);
+    expect(rows(groups[0])[0].textContent).toContain('作者：');
+    const main = rows(groups[1])[0].textContent ?? '';
     expect(main).toContain('合并：丙');
+    expect(main).toContain('合并人：merger@example.com');
     expect(main).not.toContain('Merge');
-    // 页签只读：没有对比与恢复入口
-    expect(
-      q('my-changes-history')?.querySelector('[data-testid="history-select"], [data-testid="history-restore"]')
-    ).toBeNull();
-    const details = groups[1].querySelector('details')!;
-    details.open = true;
-    details.dispatchEvent(new window.Event('toggle') as unknown as Event);
-    await vi.waitFor(() => expect(all('my-changes-history-open').length).toBeGreaterThan(0));
-    all('my-changes-history-open')
-      .find(node => node.closest('[data-group="main"]'))!
-      .click();
-    expect(navigate).toHaveBeenLastCalledWith('/history?version=m1');
+    // 同一组里勾两个版本对比（ADMIN-US-258 AC#3）：勾选框在本分支与主干两组的行首
+    expect(rows(groups[0])[0].querySelector('[data-testid="history-select"]')).not.toBeNull();
+    rows(groups[1])[0].click();
+    await vi.waitFor(() => expect(q('history-detail')?.dataset['versionId']).toBe('m1'));
+    const detail = q('my-changes-detail')!;
+    expect(detail.textContent).toContain('合并：丙');
+    expect(detail.querySelector('code')?.title).toBe('m1');
+    // 整块重绘后重新取：选中的行带标记
+    expect(all('history-row').find(row => row.dataset['versionId'] === 'm1')?.dataset['selected']).toBe('true');
+    // 本机主干头那个版本的恢复入口停用（这就是最新版本）；合并版本可以查看变更请求
+    expect(q('history-restore')?.dataset['disabledReason']).toBe('latest');
+    expect(q('history-open-request')).not.toBeNull();
   });
 
   it('在「主干」位置只有待拉取与主干两组；分支仅在此设备时本分支一组写明推送后才有（ADMIN-US-258 AC#12）', async () => {

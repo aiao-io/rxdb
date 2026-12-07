@@ -180,8 +180,8 @@ const sections = {
   // 「我的修改」页（ADMIN-US-231）：侧栏顶层的入口
   我的修改: { testid: 'space-my-changes', segment: 'my-changes' },
   变更请求: { testid: 'space-changes', segment: 'changes' },
-  // 历史页只剩版本历史（ADMIN-US-258）；审计是单独一页（ADMIN-US-259）
-  历史: { testid: 'space-history', segment: 'history' },
+  // 历史并进「我的修改」页的「历史」页签（2026-12-08，照 GitHub Desktop）：经侧栏「我的修改」进入再切到历史页签（{@link openView}）
+  历史: { testid: 'space-my-changes', segment: 'my-changes' },
   审计: { testid: 'space-audit', segment: 'audit' },
   // 侧栏「设置」组的四页（只对持有 manage 的成员显示）
   成员与权限: { testid: 'space-members', segment: 'members' },
@@ -239,7 +239,27 @@ export async function openView(page: Page, name: keyof typeof sections | '通知
   if (['members', 'invite', 'invitations', 'protection'].includes(segment)) await showSettings(page);
   else await showMainMenu(page);
   await page.getByTestId(testid).first().click();
-  await expect(page).toHaveURL(new RegExp(`/${segment}(/|$)`));
+  await expect(page).toHaveURL(new RegExp(`/${segment}(/|\\?|$)`));
+  if (name !== '历史') return;
+  await page.getByTestId('my-changes').locator('[data-testid="my-changes-tab"][data-tab="history"]').click();
+  await expect(page).toHaveURL(/\/my-changes\?tab=history/);
+  await expect(historyList(page)).toBeVisible();
+}
+/** 「我的修改」页历史页签的左栏（版本列表，2026-12-08 起取代单独的历史页）。 */
+export const historyList = (page: Page) => page.getByTestId('history-page');
+/** 历史页签左栏里某个版本的一行：此设备已有的是 `history-row`，待拉取的是 `my-changes-incoming-row`，都带 `data-version-id`。 */
+export const historyRow = (page: Page, id: string) =>
+  historyList(page).locator(
+    `[data-testid="history-row"][data-version-id="${id}"], [data-testid="my-changes-incoming-row"][data-version-id="${id}"]`
+  );
+/** 历史页签右栏的版本详情。 */
+export const historyDetail = (page: Page) => page.getByTestId('history-detail');
+/** 在历史页签里点一个版本，等右栏换成它的详情（照 GitHub Desktop：选中一行看详情，不再就地展开）。 */
+export async function openVersion(page: Page, id: string) {
+  await expect(historyRow(page, id)).toBeVisible({ timeout: 20_000 });
+  await historyRow(page, id).click();
+  await expect(historyDetail(page)).toHaveAttribute('data-version-id', id, { timeout: 20_000 });
+  return historyDetail(page);
 }
 /**
  * 经顶栏分支芯片的「新建分支…」在本机主干头新建一条分支（只在本机，ADMIN-US-249）：当前有未推送的修改时选「留在原分支」，

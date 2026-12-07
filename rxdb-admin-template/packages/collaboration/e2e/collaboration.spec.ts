@@ -19,7 +19,6 @@ import {
   api,
   branchChip,
   checkUpdates,
-  runSyncCheck,
   chooseLocale,
   commitOf,
   createPr,
@@ -43,10 +42,11 @@ import {
   logout,
   mainRecords,
   mergeToMain,
+  notificationPanel,
   openBranch,
   openPr,
+  openVersion,
   openView,
-  notificationPanel,
   presence,
   presenceOf,
   pullBranch,
@@ -57,6 +57,7 @@ import {
   rowOf,
   rows,
   rpc,
+  runSyncCheck,
   scope,
   state,
   syncAction,
@@ -217,8 +218,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await landed(page, (await state(page, fixture)).head);
   // 历史页里最新的主干版本不能恢复（ADMIN-US-258：恢复到它没有改动）；在最新主干上另起一条分支复核
   await openView(page, '历史');
-  const latest = page.locator(`[data-testid="history-row"][data-version-id="${(await state(page, fixture)).head}"]`);
-  await latest.locator(':scope > details > summary').click();
+  const latest = await openVersion(page, (await state(page, fixture)).head);
   await expect(latest.getByTestId('history-restore')).toHaveAttribute('data-disabled-reason', 'latest');
   await createTask(page, '复核');
   await expect(branchChip(page)).toContainText('分支：复核');
@@ -1347,8 +1347,7 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   await pullBranch(page);
   // 历史页里第一次合并的那个版本（界面上显示短 ID，完整 ID 在 data 属性里）：从它创建恢复草稿
   await openView(page, '历史');
-  const version = page.locator(`[data-testid="history-row"][data-version-id="${first}"]`);
-  await version.locator(':scope > details > summary').click();
+  const version = await openVersion(page, first);
   await version.getByTestId('history-restore').click();
   await page.getByTestId('history-restore-confirm').getByTestId('history-restore-accept').click();
   await expect(branchChip(page)).toContainText('分支：恢复到 合并：第一版');

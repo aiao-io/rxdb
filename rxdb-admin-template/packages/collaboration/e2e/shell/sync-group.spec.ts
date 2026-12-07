@@ -8,7 +8,6 @@ import {
   branchChip,
   branchMenuNames,
   checkUpdates,
-  syncCheckedAt,
   createRecord,
   createTask,
   enterWorkbench,
@@ -31,6 +30,7 @@ import {
   pushRound,
   secondTab,
   state,
+  syncCheckedAt,
   t,
   watchScripts
 } from '../support/index.js';
@@ -135,9 +135,9 @@ test(
     });
     expect(accountAfterGroup).toBe(false);
 
-    // 换页前后轮次号相同
+    // 换页前后轮次号相同（历史已并进「我的修改」页，D-32：换到变更请求页）
     const round = await header.getAttribute('data-sync-round');
-    await page.getByTestId('space-history').click();
+    await page.getByTestId('space-changes').click();
     await expect(group(page)).toHaveAttribute('data-sync-round', round!);
     // 顶栏没有位置标识（D-26 顶栏只留全局入口，ADMIN-US-237）
     await expect(page.getByTestId('shell-location')).toHaveCount(0);
@@ -170,38 +170,36 @@ test(
   }
 );
 
-test(
-  '同步核对元数据并更新页脚时间，失败时写明原因（ADMIN-US-227 AC#7、AC#12）',
-  bilingual,
-  async ({ page }) => {
-    const commands = commandLog(page);
-    await editorWithOneEdit(page);
-    await expect(part(page, 'sync-action-menu')).toHaveCount(0);
-    await expect(part(page, 'sync-checked-time')).toHaveCount(0);
+test('同步核对元数据并更新页脚时间，失败时写明原因（ADMIN-US-227 AC#7、AC#12）', bilingual, async ({ page }) => {
+  const commands = commandLog(page);
+  await editorWithOneEdit(page);
+  await expect(part(page, 'sync-action-menu')).toHaveCount(0);
+  await expect(part(page, 'sync-checked-time')).toHaveCount(0);
 
-    const checkedBefore = await syncCheckedAt(page).getAttribute('data-checked-at');
-    const before = commands.length;
-    const result = await checkUpdates(page);
-    await expect(result).toHaveAttribute('data-kind', 'success');
-    await expect(page.getByTestId('sync-result')).toHaveCount(0);
-    await expect.poll(async () => (await syncCheckedAt(page).getAttribute('data-checked-at')) !== checkedBefore).toBe(true);
-    expect(commands.slice(before).filter(type => type === 'upload' || type === 'download')).toEqual([]);
-    await expect(part(page, 'sync-pushable-count')).toHaveText('1');
-    await expect(action(page)).toHaveAttribute('data-action', 'push');
+  const checkedBefore = await syncCheckedAt(page).getAttribute('data-checked-at');
+  const before = commands.length;
+  const result = await checkUpdates(page);
+  await expect(result).toHaveAttribute('data-kind', 'success');
+  await expect(page.getByTestId('sync-result')).toHaveCount(0);
+  await expect
+    .poll(async () => (await syncCheckedAt(page).getAttribute('data-checked-at')) !== checkedBefore)
+    .toBe(true);
+  expect(commands.slice(before).filter(type => type === 'upload' || type === 'download')).toEqual([]);
+  await expect(part(page, 'sync-pushable-count')).toHaveText('1');
+  await expect(action(page)).toHaveAttribute('data-action', 'push');
 
-    // 这一轮期间的读取都失败（后台的读取可能先用掉只失败一次的路由），轮次结束后撤掉
-    await page.route('**/rest/v1/**', route =>
-      route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' })
-    );
-    const failed = await checkUpdates(page);
-    await page.unroute('**/rest/v1/**');
-    await expect(failed).toHaveAttribute('data-kind', 'failure');
-    await expect(failed).toHaveAttribute('role', 'alert');
-    // 结果写明原因与下一步：取词条里原因之前的那一段比对
-    await expect(failed).toContainText(t('检查更新没有完成：{v0}。可以再检查一次', { v0: '' }).split(/[:：]/)[0]!);
-    await expect(part(page, 'sync-pushable-count')).toHaveText('1');
-  }
-);
+  // 这一轮期间的读取都失败（后台的读取可能先用掉只失败一次的路由），轮次结束后撤掉
+  await page.route('**/rest/v1/**', route =>
+    route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' })
+  );
+  const failed = await checkUpdates(page);
+  await page.unroute('**/rest/v1/**');
+  await expect(failed).toHaveAttribute('data-kind', 'failure');
+  await expect(failed).toHaveAttribute('role', 'alert');
+  // 结果写明原因与下一步：取词条里原因之前的那一段比对
+  await expect(failed).toContainText(t('检查更新没有完成：{v0}。可以再检查一次', { v0: '' }).split(/[:：]/)[0]!);
+  await expect(part(page, 'sync-pushable-count')).toHaveText('1');
+});
 
 test(
   '三种视口宽下同步组里都只有一个同步按钮；760 像素时只显示图标与徽标，可访问名称带单位读出待推送与待拉取；同步按钮能用键盘到达，不出现横向滚动（ADMIN-US-227 AC#3）',
@@ -381,64 +379,53 @@ test(
   }
 );
 
-test(
-  '每个页面的顶栏右侧都有搜索、偏好和同步组，账号位于侧栏底部（ADMIN-US-227 AC#1）',
-  bilingual,
-  async ({ page }) => {
-    const fixture = await roleFixture(page.request);
-    await login(page, fixture.accounts.editor);
-    await enterWorkbench(page);
-    const header = page.getByRole('banner');
-    // 顶栏显示全局入口，账号在侧栏底部
-    await expect(page.getByTestId('admin-sidebar').getByTestId('account-menu')).toBeVisible();
-    const ends = ['admin-widget-search', 'admin-widget-preferences', 'workbench-sync-group'];
-    for (const view of ['分支', '我的修改', '历史', '变更请求'] as const) {
-      await openView(page, view);
-      for (const testid of ends) await expect(header.getByTestId(testid)).toBeVisible();
-      const order = await header
-        .locator(ends.map(testid => `[data-testid="${testid}"]`).join(','))
-        .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['testid']));
-      expect(order, `${view}页顶栏右侧的部件与顺序`).toEqual(ends);
-    }
-    const retired = [
-      'account-menu',
-      'sync-center-toggle',
-      'sync-pull',
-      'sync-push',
-      'sync-collapsed',
-      'shell-location'
-    ];
-    for (const testid of [...retired, 'branch-main-action', 'my-changes-main-action'])
-      await expect(header.getByTestId(testid)).toHaveCount(0);
-    await expect(
-      header.getByRole('button', { name: /送审|请求合并|合并到主干|submit for review|request merge|merge into main/i })
-    ).toHaveCount(0);
-
-    // 语言部件默认收起，在偏好「布局」页签的部件列表里打开后出现在顶栏
-    await expect(header.getByTestId('admin-widget-language')).toHaveCount(0);
-    await page.keyboard.press('ControlOrMeta+,');
-    const drawer = page.getByTestId('admin-preferences');
-    await expect(drawer).toBeVisible();
-    await drawer.getByRole('tab').nth(1).click();
-    await drawer.getByTestId('pref-widget-toggle-language').click();
-    await page.keyboard.press('Escape');
-    await expect(drawer).toBeHidden();
-    await expect(header.getByTestId('admin-widget-language')).toBeVisible();
-    for (const widget of hiddenWidgets.filter(name => name !== 'language'))
-      await expect(header.getByTestId(`admin-widget-${widget}`)).toHaveCount(0);
-    // 平台部件在顶栏部件区（搜索之后），全局入口的同步组在部件区之后（三端一致，以 React 为准）
-    const withLanguage = [
-      'admin-widget-search',
-      'admin-widget-language',
-      'admin-widget-preferences',
-      'workbench-sync-group'
-    ];
+test('每个页面的顶栏右侧都有搜索、偏好和同步组，账号位于侧栏底部（ADMIN-US-227 AC#1）', bilingual, async ({ page }) => {
+  const fixture = await roleFixture(page.request);
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  const header = page.getByRole('banner');
+  // 顶栏显示全局入口，账号在侧栏底部
+  await expect(page.getByTestId('admin-sidebar').getByTestId('account-menu')).toBeVisible();
+  const ends = ['admin-widget-search', 'admin-widget-preferences', 'workbench-sync-group'];
+  for (const view of ['分支', '我的修改', '历史', '变更请求'] as const) {
+    await openView(page, view);
+    for (const testid of ends) await expect(header.getByTestId(testid)).toBeVisible();
     const order = await header
-      .locator(withLanguage.map(testid => `[data-testid="${testid}"]`).join(','))
+      .locator(ends.map(testid => `[data-testid="${testid}"]`).join(','))
       .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['testid']));
-    expect(order).toEqual(withLanguage);
+    expect(order, `${view}页顶栏右侧的部件与顺序`).toEqual(ends);
   }
-);
+  const retired = ['account-menu', 'sync-center-toggle', 'sync-pull', 'sync-push', 'sync-collapsed', 'shell-location'];
+  for (const testid of [...retired, 'branch-main-action', 'my-changes-main-action'])
+    await expect(header.getByTestId(testid)).toHaveCount(0);
+  await expect(
+    header.getByRole('button', { name: /送审|请求合并|合并到主干|submit for review|request merge|merge into main/i })
+  ).toHaveCount(0);
+
+  // 语言部件默认收起，在偏好「布局」页签的部件列表里打开后出现在顶栏
+  await expect(header.getByTestId('admin-widget-language')).toHaveCount(0);
+  await page.keyboard.press('ControlOrMeta+,');
+  const drawer = page.getByTestId('admin-preferences');
+  await expect(drawer).toBeVisible();
+  await drawer.getByRole('tab').nth(1).click();
+  await drawer.getByTestId('pref-widget-toggle-language').click();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await expect(header.getByTestId('admin-widget-language')).toBeVisible();
+  for (const widget of hiddenWidgets.filter(name => name !== 'language'))
+    await expect(header.getByTestId(`admin-widget-${widget}`)).toHaveCount(0);
+  // 平台部件在顶栏部件区（搜索之后），全局入口的同步组在部件区之后（三端一致，以 React 为准）
+  const withLanguage = [
+    'admin-widget-search',
+    'admin-widget-language',
+    'admin-widget-preferences',
+    'workbench-sync-group'
+  ];
+  const order = await header
+    .locator(withLanguage.map(testid => `[data-testid="${testid}"]`).join(','))
+    .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['testid']));
+  expect(order).toEqual(withLanguage);
+});
 
 test(
   '本机库已下线（ADMIN-US-267）：整页打开旧地址 /local/dashboard 落到工作台的概览，地址变为 /dashboard，没有本机库横幅，同步按钮出现、内核与同步组所在的脚本随之被请求；账号菜单没有回到本机库的入口；任何时候顶栏都没有位置标识（ADMIN-US-227 AC#2）',
@@ -715,7 +702,9 @@ test(
     await expect(result).toHaveAttribute('data-kind', 'success');
     await expect(result).toHaveAttribute('data-source', `sync-round-${round + 1}`);
     await expect(page.getByTestId('sync-result')).toHaveCount(0);
-    await expect.poll(async () => (await syncCheckedAt(page).getAttribute('data-checked-at')) !== checkedBefore).toBe(true);
+    await expect
+      .poll(async () => (await syncCheckedAt(page).getAttribute('data-checked-at')) !== checkedBefore)
+      .toBe(true);
     // 只重读元数据：不上传、不下载版本
     expect(commands.slice(before).filter(type => type === 'upload' || type === 'download')).toEqual([]);
     // 随后按钮变为「拉取 ↓1」并一并显示 ↑3，列表数据与 ↑3 不变

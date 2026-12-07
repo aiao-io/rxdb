@@ -296,7 +296,7 @@ pnpm nx run rxdb-admin-template:migration-check
 
 1. 建 staging 与 production 两个 Supabase 项目，启用非对称 JWT 签名密钥，access token 有效期设为 10～15 分钟，`db-max-rows` ≥ 500，配置真实 SMTP 与验证码模板，评估 Realtime「只允许私有频道」。
 2. 把本手册的 8 步接进真实的发布流水线（CI 里执行同样的 Nx 命令，静态托管用预览部署 + promote 实现第 6～8 步），发布记录写到 CI 的制品或发布系统里。
-3. 在干净的 staging 项目上按发布顺序执行两次产品迁移并比对结构导出。按迁移文件及其 SHA-256 核对所用基线。提交 `c2f99c8c4` 的 CI 预演已验证 27 个迁移。[产品结构快照](evidence/local-preview-2026-12-07/ac1-product-schema.sql) · [迁移清单与验收摘要](evidence/local-preview-2026-12-07/ac1-migration-check.json) · [CI 发布验收](https://github.com/aiao-io/rxdb/actions/runs/47773404302)
+3. 在干净的 staging 项目上按发布顺序执行两次产品迁移并比对结构导出。按迁移文件及其 SHA-256 核对所用基线。`c2f99c8c4` 上的 CI 预演已验证 27 个迁移。[产品结构快照](evidence/local-preview-2026-12-07/ac1-product-schema.sql) · [迁移清单与验收摘要](evidence/local-preview-2026-12-07/ac1-migration-check.json) · [CI 发布验收](https://github.com/aiao-io/rxdb/actions/runs/47773404302)
 
    将 `ADMIN_OWNER_DATABASE_URL` 和 `pg_dump` 的连接参数都指向该 staging 项目。使用结构快照头部所列版本的 `pg_dump`，从仓库根执行下列比对。输出字段 `secondMatchesFirst` 和 `firstMatchesBaseline` 分别对应二次迁移与仓库基线的结构一致性。
 
@@ -338,6 +338,7 @@ pnpm nx run rxdb-admin-template:migration-check
    ```
 
    脚本在运行前后核对三端在线首页、公开配置中的 Supabase 项目及健康检查中的发布 ID。证据 JSON 记录发布 ID、首页摘要和每个项目的结果。三端同一组用例和 RLS 均通过时才算通过。`@local-fixture` 标记的预演数据或专用前端用例继续在本机隔离栈运行。归档该 JSON 到这次发布的 CI 制品，再按 `benchmark-edge` 的规模复测托管函数的冷启动和 CPU 计量（AC#7）。
+
 7. 在获准的专用 staging 项目复验 ADMIN-US-270 AC#8。运行前完成产品迁移、部署函数并启用 `pg_cron` 的运行日志。归档作业作用于数据库里的全部工作台。复验开始前，项目的工作台列表须为空，运行期间只保留本次夹具。
 
    在发布环境中设定 `RETENTION_STAGING_DATABASE_URL`（同项目的迁移所有者连接）、`RETENTION_STAGING_PUBLIC_KEY`、`RETENTION_STAGING_ACCESS_TOKEN`（已验证邮箱的测试账号，令牌有效期覆盖全程）及 `RETENTION_STAGING_RELEASE`（函数健康检查报告的发布 ID）。
@@ -354,5 +355,6 @@ pnpm nx run rxdb-admin-template:migration-check
    ```
 
    核对预算、归档运行记录和完整分页，归档 `deploy/local/.state/acceptance/staging/` 生成的本次夹具 JSON。完成后在该项目停用验收作业，并按第 7 节配置正式频率。脚本保留夹具供复核。
+
 8. 接入真正的错误监控（`ADMIN_ERROR_REPORT_URL` 或日志平台），人为触发一次未处理错误核对脱敏；健康检查接入告警。
 9. 在 staging 上实际演练一次「发布新版 → 回滚」，并确认备份与恢复流程。

@@ -8,6 +8,7 @@ export {
   myChangesPageSize,
   myChangesPath,
   myChangesTabOf,
+  type MyChangesAddress,
   type MyChangesController,
   type MyChangesOptions,
   type MyChangesTab,

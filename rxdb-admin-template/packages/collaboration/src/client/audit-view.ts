@@ -11,6 +11,7 @@ import { schemaModel } from '../schema.js';
 import {
   auditActionsOf,
   auditActor,
+  auditBadgeOf,
   auditCategories,
   auditCategoryLabels,
   auditObjects,
@@ -20,29 +21,34 @@ import {
   auditSentence,
   describeAudit,
   type AuditActor,
+  type AuditBadge,
   type AuditCategory,
   type AuditContext,
+  type AuditDescription,
   type AuditOverrides,
-  type AuditPerson
+  type AuditPerson,
+  type AuditTone
 } from './audit-text.js';
 import type { AuditFeedFilter, AuditFeedView } from './audit-timeline.js';
 import type { CollaborationController } from './controller.js';
 import { lazyDetails, type Disclosures } from './disclosure.js';
 import {
   alert,
+  avatar,
   badge,
   button,
   element,
   emptyState,
   loading,
-  section,
   select,
   userElement,
+  withParts,
   withUserContent,
   type Perform
 } from './elements.js';
-import { dateTime, timeElement, trunkVersionLabel, versionLabel, versionTitle } from './format.js';
+import { dateTime, shortId, timeElement, trunkVersionLabel, versionLabel, versionTitle } from './format.js';
 import { historyPath } from './history-view.js';
+import { icon, type IconName } from './icons.js';
 import { fieldText, nameText } from './labels.js';
 import { titleOf } from './records-view.js';
 import { workbenchPath } from './space-directory.js';
@@ -150,6 +156,11 @@ const feedFilterOf = (filter: AuditFilter): AuditFeedFilter => ({
  * 联网；这组条件本次没读到过任何条目（含离线冷启动）时写明查看审计需要联网，不显示空列表。合并与一键合并的条目另有收起的「合并追溯」
  * （AC#5，见 {@link mergeTrace}），展开才读，读到之前各部分显示占位，不挡列表。
  *
+ * 呈现照 GitHub 拉取请求的列表与对话时间线（2026-12-08）：页头是标题与一行说明；主体是一个圆角描边的 Box——表头行（左边类别的快捷切换，
+ * 右边类别与操作者两个无边框下拉）、按天分组的条目（组头「今天」「昨天」或日期，组内新的在上）与底部的分页区（加载更早 / 没有更早）。每条
+ * 左边是按动作着色的圆形图标徽章（{@link auditBadgeOf}），同一天里相邻的条用竖线串起来；右边第一行是头像、操作者与句子，第二行是相对时间、
+ * 类别名与收起的技术详情。进入主干的条目整行紫色强调，合并追溯展开成 GitHub 详情页头式的卡片。
+ *
  * @param controller - 控制器（各组筛选条件的时间线、成员与当前已读到的变更请求和分支）
  * @param perform - 用户操作的统一执行（失败时提示）
  * @param disclosures - 展开状态（技术详情按需生成）
@@ -162,16 +173,14 @@ export function auditView(
   disclosures: Disclosures,
   options: AuditViewOptions
 ): HTMLElement {
-  const page = section('审计', {
-    icon: 'list-checks',
-    description: '工作台里谁在何时对什么做了什么，新的在上；展开「技术详情」查看事件、操作与对象的标识'
-  });
+  const page = element('div', '', 'flex flex-col gap-4');
   page.dataset['testid'] = 'audit-page';
+  page.append(pageHeader());
   const snapshot = controller.snapshot;
   // 离线冷启动没有工作台页：成员名单未知，操作者不判断，下面按这组条件没读到过写明需要联网
   const { filter, unknown } = auditFilterOf(options.search, snapshot?.members);
   if (unknown.length) {
-    page.append(filterBar(controller, filter, options), unknownNote(unknown, options));
+    page.append(box(filterBar(controller, filter, options), padded(unknownNote(unknown, options))));
     return page;
   }
   // 在线时读这组条件的第一页（未命中在后台读，修订号刚变时也是），读到之前与离线时交回本次已读到的条目，离线不发请求
@@ -180,9 +189,8 @@ export function auditView(
     page.append(offlineNote(null));
     return page;
   }
-  page.append(filterBar(controller, filter, options));
   if (!feed) {
-    page.append(loading());
+    page.append(box(filterBar(controller, filter, options), padded(loading())));
     return page;
   }
   if (!controller.online) page.append(offlineNote(feed.readAt));
@@ -194,7 +202,13 @@ export function auditView(
   };
   const filtered = filter.category !== null || filter.actor !== null;
   const view: EntryView = { controller, perform, disclosures, navigate: options.navigate, context };
-  page.append(entryList(feed.events, filtered, view), listEnd(controller, feed, filter, perform));
+  page.append(
+    box(
+      filterBar(controller, filter, options),
+      timeline(feed.events, filtered, view),
+      listEnd(controller, feed, filter, perform)
+    )
+  );
   return page;
 }
 
@@ -207,13 +221,58 @@ interface EntryView {
   readonly context: AuditContext;
 }
 
+/** 页头：标题与一行说明（照 GitHub 列表页的页标题）。 */
+function pageHeader(): HTMLElement {
+  const header = element('header', '', 'space-y-1');
+  header.append(
+    element('h1', '审计', 'text-xl font-semibold'),
+    element(
+      'p',
+      '工作台里谁在何时对什么做了什么，新的在上；展开「技术详情」查看事件、操作与对象的标识',
+      'text-sm text-base-content/70'
+    )
+  );
+  return header;
+}
+
+/** GitHub 列表页的 Box：圆角加 1px 边框，里面依次是表头行、列表与底部的分页区。 */
+function box(...parts: HTMLElement[]): HTMLElement {
+  const node = element('div', '', 'overflow-hidden rounded-box border border-base-300 bg-base-100');
+  node.dataset['testid'] = 'audit-box';
+  node.append(...parts);
+  return node;
+}
+
+/** Box 里表头行之外的内容区（占位与说明）。 */
+function padded(content: HTMLElement): HTMLElement {
+  const node = element('div', '', 'p-4');
+  node.append(content);
+  return node;
+}
+
+/** 六个类别在快捷切换里的图标。 */
+const categoryIcons: Readonly<Record<AuditCategory, IconName>> = Object.freeze({
+  workbench: 'layout-dashboard',
+  members: 'users',
+  branches: 'git-branch',
+  requests: 'git-pull-request',
+  main: 'git-merge',
+  discussion: 'message-square'
+});
+
 /**
- * 筛选条（ADMIN-US-259 AC#4）：类别（`audit-filter-category`，「全部」加六个类别）与操作者（`audit-filter-actor`，「全部成员」加工作台的
- * 有效成员）。取值只来自地址，不进表单草稿；选了就把新条件写进地址，页面按新地址重读，重绘后焦点留在同一个下拉上（`data-route-control`，
- * 由挂载方接回）。离线时两个都停用并写明需要联网。
+ * 表头行（ADMIN-US-259 AC#4，照 GitHub 列表的表头）：左边是类别的快捷切换（{@link categoryTabs}），右边是类别（`audit-filter-category`，
+ * 「全部」加六个类别）与操作者（`audit-filter-actor`，「全部成员」加工作台的有效成员）两个无边框的原生下拉。取值只来自地址，不进表单草稿；
+ * 选了就把新条件写进地址，页面按新地址重读，重绘后焦点留在同一个下拉上（`data-route-control`，由挂载方接回）。离线时下拉与快捷切换都
+ * 停用并写明需要联网。
  */
 function filterBar(controller: AuditViewSource, filter: AuditFilter, options: AuditViewOptions): HTMLElement {
-  const bar = element('div', '', 'flex flex-wrap items-end gap-3');
+  const online = controller.online;
+  const bar = element(
+    'div',
+    '',
+    'flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-base-300 bg-base-200/60 px-4 py-2'
+  );
   bar.dataset['testid'] = 'audit-filters';
   const category = select(
     '类别',
@@ -236,19 +295,17 @@ function filterBar(controller: AuditViewSource, filter: AuditFilter, options: Au
     go({ ...filter, category: (category.control.value || null) as AuditCategory | null })
   );
   actor.control.addEventListener('change', () => go({ ...filter, actor: actor.control.value || null }));
+  const fields = element('div', '', 'ml-auto flex flex-wrap items-center gap-x-2');
   for (const [field, testid] of [
     [category, 'audit-filter-category'],
     [actor, 'audit-filter-actor']
   ] as const) {
-    field.control.dataset['testid'] = testid;
-    // 取值只来自地址：挂载方重绘时不当作打字推迟，焦点由它接回新的下拉（键盘换了条件之后不掉到页面开头，AC#10）
-    field.control.dataset['routeControl'] = testid;
-    delete field.control.dataset['formKey'];
-    field.wrapper.classList.add('max-w-xs');
-    bar.append(field.wrapper);
+    ghostSelect(field, testid);
+    fields.append(field.wrapper);
   }
-  if (controller.online) return bar;
-  const reason = element('p', '需要联网', 'text-xs text-base-content/70');
+  bar.append(categoryTabs(filter, options, online), fields);
+  if (online) return bar;
+  const reason = element('p', '需要联网', 'basis-full text-right text-xs text-base-content/70');
   reason.id = 'audit-filter-reason';
   reason.dataset['testid'] = 'audit-filter-reason';
   for (const field of [category, actor]) {
@@ -258,6 +315,75 @@ function filterBar(controller: AuditViewSource, filter: AuditFilter, options: Au
   }
   bar.append(reason);
   return bar;
+}
+
+/** 表头行右边的下拉：无边框的文字下拉，前面是灰色的名称，可访问名称仍是「类别」「操作者」。 */
+function ghostSelect(field: { wrapper: HTMLElement; control: HTMLSelectElement }, testid: string): void {
+  field.control.dataset['testid'] = testid;
+  // 取值只来自地址：挂载方重绘时不当作打字推迟，焦点由它接回新的下拉（键盘换了条件之后不掉到页面开头，AC#10）
+  field.control.dataset['routeControl'] = testid;
+  delete field.control.dataset['formKey'];
+  field.control.className = 'select select-ghost select-sm w-auto max-w-44 field-sizing-content text-sm font-medium';
+  field.wrapper.className = 'flex min-w-0 items-center gap-1 text-sm';
+  const caption = field.wrapper.firstElementChild;
+  if (caption) caption.className = 'text-base-content/70';
+}
+
+/** 类别快捷切换里的一项：「全部」或一个类别。 */
+interface CategoryChoice {
+  readonly value: AuditCategory | null;
+  readonly label: string;
+  readonly icon: IconName;
+}
+
+/**
+ * 类别的快捷切换（`audit-category-tab`，照 GitHub 列表表头里的 Open / Closed）：「全部」加六个类别，带图标，当前的加粗并带
+ * `aria-current`；是真的链接，点了与在类别下拉里选它是同一个跳转（`auditPath()`，操作者的筛选保留）。窄屏时在表头里横向滚动。
+ */
+function categoryTabs(filter: AuditFilter, options: AuditViewOptions, online: boolean): HTMLElement {
+  const nav = element('nav', '', 'flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto');
+  nav.setAttribute('aria-label', tx('按类别查看'));
+  const choices: CategoryChoice[] = [
+    { value: null, label: '全部', icon: 'list-checks' },
+    ...auditCategories.map(value => ({ value, label: auditCategoryLabels[value], icon: categoryIcons[value] }))
+  ];
+  for (const choice of choices) nav.append(categoryTab(choice, filter, options, online));
+  return nav;
+}
+
+function categoryTab(
+  choice: CategoryChoice,
+  filter: AuditFilter,
+  options: AuditViewOptions,
+  online: boolean
+): HTMLAnchorElement {
+  const current = choice.value === filter.category;
+  const path = auditPath({ ...filter, category: choice.value });
+  const tab = element(
+    'a',
+    '',
+    current ?
+      'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-sm font-semibold text-base-content'
+    : 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-sm text-base-content/70 hover:bg-base-300/40 hover:text-base-content'
+  );
+  tab.setAttribute('href', path);
+  tab.dataset['testid'] = 'audit-category-tab';
+  tab.dataset['category'] = choice.value ?? '';
+  // 取值只来自地址，与两个下拉一样：重绘换掉了点击的链接之后，焦点由挂载方接回同一个切换项
+  tab.dataset['routeControl'] = `audit-category-tab:${choice.value ?? ''}`;
+  if (current) tab.setAttribute('aria-current', 'page');
+  tab.append(icon(choice.icon), element('span', choice.label));
+  tab.addEventListener('click', event => {
+    event.preventDefault();
+    if (online) options.navigate(path);
+  });
+  if (online) return tab;
+  // 离线时切换筛选需要联网：保留、可聚焦，写明原因（与两个下拉同一句说明）
+  tab.setAttribute('aria-disabled', 'true');
+  tab.setAttribute('aria-describedby', 'audit-filter-reason');
+  tab.dataset['disabledReason'] = 'offline';
+  tab.classList.add('cursor-not-allowed', 'opacity-60');
+  return tab;
 }
 
 /**
@@ -302,45 +428,193 @@ function offlineNote(readAt: number | null): HTMLElement {
   return node;
 }
 
-/** 条目列表，新的在上（控制器交回的时间线是时间正序）；空时按有没有筛选写明。 */
-function entryList(events: readonly Audit[], filtered: boolean, view: EntryView): HTMLElement {
-  if (!events.length)
-    return element('p', filtered ? '没有符合筛选条件的事件' : '还没有审计事件', 'text-sm text-base-content/70');
-  const list = element('ol', '', 'divide-y divide-base-300 rounded-box border border-base-300');
-  list.setAttribute('aria-label', tx('审计条目'));
-  for (const event of [...events].reverse()) list.append(entry(event, view));
-  return list;
+/** 一天的条目：键（本地日期）、组头的文字与当天的条目（新的在上）。 */
+interface DayGroup {
+  readonly key: string;
+  readonly label: string;
+  readonly events: readonly Audit[];
 }
 
-/** 一条：操作者、做了什么（句子与改前改后）、时间与收起的技术详情；合并与一键合并另有收起的合并追溯。 */
-function entry(event: Audit, view: EntryView): HTMLElement {
+const twoDigits = (value: number) => String(value).padStart(2, '0');
+/** 时刻所在的本地日期（`2026-12-08`）。 */
+const dayKeyOf = (date: Date) => `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
+
+/** 组头的文字：今天与昨天写「今天」「昨天」，更早的写完整日期（含星期），按界面语言格式化。 */
+function dayLabel(date: Date, now: Date): string {
+  const key = dayKeyOf(date);
+  if (key === dayKeyOf(now)) return tx('今天');
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (key === dayKeyOf(yesterday)) return tx('昨天');
+  return new Intl.DateTimeFormat(document.documentElement.lang || undefined, { dateStyle: 'full' }).format(date);
+}
+
+/**
+ * 按本地日期给条目分组（控制器交回的时间线是时间正序）：组按新的在上，组内也是新的在上；同一天不相邻的条目（时间不是单调的）分成两组，
+ * 不重排。
+ */
+function dayGroups(events: readonly Audit[], now: number): DayGroup[] {
+  const groups: { key: string; at: Date; events: Audit[] }[] = [];
+  for (const event of [...events].reverse()) {
+    const at = new Date(event.at);
+    const key = dayKeyOf(at);
+    const last = groups.at(-1);
+    if (last?.key === key) last.events.push(event);
+    else groups.push({ key, at, events: [event] });
+  }
+  return groups.map(group => ({ key: group.key, label: dayLabel(group.at, new Date(now)), events: group.events }));
+}
+
+/**
+ * 条目列表（Box 的主体）：按天分组，每组一个组头（`audit-day`，二级标题，`data-day` 是本地日期）与一个以它命名的列表；空时按有没有筛选写明。
+ */
+function timeline(events: readonly Audit[], filtered: boolean, view: EntryView): HTMLElement {
+  const body = element('div', '', '');
+  if (!events.length) {
+    body.append(
+      element(
+        'p',
+        filtered ? '没有符合筛选条件的事件' : '还没有审计事件',
+        'px-4 py-8 text-center text-sm text-base-content/70'
+      )
+    );
+    return body;
+  }
+  dayGroups(events, Date.now()).forEach((group, position) => {
+    const heading = element(
+      'h2',
+      group.label,
+      'border-y border-base-300 bg-base-200/60 px-4 py-1.5 text-xs font-semibold text-base-content/70 first:border-t-0',
+      true
+    );
+    // 标识按位置排：同一天不相邻的条目分成的两组日期相同
+    heading.id = `audit-day-${position}`;
+    heading.dataset['testid'] = 'audit-day';
+    heading.dataset['day'] = group.key;
+    const list = element('ol', '', '');
+    // 预检样式去掉了列表的圆点，Safari 随之不再把它当列表读：显式写出角色，并以组头命名
+    list.setAttribute('role', 'list');
+    list.setAttribute('aria-labelledby', heading.id);
+    group.events.forEach((event, index) =>
+      list.append(entry(event, view, { first: index === 0, last: index === group.events.length - 1 }))
+    );
+    body.append(heading, list);
+  });
+  return body;
+}
+
+/** 一条在它所在那一天里的位置：竖线只画在相邻的两条之间。 */
+interface RowPlace {
+  readonly first: boolean;
+  readonly last: boolean;
+}
+
+/** 条目行的样式：左边徽章、右边内容；悬停浅底。进入主干的行整行紫色强调（浅紫底加左侧紫色竖条）。 */
+const rowClass = 'relative flex gap-3 px-4 py-3 hover:bg-base-200/40';
+const mergedRowClass =
+  'relative flex gap-3 bg-[#8957e5]/5 px-4 py-3 shadow-[inset_3px_0_0_#8957e5] hover:bg-[#8957e5]/10';
+
+/** 徽章的色调：实心底色配对应前景色（合并是 GitHub 的紫），中性的是描边的灰。 */
+const badgeTones: Readonly<Record<AuditTone, string>> = Object.freeze({
+  merged: 'bg-[#8957e5] text-white',
+  success: 'bg-success text-success-content',
+  danger: 'bg-error text-error-content',
+  info: 'bg-info text-info-content',
+  neutral: 'border border-base-300 bg-base-200 text-base-content/70'
+});
+
+/** 条目左边的圆形图标徽章（装饰，对辅助技术隐藏：做了什么由句子写明）；`data-tone` 与 `data-icon` 写明配色与图标。 */
+function entryBadge(mark: AuditBadge): HTMLElement {
+  const node = element('span', '', `grid size-8 shrink-0 place-items-center rounded-full ${badgeTones[mark.tone]}`);
+  node.dataset['testid'] = 'audit-entry-badge';
+  node.dataset['tone'] = mark.tone;
+  node.dataset['icon'] = mark.icon;
+  node.setAttribute('aria-hidden', 'true');
+  node.append(icon(mark.icon));
+  return node;
+}
+
+/** 串起同一天里相邻两个徽章的竖线（装饰）：只画徽章之外的一段，徽章四周留 4px 的空隙。 */
+function connector(position: string): HTMLElement {
+  const node = element('span', '', `pointer-events-none absolute left-[31px] w-0.5 bg-base-300 ${position}`);
+  node.setAttribute('aria-hidden', 'true');
+  return node;
+}
+
+/**
+ * 一条：左边是徽章，右边第一行是头像、操作者与句子（含改前与改后），第二行是相对时间、类别名与收起的技术详情；接替条目另有逐处的覆盖留痕，
+ * 合并与一键合并另有收起的合并追溯。
+ */
+function entry(event: Audit, view: EntryView, place: RowPlace): HTMLElement {
   const { context, disclosures } = view;
   const description = describeAudit(event, context);
   const actor = auditActor(event, context);
-  const item = element('li', '', 'space-y-1 px-4 py-3');
+  const item = element('li', '', description.category === 'main' ? mergedRowClass : rowClass);
   item.dataset['testid'] = 'audit-entry';
   item.dataset['eventId'] = event.id;
   item.dataset['action'] = event.action;
   item.dataset['registered'] = String(description.registered);
   if (description.category) item.dataset['category'] = description.category;
-  const line = element('p', '', 'flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm', true);
+  if (!place.first) item.append(connector('top-0 h-2'));
+  if (!place.last) item.append(connector('top-12 bottom-0'));
+  const body = element('div', '', 'min-w-0 flex-1 space-y-1');
+  body.append(entryLine(description, actor));
+  const overrides = description.registered ? auditOverrides(event) : null;
+  if (overrides) body.append(overridesNode(overrides, view.controller.schema()));
+  body.append(entryMeta(event, description, actor, disclosures));
+  if (description.registered && mergeActions.includes(event.action)) body.append(mergeTrace(event, actor, view));
+  item.append(entryBadge(auditBadgeOf(event)), body);
+  return item;
+}
+
+/**
+ * 第一行（照 GitHub 时间线：小头像、加粗的操作者、动作文字）：头像是操作者的首字母；操作者（`audit-entry-actor`，`data-state`）后面
+ * 已离开的另标「已离开」；句子里的对象名称（用户录入的内容）加粗。
+ */
+function entryLine(description: AuditDescription, actor: AuditActor): HTMLElement {
+  const line = element('p', '', 'break-words text-sm leading-6', true);
+  const face = avatar(actor.text, 'xs');
+  face.classList.add('align-middle');
   const who =
     actor.state === 'member' || actor.state === 'departed' ?
-      userElement('span', actor.text, 'font-medium')
-    : element('span', actor.text, 'font-medium', true);
+      userElement('span', actor.text, 'font-semibold')
+    : element('span', actor.text, 'font-semibold', true);
   who.dataset['testid'] = 'audit-entry-actor';
   who.dataset['state'] = actor.state;
-  line.append(who);
-  if (actor.state === 'departed') line.append(badge('已离开'));
-  line.append(auditSentence(description));
-  const meta = element('div', '', 'flex flex-wrap items-center gap-x-3 text-xs text-base-content/70');
-  meta.append(timeElement(event.at), technicalDetails(event, actor.run, disclosures));
-  item.append(line);
-  const overrides = description.registered ? auditOverrides(event) : null;
-  if (overrides) item.append(overridesNode(overrides, view.controller.schema()));
-  item.append(meta);
-  if (description.registered && mergeActions.includes(event.action)) item.append(mergeTrace(event, actor, view));
-  return item;
+  line.append(face, ' ', who);
+  if (actor.state === 'departed') line.append(' ', badge('已离开'));
+  const sentence = auditSentence(description);
+  sentence.className = '[&_[data-user-content]]:font-semibold';
+  line.append(' ', sentence);
+  return line;
+}
+
+/** 第二行：相对时间（悬停是完整时间）、类别名（未登记的事件没有）与收起的技术详情，用圆点隔开。 */
+function entryMeta(
+  event: Audit,
+  description: AuditDescription,
+  actor: AuditActor,
+  disclosures: Disclosures
+): HTMLElement {
+  const meta = element(
+    'div',
+    '',
+    'group/meta flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-base-content/70'
+  );
+  const dot = (className = '') => {
+    const node = element('span', '·', className, true);
+    node.setAttribute('aria-hidden', 'true');
+    return node;
+  };
+  meta.append(timeElement(event.at));
+  if (description.category) {
+    const category = element('span', auditCategoryLabels[description.category]);
+    category.dataset['testid'] = 'audit-entry-category';
+    meta.append(dot(), category);
+  }
+  // 技术详情展开后独占一行，它前面的圆点留在上一行末尾就多余了：展开着时藏起来
+  meta.append(dot('group-has-[details[open]]/meta:hidden'), technicalDetails(event, actor.run, disclosures));
+  return meta;
 }
 
 /**
@@ -349,7 +623,7 @@ function entry(event: Audit, view: EntryView): HTMLElement {
  * 整条记录的情形写「整条记录」；逐处记下的位置少于总处数时写明另有几处。
  */
 function overridesNode(overrides: AuditOverrides, schema: SchemaManifest | undefined): HTMLElement {
-  const node = element('div', '', 'text-sm');
+  const node = element('div', '', 'rounded-md border border-base-300 bg-base-200/50 px-3 py-2 text-sm');
   node.dataset['testid'] = 'audit-entry-overrides';
   node.dataset['overrides'] = String(overrides.total);
   node.dataset['mismatches'] = String(overrides.mismatches);
@@ -378,11 +652,15 @@ function overridesNode(overrides: AuditOverrides, schema: SchemaManifest | undef
   return node;
 }
 
-/** 技术详情（`audit-entry-details`）：默认收起，展开才生成；列出标识与完整时间，不出现 JSON。 */
+/**
+ * 技术详情（`audit-entry-details`）：默认收起，展开才生成；列出标识与完整时间，不出现 JSON。展开后在第二行里独占一行（摘要换到时间与类别
+ * 的下一行），标识列表接在摘要下面。
+ */
 function technicalDetails(event: Audit, run: string | undefined, disclosures: Disclosures): HTMLElement {
   const { details, open } = lazyDetails(`audit-details:${event.id}`, disclosures);
   details.dataset['testid'] = 'audit-entry-details';
-  details.append(element('summary', '技术详情', 'cursor-pointer'));
+  details.className = 'open:basis-full';
+  details.append(element('summary', '技术详情', 'w-fit cursor-pointer hover:text-base-content'));
   if (!open) return details;
   const objects = auditObjects(event);
   const rows: [string, string][] = [
@@ -393,7 +671,7 @@ function technicalDetails(event: Audit, run: string | undefined, disclosures: Di
     ...(run === undefined ? [] : [['部署运行标识', run] as [string, string]]),
     ['完整时间', dateTime(event.at)]
   ];
-  const list = element('dl', '', 'mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1');
+  const list = element('dl', '', 'mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-md bg-base-200/60 px-3 py-2');
   // 取值是标识与时刻，原样显示、标为数据（停用词走查跳过它）
   for (const [term, value] of rows)
     list.append(element('dt', term, 'font-medium'), userElement('dd', value, 'break-all font-mono'));
@@ -402,24 +680,26 @@ function technicalDetails(event: Audit, run: string | undefined, disclosures: Di
 }
 
 /**
- * 列表末尾：还有更早的事件时是「加载更早的事件」（沿用当前的筛选条件；离线时保留、可聚焦，写明需要联网），没有时写明没有更早的事件。
+ * Box 底部的分页区（居中）：还有更早的事件时是「加载更早的事件」（沿用当前的筛选条件；离线时保留、可聚焦，写明需要联网），没有时写明没有
+ * 更早的事件。
  */
 function listEnd(controller: AuditViewSource, feed: AuditFeedView, filter: AuditFilter, perform: Perform): HTMLElement {
+  const footer = element('div', '', 'flex flex-col items-center gap-1 border-t border-base-300 px-4 py-3');
   if (!feed.hasEarlier) {
     const end = element('p', '没有更早的事件', 'text-center text-xs text-base-content/70');
     end.dataset['testid'] = 'audit-end';
-    return end;
+    footer.append(end);
+    return footer;
   }
-  const wrap = element('div', '', 'flex flex-col items-start gap-1');
   const offline = !controller.online;
   const more = button(
     '加载更早的事件',
     () => (offline ? undefined : perform(() => controller.loadEarlierAuditFeed(feedFilterOf(filter)))),
     false,
-    { tone: 'ghost', size: 'xs', testid: 'audit-load-more' }
+    { testid: 'audit-load-more' }
   );
-  wrap.append(more);
-  if (!offline) return wrap;
+  footer.append(more);
+  if (!offline) return footer;
   const reason = element('p', '需要联网', 'text-xs text-base-content/70');
   reason.id = 'audit-load-more-reason';
   reason.dataset['testid'] = 'audit-load-more-reason';
@@ -428,8 +708,8 @@ function listEnd(controller: AuditViewSource, feed: AuditFeedView, filter: Audit
   more.dataset['disabledReason'] = 'offline';
   more.title = tx('需要联网');
   more.classList.add('btn-disabled', 'pointer-events-auto');
-  wrap.append(reason);
-  return wrap;
+  footer.append(reason);
+  return footer;
 }
 
 /** 进入主干的两种动作：变更请求的合并与一键合并到主干，条目带合并追溯。 */
@@ -443,6 +723,8 @@ interface MergeFacts {
   readonly title: string | null;
   /** 来源分支 */
   readonly taskId: string | null;
+  /** 来源分支当时的名称：写入时的快照；升级前的事件没有 */
+  readonly branch: string | null;
   /** 所依据的合并预览 */
   readonly candidateId: string | null;
   /** 合并进来的主干版本 */
@@ -483,6 +765,7 @@ function factsOf(event: Audit): MergeFacts {
     prId: textOf(details['prId']) ?? textOf(result['prId']),
     title: textOf(snapshot['request']) ?? textOf(details['title']),
     taskId: textOf(result['taskId']) ?? textOf(details['taskId']),
+    branch: textOf(snapshot['branch']),
     candidateId: textOf(result['candidateId']) ?? textOf(details['candidateId']),
     head: textOf(result['head']),
     policy: policyOf(result['policy']),
@@ -539,51 +822,183 @@ const summaryOf = (detail: PullRequestDetail | undefined, facts: MergeFacts): Ca
   detail && facts.candidateId !== null && Object.hasOwn(detail.candidates, facts.candidateId) ?
     detail.candidates[facts.candidateId]
   : undefined;
+/** 变更请求的标题：当时的（写入时的快照），其次是已读到的；都没有时为 undefined。 */
+const requestTitleOf = (facts: MergeFacts, view: EntryView): string | undefined =>
+  facts.title ?? view.controller.snapshot?.prs.find(pr => pr.id === facts.prId)?.title;
+/** 来源分支的名称：写入时的快照，其次是已读到的，都没有时写短标识；事件里连分支标识都没有记下时为 null。 */
+function branchNameOf(facts: MergeFacts, view: EntryView): string | null {
+  if (facts.branch !== null) return facts.branch;
+  if (facts.taskId === null) return null;
+  return view.context.tasks.find(task => task.id === facts.taskId)?.name ?? shortId(facts.taskId);
+}
+
+/** 合并追溯卡片里的一行：名称、取值（没读到为 null）与前面的图标。 */
+interface TraceRow {
+  readonly term: string;
+  readonly testid: string;
+  readonly icon: IconName;
+  readonly value: Node | null;
+}
 
 /**
- * 合并追溯（`audit-entry-trace`，ADMIN-US-259 AC#5）：收起时只有标题；展开才读，各部分取自现有读面——变更请求（链到变更请求页）、所依据的
- * 合并预览（谁在何时生成）、逐项的冲突选择（记录显示名 · 字段标签：用分支的、用主干的或手动填写，不写取值）、批准人（合并时服务端记下的
- * 计入批准，`approvedBy`）、被撤销的阻塞意见及理由（合并之前的）、当时的主干保护修订与档、实际合并人、合并进来的主干版本（「合并：〈标题〉」，
- * 只标合并人，链到历史页的那个版本）与来源分支上的版本（各标作者，分开显示）。之后离开了工作台的人写合并时记下的脱敏邮箱（单独一格的另标
- * 「已离开」），没有记下的写「已离开的成员」加短标识。每一项读到之前或读不到时显示占位（`data-state="pending"`），不挡列表；变更请求不在
+ * 合并追溯（`audit-entry-trace`，ADMIN-US-259 AC#5）：收起时只有一个「合并追溯」按钮；展开才读，展开后是一张 GitHub 详情页头式的卡片——
+ * 页头是「合并：〈变更请求标题〉」加紫色的「已合并」胶囊，下面一句「〈合并人〉 把分支 〈名称〉 合并进主干」（分支名是胶囊）；再按 GitHub 合并框的
+ * 样子逐行列出（每行一个图标、名称与内容），各部分取自现有读面——变更请求（链到变更请求页）、所依据的合并预览（谁在何时生成）、逐项的冲突选择
+ * （记录显示名 · 字段标签：用分支的、用主干的或手动填写，不写取值）、批准人（合并时服务端记下的计入批准，`approvedBy`）、被撤销的阻塞意见及理由
+ * （合并之前的）、当时的主干保护修订与档、实际合并人、合并进来的主干版本（「合并：〈标题〉」，只标合并人，链到历史里的那个版本）与来源分支上的
+ * 版本（各标作者，分开显示）；底部是「打开变更请求」与「在历史里查看这个主干版本」两个链接。之后离开了工作台的人写合并时记下的脱敏邮箱（单独一格
+ * 的另标「已离开」），没有记下的写「已离开的成员」加短标识。每一项读到之前或读不到时显示占位（`data-state="pending"`），不挡列表；变更请求不在
  * 已读到的团队页里时先读进来一次。
  */
 function mergeTrace(event: Audit, actor: AuditActor, view: EntryView): HTMLElement {
   const { details, open } = lazyDetails(`audit-trace:${event.id}`, view.disclosures);
   details.dataset['testid'] = 'audit-entry-trace';
-  details.append(element('summary', '合并追溯', 'cursor-pointer text-xs text-base-content/70'));
+  details.className = 'group/trace';
+  const toggle = element(
+    'summary',
+    '',
+    'inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md border border-base-300 bg-base-100 px-2.5 py-1 text-xs font-medium hover:bg-base-200'
+  );
+  toggle.append(
+    icon('chevron-down', 'size-3.5 -rotate-90 transition group-open/trace:rotate-0'),
+    element('span', '合并追溯')
+  );
+  details.append(toggle);
   if (!open) return details;
   const facts = factsOf(event);
   if (facts.prId !== null) requestPr(view, facts.prId);
   const detail = facts.prId === null ? undefined : view.controller.prDetail(facts.prId);
   const summary = summaryOf(detail, facts);
-  const rows: [string, string, Node | null][] = [
-    ['变更请求', 'audit-trace-request', requestNode(facts, view)],
-    ['合并预览', 'audit-trace-preview', summary ? previewNode(summary, facts, view) : null],
-    ['冲突选择', 'audit-trace-resolutions', summary ? resolutionsNode(summary, view) : null],
-    ['批准人', 'audit-trace-approvers', approversNode(event, facts, view)],
-    ['被撤销的阻塞意见', 'audit-trace-dismissed', detail ? dismissedNode(detail, event, facts, view) : null],
-    ['主干保护', 'audit-trace-policy', policyNode(facts)],
-    ['合并人', 'audit-trace-merger', personNode(actor)],
-    ['主干版本', 'audit-trace-version', versionNode(facts, view)],
-    ['来源分支上的版本', 'audit-trace-branch-versions', branchVersionsNode(facts, view)]
+  const rows: TraceRow[] = [
+    { term: '变更请求', testid: 'audit-trace-request', icon: 'git-pull-request', value: requestNode(facts, view) },
+    {
+      term: '合并预览',
+      testid: 'audit-trace-preview',
+      icon: 'eye',
+      value: summary ? previewNode(summary, facts, view) : null
+    },
+    {
+      term: '冲突选择',
+      testid: 'audit-trace-resolutions',
+      icon: 'git-compare',
+      value: summary ? resolutionsNode(summary, view) : null
+    },
+    { term: '批准人', testid: 'audit-trace-approvers', icon: 'circle-check', value: approversNode(event, facts, view) },
+    {
+      term: '被撤销的阻塞意见',
+      testid: 'audit-trace-dismissed',
+      icon: 'circle-x',
+      value: detail ? dismissedNode(detail, event, facts, view) : null
+    },
+    { term: '主干保护', testid: 'audit-trace-policy', icon: 'shield-check', value: policyNode(facts) },
+    { term: '合并人', testid: 'audit-trace-merger', icon: 'git-merge', value: personNode(actor) },
+    {
+      term: '主干版本',
+      testid: 'audit-trace-version',
+      icon: 'git-commit-horizontal',
+      value: versionNode(facts, view)
+    },
+    {
+      term: '来源分支上的版本',
+      testid: 'audit-trace-branch-versions',
+      icon: 'git-branch',
+      value: branchVersionsNode(facts, view)
+    }
   ];
-  const list = element('dl', '', 'mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm');
-  for (const [term, testid, value] of rows) {
-    const cell = element('dd', '', 'min-w-0', true);
-    cell.dataset['testid'] = testid;
-    cell.dataset['state'] = value ? 'loaded' : 'pending';
-    cell.append(value ?? element('span', '还没读到', 'text-base-content/60'));
-    list.append(element('dt', term, 'font-medium'), cell);
-  }
-  details.append(list);
+  const card = element('div', '', 'mt-2 overflow-hidden rounded-box border border-base-300 bg-base-100');
+  card.dataset['testid'] = 'audit-trace-card';
+  const list = element('dl', '', 'divide-y divide-base-300');
+  list.append(...rows.map(traceRow));
+  card.append(traceHead(actor, facts, view), list);
+  const links = traceLinks(facts, view);
+  if (links) card.append(links);
+  details.append(card);
   return details;
+}
+
+/** 合并追溯卡片的页头（照 GitHub 详情页头）：「合并：〈标题〉」、紫色的「已合并」胶囊，下面是谁把哪条分支合并进了主干。 */
+function traceHead(actor: AuditActor, facts: MergeFacts, view: EntryView): HTMLElement {
+  const head = element('div', '', 'space-y-2 border-b border-base-300 px-4 py-3');
+  head.dataset['testid'] = 'audit-trace-head';
+  const top = element('div', '', 'flex flex-wrap items-center gap-x-3 gap-y-1.5');
+  const title = requestTitleOf(facts, view);
+  if (title !== undefined) {
+    const heading = element('h3', '', 'min-w-0 break-words text-base font-semibold');
+    heading.append(withUserContent('合并：{v0}', { v0: title }, 'v0'));
+    top.append(heading);
+  }
+  const merged = element(
+    'span',
+    '',
+    'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#8957e5] px-3 py-1 text-sm font-medium text-white'
+  );
+  merged.dataset['testid'] = 'audit-trace-merged';
+  merged.append(icon('git-merge'), tx('已合并'));
+  top.append(merged);
+  const branch = branchNameOf(facts, view);
+  const sentence = element('p', '', 'text-sm', true);
+  sentence.append(
+    branch === null ?
+      withParts('{v0} 合并进了主干', {}, { v0: personNode(actor) })
+    : withParts('{v0} 把分支 {v1} 合并进主干', {}, { v0: personNode(actor), v1: branchPill(branch) })
+  );
+  head.append(top, sentence);
+  return head;
+}
+
+/** 分支名的胶囊（GitHub 的蓝色等宽分支名）；名称是用户内容。 */
+function branchPill(name: string): HTMLElement {
+  const pill = userElement(
+    'span',
+    name,
+    'inline-block max-w-full truncate rounded-md bg-info/15 px-1.5 py-0.5 align-middle font-mono text-xs'
+  );
+  pill.dataset['testid'] = 'audit-trace-branch';
+  return pill;
+}
+
+/** 卡片里的一行（照 GitHub 合并框）：图标、名称与内容；窄屏时内容排在名称下面。批准人读到之后图标是绿色。 */
+function traceRow(row: TraceRow): HTMLElement {
+  const line = element(
+    'div',
+    '',
+    'grid grid-cols-[1rem_1fr] gap-x-3 gap-y-0.5 px-4 py-2.5 text-sm sm:grid-cols-[1rem_9rem_1fr]'
+  );
+  const approved = row.value !== null && row.testid === 'audit-trace-approvers';
+  const mark = icon(row.icon, approved ? 'mt-0.5 size-4 text-success' : 'mt-0.5 size-4 text-base-content/60');
+  const cell = element('dd', '', 'col-start-2 min-w-0 break-words sm:col-start-3', true);
+  cell.dataset['testid'] = row.testid;
+  cell.dataset['state'] = row.value ? 'loaded' : 'pending';
+  cell.append(row.value ?? element('span', '还没读到', 'text-base-content/60'));
+  line.append(mark, element('dt', row.term, 'font-medium'), cell);
+  return line;
+}
+
+/** 卡片底部的两个链接：打开变更请求（`/changes/:id`）、在历史里查看这个主干版本；事件里没有记下的那个不给。 */
+function traceLinks(facts: MergeFacts, view: EntryView): HTMLElement | null {
+  const bar = element(
+    'div',
+    '',
+    'flex flex-wrap gap-x-5 gap-y-1 border-t border-base-300 bg-base-200/60 px-4 py-2.5 text-sm'
+  );
+  bar.dataset['testid'] = 'audit-trace-links';
+  if (facts.prId !== null) {
+    const request = link(tx('打开变更请求'), workbenchPath(`changes/${facts.prId}`), view);
+    request.dataset['testid'] = 'audit-trace-open-request';
+    bar.append(request);
+  }
+  if (facts.head !== null) {
+    const version = link(tx('在历史里查看这个主干版本'), historyPath({ version: facts.head }), view);
+    version.dataset['testid'] = 'audit-trace-open-version';
+    bar.append(version);
+  }
+  return bar.childElementCount ? bar : null;
 }
 
 /** 变更请求：标题（当时的，其次是已读到的）链到变更请求页。 */
 function requestNode(facts: MergeFacts, view: EntryView): Node | null {
   if (facts.prId === null) return null;
-  const title = facts.title ?? view.controller.snapshot?.prs.find(pr => pr.id === facts.prId)?.title;
+  const title = requestTitleOf(facts, view);
   return title === undefined ? null : link(userElement('span', title), workbenchPath(`changes/${facts.prId}`), view);
 }
 /** 所依据的合并预览：谁在何时生成。 */
@@ -671,7 +1086,7 @@ function policyNode(facts: MergeFacts): Node {
 const authorNode = (view: EntryView, facts: MergeFacts, authorId: string | null): Node =>
   authorId === null ? document.createTextNode('') : personNode(who(view, facts, authorId));
 /**
- * 合并进来的主干版本：「合并：〈标题〉」只标合并人（与历史页、拉取摘要同一写法），链到历史页的那个版本。合并版本的作者就是合并人，已离开的
+ * 合并进来的主干版本：「合并：〈标题〉」只标合并人（与历史、拉取摘要同一写法），链到历史里的那个版本。合并版本的作者就是合并人，已离开的
  * 写写入时记下的称呼并标「已离开」。
  */
 function versionNode(facts: MergeFacts, view: EntryView): Node | null {
@@ -687,7 +1102,7 @@ function versionNode(facts: MergeFacts, view: EntryView): Node | null {
   );
   return node;
 }
-/** 来源分支上的版本：各标作者，与主干版本分开；还有更早的链到历史页的那条分支。 */
+/** 来源分支上的版本：各标作者，与主干版本分开；还有更早的链到变更请求页（那里有完整的版本列表）。 */
 function branchVersionsNode(facts: MergeFacts, view: EntryView): Node | null {
   if (facts.prId === null) return null;
   const history = view.controller.commitHistory({ prId: facts.prId });
@@ -702,7 +1117,7 @@ function branchVersionsNode(facts: MergeFacts, view: EntryView): Node | null {
     list.append(item);
   }
   if (history.commits.length) node.append(list);
-  if (history.hasEarlier && facts.taskId !== null)
-    node.append(link(tx('在历史页查看更早的版本'), historyPath({ branch: facts.taskId }), view));
+  if (history.hasEarlier)
+    node.append(link(tx('在变更请求里查看全部版本'), workbenchPath(`changes/${facts.prId}`), view));
   return node;
 }

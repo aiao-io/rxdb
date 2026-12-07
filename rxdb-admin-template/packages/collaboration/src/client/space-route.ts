@@ -32,7 +32,7 @@ export class SpaceRouteBridge implements CollaborationRoute {
     private readonly pages: readonly WorkbenchPageEntry[] = []
   ) {
     const { pathname, search } = partsOf(address);
-    this.#state = { ...spaceRouteOf(pathname, pages).location, search };
+    this.#state = { ...spaceRouteOf(pathname, pages, search).location, search };
   }
 
   readonly current = (): SpaceRouteState => this.#state;
@@ -52,7 +52,7 @@ export class SpaceRouteBridge implements CollaborationRoute {
    */
   follow(address: string): void {
     const { pathname, search } = partsOf(address);
-    const { location, redirect } = spaceRouteOf(pathname, this.pages);
+    const { location, redirect } = spaceRouteOf(pathname, this.pages, search);
     if (redirect) {
       this.go(redirect, true);
       return;

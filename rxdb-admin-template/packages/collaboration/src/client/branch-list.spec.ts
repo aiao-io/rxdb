@@ -5,6 +5,7 @@ import {
   behindLabel,
   branchRows,
   countText,
+  divergenceWidth,
   type BranchListFacts,
   type BranchManageAction,
   type BranchRow
@@ -218,6 +219,29 @@ describe('分支页的行（ADMIN-US-253）', () => {
     expect(actionsOf(rows.archived[0])).toEqual({ changes: null });
   });
 
+  it('查看改动只给已登记的分支（云端有版本可读）：仅在此设备的分支无论进行中还是已归档都没有，已登记的我的分支与同事的分支都有', () => {
+    const rows = branchRows(
+      facts({
+        local: [
+          { id: 'a', name: 'A', createdAt: 2, unpushed: 0, behind: 0, archivedAt: null },
+          { id: 'g', name: 'G', createdAt: 1, unpushed: 0, behind: 0, archivedAt: 5 }
+        ],
+        tasks: [task('b'), task('h', { archivedAt: 1 })],
+        team: [task('p', { ownerId: 'someone-else' })]
+      })
+    );
+    const withChanges = (list: BranchRow[]) => list.map(row => [row.id, 'changes' in actionsOf(row)]);
+    expect(withChanges(rows.mine)).toEqual([
+      ['a', false],
+      ['b', true]
+    ]);
+    expect(withChanges(rows.archived)).toEqual([
+      ['g', false],
+      ['h', true]
+    ]);
+    expect(withChanges(rows.team)).toEqual([['p', true]]);
+  });
+
   it('本机标为已删除的分支（有子分支、平台还删不掉）不列', () => {
     const rows = branchRows(
       facts({
@@ -350,5 +374,14 @@ describe('计数的写法（AC#6）', () => {
     expect(countText(101)).toBe('100+');
     expect(behindLabel(1)).toBe('落后 1 个主干版本');
     expect(behindLabel(101)).toBe('落后超过 100 个主干版本');
+  });
+});
+
+describe('落后与领先的双向细条（GitHub 分支页）', () => {
+  it('长度占半边的百分比：没有版本时没有细条，有版本时至少 15%，随版本数成比例增长、到 20 个版本占满，再多也一样长', () => {
+    expect([0, -1].map(divergenceWidth)).toEqual([0, 0]);
+    expect([1, 2, 3].map(divergenceWidth)).toEqual([15, 15, 15]);
+    expect([4, 10, 15, 20].map(divergenceWidth)).toEqual([20, 50, 75, 100]);
+    expect([21, 100, 101].map(divergenceWidth)).toEqual([100, 100, 100]);
   });
 });

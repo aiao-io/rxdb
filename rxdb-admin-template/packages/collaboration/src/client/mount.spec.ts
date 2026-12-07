@@ -244,11 +244,8 @@ const h = vi.hoisted(() => {
     controllers,
     prs,
     state,
-    perform: undefined as ((work: () => Promise<unknown>) => Promise<void>) | undefined,
     /** 「还不是成员」页的粘贴框解析成功之后调的函数（挂载方传给邀请入口的）。 */
     openInvitation: undefined as ((link: string) => void) | undefined,
-    /** 历史页拿到的「打开这次合并的变更请求」（ADMIN-US-275 AC#2）。 */
-    openChangeRequest: undefined as ((prId: string) => void) | undefined,
     /** 成员页拿到的应用内跳转（确认框里「去调整审批阶段」用，ADMIN-US-241）。 */
     membersNavigate: undefined as ((path: string) => void) | undefined,
     /** 主干保护页拿到的应用内跳转（合格审核者不足时的出路用，ADMIN-US-243）。 */
@@ -277,19 +274,6 @@ vi.mock('./team-picker.js', () => ({
     const node = document.createElement('div');
     node.dataset['view'] = 'invitation';
     return node;
-  }
-}));
-vi.mock('./history-view.js', () => ({
-  // 历史分区：留下 perform，用来模拟「从此版本恢复为新分支的修改」这类在分区里打开分支的操作
-  historyView: (
-    _controller: unknown,
-    perform: (work: () => Promise<unknown>) => Promise<void>,
-    _disclosures: unknown,
-    options: { openChangeRequest: (prId: string) => void }
-  ) => {
-    h.perform = perform;
-    h.openChangeRequest = options.openChangeRequest;
-    return document.createElement('div');
   }
 }));
 vi.mock('./audit-view.js', () => ({
@@ -360,6 +344,9 @@ vi.mock('./my-changes.js', () => ({
   },
   myChangesPath: (tab: string) => (tab === 'history' ? '/my-changes?tab=history' : '/my-changes')
 }));
+/** 最近一次挂上的「我的修改」页拿到的 perform（历史页签里的恢复等在分区里打开分支的操作经它执行）。 */
+const myChangesPerform = () =>
+  (myChangesMounts.at(-1)!.options as { perform: (work: () => Promise<unknown>) => Promise<void> }).perform;
 /** 离线外壳的替身（ADMIN-US-239）：版本固定，就绪标记记在内存里，`cached` 决定缓存成功、跳过还是失败。 */
 const offline = vi.hoisted(() => ({ ready: new Set<string>(), result: 'cached' as 'cached' | 'skipped' | 'failed' }));
 vi.mock('./offline-shell.js', () => ({
@@ -516,7 +503,8 @@ async function inPullRequest() {
 
 it.each([
   ['/changes', 'prs'],
-  ['/history', 'history'],
+  // 旧的历史页地址落到「我的修改」页（2026-12-08 起历史并进它的历史页签）
+  ['/history', 'my-changes'],
   ['/members', 'members']
 ])('%s 不显示重复的工作台页头', async (path, section) => {
   const { host } = setup(member, path);
@@ -544,6 +532,8 @@ describe('「我的修改」页（ADMIN-US-231）', () => {
     (mounted.options as { selectTab: (tab: string) => void }).selectTab('history');
     expect(route.navigate).toHaveBeenLastCalledWith('/my-changes?tab=history');
     expect(myChangesMounts).toHaveLength(1);
+    // 只换了查询的站内跳转（侧栏点「我的修改」回到修改页签、带版本的历史地址）由页面自己跟路由桥（D-32）
+    expect((mounted.options as { address: unknown }).address).toBe(route);
     route.go('/changes');
     await settle();
     expect(mounted.disposed).toBe(true);
@@ -564,7 +554,6 @@ describe('首次保存（ADMIN-US-240）', () => {
     expect(page.host.querySelector('[data-testid="hint-first-save"]')).toBeNull();
     expect((page.host.firstElementChild as HTMLElement).hidden).toBe(true);
   });
-
 });
 
 describe('变更请求页的「本机还有 N 项未推送」跟随同步状态（ADMIN-US-262 AC#5）', () => {
@@ -664,11 +653,11 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     const page = setup(controller => {
       member(controller);
       controller.workspaces = [teamB, teamA];
-    }, '/history');
+    }, '/audit');
     await settle();
     expect(page.controller.selectWorkspace).toHaveBeenCalledTimes(1);
     expect(page.controller.selectWorkspace).toHaveBeenCalledWith(teamA);
-    expect(page.route.current().section).toBe('history');
+    expect(page.route.current().section).toBe('audit');
     // 已经在工作台里：之后的变化不再重复进入
     page.controller.changed();
     await settle();
@@ -729,31 +718,33 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     expect(filter()).not.toBe(before);
     expect(document.activeElement).toBe(filter());
   });
-  it('在分区里打开了另一条分支（如从历史恢复）：回到实体页', async () => {
-    const page = setup(member, '/history');
+  it('在分区里打开了另一条分支（如从「我的修改」页的历史页签恢复）：回到实体页', async () => {
+    const page = setup(member, '/my-changes?tab=history');
     await settle();
+    const perform = myChangesPerform();
     page.controller.task = { context: { taskId: 't1' }, branchId: 'b1' };
     page.route.navigate.mockClear();
-    await h.perform!(async () => {
+    await perform(async () => {
       page.controller.task = { context: { taskId: 't2' }, branchId: 'b2' };
     });
     await settle();
     expect(page.route.navigate).toHaveBeenLastCalledWith('/entities');
   });
   it('本页发出的合并落地了（ADMIN-US-235）：「主干」位置换到建在新主干头上的那一条、或来源分支回到「主干」都不算打开了另一条分支，留在原地不导航', async () => {
-    const page = setup(member, '/history');
+    const page = setup(member, '/my-changes');
     await settle();
+    const perform = myChangesPerform();
     page.controller.task = { context: { taskId: 't1' }, branchId: 'b1' };
     page.route.navigate.mockClear();
-    await h.perform!(async () => {
+    await perform(async () => {
       page.controller.task = { context: { taskId: 't2' }, branchId: 'b2' };
       page.controller.landing = { head: 'm1' };
     });
     await settle();
     expect(page.route.navigate).not.toHaveBeenCalled();
-    expect(page.route.current().section).toBe('history');
+    expect(page.route.current().section).toBe('my-changes');
     // 之后在分区里真正打开另一条分支（落地的那一份没有再换）：照常回到实体页
-    await h.perform!(async () => {
+    await perform(async () => {
       page.controller.task = { context: { taskId: 't3' }, branchId: 'b3' };
     });
     await settle();
@@ -1261,7 +1252,7 @@ describe('离线打开工作台地址（ADMIN-US-237 AC#5）', () => {
     expect(page.route.navigate).not.toHaveBeenCalled();
   });
   // 邀请成员与邀请记录（ADMIN-US-245）读的是云端的工作区快照：离线冷启动时没有，同样写明需要联网，不停在载入中
-  it.each(['/changes', '/history', '/invite', '/invitations'])(
+  it.each(['/changes', '/invite', '/invitations'])(
     '离线冷启动打开依赖云端的页面（%s）：显示统一的「需要联网」说明，不显示载入中、不发请求（ADMIN-US-239）',
     async path => {
       const page = setup(offline(true), path);
@@ -1744,10 +1735,10 @@ describe('变更请求页一屏之后的打开与定位（ADMIN-US-263 步骤三
     expect(prs.shown.at(-1)).toEqual(['p2', null]);
     expect(prs.focusThread).toBeNull();
   });
-  it('历史页从合并版本打开变更请求：选中它并展开版本与历史合并预览，切到变更请求分区', async () => {
-    const page = setup(member, '/history');
+  it('「我的修改」页的历史页签从合并版本打开变更请求：选中它并展开版本与历史合并预览，切到变更请求分区', async () => {
+    const page = setup(member, '/my-changes?tab=history');
     await settle();
-    h.openChangeRequest!('p9');
+    (myChangesMounts.at(-1)!.options as { openChangeRequest: (prId: string) => void }).openChangeRequest('p9');
     expect(page.prs.shown.at(-1)).toEqual(['p9', 'history']);
     expect(page.view()).toBe('prs');
   });

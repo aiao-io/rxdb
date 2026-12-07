@@ -2,7 +2,7 @@ import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CollaborationError } from '../model.js';
 import type { BranchRow } from './branch-list.js';
-import type { BranchesSource } from './branch-management.js';
+import type { BranchCreation, BranchesSource } from './branch-management.js';
 import { mountBranches } from './branches-view.js';
 
 let window: Window;
@@ -35,15 +35,28 @@ const row = (patch: Partial<BranchRow> & Pick<BranchRow, 'id'>): BranchRow => ({
   ...patch
 });
 
+/** 新建分支入口的替身：确认时记下调用。 */
+function creationStub(calls: string[], patch: Partial<BranchCreation> = {}): BranchCreation {
+  return {
+    unpushed: 0,
+    ensureSaved: () => undefined,
+    carryBlocker: () => null,
+    create: async (name, mode) => void calls.push(`create:${name}:${mode}`),
+    ...patch
+  };
+}
+
 /** 数据来源的替身：行可换，动作记下调用。 */
 function stub(
   given: { mine: BranchRow[]; archived: BranchRow[]; team?: BranchRow[]; teamArchived?: BranchRow[] },
-  online = true
+  online = true,
+  extra: { onTrunk?: boolean; creation?: () => BranchCreation | null } = {}
 ) {
   const listeners = new Set<() => void>();
   const calls: string[] = [];
   const full = (value: typeof given) => ({ team: [], teamArchived: [], ...value });
   let current = full(given);
+  let onTrunk = extra.onTrunk ?? true;
   const source: BranchesSource = {
     rows: () => current,
     subscribe: listener => {
@@ -60,7 +73,12 @@ function stub(
     restore: vi.fn(async (target: BranchRow) => void calls.push(`restore:${target.id}`)),
     remove: vi.fn(async (target: BranchRow) => void calls.push(`remove:${target.id}`)),
     switchTo: vi.fn(async (target: BranchRow) => void calls.push(`switch:${target.id}`)),
-    changesPath: target => `/history?branch=${target.id}`,
+    switchToTrunk: vi.fn(async () => {
+      calls.push('switch:trunk');
+      onTrunk = true;
+    }),
+    trunk: () => ({ current: onTrunk }),
+    newBranch: () => (extra.creation ? extra.creation() : null),
     changes: vi.fn((target: BranchRow) => ({
       id: target.id,
       name: target.name,
@@ -93,11 +111,30 @@ function stub(
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 const host = () => document.createElement('div') as unknown as HTMLElement;
+/** 挂在文档上的容器（焦点、对话框要在文档里才生效）。 */
+const attached = () => {
+  const node = host();
+  document.body.append(node);
+  return node;
+};
 const rowsOf = (node: HTMLElement, partition: string) => [
   ...node.querySelectorAll<HTMLElement>(`[data-testid="${partition}"] [data-testid="branch-row"]`)
 ];
+const idsOf = (node: HTMLElement, partition: string) => rowsOf(node, partition).map(item => item.dataset['branchId']);
 const action = (node: HTMLElement, id: string, name: string) =>
   node.querySelector<HTMLButtonElement>(`[data-branch-id="${id}"] [data-testid="branch-row-${name}"]`)!;
+const testids = (node: HTMLElement, testid: string) => [
+  ...node.querySelectorAll<HTMLElement>(`[data-testid="${testid}"]`)
+];
+const boxes = (node: HTMLElement) =>
+  [...node.querySelectorAll<HTMLElement>('[role="tabpanel"] > section')].map(section => section.dataset['testid']);
+const tab = (node: HTMLElement, id: string) =>
+  node.querySelector<HTMLButtonElement>(`[data-testid="branches-tab"][data-tab="${id}"]`)!;
+const search = (node: HTMLElement, text: string) => {
+  const control = node.querySelector<HTMLInputElement>('[data-testid="branches-search"]')!;
+  control.value = text;
+  control.dispatchEvent(new window.Event('input', { bubbles: true }) as unknown as Event);
+};
 
 describe('团队分支与移交（ADMIN-US-254）', () => {
   it('AC#1：团队分支分区列出同事的行，带所有者与 data-owner-id，只有查看改动；已归档切到全部成员时列出同事的已归档分支', async () => {
@@ -258,6 +295,7 @@ describe('分支页（ADMIN-US-253）', () => {
     ]);
     const [a, c, b] = mine;
     expect(a?.textContent).toContain('仅在此设备');
+    expect(a?.querySelector('[data-testid="branch-row-state"]')?.textContent).toBe('仅在此设备');
     expect(a?.querySelector('[data-testid="branch-row-unpushed"]')?.textContent).toContain('未推送 3 条记录');
     expect(a?.querySelector('[data-testid="branch-row-behind"]')?.textContent).toContain('落后 1 个主干版本');
     expect(a?.querySelector('[data-testid="branch-row-ahead"]')).toBeNull();
@@ -268,10 +306,119 @@ describe('分支页（ADMIN-US-253）', () => {
     expect(c?.querySelector<HTMLElement>('[data-testid="branch-row-request"]')?.dataset['requestId']).toBe('pr-c');
     const [h] = rowsOf(node, 'branches-archived');
     expect(h?.dataset['branchState']).toBe('archived');
-    // AC#6：超过 100 显示「100+」，读屏读出「超过 100 个」
+    // AC#6：超过 100 显示「100+」，读屏读出「超过 100 个」；细条不在计数里面，计数里只有一处对读屏隐藏、一处视觉隐藏
     const behind = h?.querySelector('[data-testid="branch-row-behind"]');
+    expect(behind?.querySelectorAll('[aria-hidden="true"]')).toHaveLength(1);
     expect(behind?.querySelector('[aria-hidden="true"]')?.textContent).toBe('落后 100+');
+    expect(behind?.querySelectorAll('.sr-only')).toHaveLength(1);
     expect(behind?.querySelector('.sr-only')?.textContent).toBe('落后超过 100 个主干版本');
+  });
+
+  it('没有未推送的修改时不显示未推送徽标；落后与领先为 0 时仍写出数字', () => {
+    const { source } = stub({
+      mine: [row({ id: 'b', state: 'pushed', registered: true, unpushed: 0, ahead: 0, behind: 0 })],
+      archived: []
+    });
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    expect(node.querySelector('[data-testid="branch-row-unpushed"]')).toBeNull();
+    expect(node.querySelector('[data-testid="branch-row-behind"]')?.textContent).toContain('落后 0');
+    expect(node.querySelector('[data-testid="branch-row-ahead"]')?.textContent).toContain('领先 0');
+  });
+
+  it('GitHub 式双向细条：落后向左、领先向右，长度随数量成比例（至少 15%，到 20 个版本占满）；0 与没读到时没有细条', () => {
+    const { source } = stub({
+      mine: [
+        row({ id: 'b', state: 'pushed', registered: true, ahead: 2, behind: 40 }),
+        row({ id: 'z', state: 'pushed', registered: true, ahead: 0, behind: 0 }),
+        row({ id: 'n', state: 'pushed', registered: true })
+      ],
+      archived: []
+    });
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    const widths = (id: string) =>
+      [...node.querySelectorAll<HTMLElement>(`[data-branch-id="${id}"] [aria-hidden="true"] > span[style]`)].map(
+        fill => fill.style.width
+      );
+    expect(widths('b')).toEqual(['100%', '15%']);
+    expect(widths('z')).toEqual([]);
+    expect(widths('n')).toEqual([]);
+    // 细条与竖线对读屏隐藏：数字与带单位的说法在 branch-row-behind / branch-row-ahead 里
+    expect(node.querySelector('[data-branch-id="n"] [data-testid="branch-row-behind"]')).toBeNull();
+  });
+
+  it('更新一列：推送者的头像加相对时间，带完整时刻的悬停提示，读屏读「最近推送 〈完整时刻〉」；没有推送过时没有这一列的内容', () => {
+    const pushedAt = new Date(Date.now() - 3 * 86_400_000).toISOString();
+    const { source } = stub({
+      mine: [
+        row({ id: 'b', state: 'pushed', registered: true, pushedAt, ownerId: 'me' }),
+        row({ id: 'a', state: 'local' })
+      ],
+      archived: []
+    });
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    const pushed = node.querySelector<HTMLElement>('[data-branch-id="b"] [data-testid="branch-row-pushed-at"]')!;
+    const time = pushed.querySelector('time')!;
+    expect(time.getAttribute('datetime')).toBe(pushedAt);
+    expect(time.getAttribute('aria-hidden')).toBe('true');
+    expect(time.title).not.toBe('');
+    expect(pushed.querySelector('.sr-only')?.textContent).toBe(`最近推送 ${time.title}`);
+    // 小头像：取所有者的首字母，对读屏隐藏
+    const avatar = pushed.parentElement!.querySelector('[aria-hidden="true"]')!;
+    expect(avatar.textContent).toBe('M');
+    expect(node.querySelector('[data-branch-id="a"] [data-testid="branch-row-pushed-at"]')).toBeNull();
+  });
+
+  it('变更请求一列：按状态着色的图标加状态词，可点进；读屏读「变更请求：〈状态〉」，窄屏里前缀看得见、宽屏里留给列标题', () => {
+    const { source } = stub({
+      mine: [
+        row({ id: 'r', state: 'in-review', registered: true, request: { id: 'pr-r', title: 'R', status: 'review' } }),
+        row({ id: 'm', state: 'pushed', registered: true, request: { id: 'pr-m', title: 'M', status: 'merged' } }),
+        row({ id: 'd', state: 'pushed', registered: true, unsubmitted: true }),
+        row({ id: 'n', state: 'pushed', registered: true })
+      ],
+      archived: []
+    });
+    const visited: string[] = [];
+    const node = host();
+    mountBranches(node, { source, navigate: path => void visited.push(path) });
+    const request = (id: string) =>
+      node.querySelector<HTMLElement>(`[data-branch-id="${id}"] [data-testid="branch-row-request"]`);
+    expect(request('r')?.textContent).toBe('变更请求：审核中');
+    expect(request('r')?.dataset['requestStatus']).toBe('review');
+    expect(request('r')?.querySelector('svg')?.getAttribute('class')).toContain('text-success');
+    expect(request('m')?.querySelector('svg')?.getAttribute('class')).toContain('text-[#8957e5]');
+    expect(request('r')?.querySelector('span.\\@4xl\\:sr-only')?.textContent).toBe('变更请求：');
+    // 升级前遗留的未送审：一句说明，不是按钮
+    expect(request('d')?.textContent).toBe('变更请求：未送审');
+    expect(request('d')?.tagName).toBe('SPAN');
+    expect(request('n')).toBeNull();
+    request('r')!.click();
+    request('m')!.click();
+    expect(visited).toEqual(['/changes/pr-r', '/changes/pr-m']);
+  });
+
+  it('名称是带复制按钮的胶囊：名称是用户内容（原样、带 data-user-content），点复制把名称写进剪贴板；浏览器不允许时选中名称、写明手动复制', async () => {
+    const written: string[] = [];
+    const clipboard = { writeText: vi.fn(async (text: string) => void written.push(text)) };
+    vi.stubGlobal('navigator', { clipboard });
+    const { source } = stub({ mine: [row({ id: 'a', name: '调价 <A>' })], archived: [] });
+    const node = attached();
+    mountBranches(node, { source, navigate: () => undefined });
+    const pill = node.querySelector<HTMLElement>('[data-branch-id="a"] [data-user-content]')!;
+    expect(pill.textContent).toBe('调价 <A>');
+    const copy = node.querySelector<HTMLButtonElement>('[data-testid="branch-row-copy"]')!;
+    expect(copy.getAttribute('aria-label')).toBe('复制分支名称');
+    copy.click();
+    await settle();
+    expect(written).toEqual(['调价 <A>']);
+    expect(copy.getAttribute('aria-label')).toBe('已复制到剪贴板');
+    clipboard.writeText.mockRejectedValueOnce(new Error('denied'));
+    copy.click();
+    await settle();
+    expect(copy.getAttribute('aria-label')).toBe('浏览器不允许直接复制，已选中文字，请手动复制');
   });
 
   it('空的分区写明没有分支；未送审的变更请求写在关联的变更请求一列', () => {
@@ -283,6 +430,77 @@ describe('分支页（ADMIN-US-253）', () => {
     mountBranches(node, { source, navigate: () => undefined });
     expect(node.querySelector('[data-testid="branches-archived"]')?.textContent).toContain('没有已归档的分支');
     expect(node.querySelector('[data-testid="branch-row-request"]')?.textContent).toBe('变更请求：未送审');
+  });
+
+  it('行内动作是图标按钮：可访问名称与悬停提示是原来的动作文字，接收与拒绝保留文字按钮', () => {
+    const { source } = stub({
+      mine: [
+        row({
+          id: 'a',
+          state: 'pushed',
+          registered: true,
+          actions: [
+            { action: 'switch', blocked: null },
+            { action: 'rename', blocked: null },
+            { action: 'archive', blocked: null },
+            { action: 'delete', blocked: null },
+            { action: 'changes', blocked: null },
+            { action: 'transfer', blocked: null }
+          ]
+        }),
+        row({
+          id: 'g',
+          state: 'archived',
+          partition: 'archived',
+          registered: true,
+          actions: [
+            { action: 'restore', blocked: null },
+            { action: 'transfer-cancel', blocked: null }
+          ]
+        })
+      ],
+      archived: [],
+      team: [
+        row({
+          id: 'in',
+          state: 'pushed',
+          partition: 'team',
+          registered: true,
+          ownerId: 'jia',
+          transferPending: 'incoming',
+          transferTo: 'me',
+          actions: [
+            { action: 'transfer-accept', blocked: null },
+            { action: 'transfer-decline', blocked: null }
+          ]
+        })
+      ]
+    });
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    const label = (id: string, name: string) => action(node, id, name).getAttribute('aria-label');
+    expect(
+      ['switch', 'rename', 'archive', 'delete', 'changes', 'transfer'].map(name => [name, label('a', name)])
+    ).toEqual([
+      ['switch', '切换'],
+      ['rename', '改名…'],
+      ['archive', '归档'],
+      ['delete', '删除…'],
+      ['changes', '查看改动'],
+      ['transfer', '移交…']
+    ]);
+    expect(action(node, 'a', 'rename').title).toBe('改名…');
+    expect(action(node, 'a', 'rename').querySelector('svg')).not.toBeNull();
+    expect(action(node, 'a', 'rename').textContent).toBe('');
+    expect([label('g', 'restore'), label('g', 'transfer-cancel')]).toEqual(['恢复', '撤回移交']);
+    // 接收与拒绝需要显眼：保留文字按钮
+    for (const [name, text] of [
+      ['transfer-accept', '接收'],
+      ['transfer-decline', '拒绝']
+    ] as const) {
+      expect(action(node, 'in', name).textContent).toBe(text);
+      expect(action(node, 'in', name).querySelector('svg')).toBeNull();
+    }
   });
 
   it('停用的行内动作保留、可聚焦，aria-disabled 并读出原因与出路，点击不执行；可用的动作执行并跟随数据来源重绘', async () => {
@@ -314,6 +532,8 @@ describe('分支页（ADMIN-US-253）', () => {
     expect(blocked.getAttribute('aria-disabled')).toBe('true');
     expect(blocked.disabled).toBe(false);
     expect(blocked.getAttribute('aria-description')).toBe('这是当前所在的分支：先切到别的分支');
+    expect(blocked.title).toBe('这是当前所在的分支：先切到别的分支');
+    expect(blocked.getAttribute('aria-label')).toBe('归档');
     blocked.click();
     action(node, 'b', 'switch').click();
     action(node, 'b', 'archive').click();
@@ -322,6 +542,42 @@ describe('分支页（ADMIN-US-253）', () => {
     expect(calls).toEqual(['switch:b', 'archive:b', 'restore:g']);
     set({ mine: [], archived: [] });
     expect(rowsOf(node, 'branches-mine')).toEqual([]);
+  });
+
+  it('重绘之后焦点还在原来的行内动作上（包括停用的动作）', () => {
+    const { source, set } = stub({
+      mine: [
+        row({
+          id: 'a',
+          current: true,
+          actions: [
+            { action: 'rename', blocked: null },
+            { action: 'archive', blocked: '这是当前所在的分支：先切到别的分支' }
+          ]
+        })
+      ],
+      archived: []
+    });
+    const node = attached();
+    mountBranches(node, { source, navigate: () => undefined });
+    for (const name of ['rename', 'archive']) {
+      action(node, 'a', name).focus();
+      expect(document.activeElement).toBe(action(node, 'a', name));
+      set({
+        mine: [
+          row({
+            id: 'a',
+            current: true,
+            actions: [
+              { action: 'rename', blocked: null },
+              { action: 'archive', blocked: '这是当前所在的分支：先切到别的分支' }
+            ]
+          })
+        ],
+        archived: []
+      });
+      expect(document.activeElement).toBe(action(node, 'a', name));
+    }
   });
 
   it('AC#2：改名对话框——空白与重名在对话框里写明原因、对话框保留；保存后关闭', async () => {
@@ -411,7 +667,7 @@ describe('分支页（ADMIN-US-253）', () => {
     expect(calls).toEqual(['remove:b']);
   });
 
-  it('团队分支的查看改动打开只读面板（ADMIN-US-254 AC#1），不经站内导航；我的分支仍去历史页', async () => {
+  it('查看改动：团队分支与我自己的已登记分支都打开同一个只读面板（ADMIN-US-254 AC#1），不经站内导航', async () => {
     const changes = { action: 'changes' as const, blocked: null };
     const { source } = stub({
       mine: [row({ id: 'mine', registered: true, state: 'pushed', actions: [changes] })],
@@ -426,12 +682,16 @@ describe('分支页（ADMIN-US-253）', () => {
     const panel = await vi.waitFor(() => document.querySelector<HTMLElement>('[data-testid="branch-changes-panel"]')!);
     expect(panel.dataset['branchId']).toBe('peer');
     expect(source.changes).toHaveBeenCalledWith(expect.objectContaining({ id: 'peer' }));
-    action(node, 'mine', 'changes').click();
-    expect(visited).toEqual(['/history?branch=mine']);
     panel.remove();
+    action(node, 'mine', 'changes').click();
+    const mine = await vi.waitFor(() => document.querySelector<HTMLElement>('[data-testid="branch-changes-panel"]')!);
+    expect(mine.dataset['branchId']).toBe('mine');
+    expect(source.changes).toHaveBeenCalledWith(expect.objectContaining({ id: 'mine' }));
+    expect(visited).toEqual([]);
+    mine.remove();
   });
 
-  it('查看改动与变更请求经站内导航打开；挂载时读一次概览；卸载后不再跟随', () => {
+  it('宿主给了分支改动页入口（Angular）时，查看改动照旧走它；变更请求经站内导航打开；挂载时读一次概览；卸载后不再跟随', () => {
     const { source, listeners } = stub({
       mine: [
         row({
@@ -445,14 +705,282 @@ describe('分支页（ADMIN-US-253）', () => {
       archived: []
     });
     const visited: string[] = [];
+    const opened: string[] = [];
     const node = host();
-    const dispose = mountBranches(node, { source, navigate: path => void visited.push(path) });
+    const dispose = mountBranches(node, {
+      source,
+      navigate: path => void visited.push(path),
+      openChanges: branch => void opened.push(branch)
+    });
     expect(source.refreshOverview).toHaveBeenCalledTimes(1);
     action(node, 'b', 'changes').click();
     node.querySelector<HTMLButtonElement>('[data-testid="branch-row-request"]')!.click();
-    expect(visited).toEqual(['/history?branch=b', '/changes/pr-b']);
+    expect(opened).toEqual(['b']);
+    expect(visited).toEqual(['/changes/pr-b']);
+    expect(source.changes).not.toHaveBeenCalled();
     dispose();
     expect(listeners.size).toBe(0);
     expect(node.childElementCount).toBe(0);
+  });
+});
+
+describe('页签与搜索（照 GitHub 的 branches 页）', () => {
+  const sample = () =>
+    stub({
+      mine: [
+        row({ id: 'm1', name: '调价 Alpha', state: 'pushed', registered: true }),
+        row({ id: 'm2', name: 'beta-整理', state: 'local' })
+      ],
+      archived: [row({ id: 'a1', name: '旧的 Alpha', state: 'archived', partition: 'archived', registered: true })],
+      team: [
+        row({ id: 't1', name: '甲的 Gamma', partition: 'team', state: 'pushed', registered: true, ownerId: 'jia' })
+      ],
+      teamArchived: [
+        row({
+          id: 't2',
+          name: '甲的旧分支',
+          partition: 'team-archived',
+          state: 'archived',
+          registered: true,
+          ownerId: 'jia'
+        })
+      ]
+    });
+
+  it('五个页签：概览（默认）、我的、团队分支、已归档、全部；role=tablist/tab，data-tab 取 overview、mine、team、archived、all，选中的页签 aria-selected', () => {
+    const { source } = sample();
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    expect(node.querySelector('[role="tablist"]')).not.toBeNull();
+    const tabs = testids(node, 'branches-tab');
+    expect(tabs.map(item => [item.dataset['tab'], item.getAttribute('role'), item.textContent])).toEqual([
+      ['overview', 'tab', '概览'],
+      ['mine', 'tab', '我的'],
+      ['team', 'tab', '团队分支'],
+      ['archived', 'tab', '已归档'],
+      ['all', 'tab', '全部']
+    ]);
+    expect(tabs.map(item => item.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false', 'false']);
+    expect(node.querySelector('[role="tabpanel"]')?.getAttribute('aria-labelledby')).toBe(tabs[0]!.id);
+  });
+
+  it('概览依次是主干、我的分支、团队分支、已归档四个 Box，各分区照旧全部列出；其余页签只显示对应的那一个，「全部」是我的、团队与全部成员的已归档', () => {
+    const { source } = sample();
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    expect(boxes(node)).toEqual(['branches-trunk', 'branches-mine', 'branches-team', 'branches-archived']);
+    expect(idsOf(node, 'branches-mine')).toEqual(['m1', 'm2']);
+    expect(idsOf(node, 'branches-team')).toEqual(['t1']);
+    expect(idsOf(node, 'branches-archived')).toEqual(['a1']);
+    const shown = (id: string) => {
+      tab(node, id).click();
+      return [boxes(node), tab(node, id).getAttribute('aria-selected')];
+    };
+    expect(shown('mine')).toEqual([['branches-mine'], 'true']);
+    expect(shown('team')).toEqual([['branches-team'], 'true']);
+    expect(shown('archived')).toEqual([['branches-archived'], 'true']);
+    expect(shown('all')).toEqual([['branches-mine', 'branches-team', 'branches-archived'], 'true']);
+    // 「全部」里已归档是全部成员的，没有筛选；回到概览仍按「我的」筛选
+    expect(idsOf(node, 'branches-archived')).toEqual(['a1', 't2']);
+    expect(node.querySelector('[data-testid="branches-archived-filter"]')).toBeNull();
+    expect(shown('overview')).toEqual([
+      ['branches-trunk', 'branches-mine', 'branches-team', 'branches-archived'],
+      'true'
+    ]);
+    expect(idsOf(node, 'branches-archived')).toEqual(['a1']);
+  });
+
+  it('已归档页签带「我的 / 全部成员」筛选，放在该 Box 表头右侧；筛选在页签之间保持', () => {
+    const { source } = sample();
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    tab(node, 'archived').click();
+    const filter = node.querySelector<HTMLElement>('[data-testid="branches-archived-filter"]')!;
+    expect(filter.closest('header')).not.toBeNull();
+    expect(filter.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1);
+    filter.querySelector<HTMLElement>('[data-filter="all"]')!.click();
+    expect(idsOf(node, 'branches-archived')).toEqual(['a1', 't2']);
+    tab(node, 'overview').click();
+    expect(idsOf(node, 'branches-archived')).toEqual(['a1', 't2']);
+  });
+
+  it('键盘：方向键在页签间移动，选中并把焦点放到新页签上', () => {
+    const { source } = sample();
+    const node = attached();
+    mountBranches(node, { source, navigate: () => undefined });
+    tab(node, 'overview').focus();
+    tab(node, 'overview').dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }) as unknown as Event
+    );
+    expect(tab(node, 'mine').getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(tab(node, 'mine'));
+    expect(boxes(node)).toEqual(['branches-mine']);
+  });
+
+  it('搜索框按名称过滤可见的分区，大小写不敏感；没有匹配时每个分区写「没有匹配的分支」，主干对不上时不出现；清空之后恢复', () => {
+    const { source } = sample();
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    const input = node.querySelector<HTMLInputElement>('[data-testid="branches-search"]')!;
+    expect(input.getAttribute('type')).toBe('search');
+    expect(input.placeholder).toBe('搜索分支…');
+    expect(input.getAttribute('aria-label')).toBe('搜索分支');
+    search(node, ' ALPHA ');
+    expect(idsOf(node, 'branches-mine')).toEqual(['m1']);
+    expect(idsOf(node, 'branches-team')).toEqual([]);
+    expect(idsOf(node, 'branches-archived')).toEqual(['a1']);
+    expect(node.querySelector('[data-testid="branches-team"]')?.textContent).toContain('没有匹配的分支');
+    expect(node.querySelector('[data-testid="branches-trunk"]')).toBeNull();
+    search(node, 'zzz');
+    for (const box of ['branches-mine', 'branches-team', 'branches-archived'])
+      expect(node.querySelector(`[data-testid="${box}"]`)?.textContent).toContain('没有匹配的分支');
+    // 页签之间搜索词保持
+    tab(node, 'mine').click();
+    expect(node.querySelector('[data-testid="branches-mine"]')?.textContent).toContain('没有匹配的分支');
+    search(node, '');
+    expect(idsOf(node, 'branches-mine')).toEqual(['m1', 'm2']);
+    tab(node, 'overview').click();
+    expect(boxes(node)).toEqual(['branches-trunk', 'branches-mine', 'branches-team', 'branches-archived']);
+  });
+
+  it('主干一行的名称也受搜索：搜「主」时主干还在', () => {
+    const { source } = sample();
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    search(node, '主');
+    expect(node.querySelector('[data-testid="branches-trunk"]')).not.toBeNull();
+    expect(idsOf(node, 'branches-mine')).toEqual([]);
+  });
+
+  it('数据来源变化重绘时，搜索框、搜索词与页签都留在原处（输入不被打断）', () => {
+    const { source, set } = sample();
+    const node = attached();
+    mountBranches(node, { source, navigate: () => undefined });
+    tab(node, 'mine').click();
+    const input = node.querySelector<HTMLInputElement>('[data-testid="branches-search"]')!;
+    input.focus();
+    search(node, 'alpha');
+    set({ mine: [row({ id: 'm1', name: '调价 Alpha' }), row({ id: 'm3', name: 'alpha-new' })], archived: [] });
+    expect(node.querySelector('[data-testid="branches-search"]')).toBe(input);
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe('alpha');
+    expect(idsOf(node, 'branches-mine')).toEqual(['m1', 'm3']);
+    expect(tab(node, 'mine').getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('每个 Box 的表头行：标题（分区的可访问名称）、数量与对读屏隐藏的列标题；窄屏的列标题由样式隐藏', () => {
+    const { source } = sample();
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    const mine = node.querySelector<HTMLElement>('[data-testid="branches-mine"]')!;
+    const title = mine.querySelector('h2')!;
+    expect(title.textContent).toBe('我的分支');
+    expect(mine.getAttribute('aria-labelledby')).toBe(title.id);
+    const header = mine.querySelector('header')!;
+    expect(header.textContent).toContain('2');
+    const columns = [...header.querySelectorAll('[aria-hidden="true"]')];
+    expect(columns.map(item => item.textContent)).toEqual(['更新', '落后 | 领先', '变更请求']);
+    expect(columns.every(item => item.className.includes('hidden'))).toBe(true);
+  });
+});
+
+describe('主干一行（GitHub 的默认分支）', () => {
+  it('写「主干」与「默认」标签；停在主干位置时写「当前所在」、没有切换', () => {
+    const { source } = stub({ mine: [], archived: [] }, true, { onTrunk: true });
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    const trunk = node.querySelector<HTMLElement>('[data-testid="branches-trunk"]')!;
+    expect(trunk.querySelector('h2')?.textContent).toBe('主干');
+    const line = trunk.querySelector<HTMLElement>('[data-testid="branches-trunk-row"]')!;
+    expect(line.dataset['current']).toBe('true');
+    expect(line.textContent).toContain('默认');
+    expect(line.querySelector('[data-testid="branches-trunk-current"]')?.textContent).toBe('当前所在');
+    expect(line.querySelector('[data-testid="branches-trunk-switch"]')).toBeNull();
+    // 主干一行不是分支行，不带 branch-row
+    expect(trunk.querySelector('[data-testid="branch-row"]')).toBeNull();
+  });
+
+  it('不在主干位置时有「切换」，点了切到主干并跟随数据来源重绘', async () => {
+    const { source, calls, set } = stub({ mine: [], archived: [] }, true, { onTrunk: false });
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    const control = node.querySelector<HTMLButtonElement>('[data-testid="branches-trunk-switch"]')!;
+    expect(control.getAttribute('aria-label')).toBe('切换');
+    expect(node.querySelector('[data-testid="branches-trunk-row"]')?.getAttribute('data-current')).toBe('false');
+    control.click();
+    await settle();
+    expect(calls).toEqual(['switch:trunk']);
+    set({ mine: [], archived: [] });
+    expect(node.querySelector('[data-testid="branches-trunk-current"]')).not.toBeNull();
+    expect(node.querySelector('[data-testid="branches-trunk-switch"]')).toBeNull();
+  });
+});
+
+describe('新建分支（页头右侧的绿色主按钮）', () => {
+  it('功能权限表不放行（数据来源给不出入口）时没有这个按钮', () => {
+    const { source } = stub({ mine: [], archived: [] });
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    expect(node.querySelector('[data-testid="branches-new"]')).toBeNull();
+    expect(node.querySelector('h1')?.textContent).toBe('分支');
+  });
+
+  it('点按钮打开分支菜单里「新建分支…」的同一个对话框（branch-dialog），确认后新建；当前分支有未推送修改时先选带走还是留下', async () => {
+    const calls: string[] = [];
+    const { source } = stub({ mine: [], archived: [] }, true, { creation: () => creationStub(calls, { unpushed: 2 }) });
+    const node = attached();
+    mountBranches(node, { source, navigate: () => undefined });
+    const create = node.querySelector<HTMLButtonElement>('[data-testid="branches-new"]')!;
+    expect(create.textContent).toBe('新建分支');
+    expect(create.className).toContain('btn-success');
+    create.click();
+    const dialog = document.querySelector<HTMLDialogElement>('[data-testid="branch-dialog"]')!;
+    expect(dialog).not.toBeNull();
+    expect(dialog.textContent).toContain('当前有 2 项未推送的修改，选择怎么处理');
+    const confirm = [...dialog.querySelectorAll<HTMLButtonElement>('button')].find(
+      item => item.textContent === '新建分支'
+    )!;
+    expect(confirm.disabled).toBe(true);
+    dialog.querySelector('input')!.value = '新分支';
+    const stay = dialog.querySelector<HTMLInputElement>('[data-testid="branch-carry-stay"]')!;
+    stay.checked = true;
+    stay.dispatchEvent(new window.Event('change', { bubbles: true }) as unknown as Event);
+    confirm.click();
+    await vi.waitFor(() => expect(calls).toEqual(['create:新分支:stay']));
+    await vi.waitFor(() => expect(document.querySelector('[data-testid="branch-dialog"]')).toBeNull());
+  });
+
+  it('没有未推送修改时直接是名称对话框；有未保存的输入时与分支菜单同样拦下，不打开对话框、交给统一的失败提示', async () => {
+    const calls: string[] = [];
+    const { source } = stub({ mine: [], archived: [] }, true, { creation: () => creationStub(calls) });
+    const node = attached();
+    mountBranches(node, { source, navigate: () => undefined });
+    node.querySelector<HTMLButtonElement>('[data-testid="branches-new"]')!.click();
+    const dialog = document.querySelector<HTMLDialogElement>('[data-testid="branch-dialog"]')!;
+    expect(dialog.querySelector('fieldset')).toBeNull();
+    dialog.remove();
+
+    const failures: unknown[] = [];
+    const unsaved = new CollaborationError('unsaved', '先在编辑界面里保存或取消未保存的输入');
+    const blocked = stub({ mine: [], archived: [] }, true, {
+      creation: () =>
+        creationStub(calls, {
+          ensureSaved: () => {
+            throw unsaved;
+          }
+        })
+    });
+    const other = attached();
+    mountBranches(other, {
+      source: blocked.source,
+      navigate: () => undefined,
+      perform: async work => {
+        await work().catch((error: unknown) => void failures.push(error));
+      }
+    });
+    other.querySelector<HTMLButtonElement>('[data-testid="branches-new"]')!.click();
+    await settle();
+    expect(failures).toEqual([unsaved]);
+    expect(document.querySelector('[data-testid="branch-dialog"]')).toBeNull();
   });
 });

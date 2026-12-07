@@ -11,7 +11,6 @@ import type { Disclosures } from './disclosure.js';
 import { alert, button, closeModals, element, emptyState, loading, modalActions, userElement } from './elements.js';
 import { entityPageNotes } from './entity-notes.js';
 import { FormDrafts } from './form-drafts.js';
-import { historyView } from './history-view.js';
 import {
   leaveInvitationInAddress,
   mountInvitationCard,
@@ -548,6 +547,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       perform,
       navigate: path => options.route.navigate(path),
       selectTab: tab => options.route.navigate(myChangesPath(tab)),
+      // 站内跳转只换了查询（侧栏点「我的修改」回到修改页签、带版本的历史地址）也跟着换页签与选中的版本（D-32）
+      address: options.route,
       mobile: options.mobile,
       // 页底推送按钮旁的主动作（ADMIN-US-262）：与分支菜单里的同一个判定与执行
       mainActions: target =>
@@ -558,9 +559,12 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
           translate: options.translate,
           subscribeLanguage: options.subscribeLanguage
         }),
+      // 历史页签里合并版本的「查看变更请求」：切到变更请求分区并展开它的版本（ADMIN-US-275 AC#2）
+      openChangeRequest,
       translate: options.translate,
       subscribeLanguage: options.subscribeLanguage
     });
+    node.className = 'flex min-h-0 min-w-0 flex-1 flex-col';
     myChanges = { node, dispose };
     return node;
   };
@@ -623,19 +627,17 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     branchChanges.select(selection);
     return branchChanges.node;
   }
+  /**
+   * `/history` 这一段：宿主提供分支改动页时（`view=changes`）是它；其余旧的历史页地址由路由桥换成「我的修改」页的历史页签（2026-12-08，
+   * 历史并进「我的修改」页），换过去之前先显示同一页。
+   */
   function historyPage(): HTMLElement {
     const query = new URLSearchParams(route.search);
     const branch = query.get('branch');
     const selected = query.get('version');
     if (options.mountBranchChanges && branch && query.get('view') === 'changes')
       return branchChangesPage(options.mountBranchChanges, branch, selected === 'net' ? null : selected);
-    return historyView(controller, perform, disclosures, {
-      openChangeRequest,
-      navigate: path => options.route.navigate(path),
-      // 尚未拉取的版本先拉取（ADMIN-US-258 AC#5）：内核的拉取，计一轮
-      pull: () => workbench.state.pull(),
-      unpushed: () => workbench.state.pushable
-    });
+    return myChangesPage();
   }
   /** 概览与搜索页（ADMIN-US-247）：同分支页，在重绘之间复用同一个元素；搜索暂不可用时的重试重新载入页面，带搜索插件重开工作台副本。 */
   const overview = workbenchPages({
@@ -785,6 +787,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     // 实体页上方没有要说明的事（D-28）：整块不占位
     frame.hidden = !!layout.context && !layout.main.length && !alerts.childElementCount;
     frame.classList.toggle('max-w-[96rem]', !branchChanges || !layout.main.includes(branchChanges.node));
+    const filled = !!myChanges && layout.main.includes(myChanges.node) && !options.mobile?.value;
     if (myChanges && !layout.main.includes(myChanges.node)) dropMyChanges();
     if (branches && !layout.main.includes(branches.node)) dropBranches();
     if (branchChanges && !layout.main.includes(branchChanges.node)) dropBranchChanges();
@@ -792,6 +795,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     aside.hidden = !layout.aside.length;
     body.className =
       layout.aside.length ? 'grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]' : 'flex flex-col gap-4';
+    fillHeight(filled);
     if (prs.focusThread) focusThread(prs.focusThread);
     else keepLandedThread();
     // 草稿键不含当前分支：评论、回复这些输入属于变更请求，不属于位置，另一个标签页换了位置之后未发送的文字与焦点照旧保留（ADMIN-US-250 AC#12）
@@ -995,6 +999,19 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   function dismissMessage() {
     controller.notify('');
     render();
+  }
+  /**
+   * 「我的修改」页照 GitHub Desktop 占满内容区的高度（左栏列表与右栏详情各自滚动）：从页面框到页面本身一路设 `min-h-0` 与 `flex-1`；
+   * 其余分区照旧随内容增高、由宿主滚动。
+   */
+  function fillHeight(fill: boolean) {
+    frame.classList.toggle('h-full', fill);
+    frame.classList.toggle('pb-6', !fill);
+    frame.classList.toggle('pb-4', fill);
+    for (const node of [body, main, mainTop]) {
+      node.classList.toggle('min-h-0', fill);
+      node.classList.toggle('flex-1', fill);
+    }
   }
   /**
    * 历史页从合并版本打开它的变更请求（ADMIN-US-275 AC#2）：切到变更请求分区并选中它，展开「版本与历史合并预览」（ADMIN-US-263：一屏，没有

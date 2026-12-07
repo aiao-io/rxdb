@@ -1,6 +1,6 @@
 # 产品协作包
 
-`@rxdb-admin-template/collaboration` 是三个应用复用的产品私有包，不发布到 npm。一个部署一个共享工作台（D-25）：React、Angular、Vue 在站点根下的工作台路由（实体页、`/changes`、`/history`、`/members`，清单在 `src/client/space-directory.ts`；通知在顶栏铃铛里，旧地址 `/notifications` 转到 `/changes`，ADMIN-US-265）懒加载同一套分支、讨论与审核交互，旧地址 `/s`、`/s/:空间/<段>` 与 `/collaboration` 重定向到同名页面；本机数据（未同步，每个账号一个本机库，ADMIN-US-222）在 `/local/…` 子树，入口在账号菜单，页面顶部常驻横幅（`mountLocalDataBanner`）。
+`@rxdb-admin-template/collaboration` 是三个应用复用的产品私有包，不发布到 npm。一个部署一个共享工作台（D-25）：React、Angular、Vue 在站点根下的工作台路由（实体页、`/changes`、`/my-changes`（含历史页签）、`/audit`、`/branches`、`/members`，清单在 `src/client/space-directory.ts`；通知在顶栏铃铛里，旧地址 `/notifications` 转到 `/changes`，ADMIN-US-265）懒加载同一套分支、讨论与审核交互，旧地址 `/s`、`/s/:空间/<段>` 与 `/collaboration` 重定向到同名页面；本机数据（未同步，每个账号一个本机库，ADMIN-US-222）在 `/local/…` 子树，入口在账号菜单，页面顶部常驻横幅（`mountLocalDataBanner`）。
 
 ## 运行方式
 
@@ -299,13 +299,34 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 | `sync-reconnect-pull`、`sync-reconnect-push`、`sync-reconnect-dismiss` | 提示上的拉取、推送与关闭                             | 拉取只在有待拉取的版本时出现、排在推送之前；停用时 `aria-disabled` 并读出原因                                                                                                 |
 | `branch-menu-offline`                                                  | 离线时芯片下拉里的说明（ADMIN-US-252）               | 写明各分支的状态是上次联网时的值；经菜单的 `aria-describedby` 读出；此设备没有取回的分支、此设备上已锁定（退出账号后还没联网重新验证）的分支项 `aria-disabled` 并写明需要联网 |
 | `audit-page`                                                           | 审计页（`/audit`，ADMIN-US-259）                     | 侧栏「协作」组的 `space-audit` 进入；不显示事件总数                                                                                                                           |
-| `audit-entry`                                                          | 一条审计（`ol` 里的 `li`，新的在上）                 | `data-action`（动作名）、`data-category`（六个类别之一，未登记的事件不带）、`data-registered`（未登记为 `false`）、`data-event-id`                                            |
+| `audit-entry`                                                          | 一条审计（按天分组的 `ol` 里的 `li`）                | `data-action`（动作名）、`data-category`（六个类别之一，未登记的事件不带）、`data-registered`（未登记为 `false`）、`data-event-id`                                            |
+| `audit-box`、`audit-filters`                                           | 审计页的 Box 与它的表头行（照 GitHub 拉取请求）      | 表头行左边是类别的快捷切换，右边是类别与操作者两个无边框下拉；离线时两者都停用并写明需要联网                                                                                  |
+| `audit-category-tab`                                                   | 类别的快捷切换（链接，「全部」加六个类别）           | `data-category`（空串是「全部」）、当前的带 `aria-current`；点了与在类别下拉里选它是同一个跳转，操作者的筛选保留                                                              |
+| `audit-day`                                                            | 按天分组的组头（二级标题，命名下面的 `ol`）          | `data-day` 是本地日期；今天与昨天写「今天」「昨天」，更早的写完整日期；组与组内都是新的在上                                                                                   |
+| `audit-entry-badge`、`audit-entry-category`                            | 条目左边按动作着色的徽章、第二行的类别名             | 徽章是装饰（`aria-hidden`），`data-tone`：`merged` / `success` / `danger` / `info` / `neutral`，`data-icon` 是图标名；未登记的事件没有类别名                                  |
 | `audit-entry-actor`、`audit-entry-change`                              | 条目里的操作者、改前与改后                           | 操作者带 `data-state`：`member` / `departed` / `departed-unknown` / `deploy` / `invitee`；改前与改后写作「改前 → 改后」，没有改前时「改为 改后」                              |
 | `audit-entry-details`                                                  | 条目里的技术详情（`details`，默认收起）              | 展开才生成：事件标识、操作标识、操作者标识、对象标识、部署运行标识（部署身份才有）与完整时间，不出现 JSON                                                                     |
+| `audit-trace-card`、`audit-trace-head`                                 | 合并追溯展开后的卡片与它的页头                       | 页头是「合并：〈标题〉」、紫色的「已合并」胶囊 `audit-trace-merged` 与一句话（合并人、分支名胶囊 `audit-trace-branch`）；卡片里是九行 `audit-trace-*`                         |
+| `audit-trace-open-request`、`audit-trace-open-version`                 | 卡片底部的两个链接（`audit-trace-links`）            | 打开变更请求（`/changes/<标识>`）、在历史里查看这个主干版本；事件里没有记下的那个不给                                                                                         |
 | `audit-load-more`、`audit-end`                                         | 加载更早的事件、到末尾时「没有更早的事件」           | 离线时 `audit-load-more` 保留、`aria-disabled`，`data-disabled-reason="offline"`，原因 `audit-load-more-reason`（需要联网）经 `aria-describedby` 读出                         |
 | `audit-offline`                                                        | 审计页的离线说明                                     | `data-reason="offline"` 写明已加载条目的读取时间；`data-reason="never-loaded"` 写明查看审计需要联网，不显示列表                                                               |
 
 之后的故事交付时在这张表里登记各自的标识与属性（登记清单见 ADMIN-US-227 技术笔记「testid 契约」），契约用例随之扩展。
+
+### 「我的修改」页与历史页签的标识（ADMIN-US-276）
+
+照 GitHub Desktop 两栏（D-32）：左栏 `my-changes-sidebar`（上方页签、列表区 `my-changes-sidebar-list`、修改页签底部的推送框 `my-changes-footer`），右栏 `my-changes-detail`。历史并进历史页签之后，`history-page` 是历史页签的左栏，原有的 `history-*` 标识沿用。
+
+| 标识                                                                                                            | 元素                                         | 说明                                                                                                                                                                                            |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `my-changes-filter`、`my-changes-count`                                                                         | 修改页签的筛选框、「N 项修改」表头           | 筛选框重绘不换掉（输入与焦点都在），按记录显示名过滤；表头右边是 `unpushed-export` 与 `my-changes-discard`（图标按钮，可访问名称是动作名）                                                      |
+| `my-changes-suggestions`、`my-changes-suggest-pull`、`my-changes-suggest-browse`、`my-changes-suggest-branches` | 没有修改时右栏的建议的下一步                 | 拉取只在有待拉取的版本时出现，停用时 `aria-disabled` 并读出原因；其余两条进入概览与分支页                                                                                                       |
+| `my-changes-incoming-pull`                                                                                      | 历史页签待拉取一组底部的拉取                 | 与顶栏同一个判定，停用时 `aria-disabled` 并读出原因                                                                                                                                             |
+| `history-row`、`my-changes-incoming-row`                                                                        | 历史页签左栏的一行（此设备已有的、待拉取的） | 整行可点，选中的带 `data-selected`；`data-version-id`、`data-pulled`；地址里 `version` 指向的那一行带 `data-located`                                                                            |
+| `history-detail`                                                                                                | 右栏的版本详情                               | `data-version-id`；头上是 `history-origin`、`history-records`、`history-not-pulled`、`history-outside`、`history-copy-id` 与动作 `history-open-request`、`history-restore`、`history-full-data` |
+| `history-detail-records`、`history-detail-record`                                                               | 版本详情里改动的记录与其中一条               | `data-record-id`、`data-entity`、`data-change-kind`；选中的带 `aria-current`                                                                                                                    |
+| `history-detail-diff`、`history-detail-field`                                                                   | 选中记录的字段差异与其中一行                 | `data-field`、`data-changed`；改了的字段写改前与改后，其余字段原样列出作上下文                                                                                                                  |
+| `history-full`                                                                                                  | 这个版本的完整数据（只读）                   | `history-full-data` 按下时代替改动的记录                                                                                                                                                        |
 
 ### 概览与搜索页的标识（ADMIN-US-247）
 
@@ -345,7 +366,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 变更请求页是一屏，没有页签（原来的「改动」「检查」「讨论」「版本」页签与它们的 `role="tab"` 都已去掉）。清单按 `src/merge-conditions.ts` 的
 `detailConditions()` 现算（顺序同服务端合并校验的 `mergeConditions()`，第一项未满足之后的各项为等待中），结论动作的停用原因取 `firstUnmet()`。
 
-- 布局：`pr-detail`（尺寸容器）、`pr-header`（标题卡）、`pr-changes`（改动）、`pr-discussions`（讨论）、`pr-history`（「版本与历史合并预览」，`<details>`，默认收起；从历史页打开时展开一次）。
+- 布局：`pr-detail`（尺寸容器）、`pr-header`（标题卡）、`pr-changes`（改动）、`pr-discussions`（讨论）、`pr-history`（「版本与历史合并预览」，`<details>`，默认收起；从「我的修改」页历史页签的版本详情打开时展开一次）。
 - 清单：`merge-checklist`，每一项 `merge-condition`（`id="merge-condition-<key>"`，带 `data-condition` 与 `data-state`：`met`、`unmet`、`waiting`），合并预览摘要 `pr-preview-summary`；已合并的变更请求只显示一行 `merge-checklist-merged`，没有逐项与结论动作。
 - 审批阶段的出路：`stage-approvers`（还能批准的人）、`stage-no-approver`（当前没有可以批准的成员）、`stage-outlet-invite`（「邀请审核者」，打开邀请页并把焦点放在角色下拉上）、`stage-outlet-protection`（「修改主干保护」）、`stage-admins`（可以联系的管理员）。
 - 离线：`pr-offline`（`role="status"`，`data-code="offline"`）；停用的结论与评论入口带 `data-disabled-reason="offline"`，以 `aria-describedby` 指向它，点击时焦点移到它上面。
@@ -418,7 +439,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 | `settings-section`                                                    | 一个分区                                                                 | 带 `data-section`（本故事是 `protection`）                                                                                                                                                                                   |
 | `protection-level`、`protection-level-option`                         | 三档单选组与其中一档                                                     | 一档带 `data-level`：`none`（无需审核）、`review`（需要审核）、`staged`（多级审批）；单选的说明经 `aria-describedby` 读出                                                                                                    |
 | `protection-revision`                                                 | 主干保护的修订号                                                         | 文字为「修订 N」                                                                                                                                                                                                             |
-| `keep-approvals-toggle` | 保留批准开关（ADMIN-US-264） | 随审批阶段一并保存。无需审核时停用，原因经 `aria-describedby` 读出。 |
+| `keep-approvals-toggle`                                               | 保留批准开关（ADMIN-US-264）                                             | 随审批阶段一并保存。无需审核时停用，原因经 `aria-describedby` 读出。                                                                                                                                                         |
 | `stage-card`、`stage-add`、`stage-remove`                             | 阶段卡片、添加与删除阶段                                                 | 卡片带 `data-stage-id`；离线只读时阶段清单的每一项也是 `stage-card`；最后一个阶段的删除用 `aria-disabled` 保留焦点                                                                                                           |
 | `stage-reviewer`                                                      | 指定审核人的勾选框                                                       | 带 `data-member-id`；不合格时带 `data-ineligible`：`no-review`（没有审核权）、`left`（已离开的成员）                                                                                                                         |
 | `stage-field-error`                                                   | 阶段名与所需人数的行内错误                                               | 人数须为 1～100 的整数、阶段名不能为空                                                                                                                                                                                       |

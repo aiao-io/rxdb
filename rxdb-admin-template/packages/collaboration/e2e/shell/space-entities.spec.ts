@@ -23,6 +23,7 @@ import {
   mainRecords,
   mergeToMain,
   openBranchMenu,
+  openVersion,
   openView,
   pushBranch,
   recordValue,
@@ -659,8 +660,10 @@ test(
     await enterWorkbench(page);
     // 历史恢复的说明：从最早的主干版本恢复，实体页上方给出这一句
     await openView(page, '历史');
-    const first = page.getByTestId('history-row').last();
-    await first.locator(':scope > details > summary').click();
+    const first = await openVersion(
+      page,
+      (await page.getByTestId('history-row').last().getAttribute('data-version-id'))!
+    );
     await first.getByTestId('history-restore').click();
     await page.getByTestId('history-restore-confirm').getByTestId('history-restore-accept').click();
     await openView(page, '分支');

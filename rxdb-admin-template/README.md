@@ -113,7 +113,7 @@ pnpm nx run rxdb-admin-template-vue:requirements-check
 
 ## 共享工作台
 
-一个部署一个共享工作台（[D-25](requirements/decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干)）：登录后直接进入，工作台占用站点根下的业务路由——实体页 `/entities/:namespace/:name`、变更请求 `/changes` 与 `/changes/:id`、历史与审计 `/history`、通知 `/notifications`、成员 `/members`，段名来自协作包的路由清单（`client/space-directory.ts`），三端同一份；站点根落到概览 `/dashboard`（ADMIN-US-247），另有搜索 `/search`。旧地址 `/s`、`/s/:空间/<段>`、`/collaboration` 与已下线的本机数据子树 `/local`、`/local/<段>` 重定向到同名页面，保留查询参数与邀请片段。不是成员的账号登录后只看到「还不是成员」页，可以从邀请链接加入；管理员生成的邀请链接是站点根加邀请片段。工作台由部署方经可信初始化建立（[协作包运行说明](packages/collaboration/README.md)），本地开发环境里就是开发导航列出的那一个。
+一个部署一个共享工作台（[D-25](requirements/decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干)）：登录后直接进入，工作台占用站点根下的业务路由——实体页 `/entities/:namespace/:name`、变更请求 `/changes` 与 `/changes/:id`、「我的修改」与历史 `/my-changes`（历史是它的历史页签，旧地址 `/history` 转到 `/my-changes?tab=history`，[D-32](requirements/decisions.md#d-32协作三页照-github-desktop-与-github-改版我的修改与历史合成一页审计照拉取请求分支页照-branches)）、审计 `/audit`、分支 `/branches`、通知 `/notifications`、成员 `/members`，段名来自协作包的路由清单（`client/space-directory.ts`），三端同一份；站点根落到概览 `/dashboard`（ADMIN-US-247），另有搜索 `/search`。旧地址 `/s`、`/s/:空间/<段>`、`/collaboration` 与已下线的本机数据子树 `/local`、`/local/<段>` 重定向到同名页面，保留查询参数与邀请片段。不是成员的账号登录后只看到「还不是成员」页，可以从邀请链接加入；管理员生成的邀请链接是站点根加邀请片段。工作台由部署方经可信初始化建立（[协作包运行说明](packages/collaboration/README.md)），本地开发环境里就是开发导航列出的那一个。
 
 三个应用的工作台页面使用同一个产品私有包，支持按角色邀请、在分支上修改、双设备分叉恢复、变更请求、字段讨论、合并预览审批和原子合并。登录是全局的：全局登录页、路由守卫与外壳顶栏的账号菜单（只显示头像）共用协作包的全局会话（`@rxdb-admin-template/collaboration/auth`），工作台只跟随它的身份。
 

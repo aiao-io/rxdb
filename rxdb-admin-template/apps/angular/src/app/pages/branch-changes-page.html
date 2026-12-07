@@ -8,7 +8,7 @@
       aria-labelledby="branch-commit-list-title"
     >
       <header class="pane-header">
-        <h3 class="pane-title" id="branch-commit-list-title" #commitsHeading tabindex="-1">{{ t('提交列表') }}</h3>
+        <h3 class="pane-title" id="branch-commit-list-title" #commitsHeading tabindex="-1">{{ t('版本列表') }}</h3>
       </header>
       <ol class="pane-list" #commitList data-testid="branch-changes-commits">
         @for (commit of commits(); track commit.id) {
@@ -31,10 +31,10 @@
         }
       </ol>
       @if (listPending()) {
-        <p class="pane-message" role="status">{{ t('正在读取提交') }}</p>
+        <p class="pane-message" role="status">{{ t('正在读取版本') }}</p>
       } @else if (listError()) {
         <div class="pane-message flex items-center justify-between gap-2" role="alert">
-          <span>{{ t('读取提交失败') }}</span>
+          <span>{{ t('读取版本失败') }}</span>
           <button class="btn btn-sm" (click)="loadMore()" type="button">{{ t('重试') }}</button>
         </div>
       } @else if (nextBefore()) {
@@ -53,7 +53,7 @@
     >
       <header class="pane-header">
         <button class="pane-back btn btn-ghost btn-sm" (click)="showCommits()" type="button">
-          {{ t('返回提交列表') }}
+          {{ t('返回版本列表') }}
         </button>
         <h3 class="pane-title" id="branch-record-list-title" #recordsHeading tabindex="-1">{{ t('实体列表') }}</h3>
         <select

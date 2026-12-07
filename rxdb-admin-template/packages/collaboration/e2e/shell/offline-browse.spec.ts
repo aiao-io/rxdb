@@ -100,10 +100,13 @@ test(
     await expectList(offline, '资产', 'name', ['离线的资产']);
     await expect(syncGroup(offline).getByTestId('sync-pushable-count')).toContainText('1');
     // 通知并进顶栏铃铛（ADMIN-US-265），旧地址 /notifications 只是转到变更请求页，不再单独核对
-    for (const path of ['/changes', '/history']) {
-      await offline.goto(path);
-      await expect(offline.getByTestId('space-online-required')).toContainText(t('需要联网'));
-    }
+    await offline.goto('/changes');
+    await expect(offline.getByTestId('space-online-required')).toContainText(t('需要联网'));
+    // 历史并进「我的修改」页的历史页签（2026-12-08）：旧地址落到那里，离线冷启动写明历史需要联网读取，不显示空列表
+    await offline.goto('/history');
+    await expect(offline).toHaveURL(/\/my-changes\?tab=history$/);
+    await expect(offline.getByTestId('history-unread')).toContainText(t('历史需要联网读取：恢复联网后即可查看'));
+    await expect(offline.getByTestId('history-row')).toHaveCount(0);
     // 审计页（ADMIN-US-259 AC#7）：离线冷启动由审计页自己写明查看审计需要联网，不显示空列表
     await offline.goto('/audit');
     await expect(offline.getByTestId('audit-offline')).toHaveAttribute('data-reason', 'never-loaded');
