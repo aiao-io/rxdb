@@ -30,5 +30,4 @@
    grep -rl "@aiao/rxdb" src | xargs sed -i '' 's/@aiao\/rxdb/@aiao\/rxio/g'
    ```
 
-
 3. 重新安装依赖并跑一次类型检查；API 名未变，业务代码无需其他改动。
