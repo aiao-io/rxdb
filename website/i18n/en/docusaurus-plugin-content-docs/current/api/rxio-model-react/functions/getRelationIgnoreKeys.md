@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/query-builder/utils/metadata-field-extractor.d.ts:6
 
 ## Parameters
 
-| Parameter  | Type                                                                       | Description    |
-| ---------- | -------------------------------------------------------------------------- | -------------- |
+| Parameter  | Type                                                                         | Description    |
+| ---------- | ---------------------------------------------------------------------------- | -------------- |
 | `relation` | [`EntityRelationMetadata`](/api/rxio/type-aliases/EntityRelationMetadata.md) | 实体关系元数据 |
 
 ## Returns

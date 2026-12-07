@@ -16,8 +16,8 @@ Defined in: [rxio-model/dist/query-builder/models/query-builder-state.d.ts:176](
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                                                                      | Description          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Parameter | Type                                                                                                                                                                                          | Description          |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
 | `item`    | \| [`QueryBuilderRule`](/api/rxio-model-react/type-aliases/QueryBuilderRule.md)&lt;`T`&gt; \| [`QueryBuilderRuleGroup`](/api/rxio-model-react/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; | 待判断的规则或规则组 |
 
 ## Returns

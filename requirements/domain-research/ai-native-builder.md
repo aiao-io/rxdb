@@ -31,7 +31,7 @@ Cloudflare）、Supabase 集成、V2 多模型可选。bolt.diy 是其 MIT 开�
 | 无会话可观测，调试靠翻聊天记录                                           | 会话录制回放 + Replayer 三端组件（[US-909](../stories/future/US-909-session-replay-debugging.md)） |
 | 检索是平台闭源能力                                                       | sqliteai 向量 + FTS5 内建，codebase RAG 与项目数据在同一个库                                       |
 | GitHub 导出单向、Pro 才解锁                                              | 数据库复制与 Git clone / push 分开设计；文件、历史及可构建导出需要单独验收                         |
-| 生成物绑外部 DB（Supabase 手工配 key / RLS，生产常见翻车）               | 生成物自带 rxio 零后端数据层——轻量路径绕开 WebContainer 的原因                                       |
+| 生成物绑外部 DB（Supabase 手工配 key / RLS，生产常见翻车）               | 生成物自带 rxio 零后端数据层——轻量路径绕开 WebContainer 的原因                                     |
 | token 计量、免费档绑模型                                                 | BYOK + 本地模型，bolt.diy 已验证可行                                                               |
 
 ### 两个教训

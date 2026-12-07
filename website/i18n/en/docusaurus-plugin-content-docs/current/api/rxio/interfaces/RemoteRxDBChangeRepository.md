@@ -252,8 +252,8 @@ count 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                     | Description |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                                                                                                                           | Description |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | `options` | [`CountOptions`](/api/rxio/interfaces/CountOptions.md)&lt;_typeof_ [`RxDBChange`](/api/rxio/classes/RxDBChange.md), [`RxDBChangeRuleGroup`](/api/rxio/type-aliases/RxDBChangeRuleGroup.md)&gt; | 查询选项    |
 
 #### Returns
@@ -276,8 +276,8 @@ Defined in: [rxio/src/system/types.remote.ts:88](https://github.com/aiao-io/rxio
 
 #### Parameters
 
-| Parameter | Type                                          | Description  |
-| --------- | --------------------------------------------- | ------------ |
+| Parameter | Type                                            | Description  |
+| --------- | ----------------------------------------------- | ------------ |
 | `entity`  | [`RxDBChange`](/api/rxio/classes/RxDBChange.md) | 要创建的实体 |
 
 #### Returns
@@ -328,9 +328,9 @@ Defined in: [rxio/src/rxio-adapter.ts:1159](https://github.com/aiao-io/rxio/blob
 
 #### Parameters
 
-| Parameter    | Type                                                              | Description |
-| ------------ | ----------------------------------------------------------------- | ----------- |
-| `entityName` | `string`                                                          | 实体名称    |
+| Parameter    | Type                                                                | Description |
+| ------------ | ------------------------------------------------------------------- | ----------- |
+| `entityName` | `string`                                                            | 实体名称    |
 | `query`      | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | 查询条件    |
 
 #### Returns
@@ -390,8 +390,8 @@ find 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                                               | Description |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                                                                                                                                                                                                                                       | Description |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | `options` | [`FindOptions`](/api/rxio/interfaces/FindOptions.md)&lt;_typeof_ [`RxDBChange`](/api/rxio/classes/RxDBChange.md), [`RxDBChangeRuleGroup`](/api/rxio/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rxio/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
@@ -507,9 +507,9 @@ Defined in: [rxio/src/rxio-adapter.ts:385](https://github.com/aiao-io/rxio/blob/
 
 #### Type Parameters
 
-| Type Parameter                                                                                              | Default type                                                  |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)            | -                                                             |
+| Type Parameter                                                                                                | Default type                                                    |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)            | -                                                               |
 | <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](/api/rxio/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rxio/interfaces/IRepository.md)&lt;`T`&gt; |
 
 #### Parameters
@@ -545,8 +545,8 @@ Defined in: [rxio/src/rxio-adapter.ts:335](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter    | Type                                               |
-| ------------ | -------------------------------------------------- |
+| Parameter    | Type                                                 |
+| ------------ | ---------------------------------------------------- |
 | `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Returns
@@ -587,11 +587,11 @@ Defined in: [rxio/src/rxio-adapter.ts:1098](https://github.com/aiao-io/rxio/blob
 
 #### Parameters
 
-| Parameter   | Type                                                                 | Description                                                                                                                                             |
-| ----------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `actions`   | [`SwitchVersionActions`](/api/rxio/interfaces/SwitchVersionActions.md) | 压缩后的变更操作集合（从本地 push 来的）                                                                                                                |
-| `branchId?` | `string`                                                             | 分支 ID（用于在远程变更记录中设置 branchId）                                                                                                            |
-| `changes?`  | [`IRxDBChange`](/api/rxio/interfaces/IRxDBChange.md)[]                 | 完整的原始变更记录（可选，用于保留完整的变更历史）                                                                                                      |
+| Parameter   | Type                                                                   | Description                                                                                                                                               |
+| ----------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `actions`   | [`SwitchVersionActions`](/api/rxio/interfaces/SwitchVersionActions.md) | 压缩后的变更操作集合（从本地 push 来的）                                                                                                                  |
+| `branchId?` | `string`                                                               | 分支 ID（用于在远程变更记录中设置 branchId）                                                                                                              |
+| `changes?`  | [`IRxDBChange`](/api/rxio/interfaces/IRxDBChange.md)[]                 | 完整的原始变更记录（可选，用于保留完整的变更历史）                                                                                                        |
 | `options?`  | [`RemoteMergeOptions`](/api/rxio/interfaces/RemoteMergeOptions.md)     | 可选项：先写空、再补写的外键（只发给声明了 [supportsDeferredForeignKeys](/api/rxio/classes/RxDBAdapterRemoteBase.md#supportsdeferredforeignkeys) 的实现） |
 
 #### Returns
@@ -623,14 +623,14 @@ Defined in: [rxio/src/rxio-adapter.ts:327](https://github.com/aiao-io/rxio/blob/
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                    |
-| --------- | ----------------------------------------------------------------------- |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
 | `options` | [`RxDBMutationsMap`](/api/rxio/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; |
 
 #### Returns
@@ -679,13 +679,13 @@ Defined in: [rxio/src/rxio-adapter.ts:1051](https://github.com/aiao-io/rxio/blob
 
 #### Parameters
 
-| Parameter           | Type                                             | Description                                      |
-| ------------------- | ------------------------------------------------ | ------------------------------------------------ |
-| `sinceId`           | `number`                                         | 拉取此 ID 之后的变更（不包含该 ID）              |
-| `limit?`            | `number`                                         | 最大拉取数量                                     |
-| `repositoryFilter?` | `string`[]                                       | 可选的实体过滤列表（用于 repository-level sync） |
+| Parameter           | Type                                               | Description                                      |
+| ------------------- | -------------------------------------------------- | ------------------------------------------------ |
+| `sinceId`           | `number`                                           | 拉取此 ID 之后的变更（不包含该 ID）              |
+| `limit?`            | `number`                                           | 最大拉取数量                                     |
+| `repositoryFilter?` | `string`[]                                         | 可选的实体过滤列表（用于 repository-level sync） |
 | `filter?`           | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md) | 可选的行级过滤条件（用于 SyncType.Filter）       |
-| `branchId?`         | `string`                                         | 可选的分支 ID（只拉取该分支的变更）              |
+| `branchId?`         | `string`                                           | 可选的分支 ID（只拉取该分支的变更）              |
 
 #### Returns
 
@@ -723,11 +723,11 @@ Defined in: [rxio/src/rxio-adapter.ts:1116](https://github.com/aiao-io/rxio/blob
 
 #### Parameters
 
-| Parameter    | Type                                                           | Description                                        |
-| ------------ | -------------------------------------------------------------- | -------------------------------------------------- |
+| Parameter    | Type                                                             | Description                                        |
+| ------------ | ---------------------------------------------------------------- | -------------------------------------------------- |
 | `requests`   | [`PullBatchRequest`](/api/rxio/interfaces/PullBatchRequest.md)[] | 每个实体的拉取请求（namespace + 实体名 + sinceId） |
-| `limit`      | `number`                                                       | 最大拉取数量                                       |
-| `branchIds?` | `string`[]                                                     | 分支 ID 列表（支持包含祖先分支）                   |
+| `limit`      | `number`                                                         | 最大拉取数量                                       |
+| `branchIds?` | `string`[]                                                       | 分支 ID 列表（支持包含祖先分支）                   |
 
 #### Returns
 
@@ -822,8 +822,8 @@ Defined in: [rxio/src/system/types.remote.ts:106](https://github.com/aiao-io/rxi
 
 #### Parameters
 
-| Parameter | Type                                          | Description  |
-| --------- | --------------------------------------------- | ------------ |
+| Parameter | Type                                            | Description  |
+| --------- | ----------------------------------------------- | ------------ |
 | `entity`  | [`RxDBChange`](/api/rxio/classes/RxDBChange.md) | 要删除的实体 |
 
 #### Returns
@@ -846,8 +846,8 @@ Defined in: [rxio/src/rxio-adapter.ts:322](https://github.com/aiao-io/rxio/blob/
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -878,15 +878,15 @@ Defined in: [rxio/src/rxio-adapter.ts:387](https://github.com/aiao-io/rxio/blob/
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                                                             |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](/api/rxio/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rxio/type-aliases/EntityType.md)&gt; |
 
 #### Parameters
 
-| Parameter         | Type                                                                                                                             |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `repositoryName`  | `string`                                                                                                                         |
+| Parameter         | Type                                                                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `repositoryName`  | `string`                                                                                                                           |
 | `RepositoryClass` | [`AdapterRepositoryConstructor`](/api/rxio/type-aliases/AdapterRepositoryConstructor.md)&lt;`RemoteRxDBChangeRepository`, `RT`&gt; |
 
 #### Returns
@@ -911,8 +911,8 @@ Defined in: [rxio/src/rxio-adapter.ts:315](https://github.com/aiao-io/rxio/blob/
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -945,8 +945,8 @@ Defined in: [rxio/src/system/types.remote.ts:96](https://github.com/aiao-io/rxio
 
 #### Parameters
 
-| Parameter | Type                                                                                          | Description  |
-| --------- | --------------------------------------------------------------------------------------------- | ------------ |
+| Parameter | Type                                                                                            | Description  |
+| --------- | ----------------------------------------------------------------------------------------------- | ------------ |
 | `entity`  | [`RxDBChange`](/api/rxio/classes/RxDBChange.md)                                                 | 要更新的实体 |
 | `patch`   | `Partial`&lt;`InstanceType`&lt;_typeof_ [`RxDBChange`](/api/rxio/classes/RxDBChange.md)&gt;&gt; | 更新数据     |
 

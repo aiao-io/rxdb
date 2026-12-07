@@ -112,26 +112,26 @@ RxDB Workspace 插件
 
 ## Classes
 
-| Class                                                                          | Description                                |
-| ------------------------------------------------------------------------------ | ------------------------------------------ |
+| Class                                                                            | Description                                |
+| -------------------------------------------------------------------------------- | ------------------------------------------ |
 | [WorkspaceFlushError](/api/rxio-plugin-workspace/classes/WorkspaceFlushError.md) | `flush()` 因部分草稿无法结构化克隆而失败。 |
 
 ## Interfaces
 
-| Interface                                                                                       | Description                                            |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Interface                                                                                         | Description                                            |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | [RxDBPluginWorkspaceOptions](/api/rxio-plugin-workspace/interfaces/RxDBPluginWorkspaceOptions.md) | Workspace 插件配置。                                   |
 | [WorkspaceCacheEntry](/api/rxio-plugin-workspace/interfaces/WorkspaceCacheEntry.md)               | RxDBPluginWorkspace.list 返回的草稿深快照。            |
 | [WorkspaceCorruptedEntry](/api/rxio-plugin-workspace/interfaces/WorkspaceCorruptedEntry.md)       | 无法解码的记录；`key` 原样保留，便于调用方定位并清理。 |
 
 ## Type Aliases
 
-| Type Alias                                                                    | Description                            |
-| ----------------------------------------------------------------------------- | -------------------------------------- |
+| Type Alias                                                                      | Description                            |
+| ------------------------------------------------------------------------------- | -------------------------------------- |
 | [WorkspaceCacheId](/api/rxio-plugin-workspace/type-aliases/WorkspaceCacheId.md) | `namespace:entity:id` 三段式草稿主键。 |
 
 ## Variables
 
-| Variable                                                                         | Description                         |
-| -------------------------------------------------------------------------------- | ----------------------------------- |
+| Variable                                                                           | Description                         |
+| ---------------------------------------------------------------------------------- | ----------------------------------- |
 | [rxDBPluginWorkspace](/api/rxio-plugin-workspace/variables/rxDBPluginWorkspace.md) | 安装或取得已安装的 workspace 插件。 |

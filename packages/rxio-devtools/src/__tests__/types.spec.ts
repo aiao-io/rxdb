@@ -245,7 +245,10 @@ describe('types', () => {
       ['DISCONNECT_RXIO_RESULT', { requestId: 'request-1', success: 'yes', error: null, status: 'graceful' }],
       ['DISCONNECT_RXIO_RESULT', { requestId: 'request-1', success: false, error: 1, status: 'failed' }],
       ['DISCONNECT_RXIO_RESULT', { requestId: 'request-1', success: false, error: 'failed', status: 'unknown' }],
-      ['DISCONNECT_RXIO_RESULT', { requestId: 'request-1', success: true, error: null, status: 'graceful', extra: true }],
+      [
+        'DISCONNECT_RXIO_RESULT',
+        { requestId: 'request-1', success: true, error: null, status: 'graceful', extra: true }
+      ],
       ['DB_INFO', []],
       ['ENTITY_DATA', []],
       ['BRANCHES', {}]

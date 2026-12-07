@@ -16,10 +16,10 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:110](h
 
 ## Parameters
 
-| Parameter | Type                                                                                     | Description                  |
-| --------- | ---------------------------------------------------------------------------------------- | ---------------------------- |
+| Parameter | Type                                                                                       | Description                  |
+| --------- | ------------------------------------------------------------------------------------------ | ---------------------------- |
 | `request` | [`BulkWriteGateRequest`](/api/rxio-plugin-working-tree/interfaces/BulkWriteGateRequest.md) | 实体名、方法、目标类与能力位 |
-| `run`     | () => `TResult`                                                                          | **还没被调用的**写原语工厂   |
+| `run`     | () => `TResult`                                                                            | **还没被调用的**写原语工厂   |
 
 ## Returns
 

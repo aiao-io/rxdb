@@ -35,7 +35,10 @@ test('包目录被 typedoc 当作 media 复制的链接重写为兄弟包页', (
 test('带 README.md 后缀的 media 链接同样重写', () => {
   const content = '见 [历史](../_media/rxio-plugin-history/README.md)。';
 
-  assert.equal(rewriteMediaPackageLinks(content, ['rxio-plugin-history']), '见 [历史](../rxio-plugin-history/README.md)。');
+  assert.equal(
+    rewriteMediaPackageLinks(content, ['rxio-plugin-history']),
+    '见 [历史](../rxio-plugin-history/README.md)。'
+  );
 });
 
 test('非包 media（图片等）链接原样保留', () => {
@@ -105,7 +108,8 @@ test('包内相对链接绝对化为 /api/<pkg>/…', () => {
 });
 
 test('跨包 ../../ 相对链接绝对化', () => {
-  const content = '返回 [I18n](../../rxio-i18n/classes/I18n.md) 与 [EntityType](../../rxio/type-aliases/EntityType.md)。';
+  const content =
+    '返回 [I18n](../../rxio-i18n/classes/I18n.md) 与 [EntityType](../../rxio/type-aliases/EntityType.md)。';
 
   assert.equal(
     rewriteRelativeApiLinks(content, 'rxio-plugin-board/functions/createBoardI18n.md'),

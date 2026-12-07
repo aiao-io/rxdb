@@ -10,8 +10,8 @@ Defined in: [rxio/src/capture/capture-interceptor.ts:354](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type                                                                                     | Description                                                                                           |
-| --------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                       | Description                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `target`  | [`WorkingTreeCaptureMountTarget`](/api/rxio/type-aliases/WorkingTreeCaptureMountTarget.md) | 之前被 [installWorkingTreeCapture](/api/rxio/functions/installWorkingTreeCapture.md) 改写过的适配器实例 |
 
 ## Returns

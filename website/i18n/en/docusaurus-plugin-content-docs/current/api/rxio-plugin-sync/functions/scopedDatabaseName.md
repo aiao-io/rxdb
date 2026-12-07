@@ -10,9 +10,9 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.ts:320](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter  | Type                                                 | Description                      |
-| ---------- | ---------------------------------------------------- | -------------------------------- |
-| `baseName` | `string`                                             | 应用自己的库名，首尾空白会被去掉 |
+| Parameter  | Type                                                   | Description                      |
+| ---------- | ------------------------------------------------------ | -------------------------------- |
+| `baseName` | `string`                                               | 应用自己的库名，首尾空白会被去掉 |
 | `identity` | [`RxDBIdentity`](/api/rxio/interfaces/RxDBIdentity.md) | 调用者身份                       |
 
 ## Returns

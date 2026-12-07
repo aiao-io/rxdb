@@ -19,8 +19,8 @@ Defined in: [rxio-plugin-search/src/core/scope-resolver.ts:32](https://github.co
 
 ## Parameters
 
-| Parameter           | Type                                                                         |
-| ------------------- | ---------------------------------------------------------------------------- |
+| Parameter           | Type                                                                           |
+| ------------------- | ------------------------------------------------------------------------------ |
 | `__namedParameters` | [`ResolveScopeInput`](/api/rxio-plugin-search/interfaces/ResolveScopeInput.md) |
 
 ## Returns

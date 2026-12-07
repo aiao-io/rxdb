@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/switch-branch-options.ts:
 
 ## Parameters
 
-| Parameter  | Type                                                                                     | Description                        |
-| ---------- | ---------------------------------------------------------------------------------------- | ---------------------------------- |
+| Parameter  | Type                                                                                       | Description                        |
+| ---------- | ------------------------------------------------------------------------------------------ | ---------------------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                       | 调用方那个只读事务的执行器         |
 | `options?` | [`RxDBBranchSwitchPreconditions`](/api/rxio/type-aliases/RxDBBranchSwitchPreconditions.md) | 调用方提出的前置条件；不传即不表态 |
 

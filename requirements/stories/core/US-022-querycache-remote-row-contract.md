@@ -118,17 +118,17 @@ Object.keys(data[0] as object).filter(column => columnNames.has(column));
 
 ## 验收标准
 
-| #   | 前置条件                                                   | 操作                           | 预期结果                                                                                                     | 状态 |
-| --- | ---------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------ | ---- |
-| 1   | QueryCache 实体，远端返回的行缺 `createdAt`                | 触发一次拉取                   | 抛出点名实体、缺失列名、以及「该列由 `EntityBase` 声明且非空」的错误；**不是** SQLite 的约束错误             | ✅   |
-| 2   | 同 AC#1                                                    | 检查本地表                     | 这一批一行都没落地，不留半批脏数据                                                                           | ✅   |
-| 3   | 远端行**多带**了本地没有的列                               | 触发一次拉取                   | 行为与本故事之前一致（多余列按既有逻辑处理），不因新校验而报错                                               | ✅   |
-| 4   | 远端返回**异构行集**：第 1 行带 `tag`，第 2 行不带         | 触发一次拉取                   | 被判定为缺列并报错，不因 `Object.keys(data[0])` 只看首行而漏过                                               | ✅   |
-| 5   | 远端行列集完整                                             | 触发一次拉取                   | 落地成功；行为与本故事之前逐值一致                                                                           | ✅   |
-| 6   | 文档                                                       | 读 `sync.md` QueryCache 节     | 写明「远端行必须带齐本地表的全部非空列，含 `EntityBase` 的 `createdAt` / `updatedAt`」，并说明为何不补默认值 | ✅   |
-| 7   | 文档                                                       | 读 `http-protocol.md` §2/§3/§4 | 「完整行」的定义不再只说「全部业务字段」；示例 JSON 含 `createdAt`；有一句指回 `sync.md`                     | ✅   |
+| #   | 前置条件                                                       | 操作                           | 预期结果                                                                                                     | 状态 |
+| --- | -------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------ | ---- |
+| 1   | QueryCache 实体，远端返回的行缺 `createdAt`                    | 触发一次拉取                   | 抛出点名实体、缺失列名、以及「该列由 `EntityBase` 声明且非空」的错误；**不是** SQLite 的约束错误             | ✅   |
+| 2   | 同 AC#1                                                        | 检查本地表                     | 这一批一行都没落地，不留半批脏数据                                                                           | ✅   |
+| 3   | 远端行**多带**了本地没有的列                                   | 触发一次拉取                   | 行为与本故事之前一致（多余列按既有逻辑处理），不因新校验而报错                                               | ✅   |
+| 4   | 远端返回**异构行集**：第 1 行带 `tag`，第 2 行不带             | 触发一次拉取                   | 被判定为缺列并报错，不因 `Object.keys(data[0])` 只看首行而漏过                                               | ✅   |
+| 5   | 远端行列集完整                                                 | 触发一次拉取                   | 落地成功；行为与本故事之前逐值一致                                                                           | ✅   |
+| 6   | 文档                                                           | 读 `sync.md` QueryCache 节     | 写明「远端行必须带齐本地表的全部非空列，含 `EntityBase` 的 `createdAt` / `updatedAt`」，并说明为何不补默认值 | ✅   |
+| 7   | 文档                                                           | 读 `http-protocol.md` §2/§3/§4 | 「完整行」的定义不再只说「全部业务字段」；示例 JSON 含 `createdAt`；有一句指回 `sync.md`                     | ✅   |
 | 8   | [dev-rxio-supabase](../../../apps/dev-rxio-supabase/) 既有用例 | 跑其测试                       | 不回退——Supabase 远端走同一条落地路径，本校验不得误伤                                                        | ✅   |
-| 9   | 实现完成                                                   | 跑门禁                         | 受影响包覆盖率不回退；新增导出（错误类型）补 TSDoc 并进 api-baseline                                         | ✅   |
+| 9   | 实现完成                                                       | 跑门禁                         | 受影响包覆盖率不回退；新增导出（错误类型）补 TSDoc 并进 api-baseline                                         | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -172,14 +172,14 @@ AC#9 的门禁：`lint typecheck test build` 全绿，`Tests 1067 passed (47 fil
 
 ## 实现文件
 
-| 文件                                                                                                                                        | 说明                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| 文件                                                                                                                                            | 说明                                                       |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | [packages/rxio-adapter-sqlite-core/src/query-cache-row-contract.ts](../../../packages/rxio-adapter-sqlite-core/src/query-cache-row-contract.ts) | 新增：必需列判据 + 校验 + `RxDBQueryCacheRowContractError` |
 | [packages/rxio-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts](../../../packages/rxio-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)       | `upsertMany` 落地前调用校验；目标解析上提出事务            |
 | [packages/rxio-adapter-sqlite-core/src/index.ts](../../../packages/rxio-adapter-sqlite-core/src/index.ts)                                       | 导出三个新符号                                             |
 | [requirements/api-baseline/rxio-adapter-sqlite-core.json](../../api-baseline/rxio-adapter-sqlite-core.json)                                     | AC#9：新增导出进基线                                       |
-| [website/docs/collaboration/sync.md](../../../website/docs/collaboration/sync.md)                                                           | AC#6：契约正文                                             |
-| [website/docs/adapters/http-protocol.md](../../../website/docs/adapters/http-protocol.md)                                                   | AC#7：示例修正 + 指回 `sync.md`                            |
+| [website/docs/collaboration/sync.md](../../../website/docs/collaboration/sync.md)                                                               | AC#6：契约正文                                             |
+| [website/docs/adapters/http-protocol.md](../../../website/docs/adapters/http-protocol.md)                                                       | AC#7：示例修正 + 指回 `sync.md`                            |
 
 ## References
 

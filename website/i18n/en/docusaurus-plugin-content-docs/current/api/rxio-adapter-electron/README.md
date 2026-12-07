@@ -64,11 +64,11 @@ pnpm add @aiao/rxio-adapter-pglite @electric-sql/pglite
 
 包**刻意**分成四个入口，不要混用。分法是两条正交的线：**renderer / 特权侧**（谁能碰文件系统）× **SQLite / PGlite**（引入哪个可选 peer）。
 
-| 入口                                    | 加载位置                          | 引入的重依赖                                   |
-| --------------------------------------- | --------------------------------- | ---------------------------------------------- |
+| 入口                                      | 加载位置                          | 引入的重依赖                                   |
+| ----------------------------------------- | --------------------------------- | ---------------------------------------------- |
 | `@aiao/rxio-adapter-electron`             | renderer（浏览器上下文）          | 无，可安全打进 bundle                          |
 | `@aiao/rxio-adapter-electron/host`        | Electron 主进程 / 它拥有的 worker | `node:sqlite`                                  |
-| `@aiao/rxio-adapter-electron/pglite`      | renderer（浏览器上下文）          | 仅 `@aiao/rxio-adapter-pglite` + 类型，见下      |
+| `@aiao/rxio-adapter-electron/pglite`      | renderer（浏览器上下文）          | 仅 `@aiao/rxio-adapter-pglite` + 类型，见下    |
 | `@aiao/rxio-adapter-electron/pglite-host` | Electron 主进程 / 它拥有的 worker | `@electric-sql/pglite`（完整 PostgreSQL WASM） |
 
 把任一 host 入口打进 renderer bundle 等于把文件系统能力还给渲染进程，整个隔离随之作废。
@@ -408,38 +408,38 @@ await target.connect(ELECTRON_PGLITE_ADAPTER_NAME);
 
 ## Classes
 
-| Class                                                                                  | Description                                                |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Class                                                                                    | Description                                                |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | [DesktopSqliteClient](/api/rxio-adapter-electron/classes/DesktopSqliteClient.md)         | 通过桌面 host 访问本地 SQLite 文件的客户端。               |
 | [RxDBAdapterDesktopError](/api/rxio-adapter-electron/classes/RxDBAdapterDesktopError.md) | 桌面适配器错误。                                           |
 | [RxDBAdapterElectron](/api/rxio-adapter-electron/classes/RxDBAdapterElectron.md)         | 把 RxDB 接到 Electron 应用私有目录里的真实 SQLite 文件上。 |
 
 ## Interfaces
 
-| Interface                                                                                             | Description                                                                                                     |
-| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [DesktopHostChangeEventMessage](/api/rxio-adapter-electron/interfaces/DesktopHostChangeEventMessage.md) | host 主动推送给 renderer 的变更事件。                                                                           |
-| [DesktopHostCloseRequest](/api/rxio-adapter-electron/interfaces/DesktopHostCloseRequest.md)             | 关闭会话并释放数据库句柄。                                                                                      |
-| [DesktopHostExecuteRequest](/api/rxio-adapter-electron/interfaces/DesktopHostExecuteRequest.md)         | 在已打开的会话上执行 SQL。                                                                                      |
-| [DesktopHostFileEntry](/api/rxio-adapter-electron/interfaces/DesktopHostFileEntry.md)                   | 目录条目：只有名称与类型，不泄漏物理路径。                                                                      |
-| [DesktopHostFileReadResult](/api/rxio-adapter-electron/interfaces/DesktopHostFileReadResult.md)         | `file.read` 的一帧结果。                                                                                        |
-| [DesktopHostFileStat](/api/rxio-adapter-electron/interfaces/DesktopHostFileStat.md)                     | 单个路径的元信息；目标不存在时以 `null` 表达，而不是错误。                                                      |
-| [DesktopHostHandshakeRequest](/api/rxio-adapter-electron/interfaces/DesktopHostHandshakeRequest.md)     | 协商线协议版本。                                                                                                |
-| [DesktopHostHandshakeResult](/api/rxio-adapter-electron/interfaces/DesktopHostHandshakeResult.md)       | `handshake` 请求的响应。                                                                                        |
-| [DesktopHostMuteRequest](/api/rxio-adapter-electron/interfaces/DesktopHostMuteRequest.md)               | 暂停 / 恢复会话的变更事件采集（协议 v2）。                                                                      |
-| [DesktopHostOpenRequest](/api/rxio-adapter-electron/interfaces/DesktopHostOpenRequest.md)               | 打开一个数据库会话。                                                                                            |
-| [DesktopHostOpenResult](/api/rxio-adapter-electron/interfaces/DesktopHostOpenResult.md)                 | `open` 请求的响应。                                                                                             |
-| [DesktopHostTransport](/api/rxio-adapter-electron/interfaces/DesktopHostTransport.md)                   | renderer 与 host 之间的传输层。                                                                                 |
-| [DesktopHostVersionRequest](/api/rxio-adapter-electron/interfaces/DesktopHostVersionRequest.md)         | 查询会话所连数据库的引擎版本。                                                                                  |
-| [DesktopOptions](/api/rxio-adapter-electron/interfaces/DesktopOptions.md)                               | 桌面适配器选项。                                                                                                |
-| [DesktopPgliteDirectoryStorage](/api/rxio-adapter-electron/interfaces/DesktopPgliteDirectoryStorage.md) | PGlite data directory 桌面存储。                                                                                |
+| Interface                                                                                               | Description                                                                                                       |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [DesktopHostChangeEventMessage](/api/rxio-adapter-electron/interfaces/DesktopHostChangeEventMessage.md) | host 主动推送给 renderer 的变更事件。                                                                             |
+| [DesktopHostCloseRequest](/api/rxio-adapter-electron/interfaces/DesktopHostCloseRequest.md)             | 关闭会话并释放数据库句柄。                                                                                        |
+| [DesktopHostExecuteRequest](/api/rxio-adapter-electron/interfaces/DesktopHostExecuteRequest.md)         | 在已打开的会话上执行 SQL。                                                                                        |
+| [DesktopHostFileEntry](/api/rxio-adapter-electron/interfaces/DesktopHostFileEntry.md)                   | 目录条目：只有名称与类型，不泄漏物理路径。                                                                        |
+| [DesktopHostFileReadResult](/api/rxio-adapter-electron/interfaces/DesktopHostFileReadResult.md)         | `file.read` 的一帧结果。                                                                                          |
+| [DesktopHostFileStat](/api/rxio-adapter-electron/interfaces/DesktopHostFileStat.md)                     | 单个路径的元信息；目标不存在时以 `null` 表达，而不是错误。                                                        |
+| [DesktopHostHandshakeRequest](/api/rxio-adapter-electron/interfaces/DesktopHostHandshakeRequest.md)     | 协商线协议版本。                                                                                                  |
+| [DesktopHostHandshakeResult](/api/rxio-adapter-electron/interfaces/DesktopHostHandshakeResult.md)       | `handshake` 请求的响应。                                                                                          |
+| [DesktopHostMuteRequest](/api/rxio-adapter-electron/interfaces/DesktopHostMuteRequest.md)               | 暂停 / 恢复会话的变更事件采集（协议 v2）。                                                                        |
+| [DesktopHostOpenRequest](/api/rxio-adapter-electron/interfaces/DesktopHostOpenRequest.md)               | 打开一个数据库会话。                                                                                              |
+| [DesktopHostOpenResult](/api/rxio-adapter-electron/interfaces/DesktopHostOpenResult.md)                 | `open` 请求的响应。                                                                                               |
+| [DesktopHostTransport](/api/rxio-adapter-electron/interfaces/DesktopHostTransport.md)                   | renderer 与 host 之间的传输层。                                                                                   |
+| [DesktopHostVersionRequest](/api/rxio-adapter-electron/interfaces/DesktopHostVersionRequest.md)         | 查询会话所连数据库的引擎版本。                                                                                    |
+| [DesktopOptions](/api/rxio-adapter-electron/interfaces/DesktopOptions.md)                               | 桌面适配器选项。                                                                                                  |
+| [DesktopPgliteDirectoryStorage](/api/rxio-adapter-electron/interfaces/DesktopPgliteDirectoryStorage.md) | PGlite data directory 桌面存储。                                                                                  |
 | [DesktopSqliteClientOptions](/api/rxio-adapter-electron/interfaces/DesktopSqliteClientOptions.md)       | [DesktopSqliteClient.connect](/api/rxio-adapter-electron/classes/DesktopSqliteClient.md#connect) 的可选行为参数。 |
-| [DesktopSqliteFileStorage](/api/rxio-adapter-electron/interfaces/DesktopSqliteFileStorage.md)           | SQLite 单文件桌面存储。                                                                                         |
+| [DesktopSqliteFileStorage](/api/rxio-adapter-electron/interfaces/DesktopSqliteFileStorage.md)           | SQLite 单文件桌面存储。                                                                                           |
 
 ## Type Aliases
 
-| Type Alias                                                                                          | Description                                       |
-| --------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Type Alias                                                                                            | Description                                       |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | [DesktopHostFileLockMode](/api/rxio-adapter-electron/type-aliases/DesktopHostFileLockMode.md)         | 锁模式，与 Web Locks 的同名取值一致。             |
 | [DesktopHostFileRequest](/api/rxio-adapter-electron/type-aliases/DesktopHostFileRequest.md)           | renderer 可以发给文件 host 的全部请求。           |
 | [DesktopHostFileResponse](/api/rxio-adapter-electron/type-aliases/DesktopHostFileResponse.md)         | host 对一次文件请求的应答，失败同样走正常返回值。 |
@@ -450,8 +450,8 @@ await target.connect(ELECTRON_PGLITE_ADAPTER_NAME);
 
 ## Variables
 
-| Variable                                                                                                          | Description                                             |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Variable                                                                                                            | Description                                             |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | [DESKTOP\_DEFAULT\_DATABASE\_SUFFIX](/api/rxio-adapter-electron/variables/DESKTOP_DEFAULT_DATABASE_SUFFIX.md)       | 由 RxDB 数据库名推导逻辑文件名时补的后缀。              |
 | [DESKTOP\_HOST\_MAX\_BINDINGS](/api/rxio-adapter-electron/variables/DESKTOP_HOST_MAX_BINDINGS.md)                   | 单条请求允许的绑定参数个数上限。                        |
 | [DESKTOP\_HOST\_MAX\_BLOB\_BYTES](/api/rxio-adapter-electron/variables/DESKTOP_HOST_MAX_BLOB_BYTES.md)              | 单个 blob 绑定参数的字节上限。                          |
@@ -463,8 +463,8 @@ await target.connect(ELECTRON_PGLITE_ADAPTER_NAME);
 
 ## Functions
 
-| Function                                                                                                 | Description                                                 |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Function                                                                                                   | Description                                                 |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | [assertDesktopHostResponse](/api/rxio-adapter-electron/functions/assertDesktopHostResponse.md)             | 校验一条 host 应答，并把错误应答还原成本地异常。            |
 | [assertDesktopSqliteStorage](/api/rxio-adapter-electron/functions/assertDesktopSqliteStorage.md)           | 校验存储配置确实是本协议唯一承载的那个引擎——SQLite 单文件。 |
 | [assertValidDesktopDatabaseName](/api/rxio-adapter-electron/functions/assertValidDesktopDatabaseName.md)   | 校验逻辑数据库名。                                          |

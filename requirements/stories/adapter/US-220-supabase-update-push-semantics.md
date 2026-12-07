@@ -151,8 +151,8 @@ AC#7 由 `remote-sync.spec.ts`「pushes a completion toggle as an UPDATE …」�
 
 ## 实现文件
 
-| 路径                                                                                  | 说明                                                                                                                                                 |
-| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 路径                                                                                    | 说明                                                                                                                                                 |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `docker/sql/04-rxio-utils-functions.sql`                                                | `rxdb_mutations` 新增 `p_updates`（#99 合入后共 6 参，DROP 旧签名）；新增 `rxdb_batch_update`、探针 `rxdb_existing_ids`、helper `rxdb_id_array_type` |
 | `packages/rxio-adapter-supabase/src/supabase.merge-changes.ts`                          | UPDATE 单独分组为 `p_updates`，只带 `id` 与修改的列                                                                                                  |
 | `packages/rxio-adapter-supabase/src/RxDBAdapterSupabase.ts`                             | `mergeChanges()` 下发 `p_updates`                                                                                                                    |
@@ -162,7 +162,7 @@ AC#7 由 `remote-sync.spec.ts`「pushes a completion toggle as an UPDATE …」�
 | `packages/rxio-adapter-supabase/src/__tests__/review-regressions.spec.ts`               | 载荷形状断言随 `p_updates` 更新                                                                                                                      |
 | `apps/dev-rxio-supabase-e2e/src/remote-sync.spec.ts`                                    | AC#7 勾选推送用例                                                                                                                                    |
 | `packages/rxio-adapter-supabase/README.md`、`website/docs/adapters/supabase.md`         | `rxdb_mutations` 参数、UPDATE 语义、错误码与探针已知限制                                                                                             |
-| `website/docs/migration/supabase-update-push.md`                                      | 先升级远端 SQL 再升级客户端；新旧组合与报错特征                                                                                                      |
+| `website/docs/migration/supabase-update-push.md`                                        | 先升级远端 SQL 再升级客户端；新旧组合与报错特征                                                                                                      |
 
 ## References
 

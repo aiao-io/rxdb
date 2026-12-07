@@ -42,8 +42,8 @@ Defined in: [shortcuts/registry.ts:50](https://github.com/aiao-io/rxio/blob/167a
 
 #### Parameters
 
-| Parameter | Type                                                       |
-| --------- | ---------------------------------------------------------- |
+| Parameter | Type                                                         |
+| --------- | ------------------------------------------------------------ |
 | `event`   | [`KeyEventLike`](/api/rxio-admin/interfaces/KeyEventLike.md) |
 
 #### Returns

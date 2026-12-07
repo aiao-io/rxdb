@@ -18,10 +18,10 @@ import type {
   QueryCacheSession
 } from '../../repository/query-cache-engine.interface.js';
 import { Repository } from '../../repository/Repository.js';
-import type { IRxDBAdapter, RepositoryConstructor } from '../../rxio-adapter.js';
-import { getEntityMetadata, uuid } from '../../rxio-utils.js';
 import { RxDB } from '../../RxDB.js';
 import { RxDBMixedVersionedCacheTransactionError } from '../../RxDBError.js';
+import type { IRxDBAdapter, RepositoryConstructor } from '../../rxio-adapter.js';
+import { getEntityMetadata, uuid } from '../../rxio-utils.js';
 import { registerRxDBTeardown } from '../fixtures/rxio-lifecycle.js';
 
 @Entity({

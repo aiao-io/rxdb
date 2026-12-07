@@ -35,18 +35,18 @@ pnpm nx run rxdb-admin-template-react-e2e:e2e --workers=2
 
 直接依赖以模板 [package.json](https://github.com/aiao-io/rxio/blob/main/apps/rxdb-admin-template-react/package.json) 为准：
 
-| 包                                                        | 模板中的用途                           |
-| --------------------------------------------------------- | -------------------------------------- |
-| `@aiao/rxio`                                                | 实体、元数据与数据库                   |
-| `@aiao/rxio-adapter-sqlite-wasm`                            | 当前本地持久化、搜索和备份使用的适配器 |
-| `@aiao/rxio-react`                                          | Provider 与响应式查询                  |
-| `@aiao/rxio-model-react`                                    | 模型驱动实体 UI                        |
+| 包                                                            | 模板中的用途                           |
+| ------------------------------------------------------------- | -------------------------------------- |
+| `@aiao/rxio`                                                  | 实体、元数据与数据库                   |
+| `@aiao/rxio-adapter-sqlite-wasm`                              | 当前本地持久化、搜索和备份使用的适配器 |
+| `@aiao/rxio-react`                                            | Provider 与响应式查询                  |
+| `@aiao/rxio-model-react`                                      | 模型驱动实体 UI                        |
 | `@aiao/rxio-admin` / `@aiao/rxio-admin-react`                 | 后台外壳、布局与偏好                   |
-| `@aiao/rxio-plugin-history`                                 | 表单历史与撤销 / 重做                  |
+| `@aiao/rxio-plugin-history`                                   | 表单历史与撤销 / 重做                  |
 | `@aiao/rxio-plugin-search` / `@aiao/rxio-plugin-search-react` | 全文搜索                               |
-| `@aiao/rxio-devtools`                                       | 开发模式的调试入口                     |
-| `@aiao/rxio-test`                                           | 当前仓库的 E2E 数据库隔离命名辅助      |
-| `lucide-react` / `rxjs`                                   | 图标与响应式运行时                     |
+| `@aiao/rxio-devtools`                                         | 开发模式的调试入口                     |
+| `@aiao/rxio-test`                                             | 当前仓库的 E2E 数据库隔离命名辅助      |
+| `lucide-react` / `rxjs`                                       | 图标与响应式运行时                     |
 
 样式开发依赖为 Tailwind、daisyUI 与 `@tailwindcss/vite`。React、React DOM、React Router、Vite、TypeScript
 以及相关类型与工具由当前工作区配置提供。此清单记录仓内接线，不是经过仓外安装验证的完整独立工程依赖表。
@@ -69,7 +69,7 @@ pnpm nx run rxdb-admin-template-react-e2e:e2e --workers=2
 | `src/app/pages/search-page.tsx`       | 69   |
 | `src/app/pages/start-page.tsx`        | 22   |
 | `src/app/router.tsx`                  | 54   |
-| `src/app/rxio/setup_rxio.ts`              | 55   |
+| `src/app/rxio/setup_rxio.ts`          | 55   |
 | `src/app/shell/record-search.ts`      | 49   |
 | `src/app/shell/workbench-menu.tsx`    | 65   |
 | `src/app/shell/workbench-shell.ts`    | 87   |

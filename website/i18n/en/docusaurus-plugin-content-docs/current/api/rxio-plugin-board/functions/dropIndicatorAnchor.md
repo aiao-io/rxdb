@@ -17,10 +17,10 @@ Defined in: [rxio-plugin-board/src/drop-resolution.ts:121](https://github.com/ai
 
 ## Parameters
 
-| Parameter    | Type                                                                    | Description             |
-| ------------ | ----------------------------------------------------------------------- | ----------------------- |
+| Parameter    | Type                                                                      | Description             |
+| ------------ | ------------------------------------------------------------------------- | ----------------------- |
 | `target`     | [`CardDropTarget`](/api/rxio-plugin-board/type-aliases/CardDropTarget.md) | -                       |
-| `visibleIds` | readonly `` `${string}-${string}-${string}-${string}-${string}` ``[]    | 目标列当前可见的卡片 id |
+| `visibleIds` | readonly `` `${string}-${string}-${string}-${string}-${string}` ``[]      | 目标列当前可见的卡片 id |
 
 ## Returns
 

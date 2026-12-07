@@ -34,8 +34,8 @@ Defined in: [rxio-plugin-search/src/plugin.ts:292](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter  | Type                                                                             |
-| ---------- | -------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                               |
+| ---------- | ---------------------------------------------------------------------------------- |
 | `rxdb`     | [`RxDB`](/api/rxio/classes/RxDB.md)                                                |
 | `options?` | [`SearchPluginOptions`](/api/rxio-plugin-search/interfaces/SearchPluginOptions.md) |
 
@@ -217,8 +217,8 @@ Defined in: [rxio-plugin-search/src/plugin.ts:404](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter       | Type                                                                   | Description                                    |
-| --------------- | ---------------------------------------------------------------------- | ---------------------------------------------- |
+| Parameter       | Type                                                                     | Description                                    |
+| --------------- | ------------------------------------------------------------------------ | ---------------------------------------------- |
 | `performSearch` | [`PerformSearch`](/api/rxio-plugin-search/type-aliases/PerformSearch.md) | 真实查询执行函数；入参是归一化后的查询词与页号 |
 | `options?`      | [`SearchOptions`](/api/rxio-plugin-search/interfaces/SearchOptions.md)   | 单次调用级覆盖（debounce / initialQuery）      |
 
@@ -277,9 +277,9 @@ Defined in: [rxio-plugin-search/src/plugin.ts:353](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter  | Type                                                                 |
-| ---------- | -------------------------------------------------------------------- |
-| `query`    | `string` \| `Observable`&lt;`string`&gt;                             |
+| Parameter  | Type                                                                   |
+| ---------- | ---------------------------------------------------------------------- |
+| `query`    | `string` \| `Observable`&lt;`string`&gt;                               |
 | `options?` | [`SearchOptions`](/api/rxio-plugin-search/interfaces/SearchOptions.md) |
 
 #### Returns
@@ -316,10 +316,10 @@ Defined in: [rxio-plugin-search/src/plugin.ts:378](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter    | Type                                                                 |
-| ------------ | -------------------------------------------------------------------- |
-| `collection` | `string`                                                             |
-| `query`      | `string` \| `Observable`&lt;`string`&gt;                             |
+| Parameter    | Type                                                                   |
+| ------------ | ---------------------------------------------------------------------- |
+| `collection` | `string`                                                               |
+| `query`      | `string` \| `Observable`&lt;`string`&gt;                               |
 | `options?`   | [`SearchOptions`](/api/rxio-plugin-search/interfaces/SearchOptions.md) |
 
 #### Returns

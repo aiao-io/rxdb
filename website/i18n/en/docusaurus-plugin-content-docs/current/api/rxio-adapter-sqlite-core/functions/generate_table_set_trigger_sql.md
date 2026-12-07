@@ -10,12 +10,12 @@ Defined in: [rxio-adapter-sqlite-core/src/table/trigger\_sql.ts:285](https://git
 
 ## Parameters
 
-| Parameter        | Type                                                                                    | Description                                               |
-| ---------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Parameter        | Type                                                                                      | Description                                               |
+| ---------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | `adapter`        | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器                                             |
 | `tableSet`       | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)                               | 重建哪一套表的触发器                                      |
-| `branchId`       | `string`                                                                                | 触发器写进变更日志的分支                                  |
-| `transactionId?` | `` `${string}-${string}-${string}-${string}-${string}` ``                               | 烙进触发器的事务 id；只有每个记日志事务首尾那两次重建才给 |
+| `branchId`       | `string`                                                                                  | 触发器写进变更日志的分支                                  |
+| `transactionId?` | `` `${string}-${string}-${string}-${string}-${string}` ``                                 | 烙进触发器的事务 id；只有每个记日志事务首尾那两次重建才给 |
 
 ## Returns
 

@@ -10,11 +10,11 @@ Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:337](https://gith
 
 ## Parameters
 
-| Parameter         | Type                                                                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Parameter         | Type                                                                                                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `args`            | \{ `entity`: [`EncryptedAwareEntity`](/api/rxio-adapter-encrypted/interfaces/EncryptedAwareEntity.md); `ftsColumns`: readonly `string`[]; \} |
 | `args.entity`     | [`EncryptedAwareEntity`](/api/rxio-adapter-encrypted/interfaces/EncryptedAwareEntity.md)                                                     |
-| `args.ftsColumns` | readonly `string`[]                                                                                                                        |
+| `args.ftsColumns` | readonly `string`[]                                                                                                                          |
 
 ## Returns
 

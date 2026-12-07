@@ -10,8 +10,8 @@ Defined in: [rxio-model-react/src/entity-form/entity-form.tsx:161](https://githu
 
 ## Parameters
 
-| Parameter           | Type                                                                   |
-| ------------------- | ---------------------------------------------------------------------- |
+| Parameter           | Type                                                                     |
+| ------------------- | ------------------------------------------------------------------------ |
 | `__namedParameters` | [`EntityFormProps`](/api/rxio-model-react/interfaces/EntityFormProps.md) |
 
 ## Returns

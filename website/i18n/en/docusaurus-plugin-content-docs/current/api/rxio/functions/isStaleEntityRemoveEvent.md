@@ -16,14 +16,14 @@ DELETE 事件没有 `patch`，但 `inversePatch` 是删除前的完整快照（�
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type                                                                                                  | Description                               |
-| --------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Parameter | Type                                                                                                    | Description                               |
+| --------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md)                                                                     | RxDB 实例，用于解析实体类型与读取实体缓存 |
 | `event`   | [`RxDBEntityLocalRemovedEventData`](/api/rxio/interfaces/RxDBEntityLocalRemovedEventData.md)&lt;`T`&gt; | 本地实体删除事件                          |
 

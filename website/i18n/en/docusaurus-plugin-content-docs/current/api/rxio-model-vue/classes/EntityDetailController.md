@@ -16,8 +16,8 @@ Defined in: [rxio-model/dist/entity-detail/headless.d.ts:30](https://github.com/
 
 #### Parameters
 
-| Parameter | Type                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------ |
+| Parameter | Type                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------- |
 | `options` | [`EntityDetailControllerOptions`](/api/rxio-model-vue/interfaces/EntityDetailControllerOptions.md) |
 
 #### Returns

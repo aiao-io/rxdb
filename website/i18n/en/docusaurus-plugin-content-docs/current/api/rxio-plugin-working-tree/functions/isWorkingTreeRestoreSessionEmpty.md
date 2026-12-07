@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/async-state.ts:301](https
 
 ## Parameters
 
-| Parameter | Type                                                                                                                    |
-| --------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `session` | \| [`WorkingTreeRestoreSessionInfo`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md) \| `null` |
 
 ## Returns

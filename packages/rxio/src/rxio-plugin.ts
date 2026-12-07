@@ -1,6 +1,6 @@
 import type { LifecycleScope } from '@aiao/utils';
-import type { RxDBSystemContribution } from './rxio-plugin-system.js';
 import { RxDB } from './RxDB.js';
+import type { RxDBSystemContribution } from './rxio-plugin-system.js';
 import type { WorktreeTableSet } from './system/worktree-table-set.js';
 import type { TransactionExecutor } from './transaction/transaction-executor.interface.js';
 

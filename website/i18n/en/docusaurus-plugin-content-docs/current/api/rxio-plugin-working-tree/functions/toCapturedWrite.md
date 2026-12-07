@@ -10,10 +10,10 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:138](h
 
 ## Parameters
 
-| Parameter | Type                                                                                   | Description                             |
-| --------- | -------------------------------------------------------------------------------------- | --------------------------------------- |
+| Parameter | Type                                                                                     | Description                             |
+| --------- | ---------------------------------------------------------------------------------------- | --------------------------------------- |
 | `change`  | [`ChangeCaptureSource`](/api/rxio-plugin-working-tree/interfaces/ChangeCaptureSource.md) | 变更日志列集                            |
-| `unitId`  | `string`                                                                               | 本次原子边界的单元 id；整事务共用同一个 |
+| `unitId`  | `string`                                                                                 | 本次原子边界的单元 id；整事务共用同一个 |
 | `origin`  | [`WriteEntryOrigin`](/api/rxio-plugin-working-tree/type-aliases/WriteEntryOrigin.md)     | 该写的来源                              |
 
 ## Returns

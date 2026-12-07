@@ -76,8 +76,8 @@ Defined in: [rxio-model-react/src/query-builder/value-input/value-input.tsx:49](
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                            |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                              |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `where`   | \| [`QueryBuilderRuleGroup`](/api/rxio-model-react/interfaces/QueryBuilderRuleGroup.md)&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `undefined` |
 
 #### Returns

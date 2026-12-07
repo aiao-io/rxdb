@@ -61,7 +61,7 @@ The archive begins with a manifest (`RxDBBackupManifest`); compatibility is vali
 
 | field                                                  | content                                                                                     | on restore                                      |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `format` / `formatVersion`                             | `rxio-backup` / `1`                                                                           | must match verbatim                             |
+| `format` / `formatVersion`                             | `rxio-backup` / `1`                                                                         | must match verbatim                             |
 | `scope`                                                | declaration of database and external file coverage                                          | validated                                       |
 | `adapter.name`                                         | adapter id, e.g. `pglite`                                                                   | equal                                           |
 | `adapter.engine` / `adapter.engineCompatibility`       | engine and data compatibility keys (`sqlite` / `sqlite-3`, `postgres` / `postgres-<major>`) | equal                                           |
@@ -332,10 +332,10 @@ From `@aiao/rxio` (archive container and error classification, shared by both en
 | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `RxDBBackupError` / `isRxDBBackupError(error, code?)` / `RxDBBackupErrorCode` | stable error classification; branch on `code` only, `message` is human-readable only                  |
 | `RxDBBackupArchiveWriter` / `RxDBBackupArchiveReader`                         | streaming archive writer / reader; call order `writeManifest` → `beginEntry` / `writeData` → `finish` |
-| `RXIO_BACKUP_CHUNK_SIZE`                                                        | `64 * 1024`                                                                                           |
+| `RXIO_BACKUP_CHUNK_SIZE`                                                      | `64 * 1024`                                                                                           |
 | `parseRxDBBackupManifest` / `assertRxDBBackupCompatible`                      | manifest validation and compatibility decision                                                        |
 | `computeRxDBSchemaFingerprint`                                                | `(entities: readonly EntityType[]) => string`                                                         |
-| `RXIO_BACKUP_FORMAT` / `RXIO_BACKUP_FORMAT_VERSION` / `RXIO_BACKUP_SCOPE`           | `'rxio-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`                           |
+| `RXIO_BACKUP_FORMAT` / `RXIO_BACKUP_FORMAT_VERSION` / `RXIO_BACKUP_SCOPE`     | `'rxio-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`                         |
 
 ## Boundaries and guarantees
 

@@ -14,9 +14,9 @@ import {
   SyncType,
   type EntityRelationManyToManyMetadata
 } from '../../entity/metadata-options.interface.js';
+import { RxDB } from '../../RxDB.js';
 import type { IRxDBAdapter } from '../../rxio-adapter.js';
 import { getEntityMetadata } from '../../rxio-utils.js';
-import { RxDB } from '../../RxDB.js';
 import { registerRxDBTeardown } from '../fixtures/rxio-lifecycle.js';
 
 const { trackRxDB } = registerRxDBTeardown();

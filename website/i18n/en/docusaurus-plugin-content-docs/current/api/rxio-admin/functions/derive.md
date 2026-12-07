@@ -10,10 +10,10 @@ Defined in: [store.ts:92](https://github.com/aiao-io/rxio/blob/167a80d18ca198420
 
 ## Type Parameters
 
-| Type Parameter                                                                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-s"></a> `S` _extends_ readonly [`ReadableStore`](/api/rxio-admin/interfaces/ReadableStore.md)&lt;`unknown`&gt;[] |
-| <a id="type-parameter-r"></a> `R`                                                                                                    |
+| <a id="type-parameter-r"></a> `R`                                                                                                      |
 
 ## Parameters
 

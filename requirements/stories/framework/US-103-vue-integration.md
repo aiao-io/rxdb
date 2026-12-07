@@ -28,7 +28,7 @@ tags: [framework, vue]
 | 5   | `useGet/useFindOne/useFindOneOrFail/useFindAll/useCount` | 调用                                        | 均可用                         | ✅   |
 | 6   | `useFindByCursor` composable                             | 游标分页                                    | 返回正确的分页数据             | ✅   |
 | 7   | `InfiniteScroll` composable                              | 滚动到底部                                  | 自动加载下一页                 | ✅   |
-| 8   | Graph composables；Tree 在 `rxio-plugin-tree-vue`          | 使用树形/图数据实体                         | 提供对应 API                   | ✅   |
+| 8   | Graph composables；Tree 在 `rxio-plugin-tree-vue`        | 使用树形/图数据实体                         | 提供对应 API                   | ✅   |
 | 9   | 返回 `RxDBResource<T>`                                   | 与 Angular/React 对比                       | 接口完全一致                   | ✅   |
 | 10  | `provideRxDB` 收 `RxDBSource`                            | 传实例 / Promise / 工厂                     | 三端接受同一联合类型           | ✅   |
 | 11  | 数据库尚未就绪                                           | `useRxDB()` / `useRxDBOptional()`           | 前者抛错、后者返回 `undefined` | ✅   |

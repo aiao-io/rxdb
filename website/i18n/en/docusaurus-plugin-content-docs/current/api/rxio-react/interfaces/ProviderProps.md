@@ -19,8 +19,8 @@ RRE-008：`db` 是**必填**。早先声明为可选，`<RxDBProvider>` 因此�
 
 ## Type Parameters
 
-| Type Parameter                                                                |
-| ----------------------------------------------------------------------------- |
+| Type Parameter                                                                  |
+| ------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rxio/classes/RxDB.md) |
 
 ## Properties

@@ -10,8 +10,8 @@ Defined in: [catalog.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca1984
 
 ## Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
+| Parameter | Type                                                            |
+| --------- | --------------------------------------------------------------- |
 | `catalog` | [`MessageCatalog`](/api/rxio-i18n/interfaces/MessageCatalog.md) |
 
 ## Returns

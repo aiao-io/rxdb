@@ -25,8 +25,8 @@ import {
   assertClaimedCapabilities,
   capabilityWatermarkName,
   parseCapabilityWatermark,
-  RXIO_CAPABILITY_WATERMARK_PREFIX,
   RxDB,
+  RXIO_CAPABILITY_WATERMARK_PREFIX,
   SyncType,
   UnclaimedRxDBCapabilityError
 } from '@aiao/rxio';

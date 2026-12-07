@@ -129,9 +129,9 @@ Defined in: [rxio-plugin-replay/src/types.ts:113](https://github.com/aiao-io/rxi
 
 #### Parameters
 
-| Parameter   | Type                                                                       |
-| ----------- | -------------------------------------------------------------------------- |
-| `sessionId` | `string`                                                                   |
+| Parameter   | Type                                                                         |
+| ----------- | ---------------------------------------------------------------------------- |
+| `sessionId` | `string`                                                                     |
 | `range?`    | [`ReplayEventRange`](/api/rxio-plugin-replay/interfaces/ReplayEventRange.md) |
 
 #### Returns

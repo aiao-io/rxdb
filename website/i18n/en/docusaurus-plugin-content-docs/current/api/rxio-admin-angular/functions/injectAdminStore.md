@@ -17,8 +17,8 @@ Defined in: [rxio-admin-angular/src/context.ts:61](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type                                                                    | Description              |
-| --------- | ----------------------------------------------------------------------- | ------------------------ |
+| Parameter | Type                                                                      | Description              |
+| --------- | ------------------------------------------------------------------------- | ------------------------ |
 | `store`   | [`ReadableStore`](/api/rxio-admin/interfaces/ReadableStore.md)&lt;`T`&gt; | 外壳暴露的任一可读存储。 |
 
 ## Returns

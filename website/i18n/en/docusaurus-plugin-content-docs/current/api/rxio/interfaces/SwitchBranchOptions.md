@@ -61,8 +61,8 @@ Defined in: [rxio/src/rxio-adapter.ts:228](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter | Type                                                                             |
-| --------- | -------------------------------------------------------------------------------- |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
 | `context` | [`SwitchBranchPrepareContext`](/api/rxio/interfaces/SwitchBranchPrepareContext.md) |
 
 #### Returns

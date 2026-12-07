@@ -10,15 +10,15 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-commands.ts:
 
 ## Type Parameters
 
-| Type Parameter                                                                                                                                       |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-__typek"></a> `K` _extends_ keyof [`WorkingTreeAsyncStates`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeAsyncStates.md) |
 
 ## Parameters
 
-| Parameter | Type                                                                                                |
-| --------- | --------------------------------------------------------------------------------------------------- |
-| `key`     | `K`                                                                                                 |
+| Parameter | Type                                                                                                  |
+| --------- | ----------------------------------------------------------------------------------------------------- |
+| `key`     | `K`                                                                                                   |
 | `state`   | [`WorkingTreeAsyncStates`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeAsyncStates.md)\[`K`\] |
 
 ## Returns

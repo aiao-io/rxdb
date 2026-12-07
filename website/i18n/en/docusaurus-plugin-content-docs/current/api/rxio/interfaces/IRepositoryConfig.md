@@ -17,8 +17,8 @@ IRepositoryConfig 统一注册配置
 
 ## Type Parameters
 
-| Type Parameter                                                                                                 | Default type                                                     |
-| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Type Parameter                                                                                                   | Default type                                                       |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | <a id="type-parameter-rt"></a> `RT` _extends_ [`RepositoryInstance`](/api/rxio/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rxio/interfaces/RepositoryInstance.md) |
 
 ## Properties
@@ -47,8 +47,8 @@ Defined in: [rxio/src/rxio.types.ts:56](https://github.com/aiao-io/rxio/blob/167
 
 #### Parameters
 
-| Parameter  | Type                                                       |
-| ---------- | ---------------------------------------------------------- |
+| Parameter  | Type                                                         |
+| ---------- | ------------------------------------------------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) |
 
 #### Returns

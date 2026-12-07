@@ -4,8 +4,8 @@
 
 ## Packages and entry points
 
-| Package                         | Main entry points                                                                             |
-| :------------------------------ | :-------------------------------------------------------------------------------------------- |
+| Package                           | Main entry points                                                                             |
+| :-------------------------------- | :-------------------------------------------------------------------------------------------- |
 | `@aiao/rxio-plugin-board`         | `Board`, `Column`, `Task`, `BoardLabel`, `TaskLabel`, domain services, `BoardShellController` |
 | `@aiao/rxio-plugin-board-angular` | `BoardViewComponent`, `BoardShellComponent`, `useBoard`                                       |
 | `@aiao/rxio-plugin-board-react`   | `BoardView`, `BoardShell`, `useBoard`                                                         |

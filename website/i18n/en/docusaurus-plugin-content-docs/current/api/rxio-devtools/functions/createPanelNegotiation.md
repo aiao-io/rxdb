@@ -10,8 +10,8 @@ Defined in: [v2/negotiation-panel.ts:281](https://github.com/aiao-io/rxio/blob/1
 
 ## Parameters
 
-| Parameter | Type                                                                                            | Description      |
-| --------- | ----------------------------------------------------------------------------------------------- | ---------------- |
+| Parameter | Type                                                                                              | Description      |
+| --------- | ------------------------------------------------------------------------------------------------- | ---------------- |
 | `ports`   | [`DevToolsPanelNegotiationPorts`](/api/rxio-devtools/interfaces/DevToolsPanelNegotiationPorts.md) | 收发回调与时钟。 |
 
 ## Returns

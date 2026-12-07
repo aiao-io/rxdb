@@ -10,8 +10,8 @@ Defined in: [v2/errors.ts:146](https://github.com/aiao-io/rxio/blob/167a80d18ca1
 
 ## Parameters
 
-| Parameter  | Type                                                                          | Description                         |
-| ---------- | ----------------------------------------------------------------------------- | ----------------------------------- |
+| Parameter  | Type                                                                            | Description                         |
+| ---------- | ------------------------------------------------------------------------------- | ----------------------------------- |
 | `code`     | [`DevToolsErrorCode`](/api/rxio-devtools/type-aliases/DevToolsErrorCode.md)     | 穷举联合中的错误码。                |
 | `options?` | [`DevToolsErrorOptions`](/api/rxio-devtools/interfaces/DevToolsErrorOptions.md) | 可选的 `retryable` 与脱敏 message。 |
 

@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/localized-metadata.d.ts:19](https://github.com/aiao
 
 ## Parameters
 
-| Parameter  | Type                                                                       | Description              |
-| ---------- | -------------------------------------------------------------------------- | ------------------------ |
+| Parameter  | Type                                                                         | Description              |
+| ---------- | ---------------------------------------------------------------------------- | ------------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                 | 表单所属的原实体元数据。 |
 | `fields`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md)[] | 已构造的表单字段。       |
 | `i18n?`    | [`ModelI18n`](/api/rxio-model-angular/interfaces/ModelI18n.md)               | 可检视目录的组件运行时。 |

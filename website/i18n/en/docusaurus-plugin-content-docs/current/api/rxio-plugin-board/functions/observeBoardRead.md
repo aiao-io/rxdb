@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-board/src/board-read.ts:113](https://github.com/aiao-io
 
 | Parameter | Type                                                                | Description             |
 | --------- | ------------------------------------------------------------------- | ----------------------- |
-| `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md)                                   | 已连接的看板实例        |
+| `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md)                                 | 已连接的看板实例        |
 | `boardId` | `` `${string}-${string}-${string}-${string}-${string}` `` \| `null` | 当前板，未选板时为 null |
 
 ## Returns

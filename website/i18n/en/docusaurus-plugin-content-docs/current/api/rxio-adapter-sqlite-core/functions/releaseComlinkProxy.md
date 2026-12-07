@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:232](https:/
 
 ## Parameters
 
-| Parameter | Type      | Description                                                                                                                                                                                        |
-| --------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type      | Description                                                                                                                                                                                            |
+| --------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `client`  | `unknown` | [wrapWithComlink](/api/rxio-adapter-sqlite-core/functions/wrapWithComlink.md) / [wrapWithComlinkEndpoint](/api/rxio-adapter-sqlite-core/functions/wrapWithComlinkEndpoint.md) 的返回值，或 `undefined` |
 
 ## Returns

@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.utils.ts:374](https://gith
 
 ## Parameters
 
-| Parameter  | Type                                                                                          | Description                                                                      |
-| ---------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                            | Description                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                    | 实体元数据                                                                       |
 | `entity`   | [`EntityData`](/api/rxio/type-aliases/EntityData.md)                                            | 实体对象                                                                         |
 | `opts?`    | [`EncryptionContext`](/api/rxio-adapter-sqlite-core/interfaces/EncryptionContext.md) & `object` | 可选加密上下文；当包含 keyring 时，会自动加密 `property.encrypted === true` 的列 |

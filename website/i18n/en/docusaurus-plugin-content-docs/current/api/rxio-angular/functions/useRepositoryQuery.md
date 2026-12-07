@@ -10,19 +10,19 @@ Defined in: [rxio-angular/src/hooks.ts:45](https://github.com/aiao-io/rxio/blob/
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
-| <a id="type-parameter-toptions"></a> `TOptions`                                                |
-| <a id="type-parameter-rt"></a> `RT`                                                            |
+| <a id="type-parameter-toptions"></a> `TOptions`                                                  |
+| <a id="type-parameter-rt"></a> `RT`                                                              |
 
 ## Parameters
 
-| Parameter      | Type                                                                         | Description                        |
-| -------------- | ---------------------------------------------------------------------------- | ---------------------------------- |
-| `EntityType`   | `T`                                                                          | 实体类型                           |
-| `method`       | `string`                                                                     | 仓库静态查询方法名                 |
-| `defaultValue` | `RT`                                                                         | 首次订阅前的默认值                 |
+| Parameter      | Type                                                                           | Description                        |
+| -------------- | ------------------------------------------------------------------------------ | ---------------------------------- |
+| `EntityType`   | `T`                                                                            | 实体类型                           |
+| `method`       | `string`                                                                       | 仓库静态查询方法名                 |
+| `defaultValue` | `RT`                                                                           | 首次订阅前的默认值                 |
 | `options`      | [`UseOptions`](/api/rxio-angular/type-aliases/UseOptions.md)&lt;`TOptions`&gt; | 查询参数或返回查询参数的响应式函数 |
 
 ## Returns

@@ -11,8 +11,8 @@ Defined in: [rxio-adapter-encrypted/dist/encrypt-patch.d.ts:19](https://github.c
 
 ## Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `args`    | [`PatchWalkArgs`](/api/rxio-adapter-encrypted/interfaces/PatchWalkArgs.md) |
 
 ## Returns

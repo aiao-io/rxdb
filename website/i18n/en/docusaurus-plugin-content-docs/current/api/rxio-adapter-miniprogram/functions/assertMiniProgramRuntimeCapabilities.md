@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-miniprogram/src/runtime-capabilities.ts:110](https://g
 
 ## Parameters
 
-| Parameter | Type                                                                                                                     |
-| --------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Parameter | Type                                                                                                                       |
+| --------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`MiniProgramRuntimeCapabilityOptions`](/api/rxio-adapter-miniprogram/type-aliases/MiniProgramRuntimeCapabilityOptions.md) |
 
 ## Returns

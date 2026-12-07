@@ -240,8 +240,8 @@ Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.compon
 
 #### Parameters
 
-| Parameter | Type                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `item`    | \| [`UIRule`](/api/rxio-model-angular/interfaces/UIRule.md) \| [`UIRuleGroup`](/api/rxio-model-angular/interfaces/UIRuleGroup.md) |
 
 #### Returns
@@ -262,8 +262,8 @@ Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.compon
 
 #### Parameters
 
-| Parameter | Type                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `item`    | \| [`UIRule`](/api/rxio-model-angular/interfaces/UIRule.md) \| [`UIRuleGroup`](/api/rxio-model-angular/interfaces/UIRuleGroup.md) |
 
 #### Returns
@@ -322,9 +322,9 @@ Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.compon
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
-| `itemId`  | `string`                                                               |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `itemId`  | `string`                                                                 |
 | `mode`    | [`QueryDropMode`](/api/rxio-model-angular/type-aliases/QueryDropMode.md) |
 
 #### Returns
@@ -345,8 +345,8 @@ Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.compon
 
 #### Parameters
 
-| Parameter | Type                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `item`    | \| [`UIRule`](/api/rxio-model-angular/interfaces/UIRule.md) \| [`UIRuleGroup`](/api/rxio-model-angular/interfaces/UIRuleGroup.md) |
 
 #### Returns
@@ -436,12 +436,12 @@ Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.compon
 
 #### Parameters
 
-| Parameter | Type                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `event`   | `DragEvent`                                                                                                                   |
+| Parameter | Type                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `event`   | `DragEvent`                                                                                                                       |
 | `item`    | \| [`UIRule`](/api/rxio-model-angular/interfaces/UIRule.md) \| [`UIRuleGroup`](/api/rxio-model-angular/interfaces/UIRuleGroup.md) |
-| `index`   | `number`                                                                                                                      |
-| `isGroup` | `boolean`                                                                                                                     |
+| `index`   | `number`                                                                                                                          |
+| `isGroup` | `boolean`                                                                                                                         |
 
 #### Returns
 
@@ -459,9 +459,9 @@ Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.compon
 
 #### Parameters
 
-| Parameter | Type                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `event`   | `DragEvent`                                                                                                                   |
+| Parameter | Type                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `event`   | `DragEvent`                                                                                                                       |
 | `item`    | \| [`UIRule`](/api/rxio-model-angular/interfaces/UIRule.md) \| [`UIRuleGroup`](/api/rxio-model-angular/interfaces/UIRuleGroup.md) |
 
 #### Returns
@@ -485,12 +485,12 @@ Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.compon
 
 #### Parameters
 
-| Parameter     | Type                                                                                                                          |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `event`       | `DragEvent`                                                                                                                   |
+| Parameter     | Type                                                                                                                              |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `event`       | `DragEvent`                                                                                                                       |
 | `targetItem`  | \| [`UIRule`](/api/rxio-model-angular/interfaces/UIRule.md) \| [`UIRuleGroup`](/api/rxio-model-angular/interfaces/UIRuleGroup.md) |
-| `targetIndex` | `number`                                                                                                                      |
-| `isGroup`     | `boolean`                                                                                                                     |
+| `targetIndex` | `number`                                                                                                                          |
+| `isGroup`     | `boolean`                                                                                                                         |
 
 #### Returns
 
@@ -548,10 +548,10 @@ Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.compon
 
 #### Parameters
 
-| Parameter       | Type                                                                                                      |
-| --------------- | --------------------------------------------------------------------------------------------------------- |
+| Parameter       | Type                                                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
 | `event`         | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRule`](/api/rxio-model-angular/interfaces/UIRule.md)&gt;; \} |
-| `event.id`      | `string`                                                                                                  |
+| `event.id`      | `string`                                                                                                    |
 | `event.updates` | `Partial`&lt;[`UIRule`](/api/rxio-model-angular/interfaces/UIRule.md)&gt;                                   |
 
 #### Returns
@@ -608,8 +608,8 @@ Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.compon
 
 #### Parameters
 
-| Parameter | Type                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `item`    | \| [`UIRule`](/api/rxio-model-angular/interfaces/UIRule.md) \| [`UIRuleGroup`](/api/rxio-model-angular/interfaces/UIRuleGroup.md) |
 
 #### Returns

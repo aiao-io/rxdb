@@ -10,8 +10,8 @@ Defined in: [rxio/src/system/migration.ts:310](https://github.com/aiao-io/rxio/b
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description                                                                        |
-| --------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Parameter | Type                                                                       | Description                                                                          |
+| --------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `state`   | [`RxDBSystemVersionState`](/api/rxio/interfaces/RxDBSystemVersionState.md) | [getRxDBSystemVersionState](/api/rxio/functions/getRxDBSystemVersionState.md) 的结果 |
 
 ## Returns

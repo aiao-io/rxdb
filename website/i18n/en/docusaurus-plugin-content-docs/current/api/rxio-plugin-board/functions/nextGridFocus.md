@@ -10,10 +10,10 @@ Defined in: [rxio-plugin-board/src/keyboard.ts:47](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter   | Type                                                                               |
-| ----------- | ---------------------------------------------------------------------------------- |
+| Parameter   | Type                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------ |
 | `columns`   | readonly [`BoardGridColumn`](/api/rxio-plugin-board/interfaces/BoardGridColumn.md)[] |
-| `currentId` | `` `${string}-${string}-${string}-${string}-${string}` ``                          |
+| `currentId` | `` `${string}-${string}-${string}-${string}-${string}` ``                            |
 | `direction` | [`BoardGridDirection`](/api/rxio-plugin-board/type-aliases/BoardGridDirection.md)    |
 
 ## Returns

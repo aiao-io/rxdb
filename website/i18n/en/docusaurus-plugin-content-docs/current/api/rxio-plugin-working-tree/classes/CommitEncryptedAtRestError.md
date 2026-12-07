@@ -42,14 +42,14 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-codec.ts:152](https://gi
 
 #### Parameters
 
-| Parameter   | Type                                                                                                     | Description                                                                                               |
-| ----------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `namespace` | `string`                                                                                                 | 目标实体的命名空间                                                                                        |
-| `entity`    | `string`                                                                                                 | 目标实体名                                                                                                |
-| `entityId`  | `string`                                                                                                 | 目标实体主键                                                                                              |
-| `unitId`    | `string`                                                                                                 | 命中处所属的变更单元                                                                                      |
-| `column`    | [`CommitPatchColumn`](/api/rxio-plugin-working-tree/type-aliases/CommitPatchColumn.md)                     | 命中处所在的列                                                                                            |
-| `property`  | `string`                                                                                                 | 命中处的加密属性名                                                                                        |
+| Parameter   | Type                                                                                                       | Description                                                                                                 |
+| ----------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `namespace` | `string`                                                                                                   | 目标实体的命名空间                                                                                          |
+| `entity`    | `string`                                                                                                   | 目标实体名                                                                                                  |
+| `entityId`  | `string`                                                                                                   | 目标实体主键                                                                                                |
+| `unitId`    | `string`                                                                                                   | 命中处所属的变更单元                                                                                        |
+| `column`    | [`CommitPatchColumn`](/api/rxio-plugin-working-tree/type-aliases/CommitPatchColumn.md)                     | 命中处所在的列                                                                                              |
+| `property`  | `string`                                                                                                   | 命中处的加密属性名                                                                                          |
 | `reason`    | [`CommitEncryptedAtRestReason`](/api/rxio-plugin-working-tree/type-aliases/CommitEncryptedAtRestReason.md) | 见 [CommitEncryptedAtRestReason](/api/rxio-plugin-working-tree/type-aliases/CommitEncryptedAtRestReason.md) |
 
 #### Returns

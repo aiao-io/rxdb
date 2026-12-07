@@ -10,15 +10,15 @@ Defined in: [rxio-react/src/useInfiniteScroll.ts:106](https://github.com/aiao-io
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                               |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `EntityType` | `T`                                                                                                                                                                |
+| Parameter    | Type                                                                                                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EntityType` | `T`                                                                                                                                                                    |
 | `options`    | [`UseOptions`](/api/rxio-react/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"findByCursorOptions"`&gt;&gt; |
 
 ## Returns

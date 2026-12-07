@@ -131,15 +131,15 @@ tags: [ui, headless, rxio-model, cross-framework, customization]
 
 以下是预计涉及范围，表示待实现职责，不表示功能已经交付。
 
-| 阶段 | 路径                                              | 预计职责                                       |
-| ---- | ------------------------------------------------- | ---------------------------------------------- |
+| 阶段 | 路径                                                | 预计职责                                       |
+| ---- | --------------------------------------------------- | ---------------------------------------------- |
 | A～C | `packages/rxio-model/`                              | 共享 headless 契约与领域状态转换、展示依赖边界 |
 | A～C | `packages/rxio-model-angular/`                      | Angular 绑定及默认组件复用                     |
 | A～C | `packages/rxio-model-react/`                        | React 绑定及默认组件复用                       |
 | A～C | `packages/rxio-model-vue/`                          | Vue 绑定及默认组件复用                         |
-| A～D | 各包现有测试目录及公开包消费验证                  | 状态契约、三端对拍、生命周期、兼容性和依赖隔离 |
+| A～D | 各包现有测试目录及公开包消费验证                    | 状态契约、三端对拍、生命周期、兼容性和依赖隔离 |
 | D    | `apps/dev-rxio-{angular,react,vue}/` 或独立消费夹具 | 自定义展示与默认 UI 两种路径的验证             |
-| D    | `website/docs/entity-model/` 及相关包 README      | 接入说明与迁移指南                             |
+| D    | `website/docs/entity-model/` 及相关包 README        | 接入说明与迁移指南                             |
 
 ## References
 

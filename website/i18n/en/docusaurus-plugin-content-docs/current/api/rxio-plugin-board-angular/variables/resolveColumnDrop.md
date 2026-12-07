@@ -18,12 +18,12 @@ Defined in: [rxio-plugin-board/dist/drop-resolution.d.ts:86](https://github.com/
 
 ## Parameters
 
-| Parameter   | Type                                                                             |
-| ----------- | -------------------------------------------------------------------------------- |
+| Parameter   | Type                                                                               |
+| ----------- | ---------------------------------------------------------------------------------- |
 | `columns`   | readonly [`ColumnDropView`](/api/rxio-plugin-board/interfaces/ColumnDropView.md)[] |
 | `columnIds` | readonly [`UUID`](/api/rxio/type-aliases/UUID.md)[]                                |
 | `movedId`   | [`UUID`](/api/rxio/type-aliases/UUID.md)                                           |
-| `x`         | `number`                                                                         |
+| `x`         | `number`                                                                           |
 
 ## Returns
 

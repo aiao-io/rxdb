@@ -10,8 +10,8 @@ Defined in: [tabs/tabs-ops.ts:174](https://github.com/aiao-io/rxio/blob/167a80d1
 
 ## Parameters
 
-| Parameter | Type                                                 | Description |
-| --------- | ---------------------------------------------------- | ----------- |
+| Parameter | Type                                                   | Description |
+| --------- | ------------------------------------------------------ | ----------- |
 | `state`   | [`TabsState`](/api/rxio-admin/interfaces/TabsState.md) | 当前状态。  |
 
 ## Returns

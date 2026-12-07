@@ -2,9 +2,9 @@ import { EntityType } from '../entity/entity.interface.js';
 import { PropertyType, RelationKind } from '../entity/metadata-options.interface.js';
 import { EntityMetadata } from '../entity/metadata.interface.js';
 import { RuleGroup } from '../repository/query.interface.js';
-import { tryGetEntityMetadata } from '../rxio-utils.js';
 import { RxDB } from '../RxDB.js';
 import { RxDBError } from '../RxDBError.js';
+import { tryGetEntityMetadata } from '../rxio-utils.js';
 
 interface DependencyRule {
   field: string;

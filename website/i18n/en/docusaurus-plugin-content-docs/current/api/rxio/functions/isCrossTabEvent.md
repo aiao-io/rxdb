@@ -10,8 +10,8 @@ Defined in: [rxio/src/rxio-events.ts:735](https://github.com/aiao-io/rxio/blob/1
 
 ## Parameters
 
-| Parameter | Type                                             | Description  |
-| --------- | ------------------------------------------------ | ------------ |
+| Parameter | Type                                               | Description  |
+| --------- | -------------------------------------------------- | ------------ |
 | `event`   | [`RxDBEvent`](/api/rxio/type-aliases/RxDBEvent.md) | 待判定的事件 |
 
 ## Returns

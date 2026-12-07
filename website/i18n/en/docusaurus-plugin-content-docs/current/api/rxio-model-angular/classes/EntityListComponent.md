@@ -830,8 +830,8 @@ Defined in: [rxio-model-angular/src/entity-list/entity-list.component.ts:754](ht
 
 #### Parameters
 
-| Parameter   | Type                                                                       |
-| ----------- | -------------------------------------------------------------------------- |
+| Parameter   | Type                                                                         |
+| ----------- | ---------------------------------------------------------------------------- |
 | `mutations` | [`BatchChangeItem`](/api/rxio-model-angular/interfaces/BatchChangeItem.md)[] |
 
 #### Returns
@@ -850,8 +850,8 @@ Defined in: [rxio-model-angular/src/entity-list/entity-list.component.ts:679](ht
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `event`   | [`CellChangeEvent`](/api/rxio-model-angular/interfaces/CellChangeEvent.md) |
 
 #### Returns
@@ -870,10 +870,10 @@ Defined in: [rxio-model-angular/src/entity-list/entity-list.component.ts:709](ht
 
 #### Parameters
 
-| Parameter      | Type                                                                                                            |
-| -------------- | --------------------------------------------------------------------------------------------------------------- |
+| Parameter      | Type                                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `event`        | \{ `name`: `string`; `record`: [`EntityTableRecord`](/api/rxio-model-angular/interfaces/EntityTableRecord.md); \} |
-| `event.name`   | `string`                                                                                                        |
+| `event.name`   | `string`                                                                                                          |
 | `event.record` | [`EntityTableRecord`](/api/rxio-model-angular/interfaces/EntityTableRecord.md)                                    |
 
 #### Returns
@@ -912,8 +912,8 @@ Defined in: [rxio-model-angular/src/entity-list/entity-list.component.ts:827](ht
 
 #### Parameters
 
-| Parameter  | Type                                                                       |
-| ---------- | -------------------------------------------------------------------------- |
+| Parameter  | Type                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
 | `entities` | [`EntityInstance`](/api/rxio-model-angular/type-aliases/EntityInstance.md)[] |
 
 #### Returns
@@ -952,8 +952,8 @@ Defined in: [rxio-model-angular/src/entity-list/entity-list.component.ts:750](ht
 
 #### Parameters
 
-| Parameter | Type                                                                         |
-| --------- | ---------------------------------------------------------------------------- |
+| Parameter | Type                                                                           |
+| --------- | ------------------------------------------------------------------------------ |
 | `event`   | [`EntityTableRecord`](/api/rxio-model-angular/interfaces/EntityTableRecord.md) |
 
 #### Returns
@@ -974,8 +974,8 @@ Defined in: [rxio-model-angular/src/entity-list/entity-list.component.ts:871](ht
 
 #### Parameters
 
-| Parameter | Type                                                               |
-| --------- | ------------------------------------------------------------------ |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
 | `move`    | [`RowMoveEvent`](/api/rxio-model-angular/interfaces/RowMoveEvent.md) |
 
 #### Returns
@@ -1018,8 +1018,8 @@ Defined in: [rxio-model-angular/src/entity-list/entity-list.component.ts:675](ht
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
+| Parameter | Type                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
 | `result`  | [`ValidationResult`](/api/rxio-model-angular/interfaces/ValidationResult.md) |
 
 #### Returns
@@ -1040,8 +1040,8 @@ Defined in: [rxio-model-angular/src/entity-list/entity-list.component.ts:884](ht
 
 #### Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
 | `value`   | [`ListViewState`](/api/rxio-model-angular/interfaces/ListViewState.md) |
 
 #### Returns

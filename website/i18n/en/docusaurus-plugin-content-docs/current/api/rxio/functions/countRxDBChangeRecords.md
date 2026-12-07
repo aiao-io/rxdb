@@ -10,16 +10,16 @@ Defined in: [rxio/src/sync-contract/change-records.ts:44](https://github.com/aia
 
 ## Type Parameters
 
-| Type Parameter                                                                                           |
-| -------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                             |
+| ---------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-w"></a> `W` _extends_ [`RxDBChangeWhere`](/api/rxio/type-aliases/RxDBChangeWhere.md) |
 
 ## Parameters
 
-| Parameter | Type                                                                        | Description    |
-| --------- | --------------------------------------------------------------------------- | -------------- |
+| Parameter | Type                                                                          | Description    |
+| --------- | ----------------------------------------------------------------------------- | -------------- |
 | `count`   | [`RxDBChangeCounter`](/api/rxio/type-aliases/RxDBChangeCounter.md)&lt;`W`&gt; | 按条件数变更行 |
-| `where`   | `W`                                                                         | 要数的那批变更 |
+| `where`   | `W`                                                                           | 要数的那批变更 |
 
 ## Returns
 

@@ -19,8 +19,8 @@ RxDB 实体实例（用于 CRUD 操作）。
 
 ## Properties
 
-| Property                      | Modifier   | Type     | Defined in                                    |
-| ----------------------------- | ---------- | -------- | --------------------------------------------- |
+| Property                      | Modifier   | Type     | Defined in                                      |
+| ----------------------------- | ---------- | -------- | ----------------------------------------------- |
 | <a id="property-id"></a> `id` | `readonly` | `string` | packages/rxio-model/src/entity-list/types.ts:14 |
 
 ## Methods

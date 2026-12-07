@@ -130,7 +130,7 @@ US-209 AC#8 问的是「`@aiao/rxio-adapter-miniprogram/runtime` 的 11 个导�
 | 方案                             | 做法                                                   | 主要风险                                                                                         |
 | -------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | `exports` 的 `@aiao/source` 条件 | 给 4 个缺失入口补上该条件，扫描器直接读 `package.json` | 需要确认补的条件不改变运行时解析（该条件已在 `tsconfig.base.json` 的 `customConditions` 中启用） |
-| `tsconfig.base.json` › `paths`   | 给 4 个缺失入口补上 path 映射，扫描器读 paths          | paths 与 `exports` 是两份清单，仍可能各自漂移；且 paths 已被 `rxio-test` 用来指向 `dist`           |
+| `tsconfig.base.json` › `paths`   | 给 4 个缺失入口补上 path 映射，扫描器读 paths          | paths 与 `exports` 是两份清单，仍可能各自漂移；且 paths 已被 `rxio-test` 用来指向 `dist`         |
 
 推荐前者：`subpath-inventory.mjs` 已经在读 `package.json` 的 `exports`，声明与入口同处一地不会分家；
 且 `--check` 天然能断言「有导出表面的入口必须有 `@aiao/source`」，把漂移拦在源头。

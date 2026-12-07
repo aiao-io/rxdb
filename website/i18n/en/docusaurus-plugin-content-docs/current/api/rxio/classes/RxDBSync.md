@@ -284,8 +284,8 @@ Defined in: [rxio/src/system/sync.ts:233](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                              |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                  |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`CountOptions`](/api/rxio/interfaces/CountOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](/api/rxio/type-aliases/RxDBSyncRuleGroup.md)&gt; |
 
 #### Returns
@@ -304,8 +304,8 @@ Defined in: [rxio/src/system/sync.ts:213](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                    |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindOptions`](/api/rxio/interfaces/FindOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](/api/rxio/type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](/api/rxio/type-aliases/RxDBSyncOrderByField.md)&gt; |
 
 #### Returns
@@ -324,8 +324,8 @@ Defined in: [rxio/src/system/sync.ts:217](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                                                                                |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindAllOptions`](/api/rxio/interfaces/FindAllOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](/api/rxio/type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](/api/rxio/type-aliases/RxDBSyncOrderByField.md)&gt; |
 
 #### Returns
@@ -344,8 +344,8 @@ Defined in: [rxio/src/system/sync.ts:229](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                    |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindByCursorOptions`](/api/rxio/interfaces/FindByCursorOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](/api/rxio/type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](/api/rxio/type-aliases/RxDBSyncOrderByField.md)&gt; |
 
 #### Returns
@@ -364,8 +364,8 @@ Defined in: [rxio/src/system/sync.ts:221](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                                                                                |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindOneOptions`](/api/rxio/interfaces/FindOneOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](/api/rxio/type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](/api/rxio/type-aliases/RxDBSyncOrderByField.md)&gt; |
 
 #### Returns
@@ -384,8 +384,8 @@ Defined in: [rxio/src/system/sync.ts:225](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                                                                                            |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindOneOrFailOptions`](/api/rxio/interfaces/FindOneOrFailOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](/api/rxio/type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](/api/rxio/type-aliases/RxDBSyncOrderByField.md)&gt; |
 
 #### Returns

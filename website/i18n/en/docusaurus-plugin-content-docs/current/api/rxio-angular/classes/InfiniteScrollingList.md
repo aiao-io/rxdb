@@ -21,8 +21,8 @@ Defined in: [rxio-angular/src/InfiniteScrollingList.ts:99](https://github.com/ai
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Description    |
-| ---------------------------------------------------------------------------------------------- | -------------- |
+| Type Parameter                                                                                   | Description    |
+| ------------------------------------------------------------------------------------------------ | -------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体构造器类型 |
 
 ## Constructors
@@ -41,10 +41,10 @@ Defined in: [rxio-angular/src/InfiniteScrollingList.ts:138](https://github.com/a
 
 #### Parameters
 
-| Parameter    | Type                                                                                        | Description                                                        |
-| ------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Parameter    | Type                                                                                          | Description                                                        |
+| ------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `rxdb`       | [`RxDB`](/api/rxio/classes/RxDB.md)                                                           | RxDB 实例                                                          |
-| `EntityType` | `T`                                                                                         | 实体构造器                                                         |
+| `EntityType` | `T`                                                                                           | 实体构造器                                                         |
 | `options`    | [`InfiniteScrollOptions`](/api/rxio-angular/type-aliases/InfiniteScrollOptions.md)&lt;`T`&gt; | 游标分页选项；传函数时为响应式读取器，选项变化会自动重置并重新加载 |
 
 #### Returns

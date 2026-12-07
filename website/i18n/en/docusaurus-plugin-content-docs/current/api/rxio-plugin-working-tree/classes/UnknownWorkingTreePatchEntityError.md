@@ -28,8 +28,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.
 
 #### Parameters
 
-| Parameter | Type                                                                                         | Description                        |
-| --------- | -------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Parameter | Type                                                                                           | Description                        |
+| --------- | ---------------------------------------------------------------------------------------------- | ---------------------------------- |
 | `target`  | [`WorkingTreePatchTarget`](/api/rxio-plugin-working-tree/interfaces/WorkingTreePatchTarget.md) | 行上的 `namespace` / `entity` 两列 |
 
 #### Returns

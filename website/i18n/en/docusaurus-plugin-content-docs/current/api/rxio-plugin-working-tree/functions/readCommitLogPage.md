@@ -10,10 +10,10 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:131](https://gith
 
 ## Parameters
 
-| Parameter  | Type                                                                             | Description                                                                       |
-| ---------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)               | 调用方那个事务的执行器；本函数**不自己开事务**                                    |
-| `branchId` | `string`                                                                         | 要读的分支；调用方（门面）从 active 分支令牌取                                    |
+| Parameter  | Type                                                                               | Description                                                                         |
+| ---------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)               | 调用方那个事务的执行器；本函数**不自己开事务**                                      |
+| `branchId` | `string`                                                                           | 要读的分支；调用方（门面）从 active 分支令牌取                                      |
 | `options?` | [`CommitLogOptions`](/api/rxio-plugin-working-tree/interfaces/CommitLogOptions.md) | 见 [CommitLogOptions](/api/rxio-plugin-working-tree/interfaces/CommitLogOptions.md) |
 
 ## Returns

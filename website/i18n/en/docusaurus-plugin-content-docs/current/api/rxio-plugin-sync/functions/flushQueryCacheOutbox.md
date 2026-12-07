@@ -10,13 +10,13 @@ Defined in: [rxio-plugin-sync/src/query-cache-outbox.ts:239](https://github.com/
 
 ## Parameters
 
-| Parameter                   | Type                                                                                     | Description                                                                          |
-| --------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `rxdb`                      | [`RxDB`](/api/rxio/classes/RxDB.md)                                                        | RxDB 实例，用来取分支、本地/远端适配器与实体配置                                     |
-| `namespace`                 | `string`                                                                                 | 实体命名空间                                                                         |
-| `entity`                    | `string`                                                                                 | 实体名                                                                               |
+| Parameter                   | Type                                                                                       | Description                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `rxdb`                      | [`RxDB`](/api/rxio/classes/RxDB.md)                                                        | RxDB 实例，用来取分支、本地/远端适配器与实体配置                                       |
+| `namespace`                 | `string`                                                                                   | 实体命名空间                                                                           |
+| `entity`                    | `string`                                                                                   | 实体名                                                                                 |
 | `options?`                  | \{ `conflictResolver?`: [`ConflictResolver`](/api/rxio/interfaces/ConflictResolver.md); \} | 可选的冲突解决器；默认 [LWWConflictResolver](/api/rxio/classes/LWWConflictResolver.md) |
-| `options.conflictResolver?` | [`ConflictResolver`](/api/rxio/interfaces/ConflictResolver.md)                             | -                                                                                    |
+| `options.conflictResolver?` | [`ConflictResolver`](/api/rxio/interfaces/ConflictResolver.md)                             | -                                                                                      |
 
 ## Returns
 

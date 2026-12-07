@@ -16,9 +16,9 @@ Defined in: [rxio-react/src/use-entity-change.ts:102](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter  | Type                                                                     | Description                                                               |
-| ---------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| `entity`   | `T` \| `undefined`                                                       | 要监听的实体实例；为 `undefined` 时不建立订阅                             |
+| Parameter  | Type                                                                       | Description                                                                 |
+| ---------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `entity`   | `T` \| `undefined`                                                         | 要监听的实体实例；为 `undefined` 时不建立订阅                               |
 | `options?` | [`EntityChangeOptions`](/api/rxio-react/interfaces/EntityChangeOptions.md) | 见 [EntityChangeOptions](/api/rxio-react/interfaces/EntityChangeOptions.md) |
 
 ## Returns

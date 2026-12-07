@@ -17,6 +17,6 @@ Defined in: [rxio-model/dist/entity-list/headless.d.ts:79](https://github.com/ai
 
 ## Type Parameters
 
-| Type Parameter                                                                                                     | Default type                                                           |
-| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Type Parameter                                                                                                       | Default type                                                             |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rxio-model-react/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rxio-model-react/type-aliases/EntityInstance.md) |

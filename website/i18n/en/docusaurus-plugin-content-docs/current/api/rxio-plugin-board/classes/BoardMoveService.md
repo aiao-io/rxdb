@@ -28,8 +28,8 @@ Defined in: [rxio-plugin-board/src/move-service.ts:22](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter  | Type                                                                            |
-| ---------- | ------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                              |
+| ---------- | --------------------------------------------------------------------------------- |
 | `rxdb`     | [`RxDB`](/api/rxio/classes/RxDB.md)                                               |
 | `ctx`      | () => [`BoardHostContext`](/api/rxio-plugin-board/interfaces/BoardHostContext.md) |
 | `notifier` | [`BoardWriteNotifier`](/api/rxio-plugin-board/classes/BoardWriteNotifier.md)      |
@@ -77,9 +77,9 @@ Defined in: [rxio-plugin-board/src/move-service.ts:29](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                                    |
-| --------- | ----------------------------------------------------------------------- |
-| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``               |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``                 |
 | `target`  | [`CardDropTarget`](/api/rxio-plugin-board/type-aliases/CardDropTarget.md) |
 
 #### Returns

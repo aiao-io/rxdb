@@ -10,8 +10,8 @@ Defined in: [rxio-model/src/query-builder/utils/metadata-field-extractor.ts:407]
 
 ## Parameters
 
-| Parameter    | Type                                                                             | Description                     |
-| ------------ | -------------------------------------------------------------------------------- | ------------------------------- |
+| Parameter    | Type                                                                               | Description                     |
+| ------------ | ---------------------------------------------------------------------------------- | ------------------------------- |
 | `properties` | [`KeyValuePropertyMetadata`](/api/rxio/type-aliases/KeyValuePropertyMetadata.md)[] | keyValue 属性的子属性元数据列表 |
 
 ## Returns

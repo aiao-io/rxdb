@@ -6,9 +6,9 @@
 
 ## 先确认你要装哪几个包
 
-| 你在用的能力                                        | 需要的包                                           |
-| --------------------------------------------------- | -------------------------------------------------- |
-| 只有本地读写                                        | 不装插件                                           |
+| 你在用的能力                                        | 需要的包                                             |
+| --------------------------------------------------- | ---------------------------------------------------- |
+| 只有本地读写                                        | 不装插件                                             |
 | 撤销重做 / 历史查询 / 分支（`rxdb.versionManager`） | `@aiao/rxio-plugin-history`                          |
 | 推拉同步（`syncRepository` / `push` / `pull` 等）   | `+ @aiao/rxio-plugin-sync`                           |
 | `SyncType.QueryCache` 实体                          | `+ @aiao/rxio-plugin-querycache`（三个包一起，见下） |
@@ -103,7 +103,7 @@ rxdb.syncManager; // ❌ 槽位已删除
 
 | 症状                                                    | 原因                                         |
 | ------------------------------------------------------- | -------------------------------------------- |
-| `import` 处类型不存在（`Property 'versionManager' …`）  | 没装 `@aiao/rxio-plugin-history`               |
+| `import` 处类型不存在（`Property 'versionManager' …`）  | 没装 `@aiao/rxio-plugin-history`             |
 | 类型有、运行时 `undefined`                              | 装了包但没 `use()`，或还没 `await connect()` |
 | `rxdb.syncManager` 恒为 `undefined`，控制台一条依赖告警 | 装了 sync 但没装 history                     |
 | `versionManager.syncRepository is not a function`       | 同步方法已搬到 `syncManager`（见上面对照表） |

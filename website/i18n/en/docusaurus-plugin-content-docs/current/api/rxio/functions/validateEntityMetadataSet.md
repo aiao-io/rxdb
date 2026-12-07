@@ -15,12 +15,12 @@ Defined in: [rxio/src/entity/metadata-validate.ts:973](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter                      | Type                                                                                                                        | Description                                                               |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `metadataList`                 | readonly `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt;[]                               | 待校验的实体元数据集合                                                    |
+| Parameter                      | Type                                                                                                                            | Description                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `metadataList`                 | readonly `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt;[]                                 | 待校验的实体元数据集合                                                    |
 | `databaseSync?`                | \| [`SyncOptions`](/api/rxio/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rxio/interfaces/EntitySyncResolver.md) | 数据库级 `rxdb.config.sync`，或实例解析器 `rxdb.entitySync`（含实例覆盖） |
-| `isSyncTypeUnsupported?`       | `SyncTypeRestrictionLookup`                                                                                                 | 仓储级同步策略限制查询，见 SyncTypeRestrictionLookup                      |
-| `isPermissionRuleUnsupported?` | `PermissionRuleRestrictionLookup`                                                                                           | 仓储级规则形式限制查询，见 PermissionRuleRestrictionLookup                |
+| `isSyncTypeUnsupported?`       | `SyncTypeRestrictionLookup`                                                                                                     | 仓储级同步策略限制查询，见 SyncTypeRestrictionLookup                      |
+| `isPermissionRuleUnsupported?` | `PermissionRuleRestrictionLookup`                                                                                               | 仓储级规则形式限制查询，见 PermissionRuleRestrictionLookup                |
 
 ## Returns
 

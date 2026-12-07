@@ -10,8 +10,8 @@ Defined in: [rxio/src/capture/capture-interceptor.ts:251](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type                                                                                     | Description                |
-| --------- | ---------------------------------------------------------------------------------------- | -------------------------- |
+| Parameter | Type                                                                                       | Description                |
+| --------- | ------------------------------------------------------------------------------------------ | -------------------------- |
 | `target`  | [`WorkingTreeCaptureMountTarget`](/api/rxio/type-aliases/WorkingTreeCaptureMountTarget.md) | 适配器实例                 |
 | `hook`    | [`WorkingTreeCaptureHook`](/api/rxio/interfaces/WorkingTreeCaptureHook.md)                 | 接管四个挂载点的捕获运行时 |
 

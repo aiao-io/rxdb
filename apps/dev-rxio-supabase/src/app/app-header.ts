@@ -225,7 +225,9 @@ import { SyncCommands } from './sync-commands';
           >
             <p>推送、拉取和身份切换需要连接 Supabase。</p>
             <p class="mt-2">停止当前服务后，运行以下命令启动远端模式。</p>
-            <code class="bg-base-200 mt-1 block rounded px-2 py-1 text-xs select-all">pnpm nx dev dev-rxio-supabase</code>
+            <code class="bg-base-200 mt-1 block rounded px-2 py-1 text-xs select-all"
+              >pnpm nx dev dev-rxio-supabase</code
+            >
           </div>
         </details>
       }

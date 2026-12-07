@@ -7,7 +7,11 @@
  * 放进组件执行，用次数上限拦住失控的循环，断言稳定挂载只读一次、真的换挂才再读一次。
  */
 import { WorktreeTableSet, type RxDB } from '@aiao/rxio';
-import { createWorkingTreeHookStubs, createWorktreeHookStubs, statusWith } from '@aiao/rxio-plugin-working-tree/testing';
+import {
+  createWorkingTreeHookStubs,
+  createWorktreeHookStubs,
+  statusWith
+} from '@aiao/rxio-plugin-working-tree/testing';
 import { RxDBProvider } from '@aiao/rxio-react';
 import { act, cleanup, render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';

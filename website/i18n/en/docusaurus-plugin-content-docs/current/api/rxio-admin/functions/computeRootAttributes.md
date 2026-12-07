@@ -10,10 +10,10 @@ Defined in: [theme/style.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca
 
 ## Parameters
 
-| Parameter       | Type                                                               | Description          |
-| --------------- | ------------------------------------------------------------------ | -------------------- |
+| Parameter       | Type                                                                 | Description          |
+| --------------- | -------------------------------------------------------------------- | -------------------- |
 | `prefs`         | [`AdminPreferences`](/api/rxio-admin/interfaces/AdminPreferences.md) | 偏好。               |
-| `resolvedTheme` | `string`                                                           | 已解析的具体主题名。 |
+| `resolvedTheme` | `string`                                                             | 已解析的具体主题名。 |
 
 ## Returns
 

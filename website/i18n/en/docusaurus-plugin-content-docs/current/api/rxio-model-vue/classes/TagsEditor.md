@@ -32,8 +32,8 @@ Defined in: [rxio-model/dist/entity-table/editors/tags-editor.d.ts:25](https://g
 
 #### Parameters
 
-| Parameter | Type                                                     | Description                           |
-| --------- | -------------------------------------------------------- | ------------------------------------- |
+| Parameter | Type                                                       | Description                           |
+| --------- | ---------------------------------------------------------- | ------------------------------------- |
 | `mode?`   | [`TagsMode`](/api/rxio-model-vue/type-aliases/TagsMode.md) | 标签模式，'string'（默认）或 'number' |
 
 #### Returns

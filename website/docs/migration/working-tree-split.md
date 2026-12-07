@@ -62,12 +62,12 @@ await db.workingTree.enable();
 
 行为对比（旧 → 新）：
 
-| 场景                               | 旧（核心内置 + 版本号锁）                             | 新（插件 + 能力守卫）                      |
-| ---------------------------------- | ----------------------------------------------------- | ------------------------------------------ |
+| 场景                               | 旧（核心内置 + 版本号锁）                               | 新（插件 + 能力守卫）                      |
+| ---------------------------------- | ------------------------------------------------------- | ------------------------------------------ |
 | 工作树侧任何改动                   | 抬升 `RXIO_SYSTEM_SCHEMA_VERSION`，**所有**旧客户端被锁 | 只锁启用过该能力的库                       |
-| 没装插件的客户端打开启用过的库     | 靠版本号恰好挡住（顺带挡住一切）                      | 点名拒绝并报出该装的包名                   |
-| 从未启用工作树的库，客户端不装插件 | 行为不变                                              | **零成本**：不建表、不装捕获、无守卫触发   |
-| 第三方插件同样需要锁旧客户端       | 无此机制                                              | 包名由插件自己写进水位行，核心不需要认识它 |
+| 没装插件的客户端打开启用过的库     | 靠版本号恰好挡住（顺带挡住一切）                        | 点名拒绝并报出该装的包名                   |
+| 从未启用工作树的库，客户端不装插件 | 行为不变                                                | **零成本**：不建表、不装捕获、无守卫触发   |
+| 第三方插件同样需要锁旧客户端       | 无此机制                                                | 包名由插件自己写进水位行，核心不需要认识它 |
 
 > 部署多端应用时注意：只要有一个客户端 `enable()` 过，**所有**打开同一个库的客户端（含旧版本 bundle）都必须装上本插件并先 `use()`，否则连接被守卫拒绝——这正是守卫接替版本号锁的本意。
 
@@ -75,8 +75,8 @@ await db.workingTree.enable();
 
 三端 `useWorkingTree()` **同名、同字段、同方法签名**，只有状态容器形态不同（`Signal` / 渲染快照 / `ComputedRef`）：
 
-| 框架    | 包                                     | 入口               |
-| :------ | :------------------------------------- | :----------------- |
+| 框架    | 包                                       | 入口               |
+| :------ | :--------------------------------------- | :----------------- |
 | Angular | `@aiao/rxio-plugin-working-tree-angular` | `useWorkingTree()` |
 | React   | `@aiao/rxio-plugin-working-tree-react`   | `useWorkingTree()` |
 | Vue     | `@aiao/rxio-plugin-working-tree-vue`     | `useWorkingTree()` |
@@ -129,15 +129,15 @@ await db.versionManager.switchBranch('feature'); // 首次切换即物化
 
 随之变化的公开面：
 
-| 旧（`@aiao/rxio-plugin-working-tree`）                                    | 新                                                                                                   |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `db.workingTree.registerMaterializationSource(source)`                  | 删除；自定义来源改用 `db.branchMaterializationSource(source, scope?)`                                |
-| `db.workingTree.materializationSource`                                  | 删除；读取用 `db.getBranchMaterializationSource()`                                                   |
+| 旧（`@aiao/rxio-plugin-working-tree`）                                  | 新                                                                                                     |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `db.workingTree.registerMaterializationSource(source)`                  | 删除；自定义来源改用 `db.branchMaterializationSource(source, scope?)`                                  |
+| `db.workingTree.materializationSource`                                  | 删除；读取用 `db.getBranchMaterializationSource()`                                                     |
 | `BranchMaterializationSource` / `BranchMaterializationIntent`           | 移到 `@aiao/rxio`，成员改为 `freezeIntent` / `pages` / `resolveIntentDrift` / `projectPage` / `settle` |
 | `BranchMaterializationPagePayload` / `BranchMaterializationPageRequest` | 移到 `@aiao/rxio`                                                                                      |
 | `branchMaterializationPageFingerprint`                                  | 移到 `@aiao/rxio`（算法不变）                                                                          |
-| `BranchMaterializationApplyContext`                                     | 删除；由 `BranchMaterializationBarrierContext` / `BranchMaterializationProjectionContext` 取代       |
-| `takeOverBranchSwitchWithMaterialization`                               | 删除；插件已经在 `takeOverBranchSwitch` 里接好，经 `switchBranch()` 触发                             |
+| `BranchMaterializationApplyContext`                                     | 删除；由 `BranchMaterializationBarrierContext` / `BranchMaterializationProjectionContext` 取代         |
+| `takeOverBranchSwitchWithMaterialization`                               | 删除；插件已经在 `takeOverBranchSwitch` 里接好，经 `switchBranch()` 触发                               |
 
 来源槽一条连接**至多一个**：装了同步插件的库槽位已经被它占住，再调 `db.branchMaterializationSource()` 会抛错。只有不装同步插件、自带远端的应用才需要自己实现并登记。`BranchNotMaterializedError` 与 `BranchNotMaterializedReason` 仍从本包导出，失败时来源分支保持 active、已拉的页留在 staging，下次切换接着续传。
 

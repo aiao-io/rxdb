@@ -10,11 +10,11 @@ Defined in: [i18n/index.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca1
 
 ## Parameters
 
-| Parameter | Type                                   | Description |
-| --------- | -------------------------------------- | ----------- |
+| Parameter | Type                                     | Description |
+| --------- | ---------------------------------------- | ----------- |
 | `i18n`    | [`I18n`](/api/rxio-i18n/classes/I18n.md) | 运行时。    |
-| `key`     | `string`                               | 文案键。    |
-| `params?` | `Record`&lt;`string`, `unknown`&gt;    | ICU 参数。  |
+| `key`     | `string`                                 | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt;      | ICU 参数。  |
 
 ## Returns
 

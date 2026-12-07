@@ -8,8 +8,8 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:125](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter  | Type                                                       |
-| ---------- | ---------------------------------------------------------- |
+| Parameter  | Type                                                         |
+| ---------- | ------------------------------------------------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) |
 
 ## Returns

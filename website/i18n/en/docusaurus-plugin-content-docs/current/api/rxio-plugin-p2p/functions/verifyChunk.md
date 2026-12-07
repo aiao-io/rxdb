@@ -10,9 +10,9 @@ Defined in: [rxio-plugin-p2p/src/chunking.ts:116](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter    | Type                                                                                                            |
-| ------------ | --------------------------------------------------------------------------------------------------------------- |
-| `bytes`      | `Uint8Array`                                                                                                    |
+| Parameter    | Type                                                                                                              |
+| ------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `bytes`      | `Uint8Array`                                                                                                      |
 | `descriptor` | `Pick`&lt;[`P2PChunkDescriptor`](/api/rxio-plugin-p2p/interfaces/P2PChunkDescriptor.md), `"size"` \| `"hash"`&gt; |
 
 ## Returns

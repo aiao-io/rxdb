@@ -105,13 +105,13 @@ Defined in: [generators/RepositoryGeneratorBase.ts:234](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter           | Type                                                                          |
-| ------------------- | ----------------------------------------------------------------------------- |
+| Parameter           | Type                                                                            |
+| ------------------- | ------------------------------------------------------------------------------- |
 | `context`           | [`GeneratorContext`](/api/rxio-client-generator/interfaces/GeneratorContext.md) |
-| `config`            | \{ `docs`: `string`[]; `name`: `string`; `returnType`: `string`; \}           |
-| `config.docs`       | `string`[]                                                                    |
-| `config.name`       | `string`                                                                      |
-| `config.returnType` | `string`                                                                      |
+| `config`            | \{ `docs`: `string`[]; `name`: `string`; `returnType`: `string`; \}             |
+| `config.docs`       | `string`[]                                                                      |
+| `config.name`       | `string`                                                                        |
+| `config.returnType` | `string`                                                                        |
 
 #### Returns
 
@@ -135,13 +135,13 @@ Defined in: [generators/RepositoryGeneratorBase.ts:252](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter     | Type                                                                          |
-| ------------- | ----------------------------------------------------------------------------- |
+| Parameter     | Type                                                                            |
+| ------------- | ------------------------------------------------------------------------------- |
 | `context`     | [`GeneratorContext`](/api/rxio-client-generator/interfaces/GeneratorContext.md) |
-| `config`      | \{ `docs`: `string`[]; `name`: `string`; `type`: `string`; \}                 |
-| `config.docs` | `string`[]                                                                    |
-| `config.name` | `string`                                                                      |
-| `config.type` | `string`                                                                      |
+| `config`      | \{ `docs`: `string`[]; `name`: `string`; `type`: `string`; \}                   |
+| `config.docs` | `string`[]                                                                      |
+| `config.name` | `string`                                                                        |
+| `config.type` | `string`                                                                        |
 
 #### Returns
 
@@ -167,7 +167,7 @@ Defined in: [generators/RepositoryGeneratorBase.ts:153](https://github.com/aiao-
 
 | Parameter                             | Type                                                                                                                                                                                                                                                                                                                                                            |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `context`                             | [`GeneratorContext`](/api/rxio-client-generator/interfaces/GeneratorContext.md)                                                                                                                                                                                                                                                                                   |
+| `context`                             | [`GeneratorContext`](/api/rxio-client-generator/interfaces/GeneratorContext.md)                                                                                                                                                                                                                                                                                 |
 | `config`                              | \{ `baseSignature?`: \{ `entityBase`: `string`; `options`: `string`; `parameterName?`: `string`; `returnType`: `string`; \}; `example?`: `string`; `method`: `string`; `metHodDoc?`: `string`; `options`: `string`; `optionsIsRequired?`: `boolean`; `registerOptions?`: `boolean`; `resultWrapper?`: `"Observable"` \| `"Promise"`; `returnType`: `string`; \} |
 | `config.baseSignature?`               | \{ `entityBase`: `string`; `options`: `string`; `parameterName?`: `string`; `returnType`: `string`; \}                                                                                                                                                                                                                                                          |
 | `config.baseSignature.entityBase`     | `string`                                                                                                                                                                                                                                                                                                                                                        |
@@ -205,10 +205,10 @@ Defined in: [generators/RepositoryGeneratorBase.ts:141](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
 | `context` | [`GeneratorContext`](/api/rxio-client-generator/interfaces/GeneratorContext.md) |
-| `name`    | `string`                                                                      |
+| `name`    | `string`                                                                        |
 
 #### Returns
 
@@ -235,8 +235,8 @@ Defined in: [generators/RepositoryGeneratorBase.ts:283](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter  | Type                                                       |
-| ---------- | ---------------------------------------------------------- |
+| Parameter  | Type                                                         |
+| ---------- | ------------------------------------------------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) |
 
 #### Returns
@@ -259,8 +259,8 @@ Defined in: [generators/RepositoryGeneratorBase.ts:104](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type                                                                          | Description |
-| --------- | ----------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                            | Description |
+| --------- | ------------------------------------------------------------------------------- | ----------- |
 | `context` | [`GeneratorContext`](/api/rxio-client-generator/interfaces/GeneratorContext.md) | 生成上下文  |
 
 #### Returns
@@ -285,8 +285,8 @@ Defined in: [generators/RepositoryGeneratorBase.ts:294](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
 | `context` | [`GeneratorContext`](/api/rxio-client-generator/interfaces/GeneratorContext.md) |
 
 #### Returns
@@ -312,8 +312,8 @@ Defined in: [generators/RepositoryGeneratorBase.ts:125](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
 | `context` | [`GeneratorContext`](/api/rxio-client-generator/interfaces/GeneratorContext.md) |
 
 #### Returns
@@ -351,8 +351,8 @@ Defined in: [generators/RepositoryGeneratorBase.ts:270](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter  | Type                                                                               |
-| ---------- | ---------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------ |
 | `metadata` | `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt; |
 
 #### Returns

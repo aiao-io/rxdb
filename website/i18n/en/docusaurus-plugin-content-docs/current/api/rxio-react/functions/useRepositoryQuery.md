@@ -10,19 +10,19 @@ Defined in: [rxio-react/src/hooks.ts:71](https://github.com/aiao-io/rxio/blob/16
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
-| <a id="type-parameter-toptions"></a> `TOptions`                                                |
-| <a id="type-parameter-tresult"></a> `TResult`                                                  |
+| <a id="type-parameter-toptions"></a> `TOptions`                                                  |
+| <a id="type-parameter-tresult"></a> `TResult`                                                    |
 
 ## Parameters
 
-| Parameter      | Type                                                                       | Description                                          |
-| -------------- | -------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `EntityType`   | `T`                                                                        | 实体类型；其静态面必须提供 `method` 指定的仓库查询。 |
-| `method`       | `string`                                                                   | 静态仓库查询方法名。                                 |
-| `defaultValue` | `TResult`                                                                  | 首次订阅前以及实体类型变化时使用的占位值。           |
+| Parameter      | Type                                                                         | Description                                          |
+| -------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `EntityType`   | `T`                                                                          | 实体类型；其静态面必须提供 `method` 指定的仓库查询。 |
+| `method`       | `string`                                                                     | 静态仓库查询方法名。                                 |
+| `defaultValue` | `TResult`                                                                    | 首次订阅前以及实体类型变化时使用的占位值。           |
 | `options`      | [`UseOptions`](/api/rxio-react/type-aliases/UseOptions.md)&lt;`TOptions`&gt; | 查询选项常量或幂等 factory。                         |
 
 ## Returns

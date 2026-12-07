@@ -14,8 +14,8 @@ Defined in: [rxio-model/dist/entity-list/headless.d.ts:82](https://github.com/ai
 
 ## Type Parameters
 
-| Type Parameter                                                                                                       | Default type                                                             |
-| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Type Parameter                                                                                                         | Default type                                                               |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rxio-model-angular/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rxio-model-angular/type-aliases/EntityInstance.md) |
 
 ## Constructors
@@ -30,8 +30,8 @@ Defined in: [rxio-model/dist/entity-list/headless.d.ts:86](https://github.com/ai
 
 #### Parameters
 
-| Parameter  | Type                                                                                                        |
-| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
 | `options?` | [`EntityListControllerOptions`](/api/rxio-model-angular/interfaces/EntityListControllerOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -129,8 +129,8 @@ Defined in: [rxio-model/dist/entity-list/headless.d.ts:110](https://github.com/a
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                              |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `loader?` | (`context`) => \| [`EntityListLoadResult`](/api/rxio-model-angular/interfaces/EntityListLoadResult.md)&lt;`T`&gt; \| `Promise`&lt;[`EntityListLoadResult`](/api/rxio-model-angular/interfaces/EntityListLoadResult.md)&lt;`T`&gt;&gt; |
 
 #### Returns
@@ -195,8 +195,8 @@ Defined in: [rxio-model/dist/entity-list/headless.d.ts:108](https://github.com/a
 
 #### Parameters
 
-| Parameter      | Type                                                                                          |
-| -------------- | --------------------------------------------------------------------------------------------- |
+| Parameter      | Type                                                                                            |
+| -------------- | ----------------------------------------------------------------------------------------------- |
 | `capabilities` | [`EntityCapabilities`](/api/rxio-model-angular/interfaces/EntityCapabilities.md) \| `undefined` |
 
 #### Returns
@@ -329,8 +329,8 @@ Defined in: [rxio-model/dist/entity-list/headless.d.ts:98](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type                                                                  |
-| --------- | --------------------------------------------------------------------- |
+| Parameter | Type                                                                    |
+| --------- | ----------------------------------------------------------------------- |
 | `sorts`   | readonly [`OrderBy`](/api/rxio/interfaces/OrderBy.md)&lt;`string`&gt;[] |
 
 #### Returns
@@ -373,8 +373,8 @@ Defined in: [rxio-model/dist/entity-list/headless.d.ts:94](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type                                                                                  |
-| --------- | ------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                    |
+| --------- | --------------------------------------------------------------------------------------- |
 | `input`   | [`EntityListInput`](/api/rxio-model-angular/type-aliases/EntityListInput.md)&lt;`T`&gt; |
 
 #### Returns

@@ -27,8 +27,8 @@ Defined in: [rxio-plugin-board/src/search/board-search-source.ts:80](https://git
 
 #### Parameters
 
-| Parameter  | Type                                                                                      |
-| ---------- | ----------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------- |
 | `rxdb`     | [`RxDB`](/api/rxio/classes/RxDB.md)                                                         |
 | `ctx`      | () => [`BoardHostContext`](/api/rxio-plugin-board/interfaces/BoardHostContext.md)           |
 | `upstream` | [`BoardSearchUpstream`](/api/rxio-plugin-board/interfaces/BoardSearchUpstream.md)           |

@@ -38,11 +38,11 @@ Defined in: [rxio-adapter-pglite/src/backup/pglite-restored-database.ts:32](http
 
 #### Parameters
 
-| Parameter    | Type                              |
-| ------------ | --------------------------------- |
-| `pglite`     | `PGlite`                          |
+| Parameter    | Type                                |
+| ------------ | ----------------------------------- |
+| `pglite`     | `PGlite`                            |
 | `rxdb`       | [`RxDB`](/api/rxio/classes/RxDB.md) |
-| `extensions` | readonly `string`[]               |
+| `extensions` | readonly `string`[]                 |
 
 #### Returns
 
@@ -82,10 +82,10 @@ adapter 连接前的准入检查：领取方必须是恢复时校验过的那个
 
 #### Parameters
 
-| Parameter    | Type                              | Description                                              |
-| ------------ | --------------------------------- | -------------------------------------------------------- |
+| Parameter    | Type                                | Description                                              |
+| ------------ | ----------------------------------- | -------------------------------------------------------- |
 | `rxdb`       | [`RxDB`](/api/rxio/classes/RxDB.md) | 领取方                                                   |
-| `extensions` | readonly `string`[]               | 领取方 adapter 的扩展（`pgliteBackupExtensions` 的结果） |
+| `extensions` | readonly `string`[]                 | 领取方 adapter 的扩展（`pgliteBackupExtensions` 的结果） |
 
 #### Returns
 

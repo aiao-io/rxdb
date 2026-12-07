@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-p2p/src/transfer.ts:497](https://github.com/aiao-io/rxi
 
 | Parameter   | Type                                                                         |
 | ----------- | ---------------------------------------------------------------------------- |
-| `manifest`  | [`P2PFileManifest`](/api/rxio-plugin-p2p/interfaces/P2PFileManifest.md)        |
+| `manifest`  | [`P2PFileManifest`](/api/rxio-plugin-p2p/interfaces/P2PFileManifest.md)      |
 | `readRange` | (`offset`, `size`) => `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
 
 ## Returns

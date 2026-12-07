@@ -106,7 +106,9 @@ describe('@aiao/rxio-model/headless entry', () => {
     expect(readManifest('packages/rxio-model-angular/headless/ng-package.json').lib?.entryFile).toBe(
       '../src/headless/public-api.ts'
     );
-    expect(() => readFileSync(resolve(workspaceRoot, 'packages/rxio-model-angular/src/headless/package.json'))).toThrow();
+    expect(() =>
+      readFileSync(resolve(workspaceRoot, 'packages/rxio-model-angular/src/headless/package.json'))
+    ).toThrow();
     expect(() =>
       readFileSync(resolve(workspaceRoot, 'packages/rxio-model-angular/src/headless/ng-package.json'))
     ).toThrow();

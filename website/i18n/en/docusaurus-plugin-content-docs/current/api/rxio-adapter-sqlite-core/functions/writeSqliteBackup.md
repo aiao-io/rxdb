@@ -10,10 +10,10 @@ Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:254](https://g
 
 ## Parameters
 
-| Parameter | Type                                                                               | Description                            |
-| --------- | ---------------------------------------------------------------------------------- | -------------------------------------- |
+| Parameter | Type                                                                                 | Description                            |
+| --------- | ------------------------------------------------------------------------------------ | -------------------------------------- |
 | `input`   | [`SqliteBackupInput`](/api/rxio-adapter-sqlite-core/interfaces/SqliteBackupInput.md) | adapter 上下文                         |
-| `sink`    | `WritableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                      | 输出流；成功时被 close，失败时被 abort |
+| `sink`    | `WritableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                        | 输出流；成功时被 close，失败时被 abort |
 | `options` | [`RxDBBackupOptions`](/api/rxio/interfaces/RxDBBackupOptions.md)                     | 取消信号与排队时限                     |
 
 ## Returns

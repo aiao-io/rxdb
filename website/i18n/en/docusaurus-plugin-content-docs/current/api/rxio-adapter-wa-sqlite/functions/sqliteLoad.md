@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:356](https://github
 
 ## Parameters
 
-| Parameter | Type                                                                               |
-| --------- | ---------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                 |
+| --------- | ------------------------------------------------------------------------------------ |
 | `options` | [`LoadModuleOptions`](/api/rxio-adapter-wa-sqlite/type-aliases/LoadModuleOptions.md) |
 
 ## Returns

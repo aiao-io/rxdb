@@ -12,10 +12,10 @@ Defined in: [rxio-plugin-history/src/switch-branch-actions.ts:247](https://githu
 
 ## Parameters
 
-| Parameter  | Type                                                                 | Description                                              |
-| ---------- | -------------------------------------------------------------------- | -------------------------------------------------------- |
+| Parameter  | Type                                                                   | Description                                              |
+| ---------- | ---------------------------------------------------------------------- | -------------------------------------------------------- |
 | `changes`  | [`RxDBChange`](/api/rxio/classes/RxDBChange.md)[]                      | 需要计算的变更；按 `id` 排序，正向从小到大、逆向从大到小 |
-| `isPatch`  | `boolean`                                                            | `true` 正向应用 `patch`，`false` 逆向应用 `inversePatch` |
+| `isPatch`  | `boolean`                                                              | `true` 正向应用 `patch`，`false` 逆向应用 `inversePatch` |
 | `actions?` | [`SwitchVersionActions`](/api/rxio/interfaces/SwitchVersionActions.md) | 叠加到的已有结果；缺省新建                               |
 
 ## Returns

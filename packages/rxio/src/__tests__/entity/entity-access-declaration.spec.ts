@@ -27,8 +27,8 @@ import {
 } from '../../entity/metadata-options.interface.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
 import { validateEntityMetadata } from '../../entity/metadata-validate.js';
-import { getEntityMetadata } from '../../rxio-utils.js';
 import { RxDB } from '../../RxDB.js';
+import { getEntityMetadata } from '../../rxio-utils.js';
 import { registerRxDBTeardown } from '../fixtures/rxio-lifecycle.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 

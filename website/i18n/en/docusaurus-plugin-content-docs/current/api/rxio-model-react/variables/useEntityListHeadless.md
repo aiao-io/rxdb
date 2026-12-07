@@ -12,14 +12,14 @@ React 实体列表绑定；查询、排序、分页、记录与能力输入只�
 
 ## Type Parameters
 
-| Type Parameter                                                                                                           | Default type                                                           |
-| ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Type Parameter                                                                                                             | Default type                                                             |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | <a id="type-parameter-__typet"></a> `T` _extends_ [`EntityInstance`](/api/rxio-model-react/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rxio-model-react/type-aliases/EntityInstance.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                                                                      |
-| ---------- | --------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
 | `options?` | [`EntityListControllerOptions`](/api/rxio-model-react/interfaces/EntityListControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns

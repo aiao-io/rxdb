@@ -10,8 +10,8 @@ Defined in: [rxio-model/src/entity-list/list-view.ts:84](https://github.com/aiao
 
 ## Parameters
 
-| Parameter  | Type                                                                                                 |
-| ---------- | ---------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------ |
 | `state`    | [`ListViewState`](/api/rxio-model/interfaces/ListViewState.md)                                         |
 | `metadata` | \| `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt; \| `undefined` |
 

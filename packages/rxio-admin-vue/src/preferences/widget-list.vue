@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { moveVisibleWidget, PINNED_WIDGETS, toggleWidgetHidden, visibleWidgets, type WidgetKey } from '@aiao/rxio-admin';
+import {
+  moveVisibleWidget,
+  PINNED_WIDGETS,
+  toggleWidgetHidden,
+  visibleWidgets,
+  type WidgetKey
+} from '@aiao/rxio-admin';
 import { Eye as EyeIcon, EyeOff as EyeOffIcon, GripVertical as GripVerticalIcon } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';

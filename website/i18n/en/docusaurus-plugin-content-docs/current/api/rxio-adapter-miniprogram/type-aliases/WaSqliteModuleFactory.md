@@ -10,8 +10,8 @@ wa-sqlite Emscripten glue 导出的模块工厂，由 `loadSubframeModuleFactory
 
 ## Parameters
 
-| Parameter | Type                                                                                                     |
-| --------- | -------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                       |
+| --------- | ---------------------------------------------------------------------------------------------------------- |
 | `options` | [`WaSqliteModuleFactoryOptions`](/api/rxio-adapter-miniprogram/interfaces/WaSqliteModuleFactoryOptions.md) |
 
 ## Returns

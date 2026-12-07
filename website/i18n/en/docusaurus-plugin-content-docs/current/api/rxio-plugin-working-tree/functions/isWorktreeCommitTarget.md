@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-target.ts:26](https:
 
 ## Parameters
 
-| Parameter | Type                                                                           | Description   |
-| --------- | ------------------------------------------------------------------------------ | ------------- |
+| Parameter | Type                                                                             | Description   |
+| --------- | -------------------------------------------------------------------------------- | ------------- |
 | `target`  | [`WorktreeTarget`](/api/rxio-plugin-working-tree/type-aliases/WorktreeTarget.md) | 检出位的 HEAD |
 
 ## Returns

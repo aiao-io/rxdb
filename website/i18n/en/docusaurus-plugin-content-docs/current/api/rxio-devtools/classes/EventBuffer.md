@@ -145,8 +145,8 @@ Defined in: [buffer.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca19842
 
 #### Parameters
 
-| Parameter | Type                                                                |
-| --------- | ------------------------------------------------------------------- |
+| Parameter | Type                                                                  |
+| --------- | --------------------------------------------------------------------- |
 | `event`   | [`SerializedEvent`](/api/rxio-devtools/interfaces/SerializedEvent.md) |
 
 #### Returns

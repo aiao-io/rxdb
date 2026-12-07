@@ -10,10 +10,10 @@ Defined in: [rxio/src/entity/entity-value.utils.ts:673](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter    | Type                                                                     | Description                                                                 |
-| ------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Parameter    | Type                                                                       | Description                                                                 |
+| ------------ | -------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | `descriptor` | [`EntityFieldDescriptor`](/api/rxio/type-aliases/EntityFieldDescriptor.md) | 来自 `describeEntityFields()` 或 `parseEntityFieldsDescriptor()` 的字段描述 |
-| `value`      | `unknown`                                                                | 待校验的值                                                                  |
+| `value`      | `unknown`                                                                  | 待校验的值                                                                  |
 
 ## Returns
 

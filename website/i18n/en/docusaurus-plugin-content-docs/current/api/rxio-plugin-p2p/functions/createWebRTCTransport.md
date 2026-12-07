@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-p2p/src/session/webrtc-transport.ts:114](https://github
 
 ## Parameters
 
-| Parameter  | Type                                                                                      |
-| ---------- | ----------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------- |
 | `channel`  | [`P2PDataChannelLike`](/api/rxio-plugin-p2p/interfaces/P2PDataChannelLike.md)               |
 | `options?` | [`P2PWebRTCTransportOptions`](/api/rxio-plugin-p2p/interfaces/P2PWebRTCTransportOptions.md) |
 

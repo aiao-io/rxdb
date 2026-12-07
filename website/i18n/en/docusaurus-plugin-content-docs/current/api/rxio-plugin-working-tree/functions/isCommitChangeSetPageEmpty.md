@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-changes.ts:26](https://g
 
 ## Parameters
 
-| Parameter | Type                                                                                   |
-| --------- | -------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------- |
 | `page`    | [`CommitChangeSetPage`](/api/rxio-plugin-working-tree/interfaces/CommitChangeSetPage.md) |
 
 ## Returns

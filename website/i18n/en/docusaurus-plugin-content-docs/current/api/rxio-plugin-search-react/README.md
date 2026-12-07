@@ -80,28 +80,28 @@ reject `destroyed`。它一个连接纪元一格，重连之后要重新读一�
 
 ## Classes
 
-| Class                                                                               | Description                                                                                                                               |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Class                                                                                 | Description                                                                                                                                 |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | [SearchExecutionError](/api/rxio-plugin-search-react/classes/SearchExecutionError.md) | 运行时执行错误（SQL 失败 / 存储不可用）；可通过 [SearchHandle.retry](/api/rxio-plugin-search-react/interfaces/SearchHandle.md#retry) 恢复。 |
 
 ## Interfaces
 
-| Interface                                                                      | Description                                                                                                              |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| [SearchHandle](/api/rxio-plugin-search-react/interfaces/SearchHandle.md)         | 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。                                                            |
+| Interface                                                                        | Description                                                                                                                |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| [SearchHandle](/api/rxio-plugin-search-react/interfaces/SearchHandle.md)         | 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。                                                              |
 | [SearchOptions](/api/rxio-plugin-search-react/interfaces/SearchOptions.md)       | 单次搜索请求的可调参数；可覆盖 [SearchPluginOptions](/api/rxio-plugin-search/interfaces/SearchPluginOptions.md) 全局默认。 |
-| [SearchResult](/api/rxio-plugin-search-react/interfaces/SearchResult.md)         | 单条搜索命中。                                                                                                           |
-| [SearchSourceLike](/api/rxio-plugin-search-react/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。                                                        |
+| [SearchResult](/api/rxio-plugin-search-react/interfaces/SearchResult.md)         | 单条搜索命中。                                                                                                             |
+| [SearchSourceLike](/api/rxio-plugin-search-react/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。                                                          |
 | [UseSearchReturn](/api/rxio-plugin-search-react/interfaces/UseSearchReturn.md)   | [useSearch](/api/rxio-plugin-search-react/functions/useSearch.md) 返回值。                                                 |
 
 ## Type Aliases
 
-| Type Alias                                                             | Description                 |
-| ---------------------------------------------------------------------- | --------------------------- |
+| Type Alias                                                               | Description                 |
+| ------------------------------------------------------------------------ | --------------------------- |
 | [SearchState](/api/rxio-plugin-search-react/type-aliases/SearchState.md) | `SearchHandle` 状态机五态。 |
 
 ## Functions
 
-| Function                                                        | Description                                       |
-| --------------------------------------------------------------- | ------------------------------------------------- |
+| Function                                                          | Description                                       |
+| ----------------------------------------------------------------- | ------------------------------------------------- |
 | [useSearch](/api/rxio-plugin-search-react/functions/useSearch.md) | 将 `SearchHandle` 的响应式输出适配为 React hook。 |

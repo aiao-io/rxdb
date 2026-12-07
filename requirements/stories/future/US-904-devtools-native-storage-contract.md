@@ -694,7 +694,7 @@ shared panel → chrome.runtime.Port → MV3 background service worker → conte
 | 41  | capability 为 none，握手前后产生事件并伪造查询                     | 经过真实四段 relay 观察页面消息和 provider 调用    | 仅生命周期消息；EVENT/DB_INFO/BRANCHES/Storage/files、订阅、buffer、provider 调用全部为 0                  | ✅       |
 | 42  | readonly/full 普通 Chrome 页面使用现有 Web adapters                | 查询、事件、branch、OPFS、Storage 与 Settings 清理 | 除数据库下载和超过协商上限的传输明确拒绝外，用户可见行为不变                                               | ⚠️ 移出¹ |
 | 43  | Settings 展示数据库下载                                            | 点击按钮并强制发送 export 命令                     | 按钮禁用；返回 `export_unsupported`；`navigator.storage.getDirectory()`、SQLite/WAL 和文件读取次数均为 0   | ✅       |
-| 44  | Chrome 与 fake native thin driver                                  | 运行同一 panel/provider conformance                | 状态、错误、授权和资源清理一致；事件集合只来自 `RXIO_EVENT_TYPES`，fixture、状态机和错误断言没有平台副本     | ✅ ³     |
+| 44  | Chrome 与 fake native thin driver                                  | 运行同一 panel/provider conformance                | 状态、错误、授权和资源清理一致；事件集合只来自 `RXIO_EVENT_TYPES`，fixture、状态机和错误断言没有平台副本   | ✅ ³     |
 
 #### 本轮落地：中继两段换成真实实现
 
@@ -825,7 +825,7 @@ descriptor）即不再出现；让端点对「本就没有该领域」的订阅�
 | #   | 前置条件                                                         | 操作                                                   | 预期结果                                                                                                                                         | 状态 |
 | --- | ---------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---- |
 | 45  | 分别构建显式开发配置与 production                                | 检查产物并启动                                         | dev 加载唯一工作区扩展并握手；production 无扩展源码、加载路径、bootstrap 和新增权限                                                              | ✅   |
-| 46  | 应用使用 US-207 desktop SQLite                                   | 查询实体、逐类派发事件并切换 branch                    | 数据、全部 `RXIO_EVENT_TYPES` 和 branch 与应用一致；不创建或查询 OPFS/IndexedDB fallback                                                           | ✅   |
+| 46  | 应用使用 US-207 desktop SQLite                                   | 查询实体、逐类派发事件并切换 branch                    | 数据、全部 `RXIO_EVENT_TYPES` 和 branch 与应用一致；不创建或查询 OPFS/IndexedDB fallback                                                         | ✅   |
 | 47  | 应用使用 US-504 原生文件后端并显式允许 mutation                  | 浏览并执行正常/零字节/边界大小上传下载、新建目录、删除 | 只操作插件专用根，字节一致；UI 仅用 `runtime: electron` 显示来源；全程流式，失败/取消/超时无半写文件或孤儿 metadata                              | ✅   |
 | 48  | 1001 条以上 metadata/files、两类缺失和一条在途上传               | 读取完整诊断 snapshot                                  | 从请求进入起算的共享 deadline（阶段 B）覆盖等锁/物化/重试；不漏尾页或误报临时状态；失效/超限/过期分别返回 shared busy/too-large/expired          | ✅   |
 | 49  | 打开 Settings                                                    | 尝试数据库下载和未声明的清理                           | 下载禁用且强制命令返回 `export_unsupported`；未声明清理返回 `provider_unsupported`，不读取 OPFS/SQLite/WAL 或其他目录                            | ✅   |
@@ -963,21 +963,21 @@ AC#45～#53 全部关闭，判据落在以下 spec：
 
 ## 实现所有权
 
-| 路径                                 | 阶段       | 边界                                                                                                                           |
-| ------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 路径                                   | 阶段       | 边界                                                                                                                           |
+| -------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `packages/rxio-devtools/src/`          | B          | v2 envelope、协商、session、授权、ID 预算、错误和生命周期                                                                      |
 | `packages/rxio-devtools/src/provider/` | B          | descriptor、授权、transfer、snapshot、错误和规范化 helper                                                                      |
 | `packages/rxio-devtools/src/testing/`  | B          | fake 四段 relay、fake providers、JSON driver 与完整 conformance suite                                                          |
-| `modules/rxdb-devtools-panel/`       | C          | 源码嵌入式 Angular library、共享面板、状态服务与 transport token（不在 `packages/*`，故不触碰 release/audit 配置）             |
-| `apps/rxdb-devtools-extension/`      | A / C      | A ✅ 只用现有构建产物，源码零改动；C 拥有 Chrome adapter、四段 relay、v2 迁移与禁用不安全下载                                  |
+| `modules/rxdb-devtools-panel/`         | C          | 源码嵌入式 Angular library、共享面板、状态服务与 transport token（不在 `packages/*`，故不触碰 release/audit 配置）             |
+| `apps/rxdb-devtools-extension/`        | A / C      | A ✅ 只用现有构建产物，源码零改动；C 拥有 Chrome adapter、四段 relay、v2 迁移与禁用不安全下载                                  |
 | `apps/dev-rxio-electron/`              | A / D      | A ✅ `tools/devtools-mv3-probe.mjs`；D 做开发态加载、preload/main 接线与生产隔离                                               |
 | `apps/dev-rxio-electron-e2e/`          | A / D      | A ✅ `src/devtools-mv3-feasibility.spec.ts`；D 提供持久化、重启与安全边界 E2E                                                  |
 | `apps/dev-rxio-tauri/`                 | US-905     | DevTools bootstrap、Tauri transport adapter、受限窗口与 dev-only capability                                                    |
-| `packages/rxio-devtools/src/rxio/`       | D          | `database` provider（实例检视、查询、事件、分支；不增加任意 SQL），Electron / Tauri 共用，`runtime` 只作显示                   |
+| `packages/rxio-devtools/src/rxio/`     | D          | `database` provider（实例检视、查询、事件、分支；不增加任意 SQL），Electron / Tauri 共用，`runtime` 只作显示                   |
 | `packages/rxio-devtools/src/native/`   | D / US-905 | `native-files` / `settings` provider 与 snapshot 来源，桌面 host 经端口接入                                                    |
 | `packages/rxio-plugin-storage/`        | D / US-905 | Electron / Tauri 原生文件调试接缝（`devtools-desktop-filesystem.ts` / `devtools-desktop-snapshot.ts`），复用业务路径与流式语义 |
 | `apps/dev-rxio-tauri-e2e/`             | 共享       | US-210 / US-905 先开工者用 generator 创建一次；各故事只拥有自己的 specs                                                        |
-| `requirements/api-baseline/`         | 改动方     | 只有新增公开 API 时同步                                                                                                        |
+| `requirements/api-baseline/`           | 改动方     | 只有新增公开 API 时同步                                                                                                        |
 
 ## 依赖与排期
 

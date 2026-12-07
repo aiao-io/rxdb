@@ -12,8 +12,8 @@ Vue 实体详情绑定；配置变更不会丢弃草稿。
 
 ## Parameters
 
-| Parameter | Type                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------ |
+| Parameter | Type                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------- |
 | `options` | [`EntityDetailControllerOptions`](/api/rxio-model-vue/interfaces/EntityDetailControllerOptions.md) |
 
 ## Returns

@@ -57,8 +57,8 @@ RxDB Model Vue - Vue 平台的 RxDB 实体组件库
 
 ## Classes
 
-| Class                                                                                 | Description                                                                                                                                   |
-| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Class                                                                                   | Description                                                                                                                                   |
+| --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | [CellTooltipManager](/api/rxio-model-vue/classes/CellTooltipManager.md)                 | 单元格错误 tooltip 生命周期管理                                                                                                               |
 | [DateEditor](/api/rxio-model-vue/classes/DateEditor.md)                                 | 日期时间选择编辑器                                                                                                                            |
 | [EntityDetailController](/api/rxio-model-vue/classes/EntityDetailController.md)         | 详情页的 Tab、草稿、保存与取消状态。                                                                                                          |
@@ -90,141 +90,141 @@ RxDB Model Vue - Vue 平台的 RxDB 实体组件库
 
 ## Interfaces
 
-| Interface                                                                                              | Description                                                                                          |
-| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| [BatchChangeItem](/api/rxio-model-vue/interfaces/BatchChangeItem.md)                                     | 批量变更项                                                                                           |
-| [BuildEditableColumnsOptions](/api/rxio-model-vue/interfaces/BuildEditableColumnsOptions.md)             | 构建可编辑列的选项                                                                                   |
-| [CellChangeEvent](/api/rxio-model-vue/interfaces/CellChangeEvent.md)                                     | 单元格变更事件                                                                                       |
-| [ClipboardCell](/api/rxio-model-vue/interfaces/ClipboardCell.md)                                         | 单个单元格的剪贴板快照                                                                               |
-| [CreateCapability](/api/rxio-model-vue/interfaces/CreateCapability.md)                                   | 一条待建的行能不能新建，不能时的原因                                                                 |
-| [CSSVariables](/api/rxio-model-vue/interfaces/CSSVariables.md)                                           | daisyUI 主题 CSS 变量集合                                                                            |
-| [DetailFormTab](/api/rxio-model-vue/interfaces/DetailFormTab.md)                                         | 表单标签配置（展示实体的基本信息表单）                                                               |
-| [DetailTabBase](/api/rxio-model-vue/interfaces/DetailTabBase.md)                                         | 详情页标签基础配置                                                                                   |
-| [DetailTableTab](/api/rxio-model-vue/interfaces/DetailTableTab.md)                                       | 表格标签配置（展示关联实体的关系数据）                                                               |
-| [EntityCapabilities](/api/rxio-model-vue/interfaces/EntityCapabilities.md)                               | 实体在公开写入口上允许的界面操作                                                                     |
+| Interface                                                                                                | Description                                                                                            |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [BatchChangeItem](/api/rxio-model-vue/interfaces/BatchChangeItem.md)                                     | 批量变更项                                                                                             |
+| [BuildEditableColumnsOptions](/api/rxio-model-vue/interfaces/BuildEditableColumnsOptions.md)             | 构建可编辑列的选项                                                                                     |
+| [CellChangeEvent](/api/rxio-model-vue/interfaces/CellChangeEvent.md)                                     | 单元格变更事件                                                                                         |
+| [ClipboardCell](/api/rxio-model-vue/interfaces/ClipboardCell.md)                                         | 单个单元格的剪贴板快照                                                                                 |
+| [CreateCapability](/api/rxio-model-vue/interfaces/CreateCapability.md)                                   | 一条待建的行能不能新建，不能时的原因                                                                   |
+| [CSSVariables](/api/rxio-model-vue/interfaces/CSSVariables.md)                                           | daisyUI 主题 CSS 变量集合                                                                              |
+| [DetailFormTab](/api/rxio-model-vue/interfaces/DetailFormTab.md)                                         | 表单标签配置（展示实体的基本信息表单）                                                                 |
+| [DetailTabBase](/api/rxio-model-vue/interfaces/DetailTabBase.md)                                         | 详情页标签基础配置                                                                                     |
+| [DetailTableTab](/api/rxio-model-vue/interfaces/DetailTableTab.md)                                       | 表格标签配置（展示关联实体的关系数据）                                                                 |
+| [EntityCapabilities](/api/rxio-model-vue/interfaces/EntityCapabilities.md)                               | 实体在公开写入口上允许的界面操作                                                                       |
 | [EntityCapabilityContext](/api/rxio-model-vue/interfaces/EntityCapabilityContext.md)                     | [deriveEntityCapabilities](/api/rxio-model-vue/variables/deriveEntityCapabilities.md) 的实例侧上下文。 |
-| [EntityDetailControllerOptions](/api/rxio-model-vue/interfaces/EntityDetailControllerOptions.md)         | 详情表单输入及初始 Tab 与打开状态。                                                                  |
-| [EntityDetailDialogData](/api/rxio-model-vue/interfaces/EntityDetailDialogData.md)                       | 详情对话框传入的数据结构（对齐 Angular 侧 CDK Dialog 的 `EntityDetailDialogData`）。                 |
-| [EntityDetailSnapshot](/api/rxio-model-vue/interfaces/EntityDetailSnapshot.md)                           | 详情页模式、Tab、表单草稿和保存生命周期快照。                                                        |
-| [EntityDialogControllerOptions](/api/rxio-model-vue/interfaces/EntityDialogControllerOptions.md)         | 对话框初始数据及打开状态。                                                                           |
-| [EntityDialogSnapshot](/api/rxio-model-vue/interfaces/EntityDialogSnapshot.md)                           | 无弹窗实现依赖的对话框生命周期状态。                                                                 |
-| [EntityFieldConfig](/api/rxio-model-vue/interfaces/EntityFieldConfig.md)                                 | 实体字段配置                                                                                         |
-| [EntityFormControllerOptions](/api/rxio-model-vue/interfaces/EntityFormControllerOptions.md)             | 创建 headless 表单所需的输入。                                                                       |
-| [EntityFormData](/api/rxio-model-vue/interfaces/EntityFormData.md)                                       | 表单数据（字段名到字段值的映射）                                                                     |
-| [EntityFormFieldSnapshot](/api/rxio-model-vue/interfaces/EntityFormFieldSnapshot.md)                     | 单个字段的配置、当前值、错误与展示状态。                                                             |
-| [EntityFormSnapshot](/api/rxio-model-vue/interfaces/EntityFormSnapshot.md)                               | 表单状态快照，消费方可以直接映射到自己的控件。                                                       |
-| [EntityListControllerOptions](/api/rxio-model-vue/interfaces/EntityListControllerOptions.md)             | 列表初始状态、查询数据源与持久化动作。                                                               |
-| [EntityListLoadContext](/api/rxio-model-vue/interfaces/EntityListLoadContext.md)                         | 查询数据源收到的请求上下文。                                                                         |
-| [EntityListLoadResult](/api/rxio-model-vue/interfaces/EntityListLoadResult.md)                           | 列表查询结果。                                                                                       |
-| [EntityListSnapshot](/api/rxio-model-vue/interfaces/EntityListSnapshot.md)                               | 当前查询、分页、选择、记录及能力约束的列表快照。                                                     |
-| [EntityTableConfig](/api/rxio-model-vue/interfaces/EntityTableConfig.md)                                 | 表格配置                                                                                             |
-| [EntityTableHandle](/api/rxio-model-vue/interfaces/EntityTableHandle.md)                                 | 实体表格的命令面：三端 `EntityTable` 组件对外暴露的同一组命令。                                      |
-| [EntityTableRecord](/api/rxio-model-vue/interfaces/EntityTableRecord.md)                                 | 通用实体表记录基础接口                                                                               |
-| [EnumItem](/api/rxio-model-vue/interfaces/EnumItem.md)                                                   | 枚举选项配置                                                                                         |
-| [FieldExtractorConfig](/api/rxio-model-vue/interfaces/FieldExtractorConfig.md)                           | 字段提取器配置                                                                                       |
-| [FieldMetadata](/api/rxio-model-vue/interfaces/FieldMetadata.md)                                         | 字段元数据                                                                                           |
-| [FieldTreeNode](/api/rxio-model-vue/interfaces/FieldTreeNode.md)                                         | 字段树节点（用于 CascadeSelect）                                                                     |
-| [FieldValidationError](/api/rxio-model-vue/interfaces/FieldValidationError.md)                           | 字段校验错误                                                                                         |
-| [FormFieldChangeEvent](/api/rxio-model-vue/interfaces/FormFieldChangeEvent.md)                           | 表单字段值变更事件                                                                                   |
-| [FormFieldConfig](/api/rxio-model-vue/interfaces/FormFieldConfig.md)                                     | 表单字段配置                                                                                         |
-| [FormFieldValidationError](/api/rxio-model-vue/interfaces/FormFieldValidationError.md)                   | 表单字段校验错误                                                                                     |
-| [FormValidationResult](/api/rxio-model-vue/interfaces/FormValidationResult.md)                           | 表单校验结果                                                                                         |
-| [HeaderPositionChange](/api/rxio-model-vue/interfaces/HeaderPositionChange.md)                           | VTable `change_header_position` 事件参数中本模块用到的部分                                           |
-| [HeaderSortClick](/api/rxio-model-vue/interfaces/HeaderSortClick.md)                                     | 列头排序点击时 VTable 交出的状态                                                                     |
-| [~~IconLabeledItem~~](/api/rxio-model-vue/interfaces/IconLabeledItem.md)                                 | 带图标的列表条目                                                                                     |
-| [KeyboardHandlerContext](/api/rxio-model-vue/interfaces/KeyboardHandlerContext.md)                       | 键盘处理上下文 — 由组件提供回调                                                                      |
-| [KeyValueSchemaEntry](/api/rxio-model-vue/interfaces/KeyValueSchemaEntry.md)                             | 键值类型字段中单个键的 Schema 配置                                                                   |
-| [KVSchemaEntry](/api/rxio-model-vue/interfaces/KVSchemaEntry.md)                                         | keyValue 模式中单个键的属性描述                                                                      |
-| [ListFixedQuery](/api/rxio-model-vue/interfaces/ListFixedQuery.md)                                       | 列表的固定查询（详情页关系标签传入），结构同查询构建器的规则组                                       |
-| [ListReorderState](/api/rxio-model-vue/interfaces/ListReorderState.md)                                   | 判定列表能否拖拽排序时用到的列表状态                                                                 |
-| [ListViewField](/api/rxio-model-vue/interfaces/ListViewField.md)                                         | 可配置的数据字段及查询能力。                                                                         |
-| [ListViewSettingsControllerOptions](/api/rxio-model-vue/interfaces/ListViewSettingsControllerOptions.md) | 列表配置交互控制器使用的字段顺序与重排回调。                                                         |
-| [ListViewState](/api/rxio-model-vue/interfaces/ListViewState.md)                                         | 实体列表的字段配置、查询排序与单字段分组。                                                           |
-| [ModelI18n](/api/rxio-model-vue/interfaces/ModelI18n.md)                                                 | 组件消费的翻译运行时。                                                                               |
-| [ModelInfo](/api/rxio-model-vue/interfaces/ModelInfo.md)                                                 | 模型信息接口                                                                                         |
-| [MultiSelectOption](/api/rxio-model-vue/interfaces/MultiSelectOption.md)                                 | 多选选项：id + 显示名 + 可选色点 / 禁用                                                              |
-| [NumberEditorOptions](/api/rxio-model-vue/interfaces/NumberEditorOptions.md)                             | 数字编辑器的可选行为配置                                                                             |
-| [OperatorDefinition](/api/rxio-model-vue/interfaces/OperatorDefinition.md)                               | 操作符定义 包含操作符的元数据和约束                                                                  |
-| [OperatorRegistryOptions](/api/rxio-model-vue/interfaces/OperatorRegistryOptions.md)                     | 操作符注册表选项                                                                                     |
-| [PendingWrite](/api/rxio-model-vue/interfaces/PendingWrite.md)                                           | 剪贴板/批量写入的待提交操作                                                                          |
-| [PropertyColumnConfig](/api/rxio-model-vue/interfaces/PropertyColumnConfig.md)                           | 构建属性列所需的配置                                                                                 |
-| [QueryBuilderConfig](/api/rxio-model-vue/interfaces/QueryBuilderConfig.md)                               | 查询构建器配置                                                                                       |
-| [QueryBuilderControllerOptions](/api/rxio-model-vue/interfaces/QueryBuilderControllerOptions.md)         | 创建查询状态机的选项。                                                                               |
-| [QueryBuilderRuleGroup](/api/rxio-model-vue/interfaces/QueryBuilderRuleGroup.md)                         | 规则组（复用 RxDB RuleGroup 类型 + UI 元数据）                                                       |
-| [QueryBuilderServiceOptions](/api/rxio-model-vue/interfaces/QueryBuilderServiceOptions.md)               | QueryBuilderService 选项                                                                             |
-| [QueryBuilderSnapshot](/api/rxio-model-vue/interfaces/QueryBuilderSnapshot.md)                           | 查询构建器快照。                                                                                     |
-| [QueryBuilderState](/api/rxio-model-vue/interfaces/QueryBuilderState.md)                                 | 查询构建器状态（简化版本，只包含必要字段）                                                           |
-| [QueryBuilderTheme](/api/rxio-model-vue/interfaces/QueryBuilderTheme.md)                                 | QueryBuilder 主题接口（对齐 Angular 侧的 `QueryBuilderTheme`）。                                     |
-| [QueryConverterOptions](/api/rxio-model-vue/interfaces/QueryConverterOptions.md)                         | 转换选项                                                                                             |
-| [QueryDragDropState](/api/rxio-model-vue/interfaces/QueryDragDropState.md)                               | 拖拽状态                                                                                             |
-| [QueryExample](/api/rxio-model-vue/interfaces/QueryExample.md)                                           | 查询示例接口                                                                                         |
-| [QueryTableControllerOptions](/api/rxio-model-vue/interfaces/QueryTableControllerOptions.md)             | 查询表格的初始列表状态及数据源动作。                                                                 |
-| [QueryTableSnapshot](/api/rxio-model-vue/interfaces/QueryTableSnapshot.md)                               | 查询表格复用列表状态的无渲染快照。                                                                   |
-| [RelatedEntityItem](/api/rxio-model-vue/interfaces/RelatedEntityItem.md)                                 | 关联实体条目                                                                                         |
-| [RelatedEntityProvider](/api/rxio-model-vue/interfaces/RelatedEntityProvider.md)                         | 关联实体数据提供者                                                                                   |
-| [RowCapabilities](/api/rxio-model-vue/interfaces/RowCapabilities.md)                                     | 一行能不能编辑、能不能删除，不能时的原因                                                             |
-| [RowDeleteEvent](/api/rxio-model-vue/interfaces/RowDeleteEvent.md)                                       | 行删除事件                                                                                           |
-| [RowMoveCommitHooks](/api/rxio-model-vue/interfaces/RowMoveCommitHooks.md)                               | 行拖放落库时与界面交互的钩子                                                                         |
-| [RowMoveEvent](/api/rxio-model-vue/interfaces/RowMoveEvent.md)                                           | 单行拖放的结果：被拖行与它落点前后的邻居                                                             |
-| [RowReorderEvent](/api/rxio-model-vue/interfaces/RowReorderEvent.md)                                     | 行重排事件                                                                                           |
-| [RxDBQueryOutput](/api/rxio-model-vue/interfaces/RxDBQueryOutput.md)                                     | RxDB 查询输出格式（对齐 Angular 侧 `RxDBQueryOutput`）。                                             |
-| [SchemaInfo](/api/rxio-model-vue/interfaces/SchemaInfo.md)                                               | Schema 信息                                                                                          |
-| [SchemaParserOptions](/api/rxio-model-vue/interfaces/SchemaParserOptions.md)                             | 解析器配置选项                                                                                       |
-| [UIRule](/api/rxio-model-vue/interfaces/UIRule.md)                                                       | UI 规则（宽松类型，用于查询构建器组件内部）                                                          |
-| [UIRuleGroup](/api/rxio-model-vue/interfaces/UIRuleGroup.md)                                             | UI 规则组（宽松类型）                                                                                |
-| [UseEntityDetailResult](/api/rxio-model-vue/interfaces/UseEntityDetailResult.md)                         | UseEntityDetailResult 的控制器与响应式快照。                                                         |
-| [UseEntityDialogResult](/api/rxio-model-vue/interfaces/UseEntityDialogResult.md)                         | UseEntityDialogResult 的控制器与响应式快照。                                                         |
-| [UseEntityFormResult](/api/rxio-model-vue/interfaces/UseEntityFormResult.md)                             | UseEntityFormResult 的控制器与响应式快照。                                                           |
-| [UseEntityListResult](/api/rxio-model-vue/interfaces/UseEntityListResult.md)                             | UseEntityListResult 的控制器与响应式快照。                                                           |
-| [UseQueryBuilderResult](/api/rxio-model-vue/interfaces/UseQueryBuilderResult.md)                         | UseQueryBuilderResult 的控制器与响应式快照。                                                         |
-| [UseQueryTableResult](/api/rxio-model-vue/interfaces/UseQueryTableResult.md)                             | UseQueryTableResult 的控制器与响应式快照。                                                           |
-| [ValidationContext](/api/rxio-model-vue/interfaces/ValidationContext.md)                                 | 验证上下文                                                                                           |
-| [ValidationError](/api/rxio-model-vue/interfaces/ValidationError.md)                                     | 验证错误项                                                                                           |
-| [ValidationResult](/api/rxio-model-vue/interfaces/ValidationResult.md)                                   | 验证结果                                                                                             |
-| [ValidationRule](/api/rxio-model-vue/interfaces/ValidationRule.md)                                       | 验证规则                                                                                             |
-| [ValidationServiceOptions](/api/rxio-model-vue/interfaces/ValidationServiceOptions.md)                   | 校验服务选项                                                                                         |
+| [EntityDetailControllerOptions](/api/rxio-model-vue/interfaces/EntityDetailControllerOptions.md)         | 详情表单输入及初始 Tab 与打开状态。                                                                    |
+| [EntityDetailDialogData](/api/rxio-model-vue/interfaces/EntityDetailDialogData.md)                       | 详情对话框传入的数据结构（对齐 Angular 侧 CDK Dialog 的 `EntityDetailDialogData`）。                   |
+| [EntityDetailSnapshot](/api/rxio-model-vue/interfaces/EntityDetailSnapshot.md)                           | 详情页模式、Tab、表单草稿和保存生命周期快照。                                                          |
+| [EntityDialogControllerOptions](/api/rxio-model-vue/interfaces/EntityDialogControllerOptions.md)         | 对话框初始数据及打开状态。                                                                             |
+| [EntityDialogSnapshot](/api/rxio-model-vue/interfaces/EntityDialogSnapshot.md)                           | 无弹窗实现依赖的对话框生命周期状态。                                                                   |
+| [EntityFieldConfig](/api/rxio-model-vue/interfaces/EntityFieldConfig.md)                                 | 实体字段配置                                                                                           |
+| [EntityFormControllerOptions](/api/rxio-model-vue/interfaces/EntityFormControllerOptions.md)             | 创建 headless 表单所需的输入。                                                                         |
+| [EntityFormData](/api/rxio-model-vue/interfaces/EntityFormData.md)                                       | 表单数据（字段名到字段值的映射）                                                                       |
+| [EntityFormFieldSnapshot](/api/rxio-model-vue/interfaces/EntityFormFieldSnapshot.md)                     | 单个字段的配置、当前值、错误与展示状态。                                                               |
+| [EntityFormSnapshot](/api/rxio-model-vue/interfaces/EntityFormSnapshot.md)                               | 表单状态快照，消费方可以直接映射到自己的控件。                                                         |
+| [EntityListControllerOptions](/api/rxio-model-vue/interfaces/EntityListControllerOptions.md)             | 列表初始状态、查询数据源与持久化动作。                                                                 |
+| [EntityListLoadContext](/api/rxio-model-vue/interfaces/EntityListLoadContext.md)                         | 查询数据源收到的请求上下文。                                                                           |
+| [EntityListLoadResult](/api/rxio-model-vue/interfaces/EntityListLoadResult.md)                           | 列表查询结果。                                                                                         |
+| [EntityListSnapshot](/api/rxio-model-vue/interfaces/EntityListSnapshot.md)                               | 当前查询、分页、选择、记录及能力约束的列表快照。                                                       |
+| [EntityTableConfig](/api/rxio-model-vue/interfaces/EntityTableConfig.md)                                 | 表格配置                                                                                               |
+| [EntityTableHandle](/api/rxio-model-vue/interfaces/EntityTableHandle.md)                                 | 实体表格的命令面：三端 `EntityTable` 组件对外暴露的同一组命令。                                        |
+| [EntityTableRecord](/api/rxio-model-vue/interfaces/EntityTableRecord.md)                                 | 通用实体表记录基础接口                                                                                 |
+| [EnumItem](/api/rxio-model-vue/interfaces/EnumItem.md)                                                   | 枚举选项配置                                                                                           |
+| [FieldExtractorConfig](/api/rxio-model-vue/interfaces/FieldExtractorConfig.md)                           | 字段提取器配置                                                                                         |
+| [FieldMetadata](/api/rxio-model-vue/interfaces/FieldMetadata.md)                                         | 字段元数据                                                                                             |
+| [FieldTreeNode](/api/rxio-model-vue/interfaces/FieldTreeNode.md)                                         | 字段树节点（用于 CascadeSelect）                                                                       |
+| [FieldValidationError](/api/rxio-model-vue/interfaces/FieldValidationError.md)                           | 字段校验错误                                                                                           |
+| [FormFieldChangeEvent](/api/rxio-model-vue/interfaces/FormFieldChangeEvent.md)                           | 表单字段值变更事件                                                                                     |
+| [FormFieldConfig](/api/rxio-model-vue/interfaces/FormFieldConfig.md)                                     | 表单字段配置                                                                                           |
+| [FormFieldValidationError](/api/rxio-model-vue/interfaces/FormFieldValidationError.md)                   | 表单字段校验错误                                                                                       |
+| [FormValidationResult](/api/rxio-model-vue/interfaces/FormValidationResult.md)                           | 表单校验结果                                                                                           |
+| [HeaderPositionChange](/api/rxio-model-vue/interfaces/HeaderPositionChange.md)                           | VTable `change_header_position` 事件参数中本模块用到的部分                                             |
+| [HeaderSortClick](/api/rxio-model-vue/interfaces/HeaderSortClick.md)                                     | 列头排序点击时 VTable 交出的状态                                                                       |
+| [~~IconLabeledItem~~](/api/rxio-model-vue/interfaces/IconLabeledItem.md)                                 | 带图标的列表条目                                                                                       |
+| [KeyboardHandlerContext](/api/rxio-model-vue/interfaces/KeyboardHandlerContext.md)                       | 键盘处理上下文 — 由组件提供回调                                                                        |
+| [KeyValueSchemaEntry](/api/rxio-model-vue/interfaces/KeyValueSchemaEntry.md)                             | 键值类型字段中单个键的 Schema 配置                                                                     |
+| [KVSchemaEntry](/api/rxio-model-vue/interfaces/KVSchemaEntry.md)                                         | keyValue 模式中单个键的属性描述                                                                        |
+| [ListFixedQuery](/api/rxio-model-vue/interfaces/ListFixedQuery.md)                                       | 列表的固定查询（详情页关系标签传入），结构同查询构建器的规则组                                         |
+| [ListReorderState](/api/rxio-model-vue/interfaces/ListReorderState.md)                                   | 判定列表能否拖拽排序时用到的列表状态                                                                   |
+| [ListViewField](/api/rxio-model-vue/interfaces/ListViewField.md)                                         | 可配置的数据字段及查询能力。                                                                           |
+| [ListViewSettingsControllerOptions](/api/rxio-model-vue/interfaces/ListViewSettingsControllerOptions.md) | 列表配置交互控制器使用的字段顺序与重排回调。                                                           |
+| [ListViewState](/api/rxio-model-vue/interfaces/ListViewState.md)                                         | 实体列表的字段配置、查询排序与单字段分组。                                                             |
+| [ModelI18n](/api/rxio-model-vue/interfaces/ModelI18n.md)                                                 | 组件消费的翻译运行时。                                                                                 |
+| [ModelInfo](/api/rxio-model-vue/interfaces/ModelInfo.md)                                                 | 模型信息接口                                                                                           |
+| [MultiSelectOption](/api/rxio-model-vue/interfaces/MultiSelectOption.md)                                 | 多选选项：id + 显示名 + 可选色点 / 禁用                                                                |
+| [NumberEditorOptions](/api/rxio-model-vue/interfaces/NumberEditorOptions.md)                             | 数字编辑器的可选行为配置                                                                               |
+| [OperatorDefinition](/api/rxio-model-vue/interfaces/OperatorDefinition.md)                               | 操作符定义 包含操作符的元数据和约束                                                                    |
+| [OperatorRegistryOptions](/api/rxio-model-vue/interfaces/OperatorRegistryOptions.md)                     | 操作符注册表选项                                                                                       |
+| [PendingWrite](/api/rxio-model-vue/interfaces/PendingWrite.md)                                           | 剪贴板/批量写入的待提交操作                                                                            |
+| [PropertyColumnConfig](/api/rxio-model-vue/interfaces/PropertyColumnConfig.md)                           | 构建属性列所需的配置                                                                                   |
+| [QueryBuilderConfig](/api/rxio-model-vue/interfaces/QueryBuilderConfig.md)                               | 查询构建器配置                                                                                         |
+| [QueryBuilderControllerOptions](/api/rxio-model-vue/interfaces/QueryBuilderControllerOptions.md)         | 创建查询状态机的选项。                                                                                 |
+| [QueryBuilderRuleGroup](/api/rxio-model-vue/interfaces/QueryBuilderRuleGroup.md)                         | 规则组（复用 RxDB RuleGroup 类型 + UI 元数据）                                                         |
+| [QueryBuilderServiceOptions](/api/rxio-model-vue/interfaces/QueryBuilderServiceOptions.md)               | QueryBuilderService 选项                                                                               |
+| [QueryBuilderSnapshot](/api/rxio-model-vue/interfaces/QueryBuilderSnapshot.md)                           | 查询构建器快照。                                                                                       |
+| [QueryBuilderState](/api/rxio-model-vue/interfaces/QueryBuilderState.md)                                 | 查询构建器状态（简化版本，只包含必要字段）                                                             |
+| [QueryBuilderTheme](/api/rxio-model-vue/interfaces/QueryBuilderTheme.md)                                 | QueryBuilder 主题接口（对齐 Angular 侧的 `QueryBuilderTheme`）。                                       |
+| [QueryConverterOptions](/api/rxio-model-vue/interfaces/QueryConverterOptions.md)                         | 转换选项                                                                                               |
+| [QueryDragDropState](/api/rxio-model-vue/interfaces/QueryDragDropState.md)                               | 拖拽状态                                                                                               |
+| [QueryExample](/api/rxio-model-vue/interfaces/QueryExample.md)                                           | 查询示例接口                                                                                           |
+| [QueryTableControllerOptions](/api/rxio-model-vue/interfaces/QueryTableControllerOptions.md)             | 查询表格的初始列表状态及数据源动作。                                                                   |
+| [QueryTableSnapshot](/api/rxio-model-vue/interfaces/QueryTableSnapshot.md)                               | 查询表格复用列表状态的无渲染快照。                                                                     |
+| [RelatedEntityItem](/api/rxio-model-vue/interfaces/RelatedEntityItem.md)                                 | 关联实体条目                                                                                           |
+| [RelatedEntityProvider](/api/rxio-model-vue/interfaces/RelatedEntityProvider.md)                         | 关联实体数据提供者                                                                                     |
+| [RowCapabilities](/api/rxio-model-vue/interfaces/RowCapabilities.md)                                     | 一行能不能编辑、能不能删除，不能时的原因                                                               |
+| [RowDeleteEvent](/api/rxio-model-vue/interfaces/RowDeleteEvent.md)                                       | 行删除事件                                                                                             |
+| [RowMoveCommitHooks](/api/rxio-model-vue/interfaces/RowMoveCommitHooks.md)                               | 行拖放落库时与界面交互的钩子                                                                           |
+| [RowMoveEvent](/api/rxio-model-vue/interfaces/RowMoveEvent.md)                                           | 单行拖放的结果：被拖行与它落点前后的邻居                                                               |
+| [RowReorderEvent](/api/rxio-model-vue/interfaces/RowReorderEvent.md)                                     | 行重排事件                                                                                             |
+| [RxDBQueryOutput](/api/rxio-model-vue/interfaces/RxDBQueryOutput.md)                                     | RxDB 查询输出格式（对齐 Angular 侧 `RxDBQueryOutput`）。                                               |
+| [SchemaInfo](/api/rxio-model-vue/interfaces/SchemaInfo.md)                                               | Schema 信息                                                                                            |
+| [SchemaParserOptions](/api/rxio-model-vue/interfaces/SchemaParserOptions.md)                             | 解析器配置选项                                                                                         |
+| [UIRule](/api/rxio-model-vue/interfaces/UIRule.md)                                                       | UI 规则（宽松类型，用于查询构建器组件内部）                                                            |
+| [UIRuleGroup](/api/rxio-model-vue/interfaces/UIRuleGroup.md)                                             | UI 规则组（宽松类型）                                                                                  |
+| [UseEntityDetailResult](/api/rxio-model-vue/interfaces/UseEntityDetailResult.md)                         | UseEntityDetailResult 的控制器与响应式快照。                                                           |
+| [UseEntityDialogResult](/api/rxio-model-vue/interfaces/UseEntityDialogResult.md)                         | UseEntityDialogResult 的控制器与响应式快照。                                                           |
+| [UseEntityFormResult](/api/rxio-model-vue/interfaces/UseEntityFormResult.md)                             | UseEntityFormResult 的控制器与响应式快照。                                                             |
+| [UseEntityListResult](/api/rxio-model-vue/interfaces/UseEntityListResult.md)                             | UseEntityListResult 的控制器与响应式快照。                                                             |
+| [UseQueryBuilderResult](/api/rxio-model-vue/interfaces/UseQueryBuilderResult.md)                         | UseQueryBuilderResult 的控制器与响应式快照。                                                           |
+| [UseQueryTableResult](/api/rxio-model-vue/interfaces/UseQueryTableResult.md)                             | UseQueryTableResult 的控制器与响应式快照。                                                             |
+| [ValidationContext](/api/rxio-model-vue/interfaces/ValidationContext.md)                                 | 验证上下文                                                                                             |
+| [ValidationError](/api/rxio-model-vue/interfaces/ValidationError.md)                                     | 验证错误项                                                                                             |
+| [ValidationResult](/api/rxio-model-vue/interfaces/ValidationResult.md)                                   | 验证结果                                                                                               |
+| [ValidationRule](/api/rxio-model-vue/interfaces/ValidationRule.md)                                       | 验证规则                                                                                               |
+| [ValidationServiceOptions](/api/rxio-model-vue/interfaces/ValidationServiceOptions.md)                   | 校验服务选项                                                                                           |
 
 ## Type Aliases
 
-| Type Alias                                                                                   | Description                                                                                                                    |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [CapabilityDeniedReason](/api/rxio-model-vue/type-aliases/CapabilityDeniedReason.md)           | 某个操作在界面上不可用的原因                                                                                                   |
-| [ClipboardContent](/api/rxio-model-vue/type-aliases/ClipboardContent.md)                       | 剪贴板内容：行优先二维数组 `[rowOffset][colOffset]`                                                                            |
-| [DetailTab](/api/rxio-model-vue/type-aliases/DetailTab.md)                                     | 详情页标签配置                                                                                                                 |
-| [DetailTabType](/api/rxio-model-vue/type-aliases/DetailTabType.md)                             | 详情页标签类型                                                                                                                 |
-| [EntityFieldType](/api/rxio-model-vue/type-aliases/EntityFieldType.md)                         | 实体字段类型                                                                                                                   |
-| [EntityFormEvent](/api/rxio-model-vue/type-aliases/EntityFormEvent.md)                         | 表单状态变化原因。                                                                                                             |
-| [EntityFormSubmitResult](/api/rxio-model-vue/type-aliases/EntityFormSubmitResult.md)           | 表单提交结果。                                                                                                                 |
-| [EntityFormValidationEvent](/api/rxio-model-vue/type-aliases/EntityFormValidationEvent.md)     | 校验完成（包括校验通过）的事件。                                                                                               |
-| [EntityInstance](/api/rxio-model-vue/type-aliases/EntityInstance.md)                           | RxDB 实体实例（用于 CRUD 操作）。                                                                                              |
-| [EntityListEvent](/api/rxio-model-vue/type-aliases/EntityListEvent.md)                         | 列表动作或数据源推进状态时发出的事件。                                                                                         |
-| [EntityListInput](/api/rxio-model-vue/type-aliases/EntityListInput.md)                         | 列表可随宿主更新的输入，经 `syncInput` 同步；`load` 与写入回调只在构造时读取。                                                 |
-| [EntityWriteBlockedReason](/api/rxio-model-vue/type-aliases/EntityWriteBlockedReason.md)       | 整个实体的写入口都关着、要告诉用户为什么时的原因                                                                               |
-| [FilterQuery](/api/rxio-model-vue/type-aliases/FilterQuery.md)                                 | 筛选查询结构（与用户筛选条件做 AND 合并）。                                                                                    |
-| [FormMode](/api/rxio-model-vue/type-aliases/FormMode.md)                                       | 表单模式                                                                                                                       |
-| [IconData](/api/rxio-model-vue/type-aliases/IconData.md)                                       | Lucide 图标数据 — [tagName, attributes] 元组数组                                                                               |
-| [ManualOrderListMetadata](/api/rxio-model-vue/type-aliases/ManualOrderListMetadata.md)         | 列表排序判定需要的实体元数据                                                                                                   |
-| [OperatorName](/api/rxio-model-vue/type-aliases/OperatorName.md)                               | 所有操作符                                                                                                                     |
-| [PropertyType](/api/rxio-model-vue/type-aliases/PropertyType.md)                               | 属性类型                                                                                                                       |
+| Type Alias                                                                                     | Description                                                                                                                      |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [CapabilityDeniedReason](/api/rxio-model-vue/type-aliases/CapabilityDeniedReason.md)           | 某个操作在界面上不可用的原因                                                                                                     |
+| [ClipboardContent](/api/rxio-model-vue/type-aliases/ClipboardContent.md)                       | 剪贴板内容：行优先二维数组 `[rowOffset][colOffset]`                                                                              |
+| [DetailTab](/api/rxio-model-vue/type-aliases/DetailTab.md)                                     | 详情页标签配置                                                                                                                   |
+| [DetailTabType](/api/rxio-model-vue/type-aliases/DetailTabType.md)                             | 详情页标签类型                                                                                                                   |
+| [EntityFieldType](/api/rxio-model-vue/type-aliases/EntityFieldType.md)                         | 实体字段类型                                                                                                                     |
+| [EntityFormEvent](/api/rxio-model-vue/type-aliases/EntityFormEvent.md)                         | 表单状态变化原因。                                                                                                               |
+| [EntityFormSubmitResult](/api/rxio-model-vue/type-aliases/EntityFormSubmitResult.md)           | 表单提交结果。                                                                                                                   |
+| [EntityFormValidationEvent](/api/rxio-model-vue/type-aliases/EntityFormValidationEvent.md)     | 校验完成（包括校验通过）的事件。                                                                                                 |
+| [EntityInstance](/api/rxio-model-vue/type-aliases/EntityInstance.md)                           | RxDB 实体实例（用于 CRUD 操作）。                                                                                                |
+| [EntityListEvent](/api/rxio-model-vue/type-aliases/EntityListEvent.md)                         | 列表动作或数据源推进状态时发出的事件。                                                                                           |
+| [EntityListInput](/api/rxio-model-vue/type-aliases/EntityListInput.md)                         | 列表可随宿主更新的输入，经 `syncInput` 同步；`load` 与写入回调只在构造时读取。                                                   |
+| [EntityWriteBlockedReason](/api/rxio-model-vue/type-aliases/EntityWriteBlockedReason.md)       | 整个实体的写入口都关着、要告诉用户为什么时的原因                                                                                 |
+| [FilterQuery](/api/rxio-model-vue/type-aliases/FilterQuery.md)                                 | 筛选查询结构（与用户筛选条件做 AND 合并）。                                                                                      |
+| [FormMode](/api/rxio-model-vue/type-aliases/FormMode.md)                                       | 表单模式                                                                                                                         |
+| [IconData](/api/rxio-model-vue/type-aliases/IconData.md)                                       | Lucide 图标数据 — [tagName, attributes] 元组数组                                                                                 |
+| [ManualOrderListMetadata](/api/rxio-model-vue/type-aliases/ManualOrderListMetadata.md)         | 列表排序判定需要的实体元数据                                                                                                     |
+| [OperatorName](/api/rxio-model-vue/type-aliases/OperatorName.md)                               | 所有操作符                                                                                                                       |
+| [PropertyType](/api/rxio-model-vue/type-aliases/PropertyType.md)                               | 属性类型                                                                                                                         |
 | [PropertyTypeString](/api/rxio-model-vue/type-aliases/PropertyTypeString.md)                   | 实体属性类型字符串字面量 与 `@aiao/rxio` 的 `PropertyType` 枚举值一一对应，另扩展关系类型与计算属性                              |
-| [QueryBuilderEvent](/api/rxio-model-vue/type-aliases/QueryBuilderEvent.md)                     | 查询状态、字段元数据或校验结果的变更事件。                                                                                     |
-| [QueryBuilderOperator](/api/rxio-model-vue/type-aliases/QueryBuilderOperator.md)               | 操作符类型（直接复用 RxDB 定义）                                                                                               |
-| [QueryBuilderRule](/api/rxio-model-vue/type-aliases/QueryBuilderRule.md)                       | 查询规则（复用 RxDB Rule 类型 + UI 元数据）                                                                                    |
-| [QueryDropMode](/api/rxio-model-vue/type-aliases/QueryDropMode.md)                             | -                                                                                                                              |
+| [QueryBuilderEvent](/api/rxio-model-vue/type-aliases/QueryBuilderEvent.md)                     | 查询状态、字段元数据或校验结果的变更事件。                                                                                       |
+| [QueryBuilderOperator](/api/rxio-model-vue/type-aliases/QueryBuilderOperator.md)               | 操作符类型（直接复用 RxDB 定义）                                                                                                 |
+| [QueryBuilderRule](/api/rxio-model-vue/type-aliases/QueryBuilderRule.md)                       | 查询规则（复用 RxDB Rule 类型 + UI 元数据）                                                                                      |
+| [QueryDropMode](/api/rxio-model-vue/type-aliases/QueryDropMode.md)                             | -                                                                                                                                |
 | [QueryTableHandle](/api/rxio-model-vue/type-aliases/QueryTableHandle.md)                       | 查询表格的命令面：成员与 [EntityTableHandle](/api/rxio-model-vue/interfaces/EntityTableHandle.md) 相同，全部委托给内部实体表格。 |
-| [RecordDeletePredicate](/api/rxio-model-vue/type-aliases/RecordDeletePredicate.md)             | 判定某一行能否删除；`actionsColumn` 逐行调用                                                                                   |
-| [RelatedItemsProviderFactory](/api/rxio-model-vue/type-aliases/RelatedItemsProviderFactory.md) | 关联实体候选 provider 工厂：根据外键字段和关联实体名返回 provider 函数                                                         |
-| [Rule](/api/rxio-model-vue/type-aliases/Rule.md)                                               | 查询规则                                                                                                                       |
-| [RuleGroup](/api/rxio-model-vue/type-aliases/RuleGroup.md)                                     | 查询规则组（自动计算类型）                                                                                                     |
-| [SwitchDisableCallback](/api/rxio-model-vue/type-aliases/SwitchDisableCallback.md)             | switch 禁用状态判断回调                                                                                                        |
-| [TagsMode](/api/rxio-model-vue/type-aliases/TagsMode.md)                                       | 标签编辑器模式：'string' 字符串标签 / 'number' 数字标签                                                                        |
-| [UIRuleWithWhere](/api/rxio-model-vue/type-aliases/UIRuleWithWhere.md)                         | 带 where 子查询的 UI 规则（exists / notExists 规则的形状）。                                                                   |
-| [ValidationGroupInput](/api/rxio-model-vue/type-aliases/ValidationGroupInput.md)               | 校验规则组输入（宽松递归结构）                                                                                                 |
+| [RecordDeletePredicate](/api/rxio-model-vue/type-aliases/RecordDeletePredicate.md)             | 判定某一行能否删除；`actionsColumn` 逐行调用                                                                                     |
+| [RelatedItemsProviderFactory](/api/rxio-model-vue/type-aliases/RelatedItemsProviderFactory.md) | 关联实体候选 provider 工厂：根据外键字段和关联实体名返回 provider 函数                                                           |
+| [Rule](/api/rxio-model-vue/type-aliases/Rule.md)                                               | 查询规则                                                                                                                         |
+| [RuleGroup](/api/rxio-model-vue/type-aliases/RuleGroup.md)                                     | 查询规则组（自动计算类型）                                                                                                       |
+| [SwitchDisableCallback](/api/rxio-model-vue/type-aliases/SwitchDisableCallback.md)             | switch 禁用状态判断回调                                                                                                          |
+| [TagsMode](/api/rxio-model-vue/type-aliases/TagsMode.md)                                       | 标签编辑器模式：'string' 字符串标签 / 'number' 数字标签                                                                          |
+| [UIRuleWithWhere](/api/rxio-model-vue/type-aliases/UIRuleWithWhere.md)                         | 带 where 子查询的 UI 规则（exists / notExists 规则的形状）。                                                                     |
+| [ValidationGroupInput](/api/rxio-model-vue/type-aliases/ValidationGroupInput.md)               | 校验规则组输入（宽松递归结构）                                                                                                   |
 
 ## Variables
 
-| Variable                                                                                     | Description                                                                                                      |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Variable                                                                                       | Description                                                                                                      |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | [BUILTIN\_VALIDATION\_RULES](/api/rxio-model-vue/variables/BUILTIN_VALIDATION_RULES.md)        | 内置验证规则                                                                                                     |
 | [createEntityDetailHeadless](/api/rxio-model-vue/variables/createEntityDetailHeadless.md)      | 详情控制器工厂的 headless 别名。                                                                                 |
 | [createEntityDialogHeadless](/api/rxio-model-vue/variables/createEntityDialogHeadless.md)      | 对话框控制器工厂的 headless 别名。                                                                               |
@@ -266,8 +266,8 @@ RxDB Model Vue - Vue 平台的 RxDB 实体组件库
 
 ## Functions
 
-| Function                                                                                    | Description                                                                                                                                                                                                                                                       |
-| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Function                                                                                      | Description                                                                                                                                                                                                                                                       |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [\_resetEditorRegistry](/api/rxio-model-vue/functions/resetEditorRegistry.md)                 | 重置编辑器注册状态（仅供测试使用）                                                                                                                                                                                                                                |
 | [actionsColumn](/api/rxio-model-vue/functions/actionsColumn.md)                               | 操作列：可选包含查看（view）和删除按钮                                                                                                                                                                                                                            |
 | [applyClipboard](/api/rxio-model-vue/functions/applyClipboard.md)                             | 从内部剪贴板收集待写入操作（按列位置匹配，类 Excel 行为）。 cellType 必须一致；行/列数不足时循环复用。 跳过只读行、新增行与不可写列（列级只读、系统 / 选择 / 操作列）； 若目标列定义了 menuList，则跳过不在枚举范围内的值。                                       |

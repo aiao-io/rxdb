@@ -107,7 +107,8 @@ function byCreated(sort: 'asc' | 'desc') {
 
       @if (!remoteSync.$connected()) {
         <div class="alert alert-warning" data-testid="orders-local-mode" role="alert">
-          未连接远端（纯本地模式）：订单只存在本机，没有推送与拉取。连 Supabase 演示请运行 pnpm nx dev dev-rxio-supabase。
+          未连接远端（纯本地模式）：订单只存在本机，没有推送与拉取。连 Supabase 演示请运行 pnpm nx dev
+          dev-rxio-supabase。
         </div>
       } @else if (!session.signedIn) {
         <div class="alert alert-info" data-testid="orders-visitor-notice" role="status">

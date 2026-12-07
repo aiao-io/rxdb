@@ -10,16 +10,16 @@ Defined in: [rxio-adapter-sqlite-core/src/query/query\_sql.ts:102](https://githu
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-rg"></a> `RG` _extends_ [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md) |
 
 ## Parameters
 
-| Parameter         | Type                                                                                         | Default value     | Description                                                                           |
-| ----------------- | -------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------- |
-| `ruleGroup`       | `RG`                                                                                         | `undefined`       | 规则组对象                                                                            |
-| `fieldAliasMap?`  | `Map`&lt;`string`, `string`&gt;                                                              | `...`             | 字段别名映射                                                                          |
+| Parameter         | Type                                                                                           | Default value     | Description                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------- |
+| `ruleGroup`       | `RG`                                                                                           | `undefined`       | 规则组对象                                                                            |
+| `fieldAliasMap?`  | `Map`&lt;`string`, `string`&gt;                                                                | `...`             | 字段别名映射                                                                          |
 | `entityMetadata?` | `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt;           | `undefined`       | 实体元数据（可选）                                                                    |
 | `adapter?`        | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)      | `undefined`       | SQLite 适配器实例（可选，用于 EXISTS 查询）                                           |
 | `params?`         | [`SQLiteCompatibleType`](/api/rxio-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | `undefined`       | bigint/binary 查询参数收集器                                                          |

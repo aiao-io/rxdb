@@ -14,7 +14,7 @@ Defined in: [rxio-model/dist/entity-form/headless.d.ts:58](https://github.com/ai
 
 ## Properties
 
-| Property                              | Modifier   | Type                                                                           | Defined in                                          |
-| ------------------------------------- | ---------- | ------------------------------------------------------------------------------ | --------------------------------------------------- |
+| Property                              | Modifier   | Type                                                                             | Defined in                                            |
+| ------------------------------------- | ---------- | -------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | <a id="property-result"></a> `result` | `readonly` | [`FormValidationResult`](/api/rxio-model-vue/interfaces/FormValidationResult.md) | packages/rxio-model/dist/entity-form/headless.d.ts:60 |
-| <a id="property-type"></a> `type`     | `readonly` | `"validationChanged"`                                                          | packages/rxio-model/dist/entity-form/headless.d.ts:59 |
+| <a id="property-type"></a> `type`     | `readonly` | `"validationChanged"`                                                            | packages/rxio-model/dist/entity-form/headless.d.ts:59 |

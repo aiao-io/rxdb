@@ -10,14 +10,14 @@ Defined in: [rxio-model-angular/src/headless/bindings.ts:127](https://github.com
 
 ## Type Parameters
 
-| Type Parameter                                                                                                       | Default type                                                             |
-| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Type Parameter                                                                                                         | Default type                                                               |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rxio-model-angular/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rxio-model-angular/type-aliases/EntityInstance.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                                                                                        |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                                                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options?` | [`AngularHeadlessOptions`](/api/rxio-model-angular/type-aliases/AngularHeadlessOptions.md)&lt;[`EntityListControllerOptions`](/api/rxio-model-angular/interfaces/EntityListControllerOptions.md)&lt;`T`&gt;&gt; |
 
 ## Returns

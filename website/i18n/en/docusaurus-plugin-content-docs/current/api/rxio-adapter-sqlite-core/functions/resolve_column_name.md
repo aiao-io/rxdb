@@ -12,9 +12,9 @@ Defined in: [rxio-adapter-sqlite-core/src/query/query\_sql.utils.ts:237](https:/
 
 ## Parameters
 
-| Parameter         | Type                                                                               |
-| ----------------- | ---------------------------------------------------------------------------------- |
-| `fieldName`       | `string`                                                                           |
+| Parameter         | Type                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------ |
+| `fieldName`       | `string`                                                                             |
 | `entityMetadata?` | `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt; |
 
 ## Returns

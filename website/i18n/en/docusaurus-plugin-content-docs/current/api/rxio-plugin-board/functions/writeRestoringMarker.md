@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-board/src/board-storage.ts:42](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type                                                              |
-| --------- | ----------------------------------------------------------------- |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
 | `storage` | [`BoardStorage`](/api/rxio-plugin-board/interfaces/BoardStorage.md) |
 
 ## Returns

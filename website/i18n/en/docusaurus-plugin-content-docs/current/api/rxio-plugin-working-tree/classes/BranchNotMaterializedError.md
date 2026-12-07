@@ -40,13 +40,13 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/branch-materialization.ts
 
 #### Parameters
 
-| Parameter   | Type                                                                                                     | Description                                                        |
-| ----------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `branchId`  | `string`                                                                                                 | 物化失败的目标分支 id                                              |
-| `attemptId` | `string` \| `null`                                                                                       | 本次尝试的 attempt id，可据此清理或续用；一次都还没开始时是 `null` |
+| Parameter   | Type                                                                                                       | Description                                                        |
+| ----------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `branchId`  | `string`                                                                                                   | 物化失败的目标分支 id                                              |
+| `attemptId` | `string` \| `null`                                                                                         | 本次尝试的 attempt id，可据此清理或续用；一次都还没开始时是 `null` |
 | `reason`    | [`BranchNotMaterializedReason`](/api/rxio-plugin-working-tree/type-aliases/BranchNotMaterializedReason.md) | 成因                                                               |
-| `detail`    | `string`                                                                                                 | 人读的补充说明                                                     |
-| `cause?`    | `unknown`                                                                                                | 来源方抛出的原始错误；只有 `source_failed` 带它                    |
+| `detail`    | `string`                                                                                                   | 人读的补充说明                                                     |
+| `cause?`    | `unknown`                                                                                                  | 来源方抛出的原始错误；只有 `source_failed` 带它                    |
 
 #### Returns
 

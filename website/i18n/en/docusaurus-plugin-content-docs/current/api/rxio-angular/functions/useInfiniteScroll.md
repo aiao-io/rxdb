@@ -10,15 +10,15 @@ Defined in: [rxio-angular/src/use-infinite-scroll.ts:50](https://github.com/aiao
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                        | Description                                      |
-| ------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `EntityType` | `T`                                                                                         | 实体构造器                                       |
+| Parameter    | Type                                                                                          | Description                                      |
+| ------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `EntityType` | `T`                                                                                           | 实体构造器                                       |
 | `options`    | [`InfiniteScrollOptions`](/api/rxio-angular/type-aliases/InfiniteScrollOptions.md)&lt;`T`&gt; | 游标分页选项（`limit` / `orderBy` / `where` 等） |
 
 ## Returns

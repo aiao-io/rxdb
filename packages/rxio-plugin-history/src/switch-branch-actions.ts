@@ -1,4 +1,11 @@
-import { EntityStaticType, getRxDBChangeKey, RxDBBranch, RxDBChange, RxDBError, SwitchVersionActions } from '@aiao/rxio';
+import {
+  EntityStaticType,
+  getRxDBChangeKey,
+  RxDBBranch,
+  RxDBChange,
+  RxDBError,
+  SwitchVersionActions
+} from '@aiao/rxio';
 import { find_switch_branch_step } from './find-switch-branch-step.js';
 import { VersionManager } from './VersionManager.js';
 /**

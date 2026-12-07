@@ -22,10 +22,10 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:189](https://
 
 ## Parameters
 
-| Parameter | Type                                                                                        | Description                                    |
-| --------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Parameter | Type                                                                                          | Description                                    |
+| --------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | `options` | [`Oo1LoadOptions`](/api/rxio-adapter-sqlite-core/interfaces/Oo1LoadOptions.md) \| `undefined` | 加载选项；缺失 opfs/opfsProxyPath 时直通 `run` |
-| `run`     | () => `Promise`&lt;`T`&gt;                                                                  | 在 Worker 被 patch 期间执行的异步加载函数      |
+| `run`     | () => `Promise`&lt;`T`&gt;                                                                    | 在 Worker 被 patch 期间执行的异步加载函数      |
 
 ## Returns
 

@@ -16,9 +16,9 @@ Defined in: [rxio-model/dist/entity-list/list-view-settings.d.ts:11](https://git
 
 #### Parameters
 
-| Parameter | Type                                                                                                         |
-| --------- | ------------------------------------------------------------------------------------------------------------ |
-| `root`    | `HTMLElement`                                                                                                |
+| Parameter | Type                                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------------------------- |
+| `root`    | `HTMLElement`                                                                                                  |
 | `options` | [`ListViewSettingsControllerOptions`](/api/rxio-model-angular/interfaces/ListViewSettingsControllerOptions.md) |
 
 #### Returns

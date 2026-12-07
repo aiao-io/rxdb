@@ -10,8 +10,8 @@ Defined in: [rxio/src/sync-contract/sync-type-utils.ts:190](https://github.com/a
 
 ## Parameters
 
-| Parameter  | Type                                                               | Description |
-| ---------- | ------------------------------------------------------------------ | ----------- |
+| Parameter  | Type                                                                 | Description |
+| ---------- | -------------------------------------------------------------------- | ----------- |
 | `syncType` | [`RepositorySyncType`](/api/rxio/type-aliases/RepositorySyncType.md) | 同步类型    |
 
 ## Returns

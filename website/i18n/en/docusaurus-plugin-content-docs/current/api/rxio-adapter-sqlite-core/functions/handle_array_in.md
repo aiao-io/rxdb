@@ -10,12 +10,12 @@ Defined in: [rxio-adapter-sqlite-core/src/query/query\_sql.utils.ts:530](https:/
 
 ## Parameters
 
-| Parameter        | Type                                                       | Default value      | Description                                                   |
-| ---------------- | ---------------------------------------------------------- | ------------------ | ------------------------------------------------------------- |
+| Parameter        | Type                                                         | Default value      | Description                                                   |
+| ---------------- | ------------------------------------------------------------ | ------------------ | ------------------------------------------------------------- |
 | `entityMetadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | `undefined`        | -                                                             |
-| `originalField`  | `string`                                                   | `undefined`        | -                                                             |
-| `rule`           | `QueryRuleValue`                                           | `undefined`        | -                                                             |
-| `tableAlias?`    | `string`                                                   | `MAIN_TABLE_ALIAS` | 列所在表的别名：EXISTS 子查询里是子查询根表，不是顶层主表 `_` |
+| `originalField`  | `string`                                                     | `undefined`        | -                                                             |
+| `rule`           | `QueryRuleValue`                                             | `undefined`        | -                                                             |
+| `tableAlias?`    | `string`                                                     | `MAIN_TABLE_ALIAS` | 列所在表的别名：EXISTS 子查询里是子查询根表，不是顶层主表 `_` |
 
 ## Returns
 

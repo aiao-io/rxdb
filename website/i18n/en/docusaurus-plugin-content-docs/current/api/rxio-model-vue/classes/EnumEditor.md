@@ -31,8 +31,8 @@ Defined in: [rxio-model/dist/entity-table/editors/enum-editor.d.ts:40](https://g
 
 #### Parameters
 
-| Parameter      | Type                                                     | Description                                         |
-| -------------- | -------------------------------------------------------- | --------------------------------------------------- |
+| Parameter      | Type                                                       | Description                                         |
+| -------------- | ---------------------------------------------------------- | --------------------------------------------------- |
 | `presetItems?` | [`EnumItem`](/api/rxio-model-vue/interfaces/EnumItem.md)[] | 预设选项；不传时在 onStart 中从列定义 menuList 读取 |
 
 #### Returns

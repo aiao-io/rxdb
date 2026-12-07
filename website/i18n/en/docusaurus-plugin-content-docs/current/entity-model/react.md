@@ -76,7 +76,12 @@ Without an `RxDBProvider` in the component tree, the form runs standalone: both 
 `EntityForm`: renders input controls for all field types by mode — create / edit / view, with all fields read-only in view mode.
 
 ```tsx
-import { EntityForm, type EntityFormData, type FormFieldConfig, type FormValidationResult } from '@aiao/rxio-model-react';
+import {
+  EntityForm,
+  type EntityFormData,
+  type FormFieldConfig,
+  type FormValidationResult
+} from '@aiao/rxio-model-react';
 
 function EditForm({ fields, initial }: { fields: FormFieldConfig[]; initial: EntityFormData }): React.JSX.Element {
   const [formData, setFormData] = React.useState(initial);

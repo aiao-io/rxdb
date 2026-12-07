@@ -10,9 +10,9 @@ Defined in: [palette/fuzzy.ts:98](https://github.com/aiao-io/rxio/blob/167a80d18
 
 ## Parameters
 
-| Parameter | Type                                                                | Description |
-| --------- | ------------------------------------------------------------------- | ----------- |
-| `text`    | `string`                                                            | 原文。      |
+| Parameter | Type                                                                  | Description |
+| --------- | --------------------------------------------------------------------- | ----------- |
+| `text`    | `string`                                                              | 原文。      |
 | `ranges`  | readonly [`MatchRange`](/api/rxio-admin/type-aliases/MatchRange.md)[] | 命中区间。  |
 
 ## Returns

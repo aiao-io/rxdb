@@ -10,8 +10,8 @@ Defined in: [rxio/src/system/constraint-drift.ts:97](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type                                                                               | Description                                                                                   |
-| --------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                 | Description                                                                                     |
+| --------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | `report`  | [`EntityConstraintDriftReport`](/api/rxio/interfaces/EntityConstraintDriftReport.md) | 比对输入，见 [EntityConstraintDriftReport](/api/rxio/interfaces/EntityConstraintDriftReport.md) |
 
 ## Returns

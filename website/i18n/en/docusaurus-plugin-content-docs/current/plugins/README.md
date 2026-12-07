@@ -2,8 +2,8 @@
 
 Start with the capability your application needs. For plugins installed with `rxdb.use()`, register the plugin before the database is first initialized or connected. Each guide lists the required entities and adapter support.
 
-| Capability             | What it adds                                                    | Detailed guide (Chinese)                                  |
-| ---------------------- | --------------------------------------------------------------- | --------------------------------------------------------- |
+| Capability             | What it adds                                                    | Detailed guide (Chinese)                                    |
+| ---------------------- | --------------------------------------------------------------- | ----------------------------------------------------------- |
 | History                | Change history, undo, redo, and branches                        | [History](/plugins/rxio-plugin-history/README.md)           |
 | Sync                   | Push and pull changes between local and remote stores           | [Sync](/plugins/rxio-plugin-sync/README.md)                 |
 | Query cache            | Local caching and offline reads for remote queries              | [Query cache](/plugins/rxio-plugin-querycache/README.md)    |

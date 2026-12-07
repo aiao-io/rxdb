@@ -30,8 +30,8 @@ Defined in: [rxio-model/dist/entity-table/editors/icon-list-editor.d.ts:37](http
 
 #### Parameters
 
-| Parameter       | Type                                                                                        | Description                     |
-| --------------- | ------------------------------------------------------------------------------------------- | ------------------------------- |
+| Parameter       | Type                                                                                          | Description                     |
+| --------------- | --------------------------------------------------------------------------------------------- | ------------------------------- |
 | `config`        | \{ `values`: [`IconLabeledItem`](/api/rxio-model-angular/interfaces/IconLabeledItem.md)[]; \} | 编辑器配置（values 为条目列表） |
 | `config.values` | [`IconLabeledItem`](/api/rxio-model-angular/interfaces/IconLabeledItem.md)[]                  | -                               |
 

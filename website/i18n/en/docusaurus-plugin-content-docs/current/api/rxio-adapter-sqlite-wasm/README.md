@@ -137,8 +137,8 @@ Web Lock（`navigator.locks`）里排队，死在事务中间的标签页留下�
 
 ## Classes
 
-| Class                                                                                   | Description                               |
-| --------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Class                                                                                     | Description                               |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------- |
 | [RxDBAdapterSqlite](/api/rxio-adapter-sqlite-wasm/classes/RxDBAdapterSqlite.md)           | 浏览器 @subframe7536/sqlite-wasm 适配器。 |
 | [RxDBAdapterSqliteError](/api/rxio-adapter-sqlite-wasm/classes/RxDBAdapterSqliteError.md) | RxDB SQLite 适配器错误类                  |
 | [SqliteClient](/api/rxio-adapter-sqlite-wasm/classes/SqliteClient.md)                     | 类型安全的同步事件调度器。                |
@@ -146,22 +146,22 @@ Web Lock（`navigator.locks`）里排队，死在事务中间的标签页留下�
 
 ## Interfaces
 
-| Interface                                                                                | Description                                     |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Interface                                                                                  | Description                                     |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------- |
 | [GenerateSqlResult](/api/rxio-adapter-sqlite-wasm/interfaces/GenerateSqlResult.md)         | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。 |
 | [RxDBAdapterSqliteBase](/api/rxio-adapter-sqlite-wasm/interfaces/RxDBAdapterSqliteBase.md) | 与后端无关的 SQLite adapter 基类。              |
 | [SqliteOptions](/api/rxio-adapter-sqlite-wasm/interfaces/SqliteOptions.md)                 | SQLite 适配器配置接口                           |
 
 ## Type Aliases
 
-| Type Alias                                                           | Description                               |
-| -------------------------------------------------------------------- | ----------------------------------------- |
+| Type Alias                                                             | Description                               |
+| ---------------------------------------------------------------------- | ----------------------------------------- |
 | [SupportVFS](/api/rxio-adapter-sqlite-wasm/type-aliases/SupportVFS.md) | 支持的 @subframe7536/sqlite-wasm 存储预设 |
 
 ## Variables
 
-| Variable                                                                                              | Description                               |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Variable                                                                                                | Description                               |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | [buildRuleGroup](/api/rxio-adapter-sqlite-wasm/variables/buildRuleGroup.md)                             | 生成 ruleGroup sql 查询条件               |
 | [ROWID](/api/rxio-adapter-sqlite-wasm/variables/ROWID.md)                                               | sqlite 行 id 列名                         |
 | [SQLITE\_WASM\_VFS\_LIST](/api/rxio-adapter-sqlite-wasm/variables/SQLITE_WASM_VFS_LIST.md)              | -                                         |
@@ -170,8 +170,8 @@ Web Lock（`navigator.locks`）里排队，死在事务中间的标签页留下�
 
 ## Functions
 
-| Function                                                                            | Description                            |
-| ----------------------------------------------------------------------------------- | -------------------------------------- |
+| Function                                                                              | Description                            |
+| ------------------------------------------------------------------------------------- | -------------------------------------- |
 | [createSqliteClient](/api/rxio-adapter-sqlite-wasm/functions/createSqliteClient.md)   | 创建并初始化 sqlite-wasm 客户端。      |
 | [releaseComlinkProxy](/api/rxio-adapter-sqlite-wasm/functions/releaseComlinkProxy.md) | 释放 Comlink 代理占用的 MessagePort。  |
 | [sqliteLoad](/api/rxio-adapter-sqlite-wasm/functions/sqliteLoad.md)                   | 加载并初始化 @subframe7536/sqlite-wasm |

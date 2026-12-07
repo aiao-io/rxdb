@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/query-builder/utils/schema-factory.d.ts:59](https:/
 
 ## Parameters
 
-| Parameter     | Type                                                                                                      | Description            |
-| ------------- | --------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Parameter     | Type                                                                                                        | Description            |
+| ------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------- |
 | `metadataMap` | `Map`&lt;`string`, `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt;&gt; | 实体名称到元数据的映射 |
 | `options?`    | [`SchemaParserOptions`](/api/rxio-model-react/interfaces/SchemaParserOptions.md)                            | 解析器选项             |
 

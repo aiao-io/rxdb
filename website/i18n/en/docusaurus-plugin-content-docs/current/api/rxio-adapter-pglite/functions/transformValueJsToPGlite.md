@@ -8,9 +8,9 @@ Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:355](https://github.com/aia
 
 ## Parameters
 
-| Parameter  | Type                                                                       |
-| ---------- | -------------------------------------------------------------------------- |
-| `value`    | `unknown`                                                                  |
+| Parameter  | Type                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
+| `value`    | `unknown`                                                                    |
 | `property` | [`EntityPropertyMetadata`](/api/rxio/type-aliases/EntityPropertyMetadata.md) |
 
 ## Returns

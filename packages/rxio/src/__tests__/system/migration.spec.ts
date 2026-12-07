@@ -14,11 +14,11 @@ import {
   assertSupportedRxDBSystemVersions,
   getRxDBSystemVersionState,
   isCurrentRxDBSystemVersion,
+  RxDBMigration,
   RXIO_CHANGE_CODEC_WATERMARK_PREFIX,
   RXIO_SYSTEM_SCHEMA_VERSION,
   RXIO_SYSTEM_SCHEMA_WATERMARK,
   RXIO_SYSTEM_SCHEMA_WATERMARK_PREFIX,
-  RxDBMigration,
   UnsupportedRxDBSystemVersionError
 } from '../../system/migration.js';
 

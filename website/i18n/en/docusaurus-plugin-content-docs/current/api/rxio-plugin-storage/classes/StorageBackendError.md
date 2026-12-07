@@ -33,11 +33,11 @@ Defined in: [rxio-plugin-storage/src/errors.ts:204](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type                                                                                        |
-| --------- | ------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------- |
 | `code`    | [`StorageBackendErrorCode`](/api/rxio-plugin-storage/type-aliases/StorageBackendErrorCode.md) |
-| `message` | `string`                                                                                    |
-| `detail?` | `unknown`                                                                                   |
+| `message` | `string`                                                                                      |
+| `detail?` | `unknown`                                                                                     |
 
 #### Returns
 

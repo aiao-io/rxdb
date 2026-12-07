@@ -13,8 +13,8 @@ Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-wasm.ts:113](https://gith
 
 ## Parameters
 
-| Parameter     | Type                                                                                                                                                        | Description                |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Parameter     | Type                                                                                                                                                          | Description                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
 | `my`          | `Pick`&lt;[`MiniProgramAlipayApi`](/api/rxio-adapter-miniprogram/interfaces/MiniProgramAlipayApi.md), `"base64ToArrayBuffer"` \| `"getFileSystemManager"`&gt; | 支付宝全局 `my`            |
 | `webAssembly` | [`AlipayStandardWasmApi`](/api/rxio-adapter-miniprogram/interfaces/AlipayStandardWasmApi.md)                                                                  | 逻辑层的标准 `WebAssembly` |
 

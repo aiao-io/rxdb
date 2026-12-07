@@ -23,8 +23,8 @@ Defined in: [rxio/src/repository/QueryManager.ts:171](https://github.com/aiao-io
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Properties
@@ -115,8 +115,8 @@ Defined in: [rxio/src/repository/QueryManager.ts:258](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter    | Type                                               | Description      |
-| ------------ | -------------------------------------------------- | ---------------- |
+| Parameter    | Type                                                 | Description      |
+| ------------ | ---------------------------------------------------- | ---------------- |
 | `entityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 待判定的实体类型 |
 
 #### Returns
@@ -168,8 +168,8 @@ Defined in: [rxio/src/repository/QueryManager.ts:274](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter     | Type                                                                    | Description              |
-| ------------- | ----------------------------------------------------------------------- | ------------------------ |
+| Parameter     | Type                                                                      | Description              |
+| ------------- | ------------------------------------------------------------------------- | ------------------------ |
 | `entityTypes` | `ReadonlySet`&lt;[`EntityType`](/api/rxio/type-aliases/EntityType.md)&gt; | 被上报失效的实体类型集合 |
 
 #### Returns

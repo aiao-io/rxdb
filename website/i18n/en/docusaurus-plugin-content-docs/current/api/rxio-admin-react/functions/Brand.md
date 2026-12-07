@@ -10,8 +10,8 @@ Defined in: [layout/sidebar.tsx:28](https://github.com/aiao-io/rxio/blob/167a80d
 
 ## Parameters
 
-| Parameter | Type                                                         | Description |
-| --------- | ------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                           | Description |
+| --------- | -------------------------------------------------------------- | ----------- |
 | `props`   | [`BrandProps`](/api/rxio-admin-react/interfaces/BrandProps.md) | 图标。      |
 
 ## Returns

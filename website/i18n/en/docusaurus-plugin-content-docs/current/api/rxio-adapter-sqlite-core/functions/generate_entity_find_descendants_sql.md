@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/query/query\_tree\_sql.ts:186](https:/
 
 ## Parameters
 
-| Parameter  | Type                                                                                    |
-| ---------- | --------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------- |
 | `adapter`  | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                              |
 | `options`  | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)                  |

@@ -24,8 +24,8 @@ Supabase Tree Repository（Supabase 树形仓库）
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Implements
@@ -44,10 +44,10 @@ Defined in: [rxio-adapter-supabase/src/SupabaseTreeRepository.ts:37](https://git
 
 #### Parameters
 
-| Parameter    | Type                                                                             |
-| ------------ | -------------------------------------------------------------------------------- |
+| Parameter    | Type                                                                               |
+| ------------ | ---------------------------------------------------------------------------------- |
 | `adapter`    | [`RxDBAdapterSupabase`](/api/rxio-adapter-supabase/classes/RxDBAdapterSupabase.md) |
-| `EntityType` | `T`                                                                              |
+| `EntityType` | `T`                                                                                |
 
 #### Returns
 
@@ -232,8 +232,8 @@ Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:196](https://github
 
 #### Parameters
 
-| Parameter | Type                                                                                        | Description                 |
-| --------- | ------------------------------------------------------------------------------------------- | --------------------------- |
+| Parameter | Type                                                                                          | Description                 |
+| --------- | --------------------------------------------------------------------------------------------- | --------------------------- |
 | `options` | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询条件（where / groupBy） |
 
 #### Returns
@@ -276,8 +276,8 @@ Defined in: [rxio-adapter-supabase/src/SupabaseTreeRepository.ts:81](https://git
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -307,8 +307,8 @@ Defined in: [rxio-adapter-supabase/src/SupabaseTreeRepository.ts:59](https://git
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -380,8 +380,8 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:50](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                      | Description                            |
-| --------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| Parameter | Type                                                                        | Description                            |
+| --------- | --------------------------------------------------------------------------- | -------------------------------------- |
 | `data`    | [`EntityUpdateData`](/api/rxio/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
 
 #### Returns
@@ -417,8 +417,8 @@ Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:121](https://github
 
 #### Parameters
 
-| Parameter | Type                                                                                       | Description                                  |
-| --------- | ------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| Parameter | Type                                                                                         | Description                                  |
+| --------- | -------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询条件（where / orderBy / limit / offset） |
 
 #### Returns
@@ -457,8 +457,8 @@ Defined in: [rxio-adapter-supabase/src/SupabaseTreeRepository.ts:70](https://git
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -488,8 +488,8 @@ Defined in: [rxio-adapter-supabase/src/SupabaseTreeRepository.ts:48](https://git
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -521,8 +521,8 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:57](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------- | ----------- |
 | `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
@@ -550,8 +550,8 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:68](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------- | ----------- |
 | `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns

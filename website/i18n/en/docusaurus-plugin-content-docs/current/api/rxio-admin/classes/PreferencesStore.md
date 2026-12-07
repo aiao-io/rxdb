@@ -27,8 +27,8 @@ Defined in: [preferences/store.ts:113](https://github.com/aiao-io/rxio/blob/167a
 
 #### Parameters
 
-| Parameter | Type                                                                             | Description                |
-| --------- | -------------------------------------------------------------------------------- | -------------------------- |
+| Parameter | Type                                                                               | Description                |
+| --------- | ---------------------------------------------------------------------------------- | -------------------------- |
 | `options` | [`PreferencesStoreOptions`](/api/rxio-admin/interfaces/PreferencesStoreOptions.md) | 存储、默认值、约束与扩展。 |
 
 #### Returns
@@ -287,8 +287,8 @@ Defined in: [preferences/store.ts:148](https://github.com/aiao-io/rxio/blob/167a
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                 | Description              |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| Parameter | Type                                                                                                                                     | Description              |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
 | `patch`   | [`DeepPartial`](/api/rxio-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rxio-admin/interfaces/AdminPreferences.md)&gt; | 偏好补丁，数组整体替换。 |
 
 #### Returns

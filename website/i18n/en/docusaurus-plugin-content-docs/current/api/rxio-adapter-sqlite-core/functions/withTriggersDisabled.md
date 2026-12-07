@@ -16,11 +16,11 @@ Defined in: [rxio-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:93
 
 ## Parameters
 
-| Parameter   | Type                                                                                    | Default value      | Description                                                                   |
-| ----------- | --------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
+| Parameter   | Type                                                                                      | Default value      | Description                                                                   |
+| ----------- | ----------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
 | `adapter`   | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | `undefined`        | SQLite 适配器                                                                 |
 | `tx`        | [`SqlExecutor`](/api/rxio-adapter-sqlite-core/type-aliases/SqlExecutor.md)                | `undefined`        | **当前**事务的执行器；三明治的三步必须落在同一事务里                          |
-| `body`      | () => `Promise`&lt;`T`&gt;                                                              | `undefined`        | 窗口内要执行的写入，返回值原样透传                                            |
+| `body`      | () => `Promise`&lt;`T`&gt;                                                                | `undefined`        | 窗口内要执行的写入，返回值原样透传                                            |
 | `tableSet?` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)                               | `adapter.tableSet` | 摘、挂哪一套表的触发器，缺省是本实例挂的那套；QueryCache 写入传主表集（见下） |
 
 ## Returns

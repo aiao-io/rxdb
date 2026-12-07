@@ -10,9 +10,9 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:297](
 
 ## Parameters
 
-| Parameter  | Type                                                                                                     | Description                                                                                                                 |
-| ---------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                                       | 当前事务执行器                                                                                                              |
+| Parameter  | Type                                                                                                       | Description                                                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                                       | 当前事务执行器                                                                                                                |
 | `codec`    | [`WorkingTreePatchCodecContext`](/api/rxio-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文，见 [WorkingTreePatchCodecContext](/api/rxio-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) |
 | `target`   | [`WorkingTreeRestoreTarget`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md)         | 恢复目标，见 [WorkingTreeRestoreTarget](/api/rxio-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md)                 |
 

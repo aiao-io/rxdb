@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.ts:270](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter  | Type                                                 | Description |
-| ---------- | ---------------------------------------------------- | ----------- |
+| Parameter  | Type                                                   | Description |
+| ---------- | ------------------------------------------------------ | ----------- |
 | `identity` | [`RxDBIdentity`](/api/rxio/interfaces/RxDBIdentity.md) | 调用者身份  |
 
 ## Returns

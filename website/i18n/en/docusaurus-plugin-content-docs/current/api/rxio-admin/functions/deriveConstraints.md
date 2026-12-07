@@ -10,10 +10,10 @@ Defined in: [preferences/schema/index.ts:88](https://github.com/aiao-io/rxio/blo
 
 ## Parameters
 
-| Parameter    | Type                                                                      | Description                                                                                           |
-| ------------ | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Parameter    | Type                                                                        | Description                                                                                             |
+| ------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `items`      | readonly [`PreferenceItem`](/api/rxio-admin/interfaces/PreferenceItem.md)[] | 偏好项（不含扩展，扩展由 [sanitizeExtensions](/api/rxio-admin/functions/sanitizeExtensions.md) 处理）。 |
-| `themeNames` | readonly `string`[]                                                       | 外壳可选的主题名（不含 `system`）。                                                                   |
+| `themeNames` | readonly `string`[]                                                         | 外壳可选的主题名（不含 `system`）。                                                                     |
 
 ## Returns
 

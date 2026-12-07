@@ -184,58 +184,58 @@ trace、`rxdb-failure-archive` 与 `rxdb-failure-summary`：先看 trace 了解�
 
 ## Classes
 
-| Class                                                                       | Description                                                                                     |
-| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| [ReplayEventRecord](/api/rxio-plugin-replay/classes/ReplayEventRecord.md)     | 一条 rrweb 事件（表 `replay_event`），只存在于录制库。                                          |
-| [ReplaySessionRecord](/api/rxio-plugin-replay/classes/ReplaySessionRecord.md) | 录制会话（表 `replay_session`），只存在于录制库。                                               |
+| Class                                                                         | Description                                                                                       |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [ReplayEventRecord](/api/rxio-plugin-replay/classes/ReplayEventRecord.md)     | 一条 rrweb 事件（表 `replay_event`），只存在于录制库。                                            |
+| [ReplaySessionRecord](/api/rxio-plugin-replay/classes/ReplaySessionRecord.md) | 录制会话（表 `replay_session`），只存在于录制库。                                                 |
 | [RxDBPluginReplay](/api/rxio-plugin-replay/classes/RxDBPluginReplay.md)       | `@aiao/rxio-plugin-replay` 主类：每个连接纪元建一个 ReplayRuntime，纪元释放时停录制并销毁录制库。 |
 | [RxDBReplayError](/api/rxio-plugin-replay/classes/RxDBReplayError.md)         | `@aiao/rxio-plugin-replay` 抛出的全部业务错误。                                                   |
 
 ## Interfaces
 
-| Interface                                                                                    | Description                                                                                                                                                 |
-| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [ReplayCommitMarker](/api/rxio-plugin-replay/interfaces/ReplayCommitMarker.md)                 | 录像里的一个 commit 标记（`listCommitMarkers()`）。                                                                                                         |
-| [ReplayerCommitRestoreEvent](/api/rxio-plugin-replay/interfaces/ReplayerCommitRestoreEvent.md) | 点 commit 标记恢复的结果；`restoreToCommit()` 抛错时 `reason` 为 `'error'`。                                                                                |
+| Interface                                                                                      | Description                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [ReplayCommitMarker](/api/rxio-plugin-replay/interfaces/ReplayCommitMarker.md)                 | 录像里的一个 commit 标记（`listCommitMarkers()`）。                                                                                                           |
+| [ReplayerCommitRestoreEvent](/api/rxio-plugin-replay/interfaces/ReplayerCommitRestoreEvent.md) | 点 commit 标记恢复的结果；`restoreToCommit()` 抛错时 `reason` 为 `'error'`。                                                                                  |
 | [ReplayerHandle](/api/rxio-plugin-replay/interfaces/ReplayerHandle.md)                         | [mountReplayer](/api/rxio-plugin-replay/functions/mountReplayer.md) 返回的句柄。非就绪态 `play` / `pause` / `seek` 是空操作，`destroy()` 之后一切都是空操作。 |
-| [ReplayerOptions](/api/rxio-plugin-replay/interfaces/ReplayerOptions.md)                       | 回放器的输入（`git show 2e820521:specs/005-us-909-session-replay/contracts/replayer-component.md` §1）。                                                    |
-| [ReplayEventRange](/api/rxio-plugin-replay/interfaces/ReplayEventRange.md)                     | `readEvents()` 的时间区间（闭区间，epoch ms）。                                                                                                             |
-| [ReplayManager](/api/rxio-plugin-replay/interfaces/ReplayManager.md)                           | 录制回放入口（`rxdb.replay`）。                                                                                                                             |
-| [ReplayMarkerPayloads](/api/rxio-plugin-replay/interfaces/ReplayMarkerPayloads.md)             | 各标记 tag 对应的 payload 形状。                                                                                                                            |
-| [ReplaySessionExport](/api/rxio-plugin-replay/interfaces/ReplaySessionExport.md)               | `exportSession()` 的结果：会话概要 + 按 `seq` 排好的全部事件。                                                                                              |
-| [ReplaySessionInfo](/api/rxio-plugin-replay/interfaces/ReplaySessionInfo.md)                   | 一个录制会话的概要（`listSessions()` / `exportSession()`）。                                                                                                |
-| [ReplayUsage](/api/rxio-plugin-replay/interfaces/ReplayUsage.md)                               | 录制库用量（`usage()`）。                                                                                                                                   |
-| [ResolvedReplayOptions](/api/rxio-plugin-replay/interfaces/ResolvedReplayOptions.md)           | 补齐默认值、校验过的选项。                                                                                                                                  |
-| [RxDBReplayOptions](/api/rxio-plugin-replay/interfaces/RxDBReplayOptions.md)                   | `rxdb.use(rxDBPluginReplay, options)` 的选项。                                                                                                              |
+| [ReplayerOptions](/api/rxio-plugin-replay/interfaces/ReplayerOptions.md)                       | 回放器的输入（`git show 2e820521:specs/005-us-909-session-replay/contracts/replayer-component.md` §1）。                                                      |
+| [ReplayEventRange](/api/rxio-plugin-replay/interfaces/ReplayEventRange.md)                     | `readEvents()` 的时间区间（闭区间，epoch ms）。                                                                                                               |
+| [ReplayManager](/api/rxio-plugin-replay/interfaces/ReplayManager.md)                           | 录制回放入口（`rxdb.replay`）。                                                                                                                               |
+| [ReplayMarkerPayloads](/api/rxio-plugin-replay/interfaces/ReplayMarkerPayloads.md)             | 各标记 tag 对应的 payload 形状。                                                                                                                              |
+| [ReplaySessionExport](/api/rxio-plugin-replay/interfaces/ReplaySessionExport.md)               | `exportSession()` 的结果：会话概要 + 按 `seq` 排好的全部事件。                                                                                                |
+| [ReplaySessionInfo](/api/rxio-plugin-replay/interfaces/ReplaySessionInfo.md)                   | 一个录制会话的概要（`listSessions()` / `exportSession()`）。                                                                                                  |
+| [ReplayUsage](/api/rxio-plugin-replay/interfaces/ReplayUsage.md)                               | 录制库用量（`usage()`）。                                                                                                                                     |
+| [ResolvedReplayOptions](/api/rxio-plugin-replay/interfaces/ResolvedReplayOptions.md)           | 补齐默认值、校验过的选项。                                                                                                                                    |
+| [RxDBReplayOptions](/api/rxio-plugin-replay/interfaces/RxDBReplayOptions.md)                   | `rxdb.use(rxDBPluginReplay, options)` 的选项。                                                                                                                |
 
 ## Type Aliases
 
-| Type Alias                                                                                 | Description                                                                         |
-| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| [ReplayMarker](/api/rxio-plugin-replay/type-aliases/ReplayMarker.md)                         | [parseReplayMarker](/api/rxio-plugin-replay/functions/parseReplayMarker.md) 的结果。  |
-| [ReplayMarkerTag](/api/rxio-plugin-replay/type-aliases/ReplayMarkerTag.md)                   | 本插件的标记 tag。                                                                  |
-| [ReplayRecordingDbFactory](/api/rxio-plugin-replay/type-aliases/ReplayRecordingDbFactory.md) | 录制库工厂：收到本插件的实体清单，返回一个**独立**的 `RxDB`（不要是被录的应用库）。 |
-| [ReplayRestoreRejection](/api/rxio-plugin-replay/type-aliases/ReplayRestoreRejection.md)     | `restoreToCommit()` 被拒的四种原因（与工作树 `restore()` 的 `reason` 同值）。       |
-| [ReplayRestoreResult](/api/rxio-plugin-replay/type-aliases/ReplayRestoreResult.md)           | `restoreToCommit()` 的结果：工作树 `restore()` 结果里回放用得上的那部分。           |
-| [ReplaySessionStatus](/api/rxio-plugin-replay/type-aliases/ReplaySessionStatus.md)           | 会话行的状态：录制中 → 已停止 / 已截断（终态）。                                    |
-| [ReplayState](/api/rxio-plugin-replay/type-aliases/ReplayState.md)                           | `rxdb.replay.state$` 的值。                                                         |
-| [ReplayTruncatedCode](/api/rxio-plugin-replay/type-aliases/ReplayTruncatedCode.md)           | 会话被截断的原因：单会话超限或录制库总量超限。                                      |
-| [RxDBReplayErrorCode](/api/rxio-plugin-replay/type-aliases/RxDBReplayErrorCode.md)           | [RxDBReplayError](/api/rxio-plugin-replay/classes/RxDBReplayError.md) 的可判别原因。  |
-| [RxDBReplayRecordOptions](/api/rxio-plugin-replay/type-aliases/RxDBReplayRecordOptions.md)   | 透传给 rrweb `record()` 的脱敏 / 屏蔽选项子集；含义照 rrweb 文档。                  |
+| Type Alias                                                                                   | Description                                                                          |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [ReplayMarker](/api/rxio-plugin-replay/type-aliases/ReplayMarker.md)                         | [parseReplayMarker](/api/rxio-plugin-replay/functions/parseReplayMarker.md) 的结果。 |
+| [ReplayMarkerTag](/api/rxio-plugin-replay/type-aliases/ReplayMarkerTag.md)                   | 本插件的标记 tag。                                                                   |
+| [ReplayRecordingDbFactory](/api/rxio-plugin-replay/type-aliases/ReplayRecordingDbFactory.md) | 录制库工厂：收到本插件的实体清单，返回一个**独立**的 `RxDB`（不要是被录的应用库）。  |
+| [ReplayRestoreRejection](/api/rxio-plugin-replay/type-aliases/ReplayRestoreRejection.md)     | `restoreToCommit()` 被拒的四种原因（与工作树 `restore()` 的 `reason` 同值）。        |
+| [ReplayRestoreResult](/api/rxio-plugin-replay/type-aliases/ReplayRestoreResult.md)           | `restoreToCommit()` 的结果：工作树 `restore()` 结果里回放用得上的那部分。            |
+| [ReplaySessionStatus](/api/rxio-plugin-replay/type-aliases/ReplaySessionStatus.md)           | 会话行的状态：录制中 → 已停止 / 已截断（终态）。                                     |
+| [ReplayState](/api/rxio-plugin-replay/type-aliases/ReplayState.md)                           | `rxdb.replay.state$` 的值。                                                          |
+| [ReplayTruncatedCode](/api/rxio-plugin-replay/type-aliases/ReplayTruncatedCode.md)           | 会话被截断的原因：单会话超限或录制库总量超限。                                       |
+| [RxDBReplayErrorCode](/api/rxio-plugin-replay/type-aliases/RxDBReplayErrorCode.md)           | [RxDBReplayError](/api/rxio-plugin-replay/classes/RxDBReplayError.md) 的可判别原因。 |
+| [RxDBReplayRecordOptions](/api/rxio-plugin-replay/type-aliases/RxDBReplayRecordOptions.md)   | 透传给 rrweb `record()` 的脱敏 / 屏蔽选项子集；含义照 rrweb 文档。                   |
 
 ## Variables
 
-| Variable                                                                            | Description                                                                                                                                                  |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Variable                                                                              | Description                                                                                                                                                    |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [REPLAY\_BLOCK\_SELECTOR](/api/rxio-plugin-replay/variables/REPLAY_BLOCK_SELECTOR.md) | 永远并入 `record.blockSelector` 的选择器：给元素加上 `data-rxio-replay-block` 属性， 它在录像里就只剩一个同尺寸的占位块。应用不需要懂 rrweb 也能标出敏感区块。 |
-| [REPLAY\_ENTITIES](/api/rxio-plugin-replay/variables/REPLAY_ENTITIES.md)              | 录制库需要的全部实体；`createRecordingDb` 工厂收到的就是这一组，原样交给 `new RxDB({ entities })`。                                                          |
-| [REPLAY\_MARKER\_TAGS](/api/rxio-plugin-replay/variables/REPLAY_MARKER_TAGS.md)       | 本插件写进录像的三种标记 tag。                                                                                                                               |
-| [rxDBPluginReplay](/api/rxio-plugin-replay/variables/rxDBPluginReplay.md)             | 录制回放插件工厂：`rxdb.use(rxDBPluginReplay, { createRecordingDb })`。                                                                                      |
+| [REPLAY\_ENTITIES](/api/rxio-plugin-replay/variables/REPLAY_ENTITIES.md)              | 录制库需要的全部实体；`createRecordingDb` 工厂收到的就是这一组，原样交给 `new RxDB({ entities })`。                                                            |
+| [REPLAY\_MARKER\_TAGS](/api/rxio-plugin-replay/variables/REPLAY_MARKER_TAGS.md)       | 本插件写进录像的三种标记 tag。                                                                                                                                 |
+| [rxDBPluginReplay](/api/rxio-plugin-replay/variables/rxDBPluginReplay.md)             | 录制回放插件工厂：`rxdb.use(rxDBPluginReplay, { createRecordingDb })`。                                                                                        |
 
 ## Functions
 
-| Function                                                                  | Description                                                                                                              |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Function                                                                    | Description                                                                                                              |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | [mountReplayer](/api/rxio-plugin-replay/functions/mountReplayer.md)         | 在 `host` 里渲染一个会话的回放器：rrweb 回放、播放 / 暂停、时间轴、commit 标记（点了恢复工作树）与恢复结果。             |
 | [parseReplayMarker](/api/rxio-plugin-replay/functions/parseReplayMarker.md) | 把一条 rrweb 事件解析成本插件的标记。                                                                                    |
 | [replayRestoreHint](/api/rxio-plugin-replay/functions/replayRestoreHint.md) | `restoreToCommit()` 被拒时给用户看的一句英文提示（`git show 2e820521:specs/005-us-909-session-replay/research.md` D8）。 |

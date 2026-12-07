@@ -10,8 +10,8 @@ Defined in: [rxio-i18n-angular/src/use-i18n.ts:24](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type                                                                                        | Description                    |
-| --------- | ------------------------------------------------------------------------------------------- | ------------------------------ |
+| Parameter | Type                                                                                            | Description                    |
+| --------- | ----------------------------------------------------------------------------------------------- | ------------------------------ |
 | `runtime` | \| [`I18n`](/api/rxio-i18n/classes/I18n.md) \| (() => [`I18n`](/api/rxio-i18n/classes/I18n.md)) | 已创建的运行时或同步构造工厂。 |
 
 ## Returns

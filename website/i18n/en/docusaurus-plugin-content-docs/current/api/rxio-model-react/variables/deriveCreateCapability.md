@@ -10,10 +10,10 @@ Defined in: [rxio-model/dist/entity-capabilities.d.ts:111](https://github.com/ai
 
 ## Parameters
 
-| Parameter  | Type                                                                                   | Description                                                                                           |
-| ---------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `metadata` | `Declared`                                                                             | 实体元数据（只读其中的 `permissions` 与 `access`）                                                    |
-| `draft`    | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;                                  | 待建行的字段值；规则形式按其中的作用域属性取作用域                                                    |
+| Parameter  | Type                                                                                     | Description                                                                                             |
+| ---------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `metadata` | `Declared`                                                                               | 实体元数据（只读其中的 `permissions` 与 `access`）                                                      |
+| `draft`    | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;                                    | 待建行的字段值；规则形式按其中的作用域属性取作用域                                                      |
 | `context?` | [`EntityCapabilityContext`](/api/rxio-model-react/interfaces/EntityCapabilityContext.md) | 实例侧上下文，见 [EntityCapabilityContext](/api/rxio-model-react/interfaces/EntityCapabilityContext.md) |
 
 ## Returns

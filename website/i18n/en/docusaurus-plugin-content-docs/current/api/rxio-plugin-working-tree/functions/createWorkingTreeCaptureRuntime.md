@@ -10,11 +10,11 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-hook.ts:666](http
 
 ## Parameters
 
-| Parameter       | Type                                                                                                                        | Description                                                                                                |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `adapter`       | `PhysicalTableNameSource`                                                                                                   | -                                                                                                          |
-| `entityManager` | [`EntityManager`](/api/rxio/interfaces/EntityManager.md)                                                                      | 捕获时用来实例化工作树单元                                                                                 |
-| `entities`      | readonly [`EntityType`](/api/rxio/type-aliases/EntityType.md)[]                                                               | 这个库注册的全部业务实体（`rxdb.config.entities`）                                                         |
+| Parameter       | Type                                                                                                                            | Description                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `adapter`       | `PhysicalTableNameSource`                                                                                                       | -                                                                                                          |
+| `entityManager` | [`EntityManager`](/api/rxio/interfaces/EntityManager.md)                                                                        | 捕获时用来实例化工作树单元                                                                                 |
+| `entities`      | readonly [`EntityType`](/api/rxio/type-aliases/EntityType.md)[]                                                                 | 这个库注册的全部业务实体（`rxdb.config.entities`）                                                         |
 | `databaseSync`  | \| [`SyncOptions`](/api/rxio/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rxio/interfaces/EntitySyncResolver.md) | 实例解析器 `rxdb.entitySync`（含实例覆盖）；传库级 `rxdb.config.sync` 时只按「实体优先、否则继承库级」解析 |
 
 ## Returns

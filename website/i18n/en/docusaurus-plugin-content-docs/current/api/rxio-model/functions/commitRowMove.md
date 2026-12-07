@@ -10,8 +10,8 @@ Defined in: [rxio-model/src/entity-list/manual-order-list.ts:142](https://github
 
 ## Parameters
 
-| Parameter | Type                                                                   | Description        |
-| --------- | ---------------------------------------------------------------------- | ------------------ |
+| Parameter | Type                                                                     | Description        |
+| --------- | ------------------------------------------------------------------------ | ------------------ |
 | `move`    | [`RowMoveEvent`](/api/rxio-model/interfaces/RowMoveEvent.md)             | 表格读出的拖放结果 |
 | `hooks`   | [`RowMoveCommitHooks`](/api/rxio-model/interfaces/RowMoveCommitHooks.md) | 界面钩子           |
 

@@ -56,8 +56,8 @@ Defined in: [rxio/src/backup/backup-archive.ts:171](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type                                                                   | Description |
-| --------- | ---------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                     | Description |
+| --------- | ------------------------------------------------------------------------ | ----------- |
 | `header`  | [`RxDBBackupEntryHeader`](/api/rxio/interfaces/RxDBBackupEntryHeader.md) | 条目头      |
 
 #### Returns
@@ -119,8 +119,8 @@ Defined in: [rxio/src/backup/backup-archive.ts:156](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter  | Type                                                             | Description |
-| ---------- | ---------------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                               | Description |
+| ---------- | ------------------------------------------------------------------ | ----------- |
 | `manifest` | [`RxDBBackupManifest`](/api/rxio/interfaces/RxDBBackupManifest.md) | 归档元数据  |
 
 #### Returns

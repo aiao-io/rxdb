@@ -110,14 +110,14 @@ Taro 插件：一行接入 `@aiao/rxio-adapter-miniprogram` 的构建前提（�
 
 ## Interfaces
 
-| Interface                                                             | Description                                                                      |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Interface                                                               | Description                                                                      |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | [TaroCompilerOptions](/api/rxio-taro/interfaces/TaroCompilerOptions.md) | Taro 的编译器配置（对象写法）。                                                  |
 | [TaroPluginContext](/api/rxio-taro/interfaces/TaroPluginContext.md)     | 本插件用到的 Taro 插件上下文，结构上兼容 `@tarojs/service` 的 `IPluginContext`。 |
 | [TaroRunnerOptions](/api/rxio-taro/interfaces/TaroRunnerOptions.md)     | `modifyRunnerOpts` 拿到的整份项目配置；本插件只读写 `compiler`。                 |
 
 ## Functions
 
-| Function                                     | Description                                                                                                                                                                                       |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Function                                       | Description                                                                                                                                                                                         |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [default](/api/rxio-taro/functions/default.md) | Taro 插件：把 adapter 的构建前提（glue 去 `import.meta.url`、wasm 发进代码包、抖音绑定真实全局对象） 追加进 `compiler.vitePlugins`，组装方式同 `@aiao/rxio-taro/vite` 的 `miniProgramVitePlugins`。 |

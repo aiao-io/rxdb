@@ -12,10 +12,10 @@ Defined in: [rxio-plugin-history/src/create-branch.ts:44](https://github.com/aia
 
 ## Parameters
 
-| Parameter  | Type                                                                          | Description                                                                    |
-| ---------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `rxdb`     | [`RxDB`](/api/rxio/classes/RxDB.md)                                             | 宿主；取它的实体管理器与系统贡献                                               |
-| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)            | 调用方那个写事务的执行器                                                       |
+| Parameter  | Type                                                                            | Description                                                                      |
+| ---------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rxio/classes/RxDB.md)                                             | 宿主；取它的实体管理器与系统贡献                                                 |
+| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)            | 调用方那个写事务的执行器                                                         |
 | `input`    | [`NewBranchRowInput`](/api/rxio-plugin-history/interfaces/NewBranchRowInput.md) | 见 [NewBranchRowInput](/api/rxio-plugin-history/interfaces/NewBranchRowInput.md) |
 
 ## Returns

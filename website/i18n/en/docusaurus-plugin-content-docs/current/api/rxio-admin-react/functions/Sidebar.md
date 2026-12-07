@@ -10,8 +10,8 @@ Defined in: [layout/sidebar.tsx:121](https://github.com/aiao-io/rxio/blob/167a80
 
 ## Parameters
 
-| Parameter | Type                                                             | Description  |
-| --------- | ---------------------------------------------------------------- | ------------ |
+| Parameter | Type                                                               | Description  |
+| --------- | ------------------------------------------------------------------ | ------------ |
 | `props`   | [`SidebarProps`](/api/rxio-admin-react/interfaces/SidebarProps.md) | 菜单与品牌。 |
 
 ## Returns

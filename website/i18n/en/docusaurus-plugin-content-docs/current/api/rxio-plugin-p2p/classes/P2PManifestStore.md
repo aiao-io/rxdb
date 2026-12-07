@@ -109,8 +109,8 @@ Defined in: [rxio-plugin-p2p/src/manifest.ts:180](https://github.com/aiao-io/rxi
 
 #### Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
 | `record`  | [`P2PManifestRecord`](/api/rxio-plugin-p2p/interfaces/P2PManifestRecord.md) |
 
 #### Returns
@@ -135,8 +135,8 @@ Defined in: [rxio-plugin-p2p/src/manifest.ts:194](https://github.com/aiao-io/rxi
 
 #### Parameters
 
-| Parameter   | Type                                                                      |
-| ----------- | ------------------------------------------------------------------------- |
+| Parameter   | Type                                                                        |
+| ----------- | --------------------------------------------------------------------------- |
 | `record`    | [`P2PManifestRecord`](/api/rxio-plugin-p2p/interfaces/P2PManifestRecord.md) |
 | `principal` | [`P2PPrincipal`](/api/rxio-plugin-p2p/interfaces/P2PPrincipal.md)           |
 

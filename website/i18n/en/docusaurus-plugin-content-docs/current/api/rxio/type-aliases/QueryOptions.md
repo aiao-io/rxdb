@@ -22,8 +22,8 @@ Defined in: [rxio/src/repository/QueryManager.interface.ts:91](https://github.co
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Description      |
-| ---------------------------------------------------------------------------------------------- | ---------------- |
+| Type Parameter                                                                                   | Description      |
+| ------------------------------------------------------------------------------------------------ | ---------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 查询针对的实体类 |
 
 ## Remarks

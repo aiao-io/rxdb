@@ -1,4 +1,11 @@
-import { Entity, EntityBase, EntityMetadata, EntityPropertyMetadata, getEntityMetadata, PropertyType } from '@aiao/rxio';
+import {
+  Entity,
+  EntityBase,
+  EntityMetadata,
+  EntityPropertyMetadata,
+  getEntityMetadata,
+  PropertyType
+} from '@aiao/rxio';
 import {
   createKeyring,
   EncryptedLockedError,

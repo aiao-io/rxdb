@@ -10,10 +10,10 @@ Defined in: [rxio-model/src/query-builder/utils/field-tree.ts:303](https://githu
 
 ## Parameters
 
-| Parameter | Type                                                           | Description            |
-| --------- | -------------------------------------------------------------- | ---------------------- |
+| Parameter | Type                                                             | Description            |
+| --------- | ---------------------------------------------------------------- | ---------------------- |
 | `nodes`   | [`FieldTreeNode`](/api/rxio-model/interfaces/FieldTreeNode.md)[] | 树节点列表             |
-| `value`   | `string`                                                       | 要查找的值（完整路径） |
+| `value`   | `string`                                                         | 要查找的值（完整路径） |
 
 ## Returns
 

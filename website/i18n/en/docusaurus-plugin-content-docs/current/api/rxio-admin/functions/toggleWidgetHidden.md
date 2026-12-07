@@ -10,8 +10,8 @@ Defined in: [widgets/widget-order.ts:36](https://github.com/aiao-io/rxio/blob/16
 
 ## Parameters
 
-| Parameter | Type                                                              | Description    |
-| --------- | ----------------------------------------------------------------- | -------------- |
+| Parameter | Type                                                                | Description    |
+| --------- | ------------------------------------------------------------------- | -------------- |
 | `hidden`  | readonly [`WidgetKey`](/api/rxio-admin/type-aliases/WidgetKey.md)[] | 当前隐藏集合。 |
 | `key`     | [`WidgetKey`](/api/rxio-admin/type-aliases/WidgetKey.md)            | 部件键。       |
 

@@ -11,10 +11,10 @@ Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:50](https://gi
 
 ## Parameters
 
-| Parameter | Type                                                                           | Description    |
-| --------- | ------------------------------------------------------------------------------ | -------------- |
+| Parameter | Type                                                                             | Description    |
+| --------- | -------------------------------------------------------------------------------- | -------------- |
 | `ctx`     | [`KeyboardHandlerContext`](/api/rxio-model/interfaces/KeyboardHandlerContext.md) | 键盘处理上下文 |
-| `e`       | `KeyboardEvent`                                                                | 键盘事件       |
+| `e`       | `KeyboardEvent`                                                                  | 键盘事件       |
 
 ## Returns
 

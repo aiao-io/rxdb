@@ -16,8 +16,8 @@ Defined in: [rxio/src/entity/entity.utils.ts:452](https://github.com/aiao-io/rxi
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Default type                                       | Description |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------- |
+| Type Parameter                                                                                   | Default type                                         | Description |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | ----------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 根实体类型  |
 
 ## Properties

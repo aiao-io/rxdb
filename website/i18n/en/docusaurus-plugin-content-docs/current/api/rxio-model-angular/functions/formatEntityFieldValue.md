@@ -10,10 +10,10 @@ Defined in: [rxio-model/dist/entity-value.utils.d.ts:40](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type                                                 | Description          |
-| --------- | ---------------------------------------------------- | -------------------- |
-| `type`    | `string`                                             | 字段类型             |
-| `value`   | `unknown`                                            | 字段值               |
+| Parameter | Type                                                   | Description          |
+| --------- | ------------------------------------------------------ | -------------------- |
+| `type`    | `string`                                               | 字段类型             |
+| `value`   | `unknown`                                              | 字段值               |
 | `format?` | [`FieldFormat`](/api/rxio/type-aliases/FieldFormat.md) | 字段语义标注（可选） |
 
 ## Returns

@@ -33,8 +33,8 @@ Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:423](https://github.com/aia
 
 #### Parameters
 
-| Parameter           | Type                                                                                                          | Default value                 | Description                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
+| Parameter           | Type                                                                                                            | Default value                 | Description                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
 | `serverExtensions?` | [`PGliteServerExtensionRequirements`](/api/rxio-adapter-pglite/interfaces/PGliteServerExtensionRequirements.md) | `NO_PGLITE_SERVER_EXTENSIONS` | 适配器按实体元数据装载的服务端扩展（区间排他要的 `btree_gist`）； 默认不装载任何扩展 |
 
 #### Returns
@@ -83,15 +83,15 @@ Defined in: [utils/dist/tools/event.d.ts:32](https://github.com/aiao-io/rxio/blo
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                    |
-| --------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rxio-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                      | Description |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `type`     | `T`                                                                                                                                                       | 事件名      |
+| Parameter  | Type                                                                                                                                                        | Description |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                                                                                         | 事件名      |
 | `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](/api/rxio-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\]&gt; | 监听器      |
 
 #### Returns
@@ -178,15 +178,15 @@ Defined in: [utils/dist/tools/event.d.ts:60](https://github.com/aiao-io/rxio/blo
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                      |
-| ----------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-1"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rxio-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                                   | Description |
-| --------- | -------------------------------------------------------------------------------------- | ----------- |
-| `type`    | `T`                                                                                    | 事件名      |
+| Parameter | Type                                                                                     | Description |
+| --------- | ---------------------------------------------------------------------------------------- | ----------- |
+| `type`    | `T`                                                                                      | 事件名      |
 | `data`    | [`PGliteClientEvents`](/api/rxio-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\] | 事件数据    |
 
 #### Returns
@@ -286,15 +286,15 @@ Defined in: [utils/dist/tools/event.d.ts:40](https://github.com/aiao-io/rxio/blo
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                      |
-| ----------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-2"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rxio-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                      | Description |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `type`     | `T`                                                                                                                                                       | 事件名      |
+| Parameter  | Type                                                                                                                                                        | Description |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                                                                                         | 事件名      |
 | `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](/api/rxio-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\]&gt; | 监听器      |
 
 #### Returns
@@ -344,9 +344,9 @@ Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:437](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                              | Description                                           |
-| --------- | --------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `dbName`  | `string`                                                                          | 数据库名（用于 IndexedDB 持久化与 Worker 命名）       |
+| Parameter | Type                                                                                | Description                                           |
+| --------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `dbName`  | `string`                                                                            | 数据库名（用于 IndexedDB 持久化与 Worker 命名）       |
 | `options` | [`PGliteClientOptions`](/api/rxio-adapter-pglite/interfaces/PGliteClientOptions.md) | PGlite 选项；`store: 'memory'` 用于测试，其他值持久化 |
 
 #### Returns
@@ -473,15 +473,15 @@ Defined in: [utils/dist/tools/event.d.ts:49](https://github.com/aiao-io/rxio/blo
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                      |
-| ----------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-5"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rxio-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                      | Description |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `type`     | `T`                                                                                                                                                       | 事件名      |
+| Parameter  | Type                                                                                                                                                        | Description |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                                                                                         | 事件名      |
 | `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](/api/rxio-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\]&gt; | 监听器      |
 
 #### Returns

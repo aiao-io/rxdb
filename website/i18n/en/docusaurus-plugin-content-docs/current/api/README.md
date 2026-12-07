@@ -4,12 +4,12 @@
 
 ## 包列表
 
-| 包                                                                              | 说明                                                                                                                            |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [code-editor](/api/code-editor/README.md)                                       | CodeMirror 6 editor core for Aiao applications.                                                                                 |
-| [code-editor-angular](/api/code-editor-angular/README.md)                       | Angular integration for the Aiao CodeMirror 6 editor.                                                                           |
-| [code-editor-react](/api/code-editor-react/README.md)                           | React integration for the Aiao CodeMirror 6 editor.                                                                             |
-| [code-editor-vue](/api/code-editor-vue/README.md)                               | Vue integration for the Aiao CodeMirror 6 editor.                                                                               |
+| 包                                                                                  | 说明                                                                                                                            |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [code-editor](/api/code-editor/README.md)                                           | CodeMirror 6 editor core for Aiao applications.                                                                                 |
+| [code-editor-angular](/api/code-editor-angular/README.md)                           | Angular integration for the Aiao CodeMirror 6 editor.                                                                           |
+| [code-editor-react](/api/code-editor-react/README.md)                               | React integration for the Aiao CodeMirror 6 editor.                                                                             |
+| [code-editor-vue](/api/code-editor-vue/README.md)                                   | Vue integration for the Aiao CodeMirror 6 editor.                                                                               |
 | [rxio](/api/rxio/README.md)                                                         | TypeScript local-first data layer with reactive queries and SQLite adapters.                                                    |
 | [rxio-adapter-electron](/api/rxio-adapter-electron/README.md)                       | Desktop host adapter for local SQLite files in Electron and Tauri applications.                                                 |
 | [rxio-adapter-encrypted](/api/rxio-adapter-encrypted/README.md)                     | Transparent AES-GCM field encryption wrapper for Aiao database adapters.                                                        |
@@ -66,6 +66,6 @@
 | [rxio-plugin-working-tree-vue](/api/rxio-plugin-working-tree-vue/README.md)         | Vue bindings for the Aiao RxDB working tree and commit history plugin.                                                          |
 | [rxio-plugin-workspace](/api/rxio-plugin-workspace/README.md)                       | Staging, commit, and restore workflows for Aiao RxDB.                                                                           |
 | [rxio-react](/api/rxio-react/README.md)                                             | React integration for Aiao RxDB reactive data.                                                                                  |
-| [rxio-taro](/api/rxio-taro/README.md)                                               | Experimental Taro plugin and runtime entry that wire rxio-adapter-miniprogram into WeChat and Douyin mini program builds.         |
+| [rxio-taro](/api/rxio-taro/README.md)                                               | Experimental Taro plugin and runtime entry that wire rxio-adapter-miniprogram into WeChat and Douyin mini program builds.       |
 | [rxio-vue](/api/rxio-vue/README.md)                                                 | Vue integration for Aiao RxDB reactive data.                                                                                    |
-| [utils](/api/utils/README.md)                                                   | Shared TypeScript utilities for Aiao packages.                                                                                  |
+| [utils](/api/utils/README.md)                                                       | Shared TypeScript utilities for Aiao packages.                                                                                  |

@@ -20,8 +20,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/cold-replay.ts:329](https
 
 #### Parameters
 
-| Parameter    | Type                                                                                              | Description                                                                                        |
-| ------------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Parameter    | Type                                                                                                | Description                                                                                          |
+| ------------ | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `mismatches` | readonly [`ColdReplayMismatch`](/api/rxio-plugin-working-tree/type-aliases/ColdReplayMismatch.md)[] | [diffColdReplay](/api/rxio-plugin-working-tree/functions/diffColdReplay.md) 给出的差异，**必须非空** |
 
 #### Returns

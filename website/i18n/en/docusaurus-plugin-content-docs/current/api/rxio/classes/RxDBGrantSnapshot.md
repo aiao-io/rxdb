@@ -141,11 +141,11 @@ Defined in: [rxio/src/grants/grant-snapshot.ts:145](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter   | Type                                                         | Description              |
-| ----------- | ------------------------------------------------------------ | ------------------------ |
+| Parameter   | Type                                                           | Description              |
+| ----------- | -------------------------------------------------------------- | ------------------------ |
 | `grants`    | readonly [`RxDBGrant`](/api/rxio/interfaces/RxDBGrant.md)[]    | 调用者在各作用域上的权限 |
 | `source`    | [`RxDBGrantSource`](/api/rxio/type-aliases/RxDBGrantSource.md) | 来源                     |
-| `updatedAt` | `Date`                                                       | 取得时间                 |
+| `updatedAt` | `Date`                                                         | 取得时间                 |
 
 #### Returns
 

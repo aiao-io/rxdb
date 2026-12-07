@@ -9,7 +9,12 @@ import { rxDBPluginStorage } from '@aiao/rxio-plugin-storage';
 import { rxDBPluginTree } from '@aiao/rxio-plugin-tree';
 import { rxDBPluginWorkingTree } from '@aiao/rxio-plugin-working-tree';
 import { rxDBPluginWorkspace } from '@aiao/rxio-plugin-workspace';
-import { getE2eDbName, installSearchDemoTestApi, SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS } from '@aiao/rxio-test';
+import {
+  getE2eDbName,
+  installSearchDemoTestApi,
+  SEARCH_PARITY_ARTICLES,
+  SEARCH_PARITY_COMMENTS
+} from '@aiao/rxio-test';
 import { EncryptedUser } from '@aiao/rxio-test/encrypted';
 import { Article, Comment, ENTITIES } from '@aiao/rxio-test/entities';
 import { ENTITIES as shop_entities } from '@aiao/rxio-test/shop';

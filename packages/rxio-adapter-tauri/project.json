@@ -65,7 +65,10 @@
         "{projectRoot}/rust/Cargo.lock",
         { "runtime": "node -p process.platform+process.arch" }
       ],
-      "outputs": ["{projectRoot}/rust/target/debug/rxio_host_stdio", "{projectRoot}/rust/target/debug/rxio_host_stdio.exe"],
+      "outputs": [
+        "{projectRoot}/rust/target/debug/rxio_host_stdio",
+        "{projectRoot}/rust/target/debug/rxio_host_stdio.exe"
+      ],
       "options": {
         "cwd": "packages/rxio-adapter-tauri/rust",
         "command": "cargo build --locked --bin rxio_host_stdio",

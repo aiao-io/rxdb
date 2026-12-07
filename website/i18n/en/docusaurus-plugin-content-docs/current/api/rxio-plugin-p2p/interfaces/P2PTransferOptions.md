@@ -78,8 +78,8 @@ Defined in: [rxio-plugin-p2p/src/transfer.ts:54](https://github.com/aiao-io/rxio
 
 #### Parameters
 
-| Parameter  | Type                                                                          |
-| ---------- | ----------------------------------------------------------------------------- |
+| Parameter  | Type                                                                            |
+| ---------- | ------------------------------------------------------------------------------- |
 | `progress` | [`P2PTransferProgress`](/api/rxio-plugin-p2p/interfaces/P2PTransferProgress.md) |
 
 #### Returns

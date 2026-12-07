@@ -111,16 +111,16 @@ RxDB 客户端代码生成器，从实体元数据生成类型定义和实体类
 
 ## Classes
 
-| Class                                                                                        | Description                                                                                     |
-| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Class                                                                                          | Description                                                                                     |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | [RepositoryGeneratorBase](/api/rxio-client-generator/classes/RepositoryGeneratorBase.md)       | 基础 Repository 生成器（抽象基类） 提供通用工具方法，子类继承后生成各自的 Repository 属性和方法 |
 | [RepositoryMethodsGenerator](/api/rxio-client-generator/classes/RepositoryMethodsGenerator.md) | Repository 生成器 为所有 Entity 生成通用的 CRUD 属性和方法：get, find, findOne, save, remove 等 |
 | [RxDBClientGenerator](/api/rxio-client-generator/classes/RxDBClientGenerator.md)               | RxDB Client 生成器                                                                              |
 
 ## Interfaces
 
-| Interface                                                                                             | Description                                             |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Interface                                                                                               | Description                                             |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | [EntitySourceGetter](/api/rxio-client-generator/interfaces/EntitySourceGetter.md)                       | 从实体源码保留到生成运行时与声明文件的只读 getter。     |
 | [GeneratorContext](/api/rxio-client-generator/interfaces/GeneratorContext.md)                           | Generator 上下文 包含生成属性和方法所需的所有上下文信息 |
 | [IRepositoryGenerator](/api/rxio-client-generator/interfaces/IRepositoryGenerator.md)                   | Repository 生成器接口                                   |
@@ -132,8 +132,8 @@ RxDB 客户端代码生成器，从实体元数据生成类型定义和实体类
 
 ## Variables
 
-| Variable                                                                                                      | Description                                                       |
-| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Variable                                                                                                        | Description                                                       |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | [NAMESPACE\_PUBLIC](/api/rxio-client-generator/variables/NAMESPACE_PUBLIC.md)                                   | 生成代码使用的默认 namespace。未提供 namespace 的实体归入此空间。 |
 | [REPOSITORY\_TYPE\_GRAPH\_REPOSITORY](/api/rxio-client-generator/variables/REPOSITORY_TYPE_GRAPH_REPOSITORY.md) | 图 Repository 生成器的注册名称，供插件扩展使用。                  |
 | [REPOSITORY\_TYPE\_REPOSITORY](/api/rxio-client-generator/variables/REPOSITORY_TYPE_REPOSITORY.md)              | 内置普通 Repository 生成器的注册名称。                            |
@@ -141,7 +141,7 @@ RxDB 客户端代码生成器，从实体元数据生成类型定义和实体类
 
 ## Functions
 
-| Function                                                                         | Description                                                |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Function                                                                           | Description                                                |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | [buildRules](/api/rxio-client-generator/functions/buildRules.md)                   | 把规则数据渲染成规则类型字面量，并顺带登记所需的命名导入。 |
 | [generateEntityRules](/api/rxio-client-generator/functions/generateEntityRules.md) | 递归收集一个实体（含外键与关系对端）的全部查询规则。       |

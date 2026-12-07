@@ -10,11 +10,11 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.
 
 ## Parameters
 
-| Parameter | Type                                                                                                     | Description                                    |
-| --------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Parameter | Type                                                                                                       | Description                                    |
+| --------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | `context` | [`WorkingTreePatchCodecContext`](/api/rxio-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文                               |
 | `target`  | [`WorkingTreePatchTarget`](/api/rxio-plugin-working-tree/interfaces/WorkingTreePatchTarget.md)             | 行上的 `namespace` / `entity` 两列             |
-| `patch`   | `unknown`                                                                                                | 列里存的值；`null` / `undefined` 归一成 `null` |
+| `patch`   | `unknown`                                                                                                  | 列里存的值；`null` / `undefined` 归一成 `null` |
 
 ## Returns
 

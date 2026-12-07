@@ -27,10 +27,10 @@ Defined in: [rxio-model/src/entity-table/editors/relation-editor.ts:47](https://
 
 #### Parameters
 
-| Parameter   | Type                                                                                                                                                        | Default value | Description                                  |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------------------------------- |
+| Parameter   | Type                                                                                                                                                            | Default value | Description                                  |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------------------------------- |
 | `items?`    | \| [`RelatedEntityItem`](/api/rxio-model/interfaces/RelatedEntityItem.md)[] \| (() => [`RelatedEntityItem`](/api/rxio-model/interfaces/RelatedEntityItem.md)[]) | `[]`          | 候选实体列表，或每次打开时重新求值的工厂函数 |
-| `nullable?` | `boolean`                                                                                                                                                   | `false`       | 是否允许空值，为 true 时列表首项为“(空)”     |
+| `nullable?` | `boolean`                                                                                                                                                       | `false`       | 是否允许空值，为 true 时列表首项为“(空)”     |
 
 #### Returns
 

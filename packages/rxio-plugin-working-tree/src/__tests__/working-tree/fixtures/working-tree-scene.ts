@@ -17,9 +17,9 @@ import {
   EntityBase,
   getEntityMetadata,
   PropertyType,
-  RXIO_CHANGE_CODEC_VERSION,
   RxDB,
   RxDBBranch,
+  RXIO_CHANGE_CODEC_VERSION,
   SyncType
 } from '@aiao/rxio';
 import type { CommitChangeUnit } from '../../../commit/change-unit.js';

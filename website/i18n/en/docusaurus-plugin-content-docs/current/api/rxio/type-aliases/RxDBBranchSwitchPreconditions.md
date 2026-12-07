@@ -27,7 +27,7 @@ Defined in: [rxio/src/rxio-plugin-system.ts:120](https://github.com/aiao-io/rxio
 
 ## Properties
 
-| Property                                                                       | Modifier   | Type      | Description                                  | Defined in                              |
-| ------------------------------------------------------------------------------ | ---------- | --------- | -------------------------------------------- | --------------------------------------- |
+| Property                                                                       | Modifier   | Type      | Description                                  | Defined in                                  |
+| ------------------------------------------------------------------------------ | ---------- | --------- | -------------------------------------------- | ------------------------------------------- |
 | <a id="property-expectedactivationrevision"></a> `expectedActivationRevision?` | `readonly` | `number`  | 提供时，激活代际与它对不上就拒绝切换         | packages/rxio/src/rxio-plugin-system.ts:125 |
 | <a id="property-requireclean"></a> `requireClean?`                             | `readonly` | `boolean` | 缺省即当前行为：无条件切换，与今天逐字节一致 | packages/rxio/src/rxio-plugin-system.ts:122 |

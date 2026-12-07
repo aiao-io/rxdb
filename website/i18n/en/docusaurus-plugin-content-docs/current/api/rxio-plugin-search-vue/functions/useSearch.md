@@ -10,9 +10,9 @@ Defined in: [rxio-plugin-search-vue/src/use-search.ts:115](https://github.com/ai
 
 ## Parameters
 
-| Parameter  | Type                                                                                                              | Description                                                                                                                                                                                     |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`   | `MaybeRefOrGetter`&lt;[`SearchSourceLike`](/api/rxio-plugin-search-vue/interfaces/SearchSourceLike.md)&gt;          | 暴露 `search()` 方法的数据源（`RxDB` / `RxCollection`）； 接受值 / `Ref` / getter，解析值变化时重建 handle                                                                                      |
+| Parameter  | Type                                                                                                                | Description                                                                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`   | `MaybeRefOrGetter`&lt;[`SearchSourceLike`](/api/rxio-plugin-search-vue/interfaces/SearchSourceLike.md)&gt;          | 暴露 `search()` 方法的数据源（`RxDB` / `RxCollection`）； 接受值 / `Ref` / getter，解析值变化时重建 handle                                                                                        |
 | `options?` | `MaybeRefOrGetter`&lt;[`SearchOptions`](/api/rxio-plugin-search-vue/interfaces/SearchOptions.md) \| `undefined`&gt; | 单次调用级 [SearchOptions](/api/rxio-plugin-search-vue/interfaces/SearchOptions.md)；接受值 / `Ref` / getter， 语义变化（`collections` / `debounce` / `pageSize` / `snippetLength`）时重建 handle |
 
 ## Returns

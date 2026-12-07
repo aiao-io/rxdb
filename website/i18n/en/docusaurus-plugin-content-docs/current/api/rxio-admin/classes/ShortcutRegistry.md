@@ -23,11 +23,11 @@ Defined in: [shortcuts/registry.ts:113](https://github.com/aiao-io/rxio/blob/167
 
 #### Parameters
 
-| Parameter             | Type                                                                                                                                                                             | Description      |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Parameter             | Type                                                                                                                                                                                 | Description      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
 | `options`             | \{ `platform`: [`ShortcutPlatform`](/api/rxio-admin/type-aliases/ShortcutPlatform.md); `preferences`: [`ShortcutPreferences`](/api/rxio-admin/interfaces/ShortcutPreferences.md); \} | 偏好与运行平台。 |
-| `options.platform`    | [`ShortcutPlatform`](/api/rxio-admin/type-aliases/ShortcutPlatform.md)                                                                                                             | -                |
-| `options.preferences` | [`ShortcutPreferences`](/api/rxio-admin/interfaces/ShortcutPreferences.md)                                                                                                         | -                |
+| `options.platform`    | [`ShortcutPlatform`](/api/rxio-admin/type-aliases/ShortcutPlatform.md)                                                                                                               | -                |
+| `options.preferences` | [`ShortcutPreferences`](/api/rxio-admin/interfaces/ShortcutPreferences.md)                                                                                                           | -                |
 
 #### Returns
 
@@ -59,8 +59,8 @@ Defined in: [shortcuts/registry.ts:190](https://github.com/aiao-io/rxio/blob/167
 
 #### Parameters
 
-| Parameter | Type                                                           | Description       |
-| --------- | -------------------------------------------------------------- | ----------------- |
+| Parameter | Type                                                             | Description       |
+| --------- | ---------------------------------------------------------------- | ----------------- |
 | `target`  | [`ShortcutTarget`](/api/rxio-admin/interfaces/ShortcutTarget.md) | 通常是 `window`。 |
 
 #### Returns
@@ -83,8 +83,8 @@ Defined in: [shortcuts/registry.ts:175](https://github.com/aiao-io/rxio/blob/167
 
 #### Parameters
 
-| Parameter | Type                                                                         | Description |
-| --------- | ---------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                           | Description |
+| --------- | ------------------------------------------------------------------------------ | ----------- |
 | `event`   | [`ShortcutKeyboardEvent`](/api/rxio-admin/interfaces/ShortcutKeyboardEvent.md) | 键盘事件。  |
 
 #### Returns
@@ -131,8 +131,8 @@ Defined in: [shortcuts/registry.ts:134](https://github.com/aiao-io/rxio/blob/167
 
 #### Parameters
 
-| Parameter    | Type                                                                   | Description |
-| ------------ | ---------------------------------------------------------------------- | ----------- |
+| Parameter    | Type                                                                     | Description |
+| ------------ | ------------------------------------------------------------------------ | ----------- |
 | `definition` | [`ShortcutDefinition`](/api/rxio-admin/interfaces/ShortcutDefinition.md) | 声明。      |
 
 #### Returns

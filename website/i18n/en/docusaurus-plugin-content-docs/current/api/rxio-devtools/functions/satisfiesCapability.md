@@ -10,8 +10,8 @@ Defined in: [v2/capability.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18
 
 ## Parameters
 
-| Parameter  | Type                                                                        | Description                      |
-| ---------- | --------------------------------------------------------------------------- | -------------------------------- |
+| Parameter  | Type                                                                          | Description                      |
+| ---------- | ----------------------------------------------------------------------------- | -------------------------------- |
 | `actual`   | [`DevToolsCapability`](/api/rxio-devtools/type-aliases/DevToolsCapability.md) | connector owner 配置的实际档位。 |
 | `required` | [`DevToolsCapability`](/api/rxio-devtools/type-aliases/DevToolsCapability.md) | 操作要求的最低档位。             |
 

@@ -23,10 +23,10 @@ INVEST 检查清单:
 
 ## 交付阶段
 
-| 阶段 | 交付                                                                                                                                                              | 直接前置 | AC 区段            | 状态 |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------ | ---- |
+| 阶段 | 交付                                                                                                                                                                | 直接前置 | AC 区段            | 状态 |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------ | ---- |
 | A    | `@aiao/rxio-adapter-http`：RemoteBase + **适配器持有 transport** + 协议 mapping handler + QueryCache ducks + 翻页/分块 + 发射契约 + 错误分类 + wire 契约 + 结构隔离 | 无       | AC#1～26、#31～34  | ✅   |
-| B    | REST resource URL 模板（AC#27，2026-08-23 交付）；ETag / If-None-Match 条件请求（AC#28，2026-08-24 判定 owner = **本包**并交付）                                  | 阶段 A   | AC#27 ✅、AC#28 ✅ | ✅   |
+| B    | REST resource URL 模板（AC#27，2026-08-23 交付）；ETag / If-None-Match 条件请求（AC#28，2026-08-24 判定 owner = **本包**并交付）                                    | 阶段 A   | AC#27 ✅、AC#28 ✅ | ✅   |
 
 **前置与发布门禁：无。** 本故事零前置，按 `stable` 发布。
 
@@ -305,10 +305,10 @@ supabase 满足这条同样属于结构巧合——`findByIds` 是 `from(this.#f
 
 后四个成员在 v1 下**一律 throw `HttpUnsupportedOperationError`**（类名判别，见[新错误的判别口径](#新错误的判别口径)），**不得**静默返回空数组、`undefined` 或假成功——那会让调用方以为写成功了：
 
-| 成员                      | v1 语义                                                                                                                                                                                                                                                                                          |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 成员                      | v1 语义                                                                                                                                                                                                                                                                                            |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `getRepository(E)`        | throw。它是 `RxDBAdapterBase` 的 abstract，本包必须有实现体，但 v1 没有可返回的东西：QueryCache 的主仓储由 `@aiao/rxio-plugin-querycache` 的 `query-cache-primary` 用 **local** 适配器的 `getRepository` 组装，本包这一侧只在 `SyncType.None` + remote-only 配置下才会被订阅，而 v1 不支持那种配置 |
-| `saveMany` / `removeMany` | throw。二者是 Full/Filter 的写路径入口，v1 无 Full-sync（与 changelog 方法同口径）                                                                                                                                                                                                               |
+| `saveMany` / `removeMany` | throw。二者是 Full/Filter 的写路径入口，v1 无 Full-sync（与 changelog 方法同口径）                                                                                                                                                                                                                 |
 | `mutations`               | throw。QueryCache 的批量写**不经过它**：`EntityManager.mutations` 判定为 QueryCache 批后走 `#mutations_query_cache` 的 remote-then-local（见 [`primary-adapter.ts`](../../../packages/rxio/src/entity/primary-adapter.ts) 的 `isQueryCacheBatch`）。因此这里 throw 不影响 AC#3 的写路径            |
 
 QueryCache 的写入口是 `create` / `update` / `delete` 三个 optional duck（见[命名方向表](#责任划分适配器持有-transport)），与这四个成员是两条互不相干的路径——把写委托给 `mutations` 是错的方向。
@@ -329,7 +329,7 @@ QueryCache 的写入口是 `create` / `update` / `delete` 三个 optional duck�
 | 8   | `findByIds` 的 id 列表 > `idChunkSize`                 | 增量 pull                                                                                                                                              | 分块请求并合并；语义同 supabase `#findByIdsInChunks`                                                                                                                                                                                                                                                                                                                                                                   | ✅   |
 | 9   | 某一块 reject；另一场景某一块返回少行                  | 增量 pull                                                                                                                                              | reject → 整体 reject，缺块**不得**静默当空；少行 → 合法，不重试不补空对象                                                                                                                                                                                                                                                                                                                                              | ✅   |
 | 10  | HTTP 适配器已连接                                      | 调用 `pullChanges` / `mergeChanges` / `getChangeCount`                                                                                                 | 抛 `HttpChangelogUnsupportedError`（**类名**判别，见[新错误的判别口径](#新错误的判别口径)）；返回空数组 / 0 **算失败**——那会让 Full-sync 以为远端没变更                                                                                                                                                                                                                                                                | ✅   |
-| 11  | 同上                                                   | 检查 `pullChangesBatch`                                                                                                                                | 不实现（调用点 [`pull-batch.ts`](../../../packages/rxio-plugin-sync/src/pull-batch.ts) 做特性探测，回落到同样 throw 的 `pullChanges`）；若实现则必须 throw，不得返回 `[]`                                                                                                                                                                                                                                                | ✅   |
+| 11  | 同上                                                   | 检查 `pullChangesBatch`                                                                                                                                | 不实现（调用点 [`pull-batch.ts`](../../../packages/rxio-plugin-sync/src/pull-batch.ts) 做特性探测，回落到同样 throw 的 `pullChanges`）；若实现则必须 throw，不得返回 `[]`                                                                                                                                                                                                                                              | ✅   |
 | 12  | 远端返回 HTTP 401                                      | QueryCache 读或写                                                                                                                                      | **本包 transport** 抛出的错误带数字 `status`，`isNetworkError` 判 `false`，**不**被 `offlineFallback` 吞成缓存命中。断言主体是适配器：handler 不发请求，因此这条可由本包契约测试冻结                                                                                                                                                                                                                                   | ✅   |
 | 13  | 网络断开（fetch reject）                               | 同上                                                                                                                                                   | **本包 transport** 抛 `NetworkOfflineError`（原始 `TypeError` 进 `originalError`），**不得**包进自定义类、**不得**带数字 `status`、**不得**原样上抛 `TypeError`（node/undici 的 `fetch failed` 不命中 core 正则，见[错误分类](#错误分类锚定-isnetworkerror)）；`isNetworkError` 判 `true`；`offlineFallback: true` 且有缓存时才降级（US-020 AC#16）。用例须在 **node 环境**跑（vitest 默认），不得只在浏览器消息上断言 | ✅   |
 | 14  | 远端 metadata 的 `updatedAt` 是 ISO 字符串             | `fetchMetadata`                                                                                                                                        | 透出为**规范化 `string`**（UTC `Z` + 3 位毫秒）；**不得**解成 `Date`。三条独立用例：① 已规范化的串原样透出；② 带时区偏移（如 `+08:00`）或缺毫秒的合法 ISO → canonicalize 后再交给 core，**不得**直接透传；③ 非法时间串 → 抛错不吞。理由见[技术笔记](#updatedat-必须是规范化-iso-字符串)                                                                                                                                | ✅   |
@@ -460,10 +460,10 @@ v1 不实现 Full-sync。`pullChanges` / `mergeChanges` / `getChangeCount` 若�
 
 本故事提到的 `remote_changelog_unsupported` / `unsupported_wire_type` 是**症状名，不是已定的 `code` 字面量**。落地前必须先对齐仓库里并存的三套口径，否则接入方写断言时无从下手：
 
-| 来源                                                                                                                                        | 判别位             | 形态                                                                          |
-| ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
-| 仓库主流（含 core 的大部分错误类、supabase 全部错误类）                                                                                     | `name`（类名）     | `SupabaseDataError`、`NetworkOfflineError`                                    |
-| supabase 附带的 `code`                                                                                                                      | `code`（辅助）     | UPPER_SNAKE：`NETWORK_ERROR`、`DATA_ERROR`                                    |
+| 来源                                                                                                                                          | 判别位             | 形态                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
+| 仓库主流（含 core 的大部分错误类、supabase 全部错误类）                                                                                       | `name`（类名）     | `SupabaseDataError`、`NetworkOfflineError`                                    |
+| supabase 附带的 `code`                                                                                                                        | `code`（辅助）     | UPPER_SNAKE：`NETWORK_ERROR`、`DATA_ERROR`                                    |
 | [`RxDBError.ts`](../../../packages/rxio/src/RxDBError.ts) 的 `RxDBMixedVersionedCacheTransactionError`、working-tree 插件的 `CommitErrorCode` | `code`（主判别位） | snake_case：`mixed_versioned_cache_transaction`、`commit_capability_mismatch` |
 
 第三行是**少数按 `code` 判别的特例**：`mixed_versioned_cache_transaction` 由 `US-306 FR-046` 指定、跨故事复用、不得改名，`CommitErrorCode` 码表迁就的正是它。其余各包的新错误仍按「类名主判别」，本包不照抄 snake_case 形态。
@@ -533,15 +533,15 @@ YAML 没有 `depends-on` 字段。本故事**零前置**。
 
 | 文件 / 动作                                                  | 阶段 | 说明                                                                                |
 | ------------------------------------------------------------ | ---- | ----------------------------------------------------------------------------------- |
-| `packages/rxio-adapter-http/`（新包）                          | A    | RemoteBase 实现、handlers、翻页/分块、unsupported changelog                         |
+| `packages/rxio-adapter-http/`（新包）                        | A    | RemoteBase 实现、handlers、翻页/分块、unsupported changelog                         |
 | Nx project / `package.json` workspace 链接                   | A    | 用 workspace 协议链接，不手改 tsconfig paths                                        |
-| `requirements/api-baseline/rxio-adapter-http.json`             | A    | 新包公开 API 基线                                                                   |
+| `requirements/api-baseline/rxio-adapter-http.json`           | A    | 新包公开 API 基线                                                                   |
 | `declare module` 扩 `RxDBAdapters` + 注册解析契约测试        | A    | AC#1。**不是** `inject`——那是插件字段，适配器身上没有                               |
 | transport 归属契约测试（auth / status / 不包装）             | A    | AC#12 / #13 / #16，断言主体是本包的 transport 而非 handler                          |
 | 结构隔离契约测试                                             | A    | AC#19                                                                               |
 | website / [capability-matrix.md](../../capability-matrix.md) | A    | AC#21（含具名适配器计数 9 → 10）                                                    |
-| `packages/rxio-adapter-http/src/rest.ts` + `rest.spec.ts`      | B    | AC#27。工厂产出普通 handler，适配器一行没改                                         |
-| `packages/rxio-adapter-http/README.md` + `LICENSE`             | B    | npm 页面的包说明与许可证                                                            |
+| `packages/rxio-adapter-http/src/rest.ts` + `rest.spec.ts`    | B    | AC#27。工厂产出普通 handler，适配器一行没改                                         |
+| `packages/rxio-adapter-http/README.md` + `LICENSE`           | B    | npm 页面的包说明与许可证                                                            |
 | website `docs/adapters/http.md` 的「REST 模板」小节          | B    | AC#27 的公开文档：默认模板表、构造期校验、`delete` 的取舍                           |
 | ETag 条件请求缓存 + single-flight（transport 内）            | B    | AC#28。owner = 本包（2026-08-24 判定）                                              |
 | SSE / invalidation、eviction                                 | —    | AC#29 由 US-023 交付；AC#30 见 [roadmap「明确不排期」](../../roadmap.md#明确不排期) |

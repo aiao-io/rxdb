@@ -20,8 +20,8 @@ import { PropertyType } from '../../entity/metadata-options.interface.js';
 import type { EntityPropertyMetadataOptions } from '../../entity/property-types.interface.js';
 import { calculateOrderBy } from '../../query/query-matching.utils.js';
 import type { FindOptions } from '../../repository/query-options.interface.js';
-import { uuid } from '../../rxio-utils.js';
 import type { RxDB } from '../../RxDB.js';
+import { uuid } from '../../rxio-utils.js';
 import type { ReorderTarget } from '../../sortable/sortable.interface.js';
 import { createTestDB, stubAdapterRepository, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 import {

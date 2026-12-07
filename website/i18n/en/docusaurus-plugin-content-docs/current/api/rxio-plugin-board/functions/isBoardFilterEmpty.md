@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-board/src/filter/board-filter.ts:198](https://github.co
 
 ## Parameters
 
-| Parameter | Type                                                            |
-| --------- | --------------------------------------------------------------- |
+| Parameter | Type                                                              |
+| --------- | ----------------------------------------------------------------- |
 | `filter`  | [`BoardFilter`](/api/rxio-plugin-board/interfaces/BoardFilter.md) |
 
 ## Returns

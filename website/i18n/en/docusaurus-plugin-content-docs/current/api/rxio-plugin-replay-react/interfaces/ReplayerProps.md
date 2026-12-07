@@ -30,8 +30,8 @@ Defined in: [rxio-plugin-replay-react/src/replayer.tsx:20](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type                                                                                                 |
-| --------- | ---------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------ |
 | `event`   | [`ReplayerCommitRestoreEvent`](/api/rxio-plugin-replay-react/interfaces/ReplayerCommitRestoreEvent.md) |
 
 #### Returns

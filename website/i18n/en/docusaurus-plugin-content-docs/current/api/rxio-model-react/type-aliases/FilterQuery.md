@@ -10,7 +10,7 @@ Defined in: [rxio-model/dist/entity-list/types.d.ts:21](https://github.com/aiao-
 
 ## Properties
 
-| Property                                      | Type              | Defined in                                       |
-| --------------------------------------------- | ----------------- | ------------------------------------------------ |
+| Property                                      | Type              | Defined in                                         |
+| --------------------------------------------- | ----------------- | -------------------------------------------------- |
 | <a id="property-combinator"></a> `combinator` | `"and"` \| `"or"` | packages/rxio-model/dist/entity-list/types.d.ts:22 |
 | <a id="property-rules"></a> `rules`           | `unknown`[]       | packages/rxio-model/dist/entity-list/types.d.ts:23 |

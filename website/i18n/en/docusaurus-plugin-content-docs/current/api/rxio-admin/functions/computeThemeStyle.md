@@ -10,8 +10,8 @@ Defined in: [theme/style.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca
 
 ## Parameters
 
-| Parameter | Type                                                               | Description |
-| --------- | ------------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                                 | Description |
+| --------- | -------------------------------------------------------------------- | ----------- |
 | `prefs`   | [`AdminPreferences`](/api/rxio-admin/interfaces/AdminPreferences.md) | 偏好。      |
 
 ## Returns

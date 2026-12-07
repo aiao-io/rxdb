@@ -5,8 +5,8 @@ import { UpdateDataCache, type UpdateClassification } from '../../query/merge-up
 import type { RuleGroup } from '../../repository/query.interface.js';
 import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { QueryTask } from '../../repository/QueryTask.js';
-import type { RxDBEntityLocalUpdatedEventData } from '../../rxio-events.js';
 import type { RxDB } from '../../RxDB.js';
+import type { RxDBEntityLocalUpdatedEventData } from '../../rxio-events.js';
 
 class Item {
   id!: string;

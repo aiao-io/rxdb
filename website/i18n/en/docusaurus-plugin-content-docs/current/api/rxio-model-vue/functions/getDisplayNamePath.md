@@ -10,10 +10,10 @@ Defined in: [rxio-model/dist/query-builder/utils/field-tree.d.ts:135](https://gi
 
 ## Parameters
 
-| Parameter | Type                                                               | Description                       |
-| --------- | ------------------------------------------------------------------ | --------------------------------- |
+| Parameter | Type                                                                 | Description                       |
+| --------- | -------------------------------------------------------------------- | --------------------------------- |
 | `tree`    | [`FieldTreeNode`](/api/rxio-model-vue/interfaces/FieldTreeNode.md)[] | 字段树                            |
-| `value`   | `string`                                                           | 字段路径（如 `orders.createdAt`） |
+| `value`   | `string`                                                             | 字段路径（如 `orders.createdAt`） |
 
 ## Returns
 

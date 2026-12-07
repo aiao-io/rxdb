@@ -29,11 +29,11 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:74](https:
 
 #### Parameters
 
-| Parameter  | Type                                                                                                  | Description                                  |
-| ---------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Parameter  | Type                                                                                                    | Description                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | `code`     | [`RxDBAdapterDesktopErrorCode`](/api/rxio-adapter-electron/type-aliases/RxDBAdapterDesktopErrorCode.md) | 稳定错误码                                   |
-| `detail`   | `string`                                                                                              | 面向开发者的描述，不含错误码前缀             |
-| `options?` | `ErrorOptions`                                                                                        | 标准 `ErrorOptions`，用 `cause` 携带原始错误 |
+| `detail`   | `string`                                                                                                | 面向开发者的描述，不含错误码前缀             |
+| `options?` | `ErrorOptions`                                                                                          | 标准 `ErrorOptions`，用 `cause` 携带原始错误 |
 
 #### Returns
 

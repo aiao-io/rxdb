@@ -11,8 +11,8 @@ Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:38](https://github.com/aiao
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description                              |
-| ---------- | ------------------------------------------------------------- | ---------------------------------------- |
+| Parameter  | Type                                                            | Description                              |
+| ---------- | --------------------------------------------------------------- | ---------------------------------------- |
 | `entities` | readonly [`EntityType`](/api/rxio/type-aliases/EntityType.md)[] | 参与建库的实体（`rxdb.config.entities`） |
 
 ## Returns

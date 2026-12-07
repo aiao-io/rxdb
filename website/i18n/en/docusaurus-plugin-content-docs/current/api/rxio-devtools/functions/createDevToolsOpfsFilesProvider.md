@@ -10,8 +10,8 @@ Defined in: [browser/opfs-files-provider.ts:198](https://github.com/aiao-io/rxio
 
 ## Parameters
 
-| Parameter | Type                                                                                              | Description                                 |
-| --------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Parameter | Type                                                                                                | Description                                 |
+| --------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | `ports`   | [`DevToolsOpfsFilesProviderPorts`](/api/rxio-devtools/interfaces/DevToolsOpfsFilesProviderPorts.md) | OPFS 根入口、传输上限与可选的页面保存路径。 |
 
 ## Returns

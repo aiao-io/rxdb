@@ -20,8 +20,8 @@ Defined in: [rxio-model/src/entity-table/columns/build-editable-columns.ts:129](
 
 ## Parameters
 
-| Parameter  | Type                                                                                     | Description  |
-| ---------- | ---------------------------------------------------------------------------------------- | ------------ |
+| Parameter  | Type                                                                                       | Description  |
+| ---------- | ------------------------------------------------------------------------------------------ | ------------ |
 | `source`   | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                               | 实体元数据   |
 | `options?` | [`BuildEditableColumnsOptions`](/api/rxio-model/interfaces/BuildEditableColumnsOptions.md) | 可选构建选项 |
 

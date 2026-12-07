@@ -35,15 +35,15 @@ The binding exposes `t`, `resolve`, `locale`, `availableLocales`, `setLocale`, `
 
 ## Interfaces
 
-| Interface                                                               | Description                  |
-| ----------------------------------------------------------------------- | ---------------------------- |
+| Interface                                                                 | Description                  |
+| ------------------------------------------------------------------------- | ---------------------------- |
 | [I18nBinding](/api/rxio-i18n-react/interfaces/I18nBinding.md)             | React 状态驱动的国际化绑定。 |
 | [I18nProviderProps](/api/rxio-i18n-react/interfaces/I18nProviderProps.md) | 国际化 provider 的输入。     |
 
 ## Functions
 
-| Function                                                           | Description                             |
-| ------------------------------------------------------------------ | --------------------------------------- |
+| Function                                                             | Description                             |
+| -------------------------------------------------------------------- | --------------------------------------- |
 | [I18nProvider](/api/rxio-i18n-react/functions/I18nProvider.md)       | 为子组件提供运行时，销毁责任归调用方。  |
 | [useI18n](/api/rxio-i18n-react/functions/useI18n.md)                 | 订阅当前国际化运行时，卸载时清理订阅。  |
 | [useI18nOptional](/api/rxio-i18n-react/functions/useI18nOptional.md) | 订阅可选的 provider，缺少时不创建订阅。 |

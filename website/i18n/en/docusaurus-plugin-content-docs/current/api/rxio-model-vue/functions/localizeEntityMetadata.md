@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/localized-metadata.d.ts:11](https://github.com/aiao
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description              |
-| ---------- | ---------------------------------------------------------- | ------------------------ |
+| Parameter  | Type                                                         | Description              |
+| ---------- | ------------------------------------------------------------ | ------------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 数据库声明的实体元数据。 |
 | `i18n?`    | [`ModelI18n`](/api/rxio-model-vue/interfaces/ModelI18n.md)   | 可检视目录的组件运行时。 |
 

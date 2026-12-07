@@ -76,9 +76,9 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:35](https://github.com
 
 #### Parameters
 
-| Parameter    | Type                                                              |
-| ------------ | ----------------------------------------------------------------- |
-| `entityName` | `string`                                                          |
+| Parameter    | Type                                                                |
+| ------------ | ------------------------------------------------------------------- |
+| `entityName` | `string`                                                            |
 | `query`      | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)&lt;`TEntity`&gt; |
 
 #### Returns

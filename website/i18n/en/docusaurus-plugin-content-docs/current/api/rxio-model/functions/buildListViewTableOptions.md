@@ -10,10 +10,10 @@ Defined in: [rxio-model/src/entity-list/list-view.ts:103](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type                                                         |
-| --------- | ------------------------------------------------------------ |
+| Parameter | Type                                                           |
+| --------- | -------------------------------------------------------------- |
 | `state`   | [`ListViewState`](/api/rxio-model/interfaces/ListViewState.md) |
-| `columns` | readonly `ColumnDefine`[]                                    |
+| `columns` | readonly `ColumnDefine`[]                                      |
 | `i18n?`   | [`ModelI18n`](/api/rxio-model/interfaces/ModelI18n.md)         |
 
 ## Returns

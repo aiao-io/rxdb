@@ -14,8 +14,8 @@ Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:611](https://github
 
 ## Parameters
 
-| Parameter | Type                                                                                               |
-| --------- | -------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                 |
+| --------- | ---------------------------------------------------------------------------------------------------- |
 | `module`  | [`WaSqliteEmscriptenModule`](/api/rxio-adapter-miniprogram/interfaces/WaSqliteEmscriptenModule.md)   |
 | `options` | [`MiniProgramFileVFSOptions`](/api/rxio-adapter-miniprogram/interfaces/MiniProgramFileVFSOptions.md) |
 

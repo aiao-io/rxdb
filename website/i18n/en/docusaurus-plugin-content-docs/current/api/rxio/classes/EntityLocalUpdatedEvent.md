@@ -18,8 +18,8 @@ Defined in: [rxio/src/rxio-events.ts:353](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Parameter  | Type                                                                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `entities` | [`RxDBEntityLocalUpdatedEventData`](/api/rxio/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;[`EntityType`](/api/rxio/type-aliases/EntityType.md)&gt;[] |
 
 #### Returns

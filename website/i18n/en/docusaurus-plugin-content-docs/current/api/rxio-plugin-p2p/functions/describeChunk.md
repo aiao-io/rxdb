@@ -10,10 +10,10 @@ Defined in: [rxio-plugin-p2p/src/chunking.ts:86](https://github.com/aiao-io/rxio
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                              |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                                                |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `manifest` | `Pick`&lt;[`P2PFileManifest`](/api/rxio-plugin-p2p/interfaces/P2PFileManifest.md), `"size"` \| `"chunkSize"` \| `"chunkHashes"`&gt; |
-| `index`    | `number`                                                                                                                          |
+| `index`    | `number`                                                                                                                            |
 
 ## Returns
 

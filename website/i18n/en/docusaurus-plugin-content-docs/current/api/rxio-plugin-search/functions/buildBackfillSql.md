@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-search/src/core/fts5-runtime.ts:187](https://github.com
 
 ## Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
 | `plan`    | [`FtsInstallPlan`](/api/rxio-plugin-search/interfaces/FtsInstallPlan.md) |
 
 ## Returns

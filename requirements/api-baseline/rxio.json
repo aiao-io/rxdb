@@ -1890,70 +1890,6 @@
         "kind": "value"
       },
       {
-        "name": "rxio",
-        "kind": "both"
-      },
-      {
-        "name": "RXIO_ANONYMOUS_SUBJECT",
-        "kind": "value"
-      },
-      {
-        "name": "RXIO_BACKUP_CHUNK_SIZE",
-        "kind": "value"
-      },
-      {
-        "name": "RXIO_BACKUP_FORMAT",
-        "kind": "value"
-      },
-      {
-        "name": "RXIO_BACKUP_FORMAT_VERSION",
-        "kind": "value"
-      },
-      {
-        "name": "RXIO_BACKUP_SCOPE",
-        "kind": "value"
-      },
-      {
-        "name": "RXIO_CAPABILITY_WATERMARK_PREFIX",
-        "kind": "value"
-      },
-      {
-        "name": "RXIO_CHANGE_CODEC_VERSION",
-        "kind": "value"
-      },
-      {
-        "name": "RXIO_CHANGE_CODEC_WATERMARK",
-        "kind": "value"
-      },
-      {
-        "name": "RXIO_CHANGE_CODEC_WATERMARK_PREFIX",
-        "kind": "value"
-      },
-      {
-        "name": "RXIO_CHANGE_ENTITY_ID_PREFIX",
-        "kind": "value"
-      },
-      {
-        "name": "RXIO_CHANGE_SCHEMA_VERSION",
-        "kind": "value"
-      },
-      {
-        "name": "RXIO_CHANGE_VALUE_ENVELOPE_KEY",
-        "kind": "value"
-      },
-      {
-        "name": "RXIO_SYSTEM_SCHEMA_VERSION",
-        "kind": "value"
-      },
-      {
-        "name": "RXIO_SYSTEM_SCHEMA_WATERMARK",
-        "kind": "value"
-      },
-      {
-        "name": "RXIO_SYSTEM_SCHEMA_WATERMARK_PREFIX",
-        "kind": "value"
-      },
-      {
         "name": "RxDBAdapterBase",
         "kind": "both"
       },
@@ -2388,6 +2324,70 @@
       {
         "name": "RxDBSystemVersionState",
         "kind": "type"
+      },
+      {
+        "name": "rxio",
+        "kind": "both"
+      },
+      {
+        "name": "RXIO_ANONYMOUS_SUBJECT",
+        "kind": "value"
+      },
+      {
+        "name": "RXIO_BACKUP_CHUNK_SIZE",
+        "kind": "value"
+      },
+      {
+        "name": "RXIO_BACKUP_FORMAT",
+        "kind": "value"
+      },
+      {
+        "name": "RXIO_BACKUP_FORMAT_VERSION",
+        "kind": "value"
+      },
+      {
+        "name": "RXIO_BACKUP_SCOPE",
+        "kind": "value"
+      },
+      {
+        "name": "RXIO_CAPABILITY_WATERMARK_PREFIX",
+        "kind": "value"
+      },
+      {
+        "name": "RXIO_CHANGE_CODEC_VERSION",
+        "kind": "value"
+      },
+      {
+        "name": "RXIO_CHANGE_CODEC_WATERMARK",
+        "kind": "value"
+      },
+      {
+        "name": "RXIO_CHANGE_CODEC_WATERMARK_PREFIX",
+        "kind": "value"
+      },
+      {
+        "name": "RXIO_CHANGE_ENTITY_ID_PREFIX",
+        "kind": "value"
+      },
+      {
+        "name": "RXIO_CHANGE_SCHEMA_VERSION",
+        "kind": "value"
+      },
+      {
+        "name": "RXIO_CHANGE_VALUE_ENVELOPE_KEY",
+        "kind": "value"
+      },
+      {
+        "name": "RXIO_SYSTEM_SCHEMA_VERSION",
+        "kind": "value"
+      },
+      {
+        "name": "RXIO_SYSTEM_SCHEMA_WATERMARK",
+        "kind": "value"
+      },
+      {
+        "name": "RXIO_SYSTEM_SCHEMA_WATERMARK_PREFIX",
+        "kind": "value"
       },
       {
         "name": "SchemaManager",

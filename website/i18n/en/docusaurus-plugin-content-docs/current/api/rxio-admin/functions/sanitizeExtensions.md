@@ -11,9 +11,9 @@ Defined in: [preferences/schema/extension.ts:109](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter    | Type                                                                                | Description    |
-| ------------ | ----------------------------------------------------------------------------------- | -------------- |
-| `record`     | `Record`&lt;`string`, `unknown`&gt;                                                 | 待清洗的记录。 |
+| Parameter    | Type                                                                                  | Description    |
+| ------------ | ------------------------------------------------------------------------------------- | -------------- |
+| `record`     | `Record`&lt;`string`, `unknown`&gt;                                                   | 待清洗的记录。 |
 | `extensions` | readonly [`PreferenceExtension`](/api/rxio-admin/interfaces/PreferenceExtension.md)[] | 已注册扩展。   |
 
 ## Returns

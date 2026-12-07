@@ -11,8 +11,8 @@ Defined in: [context.tsx:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198
 
 ## Parameters
 
-| Parameter | Type                                                                                   | Description  |
-| --------- | -------------------------------------------------------------------------------------- | ------------ |
+| Parameter | Type                                                                                     | Description  |
+| --------- | ---------------------------------------------------------------------------------------- | ------------ |
 | `props`   | [`AdminShellProviderProps`](/api/rxio-admin-react/interfaces/AdminShellProviderProps.md) | 外壳与子树。 |
 
 ## Returns

@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/activation-state.ts:274](
 
 ## Parameters
 
-| Parameter  | Type                                                               | Description                                                    |
-| ---------- | ------------------------------------------------------------------ | -------------------------------------------------------------- |
+| Parameter  | Type                                                                 | Description                                                    |
+| ---------- | -------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | **调用方那个写事务**的执行器；发放与新分支落库必须同属一个事务 |
 
 ## Returns

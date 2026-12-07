@@ -16,8 +16,8 @@ Defined in: [rxio-plugin-board/src/detail-service.ts:53](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type                                                                            |
-| --------- | ------------------------------------------------------------------------------- |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md)                                               |
 | `ctx`     | () => [`BoardHostContext`](/api/rxio-plugin-board/interfaces/BoardHostContext.md) |
 
@@ -65,9 +65,9 @@ Defined in: [rxio-plugin-board/src/detail-service.ts:85](https://github.com/aiao
 
 #### Parameters
 
-| Parameter  | Type                                                                        |
-| ---------- | --------------------------------------------------------------------------- |
-| `taskId`   | `` `${string}-${string}-${string}-${string}-${string}` ``                   |
+| Parameter  | Type                                                                          |
+| ---------- | ----------------------------------------------------------------------------- |
+| `taskId`   | `` `${string}-${string}-${string}-${string}-${string}` ``                     |
 | `snapshot` | [`TaskDraftSnapshot`](/api/rxio-plugin-board/interfaces/TaskDraftSnapshot.md) |
 | `draft`    | [`TaskDraft`](/api/rxio-plugin-board/interfaces/TaskDraft.md)                 |
 
@@ -93,9 +93,9 @@ Defined in: [rxio-plugin-board/src/detail-service.ts:187](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                        |
-| --------- | --------------------------------------------------------------------------- |
-| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``                   |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``                     |
 | `base`    | [`TaskDraftSnapshot`](/api/rxio-plugin-board/interfaces/TaskDraftSnapshot.md) |
 | `patch`   | [`TaskFieldPatch`](/api/rxio-plugin-board/type-aliases/TaskFieldPatch.md)     |
 

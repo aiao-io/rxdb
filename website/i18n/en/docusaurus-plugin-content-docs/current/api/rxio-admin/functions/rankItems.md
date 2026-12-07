@@ -10,8 +10,8 @@ Defined in: [palette/fuzzy.ts:139](https://github.com/aiao-io/rxio/blob/167a80d1
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`Rankable`](/api/rxio-admin/interfaces/Rankable.md) |
 
 ## Parameters

@@ -10,8 +10,8 @@ Defined in: [rxio/src/entity/conditional-unique-index.ts:64](https://github.com/
 
 ## Parameters
 
-| Parameter  | Type                                                                             | Description                             |
-| ---------- | -------------------------------------------------------------------------------- | --------------------------------------- |
+| Parameter  | Type                                                                               | Description                             |
+| ---------- | ---------------------------------------------------------------------------------- | --------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                       | `transitionMetadata()` 产出的实体元数据 |
 | `index`    | [`EntityIndexMetadataOptions`](/api/rxio/interfaces/EntityIndexMetadataOptions.md) | 声明了 `where` 的索引                   |
 

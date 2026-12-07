@@ -20,8 +20,8 @@ Defined in: [rxio/src/system/capability-watermark.ts:58](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
 | `claims`  | readonly [`RxDBCapabilityClaim`](/api/rxio/interfaces/RxDBCapabilityClaim.md)[] |
 
 #### Returns

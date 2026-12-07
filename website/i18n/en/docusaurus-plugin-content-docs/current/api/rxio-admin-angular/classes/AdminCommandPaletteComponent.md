@@ -84,8 +84,8 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:76](htt
 
 #### Parameters
 
-| Parameter | Type                                                       |
-| --------- | ---------------------------------------------------------- |
+| Parameter | Type                                                         |
+| --------- | ------------------------------------------------------------ |
 | `entry`   | [`PaletteEntry`](/api/rxio-admin/interfaces/PaletteEntry.md) |
 
 #### Returns
@@ -118,8 +118,8 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:68](htt
 
 #### Parameters
 
-| Parameter | Type                                                       |
-| --------- | ---------------------------------------------------------- |
+| Parameter | Type                                                         |
+| --------- | ------------------------------------------------------------ |
 | `group`   | [`PaletteGroup`](/api/rxio-admin/interfaces/PaletteGroup.md) |
 
 #### Returns
@@ -138,8 +138,8 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:72](htt
 
 #### Parameters
 
-| Parameter | Type                                                       |
-| --------- | ---------------------------------------------------------- |
+| Parameter | Type                                                         |
+| --------- | ------------------------------------------------------------ |
 | `entry`   | [`PaletteEntry`](/api/rxio-admin/interfaces/PaletteEntry.md) |
 
 #### Returns
@@ -158,8 +158,8 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:80](htt
 
 #### Parameters
 
-| Parameter | Type                                                       |
-| --------- | ---------------------------------------------------------- |
+| Parameter | Type                                                         |
+| --------- | ------------------------------------------------------------ |
 | `entry`   | [`PaletteEntry`](/api/rxio-admin/interfaces/PaletteEntry.md) |
 
 #### Returns

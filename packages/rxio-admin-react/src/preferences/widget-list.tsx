@@ -1,4 +1,10 @@
-import { moveVisibleWidget, PINNED_WIDGETS, toggleWidgetHidden, visibleWidgets, type WidgetKey } from '@aiao/rxio-admin';
+import {
+  moveVisibleWidget,
+  PINNED_WIDGETS,
+  toggleWidgetHidden,
+  visibleWidgets,
+  type WidgetKey
+} from '@aiao/rxio-admin';
 import { Eye, EyeOff, GripVertical } from 'lucide-react';
 import { useState, type ReactElement, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';

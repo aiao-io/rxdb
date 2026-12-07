@@ -52,8 +52,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:157](https://github.co
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
+| Parameter | Type                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
 | `opts`    | [`UnlockOptions`](/api/rxio-adapter-encrypted/type-aliases/UnlockOptions.md) |
 
 #### Returns

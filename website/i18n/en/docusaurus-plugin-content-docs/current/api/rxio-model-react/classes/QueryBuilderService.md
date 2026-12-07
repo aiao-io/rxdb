@@ -27,8 +27,8 @@ Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:7
 
 #### Parameters
 
-| Parameter  | Type                                                                                                    | Description                                          |
-| ---------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Parameter  | Type                                                                                                      | Description                                          |
+| ---------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | `options?` | [`QueryBuilderServiceOptions`](/api/rxio-model-react/interfaces/QueryBuilderServiceOptions.md)&lt;`T`&gt; | 查询构建器配置（schema / initialQuery / 嵌套上限等） |
 
 #### Returns
@@ -120,9 +120,9 @@ Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:1
 
 #### Parameters
 
-| Parameter        | Type                                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------- |
-| `parentGroupId?` | `string` \| `null`                                                                          |
+| Parameter        | Type                                                                                          |
+| ---------------- | --------------------------------------------------------------------------------------------- |
+| `parentGroupId?` | `string` \| `null`                                                                            |
 | `rule?`          | `Partial`&lt;`Omit`&lt;[`UIRule`](/api/rxio-model-react/interfaces/UIRule.md), `"id"`&gt;&gt; |
 
 #### Returns
@@ -178,8 +178,8 @@ Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:1
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                        |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `query`   | \| [`QueryBuilderRuleGroup`](/api/rxio-model-react/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; \| [`RuleGroup`](/api/rxio-model-react/type-aliases/RuleGroup.md)&lt;`T`&gt; |
 
 #### Returns
@@ -347,8 +347,8 @@ Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:1
 
 #### Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
 | `fields`  | [`FieldMetadata`](/api/rxio-model-react/interfaces/FieldMetadata.md)[] |
 
 #### Returns
@@ -430,9 +430,9 @@ Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:1
 
 #### Parameters
 
-| Parameter | Type                                                                                        |
-| --------- | ------------------------------------------------------------------------------------------- |
-| `ruleId`  | `string`                                                                                    |
+| Parameter | Type                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------- |
+| `ruleId`  | `string`                                                                                      |
 | `updates` | `Partial`&lt;`Omit`&lt;[`UIRule`](/api/rxio-model-react/interfaces/UIRule.md), `"id"`&gt;&gt; |
 
 #### Returns

@@ -14,8 +14,8 @@ Defined in: [rxio-vue/src/rxio-vue.ts:33](https://github.com/aiao-io/rxio/blob/1
 
 ## Type Parameters
 
-| Type Parameter                                                                |
-| ----------------------------------------------------------------------------- |
+| Type Parameter                                                                  |
+| ------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rxio/classes/RxDB.md) |
 
 ## Remarks

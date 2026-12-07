@@ -19,11 +19,11 @@ Defined in: [layout/menu.ts:172](https://github.com/aiao-io/rxio/blob/167a80d18c
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description           |
-| --------- | ------------------------------------------------------------------------ | --------------------- |
+| Parameter | Type                                                                       | Description           |
+| --------- | -------------------------------------------------------------------------- | --------------------- |
 | `nodes`   | readonly [`MenuNode`](/api/rxio-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 当前菜单树。          |
-| `url`     | `string`                                                                 | 当前地址。            |
-| `known?`  | `ReadonlySet`&lt;`string`&gt;                                            | 此前已见过的分组 id。 |
+| `url`     | `string`                                                                   | 当前地址。            |
+| `known?`  | `ReadonlySet`&lt;`string`&gt;                                              | 此前已见过的分组 id。 |
 
 ## Returns
 

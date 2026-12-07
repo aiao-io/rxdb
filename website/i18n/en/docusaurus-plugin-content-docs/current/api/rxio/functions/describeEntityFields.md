@@ -10,8 +10,8 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:556](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter  | Type                                                                       | Description                                                     |
-| ---------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Parameter  | Type                                                                         | Description                                                     |
+| ---------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                 | 已完成 `transitionMetadata()` 的实体元数据                      |
 | `resolve`  | [`EntityMetadataResolver`](/api/rxio/type-aliases/EntityMetadataResolver.md) | 关系目标解析器；返回 `undefined` 直接抛错，不猜测主键类型（D7） |
 

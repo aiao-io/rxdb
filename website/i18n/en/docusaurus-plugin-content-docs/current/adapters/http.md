@@ -28,7 +28,7 @@ QueryCache needs two adapters; this package occupies only the **remote** one:
 
 | slot     | who does it                           | responsibility                                                      |
 | :------- | :------------------------------------ | :------------------------------------------------------------------ |
-| `remote` | `@aiao/rxio-adapter-http`               | `fetchMetadata` / `findByIds` + optional `create`/`update`/`delete` |
+| `remote` | `@aiao/rxio-adapter-http`             | `fetchMetadata` / `findByIds` + optional `create`/`update`/`delete` |
 | `local`  | any SQLite adapter (**you register**) | row cache: `getMetadataByIds` / `upsertMany` / `deleteByIds`        |
 
 This package **neither owns nor creates** any local storage — it does not `new` SQLite and does not open OPFS / IndexedDB.

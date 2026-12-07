@@ -16,8 +16,8 @@ Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:1
 
 ## Parameters
 
-| Parameter  | Type                                                                                                      | Description |
-| ---------- | --------------------------------------------------------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                                                                        | Description |
+| ---------- | ----------------------------------------------------------------------------------------------------------- | ----------- |
 | `options?` | [`QueryBuilderServiceOptions`](/api/rxio-model-angular/interfaces/QueryBuilderServiceOptions.md)&lt;`T`&gt; | 服务选项    |
 
 ## Returns

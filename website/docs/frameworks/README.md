@@ -21,8 +21,8 @@
 
 ## 包对应关系
 
-| 框架    | 核心包             |
-| ------- | ------------------ |
+| 框架    | 核心包               |
+| ------- | -------------------- |
 | Angular | `@aiao/rxio-angular` |
 | React   | `@aiao/rxio-react`   |
 | Vue     | `@aiao/rxio-vue`     |

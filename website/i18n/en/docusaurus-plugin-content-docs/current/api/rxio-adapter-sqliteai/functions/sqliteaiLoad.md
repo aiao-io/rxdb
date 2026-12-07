@@ -13,8 +13,8 @@ Defined in: [rxio-adapter-sqliteai/src/sqliteai-load.utils.ts:46](https://github
 
 ## Parameters
 
-| Parameter  | Type                                                                                  | Description                                  |
-| ---------- | ------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Parameter  | Type                                                                                    | Description                                  |
+| ---------- | --------------------------------------------------------------------------------------- | -------------------------------------------- |
 | `options?` | [`SqliteaiLoadOptions`](/api/rxio-adapter-sqliteai/type-aliases/SqliteaiLoadOptions.md) | 加载选项（含 OPFS / wasmPath / printErr 等） |
 
 ## Returns

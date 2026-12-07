@@ -68,7 +68,7 @@ QueryCache 需要两个适配器，本包只占 **remote** 那一个：
 
 | 槽位     | 谁来做                           | 职责                                                              |
 | :------- | :------------------------------- | :---------------------------------------------------------------- |
-| `remote` | `@aiao/rxio-adapter-http`          | `fetchMetadata` / `findByIds` + 可选的 `create`/`update`/`delete` |
+| `remote` | `@aiao/rxio-adapter-http`        | `fetchMetadata` / `findByIds` + 可选的 `create`/`update`/`delete` |
 | `local`  | 任一 SQLite 适配器（**你注册**） | 行缓存：`getMetadataByIds` / `upsertMany` / `deleteByIds`         |
 
 读引擎本身是第三样东西，也要你装，而且不止一个包：`SyncType.QueryCache` 的读路径住在
@@ -292,8 +292,8 @@ MIT
 
 ## Classes
 
-| Class                                                                                          | Description                                                                          |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Class                                                                                            | Description                                                                          |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
 | [HttpAdapterError](/api/rxio-adapter-http/classes/HttpAdapterError.md)                           | HTTP 适配器错误基类。                                                                |
 | [HttpChangelogUnsupportedError](/api/rxio-adapter-http/classes/HttpChangelogUnsupportedError.md) | v1 不支持 changelog / 分支同步（US-212 AC#10、#26）。                                |
 | [HttpConfigError](/api/rxio-adapter-http/classes/HttpConfigError.md)                             | 构造期配置校验失败（US-212 AC#31）。                                                 |
@@ -310,58 +310,58 @@ MIT
 
 ## Interfaces
 
-| Interface                                                                                               | Description                                                                                                                      |
-| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| [CreateContext](/api/rxio-adapter-http/interfaces/CreateContext.md)                                       | `create` 写入口的上下文。                                                                                                        |
-| [CreateHandler](/api/rxio-adapter-http/interfaces/CreateHandler.md)                                       | `create` 的协议 mapping。                                                                                                        |
-| [DeleteContext](/api/rxio-adapter-http/interfaces/DeleteContext.md)                                       | `delete` 写入口的上下文。                                                                                                        |
-| [DeleteHandler](/api/rxio-adapter-http/interfaces/DeleteHandler.md)                                       | `delete` 的协议 mapping。                                                                                                        |
-| [FetchMetadataContext](/api/rxio-adapter-http/interfaces/FetchMetadataContext.md)                         | 单页 `fetchMetadata` 请求的上下文。                                                                                              |
-| [FetchMetadataHandler](/api/rxio-adapter-http/interfaces/FetchMetadataHandler.md)                         | `fetchMetadata` 的协议 mapping。                                                                                                 |
-| [FindByIdsContext](/api/rxio-adapter-http/interfaces/FindByIdsContext.md)                                 | 单块 `findByIds` 请求的上下文。                                                                                                  |
-| [FindByIdsHandler](/api/rxio-adapter-http/interfaces/FindByIdsHandler.md)                                 | `findByIds` 的协议 mapping。                                                                                                     |
-| [HttpAdapterOptions](/api/rxio-adapter-http/interfaces/HttpAdapterOptions.md)                             | `new RxDBAdapterHttp(rxdb, options)` 的配置。                                                                                    |
-| [HttpChangeFeedNotificationReport](/api/rxio-adapter-http/interfaces/HttpChangeFeedNotificationReport.md) | 收到一条**读得懂**的变更通知时的事实（US-023 AC#24）。                                                                           |
-| [HttpChangeFeedOpenReport](/api/rxio-adapter-http/interfaces/HttpChangeFeedOpenReport.md)                 | 变更通知通道**接通**那一刻的事实。                                                                                               |
-| [HttpChangeFeedOptions](/api/rxio-adapter-http/interfaces/HttpChangeFeedOptions.md)                       | 变更通知通道（SSE）的配置（US-023 D5）。                                                                                         |
-| [HttpChangeFeedUnavailableReport](/api/rxio-adapter-http/interfaces/HttpChangeFeedUnavailableReport.md)   | 变更通知通道不可用的那一刻的**事实**（US-023 AC#17）。                                                                           |
-| [HttpEtagUnreadableReport](/api/rxio-adapter-http/interfaces/HttpEtagUnreadableReport.md)                 | 「条件请求开着，却读不到 `ETag`」这一刻的**事实**（US-215）。                                                                    |
-| [HttpHandlers](/api/rxio-adapter-http/interfaces/HttpHandlers.md)                                         | 阶段 A 的 handler 集合。                                                                                                         |
-| [HttpNumericConfig](/api/rxio-adapter-http/interfaces/HttpNumericConfig.md)                               | 六个数值配置，全部可覆盖、全部有默认。                                                                                           |
-| [HttpRequestSpec](/api/rxio-adapter-http/interfaces/HttpRequestSpec.md)                                   | handler 产出、**适配器执行**的请求描述。                                                                                         |
-| [IsTableExistedHandler](/api/rxio-adapter-http/interfaces/IsTableExistedHandler.md)                       | `isTableExisted()` 的协议 mapping。                                                                                              |
+| Interface                                                                                                 | Description                                                                                                                        |
+| --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [CreateContext](/api/rxio-adapter-http/interfaces/CreateContext.md)                                       | `create` 写入口的上下文。                                                                                                          |
+| [CreateHandler](/api/rxio-adapter-http/interfaces/CreateHandler.md)                                       | `create` 的协议 mapping。                                                                                                          |
+| [DeleteContext](/api/rxio-adapter-http/interfaces/DeleteContext.md)                                       | `delete` 写入口的上下文。                                                                                                          |
+| [DeleteHandler](/api/rxio-adapter-http/interfaces/DeleteHandler.md)                                       | `delete` 的协议 mapping。                                                                                                          |
+| [FetchMetadataContext](/api/rxio-adapter-http/interfaces/FetchMetadataContext.md)                         | 单页 `fetchMetadata` 请求的上下文。                                                                                                |
+| [FetchMetadataHandler](/api/rxio-adapter-http/interfaces/FetchMetadataHandler.md)                         | `fetchMetadata` 的协议 mapping。                                                                                                   |
+| [FindByIdsContext](/api/rxio-adapter-http/interfaces/FindByIdsContext.md)                                 | 单块 `findByIds` 请求的上下文。                                                                                                    |
+| [FindByIdsHandler](/api/rxio-adapter-http/interfaces/FindByIdsHandler.md)                                 | `findByIds` 的协议 mapping。                                                                                                       |
+| [HttpAdapterOptions](/api/rxio-adapter-http/interfaces/HttpAdapterOptions.md)                             | `new RxDBAdapterHttp(rxdb, options)` 的配置。                                                                                      |
+| [HttpChangeFeedNotificationReport](/api/rxio-adapter-http/interfaces/HttpChangeFeedNotificationReport.md) | 收到一条**读得懂**的变更通知时的事实（US-023 AC#24）。                                                                             |
+| [HttpChangeFeedOpenReport](/api/rxio-adapter-http/interfaces/HttpChangeFeedOpenReport.md)                 | 变更通知通道**接通**那一刻的事实。                                                                                                 |
+| [HttpChangeFeedOptions](/api/rxio-adapter-http/interfaces/HttpChangeFeedOptions.md)                       | 变更通知通道（SSE）的配置（US-023 D5）。                                                                                           |
+| [HttpChangeFeedUnavailableReport](/api/rxio-adapter-http/interfaces/HttpChangeFeedUnavailableReport.md)   | 变更通知通道不可用的那一刻的**事实**（US-023 AC#17）。                                                                             |
+| [HttpEtagUnreadableReport](/api/rxio-adapter-http/interfaces/HttpEtagUnreadableReport.md)                 | 「条件请求开着，却读不到 `ETag`」这一刻的**事实**（US-215）。                                                                      |
+| [HttpHandlers](/api/rxio-adapter-http/interfaces/HttpHandlers.md)                                         | 阶段 A 的 handler 集合。                                                                                                           |
+| [HttpNumericConfig](/api/rxio-adapter-http/interfaces/HttpNumericConfig.md)                               | 六个数值配置，全部可覆盖、全部有默认。                                                                                             |
+| [HttpRequestSpec](/api/rxio-adapter-http/interfaces/HttpRequestSpec.md)                                   | handler 产出、**适配器执行**的请求描述。                                                                                           |
+| [IsTableExistedHandler](/api/rxio-adapter-http/interfaces/IsTableExistedHandler.md)                       | `isTableExisted()` 的协议 mapping。                                                                                                |
 | [RestHandlersOptions](/api/rxio-adapter-http/interfaces/RestHandlersOptions.md)                           | [createRestHandlers](/api/rxio-adapter-http/functions/createRestHandlers.md) 的配置。                                              |
-| [RestOperationTemplate](/api/rxio-adapter-http/interfaces/RestOperationTemplate.md)                       | 单个操作的路径模板与方法覆盖。                                                                                                   |
+| [RestOperationTemplate](/api/rxio-adapter-http/interfaces/RestOperationTemplate.md)                       | 单个操作的路径模板与方法覆盖。                                                                                                     |
 | [UpdateContext](/api/rxio-adapter-http/interfaces/UpdateContext.md)                                       | `update` 写入口的上下文。`data` 是调用方给的部分字段，理由同 [CreateContext](/api/rxio-adapter-http/interfaces/CreateContext.md)。 |
-| [UpdateHandler](/api/rxio-adapter-http/interfaces/UpdateHandler.md)                                       | `update` 的协议 mapping。                                                                                                        |
-| [VersionHandler](/api/rxio-adapter-http/interfaces/VersionHandler.md)                                     | `version()` 的协议 mapping。                                                                                                     |
+| [UpdateHandler](/api/rxio-adapter-http/interfaces/UpdateHandler.md)                                       | `update` 的协议 mapping。                                                                                                          |
+| [VersionHandler](/api/rxio-adapter-http/interfaces/VersionHandler.md)                                     | `version()` 的协议 mapping。                                                                                                       |
 
 ## Type Aliases
 
-| Type Alias                                                                                            | Description                                                                                                 |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [FetchMetadataResult](/api/rxio-adapter-http/type-aliases/FetchMetadataResult.md)                       | 单页解析结果，两种形态**判别式**返回。                                                                      |
-| [HttpAuthHook](/api/rxio-adapter-http/type-aliases/HttpAuthHook.md)                                     | auth hook：注入 token / header。                                                                            |
-| [HttpChangeFeedNotificationHook](/api/rxio-adapter-http/type-aliases/HttpChangeFeedNotificationHook.md) | 诊断回调：收到一条读得懂的变更通知时被调用（无论是否被抑制）。                                              |
-| [HttpChangeFeedOpenHook](/api/rxio-adapter-http/type-aliases/HttpChangeFeedOpenHook.md)                 | 诊断回调：变更通知通道接通时被调用。                                                                        |
-| [HttpChangeFeedUnavailableHook](/api/rxio-adapter-http/type-aliases/HttpChangeFeedUnavailableHook.md)   | 诊断回调：变更通知通道不可用时被调用。                                                                      |
-| [HttpEtagUnreadableHook](/api/rxio-adapter-http/type-aliases/HttpEtagUnreadableHook.md)                 | 诊断回调：条件请求开着却读不到 `ETag` 时被调用。                                                            |
-| [HttpMethod](/api/rxio-adapter-http/type-aliases/HttpMethod.md)                                         | handler 可以产出的 HTTP 方法。                                                                              |
-| [HttpPaginationFailure](/api/rxio-adapter-http/type-aliases/HttpPaginationFailure.md)                   | 翻页 fail-fast 的四种成因（US-212 AC#7）。                                                                  |
-| [HttpRequestBuildFailure](/api/rxio-adapter-http/type-aliases/HttpRequestBuildFailure.md)               | 请求还没发出去就构造失败的四种成因                                                                          |
-| [HttpResponseType](/api/rxio-adapter-http/type-aliases/HttpResponseType.md)                             | `Response.type` 的取值集合。                                                                                |
+| Type Alias                                                                                              | Description                                                                                                   |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [FetchMetadataResult](/api/rxio-adapter-http/type-aliases/FetchMetadataResult.md)                       | 单页解析结果，两种形态**判别式**返回。                                                                        |
+| [HttpAuthHook](/api/rxio-adapter-http/type-aliases/HttpAuthHook.md)                                     | auth hook：注入 token / header。                                                                              |
+| [HttpChangeFeedNotificationHook](/api/rxio-adapter-http/type-aliases/HttpChangeFeedNotificationHook.md) | 诊断回调：收到一条读得懂的变更通知时被调用（无论是否被抑制）。                                                |
+| [HttpChangeFeedOpenHook](/api/rxio-adapter-http/type-aliases/HttpChangeFeedOpenHook.md)                 | 诊断回调：变更通知通道接通时被调用。                                                                          |
+| [HttpChangeFeedUnavailableHook](/api/rxio-adapter-http/type-aliases/HttpChangeFeedUnavailableHook.md)   | 诊断回调：变更通知通道不可用时被调用。                                                                        |
+| [HttpEtagUnreadableHook](/api/rxio-adapter-http/type-aliases/HttpEtagUnreadableHook.md)                 | 诊断回调：条件请求开着却读不到 `ETag` 时被调用。                                                              |
+| [HttpMethod](/api/rxio-adapter-http/type-aliases/HttpMethod.md)                                         | handler 可以产出的 HTTP 方法。                                                                                |
+| [HttpPaginationFailure](/api/rxio-adapter-http/type-aliases/HttpPaginationFailure.md)                   | 翻页 fail-fast 的四种成因（US-212 AC#7）。                                                                    |
+| [HttpRequestBuildFailure](/api/rxio-adapter-http/type-aliases/HttpRequestBuildFailure.md)               | 请求还没发出去就构造失败的四种成因                                                                            |
+| [HttpResponseType](/api/rxio-adapter-http/type-aliases/HttpResponseType.md)                             | `Response.type` 的取值集合。                                                                                  |
 | [RestOperation](/api/rxio-adapter-http/type-aliases/RestOperation.md)                                   | 可用模板表达的操作，与 [HttpHandlers](/api/rxio-adapter-http/interfaces/HttpHandlers.md) 的七个字段一一对应。 |
-| [RestPlaceholder](/api/rxio-adapter-http/type-aliases/RestPlaceholder.md)                               | 模板支持的占位符，**只有这两个**。                                                                          |
+| [RestPlaceholder](/api/rxio-adapter-http/type-aliases/RestPlaceholder.md)                               | 模板支持的占位符，**只有这两个**。                                                                            |
 
 ## Variables
 
-| Variable                                                                       | Description            |
-| ------------------------------------------------------------------------------ | ---------------------- |
+| Variable                                                                         | Description            |
+| -------------------------------------------------------------------------------- | ---------------------- |
 | [ADAPTER\_NAME](/api/rxio-adapter-http/variables/ADAPTER_NAME.md)                | 适配器注册名           |
 | [DEFAULT\_HTTP\_CONFIG](/api/rxio-adapter-http/variables/DEFAULT_HTTP_CONFIG.md) | 六个数值配置的默认值。 |
 
 ## Functions
 
-| Function                                                                   | Description                                                                                                       |
-| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Function                                                                     | Description                                                                                                         |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | [createRestHandlers](/api/rxio-adapter-http/functions/createRestHandlers.md) | 用 REST 资源 URL 模板产出一整套 [HttpHandlers](/api/rxio-adapter-http/interfaces/HttpHandlers.md)（US-212 AC#27）。 |

@@ -1,5 +1,10 @@
 import type { DevToolsEntityField, DevToolsEntityFieldType, DevToolsEntityModel } from '@aiao/rxio-devtools';
-import { actionsColumn, buildPropertyColumn, type EntityTableRecord, type PropertyColumnConfig } from '@aiao/rxio-model';
+import {
+  actionsColumn,
+  buildPropertyColumn,
+  type EntityTableRecord,
+  type PropertyColumnConfig
+} from '@aiao/rxio-model';
 import { EntityTableComponent } from '@aiao/rxio-model-angular';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import type { ColumnDefine, ListTableConstructorOptions } from '@visactor/vtable/es/ts-types/index.js';

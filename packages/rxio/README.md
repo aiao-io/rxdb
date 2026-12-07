@@ -79,13 +79,13 @@ Queries return RxJS observables. Writes update active query results through the 
 
 The package exports entity metadata, repositories, queries, transactions, migrations, sync contracts, structured errors, and adapter interfaces. Narrow caught errors to the concrete class before reading `code` or the context fields below. Use the code for application logic and translated UI messages. The base `RxDBError` also accepts plain messages.
 
-| Code                                  | How to handle it                                                                                                           |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Code                                    | How to handle it                                                                                                           |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `RXIO_PARTIAL_SYNC`                     | Inspect `result` for changes already applied and `cause` for the interruption. A retry starts from the updated watermarks. |
 | `RXIO_QUERY_CACHE_CAPABILITY_MISSING`   | Inspect `side` and `missing` to find the adapter members needed by QueryCache.                                             |
 | `RXIO_LOCAL_ADAPTER_CAPABILITY_MISSING` | Supply the members in `missing` on the named local adapter.                                                                |
 | `RXIO_PLUGIN_MISSING`                   | Install `packageName` and apply the suggested `registration` before connecting.                                            |
-| `mixed_versioned_cache_transaction`   | Put versioned and QueryCache entities in separate transactions. This existing code uses lowercase.                         |
+| `mixed_versioned_cache_transaction`     | Put versioned and QueryCache entities in separate transactions. This existing code uses lowercase.                         |
 | `RXIO_READ_ONLY`                        | Run the rejected `operation` on a writable instance.                                                                       |
 | `RXIO_NETWORK_OFFLINE`                  | Inspect `originalError` and retry when connectivity returns.                                                               |
 | `RXIO_PLUGIN_DEPENDENCY_CYCLE`          | Remove the loop listed in `cycle`.                                                                                         |

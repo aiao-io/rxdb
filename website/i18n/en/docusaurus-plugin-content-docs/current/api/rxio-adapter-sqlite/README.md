@@ -47,8 +47,8 @@ import { createSqliteClient, RxDBAdapterSqlite } from '@aiao/rxio-adapter-sqlite
 
 ## Classes
 
-| Class                                                                              | Description                                                 |
-| ---------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Class                                                                                | Description                                                 |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
 | [RxDBAdapterSqlite](/api/rxio-adapter-sqlite/classes/RxDBAdapterSqlite.md)           | 基于官方 `@sqlite.org/sqlite-wasm` 的 RxDB 本地存储适配器。 |
 | [RxDBAdapterSqliteError](/api/rxio-adapter-sqlite/classes/RxDBAdapterSqliteError.md) | RxDB SQLite 适配器错误类                                    |
 | [SqliteClient](/api/rxio-adapter-sqlite/classes/SqliteClient.md)                     | 官方 sqlite-wasm 的 oo1 客户端。                            |
@@ -56,23 +56,23 @@ import { createSqliteClient, RxDBAdapterSqlite } from '@aiao/rxio-adapter-sqlite
 
 ## Interfaces
 
-| Interface                                                                           | Description                                     |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Interface                                                                             | Description                                     |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | [GenerateSqlResult](/api/rxio-adapter-sqlite/interfaces/GenerateSqlResult.md)         | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。 |
 | [RxDBAdapterSqliteBase](/api/rxio-adapter-sqlite/interfaces/RxDBAdapterSqliteBase.md) | 与后端无关的 SQLite adapter 基类。              |
 | [SqliteOfficialOptions](/api/rxio-adapter-sqlite/interfaces/SqliteOfficialOptions.md) | 官方 sqlite-wasm 适配器的完整选项。             |
 
 ## Type Aliases
 
-| Type Alias                                                                                                        | Description                                                       |
-| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Type Alias                                                                                                          | Description                                                       |
+| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | [SqliteLoadOptions](/api/rxio-adapter-sqlite/type-aliases/SqliteLoadOptions.md)                                     | `sqliteLoad` 接受的运行时选项，不包含 worker 与 repository 配置。 |
 | [SqliteOfficialRepositoryConstructor](/api/rxio-adapter-sqlite/type-aliases/SqliteOfficialRepositoryConstructor.md) | 自定义 Repository 类的构造器签名。                                |
 
 ## Variables
 
-| Variable                                                                                         | Description                                                                                                                                                                                                                                           |
-| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Variable                                                                                           | Description                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [BATCH\_TIMEOUT](/api/rxio-adapter-sqlite/variables/BATCH_TIMEOUT.md)                              | 变更事件批处理超时档位（毫秒）。 越短延迟越低但 CPU 唤醒越频繁；越长越省电但 UI 响应延后。 - `IMMEDIATE` (0): 同步派发，仅在测试场景使用 - `FAST` (4): 约一帧内合并 - `BALANCED` (16): 默认值，约一帧（60fps） - `POWER_SAVE` (50): 移动端 / 后台场景 |
 | [buildRuleGroup](/api/rxio-adapter-sqlite/variables/buildRuleGroup.md)                             | 生成 ruleGroup sql 查询条件                                                                                                                                                                                                                           |
 | [ROWID](/api/rxio-adapter-sqlite/variables/ROWID.md)                                               | sqlite 行 id 列名                                                                                                                                                                                                                                     |
@@ -81,8 +81,8 @@ import { createSqliteClient, RxDBAdapterSqlite } from '@aiao/rxio-adapter-sqlite
 
 ## Functions
 
-| Function                                                                         | Description                                                     |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Function                                                                           | Description                                                     |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | [createSqliteClient](/api/rxio-adapter-sqlite/functions/createSqliteClient.md)     | 创建并初始化官方 sqlite-wasm 客户端。                           |
 | [resetSqliteLoadCache](/api/rxio-adapter-sqlite/functions/resetSqliteLoadCache.md) | 清除官方 sqlite-wasm 模块缓存；仅供需要隔离模块状态的测试调用。 |
 | [sqliteLoad](/api/rxio-adapter-sqlite/functions/sqliteLoad.md)                     | 加载并缓存官方 sqlite-wasm 的 oo1 模块。                        |

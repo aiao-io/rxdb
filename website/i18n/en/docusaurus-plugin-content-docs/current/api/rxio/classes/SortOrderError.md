@@ -44,11 +44,11 @@ Defined in: [rxio/src/sortable/sortable-error.ts:46](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type                                                                   | Description                                                                       |
-| --------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `entity`  | `string`                                                               | 实体名（元数据里的 `name`）                                                       |
+| Parameter | Type                                                                     | Description                                                                         |
+| --------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `entity`  | `string`                                                                 | 实体名（元数据里的 `name`）                                                         |
 | `reason`  | [`SortOrderErrorReason`](/api/rxio/type-aliases/SortOrderErrorReason.md) | 拒绝原因，见 [SortOrderErrorReason](/api/rxio/type-aliases/SortOrderErrorReason.md) |
-| `detail`  | `string`                                                               | -                                                                                 |
+| `detail`  | `string`                                                                 | -                                                                                   |
 
 #### Returns
 

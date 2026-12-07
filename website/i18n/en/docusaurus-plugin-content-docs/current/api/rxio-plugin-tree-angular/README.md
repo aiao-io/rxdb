@@ -74,8 +74,8 @@ rxio-plugin-tree-angular - Angular 集成层
 
 ## Functions
 
-| Function                                                                            | Description                |
-| ----------------------------------------------------------------------------------- | -------------------------- |
+| Function                                                                              | Description                |
+| ------------------------------------------------------------------------------------- | -------------------------- |
 | [useCountAncestors](/api/rxio-plugin-tree-angular/functions/useCountAncestors.md)     | 统计树结构中的祖先数量     |
 | [useCountDescendants](/api/rxio-plugin-tree-angular/functions/useCountDescendants.md) | 统计树结构中的子孙数量     |
 | [useFindAncestors](/api/rxio-plugin-tree-angular/functions/useFindAncestors.md)       | 查找树结构中的所有祖先实体 |

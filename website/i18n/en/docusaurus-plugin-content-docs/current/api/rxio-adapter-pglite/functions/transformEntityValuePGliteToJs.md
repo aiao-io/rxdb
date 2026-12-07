@@ -11,10 +11,10 @@ Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:825](https://github.com/aia
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description |
-| ---------- | ---------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                         | Description |
+| ---------- | ------------------------------------------------------------ | ----------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据  |
-| `entity`   | `Record`&lt;`string`, `unknown`&gt;                        | 实体对象    |
+| `entity`   | `Record`&lt;`string`, `unknown`&gt;                          | 实体对象    |
 
 ## Returns
 

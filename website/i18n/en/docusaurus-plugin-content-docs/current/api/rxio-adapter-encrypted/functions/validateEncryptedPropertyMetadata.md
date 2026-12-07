@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:232](https://gith
 
 ## Parameters
 
-| Parameter | Type                                                                                   |
-| --------- | -------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------- |
 | `entity`  | [`EncryptedAwareEntity`](/api/rxio-adapter-encrypted/interfaces/EncryptedAwareEntity.md) |
 
 ## Returns

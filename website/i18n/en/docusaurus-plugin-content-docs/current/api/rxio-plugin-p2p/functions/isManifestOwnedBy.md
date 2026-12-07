@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-p2p/src/manifest.ts:139](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter   | Type                                                                                                  |
-| ----------- | ----------------------------------------------------------------------------------------------------- |
+| Parameter   | Type                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------- |
 | `manifest`  | `Pick`&lt;[`P2PManifestRecord`](/api/rxio-plugin-p2p/interfaces/P2PManifestRecord.md), `"holderId"`&gt; |
 | `principal` | [`P2PPrincipal`](/api/rxio-plugin-p2p/interfaces/P2PPrincipal.md)                                       |
 

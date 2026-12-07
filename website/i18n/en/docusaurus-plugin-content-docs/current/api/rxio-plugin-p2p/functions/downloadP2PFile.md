@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-p2p/src/fallback.ts:203](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter | Type                                                                        |
-| --------- | --------------------------------------------------------------------------- |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
 | `options` | [`P2PDownloadOptions`](/api/rxio-plugin-p2p/interfaces/P2PDownloadOptions.md) |
 
 ## Returns

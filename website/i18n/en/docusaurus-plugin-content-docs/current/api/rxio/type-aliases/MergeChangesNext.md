@@ -10,12 +10,12 @@ Defined in: [rxio/src/capture/capture-interceptor.ts:102](https://github.com/aia
 
 ## Parameters
 
-| Parameter          | Type                                                                  |
-| ------------------ | --------------------------------------------------------------------- |
+| Parameter          | Type                                                                    |
+| ------------------ | ----------------------------------------------------------------------- |
 | `host`             | [`WorkingTreeWriteHost`](/api/rxio/interfaces/WorkingTreeWriteHost.md)  |
 | `actions`          | [`SwitchVersionActions`](/api/rxio/interfaces/SwitchVersionActions.md)  |
 | `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rxio/classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean`                                                             |
+| `disableTriggers?` | `boolean`                                                               |
 
 ## Returns
 

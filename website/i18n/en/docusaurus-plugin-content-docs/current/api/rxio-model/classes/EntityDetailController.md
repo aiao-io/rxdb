@@ -16,8 +16,8 @@ Defined in: [rxio-model/src/entity-detail/headless.ts:52](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------- |
 | `options` | [`EntityDetailControllerOptions`](/api/rxio-model/interfaces/EntityDetailControllerOptions.md) |
 
 #### Returns

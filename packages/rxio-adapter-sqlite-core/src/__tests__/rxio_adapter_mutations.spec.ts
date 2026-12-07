@@ -1,7 +1,7 @@
 import { type EntityUpdateData, getEntityStatus, RxDB, type RxDBMutationsMap, SyncType } from '@aiao/rxio';
 import { describe, expect, it } from 'vitest';
-import { rxio_adapter_mutations } from '../rxio_adapter_mutations.js';
 import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
+import { rxio_adapter_mutations } from '../rxio_adapter_mutations.js';
 import type { SQLiteCompatibleType, SqliteSuccessResult } from '../sqlite-core.interface.js';
 import { Todo } from './fixtures/Todo.js';
 

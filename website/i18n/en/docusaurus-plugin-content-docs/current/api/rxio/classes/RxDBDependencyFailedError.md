@@ -42,11 +42,11 @@ Defined in: [rxio/src/sync-contract/cascade-contract.ts:129](https://github.com/
 
 #### Parameters
 
-| Parameter    | Type                                                                 | Description                  |
-| ------------ | -------------------------------------------------------------------- | ---------------------------- |
+| Parameter    | Type                                                                   | Description                  |
+| ------------ | ---------------------------------------------------------------------- | ---------------------------- |
 | `repository` | [`RepositoryIdentifier`](/api/rxio/interfaces/RepositoryIdentifier.md) | 因依赖失败而没有被同步的仓库 |
 | `dependency` | [`RepositoryIdentifier`](/api/rxio/interfaces/RepositoryIdentifier.md) | 直接导致阻断的依赖仓库       |
-| `cause`      | `Error`                                                              | 依赖仓库失败的根因           |
+| `cause`      | `Error`                                                                | 依赖仓库失败的根因           |
 
 #### Returns
 

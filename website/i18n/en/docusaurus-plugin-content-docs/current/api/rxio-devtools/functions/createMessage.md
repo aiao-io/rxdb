@@ -10,18 +10,18 @@ Defined in: [types.ts:730](https://github.com/aiao-io/rxio/blob/167a80d18ca19842
 
 ## Type Parameters
 
-| Type Parameter                                                                                            |
-| --------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                              |
+| ----------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`MessageType`](/api/rxio-devtools/type-aliases/MessageType.md) |
 
 ## Parameters
 
-| Parameter   | Type                                                                                          | Description                                                |
-| ----------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `type`      | `T`                                                                                           | 消息类型；它同时决定了 `direction` 与 `payload` 的合法取值 |
+| Parameter   | Type                                                                                            | Description                                                |
+| ----------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `type`      | `T`                                                                                             | 消息类型；它同时决定了 `direction` 与 `payload` 的合法取值 |
 | `direction` | [`MessageOfType`](/api/rxio-devtools/type-aliases/MessageOfType.md)&lt;`T`&gt;\[`"direction"`\] | 该类型允许的方向                                           |
 | `payload`   | [`MessageOfType`](/api/rxio-devtools/type-aliases/MessageOfType.md)&lt;`T`&gt;\[`"payload"`\]   | 该类型定义的载荷                                           |
-| `sequence`  | `number`                                                                                      | 单调递增的会话内序号，必须是非负安全整数                   |
+| `sequence`  | `number`                                                                                        | 单调递增的会话内序号，必须是非负安全整数                   |
 
 ## Returns
 

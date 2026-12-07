@@ -64,8 +64,8 @@ Defined in: [rxio/src/sync-contract/LWWConflictResolver.ts:41](https://github.co
 
 #### Parameters
 
-| Parameter  | Type                                         | Description |
-| ---------- | -------------------------------------------- | ----------- |
+| Parameter  | Type                                           | Description |
+| ---------- | ---------------------------------------------- | ----------- |
 | `conflict` | [`Conflict`](/api/rxio/interfaces/Conflict.md) | 冲突信息    |
 
 #### Returns
@@ -94,8 +94,8 @@ Defined in: [rxio/src/sync-contract/LWWConflictResolver.ts:73](https://github.co
 
 #### Parameters
 
-| Parameter   | Type                                           | Description |
-| ----------- | ---------------------------------------------- | ----------- |
+| Parameter   | Type                                             | Description |
+| ----------- | ------------------------------------------------ | ----------- |
 | `conflicts` | [`Conflict`](/api/rxio/interfaces/Conflict.md)[] | 冲突列表    |
 
 #### Returns

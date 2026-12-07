@@ -7,7 +7,12 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DESKTOP_DEMO_DB_NAME, DESKTOP_PGLITE_DB_NAME, WEB_PREVIEW_DB_NAME } from './db-names';
 import { RxDBLocalBackendTableError, selectLocalBackend } from './local-backend';
-import { ELECTRON_ADAPTER_NAME, ELECTRON_PGLITE_ADAPTER_NAME, localBackends, WA_SQLITE_ADAPTER_NAME } from './setup_rxio';
+import {
+  ELECTRON_ADAPTER_NAME,
+  ELECTRON_PGLITE_ADAPTER_NAME,
+  localBackends,
+  WA_SQLITE_ADAPTER_NAME
+} from './setup_rxio';
 
 /** 读同目录下的源文件；下面几条静态门禁都靠它。 */
 const read = (file: string): string => readFileSync(resolve(import.meta.dirname, file), 'utf8');

@@ -18,8 +18,8 @@ Defined in: [rxio/src/RxDB.ts:690](https://github.com/aiao-io/rxio/blob/167a80d1
 
 #### Parameters
 
-| Parameter | Type                                               | Description   |
-| --------- | -------------------------------------------------- | ------------- |
+| Parameter | Type                                                 | Description   |
+| --------- | ---------------------------------------------------- | ------------- |
 | `options` | [`RxDBOptions`](/api/rxio/interfaces/RxDBOptions.md) | RxDB 配置选项 |
 
 #### Returns
@@ -228,8 +228,8 @@ Defined in: [rxio/src/RxDB.ts:543](https://github.com/aiao-io/rxio/blob/167a80d1
 
 ##### Parameters
 
-| Parameter | Type                                               |
-| --------- | -------------------------------------------------- |
+| Parameter | Type                                                 |
+| --------- | ---------------------------------------------------- |
 | `context` | [`RxDBContext`](/api/rxio/interfaces/RxDBContext.md) |
 
 ##### Returns
@@ -523,9 +523,9 @@ Defined in: [rxio/src/RxDB.ts:986](https://github.com/aiao-io/rxio/blob/167a80d1
 
 #### Parameters
 
-| Parameter     | Type                                                       | Description    |
-| ------------- | ---------------------------------------------------------- | -------------- |
-| `adapterName` | `string` & `object`                                        | 适配器名称     |
+| Parameter     | Type                                                         | Description    |
+| ------------- | ------------------------------------------------------------ | -------------- |
+| `adapterName` | `string` & `object`                                          | 适配器名称     |
 | `adapter`     | [`AdapterFactory`](/api/rxio/type-aliases/AdapterFactory.md) | 适配器工厂函数 |
 
 #### Returns
@@ -578,15 +578,15 @@ Defined in: [rxio/src/RxDB.ts:1644](https://github.com/aiao-io/rxio/blob/167a80d
 
 #### Type Parameters
 
-| Type Parameter                                                                                         |
-| ------------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                           |
+| -------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ keyof [`RxDBEventMap`](/api/rxio/interfaces/RxDBEventMap.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                        |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `type`     | `T`                                                                                                                         |
+| Parameter  | Type                                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `type`     | `T`                                                                                                                             |
 | `listener` | [`EventListener`](/api/rxio/type-aliases/EventListener.md)&lt;[`RxDBEventMap`](/api/rxio/interfaces/RxDBEventMap.md)\[`T`\]&gt; |
 
 #### Returns
@@ -642,9 +642,9 @@ Defined in: [rxio/src/RxDB.ts:759](https://github.com/aiao-io/rxio/blob/167a80d1
 
 #### Parameters
 
-| Parameter  | Type                                                               | Description                                                                                                                  |
-| ---------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 调用方事务的 executor；绑定行随这个事务一起提交或回滚                                                                        |
+| Parameter  | Type                                                                 | Description                                                                                                                    |
+| ---------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 调用方事务的 executor；绑定行随这个事务一起提交或回滚                                                                          |
 | `identity` | [`RxDBIdentity`](/api/rxio/interfaces/RxDBIdentity.md)               | 要绑定的身份；同步插件在没有声明 [RxDBOptions.identity](/api/rxio/interfaces/RxDBOptions.md#identity) 时传第一次同步的会话身份 |
 
 #### Returns
@@ -679,10 +679,10 @@ Defined in: [rxio/src/RxDB.ts:968](https://github.com/aiao-io/rxio/blob/167a80d1
 
 #### Parameters
 
-| Parameter | Type                                                                               | Description                                                                                   |
-| --------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                 | Description                                                                                     |
+| --------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | `source`  | [`BranchMaterializationSource`](/api/rxio/interfaces/BranchMaterializationSource.md) | 物化来源，见 [BranchMaterializationSource](/api/rxio/interfaces/BranchMaterializationSource.md) |
-| `scope?`  | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md)                           | 传入时，本次登记会随作用域释放而撤销；不传则永久有效                                          |
+| `scope?`  | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md)                             | 传入时，本次登记会随作用域释放而撤销；不传则永久有效                                            |
 
 #### Returns
 
@@ -935,8 +935,8 @@ Defined in: [rxio/src/RxDB.ts:1652](https://github.com/aiao-io/rxio/blob/167a80d
 
 #### Parameters
 
-| Parameter | Type                                             |
-| --------- | ------------------------------------------------ |
+| Parameter | Type                                               |
+| --------- | -------------------------------------------------- |
 | `event`   | [`RxDBEvent`](/api/rxio/type-aliases/RxDBEvent.md) |
 
 #### Returns
@@ -1045,8 +1045,8 @@ Defined in: [rxio/src/RxDB.ts:1050](https://github.com/aiao-io/rxio/blob/167a80d
 
 #### Parameters
 
-| Parameter | Type     | Description                                                       |
-| --------- | -------- | ----------------------------------------------------------------- |
+| Parameter | Type     | Description                                                         |
+| --------- | -------- | ------------------------------------------------------------------- |
 | `name`    | `string` | 插件的 [IRxDBPlugin.name](/api/rxio/interfaces/IRxDBPlugin.md#name) |
 
 #### Returns
@@ -1249,8 +1249,8 @@ Defined in: [rxio/src/RxDB.ts:1463](https://github.com/aiao-io/rxio/blob/167a80d
 
 #### Parameters
 
-| Parameter  | Type                                                      | Description                                                                                     |
-| ---------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                        | Description                                                                                       |
+| ---------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md) | 要挂的表集；给 [WorktreeTableSet.MAIN](/api/rxio/classes/WorktreeTableSet.md#main) 即挂回主检出位 |
 
 #### Returns
@@ -1284,8 +1284,8 @@ Defined in: [rxio/src/RxDB.ts:1490](https://github.com/aiao-io/rxio/blob/167a80d
 
 #### Parameters
 
-| Parameter  | Type                                                               | Description            |
-| ---------- | ------------------------------------------------------------------ | ---------------------- |
+| Parameter  | Type                                                                 | Description            |
+| ---------- | -------------------------------------------------------------------- | ---------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 建表的那笔事务         |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)          | 刚建好、播完种的那套表 |
 
@@ -1312,10 +1312,10 @@ Defined in: [rxio/src/RxDB.ts:903](https://github.com/aiao-io/rxio/blob/167a80d1
 
 #### Parameters
 
-| Parameter | Type                                                                       | Description                                                                           |
-| --------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                         | Description                                                                             |
+| --------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `factory` | [`QueryCacheEngineFactory`](/api/rxio/interfaces/QueryCacheEngineFactory.md) | 引擎工厂，见 [QueryCacheEngineFactory](/api/rxio/interfaces/QueryCacheEngineFactory.md) |
-| `scope?`  | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md)                   | 传入时，本次注册会随作用域释放而撤销；不传则永久有效                                  |
+| `scope?`  | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md)                     | 传入时，本次注册会随作用域释放而撤销；不传则永久有效                                    |
 
 #### Returns
 
@@ -1353,10 +1353,10 @@ Defined in: [rxio/src/RxDB.ts:934](https://github.com/aiao-io/rxio/blob/167a80d1
 
 #### Parameters
 
-| Parameter  | Type                                                                         | Description                                                                                   |
-| ---------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                           | Description                                                                                     |
+| ---------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | `provider` | [`QueryCacheOutboxProvider`](/api/rxio/interfaces/QueryCacheOutboxProvider.md) | 出站队列提供者，见 [QueryCacheOutboxProvider](/api/rxio/interfaces/QueryCacheOutboxProvider.md) |
-| `scope?`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md)                     | 传入时，本次注册会随作用域释放而撤销；不传则永久有效                                          |
+| `scope?`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md)                       | 传入时，本次注册会随作用域释放而撤销；不传则永久有效                                            |
 
 #### Returns
 
@@ -1389,15 +1389,15 @@ Defined in: [rxio/src/RxDB.ts:1648](https://github.com/aiao-io/rxio/blob/167a80d
 
 #### Type Parameters
 
-| Type Parameter                                                                                           |
-| -------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                             |
+| ---------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-1"></a> `T` _extends_ keyof [`RxDBEventMap`](/api/rxio/interfaces/RxDBEventMap.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                        |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `type`     | `T`                                                                                                                         |
+| Parameter  | Type                                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `type`     | `T`                                                                                                                             |
 | `listener` | [`EventListener`](/api/rxio/type-aliases/EventListener.md)&lt;[`RxDBEventMap`](/api/rxio/interfaces/RxDBEventMap.md)\[`T`\]&gt; |
 
 #### Returns
@@ -1423,17 +1423,17 @@ Defined in: [rxio/src/RxDB.ts:864](https://github.com/aiao-io/rxio/blob/167a80d1
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-rt"></a> `RT` _extends_ [`RepositoryInstance`](/api/rxio/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rxio/type-aliases/EntityType.md)&gt; |
 
 #### Parameters
 
-| Parameter        | Type                                                                       | Description                                                          |
-| ---------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `repositoryName` | `string`                                                                   | Repository 名称                                                      |
+| Parameter        | Type                                                                         | Description                                                          |
+| ---------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `repositoryName` | `string`                                                                     | Repository 名称                                                      |
 | `config`         | [`IRepositoryConfig`](/api/rxio/interfaces/IRepositoryConfig.md)&lt;`RT`&gt; | Repository 配置对象                                                  |
-| `scope?`         | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md)                   | 传入时，本次注册会随作用域释放而撤销；不传则永久有效（与改造前一致） |
+| `scope?`         | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md)                     | 传入时，本次注册会随作用域释放而撤销；不传则永久有效（与改造前一致） |
 
 #### Returns
 
@@ -1489,10 +1489,10 @@ Defined in: [rxio/src/RxDB.ts:1020](https://github.com/aiao-io/rxio/blob/167a80d
 
 #### Parameters
 
-| Parameter  | Type                                                        | Description  |
-| ---------- | ----------------------------------------------------------- | ------------ |
+| Parameter  | Type                                                          | Description  |
+| ---------- | ------------------------------------------------------------- | ------------ |
 | `plugin`   | [`Plugin`](/api/rxio/type-aliases/Plugin.md)&lt;`Options`&gt; | 插件构造函数 |
-| `options?` | `Options`                                                   | 插件选项     |
+| `options?` | `Options`                                                     | 插件选项     |
 
 #### Returns
 
@@ -1523,8 +1523,8 @@ Defined in: [rxio/src/RxDB.ts:1507](https://github.com/aiao-io/rxio/blob/167a80d
 
 #### Parameters
 
-| Parameter  | Type                                                      | Description                    |
-| ---------- | --------------------------------------------------------- | ------------------------------ |
+| Parameter  | Type                                                        | Description                    |
+| ---------- | ----------------------------------------------------------- | ------------------------------ |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md) | 那套表；只看它的成员，不看后缀 |
 
 #### Returns

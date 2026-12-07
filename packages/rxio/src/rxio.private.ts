@@ -13,10 +13,10 @@
  */
 
 import { EntityManager } from './entity/entity-manager.js';
+import { RxDBLocalAdapterCapabilityError } from './RxDBError.js';
 import { RxDBAdapterLocalBase, RxDBAdapterName } from './rxio-adapter.js';
 import { RxDBEvent, TRANSACTION_BEGIN, TRANSACTION_COMMIT, TRANSACTION_ROLLBACK } from './rxio-events.js';
 import { RxDBOptions } from './rxio.interface.js';
-import { RxDBLocalAdapterCapabilityError } from './RxDBError.js';
 
 const rxdbSymbol = (name: string) => Symbol.for(`@aiao/rxio/${name}`);
 

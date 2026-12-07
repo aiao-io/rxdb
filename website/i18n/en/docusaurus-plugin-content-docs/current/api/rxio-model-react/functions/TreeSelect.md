@@ -10,8 +10,8 @@ Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:117]
 
 ## Parameters
 
-| Parameter           | Type                                                                   |
-| ------------------- | ---------------------------------------------------------------------- |
+| Parameter           | Type                                                                     |
+| ------------------- | ------------------------------------------------------------------------ |
 | `__namedParameters` | [`TreeSelectProps`](/api/rxio-model-react/interfaces/TreeSelectProps.md) |
 
 ## Returns

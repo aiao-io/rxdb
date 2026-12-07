@@ -134,8 +134,8 @@ count 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                             | Description |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                                                                                                 | Description |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | `options` | [`CountOptions`](/api/rxio/interfaces/CountOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rxio/type-aliases/RxDBMigrationRuleGroup.md)&gt; | 查询选项    |
 
 #### Returns
@@ -156,8 +156,8 @@ find 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                             | Description |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                                                                                                                                                                                                                   | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
 | `options` | [`FindOptions`](/api/rxio/interfaces/FindOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rxio/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rxio/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
@@ -178,8 +178,8 @@ findAll 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                                   | Description |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                                                                                                                                                                                                                         | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
 | `options` | [`FindAllOptions`](/api/rxio/interfaces/FindAllOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rxio/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rxio/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
@@ -200,8 +200,8 @@ findByCursor 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                                             | Description |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                                                                                                                                                                                                   | Description |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | `options` | [`FindByCursorOptions`](/api/rxio/interfaces/FindByCursorOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rxio/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rxio/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
@@ -222,8 +222,8 @@ findOne 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                                   | Description |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                                                                                                                                                                                                                         | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
 | `options` | [`FindOneOptions`](/api/rxio/interfaces/FindOneOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rxio/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rxio/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
@@ -244,8 +244,8 @@ findOneOrFail 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                                               | Description |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                                                                                                                                                                                                                                     | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
 | `options` | [`FindOneOrFailOptions`](/api/rxio/interfaces/FindOneOrFailOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rxio/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rxio/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns

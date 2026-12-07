@@ -10,8 +10,8 @@ Defined in: [native/native-snapshot-source.ts:117](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type                                                                                        | Description                |
-| --------- | ------------------------------------------------------------------------------------------- | -------------------------- |
+| Parameter | Type                                                                                          | Description                |
+| --------- | --------------------------------------------------------------------------------------------- | -------------------------- |
 | `ports`   | [`DevToolsNativeSnapshotPorts`](/api/rxio-devtools/interfaces/DevToolsNativeSnapshotPorts.md) | 独占锁、epoch 与两侧读取。 |
 
 ## Returns

@@ -10,8 +10,8 @@ PG 侧一维区间的 `EXCLUDE` 元素表达式。
 
 ## Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `range`   | [`CompiledExclusionRange`](/api/rxio/interfaces/CompiledExclusionRange.md) |
 
 ## Returns

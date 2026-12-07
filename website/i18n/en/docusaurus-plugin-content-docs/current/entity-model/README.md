@@ -4,8 +4,8 @@
 
 ## Package structure
 
-| Package                  | Role                                                                |
-| ------------------------ | ------------------------------------------------------------------- |
+| Package                    | Role                                                                |
+| -------------------------- | ------------------------------------------------------------------- |
 | `@aiao/rxio-model`         | Framework-independent value, form, detail, table, and query helpers |
 | `@aiao/rxio-model-angular` | Angular components and Signals integration                          |
 | `@aiao/rxio-model-react`   | React components and Hooks integration                              |

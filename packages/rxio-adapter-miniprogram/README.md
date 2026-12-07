@@ -41,7 +41,10 @@ async function createDatabase() {
   const runtime = await import('@aiao/rxio-adapter-miniprogram/runtime');
   await runtime.prepareMiniProgramRuntime(wx);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rxio'), import('@aiao/rxio-adapter-miniprogram')]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([
+    import('@aiao/rxio'),
+    import('@aiao/rxio-adapter-miniprogram')
+  ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   const database = new rxdbPackage.RxDB({
     dbName: 'todo',
@@ -97,7 +100,10 @@ async function createDatabase() {
   const host = runtime.createDouyinMiniProgramHost(tt, { runtimeGlobal });
   await runtime.prepareMiniProgramHostRuntime(host);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rxio'), import('@aiao/rxio-adapter-miniprogram')]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([
+    import('@aiao/rxio'),
+    import('@aiao/rxio-adapter-miniprogram')
+  ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   const database = new rxdbPackage.RxDB({/* 同微信 */});
 
@@ -180,7 +186,10 @@ async function createDatabase() {
   // 检查 WebAssembly、补 BigInt 与 queueMicrotask、经 Worker 取随机数
   await runtime.prepareMiniProgramHostRuntime(host);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rxio'), import('@aiao/rxio-adapter-miniprogram')]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([
+    import('@aiao/rxio'),
+    import('@aiao/rxio-adapter-miniprogram')
+  ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   // webAssembly 为 undefined 时上面的引导已报 logic-layer-webassembly 缺失，到不了这里
   const wasmRuntime = adapterPackage.createAlipayWasmRuntime(my, webAssembly!);

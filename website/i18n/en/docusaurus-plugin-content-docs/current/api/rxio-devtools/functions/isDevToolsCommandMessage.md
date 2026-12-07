@@ -10,8 +10,8 @@ Defined in: [types.ts:697](https://github.com/aiao-io/rxio/blob/167a80d18ca19842
 
 ## Parameters
 
-| Parameter | Type                                                                        |
-| --------- | --------------------------------------------------------------------------- |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
 | `message` | [`AnyDevToolsMessage`](/api/rxio-devtools/type-aliases/AnyDevToolsMessage.md) |
 
 ## Returns

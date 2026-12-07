@@ -11,8 +11,8 @@ Defined in: [rxio-admin-angular/src/context.ts:34](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type                                                                            | Description                        |
-| --------- | ------------------------------------------------------------------------------- | ---------------------------------- |
+| Parameter | Type                                                                              | Description                        |
+| --------- | --------------------------------------------------------------------------------- | ---------------------------------- |
 | `shell`   | [`AdminShell`](/api/rxio-admin/interfaces/AdminShell.md)&lt;`LucideIconInput`&gt; | 由 `createAdminShell` 创建的外壳。 |
 
 ## Returns

@@ -13,10 +13,10 @@ Defined in: [rxio/src/repository/diff-metadata.ts:66](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter        | Type                                                                           | Description                                                                 |
-| ---------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Parameter        | Type                                                                             | Description                                                                 |
+| ---------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | `remoteMetadata` | [`QueryCacheEntityMetadata`](/api/rxio/interfaces/QueryCacheEntityMetadata.md)[] | 来自远程 adapter 的元数据（id + updatedAt，任何 `Date.parse` 认得的时间串） |
-| `localMetadata`  | `Map`&lt;`string`, `string`&gt;                                                | 来自本地 adapter 的 Map\<id, updatedAt\>                                    |
+| `localMetadata`  | `Map`&lt;`string`, `string`&gt;                                                  | 来自本地 adapter 的 Map\<id, updatedAt\>                                    |
 
 ## Returns
 

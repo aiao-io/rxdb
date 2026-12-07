@@ -647,7 +647,9 @@ describe('EntityList（真实组件）', () => {
     });
 
     // 清理：点「取消」关闭对话框
-    const cancel = [...document.querySelectorAll('.rxio-dialog-pane button')].find(b => b.textContent?.includes('取消'));
+    const cancel = [...document.querySelectorAll('.rxio-dialog-pane button')].find(b =>
+      b.textContent?.includes('取消')
+    );
     fireEvent.click(cancel!);
     await FLUSH();
     expect(document.querySelector('.rxio-dialog-pane')).toBeNull();

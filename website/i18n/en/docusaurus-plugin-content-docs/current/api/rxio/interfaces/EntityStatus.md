@@ -23,8 +23,8 @@ Defined in: [rxio/src/entity/entity-status.ts:38](https://github.com/aiao-io/rxi
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Description |
-| ---------------------------------------------------------------------------------------------- | ----------- |
+| Type Parameter                                                                                   | Description |
+| ------------------------------------------------------------------------------------------------ | ----------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 ## Implements
@@ -555,10 +555,10 @@ Defined in: [rxio/src/entity/entity-status.ts:689](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter  | Type                                                                       |
-| ---------- | -------------------------------------------------------------------------- |
+| Parameter  | Type                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
 | `relation` | [`EntityRelationMetadata`](/api/rxio/type-aliases/EntityRelationMetadata.md) |
-| `entity`   | `any`                                                                      |
+| `entity`   | `any`                                                                        |
 
 #### Returns
 
@@ -710,8 +710,8 @@ Defined in: [rxio/src/entity/entity-status.ts:699](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter  | Type                                                                       |
-| ---------- | -------------------------------------------------------------------------- |
+| Parameter  | Type                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
 | `relation` | [`EntityRelationMetadata`](/api/rxio/type-aliases/EntityRelationMetadata.md) |
 
 #### Returns
@@ -819,8 +819,8 @@ Defined in: [rxio/src/entity/entity-status.ts:704](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter  | Type                                                                       |
-| ---------- | -------------------------------------------------------------------------- |
+| Parameter  | Type                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
 | `relation` | [`EntityRelationMetadata`](/api/rxio/type-aliases/EntityRelationMetadata.md) |
 
 #### Returns
@@ -841,8 +841,8 @@ Defined in: [rxio/src/entity/entity-status.ts:709](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter  | Type                                                                       |
-| ---------- | -------------------------------------------------------------------------- |
+| Parameter  | Type                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
 | `relation` | [`EntityRelationMetadata`](/api/rxio/type-aliases/EntityRelationMetadata.md) |
 
 #### Returns
@@ -963,10 +963,10 @@ Defined in: [rxio/src/entity/entity-status.ts:694](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter  | Type                                                                       |
-| ---------- | -------------------------------------------------------------------------- |
+| Parameter  | Type                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
 | `relation` | [`EntityRelationMetadata`](/api/rxio/type-aliases/EntityRelationMetadata.md) |
-| `entity`   | `any`                                                                      |
+| `entity`   | `any`                                                                        |
 
 #### Returns
 
@@ -1040,10 +1040,10 @@ Defined in: [rxio/src/entity/entity-status.ts:714](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter  | Type                                                                       |
-| ---------- | -------------------------------------------------------------------------- |
+| Parameter  | Type                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
 | `relation` | [`EntityRelationMetadata`](/api/rxio/type-aliases/EntityRelationMetadata.md) |
-| `entry`    | `RelationObservableEntry`                                                  |
+| `entry`    | `RelationObservableEntry`                                                    |
 
 #### Returns
 

@@ -20,8 +20,8 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:205](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                |
-| --------- | ------------------------------------------------------------------- |
+| Parameter | Type                                                                  |
+| --------- | --------------------------------------------------------------------- |
 | `ctx`     | [`DeleteContext`](/api/rxio-adapter-http/interfaces/DeleteContext.md) |
 
 #### Returns

@@ -10,8 +10,8 @@ Defined in: [layout/layout-state.ts:77](https://github.com/aiao-io/rxio/blob/167
 
 ## Parameters
 
-| Parameter | Type                                                     | Description                    |
-| --------- | -------------------------------------------------------- | ------------------------------ |
+| Parameter | Type                                                       | Description                    |
+| --------- | ---------------------------------------------------------- | ------------------------------ |
 | `input`   | [`LayoutInput`](/api/rxio-admin/interfaces/LayoutInput.md) | 偏好、视口、最大化与菜单状态。 |
 
 ## Returns

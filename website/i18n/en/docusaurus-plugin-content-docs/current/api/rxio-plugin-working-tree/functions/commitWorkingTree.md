@@ -10,11 +10,11 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/commit-command.ts:275](ht
 
 ## Parameters
 
-| Parameter  | Type                                                                       | Description                                                                                     |
-| ---------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)         | 调用方那个写事务的执行器；本函数**不自己开事务**                                                |
-| `context`  | `CommitWriteContext`                                                       | 见 CommitWriteContext：造 commit 行的实体管理器与 at-rest 判定上下文                            |
-| `message`  | `string`                                                                   | 用户消息；落库前 trim，空消息由 `writeCommit()` 拒绝                                            |
+| Parameter  | Type                                                                         | Description                                                                                       |
+| ---------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)         | 调用方那个写事务的执行器；本函数**不自己开事务**                                                  |
+| `context`  | `CommitWriteContext`                                                         | 见 CommitWriteContext：造 commit 行的实体管理器与 at-rest 判定上下文                              |
+| `message`  | `string`                                                                     | 用户消息；落库前 trim，空消息由 `writeCommit()` 拒绝                                              |
 | `options`  | [`CommitOptions`](/api/rxio-plugin-working-tree/interfaces/CommitOptions.md) | 见 [CommitOptions](/api/rxio-plugin-working-tree/interfaces/CommitOptions.md)；三个捕获位全部必填 |
 
 ## Returns

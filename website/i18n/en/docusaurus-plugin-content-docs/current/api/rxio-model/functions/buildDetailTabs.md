@@ -10,8 +10,8 @@ Defined in: [rxio-model/src/entity-detail/detail-tabs.ts:18](https://github.com/
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description |
-| ---------- | ---------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                         | Description |
+| ---------- | ------------------------------------------------------------ | ----------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据  |
 | `i18n?`    | [`ModelI18n`](/api/rxio-model/interfaces/ModelI18n.md)       | -           |
 

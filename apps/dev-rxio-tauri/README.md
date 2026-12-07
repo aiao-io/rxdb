@@ -104,8 +104,8 @@ demo 的完整路径：
 <AppData>/io.aiao.dev-rxio-tauri/rxdb-data/desktop_demo@0_1.sqlite3
 ```
 
-| 平台    | 目录                                                                        |
-| ------- | --------------------------------------------------------------------------- |
+| 平台    | 目录                                                                          |
+| ------- | ----------------------------------------------------------------------------- |
 | macOS   | `~/Library/Application Support/io.aiao.dev-rxio-tauri/rxdb-data/`             |
 | Windows | `%APPDATA%\io.aiao.dev-rxio-tauri\rxdb-data\`                                 |
 | Linux   | `$XDG_DATA_HOME/io.aiao.dev-rxio-tauri/rxdb-data/`（默认 `~/.local/share/…`） |

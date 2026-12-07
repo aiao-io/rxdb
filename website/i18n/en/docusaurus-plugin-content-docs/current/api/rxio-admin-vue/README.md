@@ -118,8 +118,8 @@ rxio-admin-vue - 后台外壳的 Vue 绑定
 
 ## Interfaces
 
-| Interface                                                                          | Description                                                                                                                        |
-| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Interface                                                                            | Description                                                                                                                          |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | [AdminLayoutProps](/api/rxio-admin-vue/interfaces/AdminLayoutProps.md)               | [AdminLayout](/api/rxio-admin-vue/variables/AdminShellProvider.md) 的属性；路由出口是默认插槽，其余扩展点见插槽签名。                |
 | [AdminShellProviderProps](/api/rxio-admin-vue/interfaces/AdminShellProviderProps.md) | [AdminShellProvider](/api/rxio-admin-vue/variables/AdminShellProvider.md) 的属性。                                                   |
 | [HeaderProps](/api/rxio-admin-vue/interfaces/HeaderProps.md)                         | [Header](/api/rxio-admin-vue/variables/AdminShellProvider.md) 的属性；品牌图标与扩展内容走 `brand-icon` / `start` / `end` 插槽。     |
@@ -128,21 +128,21 @@ rxio-admin-vue - 后台外壳的 Vue 绑定
 
 ## Type Aliases
 
-| Type Alias                                                           | Description                                                                                                                                                                                                                                                                                                                     |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [BrandProps](/api/rxio-admin-vue/type-aliases/BrandProps.md)           | [Brand](/api/rxio-admin-vue/variables/AdminShellProvider.md) 的属性：Vue 版没有属性，没有 Logo 图片时显示的图标走 `icon` 插槽。                                                                                                                                                                                                   |
+| Type Alias                                                             | Description                                                                                                                                                                                                                                                                                                                           |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [BrandProps](/api/rxio-admin-vue/type-aliases/BrandProps.md)           | [Brand](/api/rxio-admin-vue/variables/AdminShellProvider.md) 的属性：Vue 版没有属性，没有 Logo 图片时显示的图标走 `icon` 插槽。                                                                                                                                                                                                       |
 | [RenderMenuExtra](/api/rxio-admin-vue/type-aliases/RenderMenuExtra.md) | 菜单项右侧附加内容（徽标、计数）的作用域插槽签名，对应 React 的 `renderMenuExtra`。 在 [AdminLayout](/api/rxio-admin-vue/variables/AdminShellProvider.md) / [Sidebar](/api/rxio-admin-vue/variables/AdminShellProvider.md) 上插槽名是 `menu-extra`，在 [MenuTree](/api/rxio-admin-vue/variables/AdminShellProvider.md) 上是 `extra`。 |
 
 ## Variables
 
-| Variable                                                                | Description                                                                      |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Variable                                                                  | Description                                                                      |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | [AdminShellProvider](/api/rxio-admin-vue/variables/AdminShellProvider.md) | 为子树提供外壳，并在挂载期间把外壳绑定到浏览器（快捷键、主题、布局变量、标题）。 |
 
 ## Functions
 
-| Function                                                                  | Description                                                                                                                                                                        |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Function                                                                    | Description                                                                                                                                                                        |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [interceptNavigation](/api/rxio-admin-vue/functions/interceptNavigation.md) | 普通左键点击由外壳接管为 SPA 导航；带修饰键、中键仍交给浏览器（新标签打开）。                                                                                                      |
 | [useAdminShell](/api/rxio-admin-vue/functions/useAdminShell.md)             | 读取最近的外壳。                                                                                                                                                                   |
 | [useAdminStore](/api/rxio-admin-vue/functions/useAdminStore.md)             | 订阅一个外壳存储，返回随之更新的只读 ref；组件卸载（作用域释放）时自动退订。 值用 `shallowRef` 承载：存储里的快照是不可变的，不需要也不应该被 Vue 深层代理（菜单图标是组件对象）。 |

@@ -10,16 +10,16 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.utils.ts:644](https://gith
 
 ## Type Parameters
 
-| Type Parameter                                       | Default type                                       |
-| ---------------------------------------------------- | -------------------------------------------------- |
+| Type Parameter                                       | Default type                                         |
+| ---------------------------------------------------- | ---------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ `object` | [`EntityData`](/api/rxio/type-aliases/EntityData.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                                                         | Description |
-| ---------- | -------------------------------------------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                                                           | Description |
+| ---------- | ---------------------------------------------------------------------------------------------- | ----------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                   | 实体元数据  |
-| `columns`  | `string`[]                                                                                   | 列名数组    |
+| `columns`  | `string`[]                                                                                     | 列名数组    |
 | `rows`     | [`SQLiteCompatibleType`](/api/rxio-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 行数据数组  |
 | `opts?`    | [`EncryptionContext`](/api/rxio-adapter-sqlite-core/interfaces/EncryptionContext.md)           | -           |
 

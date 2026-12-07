@@ -24,11 +24,11 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-errors.ts:56](https:
 
 #### Parameters
 
-| Parameter  | Type                                                                                                 | Description                                                         |
-| ---------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                   | Description                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
 | `reason`   | [`WorktreeUnavailableReason`](/api/rxio-plugin-working-tree/type-aliases/WorktreeUnavailableReason.md) | 原因                                                                |
-| `detail`   | `string`                                                                                             | 人读的补充说明                                                      |
-| `options?` | `ErrorOptions`                                                                                       | `cause`：引起它的原始错误（`schema_rebuild_failed` 带重建时的错误） |
+| `detail`   | `string`                                                                                               | 人读的补充说明                                                      |
+| `options?` | `ErrorOptions`                                                                                         | `cause`：引起它的原始错误（`schema_rebuild_failed` 带重建时的错误） |
 
 #### Returns
 

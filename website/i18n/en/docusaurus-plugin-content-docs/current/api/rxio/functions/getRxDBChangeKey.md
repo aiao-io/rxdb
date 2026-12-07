@@ -10,8 +10,8 @@ Defined in: [rxio/src/sync-contract/VersionManager.utils.ts:9](https://github.co
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`IRxDBChange`](/api/rxio/interfaces/IRxDBChange.md) |
 
 ## Parameters

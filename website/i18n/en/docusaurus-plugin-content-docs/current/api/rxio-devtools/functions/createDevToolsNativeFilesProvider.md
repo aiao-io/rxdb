@@ -10,8 +10,8 @@ Defined in: [native/native-files-provider.ts:181](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter | Type                                                                                                  | Description                                          |
-| --------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Parameter | Type                                                                                                    | Description                                          |
+| --------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | `ports`   | [`DevToolsNativeFilesProviderPorts`](/api/rxio-devtools/interfaces/DevToolsNativeFilesProviderPorts.md) | 宿主文件能力、真实传输上限与（可选的）诊断快照端口。 |
 
 ## Returns

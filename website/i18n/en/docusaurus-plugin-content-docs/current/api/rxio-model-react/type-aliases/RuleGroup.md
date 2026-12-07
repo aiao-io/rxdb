@@ -14,8 +14,8 @@ Defined in: [rxio/dist/repository/query.interface.d.ts:88](https://github.com/ai
 
 ## Type Parameters
 
-| Type Parameter                                                     | Default type                                                       |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Type Parameter                                                     | Default type                                                         |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T`                                  | [`EntityData`](/api/rxio/type-aliases/EntityData.md)                 |
-| <a id="type-parameter-k"></a> `K` _extends_ `StringKey`&lt;`T`&gt; | `StringKey`&lt;`T`&gt;                                             |
+| <a id="type-parameter-k"></a> `K` _extends_ `StringKey`&lt;`T`&gt; | `StringKey`&lt;`T`&gt;                                               |
 | <a id="type-parameter-rt"></a> `RT`                                | [`Rule`](/api/rxio-model-react/type-aliases/Rule.md)&lt;`T`, `K`&gt; |

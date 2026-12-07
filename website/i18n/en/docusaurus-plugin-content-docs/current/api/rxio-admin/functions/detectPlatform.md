@@ -10,8 +10,8 @@ Defined in: [shortcuts/combo.ts:164](https://github.com/aiao-io/rxio/blob/167a80
 
 ## Parameters
 
-| Parameter | Type                                                                          | Description                                   |
-| --------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
+| Parameter | Type                                                                            | Description                                   |
+| --------- | ------------------------------------------------------------------------------- | --------------------------------------------- |
 | `source`  | [`PlatformSource`](/api/rxio-admin/interfaces/PlatformSource.md) \| `undefined` | `navigator`；缺省（SSR / 测试）视为 `other`。 |
 
 ## Returns

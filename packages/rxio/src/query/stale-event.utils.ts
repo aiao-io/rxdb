@@ -7,8 +7,8 @@
  * 拿它去改写缓存或做增量计算都只会得出错误结论。
  */
 import type { EntityType } from '../entity/entity.interface.js';
-import type { RxDBEntityLocalEventData, RxDBEntityLocalRemovedEventData } from '../rxio-events.js';
 import type { RxDB } from '../RxDB.js';
+import type { RxDBEntityLocalEventData, RxDBEntityLocalRemovedEventData } from '../rxio-events.js';
 
 /**
  * 读取并归一化 `updatedAt` 时间戳。

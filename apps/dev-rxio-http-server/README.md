@@ -10,11 +10,11 @@
 `@aiao/rxio-adapter-pglite`（PostgreSQL 方言、WASM，Node 下主线程直跑），Recipe 的 schema 与查询逻辑
 来自共享模块 `@modules/recipes-domain`。`package.json` 声明了这三个 **workspace 依赖**：
 
-| 依赖                      | 用途                                       |
-| ------------------------- | ------------------------------------------ |
+| 依赖                        | 用途                                       |
+| --------------------------- | ------------------------------------------ |
 | `@aiao/rxio`                | Repository / EntityManager / 实体事件      |
 | `@aiao/rxio-adapter-pglite` | pglite 本地存储（Node `dataDir` 文件落盘） |
-| `@modules/recipes-domain` | Recipe schema + 共享查询函数的单一来源     |
+| `@modules/recipes-domain`   | Recipe schema + 共享查询函数的单一来源     |
 
 它们都是仓库内 workspace 包，不是外部第三方库。运行时仍是 Node 26 的原生类型剥离直跑；
 引入 workspace 依赖后，`serve` 前需先构建这几个包的 `dist`：`serve` target 没有 `dependsOn`，要手动构建，只有 e2e 会经 `build-deps` 自动先建。
@@ -34,12 +34,12 @@ pnpm nx run dev-rxio-http-server:reset     # 删数据目录 → 重建空库 �
 
 ### 环境变量
 
-| 变量                       | 默认           | 说明                                            |
-| -------------------------- | -------------- | ----------------------------------------------- |
+| 变量                         | 默认           | 说明                                            |
+| ---------------------------- | -------------- | ----------------------------------------------- |
 | `RXIO_HTTP_DEMO_PORT`        | `4301`         | 端口                                            |
 | `RXIO_HTTP_DEMO_DB`          | `.data/pglite` | pglite 数据目录。e2e 用临时目录，**不碰**开发库 |
 | `RXIO_HTTP_DEMO_EXPOSE_ETAG` | 开（`0` 关）   | 是否回 `Access-Control-Expose-Headers: ETag`    |
-| `NODE_ENV`                 | —              | `production` 时不注册 `__control/*`             |
+| `NODE_ENV`                   | —              | `production` 时不注册 `__control/*`             |
 
 ## 端点
 

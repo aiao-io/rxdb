@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-pglite/src/table-name-resolver.ts:103](https://github.
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description |
-| ---------- | ---------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                         | Description |
+| ---------- | ------------------------------------------------------------ | ----------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据  |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)  | 表集        |
 

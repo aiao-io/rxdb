@@ -1,5 +1,9 @@
 import type { FormFieldConfig } from '@aiao/rxio-model';
-import type { EntityListControllerOptions, EntityListLoadContext, EntityListLoadResult } from '@aiao/rxio-model/headless';
+import type {
+  EntityListControllerOptions,
+  EntityListLoadContext,
+  EntityListLoadResult
+} from '@aiao/rxio-model/headless';
 import { Component, provideZonelessChangeDetection, signal, type Type, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';

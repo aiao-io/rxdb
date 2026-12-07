@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-replay/src/options.ts:29](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter  | Type                                                          |
-| ---------- | ------------------------------------------------------------- |
+| Parameter  | Type                                                            |
+| ---------- | --------------------------------------------------------------- |
 | `entities` | readonly [`EntityType`](/api/rxio/type-aliases/EntityType.md)[] |
 
 ## Returns

@@ -21,8 +21,8 @@ Defined in: [rxio-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts
 
 #### Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------- |
 | `adapter` | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
 
 #### Returns
@@ -69,8 +69,8 @@ Defined in: [rxio-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts
 
 #### Parameters
 
-| Parameter | Type                                                               |
-| --------- | ------------------------------------------------------------------ |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
 | `row`     | [`KeyringRow`](/api/rxio-adapter-encrypted/interfaces/KeyringRow.md) |
 
 #### Returns

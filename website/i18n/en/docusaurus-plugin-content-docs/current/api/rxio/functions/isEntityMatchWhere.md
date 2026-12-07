@@ -16,9 +16,9 @@ Defined in: [rxio/src/query/query-matching.utils.ts:398](https://github.com/aiao
 
 ## Parameters
 
-| Parameter   | Type                                                        | Description                                                                             |
-| ----------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `entity`    | `object` \| `null` \| `undefined`                           | 待判定的实体；`null` / `undefined`（INSERT 的 inversePatch、DELETE 的 patch）一律不匹配 |
+| Parameter   | Type                                                          | Description                                                                             |
+| ----------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `entity`    | `object` \| `null` \| `undefined`                             | 待判定的实体；`null` / `undefined`（INSERT 的 inversePatch、DELETE 的 patch）一律不匹配 |
 | `ruleGroup` | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)&lt;`T`&gt; | 规则组                                                                                  |
 
 ## Returns

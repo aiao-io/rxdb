@@ -16,8 +16,8 @@ Defined in: [core/RxDBClientGenerator.ts:246](https://github.com/aiao-io/rxio/bl
 
 #### Parameters
 
-| Parameter  | Type                                                                                              |
-| ---------- | ------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                |
+| ---------- | --------------------------------------------------------------------------------------------------- |
 | `options?` | [`RxDBClientGeneratorOptions`](/api/rxio-client-generator/interfaces/RxDBClientGeneratorOptions.md) |
 
 #### Returns
@@ -104,11 +104,11 @@ Defined in: [core/RxDBClientGenerator.ts:276](https://github.com/aiao-io/rxio/bl
 
 #### Parameters
 
-| Parameter        | Type                                                                                                                            | Default value | Description                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------- |
+| Parameter        | Type                                                                                                                                | Default value | Description                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------- |
 | `value`          | \| [`EntityMetadataOptions`](/api/rxio/interfaces/EntityMetadataOptions.md) \| [`EntityType`](/api/rxio/type-aliases/EntityType.md) | `undefined`   | 实体元数据配置或由 `@Entity` 装饰的实体类                       |
-| `options?`       | [`EntityMetadataOptions`](/api/rxio/interfaces/EntityMetadataOptions.md)[]                                                        | `undefined`   | 继承的抽象元数据配置；省略时按 `extends` 的第一个父类型自动查找 |
-| `sourceGetters?` | readonly [`EntitySourceGetter`](/api/rxio-client-generator/interfaces/EntitySourceGetter.md)[]                                    | `[]`          | 需要追加到生成实体上的 getter 定义                              |
+| `options?`       | [`EntityMetadataOptions`](/api/rxio/interfaces/EntityMetadataOptions.md)[]                                                          | `undefined`   | 继承的抽象元数据配置；省略时按 `extends` 的第一个父类型自动查找 |
+| `sourceGetters?` | readonly [`EntitySourceGetter`](/api/rxio-client-generator/interfaces/EntitySourceGetter.md)[]                                      | `[]`          | 需要追加到生成实体上的 getter 定义                              |
 
 #### Returns
 
@@ -174,9 +174,9 @@ Defined in: [core/RxDBClientGenerator.ts:336](https://github.com/aiao-io/rxio/bl
 
 #### Parameters
 
-| Parameter          | Type     | Description                                                                                       |
-| ------------------ | -------- | ------------------------------------------------------------------------------------------------- |
-| `mappedEntity`     | `string` | 实体绑定名称                                                                                      |
+| Parameter          | Type     | Description                                                                                         |
+| ------------------ | -------- | --------------------------------------------------------------------------------------------------- |
+| `mappedEntity`     | `string` | 实体绑定名称                                                                                        |
 | `mappedNamespace?` | `string` | namespace；省略时使用 [NAMESPACE\_PUBLIC](/api/rxio-client-generator/variables/NAMESPACE_PUBLIC.md) |
 
 #### Returns
@@ -249,8 +249,8 @@ Defined in: [core/RxDBClientGenerator.ts:314](https://github.com/aiao-io/rxio/bl
 
 #### Parameters
 
-| Parameter  | Type                                                       | Description        |
-| ---------- | ---------------------------------------------------------- | ------------------ |
+| Parameter  | Type                                                         | Description        |
+| ---------- | ------------------------------------------------------------ | ------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 已登记的实体元数据 |
 
 #### Returns
@@ -273,9 +273,9 @@ Defined in: [core/RxDBClientGenerator.ts:346](https://github.com/aiao-io/rxio/bl
 
 #### Parameters
 
-| Parameter            | Type                                                                     | Description                          |
-| -------------------- | ------------------------------------------------------------------------ | ------------------------------------ |
-| `abstractEntityName` | `string`                                                                 | 抽象实体绑定名称                     |
+| Parameter            | Type                                                                       | Description                          |
+| -------------------- | -------------------------------------------------------------------------- | ------------------------------------ |
+| `abstractEntityName` | `string`                                                                   | 抽象实体绑定名称                     |
 | `metadataOptions`    | [`EntityMetadataOptions`](/api/rxio/interfaces/EntityMetadataOptions.md)[] | 抽象实体的元数据选项，按父类顺序应用 |
 
 #### Returns
@@ -306,8 +306,8 @@ generator.page.ts）走不到 CLI 那一层，一个与已注册生成器同名�
 
 #### Parameters
 
-| Parameter   | Type                                                                                  | Description           |
-| ----------- | ------------------------------------------------------------------------------------- | --------------------- |
+| Parameter   | Type                                                                                    | Description           |
+| ----------- | --------------------------------------------------------------------------------------- | --------------------- |
 | `generator` | [`IRepositoryGenerator`](/api/rxio-client-generator/interfaces/IRepositoryGenerator.md) | Repository 生成器实例 |
 
 #### Returns
@@ -343,8 +343,8 @@ Defined in: [core/RxDBClientGenerator.ts:325](https://github.com/aiao-io/rxio/bl
 
 #### Parameters
 
-| Parameter  | Type                                                       |
-| ---------- | ---------------------------------------------------------- |
+| Parameter  | Type                                                         |
+| ---------- | ------------------------------------------------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) |
 
 #### Returns

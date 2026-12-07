@@ -13,10 +13,10 @@ import {
   SyncType
 } from '../../entity/metadata-options.interface.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
-import type { IRxDBAdapter } from '../../rxio-adapter.js';
-import { ENTITY_MANAGER } from '../../rxio.private.js';
 import { RxDB } from '../../RxDB.js';
 import { RxDBError } from '../../RxDBError.js';
+import type { IRxDBAdapter } from '../../rxio-adapter.js';
+import { ENTITY_MANAGER } from '../../rxio.private.js';
 import { registerRxDBTeardown } from '../fixtures/rxio-lifecycle.js';
 
 const stringProp = (name: string, extra: Partial<StringProperty> = {}): StringProperty =>

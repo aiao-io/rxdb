@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/query-builder/utils/field-tree.d.ts:105](https://gi
 
 ## Parameters
 
-| Parameter | Type                                                               | Description |
-| --------- | ------------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                                 | Description |
+| --------- | -------------------------------------------------------------------- | ----------- |
 | `tree`    | [`FieldTreeNode`](/api/rxio-model-vue/interfaces/FieldTreeNode.md)[] | 字段树      |
 
 ## Returns

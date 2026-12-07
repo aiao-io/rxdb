@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-sync/src/query-cache-outbox.ts:423](https://github.com/
 
 ## Parameters
 
-| Parameter | Type                              | Description |
-| --------- | --------------------------------- | ----------- |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md) | RxDB 实例   |
 
 ## Returns

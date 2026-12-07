@@ -6,12 +6,12 @@ import {
   getRxDBBackupSchemaFingerprint,
   getRxDBSystemVersionState,
   isRxDBBackupError,
+  RxDBBackupError,
+  RxDBMigration,
   RXIO_CHANGE_CODEC_VERSION,
   RXIO_CHANGE_CODEC_WATERMARK_PREFIX,
   RXIO_SYSTEM_SCHEMA_VERSION,
   RXIO_SYSTEM_SCHEMA_WATERMARK_PREFIX,
-  RxDBBackupError,
-  RxDBMigration,
   WorktreeTableSet
 } from '@aiao/rxio';
 import type { SQLiteCompatibleType, SqliteResult } from '../sqlite-core.interface.js';

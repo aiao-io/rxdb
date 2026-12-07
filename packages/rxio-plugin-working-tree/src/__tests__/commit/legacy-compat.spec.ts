@@ -47,10 +47,10 @@ import type { EntityManager, EntityPropertyMetadata, EntityType } from '@aiao/rx
 import {
   getEntityMetadata,
   PropertyType,
-  RXIO_CHANGE_CODEC_VERSION,
   RxDB,
   RxDBBranch,
   RxDBChange,
+  RXIO_CHANGE_CODEC_VERSION,
   SyncType
 } from '@aiao/rxio';
 import { describe, expect, it } from 'vitest';

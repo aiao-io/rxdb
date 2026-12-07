@@ -16,11 +16,11 @@ Defined in: [rxio/src/capture/raw-write-gate.ts:79](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type                                                         | Description                                            |
-| --------- | ------------------------------------------------------------ | ------------------------------------------------------ |
-| `sql`     | `string`                                                     | 待判定的语句原文                                       |
+| Parameter | Type                                                           | Description                                            |
+| --------- | -------------------------------------------------------------- | ------------------------------------------------------ |
+| `sql`     | `string`                                                       | 待判定的语句原文                                       |
 | `context` | [`RawWriteContext`](/api/rxio/type-aliases/RawWriteContext.md) | 取自 `RxDBAdapterLocalBase.workingTreeRawWriteContext` |
-| `execute` | () => `T` \| `Promise`&lt;`T`&gt;                            | **还没被调用的**语句执行体                             |
+| `execute` | () => `T` \| `Promise`&lt;`T`&gt;                              | **还没被调用的**语句执行体                             |
 
 ## Returns
 

@@ -20,10 +20,10 @@ Defined in: [rxio-plugin-board/src/search/board-search-source.ts:42](https://git
 
 #### Parameters
 
-| Parameter    | Type                                                                 |
-| ------------ | -------------------------------------------------------------------- |
-| `collection` | `string`                                                             |
-| `query`      | `string`                                                             |
+| Parameter    | Type                                                                   |
+| ------------ | ---------------------------------------------------------------------- |
+| `collection` | `string`                                                               |
+| `query`      | `string`                                                               |
 | `options?`   | [`SearchOptions`](/api/rxio-plugin-search/interfaces/SearchOptions.md) |
 
 #### Returns

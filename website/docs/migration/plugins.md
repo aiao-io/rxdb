@@ -46,8 +46,8 @@ export class Article extends EntityBase {
 
 搜索插件的框架层同功能对称：
 
-| 框架    | 包                               | 入口          |
-| :------ | :------------------------------- | :------------ |
+| 框架    | 包                                 | 入口          |
+| :------ | :--------------------------------- | :------------ |
 | Angular | `@aiao/rxio-plugin-search-angular` | `useSearch()` |
 | React   | `@aiao/rxio-plugin-search-react`   | `useSearch()` |
 | Vue     | `@aiao/rxio-plugin-search-vue`     | `useSearch()` |

@@ -10,9 +10,9 @@ Defined in: [rxio/src/system/check-violation.ts:64](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description          |
-| ---------- | ---------------------------------------------------------- | -------------------- |
-| `cause`    | `unknown`                                                  | 适配器抛出的原始错误 |
+| Parameter  | Type                                                         | Description          |
+| ---------- | ------------------------------------------------------------ | -------------------- |
+| `cause`    | `unknown`                                                    | 适配器抛出的原始错误 |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 写入实体的元数据     |
 
 ## Returns

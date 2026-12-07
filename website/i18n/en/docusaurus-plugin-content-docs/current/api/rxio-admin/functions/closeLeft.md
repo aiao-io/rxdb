@@ -10,10 +10,10 @@ Defined in: [tabs/tabs-ops.ts:149](https://github.com/aiao-io/rxio/blob/167a80d1
 
 ## Parameters
 
-| Parameter | Type                                                 | Description  |
-| --------- | ---------------------------------------------------- | ------------ |
+| Parameter | Type                                                   | Description  |
+| --------- | ------------------------------------------------------ | ------------ |
 | `state`   | [`TabsState`](/api/rxio-admin/interfaces/TabsState.md) | 当前状态。   |
-| `key`     | `string`                                             | 基准页签键。 |
+| `key`     | `string`                                               | 基准页签键。 |
 
 ## Returns
 

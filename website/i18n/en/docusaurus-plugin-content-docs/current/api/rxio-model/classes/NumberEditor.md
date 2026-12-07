@@ -26,9 +26,9 @@ Defined in: [rxio-model/src/entity-table/editors/number-editor.ts:55](https://gi
 
 #### Parameters
 
-| Parameter    | Type                                                                     | Default value | Description                              |
-| ------------ | ------------------------------------------------------------------------ | ------------- | ---------------------------------------- |
-| `isInteger?` | `boolean`                                                                | `false`       | true 为整数模式，false（默认）为小数模式 |
+| Parameter    | Type                                                                       | Default value | Description                              |
+| ------------ | -------------------------------------------------------------------------- | ------------- | ---------------------------------------- |
+| `isInteger?` | `boolean`                                                                  | `false`       | true 为整数模式，false（默认）为小数模式 |
 | `options?`   | [`NumberEditorOptions`](/api/rxio-model/interfaces/NumberEditorOptions.md) | `{}`          | 可选行为配置（bigint 模式与值域约束）    |
 
 #### Returns

@@ -35,8 +35,8 @@ Defined in: [rxio-plugin-storage/src/plugin.ts:38](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter  | Type                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------- |
 | `rxdb`     | [`RxDB`](/api/rxio/classes/RxDB.md)                                                           |
 | `options?` | [`RxDBStoragePluginOptions`](/api/rxio-plugin-storage/interfaces/RxDBStoragePluginOptions.md) |
 

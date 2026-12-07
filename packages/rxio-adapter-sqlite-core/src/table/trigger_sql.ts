@@ -2,11 +2,11 @@ import {
   EntityMetadata,
   getEntityMetadata,
   PropertyType,
+  RxDBChange,
   RXIO_CHANGE_CODEC_VERSION,
   RXIO_CHANGE_ENTITY_ID_PREFIX,
   RXIO_CHANGE_SCHEMA_VERSION,
   RXIO_CHANGE_VALUE_ENVELOPE_KEY,
-  RxDBChange,
   WorktreeTableSet,
   type UUID
 } from '@aiao/rxio';

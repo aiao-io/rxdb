@@ -29,8 +29,8 @@ Defined in: [rxio-plugin-working-tree/src/commit/write-commit.ts:89](https://git
 
 #### Parameters
 
-| Parameter | Type                                                                                           | Description                        |
-| --------- | ---------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Parameter | Type                                                                                             | Description                        |
+| --------- | ------------------------------------------------------------------------------------------------ | ---------------------------------- |
 | `reason`  | [`CommitValidationReason`](/api/rxio-plugin-working-tree/type-aliases/CommitValidationReason.md) | 可判别的拒绝原因                   |
 | `kind`    | [`CommitKind`](/api/rxio-plugin-working-tree/type-aliases/CommitKind.md)                         | 出问题的提交类型；不含任何用户内容 |
 

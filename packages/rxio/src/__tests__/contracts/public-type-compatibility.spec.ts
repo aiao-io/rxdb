@@ -8,6 +8,7 @@ import { createEntityProxy } from '../../entity/proxy.js';
 import type { EventListener, EntityStatus as PublicEntityStatus, QueryManager, RxDBConfig } from '../../index.js';
 import type { Rule, RuleGroup } from '../../repository/query.interface.js';
 import type { RepositoryBase } from '../../repository/RepositoryBase.js';
+import type { RxDB } from '../../RxDB.js';
 import type {
   AdapterRepositoryConstructor,
   IRxDBAdapterOptions,
@@ -16,7 +17,6 @@ import type {
   TransactionFun
 } from '../../rxio-adapter.js';
 import { RxDBAdapterBase, RxDBAdapterLocalBase } from '../../rxio-adapter.js';
-import type { RxDB } from '../../RxDB.js';
 
 class FirstEntity {}
 class SecondEntity {}

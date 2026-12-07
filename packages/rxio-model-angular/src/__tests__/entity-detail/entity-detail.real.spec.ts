@@ -1,5 +1,10 @@
 import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, type EntityType } from '@aiao/rxio';
-import { buildDetailTabs, type EntityFormData, type FormFieldConfig, type FormValidationResult } from '@aiao/rxio-model';
+import {
+  buildDetailTabs,
+  type EntityFormData,
+  type FormFieldConfig,
+  type FormValidationResult
+} from '@aiao/rxio-model';
 import { Account, Contract, Invoice, Todo } from '@aiao/rxio-test/entities';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { provideZonelessChangeDetection } from '@angular/core';

@@ -7,12 +7,12 @@
  */
 import {
   getRxDBIdentityDatabaseName,
-  RXIO_ANONYMOUS_SUBJECT,
   RxDB,
   RxDBError,
   RxDBIdentityMismatchError,
   RxDBMigration,
   RxDBSync,
+  RXIO_ANONYMOUS_SUBJECT,
   SyncType
 } from '@aiao/rxio';
 import { RxDBAdapterWaSqlite } from '@aiao/rxio-adapter-wa-sqlite';

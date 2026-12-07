@@ -24,8 +24,8 @@ Defined in: [widgets/fullscreen.ts:66](https://github.com/aiao-io/rxio/blob/167a
 
 #### Parameters
 
-| Parameter  | Type                                                                                  | Description                                            |
-| ---------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Parameter  | Type                                                                                    | Description                                            |
+| ---------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `document` | [`FullscreenDocument`](/api/rxio-admin/interfaces/FullscreenDocument.md) \| `undefined` | 文档；缺省（SSR / 测试）时切换为空操作并标记为不支持。 |
 
 #### Returns

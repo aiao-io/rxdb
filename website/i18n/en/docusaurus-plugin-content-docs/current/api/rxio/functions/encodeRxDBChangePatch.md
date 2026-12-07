@@ -10,10 +10,10 @@ Defined in: [rxio/src/system/change-codec.ts:302](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter                | Type                                                                                           | Description                                                                                                  |
-| ------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Parameter                | Type                                                                                             | Description                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | `metadata`               | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                     | 实体元数据，用来查每个 key 的实际类型                                                                        |
-| `patch`                  | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `null` \| `undefined`                 | 字段级变更；`null` / `undefined` 直接透传为 `null`                                                           |
+| `patch`                  | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `null` \| `undefined`                   | 字段级变更；`null` / `undefined` 直接透传为 `null`                                                           |
 | `resolveEntityMetadata?` | [`RxDBChangeEntityMetadataResolver`](/api/rxio/type-aliases/RxDBChangeEntityMetadataResolver.md) | 当 `key` 是外键且元数据上没声明映射时，用它 反向查对端实体的 `id` 字段类型（比如多对多中间表只声明本侧外键） |
 
 ## Returns

@@ -20,10 +20,10 @@ import { ENTITY_STATIC_TYPES, type EntityType, type UUID } from '../../entity/en
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import { applyExternalEntityUpdate } from '../../query/merge-update.utils.js';
 import { QueryManager } from '../../repository/QueryManager.js';
+import { RxDB } from '../../RxDB.js';
 import type { IRxDBAdapter } from '../../rxio-adapter.js';
 import type { RxDBEntityLocalEventData } from '../../rxio-events.js';
 import { getEntityStatus } from '../../rxio-utils.js';
-import { RxDB } from '../../RxDB.js';
 import { registerRxDBTeardown } from '../fixtures/rxio-lifecycle.js';
 
 @Entity({

@@ -10,8 +10,8 @@ Defined in: [rxio-i18n-vue/src/use-i18n.ts:33](https://github.com/aiao-io/rxio/b
 
 ## Parameters
 
-| Parameter | Type                                   | Description      |
-| --------- | -------------------------------------- | ---------------- |
+| Parameter | Type                                     | Description      |
+| --------- | ---------------------------------------- | ---------------- |
 | `runtime` | [`I18n`](/api/rxio-i18n/classes/I18n.md) | 已创建的运行时。 |
 
 ## Returns

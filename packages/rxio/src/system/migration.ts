@@ -94,7 +94,8 @@ export const RXIO_CHANGE_CODEC_WATERMARK_PREFIX = '__rxdb_change_codec__:' as co
  * 由前缀与 {@link RXIO_SYSTEM_SCHEMA_VERSION} 模板拼接而成，因此 bump 版本号会自动带着它走——
  * 这也是「常量停在旧值不会让任何一处编译失败」的来源，见 {@link RXIO_SYSTEM_SCHEMA_VERSION} 的说明。
  */
-export const RXIO_SYSTEM_SCHEMA_WATERMARK = `${RXIO_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RXIO_SYSTEM_SCHEMA_VERSION}` as const;
+export const RXIO_SYSTEM_SCHEMA_WATERMARK =
+  `${RXIO_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RXIO_SYSTEM_SCHEMA_VERSION}` as const;
 
 /**
  * 当前变更编解码水位行的完整名字

@@ -10,9 +10,9 @@ Defined in: [rxio-model/src/entity-capabilities.ts:208](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter  | Type                                                                                      | Description                                                                                     |
-| ---------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md), `"permissions"`&gt; | 实体元数据（只读其中的 `permissions`）                                                          |
+| Parameter  | Type                                                                                        | Description                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md), `"permissions"`&gt; | 实体元数据（只读其中的 `permissions`）                                                            |
 | `context?` | [`EntityCapabilityContext`](/api/rxio-model/interfaces/EntityCapabilityContext.md)          | 实例侧上下文，见 [EntityCapabilityContext](/api/rxio-model/interfaces/EntityCapabilityContext.md) |
 
 ## Returns

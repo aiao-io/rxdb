@@ -59,8 +59,8 @@ export function CategoryTree({ rootId }: { readonly rootId: string }) {
 
 ## Functions
 
-| Function                                                                          | Description            |
-| --------------------------------------------------------------------------------- | ---------------------- |
+| Function                                                                            | Description            |
+| ----------------------------------------------------------------------------------- | ---------------------- |
 | [useCountAncestors](/api/rxio-plugin-tree-react/functions/useCountAncestors.md)     | 统计树实体的祖先数量。 |
 | [useCountDescendants](/api/rxio-plugin-tree-react/functions/useCountDescendants.md) | 统计树实体的后代数量。 |
 | [useFindAncestors](/api/rxio-plugin-tree-react/functions/useFindAncestors.md)       | 查找树实体的全部祖先。 |

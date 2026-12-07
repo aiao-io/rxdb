@@ -12,14 +12,14 @@
 | pnpm       | `>=10`                                  | 仅开发/构建需要；仓库使用 `packageManager` 固定的 `pnpm@12.16.1`           |
 | TypeScript | `~6.0.3`                                | strict、ESM；消费端建议 `>=5.5` 以支持所用类型特性                         |
 | 浏览器     | 支持 WASM + OPFS/IndexedDB 的现代浏览器 | 具体能力见下方「运行时能力 × 适配器」                                      |
-| 小程序     | 微信 / 抖音 / 支付宝逻辑层              | **实验性**，仅 `@aiao/rxio-adapter-miniprogram`；边界见下方专节              |
+| 小程序     | 微信 / 抖音 / 支付宝逻辑层              | **实验性**，仅 `@aiao/rxio-adapter-miniprogram`；边界见下方专节            |
 
 ## 框架 × 框架绑定包
 
 框架绑定采用 `peerDependencies`，因此由你的应用决定框架的具体次/补丁版本，只要落在下表范围内即可。
 
-| 框架    | 绑定包                                 | 框架 peer 要求                                                                                                                       | RxJS     |
-| :------ | :------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- | :------- |
+| 框架    | 绑定包                                   | 框架 peer 要求                                                                                                                       | RxJS     |
+| :------ | :--------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- | :------- |
 | Angular | `@aiao/rxio-angular`                     | `@angular/core 22.2.4`、`@angular/platform-browser 22.2.4`                                                                           | `^7.8.2` |
 | React   | `@aiao/rxio-react`                       | `react ^19.3.0`、`react-dom ^19.3.0`                                                                                                 | `^7.8.0` |
 | Vue     | `@aiao/rxio-vue`                         | `vue ^3.5.43`                                                                                                                        | `^7.8.0` |
@@ -47,9 +47,9 @@
 | Angular | `@aiao/rxio-plugin-tree-angular`         | `@angular/core 22.2.4`                                                                                                               | `^7.8.2` |
 | React   | `@aiao/rxio-plugin-tree-react`           | `react ^19.3.0`                                                                                                                      | `^7.8.2` |
 | Vue     | `@aiao/rxio-plugin-tree-vue`             | `vue ^3.5.43`                                                                                                                        | `^7.8.2` |
-| Angular | `@aiao/code-editor-angular`            | `@angular/common 22.2.4`、`@angular/core 22.2.4`、`@angular/forms 22.2.4`、`@angular/platform-browser 22.2.4`                        | —        |
-| React   | `@aiao/code-editor-react`              | `react ^19.3.0`、`react-dom ^19.3.0`                                                                                                 | —        |
-| Vue     | `@aiao/code-editor-vue`                | `vue ^3.5.43`                                                                                                                        | —        |
+| Angular | `@aiao/code-editor-angular`              | `@angular/common 22.2.4`、`@angular/core 22.2.4`、`@angular/forms 22.2.4`、`@angular/platform-browser 22.2.4`                        | —        |
+| React   | `@aiao/code-editor-react`                | `react ^19.3.0`、`react-dom ^19.3.0`                                                                                                 | —        |
+| Vue     | `@aiao/code-editor-vue`                  | `vue ^3.5.43`                                                                                                                        | —        |
 
 Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rxio-admin-angular` 仍声明 `22.2.3`，其余表中 Angular 绑定声明 `22.2.4`。工作区通过 overrides 使用 Angular `22.2.4`，这不代表外部消费者可以忽略发布包的 peer 要求。统一 peer 区间的工作见 [US-602](https://github.com/aiao-io/rxio/blob/main/requirements/stories/tooling/US-602-ai-comprehensible-artifacts.md)。
 
@@ -57,34 +57,34 @@ Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx
 
 工作区内所有 `@aiao/*` 包使用同一 `<aiao>` 版本号，互相之间按同一版本配套使用；部分新增包尚未发布到 npm。网站反映当前 main 的实现，包清单中的版本号不保证 npm 已包含这些新增功能，安装前应核对对应包的发布产物。
 
-| 包                             | 类型       | 依赖关系                                                                                                                                                                             |
-| :----------------------------- | :--------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 包                               | 类型       | 依赖关系                                                                                                                                                                               |
+| :------------------------------- | :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@aiao/rxio-adapter-wa-sqlite`   | 适配器     | 基于 wa-sqlite；**推荐浏览器 SQLite 默认方案**，依赖 `@aiao/rxio-adapter-sqlite-core`                                                                                                  |
 | `@aiao/rxio-adapter-sqlite`      | 适配器     | 官方 SQLite WASM，依赖 `@aiao/rxio-adapter-sqlite-core`                                                                                                                                |
-| `@aiao/rxio-adapter-sqlite-wasm` | 适配器     | sqlite-wasm，全文搜索（FTS5）已放行                                                                                                                                                  |
-| `@aiao/rxio-adapter-sqliteai`    | 适配器     | sqliteai 运行时                                                                                                                                                                      |
-| `@aiao/rxio-adapter-pglite`      | 适配器     | 浏览器内 PGlite                                                                                                                                                                      |
-| `@aiao/rxio-adapter-supabase`    | 适配器     | Supabase 远端同步                                                                                                                                                                    |
-| `@aiao/rxio-adapter-http`        | 适配器     | 自有 REST API 远端；**仅 `SyncType.QueryCache`**，changelog 方法一律 unsupported throw                                                                                               |
-| `@aiao/rxio-adapter-encrypted`   | 加密工具包 | 密钥环与信封编解码；非适配器，由 sqlite-core / pglite 内部使用                                                                                                                       |
+| `@aiao/rxio-adapter-sqlite-wasm` | 适配器     | sqlite-wasm，全文搜索（FTS5）已放行                                                                                                                                                    |
+| `@aiao/rxio-adapter-sqliteai`    | 适配器     | sqliteai 运行时                                                                                                                                                                        |
+| `@aiao/rxio-adapter-pglite`      | 适配器     | 浏览器内 PGlite                                                                                                                                                                        |
+| `@aiao/rxio-adapter-supabase`    | 适配器     | Supabase 远端同步                                                                                                                                                                      |
+| `@aiao/rxio-adapter-http`        | 适配器     | 自有 REST API 远端；**仅 `SyncType.QueryCache`**，changelog 方法一律 unsupported throw                                                                                                 |
+| `@aiao/rxio-adapter-encrypted`   | 加密工具包 | 密钥环与信封编解码；非适配器，由 sqlite-core / pglite 内部使用                                                                                                                         |
 | `@aiao/rxio-adapter-miniprogram` | 适配器     | **实验性**，微信 / 抖音 / 支付宝小程序逻辑层（抖音、支付宝 Android 未验证）；基于 wa-sqlite，依赖 `@aiao/rxio-adapter-wa-sqlite`                                                       |
 | `@aiao/rxio-taro`                | 构建插件   | **实验性**，Taro 4.3（vite 编译器）一行接入 `@aiao/rxio-adapter-miniprogram`，微信 / 抖音；支付宝经 `./vite` 子路径；Node `>=20.19`；使用指南见 [Taro（小程序）](./frameworks/taro.md) |
-| `@aiao/rxio-plugin-search`       | 插件       | 放行名单见下方「运行时能力 × 适配器」之后的说明；未放行的适配器 fail-fast                                                                                                            |
-| `@aiao/rxio-plugin-working-tree` | 插件       | 工作树与提交历史；`use()` 必须排在 `connect()` 之前，声明 10 张系统表并写能力水位                                                                                                    |
-| `@aiao/rxio-plugin-replay`       | 插件       | 基于 rrweb 的会话录制与回放；事件流写入独立录制库，可选依赖 working-tree 打 commit 标记                                                                                              |
-| `@aiao/rxio-plugin-graph`        | 插件       | 图结构实体与查询                                                                                                                                                                     |
-| `@aiao/rxio-plugin-workspace`    | 插件       | NEW 草稿恢复，需浏览器 IndexedDB                                                                                                                                                     |
-| `@aiao/rxio-plugin-storage`      | 插件       | 存储管理与配额                                                                                                                                                                       |
-| `@aiao/rxio-plugin-history`      | 插件       | 变更历史、撤销 / 重做与分支管理                                                                                                                                                      |
+| `@aiao/rxio-plugin-search`       | 插件       | 放行名单见下方「运行时能力 × 适配器」之后的说明；未放行的适配器 fail-fast                                                                                                              |
+| `@aiao/rxio-plugin-working-tree` | 插件       | 工作树与提交历史；`use()` 必须排在 `connect()` 之前，声明 10 张系统表并写能力水位                                                                                                      |
+| `@aiao/rxio-plugin-replay`       | 插件       | 基于 rrweb 的会话录制与回放；事件流写入独立录制库，可选依赖 working-tree 打 commit 标记                                                                                                |
+| `@aiao/rxio-plugin-graph`        | 插件       | 图结构实体与查询                                                                                                                                                                       |
+| `@aiao/rxio-plugin-workspace`    | 插件       | NEW 草稿恢复，需浏览器 IndexedDB                                                                                                                                                       |
+| `@aiao/rxio-plugin-storage`      | 插件       | 存储管理与配额                                                                                                                                                                         |
+| `@aiao/rxio-plugin-history`      | 插件       | 变更历史、撤销 / 重做与分支管理                                                                                                                                                        |
 | `@aiao/rxio-plugin-sync`         | 插件       | 推拉同步、冲突解决与离线出站队列；依赖 `@aiao/rxio-plugin-history`                                                                                                                     |
-| `@aiao/rxio-plugin-querycache`   | 插件       | `SyncType.QueryCache` 的读引擎（远端权威 + 本地行缓存）                                                                                                                              |
-| `@aiao/rxio-plugin-tree`         | 插件       | 树形实体、层级查询与增量合并                                                                                                                                                         |
+| `@aiao/rxio-plugin-querycache`   | 插件       | `SyncType.QueryCache` 的读引擎（远端权威 + 本地行缓存）                                                                                                                                |
+| `@aiao/rxio-plugin-tree`         | 插件       | 树形实体、层级查询与增量合并                                                                                                                                                           |
 | `@aiao/rxio-model`               | 模型库     | 框架无关的实体模型核心（元数据驱动的列表 / 表单）；三框架 UI 组件在 `@aiao/rxio-model-{angular,react,vue}`                                                                             |
 
 新增能力按需组合：
 
-| 包族                                              | 作用与边界                                                   |
-| :------------------------------------------------ | :----------------------------------------------------------- |
+| 包族                                                | 作用与边界                                                   |
+| :-------------------------------------------------- | :----------------------------------------------------------- |
 | `@aiao/rxio-model` / `-angular` / `-react` / `-vue` | 默认实体 UI 与独立 `/headless` 入口；Headless 不加载 VTable  |
 | `@aiao/rxio-admin` / 三框架绑定                     | 后台导航、布局与偏好管理，复用实体 UI 与国际化               |
 | `@aiao/rxio-i18n` / 三框架绑定                      | ICU 消息与 `Intl.*` 格式化，可选 rxio 持久化；小程序尚不支持 |
@@ -93,17 +93,17 @@ Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx
 
 ## 运行时能力 × 适配器
 
-| 适配器                                         | 运行时       | 需要的运行时能力                                                                     | 持久化                                                           |
-| :--------------------------------------------- | :----------- | :----------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
-| `rxio-adapter-wa-sqlite`                         | 浏览器       | WASM；默认 IndexedDB，OPFS VFS 为实验性                                              | IDB / 显式选择的 OPFS 文件                                       |
+| 适配器                                             | 运行时       | 需要的运行时能力                                                                     | 持久化                                                           |
+| :------------------------------------------------- | :----------- | :----------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
+| `rxio-adapter-wa-sqlite`                           | 浏览器       | WASM；默认 IndexedDB，OPFS VFS 为实验性                                              | IDB / 显式选择的 OPFS 文件                                       |
 | `rxio-adapter-sqlite` / `rxio-adapter-sqlite-wasm` | 浏览器       | WASM；OPFS（推荐）或 IndexedDB 回退                                                  | OPFS 文件 / IDB                                                  |
-| `rxio-adapter-pglite`                            | 浏览器       | WASM；IndexedDB                                                                      | IDB                                                              |
-| `rxio-adapter-sqliteai`                          | 浏览器       | WASM                                                                                 | 取决于运行时配置                                                 |
-| `rxio-adapter-supabase`                          | 浏览器       | fetch / WebSocket（远端）                                                            | 远端 + 本地缓存                                                  |
-| `rxio-adapter-http`                              | 浏览器       | 全局 `fetch`（远端）                                                                 | 远端 + 独立注册的本地行缓存                                      |
-| `rxio-adapter-miniprogram`                       | 微信小程序   | `WXWebAssembly`、`wx.getFileSystemManager()`、`BigInt` 等 11 项                      | `wx.env.USER_DATA_PATH` 下的文件                                 |
-| `rxio-adapter-miniprogram`                       | 抖音小程序   | `TTWebAssembly`、`tt.getFileSystemManager()`、`BigInt` 等 11 项                      | `tt.getEnvInfoSync().common.USER_DATA_PATH` 下的 64 KiB 分块文件 |
-| `rxio-adapter-miniprogram`                       | 支付宝小程序 | 逻辑层 `WebAssembly`、`my.getFileSystemManager()`、Worker 随机源等（含未文档化能力） | `my.env.USER_DATA_PATH` 下的 64 KiB 分块文件                     |
+| `rxio-adapter-pglite`                              | 浏览器       | WASM；IndexedDB                                                                      | IDB                                                              |
+| `rxio-adapter-sqliteai`                            | 浏览器       | WASM                                                                                 | 取决于运行时配置                                                 |
+| `rxio-adapter-supabase`                            | 浏览器       | fetch / WebSocket（远端）                                                            | 远端 + 本地缓存                                                  |
+| `rxio-adapter-http`                                | 浏览器       | 全局 `fetch`（远端）                                                                 | 远端 + 独立注册的本地行缓存                                      |
+| `rxio-adapter-miniprogram`                         | 微信小程序   | `WXWebAssembly`、`wx.getFileSystemManager()`、`BigInt` 等 11 项                      | `wx.env.USER_DATA_PATH` 下的文件                                 |
+| `rxio-adapter-miniprogram`                         | 抖音小程序   | `TTWebAssembly`、`tt.getFileSystemManager()`、`BigInt` 等 11 项                      | `tt.getEnvInfoSync().common.USER_DATA_PATH` 下的 64 KiB 分块文件 |
+| `rxio-adapter-miniprogram`                         | 支付宝小程序 | 逻辑层 `WebAssembly`、`my.getFileSystemManager()`、Worker 随机源等（含未文档化能力） | `my.env.USER_DATA_PATH` 下的 64 KiB 分块文件                     |
 
 > 全文搜索（`@aiao/rxio-plugin-search`）的放行名单以 [backend-registry.ts](https://github.com/aiao-io/rxio/blob/main/packages/rxio-plugin-search/src/backend/backend-registry.ts) 的登记表为准：`sqlite-wasm` / `sqlite` / `sqliteai` 走 SQLite FTS5，`pglite` 走 `pg-tsvector`；`wa-sqlite` 与 `wa-sqlite-miniprogram` 登记为 `unverified`，桌面宿主、`http`、`supabase` 无本地 SQL 连接，均在 `createRxDatabase` 阶段抛 `SearchUnsupportedAdapterError`。
 
@@ -120,7 +120,7 @@ Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx
 | 数据量   | 整库缓冲在内存，仅适用于 ~10MB 级的兼容性验证，不适用于大数据量场景                                                                                                                                        |
 | 配额     | 与内存缓冲分开算。抖音用户目录总共约 10 MB（iOS 实测一次最多写入 9 MiB），库文件、`-journal` 与每库 128 KiB 的回滚余量共用；写满时事务以 `SQLITE_FULL` 失败，平台原文在 `cause` 链上，已提交的数据重开仍在 |
 | 随机源   | 由 `wx.getRandomValues` / `tt.getRandomValues` / 支付宝 Worker 里的 `crypto.getRandomValues` 预取 64 KiB 随机池并在见底前后台补给；补给失败且余量耗尽时抛错，**任何情况下都不降级**到 `Math.random`        |
-| 全文搜索 | wasm 已编入 FTS5，可直接写 SQL 虚拟表；但 `@aiao/rxio-plugin-search` 尚未放行本适配器                                                                                                                        |
+| 全文搜索 | wasm 已编入 FTS5，可直接写 SQL 虚拟表；但 `@aiao/rxio-plugin-search` 尚未放行本适配器                                                                                                                      |
 
 逐平台结论（判定依据与复议条件见[平台可行性矩阵](https://github.com/aiao-io/rxio/blob/main/requirements/stories/adapter/miniprogram-platform-feasibility.md)）：
 

@@ -1,5 +1,9 @@
 import type { RxDB } from '@aiao/rxio';
-import { rxDBPluginWorkingTree, type WorkingTreeDiffEntry, type WorkingTreeStatus } from '@aiao/rxio-plugin-working-tree';
+import {
+  rxDBPluginWorkingTree,
+  type WorkingTreeDiffEntry,
+  type WorkingTreeStatus
+} from '@aiao/rxio-plugin-working-tree';
 import { ConformanceNote } from '@aiao/rxio-plugin-working-tree/testing';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';

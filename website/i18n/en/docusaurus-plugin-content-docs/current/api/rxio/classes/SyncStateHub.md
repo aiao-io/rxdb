@@ -32,8 +32,8 @@ Defined in: [rxio/src/sync-state.ts:187](https://github.com/aiao-io/rxio/blob/16
 
 #### Parameters
 
-| Parameter | Type                                                         |
-| --------- | ------------------------------------------------------------ |
+| Parameter | Type                                                           |
+| --------- | -------------------------------------------------------------- |
 | `sources` | [`SyncStateSources`](/api/rxio/interfaces/SyncStateSources.md) |
 
 #### Returns
@@ -199,8 +199,8 @@ Defined in: [rxio/src/sync-state.ts:331](https://github.com/aiao-io/rxio/blob/16
 
 #### Parameters
 
-| Parameter | Type                                                             |
-| --------- | ---------------------------------------------------------------- |
+| Parameter | Type                                                               |
+| --------- | ------------------------------------------------------------------ |
 | `report`  | [`SyncConflictReport`](/api/rxio/interfaces/SyncConflictReport.md) |
 
 #### Returns
@@ -294,8 +294,8 @@ Defined in: [rxio/src/sync-state.ts:344](https://github.com/aiao-io/rxio/blob/16
 
 #### Parameters
 
-| Parameter    | Type                                                              | Description                          |
-| ------------ | ----------------------------------------------------------------- | ------------------------------------ |
+| Parameter    | Type                                                                | Description                          |
+| ------------ | ------------------------------------------------------------------- | ------------------------------------ |
 | `rejections` | readonly [`SyncRejection`](/api/rxio/interfaces/SyncRejection.md)[] | 本轮被拒的实体；原样存入快照，不复制 |
 
 #### Returns

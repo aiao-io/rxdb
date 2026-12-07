@@ -19,8 +19,8 @@ Defined in: [rxio/src/rxio-events.ts:333](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                           |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                                                               |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `entities` | [`RxDBEntityLocalNewEventData`](/api/rxio/interfaces/RxDBEntityLocalNewEventData.md)&lt;[`EntityType`](/api/rxio/type-aliases/EntityType.md)&gt;[] |
 
 #### Returns

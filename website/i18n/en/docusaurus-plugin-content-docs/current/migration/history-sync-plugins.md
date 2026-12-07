@@ -6,9 +6,9 @@ Applications that only use local storage and never touch history or sync are una
 
 ## First decide which packages you need
 
-| Capability in use                                              | Packages needed                                                |
-| -------------------------------------------------------------- | -------------------------------------------------------------- |
-| Local reads and writes only                                    | No plugin                                                      |
+| Capability in use                                              | Packages needed                                                  |
+| -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Local reads and writes only                                    | No plugin                                                        |
 | Undo/redo / history queries / branches (`rxdb.versionManager`) | `@aiao/rxio-plugin-history`                                      |
 | Push/pull sync (`syncRepository` / `push` / `pull`, etc.)      | `+ @aiao/rxio-plugin-sync`                                       |
 | `SyncType.QueryCache` entities                                 | `+ @aiao/rxio-plugin-querycache` (all three together, see below) |
@@ -103,7 +103,7 @@ Without the plugins installed, reading either slot yields `undefined`, **not** a
 
 | Symptom                                                                         | Cause                                                                                |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Type does not exist at the import (`Property 'versionManager' …`)               | `@aiao/rxio-plugin-history` is not installed                                           |
+| Type does not exist at the import (`Property 'versionManager' …`)               | `@aiao/rxio-plugin-history` is not installed                                         |
 | Type exists, runtime `undefined`                                                | The package is installed but not `use()`d, or `await connect()` has not happened yet |
 | `rxdb.syncManager` is always `undefined`, one dependency warning in the console | Sync is installed but history is not                                                 |
 | `versionManager.syncRepository is not a function`                               | Sync methods moved to `syncManager` (see the table above)                            |

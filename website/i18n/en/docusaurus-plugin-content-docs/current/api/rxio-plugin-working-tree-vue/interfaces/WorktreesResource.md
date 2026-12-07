@@ -31,9 +31,9 @@ Defined in: [use-worktrees.ts:67](https://github.com/aiao-io/rxio/blob/167a80d18
 
 #### Parameters
 
-| Parameter  | Type                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------ |
-| `branchId` | `string`                                                                             |
+| Parameter  | Type                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------- |
+| `branchId` | `string`                                                                               |
 | `options?` | [`WorktreeAddOptions`](/api/rxio-plugin-working-tree/interfaces/WorktreeAddOptions.md) |
 
 #### Returns
@@ -202,8 +202,8 @@ Defined in: [use-worktrees.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18
 
 #### Parameters
 
-| Parameter  | Type                                                                                   |
-| ---------- | -------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------- |
 | `target`   | [`WorktreeTarget`](/api/rxio-plugin-working-tree/type-aliases/WorktreeTarget.md)         |
 | `options?` | [`WorktreeOpenOptions`](/api/rxio-plugin-working-tree/interfaces/WorktreeOpenOptions.md) |
 

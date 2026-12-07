@@ -24,13 +24,13 @@ Defined in: [rxio-plugin-p2p/src/session/errors.ts:40](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter             | Type                                                                            | Description                                            |
-| --------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Parameter             | Type                                                                              | Description                                            |
+| --------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `code`                | [`P2PSessionCloseCode`](/api/rxio-plugin-p2p/type-aliases/P2PSessionCloseCode.md) | 结束原因                                               |
-| `message`             | `string`                                                                        | 可诊断的说明                                           |
-| `options?`            | \{ `cause?`: `unknown`; `peerReason?`: `string`; \}                             | `cause` 为底层原因；`peerReason` 为对端 bye 帧里的原因 |
-| `options.cause?`      | `unknown`                                                                       | -                                                      |
-| `options.peerReason?` | `string`                                                                        | -                                                      |
+| `message`             | `string`                                                                          | 可诊断的说明                                           |
+| `options?`            | \{ `cause?`: `unknown`; `peerReason?`: `string`; \}                               | `cause` 为底层原因；`peerReason` 为对端 bye 帧里的原因 |
+| `options.cause?`      | `unknown`                                                                         | -                                                      |
+| `options.peerReason?` | `string`                                                                          | -                                                      |
 
 #### Returns
 

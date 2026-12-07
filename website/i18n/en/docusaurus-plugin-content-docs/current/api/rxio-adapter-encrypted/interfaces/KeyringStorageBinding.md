@@ -36,8 +36,8 @@ Defined in: [rxio-adapter-encrypted/src/keyring-storage.ts:33](https://github.co
 
 #### Parameters
 
-| Parameter | Type                                                               |
-| --------- | ------------------------------------------------------------------ |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
 | `row`     | [`KeyringRow`](/api/rxio-adapter-encrypted/interfaces/KeyringRow.md) |
 
 #### Returns

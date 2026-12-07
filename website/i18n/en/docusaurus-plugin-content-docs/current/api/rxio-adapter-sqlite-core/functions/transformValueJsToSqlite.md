@@ -10,9 +10,9 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.utils.ts:166](https://gith
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                                            | Description |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `value`    | `unknown`                                                                                                                                                       | JS 值       |
+| Parameter  | Type                                                                                                                                                                | Description |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `value`    | `unknown`                                                                                                                                                           | JS 值       |
 | `property` | \| [`EntityPropertyMetadata`](/api/rxio/type-aliases/EntityPropertyMetadata.md) \| [`KeyValuePropertyMetadata`](/api/rxio/type-aliases/KeyValuePropertyMetadata.md) | 属性元数据  |
 
 ## Returns

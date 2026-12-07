@@ -249,10 +249,10 @@ Defined in: [rxio/src/system/active-branch-guard.ts:250](https://github.com/aiao
 
 #### Parameters
 
-| Parameter   | Type                              | Default value       | Description                                                                                                                        |
-| ----------- | --------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `branchId`  | `string`                          | `undefined`         | 要持有（或要删）的分支                                                                                                             |
-| `activeKey` | `string` \| `null` \| `undefined` | `undefined`         | 这条分支此刻的 `activeKey`；`null` 与 `undefined`（行不存在、或实体上没有这一列的值）都是没人持有                                  |
+| Parameter   | Type                              | Default value       | Description                                                                                                                          |
+| ----------- | --------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `branchId`  | `string`                          | `undefined`         | 要持有（或要删）的分支                                                                                                               |
+| `activeKey` | `string` \| `null` \| `undefined` | `undefined`         | 这条分支此刻的 `activeKey`；`null` 与 `undefined`（行不存在、或实体上没有这一列的值）都是没人持有                                    |
 | `ownKey?`   | `string`                          | `ACTIVE_BRANCH_KEY` | 调用方自己的持有键，缺省是主检出位的 [ACTIVE\_BRANCH\_KEY](/api/rxio/variables/ACTIVE_BRANCH_KEY.md)；可写检出位传自己那套表的持有键 |
 
 #### Returns
@@ -318,10 +318,10 @@ Defined in: [rxio/src/system/active-branch-guard.ts:267](https://github.com/aiao
 
 #### Parameters
 
-| Parameter   | Type                              | Description                                                                                        |
-| ----------- | --------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `branchId`  | `string`                          | 要持有的分支                                                                                       |
-| `activeKey` | `string` \| `null` \| `undefined` | 这条分支此刻的 `activeKey`                                                                         |
+| Parameter   | Type                              | Description                                                                                          |
+| ----------- | --------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `branchId`  | `string`                          | 要持有的分支                                                                                         |
+| `activeKey` | `string` \| `null` \| `undefined` | 这条分支此刻的 `activeKey`                                                                           |
 | `ownKey?`   | `string`                          | 调用方自己的持有键，缺省是主检出位的 [ACTIVE\_BRANCH\_KEY](/api/rxio/variables/ACTIVE_BRANCH_KEY.md) |
 
 #### Returns

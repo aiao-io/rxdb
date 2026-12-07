@@ -14,7 +14,7 @@ US-038 让互相持有外键的实体能推拉，例如 shop 的 `User.idCard` �
 | `rxdb_mutations_deferred_columns`（04） | 新的内部函数：在写任何东西之前校验延迟列，不合格以 `RX003` 拒绝整次调用                                                                                                |
 | `rxdb_mutations_apply_groups`（04）     | 新的内部函数：`rxdb_mutations` 第 3 步按载荷顺序执行业务写的那一段抽了出来，写 INSERT / UPDATE 时拿掉延迟列                                                            |
 | `rxdb_mutations_fill_deferred`（04）    | 新的内部函数：在执行 DELETE 之前补写延迟列。补写失败的实体按补写的错误记为被拒，整轮回滚后不带它重来                                                                   |
-| `production/rxio-change-grants.sql`       | 授权清单换成七参数签名，并收进三个新的内部函数：对 `PUBLIC`、`anon` 收回，只授给 `authenticated`、`service_role`                                                       |
+| `production/rxio-change-grants.sql`     | 授权清单换成七参数签名，并收进三个新的内部函数：对 `PUBLIC`、`anon` 收回，只授给 `authenticated`、`service_role`                                                       |
 
 三个内部函数都是 `SECURITY INVOKER`，以调用者身份执行，直接调用拿不到额外的权限。
 

@@ -10,9 +10,9 @@ Defined in: [rxio/src/system/identity-binding.ts:145](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter  | Type                                                 | Description                        |
-| ---------- | ---------------------------------------------------- | ---------------------------------- |
-| `baseName` | `string`                                             | 应用自己的库名（用户可读的逻辑名） |
+| Parameter  | Type                                                   | Description                        |
+| ---------- | ------------------------------------------------------ | ---------------------------------- |
+| `baseName` | `string`                                               | 应用自己的库名（用户可读的逻辑名） |
 | `identity` | [`RxDBIdentity`](/api/rxio/interfaces/RxDBIdentity.md) | 应用声明的身份                     |
 
 ## Returns

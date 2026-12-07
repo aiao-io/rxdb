@@ -18,9 +18,9 @@ Comlink 远端代理，它把每个方法都 Promise 化，断言成实现类会
 
 ## Parameters
 
-| Parameter | Type                                                                        | Description                                          |
-| --------- | --------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `dbName`  | `string`                                                                    | 数据库名（用于持久化文件名归一化）                   |
+| Parameter | Type                                                                          | Description                                          |
+| --------- | ----------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `dbName`  | `string`                                                                      | 数据库名（用于持久化文件名归一化）                   |
 | `options` | [`SqliteaiOptions`](/api/rxio-adapter-sqliteai/interfaces/SqliteaiOptions.md) | SqliteAI 适配器选项（含 OPFS / worker / 缓存大小等） |
 
 ## Returns

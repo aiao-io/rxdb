@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:81](http
 
 ## Parameters
 
-| Parameter | Type                                                                        | Description |
-| --------- | --------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                          | Description |
+| --------- | ----------------------------------------------------------------------------- | ----------- |
 | `storage` | [`DesktopStorage`](/api/rxio-adapter-electron/type-aliases/DesktopStorage.md) | 存储配置    |
 
 ## Returns

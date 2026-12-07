@@ -186,8 +186,8 @@ Defined in: [v2/panel-endpoint.ts:201](https://github.com/aiao-io/rxio/blob/167a
 
 #### Parameters
 
-| Parameter | Type                                                                                          | Description                 |
-| --------- | --------------------------------------------------------------------------------------------- | --------------------------- |
+| Parameter | Type                                                                                            | Description                 |
+| --------- | ----------------------------------------------------------------------------------------------- | --------------------------- |
 | `request` | [`DevToolsPanelDownloadRequest`](/api/rxio-devtools/interfaces/DevToolsPanelDownloadRequest.md) | params 构造器与字节下沉口。 |
 
 #### Returns
@@ -318,8 +318,8 @@ Defined in: [v2/panel-endpoint.ts:194](https://github.com/aiao-io/rxio/blob/167a
 
 #### Parameters
 
-| Parameter | Type                                                                                      | Description               |
-| --------- | ----------------------------------------------------------------------------------------- | ------------------------- |
+| Parameter | Type                                                                                        | Description               |
+| --------- | ------------------------------------------------------------------------------------------- | ------------------------- |
 | `request` | [`DevToolsPanelUploadRequest`](/api/rxio-devtools/interfaces/DevToolsPanelUploadRequest.md) | params 构造器与字节来源。 |
 
 #### Returns

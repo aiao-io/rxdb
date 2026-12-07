@@ -154,8 +154,8 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:191](https://githu
 
 #### Parameters
 
-| Parameter  | Type                                                                     |
-| ---------- | ------------------------------------------------------------------------ |
+| Parameter  | Type                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
 | `entities` | [`EntityInstance`](/api/rxio-model-react/type-aliases/EntityInstance.md)[] |
 
 #### Returns
@@ -176,8 +176,8 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:189](https://githu
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
+| Parameter | Type                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
 | `record`  | [`EntityTableRecord`](/api/rxio-model-react/interfaces/EntityTableRecord.md) |
 
 #### Returns

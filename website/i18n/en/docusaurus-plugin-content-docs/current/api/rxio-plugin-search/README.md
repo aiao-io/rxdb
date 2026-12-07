@@ -77,45 +77,45 @@ SQLite 家族（`sqlite-wasm` / `sqlite` / `sqliteai`）走 FTS5 外部内容虚
 
 ## Classes
 
-| Class                                                                                           | Description                                                                                                                         |
-| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Class                                                                                             | Description                                                                                                                           |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | [RxDBPluginSearch](/api/rxio-plugin-search/classes/RxDBPluginSearch.md)                           | `@aiao/rxio-plugin-search` 主类。                                                                                                     |
-| [SearchBackendCapabilityError](/api/rxio-plugin-search/classes/SearchBackendCapabilityError.md)   | adapter 名解析出的后端正确，但**活连接**缺少该后端必需的存储能力。                                                                  |
-| [SearchEncryptedFieldError](/api/rxio-plugin-search/classes/SearchEncryptedFieldError.md)         | 一个字段同时声明 `encrypted: true` 与 `searchable: true`。                                                                          |
+| [SearchBackendCapabilityError](/api/rxio-plugin-search/classes/SearchBackendCapabilityError.md)   | adapter 名解析出的后端正确，但**活连接**缺少该后端必需的存储能力。                                                                    |
+| [SearchEncryptedFieldError](/api/rxio-plugin-search/classes/SearchEncryptedFieldError.md)         | 一个字段同时声明 `encrypted: true` 与 `searchable: true`。                                                                            |
 | [SearchError](/api/rxio-plugin-search/classes/SearchError.md)                                     | `@aiao/rxio-plugin-search` 错误基类。                                                                                                 |
 | [SearchExecutionError](/api/rxio-plugin-search/classes/SearchExecutionError.md)                   | 运行时执行错误（SQL 失败 / 存储不可用）；可通过 [SearchHandle.retry](/api/rxio-plugin-search/interfaces/SearchHandle.md#retry) 恢复。 |
 | [SearchQueryLimitError](/api/rxio-plugin-search/classes/SearchQueryLimitError.md)                 | 运行时执行错误（SQL 失败 / 存储不可用）；可通过 [SearchHandle.retry](/api/rxio-plugin-search/interfaces/SearchHandle.md#retry) 恢复。 |
-| [SearchSchemaMismatchError](/api/rxio-plugin-search/classes/SearchSchemaMismatchError.md)         | FTS5 迁移签名与当前 schema 冲突；启动即抛，阻止挂载。                                                                               |
-| [SearchUnsupportedAdapterError](/api/rxio-plugin-search/classes/SearchUnsupportedAdapterError.md) | 当前数据库的 adapter 无法映射到任何一种搜索后端；在 `createRxDatabase` 阶段 fail-fast， 插件不挂载 `.search`，不返回降级 Handle。   |
+| [SearchSchemaMismatchError](/api/rxio-plugin-search/classes/SearchSchemaMismatchError.md)         | FTS5 迁移签名与当前 schema 冲突；启动即抛，阻止挂载。                                                                                 |
+| [SearchUnsupportedAdapterError](/api/rxio-plugin-search/classes/SearchUnsupportedAdapterError.md) | 当前数据库的 adapter 无法映射到任何一种搜索后端；在 `createRxDatabase` 阶段 fail-fast， 插件不挂载 `.search`，不返回降级 Handle。     |
 
 ## Interfaces
 
-| Interface                                                                                  | Description                                                                                                              |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| [CreateSearchHandleOptions](/api/rxio-plugin-search/interfaces/CreateSearchHandleOptions.md) | SearchHandle 工厂配置。                                                                                                  |
-| [FtsInstallPlan](/api/rxio-plugin-search/interfaces/FtsInstallPlan.md)                       | 单个 entity 的 FTS5 安装计划                                                                                             |
-| [InstallFtsResult](/api/rxio-plugin-search/interfaces/InstallFtsResult.md)                   | 单个 entity 的安装结果。                                                                                                 |
-| [InvalidSearchableField](/api/rxio-plugin-search/interfaces/InvalidSearchableField.md)       | Schema 校验失败详情。                                                                                                    |
-| [MigrationRecordStore](/api/rxio-plugin-search/interfaces/MigrationRecordStore.md)           | 迁移记录访问抽象。插件不直接依赖 `RxDBMigration` entity，方便单测与复用。                                                |
-| [ResolveScopeInput](/api/rxio-plugin-search/interfaces/ResolveScopeInput.md)                 | 解析参与聚合的 collection 范围。                                                                                         |
+| Interface                                                                                    | Description                                                                                                                |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| [CreateSearchHandleOptions](/api/rxio-plugin-search/interfaces/CreateSearchHandleOptions.md) | SearchHandle 工厂配置。                                                                                                    |
+| [FtsInstallPlan](/api/rxio-plugin-search/interfaces/FtsInstallPlan.md)                       | 单个 entity 的 FTS5 安装计划                                                                                               |
+| [InstallFtsResult](/api/rxio-plugin-search/interfaces/InstallFtsResult.md)                   | 单个 entity 的安装结果。                                                                                                   |
+| [InvalidSearchableField](/api/rxio-plugin-search/interfaces/InvalidSearchableField.md)       | Schema 校验失败详情。                                                                                                      |
+| [MigrationRecordStore](/api/rxio-plugin-search/interfaces/MigrationRecordStore.md)           | 迁移记录访问抽象。插件不直接依赖 `RxDBMigration` entity，方便单测与复用。                                                  |
+| [ResolveScopeInput](/api/rxio-plugin-search/interfaces/ResolveScopeInput.md)                 | 解析参与聚合的 collection 范围。                                                                                           |
 | [RuntimeSqlExecutor](/api/rxio-plugin-search/interfaces/RuntimeSqlExecutor.md)               | 原子 SQL 执行接口。与 `@aiao/rxio-adapter-sqlite-core` 的 `RxDBAdapterSqliteBase.rawQuery` 形状一致。                      |
-| [SearchBackend](/api/rxio-plugin-search/interfaces/SearchBackend.md)                         | 一种全文搜索后端的完整实现。                                                                                             |
-| [SearchBackendCapabilities](/api/rxio-plugin-search/interfaces/SearchBackendCapabilities.md) | 后端**自我声明**的能力集合。                                                                                             |
-| [SearchBackendDescriptor](/api/rxio-plugin-search/interfaces/SearchBackendDescriptor.md)     | 单个 adapter 的登记项。                                                                                                  |
-| [SearchEngine](/api/rxio-plugin-search/interfaces/SearchEngine.md)                           | 由 `createSearchEngine(...)` 返回的 engine 句柄。                                                                        |
-| [SearchEngineQuery](/api/rxio-plugin-search/interfaces/SearchEngineQuery.md)                 | `createSearchEngine().search(...)` 入参。                                                                                |
-| [SearchHandle](/api/rxio-plugin-search/interfaces/SearchHandle.md)                           | 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。                                                            |
+| [SearchBackend](/api/rxio-plugin-search/interfaces/SearchBackend.md)                         | 一种全文搜索后端的完整实现。                                                                                               |
+| [SearchBackendCapabilities](/api/rxio-plugin-search/interfaces/SearchBackendCapabilities.md) | 后端**自我声明**的能力集合。                                                                                               |
+| [SearchBackendDescriptor](/api/rxio-plugin-search/interfaces/SearchBackendDescriptor.md)     | 单个 adapter 的登记项。                                                                                                    |
+| [SearchEngine](/api/rxio-plugin-search/interfaces/SearchEngine.md)                           | 由 `createSearchEngine(...)` 返回的 engine 句柄。                                                                          |
+| [SearchEngineQuery](/api/rxio-plugin-search/interfaces/SearchEngineQuery.md)                 | `createSearchEngine().search(...)` 入参。                                                                                  |
+| [SearchHandle](/api/rxio-plugin-search/interfaces/SearchHandle.md)                           | 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。                                                              |
 | [SearchOptions](/api/rxio-plugin-search/interfaces/SearchOptions.md)                         | 单次搜索请求的可调参数；可覆盖 [SearchPluginOptions](/api/rxio-plugin-search/interfaces/SearchPluginOptions.md) 全局默认。 |
-| [SearchPage](/api/rxio-plugin-search/interfaces/SearchPage.md)                               | 单页查询结果 + 是否还有下一页。                                                                                          |
-| [SearchPluginOptions](/api/rxio-plugin-search/interfaces/SearchPluginOptions.md)             | `rxDBPluginSearch(options)` 的初始化选项。                                                                               |
-| [SearchResult](/api/rxio-plugin-search/interfaces/SearchResult.md)                           | 单条搜索命中。                                                                                                           |
-| [SearchSourceLike](/api/rxio-plugin-search/interfaces/SearchSourceLike.md)                   | 暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。                                                        |
-| [SearchStateSnapshot](/api/rxio-plugin-search/interfaces/SearchStateSnapshot.md)             | 状态机内部快照（包含所有可观察派生字段）。                                                                               |
+| [SearchPage](/api/rxio-plugin-search/interfaces/SearchPage.md)                               | 单页查询结果 + 是否还有下一页。                                                                                            |
+| [SearchPluginOptions](/api/rxio-plugin-search/interfaces/SearchPluginOptions.md)             | `rxDBPluginSearch(options)` 的初始化选项。                                                                                 |
+| [SearchResult](/api/rxio-plugin-search/interfaces/SearchResult.md)                           | 单条搜索命中。                                                                                                             |
+| [SearchSourceLike](/api/rxio-plugin-search/interfaces/SearchSourceLike.md)                   | 暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。                                                          |
+| [SearchStateSnapshot](/api/rxio-plugin-search/interfaces/SearchStateSnapshot.md)             | 状态机内部快照（包含所有可观察派生字段）。                                                                                 |
 
 ## Type Aliases
 
-| Type Alias                                                                         | Description                                                                    |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Type Alias                                                                           | Description                                                                    |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | [FtsExecutor](/api/rxio-plugin-search/type-aliases/FtsExecutor.md)                   | SQL 执行适配器：接受参数化 SQL 返回 FTS 行。                                   |
 | [PerformSearch](/api/rxio-plugin-search/type-aliases/PerformSearch.md)               | 由 plugin.ts 注入的"真正干活"函数：给定查询词与页号，返回该页结果。            |
 | [SearchBackendId](/api/rxio-plugin-search/type-aliases/SearchBackendId.md)           | 已实现的搜索后端标识。                                                         |
@@ -126,8 +126,8 @@ SQLite 家族（`sqlite-wasm` / `sqlite` / `sqliteai`）走 FTS5 外部内容虚
 
 ## Variables
 
-| Variable                                                                                       | Description                                                               |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Variable                                                                                         | Description                                                               |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
 | [FULL\_SEARCH\_CAPABILITIES](/api/rxio-plugin-search/variables/FULL_SEARCH_CAPABILITIES.md)      | 两套后端当前均已实现全部能力；抽成常量避免各自重复字面量导致漂移。        |
 | [MAX\_CONTAINS\_FALLBACK\_ROWS](/api/rxio-plugin-search/variables/MAX_CONTAINS_FALLBACK_ROWS.md) | 超过此源表行数时不执行无索引的 contains fallback。                        |
 | [MAX\_QUERY\_LENGTH](/api/rxio-plugin-search/variables/MAX_QUERY_LENGTH.md)                      | 原始查询最大 UTF-16 code unit 数，限制编译和 FTS 表达式的内存增长。       |
@@ -139,24 +139,24 @@ SQLite 家族（`sqlite-wasm` / `sqlite` / `sqliteai`）走 FTS5 外部内容虚
 
 ## Functions
 
-| Function                                                                                            | Description                                                                                                              |
-| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| [assertSearchableSchemaValid](/api/rxio-plugin-search/functions/assertSearchableSchemaValid.md)       | 汇总式校验：遇到任何非法字段即抛错，否则静默通过。                                                                       |
-| [buildBackfillSql](/api/rxio-plugin-search/functions/buildBackfillSql.md)                             | 回填 SQL：外部内容 FTS5 表用 rowid 绑定主键；stringArray 字段走 json_each 子查询。                                       |
-| [buildFieldContainsSql](/api/rxio-plugin-search/functions/buildFieldContainsSql.md)                   | 单字段 contains fallback SQL。                                                                                           |
-| [buildFieldMatchExpression](/api/rxio-plugin-search/functions/buildFieldMatchExpression.md)           | FTS5 列过滤表达式：`<field> : (<compiled.match>)`                                                                        |
-| [buildFieldSearchSql](/api/rxio-plugin-search/functions/buildFieldSearchSql.md)                       | 单字段搜索 SQL。                                                                                                         |
-| [buildResetFtsSql](/api/rxio-plugin-search/functions/buildResetFtsSql.md)                             | FTS5 虚拟表 reset 命令：清空索引但保留表结构。                                                                           |
-| [buildSourceRowCountSql](/api/rxio-plugin-search/functions/buildSourceRowCountSql.md)                 | contains fallback 前的行数预算探针。                                                                                     |
-| [collectInvalidSearchableFields](/api/rxio-plugin-search/functions/collectInvalidSearchableFields.md) | 扫描 entity metadata 中所有被显式标注 `searchable: true` 的字段， 收集类型不合法（非 string/enum/stringArray）的条目。   |
-| [createFts5Backend](/api/rxio-plugin-search/functions/createFts5Backend.md)                           | 构造 SQLite FTS5 后端。                                                                                                  |
-| [createPgTsvectorBackend](/api/rxio-plugin-search/functions/createPgTsvectorBackend.md)               | 构造 PostgreSQL tsvector 后端。                                                                                          |
-| [createSearchBackend](/api/rxio-plugin-search/functions/createSearchBackend.md)                       | 按后端标识构造后端实例。                                                                                                 |
-| [createSearchEngine](/api/rxio-plugin-search/functions/createSearchEngine.md)                         | 构造一个 `SearchEngine`，绑定 SQL 执行器。                                                                               |
+| Function                                                                                              | Description                                                                                                                |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| [assertSearchableSchemaValid](/api/rxio-plugin-search/functions/assertSearchableSchemaValid.md)       | 汇总式校验：遇到任何非法字段即抛错，否则静默通过。                                                                         |
+| [buildBackfillSql](/api/rxio-plugin-search/functions/buildBackfillSql.md)                             | 回填 SQL：外部内容 FTS5 表用 rowid 绑定主键；stringArray 字段走 json_each 子查询。                                         |
+| [buildFieldContainsSql](/api/rxio-plugin-search/functions/buildFieldContainsSql.md)                   | 单字段 contains fallback SQL。                                                                                             |
+| [buildFieldMatchExpression](/api/rxio-plugin-search/functions/buildFieldMatchExpression.md)           | FTS5 列过滤表达式：`<field> : (<compiled.match>)`                                                                          |
+| [buildFieldSearchSql](/api/rxio-plugin-search/functions/buildFieldSearchSql.md)                       | 单字段搜索 SQL。                                                                                                           |
+| [buildResetFtsSql](/api/rxio-plugin-search/functions/buildResetFtsSql.md)                             | FTS5 虚拟表 reset 命令：清空索引但保留表结构。                                                                             |
+| [buildSourceRowCountSql](/api/rxio-plugin-search/functions/buildSourceRowCountSql.md)                 | contains fallback 前的行数预算探针。                                                                                       |
+| [collectInvalidSearchableFields](/api/rxio-plugin-search/functions/collectInvalidSearchableFields.md) | 扫描 entity metadata 中所有被显式标注 `searchable: true` 的字段， 收集类型不合法（非 string/enum/stringArray）的条目。     |
+| [createFts5Backend](/api/rxio-plugin-search/functions/createFts5Backend.md)                           | 构造 SQLite FTS5 后端。                                                                                                    |
+| [createPgTsvectorBackend](/api/rxio-plugin-search/functions/createPgTsvectorBackend.md)               | 构造 PostgreSQL tsvector 后端。                                                                                            |
+| [createSearchBackend](/api/rxio-plugin-search/functions/createSearchBackend.md)                       | 按后端标识构造后端实例。                                                                                                   |
+| [createSearchEngine](/api/rxio-plugin-search/functions/createSearchEngine.md)                         | 构造一个 `SearchEngine`，绑定 SQL 执行器。                                                                                 |
 | [createSearchHandle](/api/rxio-plugin-search/functions/createSearchHandle.md)                         | 组装 [SearchHandle](/api/rxio-plugin-search/interfaces/SearchHandle.md)。调用方只需关心状态流与生命周期管理。              |
-| [createSearchState](/api/rxio-plugin-search/functions/createSearchState.md)                           | 创建一个全新的搜索状态机。                                                                                               |
-| [installFtsForEntity](/api/rxio-plugin-search/functions/installFtsForEntity.md)                       | 执行单个 entity 的 FTS5 安装；幂等。                                                                                     |
-| [lookupSearchBackendDescriptor](/api/rxio-plugin-search/functions/lookupSearchBackendDescriptor.md)   | 查登记项。                                                                                                               |
-| [resolveSearchBackend](/api/rxio-plugin-search/functions/resolveSearchBackend.md)                     | 解析当前 adapter 对应的搜索后端；不可用即抛。                                                                            |
-| [resolveSearchScope](/api/rxio-plugin-search/functions/resolveSearchScope.md)                         | 计算最终参与搜索聚合的 collection 名列表（保持与 `candidates` 同序、去重）。                                             |
+| [createSearchState](/api/rxio-plugin-search/functions/createSearchState.md)                           | 创建一个全新的搜索状态机。                                                                                                 |
+| [installFtsForEntity](/api/rxio-plugin-search/functions/installFtsForEntity.md)                       | 执行单个 entity 的 FTS5 安装；幂等。                                                                                       |
+| [lookupSearchBackendDescriptor](/api/rxio-plugin-search/functions/lookupSearchBackendDescriptor.md)   | 查登记项。                                                                                                                 |
+| [resolveSearchBackend](/api/rxio-plugin-search/functions/resolveSearchBackend.md)                     | 解析当前 adapter 对应的搜索后端；不可用即抛。                                                                              |
+| [resolveSearchScope](/api/rxio-plugin-search/functions/resolveSearchScope.md)                         | 计算最终参与搜索聚合的 collection 名列表（保持与 `candidates` 同序、去重）。                                               |
 | [searchOptionsEqual](/api/rxio-plugin-search/functions/searchOptionsEqual.md)                         | 判断两份 [SearchOptions](/api/rxio-plugin-search/interfaces/SearchOptions.md) 在**重建 `SearchHandle` 的意义上**是否等价。 |

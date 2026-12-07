@@ -10,19 +10,19 @@ Defined in: [rxio/src/query/need\_refresh\_update.ts:146](https://github.com/aia
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter           | Type                                                                                                    | Default value | Description                                                      |
-| ------------------- | ------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------- |
+| Parameter           | Type                                                                                                      | Default value | Description                                                      |
+| ------------------- | --------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------- |
 | `task`              | [`QueryTask`](/api/rxio/classes/QueryTask.md)&lt;`T`&gt;                                                  | `undefined`   | 查询任务                                                         |
 | `changes`           | [`RxDBEntityLocalUpdatedEventData`](/api/rxio/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] | `undefined`   | 本批更新事件，可含关系实体的事件                                 |
 | `refresh_rules`     | [`RefreshMatchRules`](/api/rxio/type-aliases/RefreshMatchRules.md)                                        | `undefined`   | 命中即回 SQL 的规则组                                            |
 | `recalculate_rules` | [`RefreshMatchRules`](/api/rxio/type-aliases/RefreshMatchRules.md)                                        | `undefined`   | 命中即走 JS 增量的规则组                                         |
-| `readFields?`       | `Iterable`&lt;`string`&gt;                                                                              | `[]`          | 任务在 where / orderBy 之外还读的实体属性（树查询的 `parentId`） |
+| `readFields?`       | `Iterable`&lt;`string`&gt;                                                                                | `[]`          | 任务在 where / orderBy 之外还读的实体属性（树查询的 `parentId`） |
 
 ## Returns
 

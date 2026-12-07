@@ -10,9 +10,9 @@ Defined in: [rxio-model/src/i18n.ts:34](https://github.com/aiao-io/rxio/blob/167
 
 ## Parameters
 
-| Parameter | Type                                                 |
-| --------- | ---------------------------------------------------- |
-| `table`   | `object`                                             |
+| Parameter | Type                                                   |
+| --------- | ------------------------------------------------------ |
+| `table`   | `object`                                               |
 | `runtime` | [`ModelI18n`](/api/rxio-model/interfaces/ModelI18n.md) |
 
 ## Returns

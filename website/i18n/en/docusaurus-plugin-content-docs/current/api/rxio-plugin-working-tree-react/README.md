@@ -127,14 +127,14 @@ Vue [`@aiao/rxio-plugin-working-tree-vue`](/api/rxio-plugin-working-tree-vue/REA
 
 ## Type Aliases
 
-| Type Alias                                                                                   | Description                                                                                                                                          |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type Alias                                                                                     | Description                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [WorkingTreeResource](/api/rxio-plugin-working-tree-react/type-aliases/WorkingTreeResource.md) | [useWorkingTree](/api/rxio-plugin-working-tree-react/functions/useWorkingTree.md) 在当前 render 返回的工作树入口。                                     |
 | [WorktreesResource](/api/rxio-plugin-working-tree-react/type-aliases/WorktreesResource.md)     | [useWorktrees](/api/rxio-plugin-working-tree-react/functions/useWorktrees.md) 在当前 render 返回的检出位入口（只读检出位 US-313、可写检出位 US-314）。 |
 
 ## Functions
 
-| Function                                                                        | Description                                      |
-| ------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Function                                                                          | Description                                      |
+| --------------------------------------------------------------------------------- | ------------------------------------------------ |
 | [useWorkingTree](/api/rxio-plugin-working-tree-react/functions/useWorkingTree.md) | 读写当前数据库的工作树。                         |
 | [useWorktrees](/api/rxio-plugin-working-tree-react/functions/useWorktrees.md)     | 读写当前数据库的检出位：只读检出位与可写检出位。 |

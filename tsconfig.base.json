@@ -84,7 +84,9 @@
       "@aiao/rxio-plugin-search-vue": ["./packages/rxio-plugin-search-vue/src/index.ts"],
       "@aiao/rxio-plugin-storage": ["./packages/rxio-plugin-storage/src/index.ts"],
       "@aiao/rxio-plugin-storage/desktop": ["./packages/rxio-plugin-storage/src/desktop.ts"],
-      "@aiao/rxio-plugin-storage/devtools-desktop": ["./packages/rxio-plugin-storage/src/devtools-desktop-filesystem.ts"],
+      "@aiao/rxio-plugin-storage/devtools-desktop": [
+        "./packages/rxio-plugin-storage/src/devtools-desktop-filesystem.ts"
+      ],
       "@aiao/rxio-plugin-storage/devtools-desktop-snapshot": [
         "./packages/rxio-plugin-storage/src/devtools-desktop-snapshot.ts"
       ],
@@ -104,7 +106,9 @@
       "@aiao/rxio-plugin-working-tree-angular": ["./packages/rxio-plugin-working-tree-angular/src/index.ts"],
       "@aiao/rxio-plugin-working-tree-react": ["./packages/rxio-plugin-working-tree-react/src/index.ts"],
       "@aiao/rxio-plugin-working-tree-vue": ["./packages/rxio-plugin-working-tree-vue/src/index.ts"],
-      "@aiao/rxio-plugin-working-tree/testing": ["./packages/rxio-plugin-working-tree/src/working-tree/testing/index.ts"],
+      "@aiao/rxio-plugin-working-tree/testing": [
+        "./packages/rxio-plugin-working-tree/src/working-tree/testing/index.ts"
+      ],
       "@aiao/rxio-plugin-workspace": ["./packages/rxio-plugin-workspace/src/index.ts"],
       "@aiao/rxio-react": ["./packages/rxio-react/src/index.ts"],
       "@aiao/rxio-test": ["./packages/rxio-test/src/index.ts"],

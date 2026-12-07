@@ -12,8 +12,8 @@ Defined in: [rxio-adapter-pglite/src/table/remove\_trigger\_sql.ts:25](https://g
 
 ## Parameters
 
-| Parameter        | Type                                                       | Description |
-| ---------------- | ---------------------------------------------------------- | ----------- |
+| Parameter        | Type                                                         | Description |
+| ---------------- | ------------------------------------------------------------ | ----------- |
 | `entityMetadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据  |
 | `tableSet`       | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)  | -           |
 

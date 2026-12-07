@@ -18,8 +18,8 @@ Defined in: [rxio-plugin-search/src/core/search-engine.ts:77](https://github.com
 
 #### Parameters
 
-| Parameter | Type                                                                         |
-| --------- | ---------------------------------------------------------------------------- |
+| Parameter | Type                                                                           |
+| --------- | ------------------------------------------------------------------------------ |
 | `query`   | [`SearchEngineQuery`](/api/rxio-plugin-search/interfaces/SearchEngineQuery.md) |
 
 #### Returns

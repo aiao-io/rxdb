@@ -30,8 +30,8 @@ Defined in: [v2/negotiation-panel.ts:48](https://github.com/aiao-io/rxio/blob/16
 
 #### Parameters
 
-| Parameter | Type                                                                                                  |
-| --------- | ----------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------- |
 | `message` | [`DevToolsPanelNegotiationMessage`](/api/rxio-devtools/type-aliases/DevToolsPanelNegotiationMessage.md) |
 
 #### Returns

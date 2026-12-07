@@ -10,8 +10,8 @@ Defined in: [rxio/src/system/active-branch-guard.ts:351](https://github.com/aiao
 
 ## Parameters
 
-| Parameter  | Type                                                                     | Description                          |
-| ---------- | ------------------------------------------------------------------------ | ------------------------------------ |
+| Parameter  | Type                                                                       | Description                          |
+| ---------- | -------------------------------------------------------------------------- | ------------------------------------ |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)       | 迁移那个事务的执行器                 |
 | `host`     | [`ActiveBranchEntityHost`](/api/rxio/interfaces/ActiveBranchEntityHost.md) | 需要新建 `main` 时用来 `instantiate` |
 

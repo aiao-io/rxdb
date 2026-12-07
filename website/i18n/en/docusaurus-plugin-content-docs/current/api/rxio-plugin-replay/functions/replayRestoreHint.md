@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-replay/src/restore.ts:27](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type                                                                                     | Description                       |
-| --------- | ---------------------------------------------------------------------------------------- | --------------------------------- |
+| Parameter | Type                                                                                       | Description                       |
+| --------- | ------------------------------------------------------------------------------------------ | --------------------------------- |
 | `reason`  | [`ReplayRestoreRejection`](/api/rxio-plugin-replay/type-aliases/ReplayRestoreRejection.md) | `ReplayRestoreResult` 的 `reason` |
 
 ## Returns

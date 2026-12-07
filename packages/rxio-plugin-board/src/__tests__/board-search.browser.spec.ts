@@ -1,6 +1,11 @@
 import type { RxDB, UUID } from '@aiao/rxio';
 import { sqliteWasmFactory } from '@aiao/rxio-adapter-sqlite-wasm/testing';
-import { rxDBPluginSearch, type RxDBPluginSearch, type SearchHandle, type SearchResult } from '@aiao/rxio-plugin-search';
+import {
+  rxDBPluginSearch,
+  type RxDBPluginSearch,
+  type SearchHandle,
+  type SearchResult
+} from '@aiao/rxio-plugin-search';
 import { filter, firstValueFrom, take, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 

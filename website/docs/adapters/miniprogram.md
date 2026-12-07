@@ -18,7 +18,7 @@
 | 数据量   | VFS 会把整个数据库文件缓冲在内存中，当前只适合约 10 MB 内的兼容性验证，不适用于大数据量场景                                                                                                                                  |
 | 配额     | 与内存缓冲分开算。抖音用户目录总共约 10 MB（iOS 实测一次最多写入 9 MiB），库文件、`-journal` 与每库 128 KiB 的回滚余量共用；写满时事务以 `SQLITE_FULL` 失败，平台原文在 `cause` 链上，已提交的数据重开仍在                   |
 | 随机源   | 由 `wx.getRandomValues` / `tt.getRandomValues` / 支付宝 Worker 里的 `crypto.getRandomValues` 预取 64 KiB 随机池并在见底前后台补给；补给失败且余量耗尽时抛错，**任何情况下都不降级**到 `Math.random`                          |
-| 全文搜索 | wasm 已编入 FTS5，可直接写 SQL 虚拟表；但 `@aiao/rxio-plugin-search` 尚未放行本适配器                                                                                                                                          |
+| 全文搜索 | wasm 已编入 FTS5，可直接写 SQL 虚拟表；但 `@aiao/rxio-plugin-search` 尚未放行本适配器                                                                                                                                        |
 
 :::
 
@@ -82,7 +82,10 @@ async function createDatabase() {
   const runtime = await import('@aiao/rxio-adapter-miniprogram/runtime');
   await runtime.prepareMiniProgramRuntime(wx);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rxio'), import('@aiao/rxio-adapter-miniprogram')]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([
+    import('@aiao/rxio'),
+    import('@aiao/rxio-adapter-miniprogram')
+  ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   const database = new rxdbPackage.RxDB({
     dbName: 'todo',
@@ -124,7 +127,10 @@ async function createDatabase() {
   const host = runtime.createDouyinMiniProgramHost(tt, { runtimeGlobal });
   await runtime.prepareMiniProgramHostRuntime(host);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rxio'), import('@aiao/rxio-adapter-miniprogram')]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([
+    import('@aiao/rxio'),
+    import('@aiao/rxio-adapter-miniprogram')
+  ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   const database = new rxdbPackage.RxDB({/* 同微信 */});
 
@@ -193,7 +199,10 @@ async function createDatabase() {
   // 检查 WebAssembly、补 BigInt 与 queueMicrotask、经 Worker 取随机数
   await runtime.prepareMiniProgramHostRuntime(host);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rxio'), import('@aiao/rxio-adapter-miniprogram')]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([
+    import('@aiao/rxio'),
+    import('@aiao/rxio-adapter-miniprogram')
+  ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   // webAssembly 为 undefined 时上面的引导已报 logic-layer-webassembly 缺失，到不了这里
   const wasmRuntime = adapterPackage.createAlipayWasmRuntime(my, webAssembly!);

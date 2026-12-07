@@ -425,8 +425,8 @@ Defined in: [rxio-model-angular/src/query-builder/query-rule/query-rule.componen
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                              |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `where`   | \| [`QueryBuilderRuleGroup`](/api/rxio-model-angular/interfaces/QueryBuilderRuleGroup.md)&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `undefined` |
 
 #### Returns

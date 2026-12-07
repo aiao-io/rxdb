@@ -11,8 +11,8 @@ Defined in: [preferences/drawer-model.ts:163](https://github.com/aiao-io/rxio/bl
 
 ## Parameters
 
-| Parameter | Type                                                               | Description                    |
-| --------- | ------------------------------------------------------------------ | ------------------------------ |
+| Parameter | Type                                                                 | Description                    |
+| --------- | -------------------------------------------------------------------- | ------------------------------ |
 | `input`   | [`DrawerModelInput`](/api/rxio-admin/interfaces/DrawerModelInput.md) | 偏好、偏好项、翻译与写入函数。 |
 
 ## Returns

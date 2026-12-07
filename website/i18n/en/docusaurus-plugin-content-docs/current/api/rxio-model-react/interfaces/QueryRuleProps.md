@@ -58,10 +58,10 @@ Defined in: [rxio-model-react/src/query-builder/query-rule/query-rule.tsx:34](ht
 
 #### Parameters
 
-| Parameter       | Type                                                                                                                        |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Parameter       | Type                                                                                                                          |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `event`         | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRuleWithWhere`](/api/rxio-model-react/type-aliases/UIRuleWithWhere.md)&gt;; \} |
-| `event.id`      | `string`                                                                                                                    |
+| `event.id`      | `string`                                                                                                                      |
 | `event.updates` | `Partial`&lt;[`UIRuleWithWhere`](/api/rxio-model-react/type-aliases/UIRuleWithWhere.md)&gt;                                   |
 
 #### Returns

@@ -1,4 +1,8 @@
-import { PropertyType, transitionMetadata as createEntityMetadata, type EntityPropertyMetadataOptions } from '@aiao/rxio';
+import {
+  PropertyType,
+  transitionMetadata as createEntityMetadata,
+  type EntityPropertyMetadataOptions
+} from '@aiao/rxio';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Project, SourceFile, type OptionalKind, type PropertyDeclarationStructure } from '../core/ts-morph-browser.js';
 import { generateEntityProperties } from '../generators/entity-properties.js';

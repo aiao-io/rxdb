@@ -1,4 +1,10 @@
-import { moveVisibleWidget, PINNED_WIDGETS, toggleWidgetHidden, visibleWidgets, type WidgetKey } from '@aiao/rxio-admin';
+import {
+  moveVisibleWidget,
+  PINNED_WIDGETS,
+  toggleWidgetHidden,
+  visibleWidgets,
+  type WidgetKey
+} from '@aiao/rxio-admin';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { LucideDynamicIcon, LucideEye, LucideEyeOff, LucideGripVertical } from '@lucide/angular';
 import { injectAdminShell, injectAdminStore, injectAdminText } from '../context';

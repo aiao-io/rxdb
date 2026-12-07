@@ -12,8 +12,8 @@ Defined in: [rxio-model/src/query-builder/utils/schema-factory.ts:40](https://gi
 
 ## Parameters
 
-| Parameter  | Type                                                                     | Description     |
-| ---------- | ------------------------------------------------------------------------ | --------------- |
+| Parameter  | Type                                                                       | Description     |
+| ---------- | -------------------------------------------------------------------------- | --------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)               | RxDB 实体元数据 |
 | `options?` | [`SchemaParserOptions`](/api/rxio-model/interfaces/SchemaParserOptions.md) | 解析器选项      |
 

@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/entity-form/headless.d.ts:136](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------- |
 | `options` | [`EntityFormControllerOptions`](/api/rxio-model-vue/interfaces/EntityFormControllerOptions.md) |
 
 ## Returns

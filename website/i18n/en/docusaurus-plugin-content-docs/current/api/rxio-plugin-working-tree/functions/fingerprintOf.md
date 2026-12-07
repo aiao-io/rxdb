@@ -10,10 +10,10 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:120](h
 
 ## Parameters
 
-| Parameter   | Type                                                                                                 | Description      |
-| ----------- | ---------------------------------------------------------------------------------------------------- | ---------------- |
+| Parameter   | Type                                                                                                   | Description      |
+| ----------- | ------------------------------------------------------------------------------------------------------ | ---------------- |
 | `operation` | [`WorkingTreeEntryOperation`](/api/rxio-plugin-working-tree/type-aliases/WorkingTreeEntryOperation.md) | 折叠后的操作     |
-| `patch`     | `Record`&lt;`string`, `unknown`&gt; \| `null`                                                        | 折叠后的正向补丁 |
+| `patch`     | `Record`&lt;`string`, `unknown`&gt; \| `null`                                                          | 折叠后的正向补丁 |
 
 ## Returns
 

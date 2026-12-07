@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:47](ht
 
 ## Parameters
 
-| Parameter    | Type                                                                           | Description                                            |
-| ------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| Parameter    | Type                                                                             | Description                                            |
+| ------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `type`       | [`PropertyType`](/api/rxio-model-react/type-aliases/PropertyType.md)             | 字段类型                                               |
 | `operators?` | [`OperatorDefinition`](/api/rxio-model-react/interfaces/OperatorDefinition.md)[] | 操作符定义列表（默认使用内置操作符 DEFAULT_OPERATORS） |
 

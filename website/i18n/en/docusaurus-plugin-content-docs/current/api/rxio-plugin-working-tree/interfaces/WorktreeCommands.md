@@ -18,9 +18,9 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:84](http
 
 #### Parameters
 
-| Parameter  | Type                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------ |
-| `branchId` | `string`                                                                             |
+| Parameter  | Type                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------- |
+| `branchId` | `string`                                                                               |
 | `options?` | [`WorktreeAddOptions`](/api/rxio-plugin-working-tree/interfaces/WorktreeAddOptions.md) |
 
 #### Returns
@@ -117,8 +117,8 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:78](http
 
 #### Parameters
 
-| Parameter  | Type                                                                                   |
-| ---------- | -------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------- |
 | `target`   | [`WorktreeTarget`](/api/rxio-plugin-working-tree/type-aliases/WorktreeTarget.md)         |
 | `options?` | [`WorktreeOpenOptions`](/api/rxio-plugin-working-tree/interfaces/WorktreeOpenOptions.md) |
 

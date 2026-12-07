@@ -10,8 +10,8 @@ Defined in: [rxio-angular/src/rxio.provider.ts:128](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type                                                       | Description                               |
-| --------- | ---------------------------------------------------------- | ----------------------------------------- |
+| Parameter | Type                                                         | Description                               |
+| --------- | ------------------------------------------------------------ | ----------------------------------------- |
 | `source`  | [`RxDBSource`](/api/rxio-angular/type-aliases/RxDBSource.md) | 数据库实例、Promise，或返回二者之一的工厂 |
 
 ## Returns

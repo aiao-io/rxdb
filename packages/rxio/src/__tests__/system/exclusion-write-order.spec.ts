@@ -8,8 +8,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { Entity, EntityBase, PropertyType, SyncType, type EntityType, type RxDBMutationsMap } from '../../index.js';
-import { getEntityMetadata } from '../../rxio-utils.js';
 import { RxDB } from '../../RxDB.js';
+import { getEntityMetadata } from '../../rxio-utils.js';
 import {
   isExclusionNarrowingUpdate,
   orderExclusionUpdates,

@@ -25,13 +25,13 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:343](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter           | Type                                                                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `message`           | `string`                                                                                                                                                |
+| Parameter           | Type                                                                                                                                                      |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `message`           | `string`                                                                                                                                                  |
 | `details`           | \{ `entity`: `string`; `field`: `string`; `namespace`: `string`; `rule`: [`RelationResolutionRule`](/api/rxio/type-aliases/RelationResolutionRule.md); \} |
-| `details.entity`    | `string`                                                                                                                                                |
-| `details.field`     | `string`                                                                                                                                                |
-| `details.namespace` | `string`                                                                                                                                                |
+| `details.entity`    | `string`                                                                                                                                                  |
+| `details.field`     | `string`                                                                                                                                                  |
+| `details.namespace` | `string`                                                                                                                                                  |
 | `details.rule`      | [`RelationResolutionRule`](/api/rxio/type-aliases/RelationResolutionRule.md)                                                                              |
 
 #### Returns

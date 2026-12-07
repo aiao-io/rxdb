@@ -12,8 +12,8 @@ Defined in: [rxio-adapter-miniprogram/src/host.ts:181](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type                                                                                               |
-| --------- | -------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                 |
+| --------- | ---------------------------------------------------------------------------------------------------- |
 | `options` | [`MiniProgramHostSelection`](/api/rxio-adapter-miniprogram/type-aliases/MiniProgramHostSelection.md) |
 
 ## Returns

@@ -16,18 +16,18 @@ Defined in: [rxio-adapter-pglite/src/table/create\_tables\_sql.ts:193](https://g
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter     | Type                                                                       | Description            |
-| ------------- | -------------------------------------------------------------------------- | ---------------------- |
+| Parameter     | Type                                                                         | Description            |
+| ------------- | ---------------------------------------------------------------------------- | ---------------------- |
 | `adapter`     | [`RxDBAdapterPGlite`](/api/rxio-adapter-pglite/classes/RxDBAdapterPGlite.md) | PGlite 适配器实例      |
 | `tableSet`    | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)                  | -                      |
-| `EntityTypes` | `T`[]                                                                      | 实体类型数组           |
-| `entities?`   | `InstanceType`&lt;`T`&gt;[]                                                | 可选的初始数据实体数组 |
+| `EntityTypes` | `T`[]                                                                        | 实体类型数组           |
+| `entities?`   | `InstanceType`&lt;`T`&gt;[]                                                  | 可选的初始数据实体数组 |
 
 ## Returns
 

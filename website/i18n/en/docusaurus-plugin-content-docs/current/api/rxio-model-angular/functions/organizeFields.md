@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/query-builder/utils/metadata-field-extractor.d.ts:1
 
 ## Parameters
 
-| Parameter | Type                                                                   | Description    |
-| --------- | ---------------------------------------------------------------------- | -------------- |
+| Parameter | Type                                                                     | Description    |
+| --------- | ------------------------------------------------------------------------ | -------------- |
 | `fields`  | [`FieldMetadata`](/api/rxio-model-angular/interfaces/FieldMetadata.md)[] | 字段元数据列表 |
 
 ## Returns

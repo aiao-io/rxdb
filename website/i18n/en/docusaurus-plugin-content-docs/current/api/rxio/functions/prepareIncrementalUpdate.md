@@ -20,15 +20,15 @@ Defined in: [rxio/src/query/merge-update.utils.ts:289](https://github.com/aiao-i
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Default type |
-| ---------------------------------------------------------------------------------------------- | ------------ |
+| Type Parameter                                                                                   | Default type |
+| ------------------------------------------------------------------------------------------------ | ------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | -            |
-| <a id="type-parameter-rt"></a> `RT`                                                            | `unknown`    |
+| <a id="type-parameter-rt"></a> `RT`                                                              | `unknown`    |
 
 ## Parameters
 
-| Parameter | Type                                                                                                    | Description                                               |
-| --------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Parameter | Type                                                                                                      | Description                                               |
+| --------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | `task`    | [`QueryTask`](/api/rxio/classes/QueryTask.md)&lt;`T`, `RT`&gt;                                            | 正在合并的查询任务；`task.options.where` 为空时视为全匹配 |
 | `data`    | [`RxDBEntityLocalUpdatedEventData`](/api/rxio/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] | 本批本地 UPDATE 事件                                      |
 

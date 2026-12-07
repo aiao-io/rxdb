@@ -17,10 +17,10 @@ Defined in: [rxio/src/system/system-repositories.ts:114](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type                              | Description                                                                                        |
-| --------- | --------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md) | RxDB 实例                                                                                          |
-| `until?`  | `Observable`&lt;`unknown`&gt;     | 可选：发出时放弃等待并抛 [RxDBError](/api/rxio/classes/RxDBError.md)（例如调用方的连接纪元已经结束） |
+| Parameter | Type                                | Description                                                                                          |
+| --------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md) | RxDB 实例                                                                                            |
+| `until?`  | `Observable`&lt;`unknown`&gt;       | 可选：发出时放弃等待并抛 [RxDBError](/api/rxio/classes/RxDBError.md)（例如调用方的连接纪元已经结束） |
 
 ## Returns
 

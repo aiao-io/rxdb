@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:512](https://github
 
 ## Parameters
 
-| Parameter        | Type                                                                                     | Description                                |
-| ---------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Parameter        | Type                                                                                       | Description                                |
+| ---------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------ |
 | `adapter`        | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)  | 适配器                                     |
 | `entityMetadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                               | 要查询的 Entity 的 metadata                |
 | `ruleGroup`      | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)                                         | 查询条件                                   |

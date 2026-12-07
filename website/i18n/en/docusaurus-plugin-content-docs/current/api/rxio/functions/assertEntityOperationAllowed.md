@@ -10,8 +10,8 @@ Defined in: [rxio/src/entity/entity-permissions.ts:245](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter    | Type                                                         | Description  |
-| ------------ | ------------------------------------------------------------ | ------------ |
+| Parameter    | Type                                                           | Description  |
+| ------------ | -------------------------------------------------------------- | ------------ |
 | `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)           | 被写的实体类 |
 | `operation`  | [`EntityOperation`](/api/rxio/type-aliases/EntityOperation.md) | 写操作       |
 

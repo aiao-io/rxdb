@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/entity-table/vtable/table-clipboard.d.ts:34](https:
 
 ## Parameters
 
-| Parameter   | Type                                                                         | Description    |
-| ----------- | ---------------------------------------------------------------------------- | -------------- |
+| Parameter   | Type                                                                           | Description    |
+| ----------- | ------------------------------------------------------------------------------ | -------------- |
 | `clipboard` | [`ClipboardContent`](/api/rxio-model-angular/type-aliases/ClipboardContent.md) | 内部剪贴板内容 |
 
 ## Returns

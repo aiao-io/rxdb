@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-encrypted/src/envelope.ts:115](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
+| Parameter | Type                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
 | `env`     | [`CryptoEnvelope`](/api/rxio-adapter-encrypted/interfaces/CryptoEnvelope.md) |
 
 ## Returns

@@ -12,11 +12,11 @@ Defined in: [rxio/src/sync-contract/sync-record-utils.ts:50](https://github.com/
 
 ## Parameters
 
-| Parameter   | Type                                                      | Default value           | Description                                                                   |
-| ----------- | --------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------- |
+| Parameter   | Type                                                        | Default value           | Description                                                                   |
+| ----------- | ----------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------- |
 | `rxdb`      | [`RxDB`](/api/rxio/classes/RxDB.md)                         | `undefined`             | RxDB 实例                                                                     |
-| `namespace` | `string`                                                  | `undefined`             | 命名空间                                                                      |
-| `entity`    | `string`                                                  | `undefined`             | 实体名                                                                        |
+| `namespace` | `string`                                                    | `undefined`             | 命名空间                                                                      |
+| `entity`    | `string`                                                    | `undefined`             | 实体名                                                                        |
 | `tableSet?` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md) | `rxdb.worktreeTableSet` | 按哪一套表持有的分支找记录，缺省是本实例挂的那套；QueryCache 出站队列传主表集 |
 
 ## Returns

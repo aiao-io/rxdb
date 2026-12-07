@@ -13,8 +13,8 @@ Defined in: [rxio-plugin-p2p/src/discovery.ts:93](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
 | `record`  | [`P2PManifestRecord`](/api/rxio-plugin-p2p/interfaces/P2PManifestRecord.md) |
 
 ## Returns

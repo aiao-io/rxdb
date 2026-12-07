@@ -10,15 +10,15 @@ Defined in: [rxio-vue/src/hooks.ts:271](https://github.com/aiao-io/rxio/blob/167
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                    | Description          |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `EntityType` | `T`                                                                                                                                                     | 实体类               |
+| Parameter    | Type                                                                                                                                                        | Description          |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `EntityType` | `T`                                                                                                                                                         | 实体类               |
 | `options`    | [`UseOptions`](/api/rxio-vue/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"getOptions"`&gt;&gt; | 实体的 ID 或选项对象 |
 
 ## Returns

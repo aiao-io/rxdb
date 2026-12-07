@@ -14,14 +14,14 @@ Defined in: [rxio-adapter-sqlite/src/sqlite-official.interface.ts:45](https://gi
 
 ## Type Parameters
 
-| Type Parameter                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`RepositoryBase`](/api/rxio/classes/RepositoryBase.md)&lt;`AnyEntityType`&gt; |
 
 ## Parameters
 
-| Parameter    | Type                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------- |
+| Parameter    | Type                                                                                    |
+| ------------ | --------------------------------------------------------------------------------------- |
 | `adapter`    | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite/interfaces/RxDBAdapterSqliteBase.md) |
 | `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)                                    |
 

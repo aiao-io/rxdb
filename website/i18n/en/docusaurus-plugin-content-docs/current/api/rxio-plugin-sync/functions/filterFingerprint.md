@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.ts:332](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type                                                            | Description                            |
-| --------- | --------------------------------------------------------------- | -------------------------------------- |
+| Parameter | Type                                                              | Description                            |
+| --------- | ----------------------------------------------------------------- | -------------------------------------- |
 | `filter`  | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md) \| `undefined` | 实体同步规则；没有规则时为 `undefined` |
 
 ## Returns

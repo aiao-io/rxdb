@@ -10,8 +10,8 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:167]
 
 ## Parameters
 
-| Parameter           | Type                                                                   |
-| ------------------- | ---------------------------------------------------------------------- |
+| Parameter           | Type                                                                     |
+| ------------------- | ------------------------------------------------------------------------ |
 | `__namedParameters` | [`QueryGroupProps`](/api/rxio-model-react/interfaces/QueryGroupProps.md) |
 
 ## Returns

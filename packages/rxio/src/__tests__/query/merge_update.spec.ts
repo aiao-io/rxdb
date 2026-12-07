@@ -6,10 +6,10 @@ import query_merge_update_cache_impl from '../../query/merge_update.js';
 import type { CountOptions, FindAllOptions } from '../../repository/query-options.interface.js';
 import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { QueryTask } from '../../repository/QueryTask.js';
+import { RxDBError } from '../../RxDBError.js';
 import type { RxDBEntityLocalUpdatedEventData } from '../../rxio-events.js';
 import { getEntityMetadata } from '../../rxio-utils.js';
 import { STATUS } from '../../rxio.private.js';
-import { RxDBError } from '../../RxDBError.js';
 import {
   collectEmissions,
   createHarnessQueryTask,

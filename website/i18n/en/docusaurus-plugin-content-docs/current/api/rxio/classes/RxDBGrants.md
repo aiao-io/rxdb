@@ -47,8 +47,8 @@ Defined in: [rxio/src/grants/grants.ts:120](https://github.com/aiao-io/rxio/blob
 
 #### Parameters
 
-| Parameter | Type                              | Description |
-| --------- | --------------------------------- | ----------- |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md) | 所属实例    |
 
 #### Returns
@@ -101,8 +101,8 @@ Defined in: [rxio/src/grants/grants.ts:165](https://github.com/aiao-io/rxio/blob
 
 #### Parameters
 
-| Parameter | Type                                                                                                      | Description          |
-| --------- | --------------------------------------------------------------------------------------------------------- | -------------------- |
+| Parameter | Type                                                                                                        | Description          |
+| --------- | ----------------------------------------------------------------------------------------------------------- | -------------------- |
 | `adapter` | `Pick`&lt;[`RxDBAdapterLocalBase`](/api/rxio/classes/RxDBAdapterLocalBase.md), `"bootstrapTransaction"`&gt; | 正在引导的本地适配器 |
 
 #### Returns
@@ -188,8 +188,8 @@ Defined in: [rxio/src/grants/grants.ts:135](https://github.com/aiao-io/rxio/blob
 
 #### Parameters
 
-| Parameter | Type                                                      | Description                                        |
-| --------- | --------------------------------------------------------- | -------------------------------------------------- |
+| Parameter | Type                                                        | Description                                        |
+| --------- | ----------------------------------------------------------- | -------------------------------------------------- |
 | `grants`  | readonly [`RxDBGrant`](/api/rxio/interfaces/RxDBGrant.md)[] | 调用者在各作用域上的权限；同一作用域出现多次时合并 |
 
 #### Returns

@@ -4,6 +4,7 @@ import { EntityBase } from '../entity/entity-base.js';
 import { Entity } from '../entity/entity.decorator.js';
 import { EntityType, RelationEntitiesObservable } from '../entity/entity.interface.js';
 import { PropertyType, RelationKind, SyncType } from '../entity/metadata-options.interface.js';
+import { RxDB } from '../RxDB.js';
 import { AdapterFactory, IRxDBAdapter } from '../rxio-adapter.js';
 import {
   ENTITY_LOCAL_CREATE_EVENT,
@@ -15,7 +16,6 @@ import {
   TransactionRollbackEvent
 } from '../rxio-events.js';
 import { RxDBOptions } from '../rxio.interface.js';
-import { RxDB } from '../RxDB.js';
 import { RxDBMigration } from '../system/migration.js';
 import { RXIO_DB_NAME_SUFFIX } from '../version.js';
 import { registerRxDBTeardown } from './fixtures/rxio-lifecycle.js';

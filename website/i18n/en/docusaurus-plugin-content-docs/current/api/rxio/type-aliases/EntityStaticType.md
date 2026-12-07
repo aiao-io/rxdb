@@ -12,7 +12,7 @@ Defined in: [rxio/src/entity/entity.interface.ts:87](https://github.com/aiao-io/
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
-| <a id="type-parameter-k"></a> `K` _extends_ `PropertyKey`                                      |
+| <a id="type-parameter-k"></a> `K` _extends_ `PropertyKey`                                        |

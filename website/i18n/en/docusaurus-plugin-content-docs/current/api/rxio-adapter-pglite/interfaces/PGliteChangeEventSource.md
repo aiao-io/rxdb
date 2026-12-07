@@ -23,8 +23,8 @@ Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:351](https://github.com/aia
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                    |
-| --------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rxio-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
@@ -50,8 +50,8 @@ Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:352](https://github.com/aia
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                      |
-| ----------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-1"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rxio-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters

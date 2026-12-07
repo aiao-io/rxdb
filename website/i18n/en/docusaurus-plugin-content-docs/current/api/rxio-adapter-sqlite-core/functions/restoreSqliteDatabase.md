@@ -10,9 +10,9 @@ Defined in: [rxio-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:726]
 
 ## Parameters
 
-| Parameter | Type                                                                                     | Description        |
-| --------- | ---------------------------------------------------------------------------------------- | ------------------ |
-| `source`  | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                            | 归档字节流         |
+| Parameter | Type                                                                                       | Description        |
+| --------- | ------------------------------------------------------------------------------------------ | ------------------ |
+| `source`  | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                              | 归档字节流         |
 | `input`   | [`SqliteRestoreInput`](/api/rxio-adapter-sqlite-core/interfaces/SqliteRestoreInput.md)     | adapter 上下文     |
 | `options` | [`SqliteRestoreOptions`](/api/rxio-adapter-sqlite-core/interfaces/SqliteRestoreOptions.md) | 取消信号与阶段回调 |
 

@@ -10,10 +10,10 @@ Defined in: [rxio/src/repository/QueryTask.ts:38](https://github.com/aiao-io/rxi
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
-| <a id="type-parameter-rt"></a> `RT`                                                            |
+| <a id="type-parameter-rt"></a> `RT`                                                              |
 
 ## Properties
 
@@ -99,9 +99,9 @@ Defined in: [rxio/src/repository/QueryTask.ts:90](https://github.com/aiao-io/rxi
 
 #### Parameters
 
-| Parameter  | Type                                                         |
-| ---------- | ------------------------------------------------------------ |
-| `cacheKey` | `string`                                                     |
+| Parameter  | Type                                                           |
+| ---------- | -------------------------------------------------------------- |
+| `cacheKey` | `string`                                                       |
 | `task`     | [`QueryTask`](/api/rxio/classes/QueryTask.md)&lt;`T`, `RT`&gt; |
 
 #### Returns
@@ -127,9 +127,9 @@ Defined in: [rxio/src/repository/QueryTask.ts:99](https://github.com/aiao-io/rxi
 
 #### Parameters
 
-| Parameter  | Type                                                         |
-| ---------- | ------------------------------------------------------------ |
-| `cacheKey` | `string`                                                     |
+| Parameter  | Type                                                           |
+| ---------- | -------------------------------------------------------------- |
+| `cacheKey` | `string`                                                       |
 | `task`     | [`QueryTask`](/api/rxio/classes/QueryTask.md)&lt;`T`, `RT`&gt; |
 
 #### Returns
@@ -207,8 +207,8 @@ Defined in: [rxio/src/repository/QueryTask.ts:81](https://github.com/aiao-io/rxi
 
 #### Parameters
 
-| Parameter | Type                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------- |
 | `data`    | [`RxDBEntityLocalEventData`](/api/rxio/type-aliases/RxDBEntityLocalEventData.md)&lt;`T`&gt; |
 
 #### Returns

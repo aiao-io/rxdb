@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-miniprogram/src/loader.ts:39](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                                                     | Description                                                                  |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                       | Description                                                                  |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `options` | `Pick`&lt;[`WaSqliteMiniProgramOptions`](/api/rxio-adapter-miniprogram/interfaces/WaSqliteMiniProgramOptions.md), `"moduleFactory"` \| `"wasmPath"` \| `"wasmRuntime"`&gt; | 模块工厂、wasm 路径与 WASM 运行时                                            |
 | `host`    | [`MiniProgramWasmHost`](/api/rxio-adapter-miniprogram/type-aliases/MiniProgramWasmHost.md)                                                                                 | 宿主：`wasmRuntimeName` 用于报错，`defaultWasmPath` 在未传 `wasmPath` 时使用 |
 

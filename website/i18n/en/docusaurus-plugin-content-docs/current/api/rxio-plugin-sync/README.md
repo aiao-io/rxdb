@@ -113,8 +113,8 @@ await rxdb.syncManager.sync();
 
 ## Classes
 
-| Class                                                                                         | Description                                                                  |
-| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Class                                                                                           | Description                                                                  |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | [IdentityMismatchError](/api/rxio-plugin-sync/classes/IdentityMismatchError.md)                 | 本地库绑定的身份与当前会话的身份对不上                                       |
 | [RemoteBackendMismatchError](/api/rxio-plugin-sync/classes/RemoteBackendMismatchError.md)       | 远端身份与本地同步记录所属的远端对不上                                       |
 | [RxDBBucketCleanupBlockedError](/api/rxio-plugin-sync/classes/RxDBBucketCleanupBlockedError.md) | 分区清理时有本地行删不掉：本地别的行还经外键引用着它们（US-033）             |
@@ -126,32 +126,32 @@ await rxdb.syncManager.sync();
 
 ## Interfaces
 
-| Interface                                                                                              | Description                                                                                                                               |
-| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| [BulkSyncOptions](/api/rxio-plugin-sync/interfaces/BulkSyncOptions.md)                                   | 批量同步选项                                                                                                                              |
-| [BulkSyncResult](/api/rxio-plugin-sync/interfaces/BulkSyncResult.md)                                     | 批量同步结果                                                                                                                              |
-| [CheckRepositoryUpdatesResult](/api/rxio-plugin-sync/interfaces/CheckRepositoryUpdatesResult.md)         | 仓库更新检查结果。                                                                                                                        |
-| [CleanupExpiredOptions](/api/rxio-plugin-sync/interfaces/CleanupExpiredOptions.md)                       | 过期数据清理选项                                                                                                                          |
-| [CleanupExpiredResult](/api/rxio-plugin-sync/interfaces/CleanupExpiredResult.md)                         | 过期数据清理结果                                                                                                                          |
-| [DependencyCycle](/api/rxio-plugin-sync/interfaces/DependencyCycle.md)                                   | 外键成的环（强连通分量，US-038）                                                                                                          |
-| [DependencyForeignKey](/api/rxio-plugin-sync/interfaces/DependencyForeignKey.md)                         | 依赖图上的一条外键：`from` 的 `properties` 指向 `to`                                                                                      |
-| [GetAllRepositorySyncStatusFilter](/api/rxio-plugin-sync/interfaces/GetAllRepositorySyncStatusFilter.md) | getAllRepositorySyncStatus 的过滤选项                                                                                                     |
-| [PendingChangeCountAdapter](/api/rxio-plugin-sync/interfaces/PendingChangeCountAdapter.md)               | 一次数清多个仓库待拉数的远端适配器（US-236），可选能力                                                                                    |
-| [PendingChangeProbe](/api/rxio-plugin-sync/interfaces/PendingChangeProbe.md)                             | 待拉数探针：一个仓库（分区实体细到一个区）在游标之后、不是本库推上去的日志条数（US-236）                                                  |
-| [QueryCacheOutboxFailure](/api/rxio-plugin-sync/interfaces/QueryCacheOutboxFailure.md)                   | 一次重放失败。                                                                                                                            |
+| Interface                                                                                                | Description                                                                                                                                 |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| [BulkSyncOptions](/api/rxio-plugin-sync/interfaces/BulkSyncOptions.md)                                   | 批量同步选项                                                                                                                                |
+| [BulkSyncResult](/api/rxio-plugin-sync/interfaces/BulkSyncResult.md)                                     | 批量同步结果                                                                                                                                |
+| [CheckRepositoryUpdatesResult](/api/rxio-plugin-sync/interfaces/CheckRepositoryUpdatesResult.md)         | 仓库更新检查结果。                                                                                                                          |
+| [CleanupExpiredOptions](/api/rxio-plugin-sync/interfaces/CleanupExpiredOptions.md)                       | 过期数据清理选项                                                                                                                            |
+| [CleanupExpiredResult](/api/rxio-plugin-sync/interfaces/CleanupExpiredResult.md)                         | 过期数据清理结果                                                                                                                            |
+| [DependencyCycle](/api/rxio-plugin-sync/interfaces/DependencyCycle.md)                                   | 外键成的环（强连通分量，US-038）                                                                                                            |
+| [DependencyForeignKey](/api/rxio-plugin-sync/interfaces/DependencyForeignKey.md)                         | 依赖图上的一条外键：`from` 的 `properties` 指向 `to`                                                                                        |
+| [GetAllRepositorySyncStatusFilter](/api/rxio-plugin-sync/interfaces/GetAllRepositorySyncStatusFilter.md) | getAllRepositorySyncStatus 的过滤选项                                                                                                       |
+| [PendingChangeCountAdapter](/api/rxio-plugin-sync/interfaces/PendingChangeCountAdapter.md)               | 一次数清多个仓库待拉数的远端适配器（US-236），可选能力                                                                                      |
+| [PendingChangeProbe](/api/rxio-plugin-sync/interfaces/PendingChangeProbe.md)                             | 待拉数探针：一个仓库（分区实体细到一个区）在游标之后、不是本库推上去的日志条数（US-236）                                                    |
+| [QueryCacheOutboxFailure](/api/rxio-plugin-sync/interfaces/QueryCacheOutboxFailure.md)                   | 一次重放失败。                                                                                                                              |
 | [QueryCacheOutboxResult](/api/rxio-plugin-sync/interfaces/QueryCacheOutboxResult.md)                     | 一轮出站重放的结果，[flushQueryCacheOutbox](/api/rxio-plugin-sync/functions/flushQueryCacheOutbox.md) 的返回值。                            |
-| [RebindRemoteBackendResult](/api/rxio-plugin-sync/interfaces/RebindRemoteBackendResult.md)               | `SyncManager.rebindRemoteBackend()` 的结果                                                                                                |
-| [RepositorySyncStatus](/api/rxio-plugin-sync/interfaces/RepositorySyncStatus.md)                         | 仓库同步状态                                                                                                                              |
+| [RebindRemoteBackendResult](/api/rxio-plugin-sync/interfaces/RebindRemoteBackendResult.md)               | `SyncManager.rebindRemoteBackend()` 的结果                                                                                                  |
+| [RepositorySyncStatus](/api/rxio-plugin-sync/interfaces/RepositorySyncStatus.md)                         | 仓库同步状态                                                                                                                                |
 | [ScopedEntitySyncInfo](/api/rxio-plugin-sync/interfaces/ScopedEntitySyncInfo.md)                         | 实体在远端的登记信息：[ScopedSyncAdapter.getEntitySyncInfo](/api/rxio-plugin-sync/interfaces/ScopedSyncAdapter.md#getentitysyncinfo) 的答案 |
-| [ScopedSyncAdapter](/api/rxio-plugin-sync/interfaces/ScopedSyncAdapter.md)                               | 按授权分区只读同步（US-033）需要远端适配器提供的协议                                                                                      |
-| [ScopedSyncIdentitySource](/api/rxio-plugin-sync/interfaces/ScopedSyncIdentitySource.md)                 | 能报告「本地库该绑定给谁」的远端适配器                                                                                                    |
+| [ScopedSyncAdapter](/api/rxio-plugin-sync/interfaces/ScopedSyncAdapter.md)                               | 按授权分区只读同步（US-033）需要远端适配器提供的协议                                                                                        |
+| [ScopedSyncIdentitySource](/api/rxio-plugin-sync/interfaces/ScopedSyncIdentitySource.md)                 | 能报告「本地库该绑定给谁」的远端适配器                                                                                                      |
 | [SyncBranchesResult](/api/rxio-plugin-sync/interfaces/SyncBranchesResult.md)                             | [SyncManager.syncBranches](/api/rxio-plugin-sync/interfaces/SyncManager.md#syncbranches) 一轮的结果。                                       |
-| [SyncManager](/api/rxio-plugin-sync/interfaces/SyncManager.md)                                           | 同步管理器                                                                                                                                |
+| [SyncManager](/api/rxio-plugin-sync/interfaces/SyncManager.md)                                           | 同步管理器                                                                                                                                  |
 
 ## Type Aliases
 
-| Type Alias                                                                                 | Description                                                          |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Type Alias                                                                                   | Description                                                          |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | [DependencyGraph](/api/rxio-plugin-sync/type-aliases/DependencyGraph.md)                     | 依赖图 键：`{namespace}:{entity}`。                                  |
 | [RxDBForeignKeyCycleReason](/api/rxio-plugin-sync/type-aliases/RxDBForeignKeyCycleReason.md) | 外键成环的仓库推拉不了的原因（US-038）                               |
 | [RxDBPluginSyncOptions](/api/rxio-plugin-sync/type-aliases/RxDBPluginSyncOptions.md)         | 本插件当前不接受任何选项                                             |
@@ -161,14 +161,14 @@ await rxdb.syncManager.sync();
 
 ## Variables
 
-| Variable                                                          | Description    |
-| ----------------------------------------------------------------- | -------------- |
+| Variable                                                            | Description    |
+| ------------------------------------------------------------------- | -------------- |
 | [rxDBPluginSync](/api/rxio-plugin-sync/variables/rxDBPluginSync.md) | 同步插件工厂。 |
 
 ## Functions
 
-| Function                                                                                  | Description                                                                                           |
-| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Function                                                                                    | Description                                                                                           |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | [canonicalize](/api/rxio-plugin-sync/functions/canonicalize.md)                             | 与键序无关的 JSON 编码                                                                                |
 | [countQueryCacheOutbox](/api/rxio-plugin-sync/functions/countQueryCacheOutbox.md)           | 数一遍所有 QueryCache 仓库在当前分支上还没推回远端的变更行。                                          |
 | [filterFingerprint](/api/rxio-plugin-sync/functions/filterFingerprint.md)                   | 实体同步规则的指纹：规则变了，分区进度要重建                                                          |

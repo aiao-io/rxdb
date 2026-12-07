@@ -10,9 +10,9 @@ Defined in: [rxio/src/trusted-write/trusted-write-scope.ts:98](https://github.co
 
 ## Parameters
 
-| Parameter     | Type                                                                       | Description                                          |
-| ------------- | -------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `scope`       | `object`                                                                   | 适配器实例（适配器级原语）或事务执行器（事务内原语） |
+| Parameter     | Type                                                                         | Description                                          |
+| ------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `scope`       | `object`                                                                     | 适配器实例（适配器级原语）或事务执行器（事务内原语） |
 | `declaration` | [`TrustedWriteDeclaration`](/api/rxio/interfaces/TrustedWriteDeclaration.md) | 与登记表同一行的三段身份                             |
 
 ## Returns

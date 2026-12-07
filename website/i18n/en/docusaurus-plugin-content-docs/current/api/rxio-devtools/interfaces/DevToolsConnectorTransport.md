@@ -71,10 +71,10 @@ Defined in: [connector-transport.ts:37](https://github.com/aiao-io/rxio/blob/167
 
 #### Parameters
 
-| Parameter   | Type                                                                                                          | Description                        |
-| ----------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Parameter   | Type                                                                                                            | Description                        |
+| ----------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | `message`   | [`DevToolsConnectorNegotiationMessage`](/api/rxio-devtools/type-aliases/DevToolsConnectorNegotiationMessage.md) | v1 或 v2 帧。                      |
-| `transfer?` | `Transferable`[]                                                                                              | 握手的私有端口（无端口宿主省略）。 |
+| `transfer?` | `Transferable`[]                                                                                                | 握手的私有端口（无端口宿主省略）。 |
 
 #### Returns
 

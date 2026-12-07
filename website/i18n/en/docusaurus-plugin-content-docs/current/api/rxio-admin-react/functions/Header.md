@@ -10,8 +10,8 @@ Defined in: [layout/header.tsx:147](https://github.com/aiao-io/rxio/blob/167a80d
 
 ## Parameters
 
-| Parameter | Type                                                           | Description    |
-| --------- | -------------------------------------------------------------- | -------------- |
+| Parameter | Type                                                             | Description    |
+| --------- | ---------------------------------------------------------------- | -------------- |
 | `props`   | [`HeaderProps`](/api/rxio-admin-react/interfaces/HeaderProps.md) | 菜单与扩展槽。 |
 
 ## Returns

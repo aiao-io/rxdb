@@ -10,12 +10,12 @@ Defined in: [catalog.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca1984
 
 ## Parameters
 
-| Parameter   | Type                                                                     |
-| ----------- | ------------------------------------------------------------------------ |
+| Parameter   | Type                                                                       |
+| ----------- | -------------------------------------------------------------------------- |
 | `messages`  | readonly [`CatalogMessage`](/api/rxio-i18n/interfaces/CatalogMessage.md)[] |
-| `locales`   | readonly `string`[]                                                      |
-| `namespace` | `string`                                                                 |
-| `key`       | `string`                                                                 |
+| `locales`   | readonly `string`[]                                                        |
+| `namespace` | `string`                                                                   |
+| `key`       | `string`                                                                   |
 
 ## Returns
 

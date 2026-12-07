@@ -16,8 +16,8 @@ Defined in: [rxio/src/rxio-events.ts:412](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter        | Type     | Description                                                                                         |
-| ---------------- | -------- | --------------------------------------------------------------------------------------------------- |
+| Parameter        | Type     | Description                                                                                           |
+| ---------------- | -------- | ----------------------------------------------------------------------------------------------------- |
 | `transactionId?` | `string` | 要回滚的事务身份，须与对应的 [TransactionBeginEvent](/api/rxio/classes/TransactionBeginEvent.md) 一致 |
 
 #### Returns

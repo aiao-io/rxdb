@@ -10,8 +10,8 @@ Defined in: [shell/root-binding.ts:21](https://github.com/aiao-io/rxio/blob/167a
 
 ## Parameters
 
-| Parameter | Type                                                     | Description    |
-| --------- | -------------------------------------------------------- | -------------- |
+| Parameter | Type                                                       | Description    |
+| --------- | ---------------------------------------------------------- | -------------- |
 | `layout`  | [`LayoutState`](/api/rxio-admin/interfaces/LayoutState.md) | 推导出的布局。 |
 
 ## Returns

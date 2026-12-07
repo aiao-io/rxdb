@@ -23,8 +23,8 @@ Defined in: [widgets/lock.ts:87](https://github.com/aiao-io/rxio/blob/167a80d18c
 
 #### Parameters
 
-| Parameter | Type                                                                         | Description          |
-| --------- | ---------------------------------------------------------------------------- | -------------------- |
+| Parameter | Type                                                                           | Description          |
+| --------- | ------------------------------------------------------------------------------ | -------------------- |
 | `options` | [`LockControllerOptions`](/api/rxio-admin/interfaces/LockControllerOptions.md) | 存储、哈希器与宿主。 |
 
 #### Returns

@@ -10,8 +10,8 @@ Defined in: [rxio/src/rxio-adapter.ts:163](https://github.com/aiao-io/rxio/blob/
 
 ## Parameters
 
-| Parameter  | Type                                                               |
-| ---------- | ------------------------------------------------------------------ |
+| Parameter  | Type                                                                 |
+| ---------- | -------------------------------------------------------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) |
 
 ## Returns

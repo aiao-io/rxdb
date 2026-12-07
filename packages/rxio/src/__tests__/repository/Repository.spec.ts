@@ -6,10 +6,10 @@ import type { FindByCursorOptions, FindOneOptions, FindOptions } from '../../rep
 import type { Rule, RuleGroup } from '../../repository/query.interface.js';
 import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { Repository } from '../../repository/Repository.js';
-import { deterministicStringify, getEntityStatus } from '../../rxio-utils.js';
-import { METADATA, STATUS } from '../../rxio.private.js';
 import type { RxDB } from '../../RxDB.js';
 import { RxDBError } from '../../RxDBError.js';
+import { deterministicStringify, getEntityStatus } from '../../rxio-utils.js';
+import { METADATA, STATUS } from '../../rxio.private.js';
 import { createEntitySyncResolver } from '../../sync-contract/entity-sync-resolver.js';
 import { WorktreeTableSet } from '../../system/worktree-table-set.js';
 

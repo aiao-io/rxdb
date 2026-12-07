@@ -18,9 +18,9 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:188](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                |
-| --------- | ------------------------------------------------------------------- |
-| `body`    | `unknown`                                                           |
+| Parameter | Type                                                                  |
+| --------- | --------------------------------------------------------------------- |
+| `body`    | `unknown`                                                             |
 | `ctx`     | [`CreateContext`](/api/rxio-adapter-http/interfaces/CreateContext.md) |
 
 #### Returns
@@ -47,8 +47,8 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:177](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                |
-| --------- | ------------------------------------------------------------------- |
+| Parameter | Type                                                                  |
+| --------- | --------------------------------------------------------------------- |
 | `ctx`     | [`CreateContext`](/api/rxio-adapter-http/interfaces/CreateContext.md) |
 
 #### Returns

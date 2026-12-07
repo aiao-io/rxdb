@@ -10,8 +10,8 @@ Defined in: [rxio-model/src/entity-list/manual-order-list.ts:109](https://github
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                | Description                          |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Parameter  | Type                                                                                                                                  | Description                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | `metadata` | \| `Pick`&lt;`Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt;, `"manualOrder"`&gt; \| `undefined` | 实体元数据；未注册实体为 `undefined` |
 
 ## Returns

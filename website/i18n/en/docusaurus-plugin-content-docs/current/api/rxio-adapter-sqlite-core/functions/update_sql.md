@@ -8,18 +8,18 @@ Defined in: [rxio-adapter-sqlite-core/src/entity/update\_sql.ts:14](https://gith
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter          | Type                                                                    |
-| ------------------ | ----------------------------------------------------------------------- |
+| Parameter          | Type                                                                      |
+| ------------------ | ------------------------------------------------------------------------- |
 | `metadata`         | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)              |
 | `tableSet`         | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)               |
-| `entityOrEntities` | `InstanceType`&lt;`T`&gt; \| `InstanceType`&lt;`T`&gt;[]                |
-| `patch`            | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt;                              |
+| `entityOrEntities` | `InstanceType`&lt;`T`&gt; \| `InstanceType`&lt;`T`&gt;[]                  |
+| `patch`            | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt;                                |
 | `context?`         | [`IMutationContext`](/api/rxio/interfaces/IMutationContext.md) & `object` |
 
 ## Returns

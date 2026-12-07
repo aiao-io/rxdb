@@ -21,8 +21,8 @@ Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md) |
 
 #### Returns
@@ -71,9 +71,9 @@ Defined in: [rxio/src/rxio-adapter.ts:385](https://github.com/aiao-io/rxio/blob/
 
 #### Type Parameters
 
-| Type Parameter                                                                                              | Default type                                                  |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)              | -                                                             |
+| Type Parameter                                                                                                | Default type                                                    |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)              | -                                                               |
 | <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](/api/rxio/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rxio/interfaces/IRepository.md)&lt;`T`&gt; |
 
 #### Parameters
@@ -98,15 +98,15 @@ Defined in: [rxio/src/rxio-adapter.ts:387](https://github.com/aiao-io/rxio/blob/
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                                                             |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](/api/rxio/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rxio/type-aliases/EntityType.md)&gt; |
 
 #### Parameters
 
-| Parameter         | Type                                                                                                                  |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `repositoryName`  | `string`                                                                                                              |
+| Parameter         | Type                                                                                                                    |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `repositoryName`  | `string`                                                                                                                |
 | `RepositoryClass` | [`AdapterRepositoryConstructor`](/api/rxio/type-aliases/AdapterRepositoryConstructor.md)&lt;`RxDBAdapterBase`, `RT`&gt; |
 
 #### Returns

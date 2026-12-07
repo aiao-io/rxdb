@@ -10,8 +10,8 @@ Tab 式实体详情组件：基础表单 Tab + 关系表格 Tab。
 
 ## Parameters
 
-| Parameter           | Type                                                                       |
-| ------------------- | -------------------------------------------------------------------------- |
+| Parameter           | Type                                                                         |
+| ------------------- | ---------------------------------------------------------------------------- |
 | `__namedParameters` | [`EntityDetailProps`](/api/rxio-model-react/interfaces/EntityDetailProps.md) |
 
 ## Returns

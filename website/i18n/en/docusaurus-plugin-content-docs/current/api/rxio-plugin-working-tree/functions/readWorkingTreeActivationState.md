@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/activation-state.ts:127](
 
 ## Parameters
 
-| Parameter  | Type                                                               | Description    |
-| ---------- | ------------------------------------------------------------------ | -------------- |
+| Parameter  | Type                                                                 | Description    |
+| ---------- | -------------------------------------------------------------------- | -------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 当前事务执行器 |
 
 ## Returns

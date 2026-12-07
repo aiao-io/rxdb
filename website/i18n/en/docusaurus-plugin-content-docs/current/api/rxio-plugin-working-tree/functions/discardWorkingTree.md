@@ -10,9 +10,9 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/discard-command.ts:108](h
 
 ## Parameters
 
-| Parameter  | Type                                                                                         | Description                                                                                                               |
-| ---------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                           | 调用方那个写事务的执行器；本函数**不自己开事务**                                                                          |
+| Parameter  | Type                                                                                           | Description                                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                           | 调用方那个写事务的执行器；本函数**不自己开事务**                                                                            |
 | `options`  | [`WorkingTreeCredentials`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeCredentials.md) | 见 [WorkingTreeDiscardOptions](/api/rxio-plugin-working-tree/type-aliases/WorkingTreeDiscardOptions.md)；三个捕获位全部必填 |
 
 ## Returns

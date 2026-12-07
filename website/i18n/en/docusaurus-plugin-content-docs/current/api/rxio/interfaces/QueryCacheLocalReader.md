@@ -38,8 +38,8 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:95](https://github.com
 
 #### Parameters
 
-| Parameter       | Type                                                                        | Description                                               |
-| --------------- | --------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Parameter       | Type                                                                          | Description                                               |
+| --------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------- |
 | `options`       | \{ `where`: [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)&lt;`T`&gt;; \} | 仅 `where`；`limit` / `offset` / `orderBy` 由上层门面负责 |
 | `options.where` | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)&lt;`T`&gt;                 | -                                                         |
 

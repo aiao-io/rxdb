@@ -14,7 +14,7 @@ Defined in: [rxio/src/system/check-violation.ts:93](https://github.com/aiao-io/r
 | Parameter  | Type                                                             |
 | ---------- | ---------------------------------------------------------------- |
 | `cause`    | `unknown`                                                        |
-| `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)       |
+| `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)     |
 | `rows`     | readonly `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;[] |
 
 ## Returns

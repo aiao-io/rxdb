@@ -16,8 +16,8 @@ Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:67](https://gi
 
 ## Parameters
 
-| Parameter  | Type                                                                                                            |
-| ---------- | --------------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                              |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- |
 | `options?` | [`QueryBuilderControllerOptions`](/api/rxio-model-angular/interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns

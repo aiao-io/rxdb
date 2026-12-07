@@ -14,16 +14,16 @@ Defined in: [rxio/src/rxio-adapter.ts:135](https://github.com/aiao-io/rxio/blob/
 
 ## Type Parameters
 
-| Type Parameter                                                                                                 | Default type                                                     |
-| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| <a id="type-parameter-adapter"></a> `Adapter` _extends_ `object`                                               | [`RxDBAdapterBase`](/api/rxio/classes/RxDBAdapterBase.md)          |
+| Type Parameter                                                                                                   | Default type                                                       |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| <a id="type-parameter-adapter"></a> `Adapter` _extends_ `object`                                                 | [`RxDBAdapterBase`](/api/rxio/classes/RxDBAdapterBase.md)          |
 | <a id="type-parameter-rt"></a> `RT` _extends_ [`RepositoryInstance`](/api/rxio/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rxio/interfaces/RepositoryInstance.md) |
 
 ## Parameters
 
-| Parameter    | Type                                               |
-| ------------ | -------------------------------------------------- |
-| `adapter`    | `Adapter`                                          |
+| Parameter    | Type                                                 |
+| ------------ | ---------------------------------------------------- |
+| `adapter`    | `Adapter`                                            |
 | `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Returns

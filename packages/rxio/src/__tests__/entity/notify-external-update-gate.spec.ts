@@ -31,8 +31,8 @@ import { EntityBase } from '../../entity/entity-base.js';
 import { EntityManager } from '../../entity/entity-manager.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
-import type { RxDBEvent } from '../../rxio-events.js';
 import type { RxDB } from '../../RxDB.js';
+import type { RxDBEvent } from '../../rxio-events.js';
 import { WorktreeTableSet } from '../../system/worktree-table-set.js';
 
 /** 业务实体：钩子在场时，它的身份必须被原样交到转交门上。 */

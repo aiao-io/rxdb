@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-p2p/src/discovery.ts:48](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
 | `store`   | [`P2PManifestStore`](/api/rxio-plugin-p2p/classes/P2PManifestStore.md) |
 
 ## Returns

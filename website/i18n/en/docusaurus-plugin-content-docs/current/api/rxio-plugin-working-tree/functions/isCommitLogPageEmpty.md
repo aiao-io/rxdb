@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/async-state.ts:287](https
 
 ## Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
+| Parameter | Type                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
 | `page`    | [`CommitLogPage`](/api/rxio-plugin-working-tree/interfaces/CommitLogPage.md) |
 
 ## Returns

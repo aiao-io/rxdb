@@ -10,10 +10,10 @@ Defined in: [rxio-adapter-sqlite-core/src/query/find\_sql.ts:13](https://github.
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                   |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `adapter`  | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)                                |
-| `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                                             |
+| Parameter  | Type                                                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `adapter`  | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)                                  |
+| `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                                               |
 | `options`  | [`FindOptions`](/api/rxio/interfaces/FindOptions.md)&lt;[`EntityType`](/api/rxio/type-aliases/EntityType.md), `object`&gt; |
 
 ## Returns

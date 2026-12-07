@@ -14,14 +14,14 @@ RxDB Provider 组件类型。
 
 ## Type Parameters
 
-| Type Parameter                                                                |
-| ----------------------------------------------------------------------------- |
+| Type Parameter                                                                  |
+| ------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rxio/classes/RxDB.md) |
 
 ## Parameters
 
-| Parameter | Type                                                                    |
-| --------- | ----------------------------------------------------------------------- |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
 | `props`   | [`ProviderProps`](/api/rxio-react/interfaces/ProviderProps.md)&lt;`T`&gt; |
 
 ## Returns

@@ -14,8 +14,8 @@ Defined in: [rxio-adapter-miniprogram/src/hosts/douyin.ts:47](https://github.com
 
 ## Parameters
 
-| Parameter  | Type                                                                                                     | Description        |
-| ---------- | -------------------------------------------------------------------------------------------------------- | ------------------ |
+| Parameter  | Type                                                                                                       | Description        |
+| ---------- | ---------------------------------------------------------------------------------------------------------- | ------------------ |
 | `tt`       | [`MiniProgramDouyinApi`](/api/rxio-adapter-miniprogram/interfaces/MiniProgramDouyinApi.md)                 | 抖音全局 `tt`      |
 | `options?` | [`DouyinMiniProgramHostOptions`](/api/rxio-adapter-miniprogram/interfaces/DouyinMiniProgramHostOptions.md) | 可选的真实全局对象 |
 

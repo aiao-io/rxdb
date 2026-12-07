@@ -11,8 +11,8 @@ Defined in: [rxio-plugin-board-react/src/board-view.tsx:107](https://github.com/
 
 ## Parameters
 
-| Parameter           | Type                                                                        |
-| ------------------- | --------------------------------------------------------------------------- |
+| Parameter           | Type                                                                          |
+| ------------------- | ----------------------------------------------------------------------------- |
 | `__namedParameters` | [`BoardViewProps`](/api/rxio-plugin-board-react/interfaces/BoardViewProps.md) |
 
 ## Returns

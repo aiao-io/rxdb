@@ -10,11 +10,11 @@ Defined in: [rxio-adapter-sqlite-wasm/src/create\_sqlite\_client.ts:46](https://
 
 ## Parameters
 
-| Parameter | Type                                                                       | Description                                                                      |
-| --------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `dbName`  | `string`                                                                   | 库名                                                                             |
+| Parameter | Type                                                                         | Description                                                                      |
+| --------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `dbName`  | `string`                                                                     | 库名                                                                             |
 | `options` | [`SqliteOptions`](/api/rxio-adapter-sqlite-wasm/interfaces/SqliteOptions.md) | 适配器配置                                                                       |
-| `owner?`  | `string`                                                                   | 持有者键：SharedWorker 上共用一个客户端时，断开凭它只交还自己那一份（`release`） |
+| `owner?`  | `string`                                                                     | 持有者键：SharedWorker 上共用一个客户端时，断开凭它只交还自己那一份（`release`） |
 
 ## Returns
 

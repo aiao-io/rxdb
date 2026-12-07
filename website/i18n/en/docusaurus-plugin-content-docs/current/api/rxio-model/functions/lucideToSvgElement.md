@@ -10,11 +10,11 @@ Defined in: [rxio-model/src/entity-table/editors/lucide-svg.ts:55](https://githu
 
 ## Parameters
 
-| Parameter | Type                                                 | Default value | Description                              |
-| --------- | ---------------------------------------------------- | ------------- | ---------------------------------------- |
+| Parameter | Type                                                   | Default value | Description                              |
+| --------- | ------------------------------------------------------ | ------------- | ---------------------------------------- |
 | `icon`    | [`IconData`](/api/rxio-model/type-aliases/IconData.md) | `undefined`   | lucide 图标数据                          |
-| `color`   | `string`                                             | `undefined`   | stroke 颜色（不合法时回退 currentColor） |
-| `size?`   | `number`                                             | `13`          | 宽高像素，默认 13                        |
+| `color`   | `string`                                               | `undefined`   | stroke 颜色（不合法时回退 currentColor） |
+| `size?`   | `number`                                               | `13`          | 宽高像素，默认 13                        |
 
 ## Returns
 

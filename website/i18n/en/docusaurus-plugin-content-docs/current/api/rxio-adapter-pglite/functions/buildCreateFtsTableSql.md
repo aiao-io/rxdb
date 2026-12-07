@@ -22,9 +22,9 @@ Defined in: [rxio-adapter-pglite/src/fts/create-fts-table.ts:26](https://github.
 
 ## Parameters
 
-| Parameter  | Type                                                                   | Description                                                                                                                       |
-| ---------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `table`    | `string`                                                               | 业务表名（**不含** schema；schema 走 [FtsOptions.schema](/api/rxio-adapter-pglite/interfaces/FtsOptions.md#schema)）                |
+| Parameter  | Type                                                                     | Description                                                                                                                         |
+| ---------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `table`    | `string`                                                                 | 业务表名（**不含** schema；schema 走 [FtsOptions.schema](/api/rxio-adapter-pglite/interfaces/FtsOptions.md#schema)）                |
 | `fields`   | readonly [`FtsField`](/api/rxio-adapter-pglite/interfaces/FtsField.md)[] | 参与 FTS 索引的字段（顺序保留，用于 [buildFtsTriggersSql](/api/rxio-adapter-pglite/functions/buildFtsTriggersSql.md) 生成 trigger） |
 | `options?` | [`FtsOptions`](/api/rxio-adapter-pglite/interfaces/FtsOptions.md)        | 可选 [FtsOptions.schema](/api/rxio-adapter-pglite/interfaces/FtsOptions.md#schema)；`regconfig` 在本阶段不消费                      |
 

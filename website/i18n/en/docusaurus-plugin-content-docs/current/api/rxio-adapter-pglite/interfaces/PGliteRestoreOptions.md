@@ -22,8 +22,8 @@ Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:72](https
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `stage`   | [`PGliteRestoreStage`](/api/rxio-adapter-pglite/type-aliases/PGliteRestoreStage.md) |
 
 #### Returns

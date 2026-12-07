@@ -10,8 +10,8 @@ Defined in: [rxio/src/sync-contract/entity-sync-resolver.ts:70](https://github.c
 
 ## Parameters
 
-| Parameter  | Type                                                       |
-| ---------- | ---------------------------------------------------------- |
+| Parameter  | Type                                                         |
+| ---------- | ------------------------------------------------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) |
 
 ## Returns

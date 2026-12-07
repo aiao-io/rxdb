@@ -10,11 +10,11 @@ Defined in: [rxio-plugin-board/src/filter/board-filter.ts:248](https://github.co
 
 ## Parameters
 
-| Parameter | Type                                                                        |
-| --------- | --------------------------------------------------------------------------- |
-| `query`   | `string`                                                                    |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `query`   | `string`                                                                      |
 | `field`   | [`BoardFilterField`](/api/rxio-plugin-board/type-aliases/BoardFilterField.md) |
-| `value`   | `string`                                                                    |
+| `value`   | `string`                                                                      |
 
 ## Returns
 

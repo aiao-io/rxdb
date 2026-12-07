@@ -28,11 +28,11 @@ Defined in: [layout/sidebar-drag.ts:38](https://github.com/aiao-io/rxio/blob/167
 
 #### Parameters
 
-| Parameter     | Type                                                            | Description                                                     |
-| ------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| Parameter     | Type                                                              | Description                                                     |
+| ------------- | ----------------------------------------------------------------- | --------------------------------------------------------------- |
 | `preferences` | [`PreferencesStore`](/api/rxio-admin/classes/PreferencesStore.md) | 松手时提交宽度的偏好存储。                                      |
-| `handle`      | `Element`                                                       | 拖拽手柄，必须渲染在侧栏占位元素（`.admin-sidebar-slot`）之内。 |
-| `startX`      | `number`                                                        | 按下时的指针横坐标。                                            |
+| `handle`      | `Element`                                                         | 拖拽手柄，必须渲染在侧栏占位元素（`.admin-sidebar-slot`）之内。 |
+| `startX`      | `number`                                                          | 按下时的指针横坐标。                                            |
 
 #### Returns
 

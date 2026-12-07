@@ -16,9 +16,9 @@ Defined in: [v2/wire.ts:431](https://github.com/aiao-io/rxio/blob/167a80d18ca198
 
 ## Parameters
 
-| Parameter | Type                                                                                     | Description                                 |
-| --------- | ---------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `type`    | `TType`                                                                                  | 消息类型。                                  |
+| Parameter | Type                                                                                       | Description                                 |
+| --------- | ------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| `type`    | `TType`                                                                                    | 消息类型。                                  |
 | `payload` | [`DevToolsV2PayloadMap`](/api/rxio-devtools/interfaces/DevToolsV2PayloadMap.md)\[`TType`\] | 与类型匹配的载荷。                          |
 | `options` | [`DevToolsV2MessageOptions`](/api/rxio-devtools/interfaces/DevToolsV2MessageOptions.md)    | session、序号、时间戳与（双向消息的）方向。 |
 

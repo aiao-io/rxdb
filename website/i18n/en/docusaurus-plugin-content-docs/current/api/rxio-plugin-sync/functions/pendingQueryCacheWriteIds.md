@@ -10,11 +10,11 @@ Defined in: [rxio-plugin-sync/src/query-cache-outbox.ts:477](https://github.com/
 
 ## Parameters
 
-| Parameter   | Type                              | Description |
-| ----------- | --------------------------------- | ----------- |
+| Parameter   | Type                                | Description |
+| ----------- | ----------------------------------- | ----------- |
 | `rxdb`      | [`RxDB`](/api/rxio/classes/RxDB.md) | RxDB 实例   |
-| `namespace` | `string`                          | 命名空间    |
-| `entity`    | `string`                          | 实体名      |
+| `namespace` | `string`                            | 命名空间    |
+| `entity`    | `string`                            | 实体名      |
 
 ## Returns
 

@@ -10,14 +10,14 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.utils.ts:780](https://gith
 
 ## Type Parameters
 
-| Type Parameter                                       | Default type                                       |
-| ---------------------------------------------------- | -------------------------------------------------- |
+| Type Parameter                                       | Default type                                         |
+| ---------------------------------------------------- | ---------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ `object` | [`EntityData`](/api/rxio/type-aliases/EntityData.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description              |
-| ---------- | ---------------------------------------------------------- | ------------------------ |
+| Parameter  | Type                                                         | Description              |
+| ---------- | ------------------------------------------------------------ | ------------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据               |
 | `entity`   | [`EntityData`](/api/rxio/type-aliases/EntityData.md)         | 实体对象，键为数据库列名 |
 

@@ -17,8 +17,8 @@ Defined in: [rxio/src/system/change-codec.ts:455](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter | Type         | Description                                                                          |
-| --------- | ------------ | ------------------------------------------------------------------------------------ |
+| Parameter | Type         | Description                                                                            |
+| --------- | ------------ | -------------------------------------------------------------------------------------- |
 | `encoded` | `Uint8Array` | [encodeRxDBEntityIdentity](/api/rxio/functions/encodeRxDBEntityIdentity.md) 产出的字节 |
 
 ## Returns

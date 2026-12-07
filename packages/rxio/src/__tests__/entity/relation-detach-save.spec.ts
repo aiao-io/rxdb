@@ -8,9 +8,9 @@ import {
   type RelationEntityObservable
 } from '../../entity/entity.interface.js';
 import { PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
+import { RxDB } from '../../RxDB.js';
 import type { IRxDBAdapter, RxDBMutationsMap } from '../../rxio-adapter.js';
 import { getEntityStatus } from '../../rxio-utils.js';
-import { RxDB } from '../../RxDB.js';
 import { registerRxDBTeardown } from '../fixtures/rxio-lifecycle.js';
 
 const { trackRxDB } = registerRxDBTeardown();

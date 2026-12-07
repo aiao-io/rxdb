@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/async-state.ts:283](https
 
 ## Parameters
 
-| Parameter | Type                                                                           |
-| --------- | ------------------------------------------------------------------------------ |
+| Parameter | Type                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
 | `diff`    | [`WorkingTreeDiff`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeDiff.md) |
 
 ## Returns

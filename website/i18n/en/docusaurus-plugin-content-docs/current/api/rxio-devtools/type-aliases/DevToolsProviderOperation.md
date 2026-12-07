@@ -14,6 +14,6 @@ Defined in: [provider/descriptor.ts:57](https://github.com/aiao-io/rxio/blob/167
 
 ## Type Parameters
 
-| Type Parameter                                                                                                                              | Default type                                                                        |
-| ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                                | Default type                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | <a id="type-parameter-tdomain"></a> `TDomain` _extends_ [`DevToolsProviderDomain`](/api/rxio-devtools/type-aliases/DevToolsProviderDomain.md) | [`DevToolsProviderDomain`](/api/rxio-devtools/type-aliases/DevToolsProviderDomain.md) |

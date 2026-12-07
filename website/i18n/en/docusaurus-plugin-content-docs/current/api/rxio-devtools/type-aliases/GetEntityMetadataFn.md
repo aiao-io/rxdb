@@ -10,8 +10,8 @@ Defined in: [connector-types.ts:95](https://github.com/aiao-io/rxio/blob/167a80d
 
 ## Parameters
 
-| Parameter | Type                                               |
-| --------- | -------------------------------------------------- |
+| Parameter | Type                                                 |
+| --------- | ---------------------------------------------------- |
 | `entity`  | [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Returns

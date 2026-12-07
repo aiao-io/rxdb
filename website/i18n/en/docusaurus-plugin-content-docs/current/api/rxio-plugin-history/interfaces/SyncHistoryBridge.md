@@ -185,9 +185,9 @@ Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:81](https://github.c
 
 #### Parameters
 
-| Parameter | Type                                                              | Description                                                    |
-| --------- | ----------------------------------------------------------------- | -------------------------------------------------------------- |
-| `token`   | `number`                                                          | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
+| Parameter | Type                                                                | Description                                                    |
+| --------- | ------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `token`   | `number`                                                            | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
 | `options` | [`PullOptions`](/api/rxio/interfaces/PullOptions.md) \| `undefined` | 发起 pull 时的选项                                             |
 | `result`  | [`PullResult`](/api/rxio/interfaces/PullResult.md)                  | pull 的结果                                                    |
 

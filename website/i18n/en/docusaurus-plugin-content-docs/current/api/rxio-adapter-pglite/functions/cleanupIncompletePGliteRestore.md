@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:446](http
 
 ## Parameters
 
-| Parameter | Type                                                                              | Description            |
-| --------- | --------------------------------------------------------------------------------- | ---------------------- |
+| Parameter | Type                                                                                | Description            |
+| --------- | ----------------------------------------------------------------------------------- | ---------------------- |
 | `target`  | [`PGliteRestoreTarget`](/api/rxio-adapter-pglite/interfaces/PGliteRestoreTarget.md) | 恢复时使用的同一个目标 |
 
 ## Returns

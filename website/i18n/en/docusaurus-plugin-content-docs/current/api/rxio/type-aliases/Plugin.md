@@ -20,10 +20,10 @@ RxDB 插件
 
 ## Parameters
 
-| Parameter  | Type                              |
-| ---------- | --------------------------------- |
+| Parameter  | Type                                |
+| ---------- | ----------------------------------- |
 | `rxDB`     | [`RxDB`](/api/rxio/classes/RxDB.md) |
-| `options?` | `Options`                         |
+| `options?` | `Options`                           |
 
 ## Returns
 

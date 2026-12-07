@@ -29,8 +29,8 @@ Defined in: [rxio-plugin-storage/src/storage.service.ts:205](https://github.com/
 
 #### Parameters
 
-| Parameter     | Type                                                                                        | Default value     | Description                                 |
-| ------------- | ------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------- |
+| Parameter     | Type                                                                                          | Default value     | Description                                 |
+| ------------- | --------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------- |
 | `rxdb`        | [`RxDB`](/api/rxio/classes/RxDB.md)                                                           | `undefined`       | metadata 所属 RxDB 实例。                   |
 | `options?`    | [`RxDBStoragePluginOptions`](/api/rxio-plugin-storage/interfaces/RxDBStoragePluginOptions.md) | `{}`              | OPFS 根目录与预览限制。                     |
 | `entityType?` | _typeof_ [`StorageFileMeta`](/api/rxio-plugin-storage/classes/StorageFileMeta.md)             | `StorageFileMeta` | metadata 实体类型；主要用于测试或定制实体。 |
@@ -116,9 +116,9 @@ Defined in: [rxio-plugin-storage/src/storage.service.ts:501](https://github.com/
 
 #### Parameters
 
-| Parameter  | Type                                                                                    |
-| ---------- | --------------------------------------------------------------------------------------- |
-| `name`     | `string`                                                                                |
+| Parameter  | Type                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `name`     | `string`                                                                                  |
 | `options?` | [`CreateDirectoryOptions`](/api/rxio-plugin-storage/interfaces/CreateDirectoryOptions.md) |
 
 #### Returns
@@ -207,9 +207,9 @@ Defined in: [rxio-plugin-storage/src/storage.service.ts:365](https://github.com/
 
 #### Parameters
 
-| Parameter  | Type                                                                      |
-| ---------- | ------------------------------------------------------------------------- |
-| `fileId`   | `string`                                                                  |
+| Parameter  | Type                                                                        |
+| ---------- | --------------------------------------------------------------------------- |
+| `fileId`   | `string`                                                                    |
 | `options?` | [`DownloadOptions`](/api/rxio-plugin-storage/interfaces/DownloadOptions.md) |
 
 #### Returns
@@ -241,9 +241,9 @@ Defined in: [rxio-plugin-storage/src/storage.service.ts:282](https://github.com/
 
 #### Parameters
 
-| Parameter  | Type                                                                            | Description                                                                        |
-| ---------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `opfsPath` | `string`                                                                        | OPFS 内的相对路径（如 `images/foo.png`），将规范化后作为缓存 key。                 |
+| Parameter  | Type                                                                              | Description                                                                          |
+| ---------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `opfsPath` | `string`                                                                          | OPFS 内的相对路径（如 `images/foo.png`），将规范化后作为缓存 key。                   |
 | `options`  | [`FetchRemoteOptions`](/api/rxio-plugin-storage/interfaces/FetchRemoteOptions.md) | 见 [FetchRemoteOptions](/api/rxio-plugin-storage/interfaces/FetchRemoteOptions.md)。 |
 
 #### Returns
@@ -320,8 +320,8 @@ Defined in: [rxio-plugin-storage/src/storage.service.ts:440](https://github.com/
 
 #### Parameters
 
-| Parameter  | Type                                                              |
-| ---------- | ----------------------------------------------------------------- |
+| Parameter  | Type                                                                |
+| ---------- | ------------------------------------------------------------------- |
 | `options?` | [`ListOptions`](/api/rxio-plugin-storage/interfaces/ListOptions.md) |
 
 #### Returns
@@ -372,8 +372,8 @@ Defined in: [rxio-plugin-storage/src/storage.service.ts:454](https://github.com/
 
 #### Parameters
 
-| Parameter  | Type                                                              |
-| ---------- | ----------------------------------------------------------------- |
+| Parameter  | Type                                                                |
+| ---------- | ------------------------------------------------------------------- |
 | `options?` | [`ListOptions`](/api/rxio-plugin-storage/interfaces/ListOptions.md) |
 
 #### Returns
@@ -454,10 +454,10 @@ Defined in: [rxio-plugin-storage/src/storage.service.ts:522](https://github.com/
 
 #### Parameters
 
-| Parameter  | Type                                                                  |
-| ---------- | --------------------------------------------------------------------- |
-| `fileId`   | `string`                                                              |
-| `newName`  | `string`                                                              |
+| Parameter  | Type                                                                    |
+| ---------- | ----------------------------------------------------------------------- |
+| `fileId`   | `string`                                                                |
+| `newName`  | `string`                                                                |
 | `options?` | [`RenameOptions`](/api/rxio-plugin-storage/interfaces/RenameOptions.md) |
 
 #### Returns
@@ -484,10 +484,10 @@ overwrite 是 replace 语义：目标独有文件和 metadata 会删除，不会
 
 #### Parameters
 
-| Parameter       | Type                                                                  |
-| --------------- | --------------------------------------------------------------------- |
-| `directoryPath` | `string`                                                              |
-| `newName`       | `string`                                                              |
+| Parameter       | Type                                                                    |
+| --------------- | ----------------------------------------------------------------------- |
+| `directoryPath` | `string`                                                                |
+| `newName`       | `string`                                                                |
 | `options?`      | [`RenameOptions`](/api/rxio-plugin-storage/interfaces/RenameOptions.md) |
 
 #### Returns
@@ -567,9 +567,9 @@ Defined in: [rxio-plugin-storage/src/storage.service.ts:233](https://github.com/
 
 #### Parameters
 
-| Parameter  | Type                                                                  |
-| ---------- | --------------------------------------------------------------------- |
-| `file`     | `File`                                                                |
+| Parameter  | Type                                                                    |
+| ---------- | ----------------------------------------------------------------------- |
+| `file`     | `File`                                                                  |
 | `options?` | [`UploadOptions`](/api/rxio-plugin-storage/interfaces/UploadOptions.md) |
 
 #### Returns

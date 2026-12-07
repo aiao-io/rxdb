@@ -10,8 +10,8 @@ Defined in: [v2/wire.ts:196](https://github.com/aiao-io/rxio/blob/167a80d18ca198
 
 ## Type Parameters
 
-| Type Parameter                                                                                                                        | Default type                                                                      |
-| ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                          | Default type                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | <a id="type-parameter-ttype"></a> `TType` _extends_ [`DevToolsV2MessageType`](/api/rxio-devtools/type-aliases/DevToolsV2MessageType.md) | [`DevToolsV2MessageType`](/api/rxio-devtools/type-aliases/DevToolsV2MessageType.md) |
 
 ## Properties

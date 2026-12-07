@@ -91,8 +91,8 @@ Defined in: [provider/snapshot.ts:110](https://github.com/aiao-io/rxio/blob/167a
 
 #### Parameters
 
-| Parameter | Type                                                                              | Description                      |
-| --------- | --------------------------------------------------------------------------------- | -------------------------------- |
+| Parameter | Type                                                                                | Description                      |
+| --------- | ----------------------------------------------------------------------------------- | -------------------------------- |
 | `cursor`  | [`DevToolsSnapshotCursor`](/api/rxio-devtools/interfaces/DevToolsSnapshotCursor.md) | 必须绑定当前快照且落在页边界上。 |
 
 #### Returns

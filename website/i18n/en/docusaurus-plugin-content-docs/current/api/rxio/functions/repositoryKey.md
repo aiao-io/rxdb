@@ -10,8 +10,8 @@ Defined in: [rxio/src/sync-contract/cascade-contract.ts:42](https://github.com/a
 
 ## Parameters
 
-| Parameter    | Type                                                                 | Description |
-| ------------ | -------------------------------------------------------------------- | ----------- |
+| Parameter    | Type                                                                   | Description |
+| ------------ | ---------------------------------------------------------------------- | ----------- |
 | `repository` | [`RepositoryIdentifier`](/api/rxio/interfaces/RepositoryIdentifier.md) | 仓库标识    |
 
 ## Returns

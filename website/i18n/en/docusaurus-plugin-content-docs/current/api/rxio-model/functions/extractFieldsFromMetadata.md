@@ -10,8 +10,8 @@ Defined in: [rxio-model/src/query-builder/utils/metadata-field-extractor.ts:148]
 
 ## Parameters
 
-| Parameter   | Type                                                                        | Description      |
-| ----------- | --------------------------------------------------------------------------- | ---------------- |
+| Parameter   | Type                                                                          | Description      |
+| ----------- | ----------------------------------------------------------------------------- | ---------------- |
 | `metadata`  | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                  | 实体元数据       |
 | `allModels` | `Map`&lt;`string`, [`ModelInfo`](/api/rxio-model/interfaces/ModelInfo.md)&gt; | 所有模型的映射表 |
 | `config?`   | [`FieldExtractorConfig`](/api/rxio-model/interfaces/FieldExtractorConfig.md)  | 字段提取器配置   |

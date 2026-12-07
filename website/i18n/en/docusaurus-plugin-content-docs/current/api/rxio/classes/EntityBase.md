@@ -49,8 +49,8 @@ class User extends EntityBase {}
 
 ## Type Parameters
 
-| Type Parameter                                                                                       | Default type                           |
-| ---------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Type Parameter                                                                                         | Default type                             |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
 | <a id="type-parameter-id"></a> `Id` _extends_ [`RxDBEntityId`](/api/rxio/type-aliases/RxDBEntityId.md) | [`UUID`](/api/rxio/type-aliases/UUID.md) |
 
 ## Implements
@@ -233,15 +233,15 @@ Defined in: [rxio/src/entity/entity-base.ts:193](https://github.com/aiao-io/rxio
 
 #### Type Parameters
 
-| Type Parameter                                                                           |
-| ---------------------------------------------------------------------------------------- |
+| Type Parameter                                                                             |
+| ------------------------------------------------------------------------------------------ |
 | `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rxio/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                      | Description               |
-| --------- | ------------------------------------------------------------------------- | ------------------------- |
-| `this`    | new () => `T`                                                             | -                         |
+| Parameter | Type                                                                        | Description               |
+| --------- | --------------------------------------------------------------------------- | ------------------------- |
+| `this`    | new () => `T`                                                               | -                         |
 | `options` | [`CountOptions`](/api/rxio/interfaces/CountOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -264,15 +264,15 @@ Defined in: [rxio/src/entity/entity-base.ts:163](https://github.com/aiao-io/rxio
 
 #### Type Parameters
 
-| Type Parameter                                                                           |
-| ---------------------------------------------------------------------------------------- |
+| Type Parameter                                                                             |
+| ------------------------------------------------------------------------------------------ |
 | `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rxio/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                    | Description                                 |
-| --------- | ----------------------------------------------------------------------- | ------------------------------------------- |
-| `this`    | new () => `T`                                                           | -                                           |
+| Parameter | Type                                                                      | Description                                 |
+| --------- | ------------------------------------------------------------------------- | ------------------------------------------- |
+| `this`    | new () => `T`                                                             | -                                           |
 | `options` | [`FindOptions`](/api/rxio/interfaces/FindOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件、limit、offset 等 |
 
 #### Returns
@@ -295,15 +295,15 @@ Defined in: [rxio/src/entity/entity-base.ts:173](https://github.com/aiao-io/rxio
 
 #### Type Parameters
 
-| Type Parameter                                                                           |
-| ---------------------------------------------------------------------------------------- |
+| Type Parameter                                                                             |
+| ------------------------------------------------------------------------------------------ |
 | `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rxio/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                          | Description                                   |
-| --------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
-| `this`    | new () => `T`                                                                 | -                                             |
+| Parameter | Type                                                                            | Description                                   |
+| --------- | ------------------------------------------------------------------------------- | --------------------------------------------- |
+| `this`    | new () => `T`                                                                   | -                                             |
 | `options` | [`FindAllOptions`](/api/rxio/interfaces/FindAllOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件和排序（不限制数量） |
 
 #### Returns
@@ -326,15 +326,15 @@ Defined in: [rxio/src/entity/entity-base.ts:183](https://github.com/aiao-io/rxio
 
 #### Type Parameters
 
-| Type Parameter                                                                           |
-| ---------------------------------------------------------------------------------------- |
+| Type Parameter                                                                             |
+| ------------------------------------------------------------------------------------------ |
 | `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rxio/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                                    | Description                                   |
-| --------- | --------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `this`    | new () => `T`                                                                           | -                                             |
+| Parameter | Type                                                                                      | Description                                   |
+| --------- | ----------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `this`    | new () => `T`                                                                             | -                                             |
 | `options` | [`FindByCursorOptions`](/api/rxio/interfaces/FindByCursorOptions.md)&lt;new () => `T`&gt; | 游标分页选项，包含 orderBy、before/after 游标 |
 
 #### Returns
@@ -357,15 +357,15 @@ Defined in: [rxio/src/entity/entity-base.ts:143](https://github.com/aiao-io/rxio
 
 #### Type Parameters
 
-| Type Parameter                                                                           |
-| ---------------------------------------------------------------------------------------- |
+| Type Parameter                                                                             |
+| ------------------------------------------------------------------------------------------ |
 | `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rxio/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                          | Description               |
-| --------- | ----------------------------------------------------------------------------- | ------------------------- |
-| `this`    | new () => `T`                                                                 | -                         |
+| Parameter | Type                                                                            | Description               |
+| --------- | ------------------------------------------------------------------------------- | ------------------------- |
+| `this`    | new () => `T`                                                                   | -                         |
 | `options` | [`FindOneOptions`](/api/rxio/interfaces/FindOneOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -388,15 +388,15 @@ Defined in: [rxio/src/entity/entity-base.ts:153](https://github.com/aiao-io/rxio
 
 #### Type Parameters
 
-| Type Parameter                                                                           |
-| ---------------------------------------------------------------------------------------- |
+| Type Parameter                                                                             |
+| ------------------------------------------------------------------------------------------ |
 | `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rxio/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                                      | Description               |
-| --------- | ----------------------------------------------------------------------------------------- | ------------------------- |
-| `this`    | new () => `T`                                                                             | -                         |
+| Parameter | Type                                                                                        | Description               |
+| --------- | ------------------------------------------------------------------------------------------- | ------------------------- |
+| `this`    | new () => `T`                                                                               | -                         |
 | `options` | [`FindOneOrFailOptions`](/api/rxio/interfaces/FindOneOrFailOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -419,8 +419,8 @@ Defined in: [rxio/src/entity/entity-base.ts:136](https://github.com/aiao-io/rxio
 
 #### Type Parameters
 
-| Type Parameter                                                                           |
-| ---------------------------------------------------------------------------------------- |
+| Type Parameter                                                                             |
+| ------------------------------------------------------------------------------------------ |
 | `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rxio/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters

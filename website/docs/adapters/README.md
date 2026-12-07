@@ -8,8 +8,8 @@
 
 ## 适配器总览
 
-| 包                             | 文档                                      | 底层引擎                                | FTS5 | 全文搜索 | AI/向量 | 用途                                                                    |
-| ------------------------------ | ----------------------------------------- | --------------------------------------- | ---- | -------- | ------- | ----------------------------------------------------------------------- |
+| 包                               | 文档                                      | 底层引擎                                | FTS5 | 全文搜索 | AI/向量 | 用途                                                                    |
+| -------------------------------- | ----------------------------------------- | --------------------------------------- | ---- | -------- | ------- | ----------------------------------------------------------------------- |
 | `@aiao/rxio-adapter-wa-sqlite`   | [SQLite](./sqlite.md)                     | wa-sqlite                               | ❌   | ❌       | ❌      | 默认浏览器本地存储，**推荐**                                            |
 | `@aiao/rxio-adapter-sqlite`      | [SQLite](./sqlite.md)                     | @sqlite.org/sqlite-wasm                 | ✅   | ✅       | ❌      | 官方构建，通用场景                                                      |
 | `@aiao/rxio-adapter-sqlite-wasm` | [SQLite WASM](./sqlite-wasm.md)           | @subframe7536/sqlite-wasm               | ✅   | ✅       | ❌      | 全文搜索 / 跨平台 VFS                                                   |
@@ -22,7 +22,7 @@
 | `@aiao/rxio-adapter-electron`    | [Electron](./electron.md)                 | node:sqlite / PGlite（Electron 主进程） | —    | ❌       | ❌      | Electron 真文件落盘；注册名 `sqlite-electron`（另有 `pglite-electron`） |
 | `@aiao/rxio-adapter-tauri`       | [Tauri](./tauri.md)                       | rusqlite（Rust 宿主，自备）             | —    | ❌       | ❌      | Tauri 真文件落盘；注册名 `sqlite-tauri`                                 |
 | `@aiao/rxio-adapter-miniprogram` | [小程序](./miniprogram.md)                | wa-sqlite（小程序 WASM 入口）           | —    | ❌       | ❌      | 微信/抖音/支付宝小程序，实验性；注册名 `wa-sqlite-miniprogram`          |
-| `@aiao/rxdb-adapter-desktop`   | [拆包迁移](../migration/desktop-split.md) | —                                       | —    | —        | —       | 旧桌面适配器（注册名 `desktop`），已拆分为 electron / tauri             |
+| `@aiao/rxdb-adapter-desktop`     | [拆包迁移](../migration/desktop-split.md) | —                                       | —    | —        | —       | 旧桌面适配器（注册名 `desktop`），已拆分为 electron / tauri             |
 
 桌面端（electron / tauri）本地库的一致性备份与恢复见 [备份与恢复](./backup.md)。
 

@@ -80,8 +80,8 @@ Defined in: [preferences/store.ts:56](https://github.com/aiao-io/rxio/blob/167a8
 
 #### Parameters
 
-| Parameter | Type                                                     |
-| --------- | -------------------------------------------------------- |
+| Parameter | Type                                                       |
+| --------- | ---------------------------------------------------------- |
 | `storage` | [`StorageLike`](/api/rxio-admin/interfaces/StorageLike.md) |
 
 #### Returns

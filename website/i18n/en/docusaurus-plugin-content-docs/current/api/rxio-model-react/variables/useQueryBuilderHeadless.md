@@ -18,8 +18,8 @@ React 查询构建器绑定；控制器随组件 state 保留，卸载后随组�
 
 ## Parameters
 
-| Parameter  | Type                                                                                                          |
-| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------------------------- |
 | `options?` | [`QueryBuilderControllerOptions`](/api/rxio-model-react/interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns

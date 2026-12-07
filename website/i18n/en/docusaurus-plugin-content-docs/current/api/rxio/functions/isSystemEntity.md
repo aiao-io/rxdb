@@ -10,8 +10,8 @@ Defined in: [rxio/src/system/system-entities.ts:150](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter     | Type                                               | Description    |
-| ------------- | -------------------------------------------------- | -------------- |
+| Parameter     | Type                                                 | Description    |
+| ------------- | ---------------------------------------------------- | -------------- |
 | `EntityClass` | [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 待判定的实体类 |
 
 ## Returns

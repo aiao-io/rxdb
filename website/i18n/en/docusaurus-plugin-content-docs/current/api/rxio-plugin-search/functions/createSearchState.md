@@ -121,8 +121,8 @@ rejectQuery(error): void;
 
 #### Parameters
 
-| Parameter | Type                                                                            |
-| --------- | ------------------------------------------------------------------------------- |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
 | `error`   | [`SearchExecutionError`](/api/rxio-plugin-search/classes/SearchExecutionError.md) |
 
 #### Returns
@@ -139,10 +139,10 @@ resolveResults(results, hasMore): void;
 
 #### Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
 | `results` | readonly [`SearchResult`](/api/rxio-plugin-search/interfaces/SearchResult.md)[] |
-| `hasMore` | `boolean`                                                                     |
+| `hasMore` | `boolean`                                                                       |
 
 #### Returns
 

@@ -12,7 +12,11 @@ pnpm add @aiao/rxio @aiao/rxio-plugin-replay @aiao/rxio-plugin-replay-angular @a
 
 ```typescript
 import type { ReplayManager } from '@aiao/rxio-plugin-replay';
-import { ReplayerComponent, replayRestoreHint, type ReplayerCommitRestoreEvent } from '@aiao/rxio-plugin-replay-angular';
+import {
+  ReplayerComponent,
+  replayRestoreHint,
+  type ReplayerCommitRestoreEvent
+} from '@aiao/rxio-plugin-replay-angular';
 import { Component, input, signal } from '@angular/core';
 
 @Component({

@@ -10,8 +10,8 @@ Defined in: [rxio/database-provider.ts:164](https://github.com/aiao-io/rxio/blob
 
 ## Parameters
 
-| Parameter | Type                                                                                                    | Description                                                  |
-| --------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Parameter | Type                                                                                                      | Description                                                  |
+| --------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `ports`   | [`DevToolsRxdbDatabaseProviderPorts`](/api/rxio-devtools/interfaces/DevToolsRxdbDatabaseProviderPorts.md) | RxDB 实例入口、元数据读取函数、显示用 runtime 与事件推送口。 |
 
 ## Returns

@@ -19,8 +19,8 @@ import { PropertyType } from '../../entity/metadata-options.interface.js';
 import type { EntityPropertyMetadataOptions } from '../../entity/property-types.interface.js';
 import { calculateOrderBy } from '../../query/query-matching.utils.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import { uuid } from '../../rxio-utils.js';
 import type { RxDB } from '../../RxDB.js';
+import { uuid } from '../../rxio-utils.js';
 import { createTestDB, stubAdapterRepository, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 import {
   byCodePoint,

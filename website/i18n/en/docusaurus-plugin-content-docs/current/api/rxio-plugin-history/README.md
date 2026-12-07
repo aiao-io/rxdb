@@ -106,46 +106,46 @@ await rxdb.versionManager.history().undo();
 
 ## Classes
 
-| Class                                                                                              | Description                                  |
-| -------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Class                                                                                                | Description                                  |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | [PushInFlightRegistry](/api/rxio-plugin-history/classes/PushInFlightRegistry.md)                     | 「哪些变更此刻正在飞往远端」的进程内登记处。 |
 | [RxDBCrossScopeTransactionError](/api/rxio-plugin-history/classes/RxDBCrossScopeTransactionError.md) | 作用域 undo / redo 撞上跨作用域事务          |
 | [RxDBPluginHistory](/api/rxio-plugin-history/classes/RxDBPluginHistory.md)                           | 历史 / 撤销重做 / 分支插件。                 |
 
 ## Interfaces
 
-| Interface                                                                                   | Description                                                                                                                     |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [BranchComparison](/api/rxio-plugin-history/interfaces/BranchComparison.md)                   | `VersionManager.compareBranches()` 的回答。                                                                                     |
-| [BranchDiffEntry](/api/rxio-plugin-history/interfaces/BranchDiffEntry.md)                     | 一个实体在两条分支之间的差异。                                                                                                  |
-| [MergePreview](/api/rxio-plugin-history/interfaces/MergePreview.md)                           | `VersionManager.previewMerge()` 的回答。                                                                                        |
-| [MergePreviewEntry](/api/rxio-plugin-history/interfaces/MergePreviewEntry.md)                 | 一次合并会落在目标分支上的一个实体。                                                                                            |
-| [MergePreviewOptions](/api/rxio-plugin-history/interfaces/MergePreviewOptions.md)             | `VersionManager.previewMerge()` 的选项。                                                                                        |
+| Interface                                                                                     | Description                                                                                                                       |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| [BranchComparison](/api/rxio-plugin-history/interfaces/BranchComparison.md)                   | `VersionManager.compareBranches()` 的回答。                                                                                       |
+| [BranchDiffEntry](/api/rxio-plugin-history/interfaces/BranchDiffEntry.md)                     | 一个实体在两条分支之间的差异。                                                                                                    |
+| [MergePreview](/api/rxio-plugin-history/interfaces/MergePreview.md)                           | `VersionManager.previewMerge()` 的回答。                                                                                          |
+| [MergePreviewEntry](/api/rxio-plugin-history/interfaces/MergePreviewEntry.md)                 | 一次合并会落在目标分支上的一个实体。                                                                                              |
+| [MergePreviewOptions](/api/rxio-plugin-history/interfaces/MergePreviewOptions.md)             | `VersionManager.previewMerge()` 的选项。                                                                                          |
 | [NewBranchRowInput](/api/rxio-plugin-history/interfaces/NewBranchRowInput.md)                 | [write\_new\_branch](/api/rxio-plugin-history/functions/write_new_branch.md) 的入参：一条新分支在树上的位置，以及可选的点名提交。 |
-| [PushInFlightSession](/api/rxio-plugin-history/interfaces/PushInFlightSession.md)             | 一次 push 调用期间持有的认领句柄。                                                                                              |
-| [SwitchBranchActionReaders](/api/rxio-plugin-history/interfaces/SwitchBranchActionReaders.md) | 算切换分支所需操作要用到的最小仓库能力。                                                                                        |
-| [SwitchBranchStep](/api/rxio-plugin-history/interfaces/SwitchBranchStep.md)                   | 分支切换步骤                                                                                                                    |
-| [SyncHistoryBridge](/api/rxio-plugin-history/interfaces/SyncHistoryBridge.md)                 | 同步插件可见的历史侧能力。                                                                                                      |
-| [VersionManager](/api/rxio-plugin-history/interfaces/VersionManager.md)                       | 版本管理器                                                                                                                      |
+| [PushInFlightSession](/api/rxio-plugin-history/interfaces/PushInFlightSession.md)             | 一次 push 调用期间持有的认领句柄。                                                                                                |
+| [SwitchBranchActionReaders](/api/rxio-plugin-history/interfaces/SwitchBranchActionReaders.md) | 算切换分支所需操作要用到的最小仓库能力。                                                                                          |
+| [SwitchBranchStep](/api/rxio-plugin-history/interfaces/SwitchBranchStep.md)                   | 分支切换步骤                                                                                                                      |
+| [SyncHistoryBridge](/api/rxio-plugin-history/interfaces/SyncHistoryBridge.md)                 | 同步插件可见的历史侧能力。                                                                                                        |
+| [VersionManager](/api/rxio-plugin-history/interfaces/VersionManager.md)                       | 版本管理器                                                                                                                        |
 
 ## Type Aliases
 
-| Type Alias                                                                                  | Description                                  |
-| ------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Type Alias                                                                                    | Description                                  |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | [BranchDiffOperation](/api/rxio-plugin-history/type-aliases/BranchDiffOperation.md)           | 一个实体在两侧之间的净操作。                 |
 | [MergePreviewConflict](/api/rxio-plugin-history/type-aliases/MergePreviewConflict.md)         | 一次合并撞上目标分支分叉以来改动的四种情形。 |
 | [RxDBPluginHistoryOptions](/api/rxio-plugin-history/type-aliases/RxDBPluginHistoryOptions.md) | 本插件当前不接受任何选项                     |
 
 ## Variables
 
-| Variable                                                                   | Description    |
-| -------------------------------------------------------------------------- | -------------- |
+| Variable                                                                     | Description    |
+| ---------------------------------------------------------------------------- | -------------- |
 | [rxDBPluginHistory](/api/rxio-plugin-history/variables/rxDBPluginHistory.md) | 历史插件工厂。 |
 
 ## Functions
 
-| Function                                                                                                         | Description                                                                                        |
-| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Function                                                                                                           | Description                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | [assert\_branch\_id\_free\_on\_remote](/api/rxio-plugin-history/functions/assert_branch_id_free_on_remote.md)      | 远端已有同名分支就拒绝。                                                                           |
 | [compute\_switch\_branch\_actions](/api/rxio-plugin-history/functions/compute_switch_branch_actions.md)            | 用给定的仓库算「从当前 active 分支切到 `branchId`」要落的增删改—— switch\_branch\_actions 的本体。 |
 | [find\_branch\_path\_to\_root](/api/rxio-plugin-history/functions/find_branch_path_to_root.md)                     | 沿 `parentId` 从一条分支走到它所在树的根，返回途经的全部分支（含自己，根在最后）。                 |

@@ -10,8 +10,8 @@ Defined in: [rxio/src/entity/metadata-validate.ts:958](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type                                                                                              | Description      |
-| --------- | ------------------------------------------------------------------------------------------------- | ---------------- |
+| Parameter | Type                                                                                                | Description      |
+| --------- | --------------------------------------------------------------------------------------------------- | ---------------- |
 | `errors`  | readonly [`EntityMetadataValidationError`](/api/rxio/interfaces/EntityMetadataValidationError.md)[] | 已聚合的违规列表 |
 
 ## Returns

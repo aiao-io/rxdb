@@ -10,11 +10,11 @@ Defined in: [rxio/src/sync-contract/sync-record-utils.ts:124](https://github.com
 
 ## Parameters
 
-| Parameter      | Type                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| Parameter      | Type                                                                                                             |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `repoSyncRepo` | [`IRepository`](/api/rxio/interfaces/IRepository.md)&lt;_typeof_ [`RxDBSync`](/api/rxio/classes/RxDBSync.md)&gt; |
-| `params`       | `GetOrCreateSyncRecordParams`                                                                                |
-| `instantiate`  | () => [`RxDBSync`](/api/rxio/classes/RxDBSync.md)                                                              |
+| `params`       | `GetOrCreateSyncRecordParams`                                                                                    |
+| `instantiate`  | () => [`RxDBSync`](/api/rxio/classes/RxDBSync.md)                                                                |
 
 ## Returns
 

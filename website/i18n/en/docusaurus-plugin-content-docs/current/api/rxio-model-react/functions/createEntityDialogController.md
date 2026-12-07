@@ -17,8 +17,8 @@ Defined in: [rxio-model/dist/entity-dialog/headless.d.ts:38](https://github.com/
 
 ## Parameters
 
-| Parameter  | Type                                                                                                              |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- |
 | `options?` | [`EntityDialogControllerOptions`](/api/rxio-model-react/interfaces/EntityDialogControllerOptions.md)&lt;`TData`&gt; |
 
 ## Returns

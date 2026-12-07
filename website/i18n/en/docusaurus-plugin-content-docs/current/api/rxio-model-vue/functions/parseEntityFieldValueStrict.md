@@ -22,10 +22,10 @@ Defined in: [rxio-model/dist/entity-value.utils.d.ts:24](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type                                                     |
-| --------- | -------------------------------------------------------- |
-| `type`    | `string`                                                 |
-| `raw`     | `unknown`                                                |
+| Parameter | Type                                                       |
+| --------- | ---------------------------------------------------------- |
+| `type`    | `string`                                                   |
+| `raw`     | `unknown`                                                  |
 | `i18n?`   | [`ModelI18n`](/api/rxio-model-vue/interfaces/ModelI18n.md) |
 
 ## Returns

@@ -18,8 +18,8 @@ Defined in: [rxio-model/src/query-builder/services/headless.ts:197](https://gith
 
 ## Parameters
 
-| Parameter  | Type                                                                                                    |
-| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                      |
+| ---------- | --------------------------------------------------------------------------------------------------------- |
 | `options?` | [`QueryBuilderControllerOptions`](/api/rxio-model/interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns

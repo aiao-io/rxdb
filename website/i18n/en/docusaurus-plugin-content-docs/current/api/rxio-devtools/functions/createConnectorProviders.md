@@ -10,8 +10,8 @@ Defined in: [connector-providers.ts:173](https://github.com/aiao-io/rxio/blob/16
 
 ## Parameters
 
-| Parameter | Type                                                                              | Description          |
-| --------- | --------------------------------------------------------------------------------- | -------------------- |
+| Parameter | Type                                                                                | Description          |
+| --------- | ----------------------------------------------------------------------------------- | -------------------- |
 | `ports?`  | [`ConnectorProviderPorts`](/api/rxio-devtools/interfaces/ConnectorProviderPorts.md) | 本页可用的宿主入口。 |
 
 ## Returns

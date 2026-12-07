@@ -30,8 +30,8 @@ Defined in: [rxio-adapter-pglite/src/notify/notification-batcher.ts:43](https://
 
 #### Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
 | `event`   | [`PGliteChangeEvent`](/api/rxio-adapter-pglite/interfaces/PGliteChangeEvent.md) |
 
 #### Returns

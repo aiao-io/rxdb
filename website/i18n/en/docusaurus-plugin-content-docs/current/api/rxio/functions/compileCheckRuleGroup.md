@@ -10,11 +10,11 @@ Defined in: [rxio/src/entity/check-constraint.ts:418](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description                                                                  |
-| ---------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Parameter  | Type                                                         | Description                                                                  |
+| ---------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | `transitionMetadata()` 产出的实体元数据                                      |
 | `group`    | [`CheckRuleGroup`](/api/rxio/interfaces/CheckRuleGroup.md)   | 单行规则组                                                                   |
-| `subject`  | `string`                                                   | 错误消息的主语，如 `CHECK qty_xor_formula`、`条件唯一索引 released 的 where` |
+| `subject`  | `string`                                                     | 错误消息的主语，如 `CHECK qty_xor_formula`、`条件唯一索引 released 的 where` |
 
 ## Returns
 

@@ -1,6 +1,11 @@
 import { getEntityMetadata, RxDB } from '@aiao/rxio';
 import { getDevToolsConnector } from '@aiao/rxio-devtools';
-import { getE2eDbName, installSearchDemoTestApi, SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS } from '@aiao/rxio-test';
+import {
+  getE2eDbName,
+  installSearchDemoTestApi,
+  SEARCH_PARITY_ARTICLES,
+  SEARCH_PARITY_COMMENTS
+} from '@aiao/rxio-test';
 import { Article, Comment } from '@aiao/rxio-test/entities';
 import { checkOPFSAvailable } from '@aiao/utils';
 import { APP_BASE_HREF, isPlatformBrowser } from '@angular/common';

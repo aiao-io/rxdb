@@ -16,8 +16,8 @@ Vue 查询构建器绑定，深度同步字段元数据。
 
 ## Parameters
 
-| Parameter  | Type                                                                                                        |
-| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
 | `options?` | [`QueryBuilderControllerOptions`](/api/rxio-model-vue/interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns

@@ -139,7 +139,9 @@ describe('Pull/Push 数据完整性测试', () => {
 
     // 测试直接 UPDATE
     try {
-      await localAdapter.internalQuery(`UPDATE ${LOCAL_RXIO_SYNC_TABLE} SET lastPushedChangeId = 999 WHERE id = 'test';`);
+      await localAdapter.internalQuery(
+        `UPDATE ${LOCAL_RXIO_SYNC_TABLE} SET lastPushedChangeId = 999 WHERE id = 'test';`
+      );
     } catch {
       //
     }

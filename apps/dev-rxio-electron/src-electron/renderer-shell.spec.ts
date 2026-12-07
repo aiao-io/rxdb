@@ -235,9 +235,12 @@ describe('US-207 桌面 SQLite 在渲染进程一侧的接线', () => {
   // renderer 误导入 `/host` 时 Angular 解析不了 `node:` 内建，构建直接失败；
   // 真正危险的是被某个 polyfill 接住的情形 —— 那就成了一份跑在渲染进程里的空壳库，
   // 写入落在内存、重启即失，而 US-207 的全部意义正是「别再只存在于 WebView 里」。
-  it.each(['src/app/setup_rxio_desktop.ts', 'src/app/services/desktop-environment.ts'])('%s 不碰 /host 子路径', file => {
-    expect(read(file)).not.toContain('@aiao/rxio-adapter-electron/host');
-  });
+  it.each(['src/app/setup_rxio_desktop.ts', 'src/app/services/desktop-environment.ts'])(
+    '%s 不碰 /host 子路径',
+    file => {
+      expect(read(file)).not.toContain('@aiao/rxio-adapter-electron/host');
+    }
+  );
 
   // 只有建库模块该用包根入口。它经由动态 `import()` 落在自己的 chunk 里，
   // 整个 barrel 跟进来无妨 —— 而 `desktop-environment.ts` 在主 chunk 里，

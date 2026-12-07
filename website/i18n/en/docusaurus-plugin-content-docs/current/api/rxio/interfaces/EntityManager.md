@@ -42,8 +42,8 @@ Defined in: [rxio/src/entity/entity-manager.ts:389](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                 | Description |
-| ---------------------------------------------------------------------------------------------- | ----------- |
+| Type Parameter                                                                                   | Description |
+| ------------------------------------------------------------------------------------------------ | ----------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
@@ -99,8 +99,8 @@ Defined in: [rxio/src/entity/entity-manager.ts:592](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                   | Description |
-| ------------------------------------------------------------------------------------------------ | ----------- |
+| Type Parameter                                                                                     | Description |
+| -------------------------------------------------------------------------------------------------- | ----------- |
 | <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
@@ -139,17 +139,17 @@ Defined in: [rxio/src/entity/entity-manager.ts:326](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                   | Description |
-| ------------------------------------------------------------------------------------------------ | ----------- |
+| Type Parameter                                                                                     | Description |
+| -------------------------------------------------------------------------------------------------- | ----------- |
 | <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter    | Type                                                                      | Description          |
-| ------------ | ------------------------------------------------------------------------- | -------------------- |
-| `EntityType` | `T`                                                                       | 实体类型             |
+| Parameter    | Type                                                                        | Description          |
+| ------------ | --------------------------------------------------------------------------- | -------------------- |
+| `EntityType` | `T`                                                                         | 实体类型             |
 | `data`       | [`EntityUpdateData`](/api/rxio/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 实体数据，必须包含id |
-| `status?`    | `EntityStatusOptions`&lt;`T`&gt;                                          | 可选的实体状态配置   |
+| `status?`    | `EntityStatusOptions`&lt;`T`&gt;                                            | 可选的实体状态配置   |
 
 #### Returns
 
@@ -199,15 +199,15 @@ Defined in: [rxio/src/entity/entity-manager.ts:356](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                   | Description |
-| ------------------------------------------------------------------------------------------------ | ----------- |
+| Type Parameter                                                                                     | Description |
+| -------------------------------------------------------------------------------------------------- | ----------- |
 | <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter    | Type                                                                                  | Description |
-| ------------ | ------------------------------------------------------------------------------------- | ----------- |
-| `EntityType` | `T`                                                                                   | 实体类型    |
+| Parameter    | Type                                                                                    | Description |
+| ------------ | --------------------------------------------------------------------------------------- | ----------- |
+| `EntityType` | `T`                                                                                     | 实体类型    |
 | `id`         | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体ID      |
 
 #### Returns
@@ -232,9 +232,9 @@ Defined in: [rxio/src/entity/entity-manager.ts:695](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                                                        | Description |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)                                                                      | 实体类型    |
+| Type Parameter                                                                                                                                                            | Description |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)                                                                        | 实体类型    |
 | <a id="type-parameter-rt"></a> `RT` _extends_ [`Repository`](/api/rxio/classes/Repository.md)&lt;`T`, [`IRepository`](/api/rxio/interfaces/IRepository.md)&lt;`T`&gt;&gt; | -           |
 
 #### Parameters
@@ -264,15 +264,15 @@ Defined in: [rxio/src/entity/entity-manager.ts:372](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                   | Description |
-| ------------------------------------------------------------------------------------------------ | ----------- |
+| Type Parameter                                                                                     | Description |
+| -------------------------------------------------------------------------------------------------- | ----------- |
 | <a id="type-parameter-t-5"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter    | Type                                                                                  | Description |
-| ------------ | ------------------------------------------------------------------------------------- | ----------- |
-| `EntityType` | `T`                                                                                   | 实体类型    |
+| Parameter    | Type                                                                                    | Description |
+| ------------ | --------------------------------------------------------------------------------------- | ----------- |
+| `EntityType` | `T`                                                                                     | 实体类型    |
 | `id`         | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体ID      |
 
 #### Returns
@@ -311,8 +311,8 @@ Defined in: [rxio/src/entity/entity-manager.ts:308](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-6"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -340,14 +340,14 @@ Defined in: [rxio/src/entity/entity-manager.ts:511](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-7"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                    | Description  |
-| --------- | ----------------------------------------------------------------------- | ------------ |
+| Parameter | Type                                                                      | Description  |
+| --------- | ------------------------------------------------------------------------- | ------------ |
 | `options` | [`RxDBMutationsMap`](/api/rxio/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 批量修改选项 |
 
 #### Returns
@@ -391,17 +391,17 @@ Defined in: [rxio/src/entity/entity-manager.ts:658](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-8"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter    | Type                                                                                  | Description                                                               |
-| ------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `EntityType` | `T`                                                                                   | 实体类型                                                                  |
+| Parameter    | Type                                                                                    | Description                                                               |
+| ------------ | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `EntityType` | `T`                                                                                     | 实体类型                                                                  |
 | `id`         | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体 ID                                                                   |
-| `patch`      | `Readonly`&lt;`Partial`&lt;`InstanceType`&lt;`T`&gt;&gt;&gt;                          | 变更的字段；跨 tab 广播只带其中的普通字段（见 remarks 的「跨 tab 契约」） |
+| `patch`      | `Readonly`&lt;`Partial`&lt;`InstanceType`&lt;`T`&gt;&gt;&gt;                            | 变更的字段；跨 tab 广播只带其中的普通字段（见 remarks 的「跨 tab 契约」） |
 
 #### Returns
 
@@ -454,15 +454,15 @@ Defined in: [rxio/src/entity/entity-manager.ts:411](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                   | Description |
-| ------------------------------------------------------------------------------------------------ | ----------- |
+| Type Parameter                                                                                     | Description |
+| -------------------------------------------------------------------------------------------------- | ----------- |
 | <a id="type-parameter-t-9"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter    | Type                                                                  | Description                                                        |
-| ------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `entity`     | `InstanceType`&lt;`T`&gt;                                             | 主键已经是新值的实体实例（须为代理实例，与缓存里存的是同一个引用） |
+| Parameter    | Type                                                                    | Description                                                        |
+| ------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `entity`     | `InstanceType`&lt;`T`&gt;                                               | 主键已经是新值的实体实例（须为代理实例，与缓存里存的是同一个引用） |
 | `previousId` | [`RxDBEntityId`](/api/rxio/type-aliases/RxDBEntityId.md) \| `undefined` | 写入前的主键值；构造后首次赋值时为 `undefined`                     |
 
 #### Returns
@@ -496,8 +496,8 @@ Defined in: [rxio/src/entity/entity-manager.ts:554](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                    | Description |
-| ------------------------------------------------------------------------------------------------- | ----------- |
+| Type Parameter                                                                                      | Description |
+| --------------------------------------------------------------------------------------------------- | ----------- |
 | <a id="type-parameter-t-10"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
@@ -531,8 +531,8 @@ Defined in: [rxio/src/entity/entity-manager.ts:426](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                    | Description |
-| ------------------------------------------------------------------------------------------------- | ----------- |
+| Type Parameter                                                                                      | Description |
+| --------------------------------------------------------------------------------------------------- | ----------- |
 | <a id="type-parameter-t-11"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
@@ -559,8 +559,8 @@ Defined in: [rxio/src/entity/entity-manager.ts:494](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                      |
+| --------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-12"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -587,8 +587,8 @@ Defined in: [rxio/src/entity/entity-manager.ts:576](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                      |
+| --------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-13"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -647,8 +647,8 @@ Defined in: [rxio/src/entity/entity-manager.ts:439](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                    | Description |
-| ------------------------------------------------------------------------------------------------- | ----------- |
+| Type Parameter                                                                                      | Description |
+| --------------------------------------------------------------------------------------------------- | ----------- |
 | <a id="type-parameter-t-14"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
@@ -677,8 +677,8 @@ Defined in: [rxio/src/entity/entity-manager.ts:474](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                      |
+| --------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-15"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -706,8 +706,8 @@ Defined in: [rxio/src/entity/entity-manager.ts:613](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter                                                                                    | Description |
-| ------------------------------------------------------------------------------------------------- | ----------- |
+| Type Parameter                                                                                      | Description |
+| --------------------------------------------------------------------------------------------------- | ----------- |
 | <a id="type-parameter-t-16"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters

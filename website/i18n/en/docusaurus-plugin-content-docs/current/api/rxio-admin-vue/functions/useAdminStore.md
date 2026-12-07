@@ -17,8 +17,8 @@ Defined in: [context.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca1984
 
 ## Parameters
 
-| Parameter | Type                                                                    | Description              |
-| --------- | ----------------------------------------------------------------------- | ------------------------ |
+| Parameter | Type                                                                      | Description              |
+| --------- | ------------------------------------------------------------------------- | ------------------------ |
 | `store`   | [`ReadableStore`](/api/rxio-admin/interfaces/ReadableStore.md)&lt;`T`&gt; | 外壳暴露的任一可读存储。 |
 
 ## Returns

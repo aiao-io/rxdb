@@ -2,10 +2,10 @@ import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SyncType } from '../entity/metadata-options.interface.js';
 import { RxDBTabsGateway } from '../gateway/RxDBTabsGateway.js';
+import { RxDB } from '../RxDB.js';
 import type { IRxDBAdapter } from '../rxio-adapter.js';
 import { ENTITY_LOCAL_CREATE_EVENT, EntityLocalCreatedEvent, TransactionBeginEvent } from '../rxio-events.js';
 import type { IRxDBPlugin } from '../rxio-plugin.js';
-import { RxDB } from '../RxDB.js';
 import { createMockAdapter } from './fixtures/test-db-setup.js';
 
 const databases = new Set<RxDB>();

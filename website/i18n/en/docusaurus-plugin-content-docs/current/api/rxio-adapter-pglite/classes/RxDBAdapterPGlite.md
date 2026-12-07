@@ -32,8 +32,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:262](https://github.co
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md)                                                 |
 | `options` | [`PGliteClientOptions`](/api/rxio-adapter-pglite/interfaces/PGliteClientOptions.md) |
 
@@ -263,8 +263,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:331](https://github.co
 
 #### Parameters
 
-| Parameter | Type                                                           | Description          |
-| --------- | -------------------------------------------------------------- | -------------------- |
+| Parameter | Type                                                             | Description          |
+| --------- | ---------------------------------------------------------------- | -------------------- |
 | `source`  | [`LocalRxDBAdapter`](/api/rxio/type-aliases/LocalRxDBAdapter.md) | 主库的 PGlite 适配器 |
 
 #### Returns
@@ -293,9 +293,9 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:948](https://github.co
 
 #### Parameters
 
-| Parameter  | Type                                                           | Description                            |
-| ---------- | -------------------------------------------------------------- | -------------------------------------- |
-| `sink`     | `WritableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;  | 输出流；成功时被 close，失败时被 abort |
+| Parameter  | Type                                                             | Description                            |
+| ---------- | ---------------------------------------------------------------- | -------------------------------------- |
+| `sink`     | `WritableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;    | 输出流；成功时被 close，失败时被 abort |
 | `options?` | [`RxDBBackupOptions`](/api/rxio/interfaces/RxDBBackupOptions.md) | 取消信号与排队时限                     |
 
 #### Returns
@@ -394,8 +394,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:903](https://github.co
 
 #### Type Parameters
 
-| Type Parameter                                                                                         |
-| ------------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                           |
+| -------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`TransactionFun`](/api/rxio/type-aliases/TransactionFun.md) |
 
 #### Parameters
@@ -449,8 +449,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:832](https://github.co
 
 #### Parameters
 
-| Parameter     | Type                                                 |
-| ------------- | ---------------------------------------------------- |
+| Parameter     | Type                                                   |
+| ------------- | ------------------------------------------------------ |
 | `EntityTypes` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)[] |
 
 #### Returns
@@ -557,8 +557,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:743](https://github.co
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -604,8 +604,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:707](https://github.co
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -637,8 +637,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:778](https://github.co
 
 #### Parameters
 
-| Parameter  | Type                                                                 | Description                                    |
-| ---------- | -------------------------------------------------------------------- | ---------------------------------------------- |
+| Parameter  | Type                                                                   | Description                                    |
+| ---------- | ---------------------------------------------------------------------- | ---------------------------------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)   | 本适配器上一个事务的执行器                     |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)            | 要建的表集；成员由调用方定（版本化域里的实体） |
 | `seed`     | [`WorktreeTableSetSeed`](/api/rxio/interfaces/WorktreeTableSetSeed.md) | 持有分支与要叠上的增量                         |
@@ -725,8 +725,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:557](https://github.co
 
 #### Parameters
 
-| Parameter | Type                                             | Description |
-| --------- | ------------------------------------------------ | ----------- |
+| Parameter | Type                                               | Description |
+| --------- | -------------------------------------------------- | ----------- |
 | `event`   | [`RxDBEvent`](/api/rxio/type-aliases/RxDBEvent.md) | 事件        |
 
 #### Returns
@@ -784,8 +784,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:796](https://github.co
 
 #### Parameters
 
-| Parameter  | Type                                                               | Description                |
-| ---------- | ------------------------------------------------------------------ | -------------------------- |
+| Parameter  | Type                                                                 | Description                |
+| ---------- | -------------------------------------------------------------------- | -------------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 本适配器上一个事务的执行器 |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)          | 要删的表集                 |
 
@@ -846,10 +846,10 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:719](https://github.co
 
 #### Type Parameters
 
-| Type Parameter                                                                                   | Default type                                                  |
-| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | -                                                             |
-| <a id="type-parameter-rt"></a> `RT`                                                              | [`IRepository`](/api/rxio/interfaces/IRepository.md)&lt;`T`&gt; |
+| Type Parameter                                                                                     | Default type                                                    |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | -                                                               |
+| <a id="type-parameter-rt"></a> `RT`                                                                | [`IRepository`](/api/rxio/interfaces/IRepository.md)&lt;`T`&gt; |
 
 #### Parameters
 
@@ -909,8 +909,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:875](https://github.co
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -939,8 +939,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:314](https://github.co
 
 #### Parameters
 
-| Parameter  | Type                                                                     | Description                |
-| ---------- | ------------------------------------------------------------------------ | -------------------------- |
+| Parameter  | Type                                                                       | Description                |
+| ---------- | -------------------------------------------------------------------------- | -------------------------- |
 | `snapshot` | [`WorktreeSnapshotImport`](/api/rxio/interfaces/WorktreeSnapshotImport.md) | 要复制的表与叠在上面的增量 |
 
 #### Returns
@@ -1039,8 +1039,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:856](https://github.co
 
 #### Parameters
 
-| Parameter    | Type                                               | Description |
-| ------------ | -------------------------------------------------- | ----------- |
+| Parameter    | Type                                                 | Description |
+| ------------ | ---------------------------------------------------- | ----------- |
 | `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 #### Returns
@@ -1071,8 +1071,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:807](https://github.co
 
 #### Parameters
 
-| Parameter  | Type                                                               | Description                |
-| ---------- | ------------------------------------------------------------------ | -------------------------- |
+| Parameter  | Type                                                                 | Description                |
+| ---------- | -------------------------------------------------------------------- | -------------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 本适配器上一个事务的执行器 |
 
 #### Returns
@@ -1137,11 +1137,11 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:479](https://github.co
 
 #### Parameters
 
-| Parameter          | Type                                                                  | Default value |
-| ------------------ | --------------------------------------------------------------------- | ------------- |
+| Parameter          | Type                                                                    | Default value |
+| ------------------ | ----------------------------------------------------------------------- | ------------- |
 | `actions`          | [`SwitchVersionActions`](/api/rxio/interfaces/SwitchVersionActions.md)  | `undefined`   |
 | `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rxio/classes/RxDBChange.md), `"id"`&gt;[] | `undefined`   |
-| `disableTriggers?` | `boolean`                                                             | `false`       |
+| `disableTriggers?` | `boolean`                                                               | `false`       |
 
 #### Returns
 
@@ -1186,14 +1186,14 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:471](https://github.co
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-7"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter   | Type                                                                    |
-| ----------- | ----------------------------------------------------------------------- |
+| Parameter   | Type                                                                      |
+| ----------- | ------------------------------------------------------------------------- |
 | `mutations` | [`RxDBMutationsMap`](/api/rxio/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; |
 
 #### Returns
@@ -1218,8 +1218,8 @@ Defined in: [rxio/dist/rxio-adapter.d.ts:486](https://github.com/aiao-io/rxio/bl
 
 #### Parameters
 
-| Parameter  | Type                                                       | Description                                  |
-| ---------- | ---------------------------------------------------------- | -------------------------------------------- |
+| Parameter  | Type                                                         | Description                                  |
+| ---------- | ------------------------------------------------------------ | -------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据；答案只由它决定，不读任何实例状态 |
 
 #### Returns
@@ -1336,12 +1336,12 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:295](https://github.co
 
 #### Parameters
 
-| Parameter    | Type                                                                                    | Description                 |
-| ------------ | --------------------------------------------------------------------------------------- | --------------------------- |
+| Parameter    | Type                                                                                      | Description                 |
+| ------------ | ----------------------------------------------------------------------------------------- | --------------------------- |
 | `executor`   | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                      | 主库事务的执行器            |
 | `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)                                      | 主实例上的实体类            |
 | `after`      | \| [`WorktreeSnapshotCursor`](/api/rxio/type-aliases/WorktreeSnapshotCursor.md) \| `null` | 上一页的游标；`null` 从头读 |
-| `limit`      | `number`                                                                                | 本页最多几行                |
+| `limit`      | `number`                                                                                  | 本页最多几行                |
 
 #### Returns
 
@@ -1384,8 +1384,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:811](https://github.co
 
 #### Parameters
 
-| Parameter     | Type                                                 |
-| ------------- | ---------------------------------------------------- |
+| Parameter     | Type                                                   |
+| ------------- | ------------------------------------------------------ |
 | `EntityTypes` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)[] |
 
 #### Returns
@@ -1410,8 +1410,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:520](https://github.co
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-9"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -1442,15 +1442,15 @@ Defined in: [rxio/dist/rxio-adapter.d.ts:354](https://github.com/aiao-io/rxio/bl
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                                                             |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](/api/rxio/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rxio/type-aliases/EntityType.md)&gt; |
 
 #### Parameters
 
-| Parameter         | Type                                                                                                                    |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `repositoryName`  | `string`                                                                                                                |
+| Parameter         | Type                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `repositoryName`  | `string`                                                                                                                  |
 | `RepositoryClass` | [`AdapterRepositoryConstructor`](/api/rxio/type-aliases/AdapterRepositoryConstructor.md)&lt;`RxDBAdapterPGlite`, `RT`&gt; |
 
 #### Returns
@@ -1475,15 +1475,15 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:682](https://github.co
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                      |
+| --------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-10"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt;                                            |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt;                                              |
 | `options` | [`RestoreEntityOptions`](/api/rxio/interfaces/RestoreEntityOptions.md) |
 
 #### Returns
@@ -1504,8 +1504,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:914](https://github.co
 
 #### Type Parameters
 
-| Type Parameter                                                                                            |
-| --------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                              |
+| ----------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-11"></a> `T` _extends_ [`TransactionFun`](/api/rxio/type-aliases/TransactionFun.md) |
 
 #### Parameters
@@ -1537,8 +1537,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:562](https://github.co
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                      |
+| --------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-12"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -1619,10 +1619,10 @@ Defined in: [rxio/dist/rxio-adapter.d.ts:795](https://github.com/aiao-io/rxio/bl
 
 #### Parameters
 
-| Parameter   | Type                                                               |
-| ----------- | ------------------------------------------------------------------ |
+| Parameter   | Type                                                                 |
+| ----------- | -------------------------------------------------------------------- |
 | `executor`  | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) |
-| `committed` | `boolean`                                                          |
+| `committed` | `boolean`                                                            |
 
 #### Returns
 
@@ -1648,8 +1648,8 @@ Defined in: [rxio/dist/rxio-adapter.d.ts:431](https://github.com/aiao-io/rxio/bl
 
 #### Parameters
 
-| Parameter | Type                                                                                       | Description                              |
-| --------- | ------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| Parameter | Type                                                                                         | Description                              |
+| --------- | -------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | `hook`    | \| [`WorkingTreeCaptureHook`](/api/rxio/interfaces/WorkingTreeCaptureHook.md) \| `undefined` | 接管四个挂载点的运行时；`undefined` 卸载 |
 
 #### Returns
@@ -1685,8 +1685,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:669](https://github.co
 
 #### Parameters
 
-| Parameter | Type                                                               |
-| --------- | ------------------------------------------------------------------ |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
 | `options` | [`SwitchBranchOptions`](/api/rxio/interfaces/SwitchBranchOptions.md) |
 
 #### Returns
@@ -1711,8 +1711,8 @@ Defined in: [rxio-adapter-pglite/src/RxDBAdapterPGlite.ts:889](https://github.co
 
 #### Type Parameters
 
-| Type Parameter                                                                                            |
-| --------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                              |
+| ----------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-13"></a> `T` _extends_ [`TransactionFun`](/api/rxio/type-aliases/TransactionFun.md) |
 
 #### Parameters
@@ -1772,10 +1772,10 @@ Defined in: [rxio/dist/rxio-adapter.d.ts:797](https://github.com/aiao-io/rxio/bl
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                      |
+| --------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-14"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
-| <a id="type-parameter-r"></a> `R` _extends_ `object`                                              |
+| <a id="type-parameter-r"></a> `R` _extends_ `object`                                                |
 
 #### Parameters
 

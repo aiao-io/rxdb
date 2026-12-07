@@ -1,4 +1,9 @@
-import { rxDBPluginTree, type FindTreeOptions, type ITreeRepository, type TreeRepository } from '@aiao/rxio-plugin-tree';
+import {
+  rxDBPluginTree,
+  type FindTreeOptions,
+  type ITreeRepository,
+  type TreeRepository
+} from '@aiao/rxio-plugin-tree';
 import { MenuSimple } from '@aiao/rxio-test/entities';
 import { describe, expect, it, vi } from 'vitest';
 import type { RxDBAdapterSqlite } from '../RxDBAdapterSqliteOfficial.js';

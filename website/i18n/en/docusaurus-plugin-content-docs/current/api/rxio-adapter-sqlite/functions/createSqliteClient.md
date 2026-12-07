@@ -10,9 +10,9 @@ Defined in: [rxio-adapter-sqlite/src/create\_sqlite\_client.ts:26](https://githu
 
 ## Parameters
 
-| Parameter | Type                                                                                  | Description                 |
-| --------- | ------------------------------------------------------------------------------------- | --------------------------- |
-| `dbName`  | `string`                                                                              | 数据库名                    |
+| Parameter | Type                                                                                    | Description                 |
+| --------- | --------------------------------------------------------------------------------------- | --------------------------- |
+| `dbName`  | `string`                                                                                | 数据库名                    |
 | `options` | [`SqliteOfficialOptions`](/api/rxio-adapter-sqlite/interfaces/SqliteOfficialOptions.md) | 官方 sqlite-wasm 适配器选项 |
 
 ## Returns

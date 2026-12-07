@@ -18,8 +18,8 @@ Defined in: [rxio/src/rxio-events.ts:557](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter   | Type                                           | Description      |
-| ----------- | ---------------------------------------------- | ---------------- |
+| Parameter   | Type                                             | Description      |
+| ----------- | ------------------------------------------------ | ---------------- |
 | `conflicts` | [`Conflict`](/api/rxio/interfaces/Conflict.md)[] | 待处理的冲突列表 |
 
 #### Returns

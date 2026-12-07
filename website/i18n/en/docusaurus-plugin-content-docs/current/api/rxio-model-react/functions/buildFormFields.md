@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/entity-form/form-fields.d.ts:11](https://github.com
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description |
-| ---------- | ---------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                         | Description |
+| ---------- | ------------------------------------------------------------ | ----------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据  |
 | `mode`     | [`FormMode`](/api/rxio-model-react/type-aliases/FormMode.md) | 表单模式    |
 | `i18n?`    | [`ModelI18n`](/api/rxio-model-react/interfaces/ModelI18n.md) | -           |

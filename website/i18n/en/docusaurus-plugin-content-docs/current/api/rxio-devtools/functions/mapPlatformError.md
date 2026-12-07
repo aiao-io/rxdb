@@ -10,10 +10,10 @@ Defined in: [v2/error-mapping.ts:159](https://github.com/aiao-io/rxio/blob/167a8
 
 ## Parameters
 
-| Parameter | Type                                                                          | Description                  |
-| --------- | ----------------------------------------------------------------------------- | ---------------------------- |
+| Parameter | Type                                                                            | Description                  |
+| --------- | ------------------------------------------------------------------------------- | ---------------------------- |
 | `origin`  | [`DevToolsErrorOrigin`](/api/rxio-devtools/type-aliases/DevToolsErrorOrigin.md) | 调用方所处的平台，不做嗅探。 |
-| `error`   | `unknown`                                                                     | 平台抛出或回传的任意值。     |
+| `error`   | `unknown`                                                                       | 平台抛出或回传的任意值。     |
 
 ## Returns
 

@@ -10,9 +10,9 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-commands.ts:
 
 ## Parameters
 
-| Parameter  | Type                                                                                         | Description                                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `database` | [`RxDB`](/api/rxio/classes/RxDB.md)                                                            | 宿主库；命令取的是它的 `workingTree` 与 `versionManager` 两个入口                                                   |
+| Parameter  | Type                                                                                           | Description                                                                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `database` | [`RxDB`](/api/rxio/classes/RxDB.md)                                                            | 宿主库；命令取的是它的 `workingTree` 与 `versionManager` 两个入口                                                     |
 | `patch`    | [`WorkingTreeStatePatch`](/api/rxio-plugin-working-tree/type-aliases/WorkingTreeStatePatch.md) | 每一次相位变化的落点；见 [WorkingTreeStatePatch](/api/rxio-plugin-working-tree/type-aliases/WorkingTreeStatePatch.md) |
 
 ## Returns

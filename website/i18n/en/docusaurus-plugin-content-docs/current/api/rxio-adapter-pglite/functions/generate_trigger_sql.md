@@ -16,10 +16,10 @@ transactionId 优先读取事务局部 setting，事务提交或回滚后自动�
 
 ## Parameters
 
-| Parameter        | Type                                                       | Description |
-| ---------------- | ---------------------------------------------------------- | ----------- |
+| Parameter        | Type                                                         | Description |
+| ---------------- | ------------------------------------------------------------ | ----------- |
 | `entityMetadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据  |
-| `options`        | `TriggerOptions`                                           | 触发器选项  |
+| `options`        | `TriggerOptions`                                             | 触发器选项  |
 
 ## Returns
 

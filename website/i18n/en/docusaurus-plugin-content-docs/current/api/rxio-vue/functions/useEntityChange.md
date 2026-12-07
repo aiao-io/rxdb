@@ -16,10 +16,10 @@ Defined in: [rxio-vue/src/use-entity-change.ts:101](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter  | Type                                                                   | Description                                                              |
-| ---------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `entity`   | `MaybeRefOrGetter`&lt;`T` \| `undefined`&gt;                           | 要监听的实体实例；可为常量、`Ref` 或 getter。为 `undefined` 时不建立订阅 |
-| `options?` | [`EntityChangeOptions`](/api/rxio-vue/interfaces/EntityChangeOptions.md) | 见 [EntityChangeOptions](/api/rxio-vue/interfaces/EntityChangeOptions.md)  |
+| Parameter  | Type                                                                     | Description                                                               |
+| ---------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `entity`   | `MaybeRefOrGetter`&lt;`T` \| `undefined`&gt;                             | 要监听的实体实例；可为常量、`Ref` 或 getter。为 `undefined` 时不建立订阅  |
+| `options?` | [`EntityChangeOptions`](/api/rxio-vue/interfaces/EntityChangeOptions.md) | 见 [EntityChangeOptions](/api/rxio-vue/interfaces/EntityChangeOptions.md) |
 
 ## Returns
 

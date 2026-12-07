@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/entity-list/list-view.d.ts:33](https://github.com/a
 
 ## Parameters
 
-| Parameter  | Type                                                                                                 |
-| ---------- | ---------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------ |
 | `state`    | [`ListViewState`](/api/rxio-model-vue/interfaces/ListViewState.md)                                     |
 | `metadata` | \| `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt; \| `undefined` |
 

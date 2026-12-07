@@ -27,8 +27,8 @@ Defined in: [tabs/tabs-store.ts:102](https://github.com/aiao-io/rxio/blob/167a80
 
 #### Parameters
 
-| Parameter | Type                                                               | Description  |
-| --------- | ------------------------------------------------------------------ | ------------ |
+| Parameter | Type                                                                 | Description  |
+| --------- | -------------------------------------------------------------------- | ------------ |
 | `options` | [`TabsStoreOptions`](/api/rxio-admin/interfaces/TabsStoreOptions.md) | 配置与存储。 |
 
 #### Returns

@@ -107,12 +107,12 @@ const allowed = format.schemes.map(item => item.toLowerCase());
 
 ## 验收标准
 
-| #   | 前置条件                                                      | 操作                                                                 | 预期结果                                                                                                                                                        | 状态 |
-| --- | ------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 属性声明 `format: { kind: 'url', schemes: ['HTTP', 'http'] }` | 调用 `validateEntityMetadata()`                                      | 恰好一条违规，`rule` 为 `invalidFormatConfig`，`message` 指出重复的 scheme；`invalidFormatConfig` 是既有规则，不新增联合成员                                    | ✅   |
-| 2   | 属性声明 `schemes: ['https', 'x-app+v1']`（无重复）           | 调用 `validateEntityMetadata()`                                      | 零违规；且 `schemes: ['https:']`、`['1http']` 仍按语法报 `invalidFormatConfig`，判重不吞掉语法错误                                                              | ✅   |
+| #   | 前置条件                                                      | 操作                                                                 | 预期结果                                                                                                                                                          | 状态 |
+| --- | ------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 属性声明 `format: { kind: 'url', schemes: ['HTTP', 'http'] }` | 调用 `validateEntityMetadata()`                                      | 恰好一条违规，`rule` 为 `invalidFormatConfig`，`message` 指出重复的 scheme；`invalidFormatConfig` 是既有规则，不新增联合成员                                      | ✅   |
+| 2   | 属性声明 `schemes: ['https', 'x-app+v1']`（无重复）           | 调用 `validateEntityMetadata()`                                      | 零违规；且 `schemes: ['https:']`、`['1http']` 仍按语法报 `invalidFormatConfig`，判重不吞掉语法错误                                                                | ✅   |
 | 3   | 仓库全部被 git 跟踪的非二进制文件                             | 逐文件扫描 0x00 字节                                                 | 源码零命中（`.icns` / `.bmp` 等真二进制除外）；`rg "validateEntityMetadata" packages/rxio/src/entity/metadata-validate.ts` 返回文本匹配而非 `binary file matches` | ✅   |
-| 4   | US-012 契约                                                   | 通读阶段 A 的 schemes 去重描述与 AC#11 的 `invalidFormatConfig` 规则 | 两处对重复 scheme 的说法一致（均为拒绝），不再存在归一化表述                                                                                                    | ✅   |
+| 4   | US-012 契约                                                   | 通读阶段 A 的 schemes 去重描述与 AC#11 的 `invalidFormatConfig` 规则 | 两处对重复 scheme 的说法一致（均为拒绝），不再存在归一化表述                                                                                                      | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 

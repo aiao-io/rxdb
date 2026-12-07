@@ -8,9 +8,9 @@ import {
   getFingerprintByEntity,
   getFingerprintPrimitive
 } from '../../repository/fingerprint.utils.js';
+import { RxDB } from '../../RxDB.js';
 import type { IRxDBAdapter } from '../../rxio-adapter.js';
 import { getEntityStatus, uuid } from '../../rxio-utils.js';
-import { RxDB } from '../../RxDB.js';
 import { getRxDBEntityIdentityKey } from '../../system/change-codec.js';
 import { registerRxDBTeardown } from '../fixtures/rxio-lifecycle.js';
 

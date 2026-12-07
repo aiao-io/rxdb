@@ -88,8 +88,8 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:121](https:/
 
 #### Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -141,11 +141,11 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:156](https:/
 
 #### Parameters
 
-| Parameter          | Type                                                                  | Description                            |
-| ------------------ | --------------------------------------------------------------------- | -------------------------------------- |
+| Parameter          | Type                                                                    | Description                            |
+| ------------------ | ----------------------------------------------------------------------- | -------------------------------------- |
 | `actions`          | [`SwitchVersionActions`](/api/rxio/interfaces/SwitchVersionActions.md)  | 压缩后的变更操作集合                   |
 | `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rxio/classes/RxDBChange.md), `"id"`&gt;[] | 需要一并写入本地 `RxDBChange` 表的记录 |
-| `disableTriggers?` | `boolean`                                                             | 是否禁用变更触发器（pull 等场景）      |
+| `disableTriggers?` | `boolean`                                                               | 是否禁用变更触发器（pull 等场景）      |
 
 #### Returns
 
@@ -174,14 +174,14 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:95](https://
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                    | Description  |
-| --------- | ----------------------------------------------------------------------- | ------------ |
+| Parameter | Type                                                                      | Description  |
+| --------- | ------------------------------------------------------------------------- | ------------ |
 | `options` | [`RxDBMutationsMap`](/api/rxio/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 批量变更集合 |
 
 #### Returns
@@ -225,8 +225,8 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:139](https:/
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -286,8 +286,8 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:132](https:/
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -319,8 +319,8 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:88](https://
 
 #### Parameters
 
-| Parameter    | Type                                               | Description |
-| ------------ | -------------------------------------------------- | ----------- |
+| Parameter    | Type                                                 | Description |
+| ------------ | ---------------------------------------------------- | ----------- |
 | `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 #### Returns

@@ -12,8 +12,8 @@ Defined in: [tabs/tabs-ops.ts:81](https://github.com/aiao-io/rxio/blob/167a80d18
 
 | Parameter              | Type                                                   | Description                             |
 | ---------------------- | ------------------------------------------------------ | --------------------------------------- |
-| `state`                | [`TabsState`](/api/rxio-admin/interfaces/TabsState.md)   | 当前状态。                              |
-| `tab`                  | [`TabItem`](/api/rxio-admin/interfaces/TabItem.md)       | 页签（`pinned` 对已存在的页签不生效）。 |
+| `state`                | [`TabsState`](/api/rxio-admin/interfaces/TabsState.md) | 当前状态。                              |
+| `tab`                  | [`TabItem`](/api/rxio-admin/interfaces/TabItem.md)     | 页签（`pinned` 对已存在的页签不生效）。 |
 | `options`              | \{ `maxCount`: `number`; `visitHistory`: `boolean`; \} | 页签上限（0 不限）与是否记录访问历史。  |
 | `options.maxCount`     | `number`                                               | -                                       |
 | `options.visitHistory` | `boolean`                                              | -                                       |

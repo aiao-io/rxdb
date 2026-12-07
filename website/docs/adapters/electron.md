@@ -35,11 +35,11 @@ npm install @aiao/rxio-adapter-pglite @electric-sql/pglite
 
 包**刻意**分成四个入口，不要混用。分法是两条正交的线：**renderer / 特权侧**（谁能碰文件系统）× **SQLite / PGlite**（引入哪个可选 peer）。
 
-| 入口                                    | 加载位置                          | 引入的重依赖                                   |
-| --------------------------------------- | --------------------------------- | ---------------------------------------------- |
+| 入口                                      | 加载位置                          | 引入的重依赖                                   |
+| ----------------------------------------- | --------------------------------- | ---------------------------------------------- |
 | `@aiao/rxio-adapter-electron`             | renderer（浏览器上下文）          | 无，可安全打进 bundle                          |
 | `@aiao/rxio-adapter-electron/host`        | Electron 主进程 / 它拥有的 worker | `node:sqlite`                                  |
-| `@aiao/rxio-adapter-electron/pglite`      | renderer（浏览器上下文）          | 仅 `@aiao/rxio-adapter-pglite` + 类型            |
+| `@aiao/rxio-adapter-electron/pglite`      | renderer（浏览器上下文）          | 仅 `@aiao/rxio-adapter-pglite` + 类型          |
 | `@aiao/rxio-adapter-electron/pglite-host` | Electron 主进程 / 它拥有的 worker | `@electric-sql/pglite`（完整 PostgreSQL WASM） |
 
 :::warning host 入口绝不能进 renderer bundle

@@ -27,8 +27,8 @@ Defined in: [rxio-model/src/query-builder/services/query-converter.service.ts:33
 
 #### Parameters
 
-| Parameter  | Type                                                                         | Description |
-| ---------- | ---------------------------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                                           | Description |
+| ---------- | ------------------------------------------------------------------------------ | ----------- |
 | `options?` | [`QueryConverterOptions`](/api/rxio-model/interfaces/QueryConverterOptions.md) | 转换器配置  |
 
 #### Returns
@@ -49,8 +49,8 @@ Defined in: [rxio-model/src/query-builder/services/query-converter.service.ts:66
 
 #### Parameters
 
-| Parameter | Type                                                              | Description             |
-| --------- | ----------------------------------------------------------------- | ----------------------- |
+| Parameter | Type                                                                | Description             |
+| --------- | ------------------------------------------------------------------- | ----------------------- |
 | `query`   | [`RuleGroup`](/api/rxio-model/type-aliases/RuleGroup.md)&lt;`T`&gt; | RxDB RuleGroup 查询对象 |
 
 #### Returns
@@ -80,8 +80,8 @@ Defined in: [rxio-model/src/query-builder/services/query-converter.service.ts:50
 
 #### Parameters
 
-| Parameter | Type                                                                            | Description       |
-| --------- | ------------------------------------------------------------------------------- | ----------------- |
+| Parameter | Type                                                                              | Description       |
+| --------- | --------------------------------------------------------------------------------- | ----------------- |
 | `state`   | [`QueryBuilderState`](/api/rxio-model/interfaces/QueryBuilderState.md)&lt;`T`&gt; | QueryBuilder 状态 |
 
 #### Returns

@@ -10,8 +10,8 @@ Defined in: [rxio/dist/entity/entity.utils.d.ts:132](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description        |
-| ---------- | ---------------------------------------------------------- | ------------------ |
+| Parameter  | Type                                                         | Description        |
+| ---------- | ------------------------------------------------------------ | ------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据         |
 | `entity`   | [`EntityData`](/api/rxio/type-aliases/EntityData.md)         | 用户提交的更新数据 |
 

@@ -14,8 +14,8 @@ Defined in: [rxio-model/dist/entity-table/headless.d.ts:5](https://github.com/ai
 
 ## Type Parameters
 
-| Type Parameter                                                                                                   | Default type                                                         |
-| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Type Parameter                                                                                                     | Default type                                                           |
+| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rxio-model-vue/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rxio-model-vue/type-aliases/EntityInstance.md) |
 
 ## Properties

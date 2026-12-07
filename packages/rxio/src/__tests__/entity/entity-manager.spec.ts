@@ -5,6 +5,8 @@ import { ENTITY_STATIC_TYPES, type EntityType, UUID } from '../../entity/entity.
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import { RxDBMissingPrimaryAdapterError, RxDBMixedPrimaryAdapterError } from '../../entity/primary-adapter.js';
 import { Repository } from '../../repository/Repository.js';
+import { RxDB } from '../../RxDB.js';
+import { RxDBError } from '../../RxDBError.js';
 import type { IRxDBAdapter, RxDBMutationsMap } from '../../rxio-adapter.js';
 import {
   ENTITY_LOCAL_NEW_EVENT,
@@ -14,8 +16,6 @@ import {
   TransactionRollbackEvent
 } from '../../rxio-events.js';
 import { getEntityStatus, uuid } from '../../rxio-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBError } from '../../RxDBError.js';
 import { collectGarbageUntil } from '../fixtures/gc.js';
 import { registerRxDBTeardown } from '../fixtures/rxio-lifecycle.js';
 

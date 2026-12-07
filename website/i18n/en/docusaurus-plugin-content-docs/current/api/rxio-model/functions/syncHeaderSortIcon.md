@@ -10,9 +10,9 @@ Defined in: [rxio-model/src/entity-table/vtable/table-operations.ts:66](https://
 
 ## Parameters
 
-| Parameter | Type                                                             | Description           |
-| --------- | ---------------------------------------------------------------- | --------------------- |
-| `table`   | `ListTableAll`                                                   | 目标表格实例          |
+| Parameter | Type                                                               | Description           |
+| --------- | ------------------------------------------------------------------ | --------------------- |
+| `table`   | `ListTableAll`                                                     | 目标表格实例          |
 | `click`   | [`HeaderSortClick`](/api/rxio-model/interfaces/HeaderSortClick.md) | `sort_click` 事件参数 |
 
 ## Returns

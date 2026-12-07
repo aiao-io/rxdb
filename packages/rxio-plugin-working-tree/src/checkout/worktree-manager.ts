@@ -30,7 +30,11 @@ import {
   uuid,
   WorktreeTableSet
 } from '@aiao/rxio';
-import { compute_switch_branch_actions, get_branch_max_change, keep_table_set_actions } from '@aiao/rxio-plugin-history';
+import {
+  compute_switch_branch_actions,
+  get_branch_max_change,
+  keep_table_set_actions
+} from '@aiao/rxio-plugin-history';
 import { AsyncQueueExecutor } from '@aiao/utils';
 import { createCommitWriteContext } from '../commit/commit-context.js';
 import { classifyBranchMaterialization } from '../working-tree/branch-materialization.js';

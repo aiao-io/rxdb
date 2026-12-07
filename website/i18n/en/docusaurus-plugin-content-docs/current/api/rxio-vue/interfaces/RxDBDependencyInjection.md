@@ -10,8 +10,8 @@ Defined in: [rxio-vue/src/rxio-vue.ts:43](https://github.com/aiao-io/rxio/blob/1
 
 ## Type Parameters
 
-| Type Parameter                                                                |
-| ----------------------------------------------------------------------------- |
+| Type Parameter                                                                  |
+| ------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rxio/classes/RxDB.md) |
 
 ## Properties
@@ -69,8 +69,8 @@ Defined in: [rxio-vue/src/rxio-vue.ts:45](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter | Type                                                            |
-| --------- | --------------------------------------------------------------- |
+| Parameter | Type                                                              |
+| --------- | ----------------------------------------------------------------- |
 | `db`      | [`RxDBInput`](/api/rxio-vue/type-aliases/RxDBInput.md)&lt;`T`&gt; |
 
 #### Returns

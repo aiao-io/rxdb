@@ -127,7 +127,9 @@ export default defineConfig(() => ({
     coverage: {
       enabled: false,
       reportsDirectory:
-        isBrowserTest ? '../../coverage/packages/rxio-plugin-board-browser' : '../../coverage/packages/rxio-plugin-board',
+        isBrowserTest ?
+          '../../coverage/packages/rxio-plugin-board-browser'
+        : '../../coverage/packages/rxio-plugin-board',
       provider: 'v8' as const,
       reporter: ['text', 'json', 'json-summary', 'clover', 'lcovonly', 'html'],
       include: ['src/**/*'],

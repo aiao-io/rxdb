@@ -60,8 +60,8 @@ Defined in: [rxio-adapter-http/src/RxDBAdapterHttp.ts:172](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type                                                                          | Description                             |
-| --------- | ----------------------------------------------------------------------------- | --------------------------------------- |
+| Parameter | Type                                                                            | Description                             |
+| --------- | ------------------------------------------------------------------------------- | --------------------------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md)                                             | 宿主 RxDB 实例                          |
 | `options` | [`HttpAdapterOptions`](/api/rxio-adapter-http/interfaces/HttpAdapterOptions.md) | baseUrl、handlers 与可选的数值/认证配置 |
 
@@ -509,9 +509,9 @@ Defined in: [rxio-adapter-http/src/RxDBAdapterHttp.ts:391](https://github.com/ai
 
 #### Parameters
 
-| Parameter    | Type                                                              | Description                  |
-| ------------ | ----------------------------------------------------------------- | ---------------------------- |
-| `entityName` | `string`                                                          | 实体名                       |
+| Parameter    | Type                                                                | Description                  |
+| ------------ | ------------------------------------------------------------------- | ---------------------------- |
+| `entityName` | `string`                                                            | 实体名                       |
 | `query`      | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | 查询条件，原样透传给 handler |
 
 #### Returns
@@ -606,9 +606,9 @@ Defined in: [rxio-adapter-http/src/RxDBAdapterHttp.ts:442](https://github.com/ai
 
 #### Type Parameters
 
-| Type Parameter                                                                                              | Default type                                                  |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| <a id="type-parameter-e"></a> `E` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)              | -                                                             |
+| Type Parameter                                                                                                | Default type                                                    |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| <a id="type-parameter-e"></a> `E` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)              | -                                                               |
 | <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](/api/rxio/interfaces/IRepository.md)&lt;`E`&gt; | [`IRepository`](/api/rxio/interfaces/IRepository.md)&lt;`E`&gt; |
 
 #### Returns
@@ -648,8 +648,8 @@ Defined in: [rxio-adapter-http/src/RxDBAdapterHttp.ts:347](https://github.com/ai
 
 #### Parameters
 
-| Parameter    | Type                                               | Description    |
-| ------------ | -------------------------------------------------- | -------------- |
+| Parameter    | Type                                                 | Description    |
+| ------------ | ---------------------------------------------------- | -------------- |
 | `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 要检查的实体类 |
 
 #### Returns
@@ -702,8 +702,8 @@ Defined in: [rxio-adapter-http/src/RxDBAdapterHttp.ts:463](https://github.com/ai
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-e-1"></a> `E` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Returns
@@ -789,11 +789,11 @@ Defined in: [rxio/dist/rxio-adapter.d.ts:942](https://github.com/aiao-io/rxio/bl
 
 #### Parameters
 
-| Parameter    | Type                                                           | Description                                        |
-| ------------ | -------------------------------------------------------------- | -------------------------------------------------- |
+| Parameter    | Type                                                             | Description                                        |
+| ------------ | ---------------------------------------------------------------- | -------------------------------------------------- |
 | `requests`   | [`PullBatchRequest`](/api/rxio/interfaces/PullBatchRequest.md)[] | 每个实体的拉取请求（namespace + 实体名 + sinceId） |
-| `limit`      | `number`                                                       | 最大拉取数量                                       |
-| `branchIds?` | `string`[]                                                     | 分支 ID 列表（支持包含祖先分支）                   |
+| `limit`      | `number`                                                         | 最大拉取数量                                       |
+| `branchIds?` | `string`[]                                                       | 分支 ID 列表（支持包含祖先分支）                   |
 
 #### Returns
 
@@ -849,8 +849,8 @@ Defined in: [rxio-adapter-http/src/RxDBAdapterHttp.ts:452](https://github.com/ai
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-e-2"></a> `E` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Returns
@@ -877,15 +877,15 @@ Defined in: [rxio/dist/rxio-adapter.d.ts:354](https://github.com/aiao-io/rxio/bl
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                                                             |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](/api/rxio/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rxio/type-aliases/EntityType.md)&gt; |
 
 #### Parameters
 
-| Parameter         | Type                                                                                                                  |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `repositoryName`  | `string`                                                                                                              |
+| Parameter         | Type                                                                                                                    |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `repositoryName`  | `string`                                                                                                                |
 | `RepositoryClass` | [`AdapterRepositoryConstructor`](/api/rxio/type-aliases/AdapterRepositoryConstructor.md)&lt;`RxDBAdapterHttp`, `RT`&gt; |
 
 #### Returns
@@ -908,8 +908,8 @@ Defined in: [rxio-adapter-http/src/RxDBAdapterHttp.ts:447](https://github.com/ai
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-e-3"></a> `E` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Returns

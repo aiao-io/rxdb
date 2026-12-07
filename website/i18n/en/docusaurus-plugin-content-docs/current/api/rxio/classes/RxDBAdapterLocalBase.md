@@ -29,8 +29,8 @@ Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md) |
 
 #### Returns
@@ -182,8 +182,8 @@ Defined in: [rxio/src/rxio-adapter.ts:780](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter | Type                                                           | Description                        |
-| --------- | -------------------------------------------------------------- | ---------------------------------- |
+| Parameter | Type                                                             | Description                        |
+| --------- | ---------------------------------------------------------------- | ---------------------------------- |
 | `source`  | [`LocalRxDBAdapter`](/api/rxio/type-aliases/LocalRxDBAdapter.md) | 主库的适配器，与本适配器同一种后端 |
 
 #### Returns
@@ -211,8 +211,8 @@ Defined in: [rxio/src/rxio-adapter.ts:679](https://github.com/aiao-io/rxio/blob/
 
 #### Type Parameters
 
-| Type Parameter                                                                                         |
-| ------------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                           |
+| -------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`TransactionFun`](/api/rxio/type-aliases/TransactionFun.md) |
 
 #### Parameters
@@ -278,8 +278,8 @@ Defined in: [rxio/src/rxio-adapter.ts:737](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter     | Type                                                 |
-| ------------- | ---------------------------------------------------- |
+| Parameter     | Type                                                   |
+| ------------- | ------------------------------------------------------ |
 | `EntityTypes` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)[] |
 
 #### Returns
@@ -333,10 +333,10 @@ Defined in: [rxio/src/rxio-adapter.ts:719](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter     | Type                                                 |
-| ------------- | ---------------------------------------------------- |
+| Parameter     | Type                                                   |
+| ------------- | ------------------------------------------------------ |
 | `EntityTypes` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)[] |
-| `entities?`   | `any`[]                                              |
+| `entities?`   | `any`[]                                                |
 
 #### Returns
 
@@ -356,8 +356,8 @@ Defined in: [rxio/src/rxio-adapter.ts:828](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter  | Type                                                                 | Description                                                                                |
-| ---------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Parameter  | Type                                                                   | Description                                                                                |
+| ---------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)   | 主库上一个事务的执行器；建表、复制、增量、挂触发器都在这一笔里，打开流程在同一笔里写持有键 |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)            | 要建的表集，不能是主表集；成员必须记变更日志                                               |
 | `seed`     | [`WorktreeTableSetSeed`](/api/rxio/interfaces/WorktreeTableSetSeed.md) | 持有分支与要叠上的增量                                                                     |
@@ -444,8 +444,8 @@ Defined in: [rxio/src/rxio-adapter.ts:843](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter  | Type                                                               | Description                                                  |
-| ---------- | ------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Parameter  | Type                                                                 | Description                                                  |
+| ---------- | -------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 主库上一个事务的执行器；关闭流程在同一笔里放持有键、删登记行 |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)          | 要删的表集，不能是主表集                                     |
 
@@ -504,9 +504,9 @@ Defined in: [rxio/src/rxio-adapter.ts:385](https://github.com/aiao-io/rxio/blob/
 
 #### Type Parameters
 
-| Type Parameter                                                                                              | Default type                                                  |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)            | -                                                             |
+| Type Parameter                                                                                                | Default type                                                    |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)            | -                                                               |
 | <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](/api/rxio/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rxio/interfaces/IRepository.md)&lt;`T`&gt; |
 
 #### Parameters
@@ -551,8 +551,8 @@ Defined in: [rxio/src/rxio-adapter.ts:769](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter  | Type                                                                     | Description                |
-| ---------- | ------------------------------------------------------------------------ | -------------------------- |
+| Parameter  | Type                                                                       | Description                |
+| ---------- | -------------------------------------------------------------------------- | -------------------------- |
 | `snapshot` | [`WorktreeSnapshotImport`](/api/rxio/interfaces/WorktreeSnapshotImport.md) | 要复制的表与叠在上面的增量 |
 
 #### Returns
@@ -614,8 +614,8 @@ Defined in: [rxio/src/rxio-adapter.ts:589](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter    | Type                                               |
-| ------------ | -------------------------------------------------- |
+| Parameter    | Type                                                 |
+| ------------ | ---------------------------------------------------- |
 | `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Returns
@@ -636,8 +636,8 @@ Defined in: [rxio/src/rxio-adapter.ts:856](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter  | Type                                                               | Description  |
-| ---------- | ------------------------------------------------------------------ | ------------ |
+| Parameter  | Type                                                                 | Description  |
+| ---------- | -------------------------------------------------------------------- | ------------ |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 调用方的事务 |
 
 #### Returns
@@ -678,11 +678,11 @@ Defined in: [rxio/src/rxio-adapter.ts:876](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter          | Type                                                                  | Description                                             |
-| ------------------ | --------------------------------------------------------------------- | ------------------------------------------------------- |
+| Parameter          | Type                                                                    | Description                                             |
+| ------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------- |
 | `actions`          | [`SwitchVersionActions`](/api/rxio/interfaces/SwitchVersionActions.md)  | 压缩后的变更操作集合（从远程 pull 来的）                |
 | `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rxio/classes/RxDBChange.md), `"id"`&gt;[] | 需要保存到本地 RxDBChange 表的记录（可选）              |
-| `disableTriggers?` | `boolean`                                                             | 是否禁用触发器（用于 pull 等操作，避免创建 RxDBChange） |
+| `disableTriggers?` | `boolean`                                                               | 是否禁用触发器（用于 pull 等操作，避免创建 RxDBChange） |
 
 #### Returns
 
@@ -719,8 +719,8 @@ Defined in: [rxio/src/rxio-adapter.ts:577](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter  | Type                                                       | Description                                  |
-| ---------- | ---------------------------------------------------------- | -------------------------------------------- |
+| Parameter  | Type                                                         | Description                                  |
+| ---------- | ------------------------------------------------------------ | -------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据；答案只由它决定，不读任何实例状态 |
 
 #### Returns
@@ -762,12 +762,12 @@ Defined in: [rxio/src/rxio-adapter.ts:753](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter    | Type                                                                                    | Description                                                                                          |
-| ------------ | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `executor`   | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                      | 主库上一个事务的执行器；一份快照的全部页从同一个事务读出，彼此一致                                   |
-| `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)                                      | 主实例上的实体类                                                                                     |
+| Parameter    | Type                                                                                      | Description                                                                                            |
+| ------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `executor`   | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                      | 主库上一个事务的执行器；一份快照的全部页从同一个事务读出，彼此一致                                     |
+| `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)                                      | 主实例上的实体类                                                                                       |
 | `after`      | \| [`WorktreeSnapshotCursor`](/api/rxio/type-aliases/WorktreeSnapshotCursor.md) \| `null` | 上一页的 [WorktreeSnapshotPage.next](/api/rxio/interfaces/WorktreeSnapshotPage.md#next)；`null` 从头读 |
-| `limit`      | `number`                                                                                | 本页最多几行                                                                                         |
+| `limit`      | `number`                                                                                  | 本页最多几行                                                                                           |
 
 #### Returns
 
@@ -795,8 +795,8 @@ Defined in: [rxio/src/rxio-adapter.ts:722](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter     | Type                                                 |
-| ------------- | ---------------------------------------------------- |
+| Parameter     | Type                                                   |
+| ------------- | ------------------------------------------------------ |
 | `EntityTypes` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)[] |
 
 #### Returns
@@ -815,15 +815,15 @@ Defined in: [rxio/src/rxio-adapter.ts:387](https://github.com/aiao-io/rxio/blob/
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                                                             |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](/api/rxio/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rxio/type-aliases/EntityType.md)&gt; |
 
 #### Parameters
 
-| Parameter         | Type                                                                                                                       |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `repositoryName`  | `string`                                                                                                                   |
+| Parameter         | Type                                                                                                                         |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `repositoryName`  | `string`                                                                                                                     |
 | `RepositoryClass` | [`AdapterRepositoryConstructor`](/api/rxio/type-aliases/AdapterRepositoryConstructor.md)&lt;`RxDBAdapterLocalBase`, `RT`&gt; |
 
 #### Returns
@@ -848,8 +848,8 @@ Defined in: [rxio/src/rxio-adapter.ts:700](https://github.com/aiao-io/rxio/blob/
 
 #### Type Parameters
 
-| Type Parameter                                                                                           |
-| -------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                             |
+| ---------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-2"></a> `T` _extends_ [`TransactionFun`](/api/rxio/type-aliases/TransactionFun.md) |
 
 #### Parameters
@@ -914,10 +914,10 @@ Defined in: [rxio/src/rxio-adapter.ts:934](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter   | Type                                                               |
-| ----------- | ------------------------------------------------------------------ |
+| Parameter   | Type                                                                 |
+| ----------- | -------------------------------------------------------------------- |
 | `executor`  | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) |
-| `committed` | `boolean`                                                          |
+| `committed` | `boolean`                                                            |
 
 #### Returns
 
@@ -939,8 +939,8 @@ Defined in: [rxio/src/rxio-adapter.ts:504](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter | Type                                                                                       | Description                              |
-| --------- | ------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| Parameter | Type                                                                                         | Description                              |
+| --------- | -------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | `hook`    | \| [`WorkingTreeCaptureHook`](/api/rxio/interfaces/WorkingTreeCaptureHook.md) \| `undefined` | 接管四个挂载点的运行时；`undefined` 卸载 |
 
 #### Returns
@@ -970,8 +970,8 @@ Defined in: [rxio/src/rxio-adapter.ts:858](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter | Type                                                               |
-| --------- | ------------------------------------------------------------------ |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
 | `options` | [`SwitchBranchOptions`](/api/rxio/interfaces/SwitchBranchOptions.md) |
 
 #### Returns
@@ -994,8 +994,8 @@ Defined in: [rxio/src/rxio-adapter.ts:623](https://github.com/aiao-io/rxio/blob/
 
 ##### Type Parameters
 
-| Type Parameter                                                                                           |
-| -------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                             |
+| ---------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-3"></a> `T` _extends_ [`TransactionFun`](/api/rxio/type-aliases/TransactionFun.md) |
 
 ##### Parameters
@@ -1049,10 +1049,10 @@ Defined in: [rxio/src/rxio-adapter.ts:656](https://github.com/aiao-io/rxio/blob/
 
 ##### Parameters
 
-| Parameter         | Type                                                       | Description            |
-| ----------------- | ---------------------------------------------------------- | ---------------------- |
+| Parameter         | Type                                                         | Description            |
+| ----------------- | ------------------------------------------------------------ | ---------------------- |
 | `fun`             | [`TransactionFun`](/api/rxio/type-aliases/TransactionFun.md) | 持有本事务执行器的回调 |
-| `transactionLog?` | `boolean`                                                  | 是否记录事务日志       |
+| `transactionLog?` | `boolean`                                                    | 是否记录事务日志       |
 
 ##### Returns
 
@@ -1100,10 +1100,10 @@ Defined in: [rxio/src/rxio-adapter.ts:939](https://github.com/aiao-io/rxio/blob/
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
-| <a id="type-parameter-r"></a> `R` _extends_ `object`                                             |
+| <a id="type-parameter-r"></a> `R` _extends_ `object`                                               |
 
 #### Parameters
 

@@ -10,8 +10,8 @@ import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
-import type { IRxDBAdapter } from '../../rxio-adapter.js';
 import { RxDB } from '../../RxDB.js';
+import type { IRxDBAdapter } from '../../rxio-adapter.js';
 import { registerRxDBTeardown } from '../fixtures/rxio-lifecycle.js';
 
 const { trackRxDB } = registerRxDBTeardown();

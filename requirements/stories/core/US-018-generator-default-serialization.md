@@ -207,7 +207,7 @@ G4.2 把 `undefined` 列进了"改写后守卫的实际落点"，这里是对该
 | 7   | 实体继承 `EntityBase`（`id` / `createdAt` / `updatedAt` 均为函数 default），并用 `registerAbstractMetadata()` 登记抽象基类 | 运行生成器           | 生成成功，**不**触发 `unsupportedDefaultFactory`；断言序列化源只含实体自身声明的成员（G1），抽象元数据未被序列化输出                                                                    | ✅   |
 | 8   | 1:1 / m:1 关系分别声明常量 `default` 与函数 `default`                                                                      | 运行生成器           | 常量按 G2 渲染；函数抛 `unsupportedDefaultFactory` 且 message 用关系名（G3）                                                                                                            | ✅   |
 | 9   | 元数据带 `enumerable: false` 的内部键（7 个 `setSafeObjectKey` + 5 个惰性 getter）                                         | 运行生成器           | 生成结果不含这 12 个内部键（逐键断言，含函数值 `isForeignKey`）；并断言五个惰性 getter **未被求值**（spy 或计数器），证明遍历没有改用 `Reflect.ownKeys` / `getOwnPropertyNames`（G4.3） | ✅   |
-| 10  | 既有 `rxio-client-generator` 测试、三框架与 api-baseline                                                                     | 通过 Nx 执行回归     | 既有生成输出无回归；PR 标注 `BREAKING CHANGE` 并附 G5 迁移表；`packages/rxio-client-generator` 覆盖率不低于实施前                                                                         | ⚠️   |
+| 10  | 既有 `rxio-client-generator` 测试、三框架与 api-baseline                                                                   | 通过 Nx 执行回归     | 既有生成输出无回归；PR 标注 `BREAKING CHANGE` 并附 G5 迁移表；`packages/rxio-client-generator` 覆盖率不低于实施前                                                                       | ⚠️   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -235,11 +235,11 @@ AC#10 记 ⚠️：回归与 G5 迁移表（[generator-default.md](../../../webs
 
 ## 实现文件
 
-| 文件                                                                                 | 内容                                                                           |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| 文件                                                                                   | 内容                                                                           |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `packages/rxio-client-generator/src/core/RxDBClientGenerator.utils.ts`                 | 重写 `transitionMetadata()` 序列化管线；`default` 渲染与两类显式失败（G2～G4） |
 | `packages/rxio-client-generator/src/__tests__/generator_default_serialization.spec.ts` | AC#1～#9 的用例，含 EntityBase 继承与惰性 getter 未求值探针                    |
-| `website/docs/migration/generator-default.md`                                        | G5 迁移说明；`website/sidebars.ts` 与 `migration/README.md` 同步挂载           |
+| `website/docs/migration/generator-default.md`                                          | G5 迁移说明；`website/sidebars.ts` 与 `migration/README.md` 同步挂载           |
 
 `requirements/api-baseline/` 无变化：本次只改生成器内部渲染，公开 API 表面不变
 （`node scripts/audit/api-surface.mjs --check` 一致）。

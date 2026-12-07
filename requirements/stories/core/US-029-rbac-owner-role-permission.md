@@ -192,7 +192,7 @@ INVEST 检查清单:
 | A    | 声明与校验：`access.scope`、规则形式与 TSDoc、metadata-validate、就近继承                        | 未声明零回归；配置错误可定位       | US-027 阶段 A（Done）                    | 1～3   | ✅   |
 | B    | 授权快照与本地判定：快照状态与应用设入、按身份落库、全部公开写入口判定、前像、批量原子、违规清单 | 判定矩阵与写入口全绿；本地后端一致 | A；US-027 阶段 B（Done）；US-035（Done） | 4～13  | ✅   |
 | C    | Supabase 授权来源：适配器读 `rxdb_caller_grants()`、刷新、缺函数时连接报错；文档                 | 真实 Supabase + 普通身份全绿       | B；US-234 阶段 A                         | 14～17 | ✅   |
-| D    | 三端按行派生：rxio-model 行级能力，三端列表与详情，三端 demo 的演示实体、快照开关与 e2e            | 三端同一组用例全绿                 | B；US-027 阶段 C（Done）                 | 18～20 | ✅   |
+| D    | 三端按行派生：rxio-model 行级能力，三端列表与详情，三端 demo 的演示实体、快照开关与 e2e          | 三端同一组用例全绿                 | B；US-027 阶段 C（Done）                 | 18～20 | ✅   |
 
 一阶段一 PR，每阶段独立更新 AC 状态与 API 基线；C、D 可并行。负向用例先红后绿；核心判定代码覆盖率 ≥ 90%，其余包 ≥ 80%。阶段 C 禁止用 mock 的 `SupabaseDataError` 代替真实 RLS。
 
@@ -227,25 +227,25 @@ INVEST 检查清单:
 
 ## 实现文件
 
-| 阶段 | 文件                                                                                                                           | 改动                                                        |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| 阶段 | 文件                                                                                                                             | 改动                                                        |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | A    | `packages/rxio/src/entity/entity-options.interface.ts`                                                                           | `access` 声明、规则形式的类型与 TSDoc                       |
 | A    | `packages/rxio/src/entity/metadata-transition.ts`、`entity-permissions.ts`                                                       | `access` 就近继承；读取作用域与规则的函数                   |
-| A    | `packages/rxio/src/entity/metadata-validate.ts`、`rxio.types.ts`、`entity-manager.ts`                                              | `invalidAccess`、规则校验、主端限制、仓储限制               |
+| A    | `packages/rxio/src/entity/metadata-validate.ts`、`rxio.types.ts`、`entity-manager.ts`                                            | `invalidAccess`、规则校验、主端限制、仓储限制               |
 | A    | `packages/rxio-plugin-graph/src/plugin.ts`                                                                                       | `GraphRepository` 声明不支持规则形式                        |
 | B    | `packages/rxio/src/entity/permission-rules.ts`、`entity-permissions.ts`                                                          | 按行判定、前像、违规清单                                    |
-| B    | `packages/rxio/src/repository/Repository.ts`、`packages/rxio/src/entity/entity-manager.ts`、`sortable/sortable.utils.ts`           | 公开写入口接入规则判定                                      |
-| B    | `packages/rxio/src/grants/`、`packages/rxio/src/RxDB.ts`、`system/system-entities.ts`                                              | 授权快照的状态、设入、事件、落库与读回                      |
-| B    | `packages/rxio-adapter-pglite/src/__tests__/`、`packages/rxio-adapter-sqlite-core/src/__tests__/`（六个后端的 setup 接入）         | 本地后端用例                                                |
-| C    | `packages/rxio/src/rxio-adapter.ts`、`packages/rxio/src/grants/grants.ts`、`packages/rxio/src/RxDB.ts`                                 | `callerGrants()` 契约、远端来源、刷新、连接时刷新           |
+| B    | `packages/rxio/src/repository/Repository.ts`、`packages/rxio/src/entity/entity-manager.ts`、`sortable/sortable.utils.ts`         | 公开写入口接入规则判定                                      |
+| B    | `packages/rxio/src/grants/`、`packages/rxio/src/RxDB.ts`、`system/system-entities.ts`                                            | 授权快照的状态、设入、事件、落库与读回                      |
+| B    | `packages/rxio-adapter-pglite/src/__tests__/`、`packages/rxio-adapter-sqlite-core/src/__tests__/`（六个后端的 setup 接入）       | 本地后端用例                                                |
+| C    | `packages/rxio/src/rxio-adapter.ts`、`packages/rxio/src/grants/grants.ts`、`packages/rxio/src/RxDB.ts`                           | `callerGrants()` 契约、远端来源、刷新、连接时刷新           |
 | C    | `packages/rxio-plugin-sync/src/SyncManager.ts`                                                                                   | 同步入口刷新授权快照                                        |
 | C    | `packages/rxio-adapter-supabase/src/RxDBAdapterSupabase.ts`                                                                      | 读 `rxdb_caller_grants()`、缺函数时报错                     |
 | C    | `packages/rxio-adapter-supabase/src/__tests__/`                                                                                  | 真栈普通身份用例与应答映射用例                              |
-| C    | `website/docs/`                                                                                                                | 声明方式、快照来源与刷新、离线与降权窗口、与 RLS 对口径     |
+| C    | `website/docs/`                                                                                                                  | 声明方式、快照来源与刷新、离线与降权窗口、与 RLS 对口径     |
 | D    | `packages/rxio-model/src/entity-capabilities.ts`、`entity-table/columns/build-editable-columns.ts`、`messages.ts`、`headless.ts` | 实体级 / 按行能力、写入口全关的原因、按行删除谓词、提示文案 |
 | D    | `packages/rxio-model-{angular,react,vue}/src/entity-list/`                                                                       | 订阅授权快照，按行 `_readonly`、删除与新增门，原因提示      |
 | D    | `packages/rxio-test/entities/TenantNote.ts`、`modules/demo-i18n/entities.ts`                                                     | 演示实体、演示面板文案                                      |
-| D    | `apps/dev-rxio-{angular,react,vue}` 的 `grant-demo` 面板与列表页；`apps/dev-rxio-*-e2e/src/entity-access.spec.ts`                  | 授权快照演示面板、同一组 e2e                                |
+| D    | `apps/dev-rxio-{angular,react,vue}` 的 `grant-demo` 面板与列表页；`apps/dev-rxio-*-e2e/src/entity-access.spec.ts`                | 授权快照演示面板、同一组 e2e                                |
 
 ## References
 

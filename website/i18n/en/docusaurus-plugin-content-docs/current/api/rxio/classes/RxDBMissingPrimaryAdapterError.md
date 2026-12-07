@@ -25,10 +25,10 @@ Defined in: [rxio/src/entity/primary-adapter.ts:221](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter     | Type                                                               |
-| ------------- | ------------------------------------------------------------------ |
+| Parameter     | Type                                                                 |
+| ------------- | -------------------------------------------------------------------- |
 | `kind`        | [`PrimaryAdapterKind`](/api/rxio/type-aliases/PrimaryAdapterKind.md) |
-| `entityNames` | readonly `string`[]                                                |
+| `entityNames` | readonly `string`[]                                                  |
 
 #### Returns
 

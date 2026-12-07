@@ -10,8 +10,8 @@ Defined in: [rxio/src/entity/entity-permissions.ts:87](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter  | Type                                                                                 | Description |
-| ---------- | ------------------------------------------------------------------------------------ | ----------- |
+| Parameter  | Type                                                                                   | Description |
+| ---------- | -------------------------------------------------------------------------------------- | ----------- |
 | `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md), `"access"`&gt; | 实体元数据  |
 
 ## Returns

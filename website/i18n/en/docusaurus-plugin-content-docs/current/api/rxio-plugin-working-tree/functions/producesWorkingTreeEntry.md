@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/trusted-callsite-capture.
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description  |
-| ---------- | ---------------------------------------------------------- | ------------ |
+| Parameter  | Type                                                         | Description  |
+| ---------- | ------------------------------------------------------------ | ------------ |
 | `callsite` | [`TrustedCallsite`](/api/rxio/interfaces/TrustedCallsite.md) | 登记表的一行 |
 
 ## Returns

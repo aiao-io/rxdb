@@ -14,11 +14,11 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:335](https://gi
 
 ## Type Parameters
 
-| Type Parameter                                                                                                            | Default type                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)                            | -                                                                                        |
+| Type Parameter                                                                                                              | Default type                                                                               |
+| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)                            | -                                                                                          |
 | <a id="type-parameter-v"></a> `V` _extends_ [`EdgeFilterOptions`](/api/rxio-plugin-graph/type-aliases/EdgeFilterOptions.md) | [`EdgeFilterOptionsFull`](/api/rxio-plugin-graph/interfaces/EdgeFilterOptionsFull.md)      |
-| <a id="type-parameter-edgeinfotype"></a> `EdgeInfoType`                                                                   | [`GraphEdgeInfoType`](/api/rxio-plugin-graph/type-aliases/GraphEdgeInfoType.md)&lt;`V`&gt; |
+| <a id="type-parameter-edgeinfotype"></a> `EdgeInfoType`                                                                     | [`GraphEdgeInfoType`](/api/rxio-plugin-graph/type-aliases/GraphEdgeInfoType.md)&lt;`V`&gt; |
 
 ## Methods
 
@@ -39,11 +39,11 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:443](https://gi
 
 #### Parameters
 
-| Parameter     | Type                                                                                                      | Description                                            |
-| ------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `from`        | `InstanceType`&lt;`T`&gt;                                                                                 | 起始节点                                               |
-| `to`          | `InstanceType`&lt;`T`&gt;                                                                                 | 目标节点                                               |
-| `weight?`     | `number` \| `null`                                                                                        | 边权重（需要在元数据中启用 features.graph.weight）     |
+| Parameter     | Type                                                                                                        | Description                                            |
+| ------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `from`        | `InstanceType`&lt;`T`&gt;                                                                                   | 起始节点                                               |
+| `to`          | `InstanceType`&lt;`T`&gt;                                                                                   | 目标节点                                               |
+| `weight?`     | `number` \| `null`                                                                                          | 边权重（需要在元数据中启用 features.graph.weight）     |
 | `properties?` | \| [`GraphEdgeProperties`](/api/rxio-plugin-graph/type-aliases/GraphEdgeProperties.md)&lt;`V`&gt; \| `null` | 边属性（需要在元数据中启用 features.graph.properties） |
 
 #### Returns
@@ -73,8 +73,8 @@ Defined in: [rxio/dist/repository/repository.interface.d.ts:33](https://github.c
 
 #### Parameters
 
-| Parameter | Type                                                                                        | Description                                                         |
-| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Parameter | Type                                                                                          | Description                                                           |
+| --------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询选项（详见 [CountOptions](/api/rxio/interfaces/CountOptions.md)） |
 
 #### Returns
@@ -101,8 +101,8 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:394](https://gi
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindNeighborsOptions`](/api/rxio-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;`T`, [`GraphWhere`](/api/rxio-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;, `V`&gt; |
 
 #### Returns
@@ -139,8 +139,8 @@ Defined in: [rxio/dist/repository/repository.interface.d.ts:40](https://github.c
 
 #### Parameters
 
-| Parameter | Type                      | Description                                                                                          |
-| --------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Parameter | Type                      | Description                                                                                            |
+| --------- | ------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `entity`  | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rxio/interfaces/EntityManager.md#instantiate) 创建） |
 
 #### Returns
@@ -167,8 +167,8 @@ Defined in: [rxio/dist/repository/repository.interface.d.ts:26](https://github.c
 
 #### Parameters
 
-| Parameter | Type                                                                                       | Description                                                       |
-| --------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Parameter | Type                                                                                         | Description                                                         |
+| --------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询选项（详见 [FindOptions](/api/rxio/interfaces/FindOptions.md)） |
 
 #### Returns
@@ -200,8 +200,8 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:373](https://gi
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindNeighborsOptions`](/api/rxio-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;`T`, [`GraphWhere`](/api/rxio-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;, `V`&gt; |
 
 #### Returns
@@ -254,8 +254,8 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:425](https://gi
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                  |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindPathsOptions`](/api/rxio-plugin-graph/interfaces/FindPathsOptions.md)&lt;`T`, [`GraphWhere`](/api/rxio-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;, `V`&gt; |
 
 #### Returns

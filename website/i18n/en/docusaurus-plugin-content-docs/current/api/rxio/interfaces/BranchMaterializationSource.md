@@ -57,8 +57,8 @@ Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:136](https:
 
 #### Parameters
 
-| Parameter | Type                                                                                         | Description                                                                                   |
-| --------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                           | Description                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `request` | [`BranchMaterializationPageRequest`](/api/rxio/interfaces/BranchMaterializationPageRequest.md) | 见 [BranchMaterializationPageRequest](/api/rxio/interfaces/BranchMaterializationPageRequest.md) |
 
 #### Returns
@@ -89,8 +89,8 @@ Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:160](https:
 
 #### Parameters
 
-| Parameter | Type                                                                                                     | Description                                                                                               |
-| --------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                       | Description                                                                                                 |
+| --------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `context` | [`BranchMaterializationProjectionContext`](/api/rxio/interfaces/BranchMaterializationProjectionContext.md) | 见 [BranchMaterializationProjectionContext](/api/rxio/interfaces/BranchMaterializationProjectionContext.md) |
 
 #### Returns
@@ -118,8 +118,8 @@ Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:148](https:
 
 #### Parameters
 
-| Parameter | Type                                                                                               | Description                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                 | Description                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `context` | [`BranchMaterializationBarrierContext`](/api/rxio/interfaces/BranchMaterializationBarrierContext.md) | 见 [BranchMaterializationBarrierContext](/api/rxio/interfaces/BranchMaterializationBarrierContext.md) |
 
 #### Returns
@@ -147,8 +147,8 @@ Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:171](https:
 
 #### Parameters
 
-| Parameter | Type                                                                                               | Description                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                 | Description                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `context` | [`BranchMaterializationBarrierContext`](/api/rxio/interfaces/BranchMaterializationBarrierContext.md) | 见 [BranchMaterializationBarrierContext](/api/rxio/interfaces/BranchMaterializationBarrierContext.md) |
 
 #### Returns

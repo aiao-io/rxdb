@@ -10,8 +10,8 @@ Defined in: [rxio/src/sync-contract/entity-sync-resolver.ts:150](https://github.
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                       | Description                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| Parameter | Type                                                                                                                                           | Description                             |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | `source`  | \| [`SyncOptions`](/api/rxio/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rxio/interfaces/EntitySyncResolver.md) \| `undefined` | 解析器，或旧调用点传入的数据库级 `sync` |
 
 ## Returns

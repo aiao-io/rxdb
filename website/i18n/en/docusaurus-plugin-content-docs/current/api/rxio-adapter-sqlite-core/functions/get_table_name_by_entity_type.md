@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/table-name-resolver.ts:101](https://gi
 
 ## Parameters
 
-| Parameter    | Type                                                      | Description |
-| ------------ | --------------------------------------------------------- | ----------- |
+| Parameter    | Type                                                        | Description |
+| ------------ | ----------------------------------------------------------- | ----------- |
 | `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)        | 实体类型    |
 | `tableSet`   | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md) | 表集        |
 

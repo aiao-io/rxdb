@@ -33,7 +33,11 @@ const cases = [
   ],
   ['RxDBReadOnlyError', new RxDBReadOnlyError('create', 'Todo'), 'RXIO_READ_ONLY'],
   ['NetworkOfflineError', new NetworkOfflineError(new Error('offline')), 'RXIO_NETWORK_OFFLINE'],
-  ['RxDBPluginDependencyCycleError', new RxDBPluginDependencyCycleError(['a', 'b', 'a']), 'RXIO_PLUGIN_DEPENDENCY_CYCLE'],
+  [
+    'RxDBPluginDependencyCycleError',
+    new RxDBPluginDependencyCycleError(['a', 'b', 'a']),
+    'RXIO_PLUGIN_DEPENDENCY_CYCLE'
+  ],
   [
     'RxDBCheckViolationError',
     new RxDBCheckViolationError('Todo', 'ck_todo', [], new Error('constraint')),

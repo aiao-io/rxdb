@@ -10,14 +10,14 @@ Defined in: [rxio-model/dist/entity-list/headless.d.ts:131](https://github.com/a
 
 ## Type Parameters
 
-| Type Parameter                                                                                                     | Default type                                                           |
-| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Type Parameter                                                                                                       | Default type                                                             |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rxio-model-react/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rxio-model-react/type-aliases/EntityInstance.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                                                                      |
-| ---------- | --------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
 | `options?` | [`EntityListControllerOptions`](/api/rxio-model-react/interfaces/EntityListControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns

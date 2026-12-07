@@ -10,9 +10,9 @@ Defined in: [rxio/src/backup/backup-error.ts:95](https://github.com/aiao-io/rxio
 
 ## Parameters
 
-| Parameter | Type                                                                 | Description                  |
-| --------- | -------------------------------------------------------------------- | ---------------------------- |
-| `error`   | `unknown`                                                            | 任意捕获值                   |
+| Parameter | Type                                                                   | Description                  |
+| --------- | ---------------------------------------------------------------------- | ---------------------------- |
+| `error`   | `unknown`                                                              | 任意捕获值                   |
 | `code?`   | [`RxDBBackupErrorCode`](/api/rxio/type-aliases/RxDBBackupErrorCode.md) | 期望的分类；省略时只判断类型 |
 
 ## Returns

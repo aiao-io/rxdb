@@ -10,8 +10,8 @@ Defined in: [preferences/schema/extension.ts:39](https://github.com/aiao-io/rxio
 
 ## Parameters
 
-| Parameter   | Type                                                                     | Description |
-| ----------- | ------------------------------------------------------------------------ | ----------- |
+| Parameter   | Type                                                                       | Description |
+| ----------- | -------------------------------------------------------------------------- | ----------- |
 | `extension` | [`PreferenceExtension`](/api/rxio-admin/interfaces/PreferenceExtension.md) | 扩展声明。  |
 
 ## Returns

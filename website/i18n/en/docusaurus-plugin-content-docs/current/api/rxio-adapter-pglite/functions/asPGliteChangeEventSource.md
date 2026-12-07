@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:365](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type                                                                  | Description        |
-| --------- | --------------------------------------------------------------------- | ------------------ |
+| Parameter | Type                                                                    | Description        |
+| --------- | ----------------------------------------------------------------------- | ------------------ |
 | `client`  | [`IPGliteClient`](/api/rxio-adapter-pglite/interfaces/IPGliteClient.md) | 任意 PGlite 客户端 |
 
 ## Returns

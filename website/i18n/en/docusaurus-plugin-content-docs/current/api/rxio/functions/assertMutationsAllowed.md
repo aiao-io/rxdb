@@ -10,8 +10,8 @@ Defined in: [rxio/src/entity/entity-permissions.ts:260](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type                                                         | Description                                        |
-| --------- | ------------------------------------------------------------ | -------------------------------------------------- |
+| Parameter | Type                                                           | Description                                        |
+| --------- | -------------------------------------------------------------- | -------------------------------------------------- |
 | `options` | [`RxDBMutationsMap`](/api/rxio/interfaces/RxDBMutationsMap.md) | `mutations()` 的入参；三组里出现的实体类都参与判定 |
 
 ## Returns

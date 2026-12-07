@@ -10,13 +10,13 @@ Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:86](https://github.
 
 ## Parameters
 
-| Parameter        | Type                                                                                    |
-| ---------------- | --------------------------------------------------------------------------------------- |
+| Parameter        | Type                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------- |
 | `adapter`        | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
 | `context`        | [`JoinContext`](/api/rxio-adapter-sqlite-core/interfaces/JoinContext.md)                  |
 | `entityMetadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                              |
-| `strValue`       | `string`                                                                                |
-| `parts`          | `string`[]                                                                              |
+| `strValue`       | `string`                                                                                  |
+| `parts`          | `string`[]                                                                                |
 
 ## Returns
 

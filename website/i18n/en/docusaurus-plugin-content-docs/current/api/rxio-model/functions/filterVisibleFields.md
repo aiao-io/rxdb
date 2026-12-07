@@ -10,8 +10,8 @@ Defined in: [rxio-model/src/entity-form/form-fields.ts:48](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type                                                               | Description  |
-| --------- | ------------------------------------------------------------------ | ------------ |
+| Parameter | Type                                                                 | Description  |
+| --------- | -------------------------------------------------------------------- | ------------ |
 | `fields`  | [`FormFieldConfig`](/api/rxio-model/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
 
 ## Returns

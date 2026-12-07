@@ -17,8 +17,8 @@ React 对话框生命周期绑定。
 
 ## Parameters
 
-| Parameter  | Type                                                                                                              |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- |
 | `options?` | [`EntityDialogControllerOptions`](/api/rxio-model-react/interfaces/EntityDialogControllerOptions.md)&lt;`TData`&gt; |
 
 ## Returns

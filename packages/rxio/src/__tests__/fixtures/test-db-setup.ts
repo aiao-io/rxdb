@@ -24,6 +24,7 @@ import { type Mock, vi } from 'vitest';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
+import { RxDB } from '../../RxDB.js';
 import {
   type IRxDBAdapter,
   RxDBAdapterLocalBase,
@@ -32,7 +33,6 @@ import {
   type TransactionFun
 } from '../../rxio-adapter.js';
 import type { RxDBOptions } from '../../rxio.interface.js';
-import { RxDB } from '../../RxDB.js';
 import type { SwitchVersionActions } from '../../sync-contract/VersionManager.interface.js';
 import type { RxDBChange } from '../../system/change.js';
 import type { TransactionExecutor } from '../../transaction/transaction-executor.interface.js';

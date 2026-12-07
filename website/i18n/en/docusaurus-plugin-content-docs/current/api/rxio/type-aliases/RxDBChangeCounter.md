@@ -14,8 +14,8 @@ Defined in: [rxio/src/sync-contract/change-records.ts:18](https://github.com/aia
 
 ## Type Parameters
 
-| Type Parameter                                                                                           |
-| -------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                             |
+| ---------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-w"></a> `W` _extends_ [`RxDBChangeWhere`](/api/rxio/type-aliases/RxDBChangeWhere.md) |
 
 ## Parameters

@@ -10,16 +10,16 @@ Defined in: [rxio-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:188](ht
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                    |
-| ------------ | --------------------------------------------------------------------------------------- |
+| Parameter    | Type                                                                                      |
+| ------------ | ----------------------------------------------------------------------------------------- |
 | `adapter`    | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
-| `EntityType` | `T`                                                                                     |
+| `EntityType` | `T`                                                                                       |
 | `ids`        | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;[] |
 
 ## Returns

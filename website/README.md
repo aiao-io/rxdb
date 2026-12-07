@@ -20,7 +20,7 @@ pnpm nx run website:preview
 | 触发                                 | Pages branch   | 地址与行为                                                              |
 | ------------------------------------ | -------------- | ----------------------------------------------------------------------- |
 | PR 创建、重新打开、更新提交          | `pr-<PR 编号>` | `https://pr-<PR 编号>.<项目子域>.pages.dev`，同一个 PR 始终更新同一地址 |
-| main 推送或在 main 手动运行 workflow | `main`         | 完整 CI 通过后发布到 `https://rxio.aiao.io`                               |
+| main 推送或在 main 手动运行 workflow | `main`         | 完整 CI 通过后发布到 `https://rxio.aiao.io`                             |
 
 PR 预览与现有 CI 并行构建，不需要等全仓检查结束。部署成功后，机器人会在 PR 中创建或更新同一条预览评论，包含固定地址、本次部署快照、head SHA 与 Actions 日志；Actions job summary 也会记录地址。写评论的权限仅授予独立的 PR 评论 job。Pages 的实际项目子域来自 API，不能假定一定是 `rxdb.pages.dev`。
 

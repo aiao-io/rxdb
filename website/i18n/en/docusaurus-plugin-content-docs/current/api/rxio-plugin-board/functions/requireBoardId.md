@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-board/src/host-context.ts:31](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
 | `ctx`     | [`BoardHostContext`](/api/rxio-plugin-board/interfaces/BoardHostContext.md) |
 
 ## Returns

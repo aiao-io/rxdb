@@ -52,8 +52,8 @@ Defined in: [rxio-plugin-board/src/write-notifier.ts:25](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
 | `event`   | [`BoardWriteEvent`](/api/rxio-plugin-board/type-aliases/BoardWriteEvent.md) |
 
 #### Returns

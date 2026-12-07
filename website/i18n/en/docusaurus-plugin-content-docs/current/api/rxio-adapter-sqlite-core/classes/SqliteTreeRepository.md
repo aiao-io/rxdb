@@ -27,8 +27,8 @@ forcedUpdate 同时把 `state.origin` 重置为数据库行，从而抵消 **P0-
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Implements
@@ -47,10 +47,10 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:21]
 
 #### Parameters
 
-| Parameter    | Type                                                                                    |
-| ------------ | --------------------------------------------------------------------------------------- |
+| Parameter    | Type                                                                                      |
+| ------------ | ----------------------------------------------------------------------------------------- |
 | `adapter`    | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
-| `EntityType` | `T`                                                                                     |
+| `EntityType` | `T`                                                                                       |
 
 #### Returns
 
@@ -183,11 +183,11 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:70]
 
 #### Parameters
 
-| Parameter             | Type                                                                                   | Default value | Description                                                                      |
-| --------------------- | -------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------- |
+| Parameter             | Type                                                                                     | Default value | Description                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------- |
 | `sqliteSuccessResult` | [`SqliteSuccessResult`](/api/rxio-adapter-sqlite-core/interfaces/SqliteSuccessResult.md) | `undefined`   | -                                                                                |
-| `forcedUpdate?`       | `boolean`                                                                              | `false`       | 强制刷新，在数据有的情况下也会更新数据，在修改数据的情况下需要                   |
-| `submissions?`        | `SqliteWriteSubmissions`&lt;`T`&gt;                                                    | `undefined`   | 写入回执专用：本次写入的提交记录（按被写的实体索引），回填时保留提交之后的新编辑 |
+| `forcedUpdate?`       | `boolean`                                                                                | `false`       | 强制刷新，在数据有的情况下也会更新数据，在修改数据的情况下需要                   |
+| `submissions?`        | `SqliteWriteSubmissions`&lt;`T`&gt;                                                      | `undefined`   | 写入回执专用：本次写入的提交记录（按被写的实体索引），回填时保留提交之后的新编辑 |
 
 #### Returns
 
@@ -211,8 +211,8 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:65](htt
 
 #### Parameters
 
-| Parameter | Type                                                                                        | Description                                                         |
-| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Parameter | Type                                                                                          | Description                                                           |
+| --------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询选项（详见 [CountOptions](/api/rxio/interfaces/CountOptions.md)） |
 
 #### Returns
@@ -243,8 +243,8 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteTreeRepository.ts:46]
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -274,8 +274,8 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteTreeRepository.ts:34]
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -305,8 +305,8 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:71](htt
 
 #### Parameters
 
-| Parameter | Type                      | Description                                                                                          |
-| --------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Parameter | Type                      | Description                                                                                            |
+| --------- | ------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `entity`  | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rxio/interfaces/EntityManager.md#instantiate) 创建） |
 
 #### Returns
@@ -337,8 +337,8 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:50](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                      | Description                            |
-| --------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| Parameter | Type                                                                        | Description                            |
+| --------- | --------------------------------------------------------------------------- | -------------------------------------- |
 | `data`    | [`EntityUpdateData`](/api/rxio/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
 
 #### Returns
@@ -371,8 +371,8 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:58](htt
 
 #### Parameters
 
-| Parameter | Type                                                                                       | Description |
-| --------- | ------------------------------------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                                                         | Description |
+| --------- | -------------------------------------------------------------------------------------------- | ----------- |
 | `options` | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询条件    |
 
 #### Returns
@@ -415,8 +415,8 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteTreeRepository.ts:40]
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -471,8 +471,8 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteTreeRepository.ts:28]
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -500,8 +500,8 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:36](htt
 
 #### Parameters
 
-| Parameter | Type                                                                                          |
-| --------- | --------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                            |
+| --------- | ----------------------------------------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"findOneOptions"`&gt; |
 
 #### Returns
@@ -524,8 +524,8 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:24](htt
 
 #### Parameters
 
-| Parameter | Type                                                                                  |
-| --------- | ------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                    |
+| --------- | --------------------------------------------------------------------------------------- |
 | `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; |
 
 #### Returns
@@ -552,8 +552,8 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:57](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------- | ----------- |
 | `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
@@ -581,8 +581,8 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:68](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------- | ----------- |
 | `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
@@ -614,8 +614,8 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:99]
 
 #### Parameters
 
-| Parameter             | Type                                                                                   | Description          |
-| --------------------- | -------------------------------------------------------------------------------------- | -------------------- |
+| Parameter             | Type                                                                                     | Description          |
+| --------------------- | ---------------------------------------------------------------------------------------- | -------------------- |
 | `sqliteSuccessResult` | [`SqliteSuccessResult`](/api/rxio-adapter-sqlite-core/interfaces/SqliteSuccessResult.md) | 一次 SELECT 的结果集 |
 
 #### Returns

@@ -24,10 +24,10 @@ Defined in: [rxio-adapter-supabase/src/errors.ts:36](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter      | Type                                                                                                                  |
-| -------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `entity`       | `string`                                                                                                              |
-| `property`     | `string`                                                                                                              |
+| Parameter      | Type                                                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `entity`       | `string`                                                                                                                  |
+| `property`     | `string`                                                                                                                  |
 | `propertyType` | \| [`bigint`](/api/rxio/enumerations/PropertyType.md#bigint) \| [`binary`](/api/rxio/enumerations/PropertyType.md#binary) |
 
 #### Returns

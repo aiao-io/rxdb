@@ -13,16 +13,16 @@ Defined in: [rxio-adapter-encrypted/src/validate-encrypted-query.ts:17](https://
 
 ## Parameters
 
-| Parameter          | Type                                                                                                                                                                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `metadata`         | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                                                                                                                                                |
+| Parameter          | Type                                                                                                                                                                                                                          |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `metadata`         | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                                                                                                                                                  |
 | `args`             | \{ `groupBy?`: readonly `string`[]; `orderBy?`: readonly [`OrderBy`](/api/rxio/interfaces/OrderBy.md)&lt;`string`&gt;[]; `projection?`: readonly `string`[]; `where?`: [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md); \} |
-| `args.groupBy?`    | readonly `string`[]                                                                                                                                                                                                       |
-| `args.orderBy?`    | readonly [`OrderBy`](/api/rxio/interfaces/OrderBy.md)&lt;`string`&gt;[]                                                                                                                                                     |
-| `args.projection?` | readonly `string`[]                                                                                                                                                                                                       |
-| `args.where?`      | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)                                                                                                                                                                          |
-| `resolveEntity?`   | [`EncryptedEntityResolver`](/api/rxio-adapter-encrypted/type-aliases/EncryptedEntityResolver.md)                                                                                                                            |
-| `normalizeField?`  | `EncryptedFieldPathNormalizer`                                                                                                                                                                                            |
+| `args.groupBy?`    | readonly `string`[]                                                                                                                                                                                                           |
+| `args.orderBy?`    | readonly [`OrderBy`](/api/rxio/interfaces/OrderBy.md)&lt;`string`&gt;[]                                                                                                                                                       |
+| `args.projection?` | readonly `string`[]                                                                                                                                                                                                           |
+| `args.where?`      | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)                                                                                                                                                                            |
+| `resolveEntity?`   | [`EncryptedEntityResolver`](/api/rxio-adapter-encrypted/type-aliases/EncryptedEntityResolver.md)                                                                                                                              |
+| `normalizeField?`  | `EncryptedFieldPathNormalizer`                                                                                                                                                                                                |
 
 ## Returns
 

@@ -28,7 +28,7 @@ QueryCache 需要两个适配器，本包只占 **remote** 那一个：
 
 | 槽位     | 谁来做                           | 职责                                                              |
 | :------- | :------------------------------- | :---------------------------------------------------------------- |
-| `remote` | `@aiao/rxio-adapter-http`          | `fetchMetadata` / `findByIds` + 可选的 `create`/`update`/`delete` |
+| `remote` | `@aiao/rxio-adapter-http`        | `fetchMetadata` / `findByIds` + 可选的 `create`/`update`/`delete` |
 | `local`  | 任一 SQLite 适配器（**你注册**） | 行缓存：`getMetadataByIds` / `upsertMany` / `deleteByIds`         |
 
 本包**不持有也不创建**任何本地存储——不 `new` SQLite、不打开 OPFS / IndexedDB。

@@ -22,11 +22,11 @@ Defined in: [rxio/src/rxio-events.ts:539](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter   | Type                                           | Description      |
-| ----------- | ---------------------------------------------- | ---------------- |
+| Parameter   | Type                                             | Description      |
+| ----------- | ------------------------------------------------ | ---------------- |
 | `conflicts` | [`Conflict`](/api/rxio/interfaces/Conflict.md)[] | 发现的冲突列表   |
-| `resolved`  | `number`                                       | 已自动解决的数量 |
-| `deferred`  | `number`                                       | 延迟处理的数量   |
+| `resolved`  | `number`                                         | 已自动解决的数量 |
+| `deferred`  | `number`                                         | 延迟处理的数量   |
 
 #### Returns
 

@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-workspace/src/RxDBPluginWorkspace.ts:1154](https://gith
 
 ## Parameters
 
-| Parameter  | Type                                                                                              | Description                        |
-| ---------- | ------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Parameter  | Type                                                                                                | Description                        |
+| ---------- | --------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | `db`       | [`RxDB`](/api/rxio/classes/RxDB.md)                                                                 | RxDB 实例                          |
 | `options?` | [`RxDBPluginWorkspaceOptions`](/api/rxio-plugin-workspace/interfaces/RxDBPluginWorkspaceOptions.md) | 首次安装时使用的配置；已安装时忽略 |
 

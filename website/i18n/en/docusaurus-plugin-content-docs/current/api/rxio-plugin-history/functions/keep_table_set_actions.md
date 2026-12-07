@@ -12,8 +12,8 @@ Defined in: [rxio-plugin-history/src/table-set-scope.ts:52](https://github.com/a
 
 ## Parameters
 
-| Parameter  | Type                                                                 | Description        |
-| ---------- | -------------------------------------------------------------------- | ------------------ |
+| Parameter  | Type                                                                   | Description        |
+| ---------- | ---------------------------------------------------------------------- | ------------------ |
 | `rxdb`     | [`RxDB`](/api/rxio/classes/RxDB.md)                                    | 实例               |
 | `actions`  | [`SwitchVersionActions`](/api/rxio/interfaces/SwitchVersionActions.md) | 切分支或播种的增量 |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)            | 要落进去的那套表   |

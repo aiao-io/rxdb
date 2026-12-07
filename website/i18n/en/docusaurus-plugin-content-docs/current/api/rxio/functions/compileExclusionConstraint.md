@@ -10,8 +10,8 @@ Defined in: [rxio/src/entity/exclusion-constraint.ts:247](https://github.com/aia
 
 ## Parameters
 
-| Parameter   | Type                                                                                     | Description                             |
-| ----------- | ---------------------------------------------------------------------------------------- | --------------------------------------- |
+| Parameter   | Type                                                                                       | Description                             |
+| ----------- | ------------------------------------------------------------------------------------------ | --------------------------------------- |
 | `metadata`  | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                               | `transitionMetadata()` 产出的实体元数据 |
 | `exclusion` | [`EntityExclusionMetadataOptions`](/api/rxio/interfaces/EntityExclusionMetadataOptions.md) | 区间排他声明                            |
 

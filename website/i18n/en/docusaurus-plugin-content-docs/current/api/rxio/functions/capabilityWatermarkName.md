@@ -10,8 +10,8 @@ Defined in: [rxio/src/system/capability-watermark.ts:72](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type                                                               | Description          |
-| --------- | ------------------------------------------------------------------ | -------------------- |
+| Parameter | Type                                                                 | Description          |
+| --------- | -------------------------------------------------------------------- | -------------------- |
 | `claim`   | [`RxDBCapabilityClaim`](/api/rxio/interfaces/RxDBCapabilityClaim.md) | 能力、版本与包说明符 |
 
 ## Returns

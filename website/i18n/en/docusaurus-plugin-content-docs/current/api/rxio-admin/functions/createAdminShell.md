@@ -16,8 +16,8 @@ Defined in: [shell/create.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18c
 
 ## Parameters
 
-| Parameter | Type                                                                                | Description |
-| --------- | ----------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
 | `options` | [`AdminShellOptions`](/api/rxio-admin/interfaces/AdminShellOptions.md)&lt;`TIcon`&gt; | 外壳选项。  |
 
 ## Returns

@@ -103,8 +103,8 @@ Defined in: [rxio-plugin-board-angular/src/use-board.ts:134](https://github.com/
 
 #### Parameters
 
-| Parameter | Type                                                                    |
-| --------- | ----------------------------------------------------------------------- |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
 | `plan`    | [`DeletePlan`](/api/rxio-plugin-board-angular/type-aliases/DeletePlan.md) |
 
 #### Returns
@@ -123,8 +123,8 @@ Defined in: [rxio-plugin-board-angular/src/use-board.ts:142](https://github.com/
 
 #### Parameters
 
-| Parameter | Type                                                                            |
-| --------- | ------------------------------------------------------------------------------- |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
 | `plan`    | [`LabelDeletePlan`](/api/rxio-plugin-board-angular/interfaces/LabelDeletePlan.md) |
 
 #### Returns
@@ -166,9 +166,9 @@ Defined in: [rxio-plugin-board-angular/src/use-board.ts:135](https://github.com/
 
 #### Parameters
 
-| Parameter | Type                                                                            |
-| --------- | ------------------------------------------------------------------------------- |
-| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``                       |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
+| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``                         |
 | `target`  | [`CardDropTarget`](/api/rxio-plugin-board-angular/type-aliases/CardDropTarget.md) |
 
 #### Returns
@@ -347,9 +347,9 @@ Defined in: [rxio-plugin-board-angular/src/use-board.ts:128](https://github.com/
 
 #### Parameters
 
-| Parameter  | Type                                                                                |
-| ---------- | ----------------------------------------------------------------------------------- |
-| `taskId`   | `` `${string}-${string}-${string}-${string}-${string}` ``                           |
+| Parameter  | Type                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `taskId`   | `` `${string}-${string}-${string}-${string}-${string}` ``                             |
 | `snapshot` | [`TaskDraftSnapshot`](/api/rxio-plugin-board-angular/interfaces/TaskDraftSnapshot.md) |
 | `draft`    | [`TaskDraft`](/api/rxio-plugin-board-angular/interfaces/TaskDraft.md)                 |
 
@@ -375,9 +375,9 @@ Defined in: [rxio-plugin-board-angular/src/use-board.ts:130](https://github.com/
 
 #### Parameters
 
-| Parameter | Type                                                                                |
-| --------- | ----------------------------------------------------------------------------------- |
-| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``                           |
+| Parameter | Type                                                                                  |
+| --------- | ------------------------------------------------------------------------------------- |
+| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``                             |
 | `base`    | [`TaskDraftSnapshot`](/api/rxio-plugin-board-angular/interfaces/TaskDraftSnapshot.md) |
 | `patch`   | [`TaskFieldPatch`](/api/rxio-plugin-board/type-aliases/TaskFieldPatch.md)             |
 
@@ -399,9 +399,9 @@ Defined in: [rxio-plugin-board-angular/src/use-board.ts:137](https://github.com/
 
 #### Parameters
 
-| Parameter  | Type                                                                            |
-| ---------- | ------------------------------------------------------------------------------- |
-| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` ``                       |
+| Parameter  | Type                                                                              |
+| ---------- | --------------------------------------------------------------------------------- |
+| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` ``                         |
 | `mode`     | [`ColumnSortMode`](/api/rxio-plugin-board-angular/type-aliases/ColumnSortMode.md) |
 
 #### Returns

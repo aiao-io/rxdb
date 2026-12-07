@@ -18,11 +18,11 @@ Defined in: [rxio/src/sync-contract/pushable-repository-rules.ts:45](https://git
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                        | Description                                                                                 |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `entities`   | readonly [`EntityType`](/api/rxio/type-aliases/EntityType.md)[]                                                               | `config.entities`，仓库集合真源                                                             |
+| Parameter    | Type                                                                                                                            | Description                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `entities`   | readonly [`EntityType`](/api/rxio/type-aliases/EntityType.md)[]                                                                 | `config.entities`，仓库集合真源                                                             |
 | `syncConfig` | \| [`SyncOptions`](/api/rxio/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rxio/interfaces/EntitySyncResolver.md) | 实例解析器 `rxdb.entitySync`（含实例覆盖）；传 `config.sync` 时只按实体声明 \> 全局回退解析 |
-| `repoSyncs`  | [`RxDBSync`](/api/rxio/classes/RxDBSync.md)[]                                                                                 | 当前分支上已存在的同步记录                                                                  |
+| `repoSyncs`  | [`RxDBSync`](/api/rxio/classes/RxDBSync.md)[]                                                                                   | 当前分支上已存在的同步记录                                                                  |
 
 ## Returns
 

@@ -115,12 +115,12 @@ Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:50]
 
 #### Parameters
 
-| Parameter      | Type                                                               |
-| -------------- | ------------------------------------------------------------------ |
-| `targetItemId` | `string`                                                           |
+| Parameter      | Type                                                                 |
+| -------------- | -------------------------------------------------------------------- |
+| `targetItemId` | `string`                                                             |
 | `dropMode`     | [`QueryDropMode`](/api/rxio-model-vue/type-aliases/QueryDropMode.md) |
-| `isValid`      | `boolean`                                                          |
-| `depth`        | `number`                                                           |
+| `isValid`      | `boolean`                                                            |
+| `depth`        | `number`                                                             |
 
 #### Returns
 

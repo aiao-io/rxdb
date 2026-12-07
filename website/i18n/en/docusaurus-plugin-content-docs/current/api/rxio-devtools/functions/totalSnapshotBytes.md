@@ -10,8 +10,8 @@ Defined in: [provider/snapshot.ts:177](https://github.com/aiao-io/rxio/blob/167a
 
 ## Parameters
 
-| Parameter | Type                                                                                           | Description |
-| --------- | ---------------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                             | Description |
+| --------- | ------------------------------------------------------------------------------------------------ | ----------- |
 | `records` | readonly [`DevToolsSnapshotRecord`](/api/rxio-devtools/type-aliases/DevToolsSnapshotRecord.md)[] | 规范记录。  |
 
 ## Returns

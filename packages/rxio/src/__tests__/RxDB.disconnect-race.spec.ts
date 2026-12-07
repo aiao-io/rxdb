@@ -2,9 +2,9 @@ import type { LifecycleScope } from '@aiao/utils';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 import { SyncType } from '../entity/metadata-options.interface.js';
+import { RxDB } from '../RxDB.js';
 import type { IRxDBAdapter } from '../rxio-adapter.js';
 import type { IRxDBPlugin } from '../rxio-plugin.js';
-import { RxDB } from '../RxDB.js';
 import { createMockAdapter, type MockLocalAdapter } from './fixtures/test-db-setup.js';
 
 const databases = new Set<RxDB>();

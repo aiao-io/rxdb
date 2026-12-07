@@ -221,10 +221,10 @@ export * from './rxio-utils.js';
 export * from './worktree-snapshot.interface.js';
 // `addEventListener` 的形参与 `RxDBOptions` 的公开别名 —— 两者都出现在用户拿得到的
 // 签名上。整文件不转桶，其余成员仍是内部约定。
-export * from './rxio.interface.js';
-export type { EventListener, RxDBConfig } from './rxio.types.js';
 export * from './RxDB.js';
 export * from './RxDBError.js';
+export * from './rxio.interface.js';
+export type { EventListener, RxDBConfig } from './rxio.types.js';
 export type { SchemaManager } from './schema/SchemaManager.js';
 export * from './sync-state.js';
 // 授权快照（US-029）：规则形式写权限的判定依据

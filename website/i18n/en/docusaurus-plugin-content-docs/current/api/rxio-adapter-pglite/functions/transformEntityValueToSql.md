@@ -10,10 +10,10 @@ Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:437](https://github.com/aia
 
 ## Parameters
 
-| Parameter  | Type                                                                                     | Description                                                                      |
-| ---------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                       | Description                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                               | -                                                                                |
-| `entity`   | `object`                                                                                 | -                                                                                |
+| `entity`   | `object`                                                                                   | -                                                                                |
 | `opts?`    | [`EncryptionContext`](/api/rxio-adapter-pglite/interfaces/EncryptionContext.md) & `object` | 可选加密上下文；当包含 keyring 时，会自动加密 `property.encrypted === true` 的列 |
 
 ## Returns

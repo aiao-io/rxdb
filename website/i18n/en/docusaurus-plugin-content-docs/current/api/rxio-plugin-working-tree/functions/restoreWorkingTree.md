@@ -10,10 +10,10 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-command.ts:396](h
 
 ## Parameters
 
-| Parameter  | Type                                                                                             | Description                                                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                               | 调用方那个写事务的执行器；本函数**不自己开事务**                                                                                |
-| `context`  | `CommitWriteContext`                                                                             | 见 CommitWriteContext：造条目行的实体管理器与 codec 解析上下文                                                                  |
+| Parameter  | Type                                                                                               | Description                                                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                               | 调用方那个写事务的执行器；本函数**不自己开事务**                                                                                  |
+| `context`  | `CommitWriteContext`                                                                               | 见 CommitWriteContext：造条目行的实体管理器与 codec 解析上下文                                                                    |
 | `target`   | [`WorkingTreeRestoreTarget`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) | 见 [WorkingTreeRestoreTarget](/api/rxio-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md)；`entities` 缺省即整个 commit |
 | `options`  | [`WorkingTreeCredentials`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeCredentials.md)     | 见 [WorkingTreeRestoreOptions](/api/rxio-plugin-working-tree/type-aliases/WorkingTreeRestoreOptions.md)；三个捕获位全部必填       |
 

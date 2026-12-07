@@ -16,8 +16,8 @@ Defined in: [rxio-plugin-board/src/label-service.ts:32](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type                                                                            |
-| --------- | ------------------------------------------------------------------------------- |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md)                                               |
 | `ctx`     | () => [`BoardHostContext`](/api/rxio-plugin-board/interfaces/BoardHostContext.md) |
 
@@ -61,8 +61,8 @@ Defined in: [rxio-plugin-board/src/label-service.ts:79](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type                                                                    |
-| --------- | ----------------------------------------------------------------------- |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
 | `plan`    | [`LabelDeletePlan`](/api/rxio-plugin-board/interfaces/LabelDeletePlan.md) |
 
 #### Returns

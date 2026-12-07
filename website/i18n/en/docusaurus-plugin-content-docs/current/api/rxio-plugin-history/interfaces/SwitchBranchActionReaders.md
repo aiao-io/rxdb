@@ -31,8 +31,8 @@ find(options): Promise<RxDBBranch[]>;
 
 ##### Parameters
 
-| Parameter | Type                                                                                                                                                                                   | Description |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                                                                                                                         | Description |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | `options` | [`FindOptions`](/api/rxio/interfaces/FindOptions.md)&lt;_typeof_ [`RxDBBranch`](/api/rxio/classes/RxDBBranch.md), [`RxDBBranchRuleGroup`](/api/rxio/type-aliases/RxDBBranchRuleGroup.md)&gt; | 查询选项    |
 
 ##### Returns

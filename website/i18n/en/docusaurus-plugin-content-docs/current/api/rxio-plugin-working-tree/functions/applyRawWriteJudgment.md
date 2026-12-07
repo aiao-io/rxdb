@@ -16,11 +16,11 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts:836
 
 ## Parameters
 
-| Parameter | Type                                                                                           | Description          |
-| --------- | ---------------------------------------------------------------------------------------------- | -------------------- |
-| `sql`     | `string`                                                                                       | 原始语句             |
+| Parameter | Type                                                                                             | Description          |
+| --------- | ------------------------------------------------------------------------------------------------ | -------------------- |
+| `sql`     | `string`                                                                                         | 原始语句             |
 | `context` | [`RawWriteJudgmentContext`](/api/rxio-plugin-working-tree/interfaces/RawWriteJudgmentContext.md) | 判定上下文           |
-| `execute` | () => `T` \| `Promise`&lt;`T`&gt;                                                              | 真正下发语句的执行器 |
+| `execute` | () => `T` \| `Promise`&lt;`T`&gt;                                                                | 真正下发语句的执行器 |
 
 ## Returns
 

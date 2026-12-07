@@ -10,8 +10,8 @@ Defined in: [rxio-i18n-react/src/use-i18n.tsx:31](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter | Type                                                                      | Description      |
-| --------- | ------------------------------------------------------------------------- | ---------------- |
+| Parameter | Type                                                                        | Description      |
+| --------- | --------------------------------------------------------------------------- | ---------------- |
 | `props`   | [`I18nProviderProps`](/api/rxio-i18n-react/interfaces/I18nProviderProps.md) | 运行时与子组件。 |
 
 ## Returns

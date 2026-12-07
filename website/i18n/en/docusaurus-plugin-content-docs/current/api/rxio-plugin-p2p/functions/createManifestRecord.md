@@ -10,11 +10,11 @@ Defined in: [rxio-plugin-p2p/src/manifest.ts:112](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter           | Type                                                                                                  |
-| ------------------- | ----------------------------------------------------------------------------------------------------- |
+| Parameter           | Type                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------- |
 | `manifest`          | [`P2PFileManifest`](/api/rxio-plugin-p2p/interfaces/P2PFileManifest.md)                                 |
 | `options`           | \{ `now?`: `number`; `principal`: [`P2PPrincipal`](/api/rxio-plugin-p2p/interfaces/P2PPrincipal.md); \} |
-| `options.now?`      | `number`                                                                                              |
+| `options.now?`      | `number`                                                                                                |
 | `options.principal` | [`P2PPrincipal`](/api/rxio-plugin-p2p/interfaces/P2PPrincipal.md)                                       |
 
 ## Returns

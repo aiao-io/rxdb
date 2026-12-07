@@ -10,8 +10,8 @@ Defined in: [provider/logical-path.ts:58](https://github.com/aiao-io/rxio/blob/1
 
 ## Parameters
 
-| Parameter  | Type                | Description                                                                                                                                                |
-| ---------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                | Description                                                                                                                                                    |
+| ---------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `segments` | readonly `string`[] | 已通过 [parseLogicalPath](/api/rxio-devtools/functions/parseLogicalPath.md) 或 [isValidPathSegment](/api/rxio-devtools/functions/isValidPathSegment.md) 的段。 |
 
 ## Returns

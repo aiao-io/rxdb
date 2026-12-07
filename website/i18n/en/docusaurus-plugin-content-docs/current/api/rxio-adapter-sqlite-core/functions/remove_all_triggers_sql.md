@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/table/remove\_trigger\_sql.ts:24](http
 
 ## Parameters
 
-| Parameter  | Type                                                                                    | Description        |
-| ---------- | --------------------------------------------------------------------------------------- | ------------------ |
+| Parameter  | Type                                                                                      | Description        |
+| ---------- | ----------------------------------------------------------------------------------------- | ------------------ |
 | `adapter`  | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器      |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)                               | 删哪一套表的触发器 |
 

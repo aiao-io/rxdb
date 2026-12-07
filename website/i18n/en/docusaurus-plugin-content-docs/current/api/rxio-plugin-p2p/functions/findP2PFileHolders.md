@@ -10,10 +10,10 @@ Defined in: [rxio-plugin-p2p/src/manifest.ts:149](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter     | Type                                                                                 |
-| ------------- | ------------------------------------------------------------------------------------ |
+| Parameter     | Type                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------- |
 | `records`     | readonly [`P2PManifestRecord`](/api/rxio-plugin-p2p/interfaces/P2PManifestRecord.md)[] |
-| `contentHash` | `string`                                                                             |
+| `contentHash` | `string`                                                                               |
 
 ## Returns
 

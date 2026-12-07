@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:301](https://
 
 ## Parameters
 
-| Parameter   | Type                                                                                 | Description        |
-| ----------- | ------------------------------------------------------------------------------------ | ------------------ |
+| Parameter   | Type                                                                                   | Description        |
+| ----------- | -------------------------------------------------------------------------------------- | ------------------ |
 | `cached`    | [`Oo1LoadFingerprint`](/api/rxio-adapter-sqlite-core/interfaces/Oo1LoadFingerprint.md) | 缓存模块对应的指纹 |
 | `requested` | [`Oo1LoadFingerprint`](/api/rxio-adapter-sqlite-core/interfaces/Oo1LoadFingerprint.md) | 本次调用的指纹     |
 

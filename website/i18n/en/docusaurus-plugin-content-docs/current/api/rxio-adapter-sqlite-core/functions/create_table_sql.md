@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/table/create\_table\_sql.ts:328](https
 
 ## Parameters
 
-| Parameter  | Type                                                                                    | Description        |
-| ---------- | --------------------------------------------------------------------------------------- | ------------------ |
+| Parameter  | Type                                                                                      | Description        |
+| ---------- | ----------------------------------------------------------------------------------------- | ------------------ |
 | `adapter`  | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | 适配器实例         |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                              | 实体元数据         |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)                               | 建在哪一套业务表里 |

@@ -10,8 +10,8 @@ Vue 表单绑定；深度同步宿主数据并在卸载时释放控制器。
 
 ## Parameters
 
-| Parameter | Type                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------- |
 | `options` | [`EntityFormControllerOptions`](/api/rxio-model-vue/interfaces/EntityFormControllerOptions.md) |
 
 ## Returns

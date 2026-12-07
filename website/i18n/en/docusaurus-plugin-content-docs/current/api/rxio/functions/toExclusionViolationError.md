@@ -10,9 +10,9 @@ Defined in: [rxio/src/system/exclusion-violation.ts:286](https://github.com/aiao
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description                                                  |
-| ---------- | ---------------------------------------------------------- | ------------------------------------------------------------ |
-| `cause`    | `unknown`                                                  | 适配器抛出的原始错误；不是本实体声明的区间排他违约时原样返回 |
+| Parameter  | Type                                                         | Description                                                  |
+| ---------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| `cause`    | `unknown`                                                    | 适配器抛出的原始错误；不是本实体声明的区间排他违约时原样返回 |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 写入实体的元数据                                             |
 
 ## Returns

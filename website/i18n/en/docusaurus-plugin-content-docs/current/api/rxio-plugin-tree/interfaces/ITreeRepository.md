@@ -14,8 +14,8 @@ Defined in: [rxio-plugin-tree/src/repository/tree-repository.interface.ts:47](ht
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Methods
@@ -32,8 +32,8 @@ Defined in: [rxio/dist/repository/repository.interface.d.ts:33](https://github.c
 
 #### Parameters
 
-| Parameter | Type                                                                                        | Description                                                         |
-| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Parameter | Type                                                                                          | Description                                                           |
+| --------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询选项（详见 [CountOptions](/api/rxio/interfaces/CountOptions.md)） |
 
 #### Returns
@@ -60,8 +60,8 @@ Defined in: [rxio-plugin-tree/src/repository/tree-repository.interface.ts:82](ht
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -87,8 +87,8 @@ Defined in: [rxio-plugin-tree/src/repository/tree-repository.interface.ts:64](ht
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -114,8 +114,8 @@ Defined in: [rxio/dist/repository/repository.interface.d.ts:40](https://github.c
 
 #### Parameters
 
-| Parameter | Type                      | Description                                                                                          |
-| --------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Parameter | Type                      | Description                                                                                            |
+| --------- | ------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `entity`  | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rxio/interfaces/EntityManager.md#instantiate) 创建） |
 
 #### Returns
@@ -142,8 +142,8 @@ Defined in: [rxio/dist/repository/repository.interface.d.ts:26](https://github.c
 
 #### Parameters
 
-| Parameter | Type                                                                                       | Description                                                       |
-| --------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Parameter | Type                                                                                         | Description                                                         |
+| --------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询选项（详见 [FindOptions](/api/rxio/interfaces/FindOptions.md)） |
 
 #### Returns
@@ -175,8 +175,8 @@ Defined in: [rxio-plugin-tree/src/repository/tree-repository.interface.ts:73](ht
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -202,8 +202,8 @@ Defined in: [rxio-plugin-tree/src/repository/tree-repository.interface.ts:55](ht
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns

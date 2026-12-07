@@ -182,8 +182,8 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:127](https://g
 
 #### Parameters
 
-| Parameter | Type                                                                             |
-| --------- | -------------------------------------------------------------------------------- |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
 | `event`   | [`FormFieldChangeEvent`](/api/rxio-model-react/interfaces/FormFieldChangeEvent.md) |
 
 #### Returns
@@ -220,8 +220,8 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:123](https://g
 
 #### Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
 | `data`    | [`EntityFormData`](/api/rxio-model-react/interfaces/EntityFormData.md) |
 
 #### Returns
@@ -242,8 +242,8 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:129](https://g
 
 #### Parameters
 
-| Parameter | Type                                                                             |
-| --------- | -------------------------------------------------------------------------------- |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
 | `result`  | [`FormValidationResult`](/api/rxio-model-react/interfaces/FormValidationResult.md) |
 
 #### Returns

@@ -30,8 +30,8 @@ Defined in: [rxio-adapter-tauri/src/RxDBAdapterTauri.ts:46](https://github.com/a
 
 #### Parameters
 
-| Parameter | Type                                                               | Description          |
-| --------- | ------------------------------------------------------------------ | -------------------- |
+| Parameter | Type                                                                 | Description          |
+| --------- | -------------------------------------------------------------------- | -------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md)                                  | 绑定的 RxDB 实例     |
 | `options` | [`TauriOptions`](/api/rxio-adapter-tauri/interfaces/TauriOptions.md) | 传输层与逻辑数据库名 |
 
@@ -307,8 +307,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:96](https:
 
 #### Parameters
 
-| Parameter  | Type                                                                                                 | Description                                                                                                          |
-| ---------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                   | Description                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | `listener` | [`SqliteChangeErrorListener`](/api/rxio-adapter-sqlite-core/type-aliases/SqliteChangeErrorListener.md) | 收到 [SqliteChangeErrorEvent](/api/rxio-adapter-sqlite-core/interfaces/SqliteChangeErrorEvent.md) 的回调，异常会被隔离 |
 
 #### Returns
@@ -337,8 +337,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:83](https:
 
 #### Parameters
 
-| Parameter | Type                                                           | Description            |
-| --------- | -------------------------------------------------------------- | ---------------------- |
+| Parameter | Type                                                             | Description            |
+| --------- | ---------------------------------------------------------------- | ---------------------- |
 | `source`  | [`LocalRxDBAdapter`](/api/rxio/type-aliases/LocalRxDBAdapter.md) | 主库的 SQLite 系适配器 |
 
 #### Returns
@@ -396,9 +396,9 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:164](https
 
 #### Parameters
 
-| Parameter  | Type                                                           | Description                            |
-| ---------- | -------------------------------------------------------------- | -------------------------------------- |
-| `sink`     | `WritableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;  | 输出流；成功时被 close，失败时被 abort |
+| Parameter  | Type                                                             | Description                            |
+| ---------- | ---------------------------------------------------------------- | -------------------------------------- |
+| `sink`     | `WritableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;    | 输出流；成功时被 close，失败时被 abort |
 | `options?` | [`RxDBBackupOptions`](/api/rxio/interfaces/RxDBBackupOptions.md) | 取消信号与排队时限                     |
 
 #### Returns
@@ -475,8 +475,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:304](https
 
 #### Type Parameters
 
-| Type Parameter                                                                                                             |
-| -------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`TransactionFun`](/api/rxio-adapter-sqlite-core/type-aliases/TransactionFun.md) |
 
 #### Parameters
@@ -568,8 +568,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:138](https
 
 #### Parameters
 
-| Parameter     | Type                                                 |
-| ------------- | ---------------------------------------------------- |
+| Parameter     | Type                                                   |
+| ------------- | ------------------------------------------------------ |
 | `EntityTypes` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)[] |
 
 #### Returns
@@ -746,8 +746,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:208](https
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -781,15 +781,15 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:127](https
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter    | Type                                                                                     | Description                                          |
-| ------------ | ---------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `EntityType` | `T`                                                                                      | 实体类型                                             |
+| Parameter    | Type                                                                                       | Description                                          |
+| ------------ | ------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| `EntityType` | `T`                                                                                        | 实体类型                                             |
 | `host`       | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-wa-sqlite/interfaces/RxDBAdapterSqliteBase.md) | 仓库要绑定到的适配器（事务场景下是 executor 的门面） |
 
 #### Returns
@@ -824,8 +824,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:220](https
 
 #### Parameters
 
-| Parameter  | Type                                                                 | Description                                    |
-| ---------- | -------------------------------------------------------------------- | ---------------------------------------------- |
+| Parameter  | Type                                                                   | Description                                    |
+| ---------- | ---------------------------------------------------------------------- | ---------------------------------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)   | 本适配器上一个事务的执行器                     |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)            | 要建的表集；成员由调用方定（版本化域里的实体） |
 | `seed`     | [`WorktreeTableSetSeed`](/api/rxio/interfaces/WorktreeTableSetSeed.md) | 持有分支与要叠上的增量                         |
@@ -951,8 +951,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:231](https
 
 #### Parameters
 
-| Parameter  | Type                                                               | Description                |
-| ---------- | ------------------------------------------------------------------ | -------------------------- |
+| Parameter  | Type                                                                 | Description                |
+| ---------- | -------------------------------------------------------------------- | -------------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 本适配器上一个事务的执行器 |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)          | 要删的表集                 |
 
@@ -986,8 +986,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:112](https
 
 #### Parameters
 
-| Parameter | Type                                                                                         | Description |
-| --------- | -------------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                           | Description |
+| --------- | ---------------------------------------------------------------------------------------------- | ----------- |
 | `event`   | [`SqliteChangeErrorEvent`](/api/rxio-adapter-sqlite-core/interfaces/SqliteChangeErrorEvent.md) | 失败详情    |
 
 #### Returns
@@ -1015,9 +1015,9 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:260](https
 
 #### Parameters
 
-| Parameter    | Type                                               |
-| ------------ | -------------------------------------------------- |
-| `rowId`      | `bigint`                                           |
+| Parameter    | Type                                                 |
+| ------------ | ---------------------------------------------------- |
+| `rowId`      | `bigint`                                             |
 | `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Returns
@@ -1079,10 +1079,10 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:113](https
 
 #### Type Parameters
 
-| Type Parameter                                                                                   | Default type                                                                           |
-| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | -                                                                                      |
-| <a id="type-parameter-rt"></a> `RT`                                                              | [`SqliteRepository`](/api/rxio-adapter-wa-sqlite/classes/SqliteRepository.md)&lt;`T`&gt; |
+| Type Parameter                                                                                     | Default type                                                                             |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | -                                                                                        |
+| <a id="type-parameter-rt"></a> `RT`                                                                | [`SqliteRepository`](/api/rxio-adapter-wa-sqlite/classes/SqliteRepository.md)&lt;`T`&gt; |
 
 #### Parameters
 
@@ -1154,8 +1154,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:76](https:
 
 #### Parameters
 
-| Parameter  | Type                                                                     | Description                |
-| ---------- | ------------------------------------------------------------------------ | -------------------------- |
+| Parameter  | Type                                                                       | Description                |
+| ---------- | -------------------------------------------------------------------------- | -------------------------- |
 | `snapshot` | [`WorktreeSnapshotImport`](/api/rxio/interfaces/WorktreeSnapshotImport.md) | 要复制的表与叠在上面的增量 |
 
 #### Returns
@@ -1187,9 +1187,9 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:316](https
 
 #### Parameters
 
-| Parameter   | Type                                                                                         |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| `sql`       | `string`                                                                                     |
+| Parameter   | Type                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                       |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rxio-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns
@@ -1247,8 +1247,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:207](https
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -1279,8 +1279,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:238](https
 
 #### Parameters
 
-| Parameter  | Type                                                               | Description                |
-| ---------- | ------------------------------------------------------------------ | -------------------------- |
+| Parameter  | Type                                                                 | Description                |
+| ---------- | -------------------------------------------------------------------- | -------------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 本适配器上一个事务的执行器 |
 
 #### Returns
@@ -1319,11 +1319,11 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:257](https
 
 #### Parameters
 
-| Parameter          | Type                                                                  | Description                                             |
-| ------------------ | --------------------------------------------------------------------- | ------------------------------------------------------- |
+| Parameter          | Type                                                                    | Description                                             |
+| ------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------- |
 | `actions`          | [`SwitchVersionActions`](/api/rxio/interfaces/SwitchVersionActions.md)  | 压缩后的变更操作集合（从远程 pull 来的）                |
 | `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rxio/classes/RxDBChange.md), `"id"`&gt;[] | 需要保存到本地 RxDBChange 表的记录（可选）              |
-| `disableTriggers?` | `boolean`                                                             | 是否禁用触发器（用于 pull 等操作，避免创建 RxDBChange） |
+| `disableTriggers?` | `boolean`                                                               | 是否禁用触发器（用于 pull 等操作，避免创建 RxDBChange） |
 
 #### Returns
 
@@ -1368,14 +1368,14 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:206](https
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-5"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                    |
-| --------- | ----------------------------------------------------------------------- |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
 | `options` | [`RxDBMutationsMap`](/api/rxio/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; |
 
 #### Returns
@@ -1428,8 +1428,8 @@ SQLite 家族把命名空间折进表名：`public$todos`。
 
 #### Parameters
 
-| Parameter  | Type                                                       | Description |
-| ---------- | ---------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                         | Description |
+| ---------- | ------------------------------------------------------------ | ----------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据  |
 
 #### Returns
@@ -1464,9 +1464,9 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:269](https
 
 #### Parameters
 
-| Parameter   | Type                                                                                         |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| `sql`       | `string`                                                                                     |
+| Parameter   | Type                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                       |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rxio-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns
@@ -1537,12 +1537,12 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:65](https:
 
 #### Parameters
 
-| Parameter    | Type                                                                                    | Description                 |
-| ------------ | --------------------------------------------------------------------------------------- | --------------------------- |
+| Parameter    | Type                                                                                      | Description                 |
+| ------------ | ----------------------------------------------------------------------------------------- | --------------------------- |
 | `executor`   | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                      | 主库事务的执行器            |
 | `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)                                      | 主实例上的实体类            |
 | `after`      | \| [`WorktreeSnapshotCursor`](/api/rxio/type-aliases/WorktreeSnapshotCursor.md) \| `null` | 上一页的游标；`null` 从头读 |
-| `limit`      | `number`                                                                                | 本页最多几行                |
+| `limit`      | `number`                                                                                  | 本页最多几行                |
 
 #### Returns
 
@@ -1600,8 +1600,8 @@ Defined in: [rxio/dist/rxio-adapter.d.ts:613](https://github.com/aiao-io/rxio/bl
 
 #### Parameters
 
-| Parameter     | Type                                                 |
-| ------------- | ---------------------------------------------------- |
+| Parameter     | Type                                                   |
+| ------------- | ------------------------------------------------------ |
 | `EntityTypes` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)[] |
 
 #### Returns
@@ -1650,8 +1650,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:102](https
 
 #### Parameters
 
-| Parameter  | Type                                                                                                 | Description                |
-| ---------- | ---------------------------------------------------------------------------------------------------- | -------------------------- |
+| Parameter  | Type                                                                                                   | Description                |
+| ---------- | ------------------------------------------------------------------------------------------------------ | -------------------------- |
 | `listener` | [`SqliteChangeErrorListener`](/api/rxio-adapter-sqlite-core/type-aliases/SqliteChangeErrorListener.md) | 注册时传入的同一个函数引用 |
 
 #### Returns
@@ -1676,8 +1676,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:205](https
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-6"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -1708,15 +1708,15 @@ Defined in: [rxio/dist/rxio-adapter.d.ts:354](https://github.com/aiao-io/rxio/bl
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                                                             |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](/api/rxio/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rxio/type-aliases/EntityType.md)&gt; |
 
 #### Parameters
 
-| Parameter         | Type                                                                                                                   |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `repositoryName`  | `string`                                                                                                               |
+| Parameter         | Type                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `repositoryName`  | `string`                                                                                                                 |
 | `RepositoryClass` | [`AdapterRepositoryConstructor`](/api/rxio/type-aliases/AdapterRepositoryConstructor.md)&lt;`RxDBAdapterTauri`, `RT`&gt; |
 
 #### Returns
@@ -1741,9 +1741,9 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:192](https
 
 #### Parameters
 
-| Parameter  | Type                                                                                     | Description        |
-| ---------- | ---------------------------------------------------------------------------------------- | ------------------ |
-| `source`   | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                            | 归档字节流         |
+| Parameter  | Type                                                                                       | Description        |
+| ---------- | ------------------------------------------------------------------------------------------ | ------------------ |
+| `source`   | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                              | 归档字节流         |
 | `options?` | [`SqliteRestoreOptions`](/api/rxio-adapter-sqlite-core/interfaces/SqliteRestoreOptions.md) | 取消信号与阶段回调 |
 
 #### Returns
@@ -1795,8 +1795,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:315](https
 
 #### Type Parameters
 
-| Type Parameter                                                                                                               |
-| ---------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t-7"></a> `T` _extends_ [`TransactionFun`](/api/rxio-adapter-sqlite-core/type-aliases/TransactionFun.md) |
 
 #### Parameters
@@ -1835,8 +1835,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:204](https
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-8"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -1913,10 +1913,10 @@ Defined in: [rxio/dist/rxio-adapter.d.ts:795](https://github.com/aiao-io/rxio/bl
 
 #### Parameters
 
-| Parameter   | Type                                                               |
-| ----------- | ------------------------------------------------------------------ |
+| Parameter   | Type                                                                 |
+| ----------- | -------------------------------------------------------------------- |
 | `executor`  | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) |
-| `committed` | `boolean`                                                          |
+| `committed` | `boolean`                                                            |
 
 #### Returns
 
@@ -1942,8 +1942,8 @@ Defined in: [rxio/dist/rxio-adapter.d.ts:431](https://github.com/aiao-io/rxio/bl
 
 #### Parameters
 
-| Parameter | Type                                                                                       | Description                              |
-| --------- | ------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| Parameter | Type                                                                                         | Description                              |
+| --------- | -------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | `hook`    | \| [`WorkingTreeCaptureHook`](/api/rxio/interfaces/WorkingTreeCaptureHook.md) \| `undefined` | 接管四个挂载点的运行时；`undefined` 卸载 |
 
 #### Returns
@@ -2033,8 +2033,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:256](https
 
 #### Parameters
 
-| Parameter | Type                                                               |
-| --------- | ------------------------------------------------------------------ |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
 | `options` | [`SwitchBranchOptions`](/api/rxio/interfaces/SwitchBranchOptions.md) |
 
 #### Returns
@@ -2059,8 +2059,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:288](https
 
 #### Type Parameters
 
-| Type Parameter                                                                                                               |
-| ---------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t-9"></a> `T` _extends_ [`TransactionFun`](/api/rxio-adapter-sqlite-core/type-aliases/TransactionFun.md) |
 
 #### Parameters
@@ -2120,10 +2120,10 @@ Defined in: [rxio/dist/rxio-adapter.d.ts:797](https://github.com/aiao-io/rxio/bl
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                      |
+| --------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-10"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
-| <a id="type-parameter-r"></a> `R` _extends_ `object`                                              |
+| <a id="type-parameter-r"></a> `R` _extends_ `object`                                                |
 
 #### Parameters
 
@@ -2241,9 +2241,9 @@ Defined in: [rxio-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:270](https
 
 #### Parameters
 
-| Parameter   | Type                                                                                         |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| `sql`       | `string`                                                                                     |
+| Parameter   | Type                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                       |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rxio-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns

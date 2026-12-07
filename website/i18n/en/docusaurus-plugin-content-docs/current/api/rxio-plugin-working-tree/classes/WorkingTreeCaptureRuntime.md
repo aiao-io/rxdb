@@ -27,8 +27,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-hook.ts:339](http
 
 #### Parameters
 
-| Parameter | Type                                                                                                             | Description                                                                                                                 |
-| --------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                               | Description                                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`WorkingTreeCaptureRuntimeOptions`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeCaptureRuntimeOptions.md) | 全部依赖，见 [WorkingTreeCaptureRuntimeOptions](/api/rxio-plugin-working-tree/interfaces/WorkingTreeCaptureRuntimeOptions.md) |
 
 #### Returns
@@ -82,8 +82,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-hook.ts:356](http
 
 #### Parameters
 
-| Parameter | Type                                                                                     | Description                                                  |
-| --------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Parameter | Type                                                                                       | Description                                                  |
+| --------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
 | `target`  | [`WorkingTreeCaptureMountTarget`](/api/rxio/type-aliases/WorkingTreeCaptureMountTarget.md) | 被装上挂载点的适配器实例；同时是适配器级写意图声明的作用域键 |
 
 #### Returns
@@ -219,11 +219,11 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-hook.ts:462](http
 
 #### Parameters
 
-| Parameter    | Type                                                                   |
-| ------------ | ---------------------------------------------------------------------- |
+| Parameter    | Type                                                                     |
+| ------------ | ------------------------------------------------------------------------ |
 | `_host`      | [`WorkingTreeWriteHost`](/api/rxio/interfaces/WorkingTreeWriteHost.md)   |
-| `next`       | () => `Observable`&lt;`void`&gt;                                       |
-| `entityName` | `string`                                                               |
+| `next`       | () => `Observable`&lt;`void`&gt;                                         |
+| `entityName` | `string`                                                                 |
 | `operation`  | [`InterceptedBulkWrite`](/api/rxio/type-aliases/InterceptedBulkWrite.md) |
 
 #### Returns
@@ -262,13 +262,13 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-hook.ts:410](http
 
 #### Parameters
 
-| Parameter          | Type                                                                  |
-| ------------------ | --------------------------------------------------------------------- |
+| Parameter          | Type                                                                    |
+| ------------------ | ----------------------------------------------------------------------- |
 | `host`             | [`WorkingTreeWriteHost`](/api/rxio/interfaces/WorkingTreeWriteHost.md)  |
 | `next`             | [`MergeChangesNext`](/api/rxio/type-aliases/MergeChangesNext.md)        |
 | `actions`          | [`SwitchVersionActions`](/api/rxio/interfaces/SwitchVersionActions.md)  |
 | `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rxio/classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean`                                                             |
+| `disableTriggers?` | `boolean`                                                               |
 
 #### Returns
 
@@ -306,10 +306,10 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-hook.ts:438](http
 
 #### Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
 | `host`    | [`WorkingTreeWriteHost`](/api/rxio/interfaces/WorkingTreeWriteHost.md) |
-| `next`    | (`options`) => `Promise`&lt;`void`&gt;                               |
+| `next`    | (`options`) => `Promise`&lt;`void`&gt;                                 |
 | `options` | [`SwitchBranchOptions`](/api/rxio/interfaces/SwitchBranchOptions.md)   |
 
 #### Returns
@@ -345,12 +345,12 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-hook.ts:373](http
 
 #### Parameters
 
-| Parameter         | Type                                                                 |
-| ----------------- | -------------------------------------------------------------------- |
+| Parameter         | Type                                                                   |
+| ----------------- | ---------------------------------------------------------------------- |
 | `_host`           | [`WorkingTreeWriteHost`](/api/rxio/interfaces/WorkingTreeWriteHost.md) |
-| `next`            | (`fun`, `transactionLog?`) => `Promise`&lt;`unknown`&gt;             |
+| `next`            | (`fun`, `transactionLog?`) => `Promise`&lt;`unknown`&gt;               |
 | `fun`             | [`TransactionFun`](/api/rxio/type-aliases/TransactionFun.md)           |
-| `transactionLog?` | `boolean`                                                            |
+| `transactionLog?` | `boolean`                                                              |
 
 #### Returns
 

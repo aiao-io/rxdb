@@ -10,12 +10,12 @@ Defined in: [rxio-adapter-sqlite-core/src/query/query\_sql.utils.ts:294](https:/
 
 ## Parameters
 
-| Parameter         | Type                                                                               | Default value      | Description                                                |
-| ----------------- | ---------------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------- |
-| `originalField`   | `string`                                                                           | `undefined`        | -                                                          |
-| `aliasField?`     | `string`                                                                           | `undefined`        | -                                                          |
+| Parameter         | Type                                                                                 | Default value      | Description                                                |
+| ----------------- | ------------------------------------------------------------------------------------ | ------------------ | ---------------------------------------------------------- |
+| `originalField`   | `string`                                                                             | `undefined`        | -                                                          |
+| `aliasField?`     | `string`                                                                             | `undefined`        | -                                                          |
 | `entityMetadata?` | `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt; | `undefined`        | -                                                          |
-| `tableAlias?`     | `string`                                                                           | `MAIN_TABLE_ALIAS` | 没有别名映射的本表字段挂在哪个表别名上，缺省是顶层主表 `_` |
+| `tableAlias?`     | `string`                                                                             | `MAIN_TABLE_ALIAS` | 没有别名映射的本表字段挂在哪个表别名上，缺省是顶层主表 `_` |
 
 ## Returns
 

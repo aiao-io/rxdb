@@ -10,8 +10,8 @@ Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.ts
 
 ## Parameters
 
-| Parameter           | Type                                                                         |
-| ------------------- | ---------------------------------------------------------------------------- |
+| Parameter           | Type                                                                           |
+| ------------------- | ------------------------------------------------------------------------------ |
 | `__namedParameters` | [`FieldSelectorProps`](/api/rxio-model-react/interfaces/FieldSelectorProps.md) |
 
 ## Returns

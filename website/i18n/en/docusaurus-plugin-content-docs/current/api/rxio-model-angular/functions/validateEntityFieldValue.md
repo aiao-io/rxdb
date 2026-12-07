@@ -10,10 +10,10 @@ Defined in: [rxio-model/dist/entity-value.utils.d.ts:58](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type                                                                         | Description    |
-| --------- | ---------------------------------------------------------------------------- | -------------- |
+| Parameter | Type                                                                           | Description    |
+| --------- | ------------------------------------------------------------------------------ | -------------- |
 | `field`   | [`EntityFieldConfig`](/api/rxio-model-angular/interfaces/EntityFieldConfig.md) | 字段配置       |
-| `value`   | `unknown`                                                                    | 待校验的字段值 |
+| `value`   | `unknown`                                                                      | 待校验的字段值 |
 | `i18n?`   | [`ModelI18n`](/api/rxio-model-angular/interfaces/ModelI18n.md)                 | -              |
 
 ## Returns

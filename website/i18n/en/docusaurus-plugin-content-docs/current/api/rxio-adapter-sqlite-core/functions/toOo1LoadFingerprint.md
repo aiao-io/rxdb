@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:278](https://
 
 ## Parameters
 
-| Parameter  | Type                                                                         |
-| ---------- | ---------------------------------------------------------------------------- |
+| Parameter  | Type                                                                           |
+| ---------- | ------------------------------------------------------------------------------ |
 | `options?` | [`Oo1LoadOptions`](/api/rxio-adapter-sqlite-core/interfaces/Oo1LoadOptions.md) |
 
 ## Returns

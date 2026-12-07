@@ -66,10 +66,10 @@ Defined in: [rxio-plugin-p2p/src/session/webrtc-transport.ts:25](https://github.
 
 #### Parameters
 
-| Parameter  | Type                                                                            |
-| ---------- | ------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                              |
+| ---------- | --------------------------------------------------------------------------------- |
 | `type`     | [`P2PDataChannelEvent`](/api/rxio-plugin-p2p/type-aliases/P2PDataChannelEvent.md) |
-| `listener` | (`event`) => `void`                                                             |
+| `listener` | (`event`) => `void`                                                               |
 
 #### Returns
 
@@ -105,10 +105,10 @@ Defined in: [rxio-plugin-p2p/src/session/webrtc-transport.ts:27](https://github.
 
 #### Parameters
 
-| Parameter  | Type                                                                            |
-| ---------- | ------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                              |
+| ---------- | --------------------------------------------------------------------------------- |
 | `type`     | [`P2PDataChannelEvent`](/api/rxio-plugin-p2p/type-aliases/P2PDataChannelEvent.md) |
-| `listener` | (`event`) => `void`                                                             |
+| `listener` | (`event`) => `void`                                                               |
 
 #### Returns
 

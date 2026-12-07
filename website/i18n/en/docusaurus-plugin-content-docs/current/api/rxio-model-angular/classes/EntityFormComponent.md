@@ -243,8 +243,8 @@ Defined in: [rxio-model-angular/src/entity-form/rxio-entity-form-angular.ts:445]
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `field`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
@@ -265,8 +265,8 @@ dateTime format 的显示模式映射到原生输入类型
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `field`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
@@ -287,8 +287,8 @@ dateTime format 的显示模式映射到 DatePipe 格式
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `field`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
@@ -309,10 +309,10 @@ options 中声明 disabled 的值不可选
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `field`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) |
-| `value`   | `string`                                                                 |
+| `value`   | `string`                                                                   |
 
 #### Returns
 
@@ -332,10 +332,10 @@ enum / 多选值的展示 label（无 options 时退回原值）
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `field`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) |
-| `value`   | `string`                                                                 |
+| `value`   | `string`                                                                   |
 
 #### Returns
 
@@ -353,8 +353,8 @@ Defined in: [rxio-model-angular/src/entity-form/rxio-entity-form-angular.ts:345]
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `field`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
@@ -375,8 +375,8 @@ Defined in: [rxio-model-angular/src/entity-form/rxio-entity-form-angular.ts:361]
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `field`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
@@ -397,8 +397,8 @@ Defined in: [rxio-model-angular/src/entity-form/rxio-entity-form-angular.ts:350]
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `field`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
@@ -419,10 +419,10 @@ Defined in: [rxio-model-angular/src/entity-form/rxio-entity-form-angular.ts:462]
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `field`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) |
-| `value`   | `string`                                                                 |
+| `value`   | `string`                                                                   |
 
 #### Returns
 
@@ -442,8 +442,8 @@ Defined in: [rxio-model-angular/src/entity-form/rxio-entity-form-angular.ts:387]
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `field`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
@@ -482,8 +482,8 @@ Defined in: [rxio-model-angular/src/entity-form/rxio-entity-form-angular.ts:407]
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `field`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
@@ -518,10 +518,10 @@ Defined in: [rxio-model-angular/src/entity-form/rxio-entity-form-angular.ts:323]
 
 #### Parameters
 
-| Parameter  | Type                                                                     |
-| ---------- | ------------------------------------------------------------------------ |
+| Parameter  | Type                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
 | `field`    | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) |
-| `rawValue` | `unknown`                                                                |
+| `rawValue` | `unknown`                                                                  |
 
 #### Returns
 
@@ -545,11 +545,11 @@ Defined in: [rxio-model-angular/src/entity-form/rxio-entity-form-angular.ts:474]
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `field`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) |
-| `value`   | `string`                                                                 |
-| `checked` | `boolean`                                                                |
+| `value`   | `string`                                                                   |
+| `checked` | `boolean`                                                                  |
 
 #### Returns
 
@@ -583,8 +583,8 @@ Defined in: [rxio-model-angular/src/entity-form/rxio-entity-form-angular.ts:431]
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `field`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns

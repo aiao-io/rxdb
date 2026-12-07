@@ -10,8 +10,8 @@ Defined in: [rxio/src/system/constraint-drift.ts:83](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter  | Type                                                       |
-| ---------- | ---------------------------------------------------------- |
+| Parameter  | Type                                                         |
+| ---------- | ------------------------------------------------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) |
 
 ## Returns

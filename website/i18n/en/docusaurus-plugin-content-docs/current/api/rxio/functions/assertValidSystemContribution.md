@@ -10,10 +10,10 @@ Defined in: [rxio/src/rxio-plugin-system.ts:439](https://github.com/aiao-io/rxio
 
 ## Parameters
 
-| Parameter      | Type                                                                     | Description            |
-| -------------- | ------------------------------------------------------------------------ | ---------------------- |
+| Parameter      | Type                                                                       | Description            |
+| -------------- | -------------------------------------------------------------------------- | ---------------------- |
 | `contribution` | [`RxDBSystemContribution`](/api/rxio/interfaces/RxDBSystemContribution.md) | 待注册的贡献           |
-| `pluginName`   | `string`                                                                 | 报错里用来归因的插件名 |
+| `pluginName`   | `string`                                                                   | 报错里用来归因的插件名 |
 
 ## Returns
 

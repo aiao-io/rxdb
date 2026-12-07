@@ -68,7 +68,7 @@ QueryCache 需要两个适配器，本包只占 **remote** 那一个：
 
 | 槽位     | 谁来做                           | 职责                                                              |
 | :------- | :------------------------------- | :---------------------------------------------------------------- |
-| `remote` | `@aiao/rxio-adapter-http`          | `fetchMetadata` / `findByIds` + 可选的 `create`/`update`/`delete` |
+| `remote` | `@aiao/rxio-adapter-http`        | `fetchMetadata` / `findByIds` + 可选的 `create`/`update`/`delete` |
 | `local`  | 任一 SQLite 适配器（**你注册**） | 行缓存：`getMetadataByIds` / `upsertMany` / `deleteByIds`         |
 
 读引擎本身是第三样东西，也要你装，而且不止一个包：`SyncType.QueryCache` 的读路径住在

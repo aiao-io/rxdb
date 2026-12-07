@@ -15,12 +15,12 @@ Defined in: [rxio-plugin-graph/src/GraphRepository.ts:33](https://github.com/aia
 
 ## Type Parameters
 
-| Type Parameter                                                                                                                                                                            | Default type                                                                                   |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) & (new (...`args`) => [`IGraphEntity`](/api/rxio-plugin-graph/type-aliases/IGraphEntity.md)) | -                                                                                              |
-| <a id="type-parameter-u"></a> `U` _extends_ [`EdgeFilterOptions`](/api/rxio-plugin-graph/type-aliases/EdgeFilterOptions.md)                                                                 | [`EdgeFilterOptionsFull`](/api/rxio-plugin-graph/interfaces/EdgeFilterOptionsFull.md)            |
-| <a id="type-parameter-v"></a> `V`                                                                                                                                                         | [`GraphEdgeInfoType`](/api/rxio-plugin-graph/type-aliases/GraphEdgeInfoType.md)&lt;`U`&gt;       |
-| <a id="type-parameter-repositorytype"></a> `RepositoryType` _extends_ [`IGraphRepository`](/api/rxio-plugin-graph/interfaces/IGraphRepository.md)&lt;`T`, `U`, `V`&gt;                      | [`IGraphRepository`](/api/rxio-plugin-graph/interfaces/IGraphRepository.md)&lt;`T`, `U`, `V`&gt; |
+| Type Parameter                                                                                                                                                                                | Default type                                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) & (new (...`args`) => [`IGraphEntity`](/api/rxio-plugin-graph/type-aliases/IGraphEntity.md)) | -                                                                                                |
+| <a id="type-parameter-u"></a> `U` _extends_ [`EdgeFilterOptions`](/api/rxio-plugin-graph/type-aliases/EdgeFilterOptions.md)                                                                   | [`EdgeFilterOptionsFull`](/api/rxio-plugin-graph/interfaces/EdgeFilterOptionsFull.md)            |
+| <a id="type-parameter-v"></a> `V`                                                                                                                                                             | [`GraphEdgeInfoType`](/api/rxio-plugin-graph/type-aliases/GraphEdgeInfoType.md)&lt;`U`&gt;       |
+| <a id="type-parameter-repositorytype"></a> `RepositoryType` _extends_ [`IGraphRepository`](/api/rxio-plugin-graph/interfaces/IGraphRepository.md)&lt;`T`, `U`, `V`&gt;                        | [`IGraphRepository`](/api/rxio-plugin-graph/interfaces/IGraphRepository.md)&lt;`T`, `U`, `V`&gt; |
 
 ## Constructors
 
@@ -34,10 +34,10 @@ Defined in: [rxio-plugin-graph/src/GraphRepository.ts:51](https://github.com/aia
 
 #### Parameters
 
-| Parameter    | Type                              |
-| ------------ | --------------------------------- |
+| Parameter    | Type                                |
+| ------------ | ----------------------------------- |
 | `rxdb`       | [`RxDB`](/api/rxio/classes/RxDB.md) |
-| `EntityType` | `T`                               |
+| `EntityType` | `T`                                 |
 
 #### Returns
 
@@ -281,11 +281,11 @@ Defined in: [rxio-plugin-graph/src/GraphRepository.ts:162](https://github.com/ai
 
 #### Parameters
 
-| Parameter     | Type                                                                                                      |
-| ------------- | --------------------------------------------------------------------------------------------------------- |
-| `from`        | `InstanceType`&lt;`T`&gt;                                                                                 |
-| `to`          | `InstanceType`&lt;`T`&gt;                                                                                 |
-| `weight?`     | `number` \| `null`                                                                                        |
+| Parameter     | Type                                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------------------- |
+| `from`        | `InstanceType`&lt;`T`&gt;                                                                                   |
+| `to`          | `InstanceType`&lt;`T`&gt;                                                                                   |
+| `weight?`     | `number` \| `null`                                                                                          |
 | `properties?` | \| [`GraphEdgeProperties`](/api/rxio-plugin-graph/type-aliases/GraphEdgeProperties.md)&lt;`U`&gt; \| `null` |
 
 #### Returns
@@ -306,8 +306,8 @@ Defined in: [rxio/dist/repository/Repository.d.ts:107](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                            | Description               |
-| --------- | --------------------------------------------------------------- | ------------------------- |
+| Parameter | Type                                                              | Description               |
+| --------- | ----------------------------------------------------------------- | ------------------------- |
 | `options` | [`CountOptions`](/api/rxio/interfaces/CountOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -330,8 +330,8 @@ Defined in: [rxio-plugin-graph/src/GraphRepository.ts:119](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindNeighborsOptions`](/api/rxio-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;`T`, [`GraphWhere`](/api/rxio-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;, `U`&gt; |
 
 #### Returns
@@ -352,8 +352,8 @@ Defined in: [rxio-plugin-graph/src/GraphRepository.ts:113](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindNeighborsOptions`](/api/rxio-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;`T`, [`GraphWhere`](/api/rxio-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;, `U`&gt; |
 
 #### Returns
@@ -425,8 +425,8 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:50](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                      | Description                            |
-| --------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| Parameter | Type                                                                        | Description                            |
+| --------- | --------------------------------------------------------------------------- | -------------------------------------- |
 | `data`    | [`EntityUpdateData`](/api/rxio/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
 
 #### Returns
@@ -477,8 +477,8 @@ Defined in: [rxio/dist/repository/Repository.d.ts:81](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type                                                          | Description                                 |
-| --------- | ------------------------------------------------------------- | ------------------------------------------- |
+| Parameter | Type                                                            | Description                                 |
+| --------- | --------------------------------------------------------------- | ------------------------------------------- |
 | `options` | [`FindOptions`](/api/rxio/interfaces/FindOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件、limit、offset 等 |
 
 #### Returns
@@ -503,8 +503,8 @@ Defined in: [rxio/dist/repository/Repository.d.ts:87](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type                                                                | Description                                   |
-| --------- | ------------------------------------------------------------------- | --------------------------------------------- |
+| Parameter | Type                                                                  | Description                                   |
+| --------- | --------------------------------------------------------------------- | --------------------------------------------- |
 | `options` | [`FindAllOptions`](/api/rxio/interfaces/FindAllOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件和排序（不限制数量） |
 
 #### Returns
@@ -529,8 +529,8 @@ Defined in: [rxio/dist/repository/Repository.d.ts:102](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                                          | Description                                   |
-| --------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
+| Parameter | Type                                                                            | Description                                   |
+| --------- | ------------------------------------------------------------------------------- | --------------------------------------------- |
 | `options` | [`FindByCursorOptions`](/api/rxio/interfaces/FindByCursorOptions.md)&lt;`T`&gt; | 游标分页选项，包含 orderBy、before/after 游标 |
 
 #### Returns
@@ -564,8 +564,8 @@ Defined in: [rxio-plugin-graph/src/GraphRepository.ts:96](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindNeighborsOptions`](/api/rxio-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;`T`, [`GraphWhere`](/api/rxio-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;, `U`&gt; |
 
 #### Returns
@@ -586,8 +586,8 @@ Defined in: [rxio-plugin-graph/src/GraphRepository.ts:74](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindNeighborsOptions`](/api/rxio-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;`T`, [`GraphWhere`](/api/rxio-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;, `U`&gt; |
 
 #### Returns
@@ -621,8 +621,8 @@ Defined in: [rxio/dist/repository/Repository.d.ts:71](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type                                                                | Description               |
-| --------- | ------------------------------------------------------------------- | ------------------------- |
+| Parameter | Type                                                                  | Description               |
+| --------- | --------------------------------------------------------------------- | ------------------------- |
 | `options` | [`FindOneOptions`](/api/rxio/interfaces/FindOneOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -647,8 +647,8 @@ Defined in: [rxio/dist/repository/Repository.d.ts:76](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type                                                                            | Description               |
-| --------- | ------------------------------------------------------------------------------- | ------------------------- |
+| Parameter | Type                                                                              | Description               |
+| --------- | --------------------------------------------------------------------------------- | ------------------------- |
 | `options` | [`FindOneOrFailOptions`](/api/rxio/interfaces/FindOneOrFailOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -671,8 +671,8 @@ Defined in: [rxio-plugin-graph/src/GraphRepository.ts:155](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                  |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindPathsOptions`](/api/rxio-plugin-graph/interfaces/FindPathsOptions.md)&lt;`T`, [`GraphWhere`](/api/rxio-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;, `U`&gt; |
 
 #### Returns
@@ -693,8 +693,8 @@ Defined in: [rxio-plugin-graph/src/GraphRepository.ts:137](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                  |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindPathsOptions`](/api/rxio-plugin-graph/interfaces/FindPathsOptions.md)&lt;`T`, [`GraphWhere`](/api/rxio-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;, `U`&gt; |
 
 #### Returns
@@ -728,8 +728,8 @@ Defined in: [rxio/dist/repository/Repository.d.ts:66](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description      |
-| --------- | ------------------------------------------------------------------------------------- | ---------------- |
+| Parameter | Type                                                                                    | Description      |
+| --------- | --------------------------------------------------------------------------------------- | ---------------- |
 | `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体的唯一标识符 |
 
 #### Returns
@@ -756,8 +756,8 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:57](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------- | ----------- |
 | `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
@@ -785,8 +785,8 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:68](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------- | ----------- |
 | `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
@@ -930,9 +930,9 @@ Defined in: [rxio/dist/repository/Repository.d.ts:168](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                  | Description                                                                                                                                                                                                                                        |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;                                                                 | 被移动行的 id                                                                                                                                                                                                                                      |
+| Parameter | Type                                                                                                                                                      | Description                                                                                                                                                                                                                                        |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;                                                                   | 被移动行的 id                                                                                                                                                                                                                                      |
 | `target`  | [`ReorderTarget`](/api/rxio/type-aliases/ReorderTarget.md)&lt;[`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;&gt; | 目标位置：前后邻居 `{ prevId, nextId }`，或追加到某组末尾 `{ group }` （键恰好是分组字段，整表排序为 `{}`）；邻居目标可带 `expectedGroup`，在事务内拒绝已换组的邻居。 两种目标的字段不能混写（`{ group, expectedGroup }` 以 `invalidTarget` 拒绝） |
 
 #### Returns

@@ -19,9 +19,9 @@ Defined in: [rxio-plugin-search/src/types.ts:113](https://github.com/aiao-io/rxi
 
 #### Parameters
 
-| Parameter  | Type                                                                 |
-| ---------- | -------------------------------------------------------------------- |
-| `query`    | `string`                                                             |
+| Parameter  | Type                                                                   |
+| ---------- | ---------------------------------------------------------------------- |
+| `query`    | `string`                                                               |
 | `options?` | [`SearchOptions`](/api/rxio-plugin-search/interfaces/SearchOptions.md) |
 
 #### Returns

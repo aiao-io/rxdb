@@ -1,8 +1,8 @@
 import {
   getRxDBIdentityDatabaseName,
-  RXIO_ANONYMOUS_SUBJECT,
   RxDBError,
   RxDBIdentityMismatchError,
+  RXIO_ANONYMOUS_SUBJECT,
   sha256Hex,
   type RemoteChange,
   type RepositoryIdentifier,

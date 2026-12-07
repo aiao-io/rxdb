@@ -22,8 +22,8 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:167](http
 
 #### Parameters
 
-| Parameter    | Type                                                                                                 | Description                          |
-| ------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Parameter    | Type                                                                                                   | Description                          |
+| ------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------ |
 | `rxdb`       | [`RxDB`](/api/rxio/classes/RxDB.md)                                                                    | 主实例                               |
 | `runEnabled` | [`WorktreeTransactionRunner`](/api/rxio-plugin-working-tree/type-aliases/WorktreeTransactionRunner.md) | 门面的受管事务；主库事务都经它的门禁 |
 | `options`    | [`WorktreeOptions`](/api/rxio-plugin-working-tree/interfaces/WorktreeOptions.md) \| `undefined`        | 插件的 `worktrees` 选项              |
@@ -46,9 +46,9 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:328](http
 
 #### Parameters
 
-| Parameter  | Type                                                                                 | Description                                                                           |
-| ---------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `branchId` | `string`                                                                             | 要在检出位里检出的分支；本地要有完整数据                                              |
+| Parameter  | Type                                                                                   | Description                                                                             |
+| ---------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `branchId` | `string`                                                                               | 要在检出位里检出的分支；本地要有完整数据                                                |
 | `options?` | [`WorktreeAddOptions`](/api/rxio-plugin-working-tree/interfaces/WorktreeAddOptions.md) | 见 [WorktreeAddOptions](/api/rxio-plugin-working-tree/interfaces/WorktreeAddOptions.md) |
 
 #### Returns
@@ -205,9 +205,9 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:201](http
 
 #### Parameters
 
-| Parameter  | Type                                                                                   | Description                                                                             |
-| ---------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `target`   | [`WorktreeTarget`](/api/rxio-plugin-working-tree/type-aliases/WorktreeTarget.md)         | `{ branchId }` 分支视图，`{ commitId }` 提交视图                                        |
+| Parameter  | Type                                                                                     | Description                                                                               |
+| ---------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `target`   | [`WorktreeTarget`](/api/rxio-plugin-working-tree/type-aliases/WorktreeTarget.md)         | `{ branchId }` 分支视图，`{ commitId }` 提交视图                                          |
 | `options?` | [`WorktreeOpenOptions`](/api/rxio-plugin-working-tree/interfaces/WorktreeOpenOptions.md) | 见 [WorktreeOpenOptions](/api/rxio-plugin-working-tree/interfaces/WorktreeOpenOptions.md) |
 
 #### Returns

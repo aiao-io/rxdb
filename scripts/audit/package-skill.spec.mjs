@@ -413,7 +413,10 @@ test('已发布包按退役流程删目录、事实源标 retired 后，快照�
   assert.match(skill, /\|rxio-test（已退役）\|/);
   const fromSnapshot = releaseFromSnapshot(retiredFacts, remaining, snapshotFromKnowledgeJson(snapshotJson));
   assert.equal(fromSnapshot.packages.find(pkg => pkg.name === '@aiao/rxio-test').manifest.version, '1.2.3');
-  assert.throws(() => releaseFromSnapshot(facts, remaining, snapshotFromKnowledgeJson(snapshotJson)), /@aiao\/rxio-test/);
+  assert.throws(
+    () => releaseFromSnapshot(facts, remaining, snapshotFromKnowledgeJson(snapshotJson)),
+    /@aiao\/rxio-test/
+  );
 });
 
 test('生成入口把 SKILL.md 写进主包 skills 目录，内容与渲染一致', async () => {

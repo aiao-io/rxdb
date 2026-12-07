@@ -10,8 +10,8 @@ Defined in: [rxio/src/capture/capture-mount-points.ts:165](https://github.com/ai
 
 ## Parameters
 
-| Parameter   | Type                                                                                             | Description        |
-| ----------- | ------------------------------------------------------------------------------------------------ | ------------------ |
+| Parameter   | Type                                                                                               | Description        |
+| ----------- | -------------------------------------------------------------------------------------------------- | ------------------ |
 | `signature` | [`WorkingTreeWritePrimitiveSignature`](/api/rxio/interfaces/WorkingTreeWritePrimitiveSignature.md) | 待判定的写原语签名 |
 
 ## Returns

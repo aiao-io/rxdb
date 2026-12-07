@@ -12,8 +12,8 @@ React 实体详情绑定；字段/模式变更不重置未提交草稿。
 
 ## Parameters
 
-| Parameter | Type                                                                                               |
-| --------- | -------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                 |
+| --------- | ---------------------------------------------------------------------------------------------------- |
 | `options` | [`EntityDetailControllerOptions`](/api/rxio-model-react/interfaces/EntityDetailControllerOptions.md) |
 
 ## Returns

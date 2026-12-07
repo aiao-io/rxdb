@@ -36,12 +36,12 @@ Defined in: [rxio/src/backup/backup-error.ts:74](https://github.com/aiao-io/rxio
 
 #### Parameters
 
-| Parameter          | Type                                                                                                             | Description    |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- | -------------- |
+| Parameter          | Type                                                                                                               | Description    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ | -------------- |
 | `code`             | [`RxDBBackupErrorCode`](/api/rxio/type-aliases/RxDBBackupErrorCode.md)                                             | 稳定错误分类。 |
-| `message`          | `string`                                                                                                         | -              |
+| `message`          | `string`                                                                                                           | -              |
 | `options?`         | \{ `cause?`: `unknown`; `details?`: [`RxDBBackupErrorDetails`](/api/rxio/interfaces/RxDBBackupErrorDetails.md); \} | -              |
-| `options.cause?`   | `unknown`                                                                                                        | -              |
+| `options.cause?`   | `unknown`                                                                                                          | -              |
 | `options.details?` | [`RxDBBackupErrorDetails`](/api/rxio/interfaces/RxDBBackupErrorDetails.md)                                         | -              |
 
 #### Returns

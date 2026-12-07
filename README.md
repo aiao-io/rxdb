@@ -26,8 +26,8 @@ Chinese readers can use the [简体中文 README](README.zh-CN.md).
 
 ## Demo
 
-| Framework | URL                                                        |
-| --------- | ---------------------------------------------------------- |
+| Framework | URL                                                            |
+| --------- | -------------------------------------------------------------- |
 | Angular   | [rxio.aiao.io/demo/angular](https://rxio.aiao.io/demo/angular) |
 | React     | [rxio.aiao.io/demo/react](https://rxio.aiao.io/demo/react)     |
 | Vue       | [rxio.aiao.io/demo/vue](https://rxio.aiao.io/demo/vue)         |
@@ -145,8 +145,8 @@ The [contribution guide](CONTRIBUTING.md) explains TDD, framework symmetry, Nx t
 
 ## Repository layout
 
-| Path                              | Purpose                                                                                 |
-| --------------------------------- | --------------------------------------------------------------------------------------- |
+| Path                                | Purpose                                                                                 |
+| ----------------------------------- | --------------------------------------------------------------------------------------- |
 | `packages/rxio`                     | Core entities, repositories, queries, storage contracts, and synchronization primitives |
 | `packages/rxio-model`               | Model metadata, generated labels, and model-driven UI contracts                         |
 | `packages/rxio-{angular,react,vue}` | Framework bindings                                                                      |
@@ -155,8 +155,8 @@ The [contribution guide](CONTRIBUTING.md) explains TDD, framework symmetry, Nx t
 | `packages/rxio-admin*`              | Framework-agnostic Admin shell and framework bindings                                   |
 | `packages/rxio-i18n*`               | Runtime internationalization and framework bindings                                     |
 | `apps/dev-rxio-*`                   | Framework and host demonstrations                                                       |
-| `website`                         | Docusaurus documentation site                                                           |
-| `requirements`                    | Stories, epics, plans, acceptance records, and delivery governance                      |
+| `website`                           | Docusaurus documentation site                                                           |
+| `requirements`                      | Stories, epics, plans, acceptance records, and delivery governance                      |
 
 ## Project status and roadmap
 

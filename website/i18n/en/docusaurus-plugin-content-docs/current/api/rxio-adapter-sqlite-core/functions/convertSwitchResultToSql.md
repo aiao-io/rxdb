@@ -8,11 +8,11 @@ Defined in: [rxio-adapter-sqlite-core/src/version/switch-result.utils.ts:181](ht
 
 ## Parameters
 
-| Parameter  | Type                                                                                    |
-| ---------- | --------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------- |
 | `adapter`  | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
 | `actions`  | [`SwitchVersionActions`](/api/rxio/interfaces/SwitchVersionActions.md)                    |
-| `options?` | `SwitchSqlOptions`                                                                      |
+| `options?` | `SwitchSqlOptions`                                                                        |
 
 ## Returns
 

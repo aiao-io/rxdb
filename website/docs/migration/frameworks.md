@@ -4,7 +4,7 @@
 
 ## 三框架 API 对照
 
-| 能力               | Angular (`@aiao/rxio-angular`)              | React (`@aiao/rxio-react`)                  | Vue (`@aiao/rxio-vue`)                      |
+| 能力               | Angular (`@aiao/rxio-angular`)            | React (`@aiao/rxio-react`)                | Vue (`@aiao/rxio-vue`)                    |
 | :----------------- | :---------------------------------------- | :---------------------------------------- | :---------------------------------------- |
 | 提供数据库实例     | `provideRxDB(source)`                     | `<RxDBProvider db={source}>`              | `provideRxDB(source)`                     |
 | 数据库形态         | `RxDBSource`                              | `RxDBSource`                              | `RxDBSource` + `Ref` / `undefined`        |

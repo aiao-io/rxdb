@@ -10,13 +10,13 @@ Defined in: [rxio-model/dist/entity-table/vtable/table-factory.d.ts:36](https://
 
 ## Parameters
 
-| Parameter    | Type                                                                       | Description                    |
-| ------------ | -------------------------------------------------------------------------- | ------------------------------ |
-| `container`  | `HTMLElement`                                                              | 挂载容器元素                   |
+| Parameter    | Type                                                                         | Description                    |
+| ------------ | ---------------------------------------------------------------------------- | ------------------------------ |
+| `container`  | `HTMLElement`                                                                | 挂载容器元素                   |
 | `records`    | [`EntityTableRecord`](/api/rxio-model-vue/interfaces/EntityTableRecord.md)[] | 表格行数据                     |
-| `columns`    | `ColumnsDefine` \| `undefined`                                             | 列定义                         |
-| `isDarkMode` | `boolean`                                                                  | 是否暗色主题                   |
-| `options?`   | `Partial`&lt;`ListTableConstructorOptions`&gt;                             | 额外选项（可选），覆盖默认配置 |
+| `columns`    | `ColumnsDefine` \| `undefined`                                               | 列定义                         |
+| `isDarkMode` | `boolean`                                                                    | 是否暗色主题                   |
+| `options?`   | `Partial`&lt;`ListTableConstructorOptions`&gt;                               | 额外选项（可选），覆盖默认配置 |
 | `i18n?`      | [`ModelI18n`](/api/rxio-model-vue/interfaces/ModelI18n.md)                   | -                              |
 
 ## Returns

@@ -124,10 +124,10 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:153]
 
 #### Parameters
 
-| Parameter        | Type                                                                                                            |
-| ---------------- | --------------------------------------------------------------------------------------------------------------- |
+| Parameter        | Type                                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `event`          | \{ `parentId`: `string`; `rule`: `Omit`&lt;[`UIRule`](/api/rxio-model-react/interfaces/UIRule.md), `"id"`&gt;; \} |
-| `event.parentId` | `string`                                                                                                        |
+| `event.parentId` | `string`                                                                                                          |
 | `event.rule`     | `Omit`&lt;[`UIRule`](/api/rxio-model-react/interfaces/UIRule.md), `"id"`&gt;                                      |
 
 #### Returns
@@ -194,10 +194,10 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:159]
 
 #### Parameters
 
-| Parameter       | Type                                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------------------- |
+| Parameter       | Type                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------- |
 | `event`         | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRule`](/api/rxio-model-react/interfaces/UIRule.md)&gt;; \} |
-| `event.id`      | `string`                                                                                                |
+| `event.id`      | `string`                                                                                                  |
 | `event.updates` | `Partial`&lt;[`UIRule`](/api/rxio-model-react/interfaces/UIRule.md)&gt;                                   |
 
 #### Returns

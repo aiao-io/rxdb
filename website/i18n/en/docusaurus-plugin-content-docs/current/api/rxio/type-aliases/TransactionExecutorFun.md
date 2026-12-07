@@ -20,8 +20,8 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:177](https:/
 
 ## Parameters
 
-| Parameter  | Type                                                               |
-| ---------- | ------------------------------------------------------------------ |
+| Parameter  | Type                                                                 |
+| ---------- | -------------------------------------------------------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) |
 
 ## Returns

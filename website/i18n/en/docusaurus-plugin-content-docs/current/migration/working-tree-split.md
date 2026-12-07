@@ -64,7 +64,7 @@ Behavior comparison (old → new):
 
 | Scenario                                                                  | Old (built into core + version lock)                                       | New (plugin + capability guard)                                                                        |
 | ------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Any working-tree-side change                                              | Bumps `RXIO_SYSTEM_SCHEMA_VERSION`, **all** old clients locked out           | Only databases that enabled the capability are locked                                                  |
+| Any working-tree-side change                                              | Bumps `RXIO_SYSTEM_SCHEMA_VERSION`, **all** old clients locked out         | Only databases that enabled the capability are locked                                                  |
 | A client without the plugin opens an enabled database                     | Blocked by coincidence of the version number (and everything else with it) | Refused by name, with the package to install reported                                                  |
 | A database that never enabled the working tree, client without the plugin | Behavior unchanged                                                         | **Zero cost**: no tables, no capture, no guard triggered                                               |
 | Third-party plugins also need to lock old clients                         | No such mechanism                                                          | The package name is written into the watermark row by the plugin itself; core does not need to know it |
@@ -75,8 +75,8 @@ Behavior comparison (old → new):
 
 The three sides' `useWorkingTree()` share **the same name, fields, and method signatures**, differing only in the state container form (`Signal` / render snapshot / `ComputedRef`):
 
-| Framework | Package                                | Entry              |
-| :-------- | :------------------------------------- | :----------------- |
+| Framework | Package                                  | Entry              |
+| :-------- | :--------------------------------------- | :----------------- |
 | Angular   | `@aiao/rxio-plugin-working-tree-angular` | `useWorkingTree()` |
 | React     | `@aiao/rxio-plugin-working-tree-react`   | `useWorkingTree()` |
 | Vue       | `@aiao/rxio-plugin-working-tree-vue`     | `useWorkingTree()` |
@@ -129,15 +129,15 @@ await db.versionManager.switchBranch('feature'); // first switch materializes
 
 The public surface changes that follow:
 
-| Old (`@aiao/rxio-plugin-working-tree`)                                    | New                                                                                                                |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `db.workingTree.registerMaterializationSource(source)`                  | Deleted; custom sources use `db.branchMaterializationSource(source, scope?)`                                       |
-| `db.workingTree.materializationSource`                                  | Deleted; read with `db.getBranchMaterializationSource()`                                                           |
+| Old (`@aiao/rxio-plugin-working-tree`)                                  | New                                                                                                                  |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `db.workingTree.registerMaterializationSource(source)`                  | Deleted; custom sources use `db.branchMaterializationSource(source, scope?)`                                         |
+| `db.workingTree.materializationSource`                                  | Deleted; read with `db.getBranchMaterializationSource()`                                                             |
 | `BranchMaterializationSource` / `BranchMaterializationIntent`           | Moved to `@aiao/rxio`, members changed to `freezeIntent` / `pages` / `resolveIntentDrift` / `projectPage` / `settle` |
 | `BranchMaterializationPagePayload` / `BranchMaterializationPageRequest` | Moved to `@aiao/rxio`                                                                                                |
 | `branchMaterializationPageFingerprint`                                  | Moved to `@aiao/rxio` (algorithm unchanged)                                                                          |
-| `BranchMaterializationApplyContext`                                     | Deleted; replaced by `BranchMaterializationBarrierContext` / `BranchMaterializationProjectionContext`              |
-| `takeOverBranchSwitchWithMaterialization`                               | Deleted; the plugin already wired it inside `takeOverBranchSwitch`, triggered through `switchBranch()`             |
+| `BranchMaterializationApplyContext`                                     | Deleted; replaced by `BranchMaterializationBarrierContext` / `BranchMaterializationProjectionContext`                |
+| `takeOverBranchSwitchWithMaterialization`                               | Deleted; the plugin already wired it inside `takeOverBranchSwitch`, triggered through `switchBranch()`               |
 
 The source slot holds **at most one** per connection: on a database with the sync plugin installed the slot is already taken by it, and calling `db.branchMaterializationSource()` throws. Only applications that do not install the sync plugin and bring their own remote need to implement and register one. `BranchNotMaterializedError` and `BranchNotMaterializedReason` are still exported from this package; on failure the source branch stays active and the pulled pages stay in staging, so the next switch resumes the transfer.
 

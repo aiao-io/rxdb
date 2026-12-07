@@ -41,9 +41,9 @@ import { resolveEntityScope, type EntityScope } from './entity_scope.js';
 import { SupabaseConfigError, SupabaseDataError, SupabaseUnsupportedPropertyTypeError } from './errors.js';
 import {
   handleSupabaseChanges,
+  rxdbChangesTopicForBucket,
   RXIO_CHANGES_EVENT,
-  RXIO_CHANGES_TOPIC,
-  rxdbChangesTopicForBucket
+  RXIO_CHANGES_TOPIC
 } from './handle_supabase_change.js';
 import { chunk_values, select_after_id, select_all_pages, SUPABASE_IN_CHUNK_SIZE } from './pagination.js';
 import {

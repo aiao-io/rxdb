@@ -10,12 +10,12 @@ SQLite update_hook 通知回调
 
 ## Parameters
 
-| Parameter   | Type                                                                               |
-| ----------- | ---------------------------------------------------------------------------------- |
+| Parameter   | Type                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------ |
 | `type`      | [`SQLiteChangeType`](/api/rxio-adapter-sqlite-core/enumerations/SQLiteChangeType.md) |
-| `dbName`    | `string`                                                                           |
-| `tableName` | `string`                                                                           |
-| `rowId`     | `bigint`                                                                           |
+| `dbName`    | `string`                                                                             |
+| `tableName` | `string`                                                                             |
+| `rowId`     | `bigint`                                                                             |
 
 ## Returns
 

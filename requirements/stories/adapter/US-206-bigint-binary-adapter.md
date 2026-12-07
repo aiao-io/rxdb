@@ -29,8 +29,8 @@ INVEST 检查清单:
 
 ## 支持矩阵
 
-| Adapter                  | bigint  | binary | 本 story 要求                           |
-| ------------------------ | ------- | ------ | --------------------------------------- |
+| Adapter                    | bigint  | binary | 本 story 要求                           |
+| -------------------------- | ------- | ------ | --------------------------------------- |
 | `rxio-adapter-sqlite`      | INTEGER | BLOB   | 必须通过 SQLite 共享套件                |
 | `rxio-adapter-sqlite-wasm` | INTEGER | BLOB   | 必须通过 SQLite 共享套件                |
 | `rxio-adapter-wa-sqlite`   | INTEGER | BLOB   | 必须通过 SQLite 共享套件                |

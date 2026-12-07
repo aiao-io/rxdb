@@ -14,8 +14,8 @@ import { Entity } from '../../entity/entity.decorator.js';
 import { ENTITY_STATIC_TYPES, type EntityType, type UUID } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import type { EntityPropertyMetadataOptions } from '../../entity/property-types.interface.js';
-import { uuid } from '../../rxio-utils.js';
 import { RxDB } from '../../RxDB.js';
+import { uuid } from '../../rxio-utils.js';
 import { SortOrderError } from '../../sortable/sortable-error.js';
 import { createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 

@@ -24,9 +24,9 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:120](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
-| `body`    | `unknown`                                                                         |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
+| `body`    | `unknown`                                                                           |
 | `ctx`     | [`FetchMetadataContext`](/api/rxio-adapter-http/interfaces/FetchMetadataContext.md) |
 
 #### Returns
@@ -47,8 +47,8 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:118](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `ctx`     | [`FetchMetadataContext`](/api/rxio-adapter-http/interfaces/FetchMetadataContext.md) |
 
 #### Returns

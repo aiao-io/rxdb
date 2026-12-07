@@ -10,15 +10,15 @@ Defined in: [rxio-angular/src/hooks.ts:259](https://github.com/aiao-io/rxio/blob
 
 ## Type Parameters
 
-| Type Parameter                                                                                                        |
-| --------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](/api/rxio-plugin-graph/type-aliases/GraphEntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                                  | Description                          |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `EntityType` | `T`                                                                                                                                                                   | 实体类                               |
+| Parameter    | Type                                                                                                                                                                      | Description                          |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `EntityType` | `T`                                                                                                                                                                       | 实体类                               |
 | `options`    | [`UseOptions`](/api/rxio-angular/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"findNeighborsOptions"`&gt;&gt; | 图查询参数（entityId、方向、层级等） |
 
 ## Returns

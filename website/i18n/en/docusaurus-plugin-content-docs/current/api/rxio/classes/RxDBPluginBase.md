@@ -29,8 +29,8 @@ Defined in: [rxio/src/rxio-plugin.ts:195](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md) |
 
 #### Returns

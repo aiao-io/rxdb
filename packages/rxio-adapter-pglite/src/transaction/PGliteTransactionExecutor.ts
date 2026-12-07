@@ -13,8 +13,8 @@ import type {
 import { getEntityMetadata, getEntityMutations } from '@aiao/rxio';
 import type { Results, Transaction } from '@electric-sql/pglite';
 import { RxdbAdapterPGliteError } from '../pglite.utils.js';
-import rxio_adapter_mutations from '../rxio_adapter_mutations.js';
 import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import rxio_adapter_mutations from '../rxio_adapter_mutations.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 
 /**

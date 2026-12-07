@@ -17,9 +17,9 @@ Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:69](https://github.com/aiao
 
 ## Parameters
 
-| Parameter           | Type                                                                                                          | Default value                 | Description                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------- |
-| `dbName`            | `string`                                                                                                      | `undefined`                   | 数据库名（用作 IndexedDB key）                                       |
+| Parameter           | Type                                                                                                            | Default value                 | Description                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------- |
+| `dbName`            | `string`                                                                                                        | `undefined`                   | 数据库名（用作 IndexedDB key）                                       |
 | `options`           | [`PGliteClientOptions`](/api/rxio-adapter-pglite/interfaces/PGliteClientOptions.md)                             | `undefined`                   | 原始用户选项                                                         |
 | `serverExtensions?` | [`PGliteServerExtensionRequirements`](/api/rxio-adapter-pglite/interfaces/PGliteServerExtensionRequirements.md) | `NO_PGLITE_SERVER_EXTENSIONS` | 适配器按实体元数据装载的服务端扩展，见 `pglite-server-extensions.ts` |
 

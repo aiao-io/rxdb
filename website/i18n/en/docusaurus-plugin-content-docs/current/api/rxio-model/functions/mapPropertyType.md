@@ -10,8 +10,8 @@ Defined in: [rxio-model/src/query-builder/utils/metadata-field-extractor.ts:67](
 
 ## Parameters
 
-| Parameter | Type                                                   | Description   |
-| --------- | ------------------------------------------------------ | ------------- |
+| Parameter | Type                                                     | Description   |
+| --------- | -------------------------------------------------------- | ------------- |
 | `type`    | [`PropertyType`](/api/rxio/enumerations/PropertyType.md) | RxDB 属性类型 |
 
 ## Returns

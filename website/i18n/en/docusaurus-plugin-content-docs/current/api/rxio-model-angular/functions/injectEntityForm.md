@@ -10,8 +10,8 @@ Defined in: [rxio-model-angular/src/headless/bindings.ts:76](https://github.com/
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Parameter | Type                                                                                                                                                                                                 |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`AngularHeadlessOptions`](/api/rxio-model-angular/type-aliases/AngularHeadlessOptions.md)&lt;[`EntityFormControllerOptions`](/api/rxio-model-angular/interfaces/EntityFormControllerOptions.md)&gt; |
 
 ## Returns

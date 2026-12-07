@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-board-vue/src/use-board.ts:163](https://github.com/aiao
 
 ## Parameters
 
-| Parameter  | Type                                                                        | Description                                                       |
-| ---------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Parameter  | Type                                                                          | Description                                                       |
+| ---------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `rxdb`     | [`RxDB`](/api/rxio/classes/RxDB.md)                                           | 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件） |
 | `options?` | [`UseBoardOptions`](/api/rxio-plugin-board-vue/interfaces/UseBoardOptions.md) | 本地记录存储（默认 localStorage）                                 |
 

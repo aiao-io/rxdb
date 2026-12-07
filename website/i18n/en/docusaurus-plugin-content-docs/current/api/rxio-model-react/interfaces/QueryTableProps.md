@@ -41,10 +41,10 @@ Defined in: [rxio-model-react/src/entity-table/query-table.tsx:35](https://githu
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
+| Parameter | Type                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
 | `record`  | [`EntityTableRecord`](/api/rxio-model-react/interfaces/EntityTableRecord.md) |
-| `field`   | `string`                                                                   |
+| `field`   | `string`                                                                     |
 
 #### Returns
 
@@ -188,8 +188,8 @@ Defined in: [rxio-model-react/src/entity-table/query-table.tsx:63](https://githu
 
 #### Parameters
 
-| Parameter   | Type                                                                     |
-| ----------- | ------------------------------------------------------------------------ |
+| Parameter   | Type                                                                       |
+| ----------- | -------------------------------------------------------------------------- |
 | `mutations` | [`BatchChangeItem`](/api/rxio-model-react/interfaces/BatchChangeItem.md)[] |
 
 #### Returns
@@ -210,8 +210,8 @@ Defined in: [rxio-model-react/src/entity-table/query-table.tsx:57](https://githu
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
 | `event`   | [`CellChangeEvent`](/api/rxio-model-react/interfaces/CellChangeEvent.md) |
 
 #### Returns
@@ -232,10 +232,10 @@ Defined in: [rxio-model-react/src/entity-table/query-table.tsx:61](https://githu
 
 #### Parameters
 
-| Parameter      | Type                                                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| Parameter      | Type                                                                                                            |
+| -------------- | --------------------------------------------------------------------------------------------------------------- |
 | `event`        | \{ `name`: `string`; `record`: [`EntityTableRecord`](/api/rxio-model-react/interfaces/EntityTableRecord.md); \} |
-| `event.name`   | `string`                                                                                                      |
+| `event.name`   | `string`                                                                                                        |
 | `event.record` | [`EntityTableRecord`](/api/rxio-model-react/interfaces/EntityTableRecord.md)                                    |
 
 #### Returns
@@ -256,8 +256,8 @@ Defined in: [rxio-model-react/src/entity-table/query-table.tsx:59](https://githu
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
+| Parameter | Type                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
 | `record`  | [`EntityTableRecord`](/api/rxio-model-react/interfaces/EntityTableRecord.md) |
 
 #### Returns
@@ -278,8 +278,8 @@ Defined in: [rxio-model-react/src/entity-table/query-table.tsx:69](https://githu
 
 #### Parameters
 
-| Parameter | Type                                                             |
-| --------- | ---------------------------------------------------------------- |
+| Parameter | Type                                                               |
+| --------- | ------------------------------------------------------------------ |
 | `move`    | [`RowMoveEvent`](/api/rxio-model-react/interfaces/RowMoveEvent.md) |
 
 #### Returns

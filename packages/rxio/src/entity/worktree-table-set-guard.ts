@@ -7,9 +7,9 @@
  * 实体就是在这笔事务里读出、建出的。
  */
 
+import type { RxDB } from '../RxDB.js';
 import type { RxDBMutationsMap } from '../rxio-adapter.js';
 import { getEntityMetadata, getEntityStatus } from '../rxio-utils.js';
-import type { RxDB } from '../RxDB.js';
 import { WorktreeTableSetMismatchError } from '../system/worktree-table-set.js';
 import type { EntityType } from './entity.interface.js';
 

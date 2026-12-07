@@ -134,9 +134,9 @@ Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:234](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
-| `dbName`  | `string`                                                                          |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
+| `dbName`  | `string`                                                                            |
 | `options` | [`PGliteClientOptions`](/api/rxio-adapter-pglite/interfaces/PGliteClientOptions.md) |
 
 #### Returns

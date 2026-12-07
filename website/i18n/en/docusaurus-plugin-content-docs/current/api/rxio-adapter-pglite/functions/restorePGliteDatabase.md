@@ -10,9 +10,9 @@ Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:413](http
 
 ## Parameters
 
-| Parameter  | Type                                                                                | Description                         |
-| ---------- | ----------------------------------------------------------------------------------- | ----------------------------------- |
-| `source`   | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                       | 归档字节流                          |
+| Parameter  | Type                                                                                  | Description                         |
+| ---------- | ------------------------------------------------------------------------------------- | ----------------------------------- |
+| `source`   | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                         | 归档字节流                          |
 | `target`   | [`PGliteRestoreTarget`](/api/rxio-adapter-pglite/interfaces/PGliteRestoreTarget.md)   | 尚未连接的目标实例与其 adapter 选项 |
 | `options?` | [`PGliteRestoreOptions`](/api/rxio-adapter-pglite/interfaces/PGliteRestoreOptions.md) | 取消信号与阶段回调                  |
 

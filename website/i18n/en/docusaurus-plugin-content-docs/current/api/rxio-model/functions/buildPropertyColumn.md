@@ -21,8 +21,8 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:241](https://gi
 
 ## Parameters
 
-| Parameter | Type                                                                       | Description |
-| --------- | -------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                         | Description |
+| --------- | ---------------------------------------------------------------------------- | ----------- |
 | `config`  | [`PropertyColumnConfig`](/api/rxio-model/interfaces/PropertyColumnConfig.md) | 属性列配置  |
 
 ## Returns

@@ -174,8 +174,8 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 
 #### Parameters
 
-| Parameter | Type                                                 |
-| --------- | ---------------------------------------------------- |
+| Parameter | Type                                                   |
+| --------- | ------------------------------------------------------ |
 | `row`     | [`DrawerRow`](/api/rxio-admin/interfaces/DrawerRow.md) |
 
 #### Returns
@@ -196,8 +196,8 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 
 #### Parameters
 
-| Parameter | Type                                                 |
-| --------- | ---------------------------------------------------- |
+| Parameter | Type                                                   |
+| --------- | ------------------------------------------------------ |
 | `row`     | [`DrawerRow`](/api/rxio-admin/interfaces/DrawerRow.md) |
 
 #### Returns

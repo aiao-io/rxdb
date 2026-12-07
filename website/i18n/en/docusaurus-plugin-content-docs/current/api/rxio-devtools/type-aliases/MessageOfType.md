@@ -19,8 +19,8 @@ Defined in: [types.ts:709](https://github.com/aiao-io/rxio/blob/167a80d18ca19842
 
 ## Type Parameters
 
-| Type Parameter                                                                                            |
-| --------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                              |
+| ----------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`MessageType`](/api/rxio-devtools/type-aliases/MessageType.md) |
 
 ## Remarks

@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/entity-list/list-view.d.ts:35](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type                                                                           |
-| --------- | ------------------------------------------------------------------------------ |
+| Parameter | Type                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
 | `records` | [`EntityTableRecord`](/api/rxio-model-angular/interfaces/EntityTableRecord.md)[] |
 | `state`   | [`ListViewState`](/api/rxio-model-angular/interfaces/ListViewState.md)           |
 

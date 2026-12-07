@@ -1,6 +1,6 @@
 import { EntityInstanceType, EntityStaticType, EntityType, EntityUpdateData } from '../entity/entity.interface.js';
-import { getEntityStatus } from '../rxio-utils.js';
 import type { RxDB } from '../RxDB.js';
+import { getEntityStatus } from '../rxio-utils.js';
 
 /**
  * 数据仓库

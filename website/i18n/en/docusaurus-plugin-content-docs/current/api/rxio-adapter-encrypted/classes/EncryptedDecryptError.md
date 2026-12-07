@@ -20,8 +20,8 @@ Defined in: [rxio-adapter-encrypted/src/errors.ts:144](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                                                          |
-| --------- | --------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                            |
+| --------- | ----------------------------------------------------------------------------------------------- |
 | `init`    | [`EncryptedErrorInit`](/api/rxio-adapter-encrypted/interfaces/EncryptedErrorInit.md) & `object` |
 
 #### Returns

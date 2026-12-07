@@ -16,12 +16,12 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/write-entry.ts:448](https
 
 ## Parameters
 
-| Parameter       | Type                                                                                         | Description                                         |
-| --------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Parameter       | Type                                                                                           | Description                                         |
+| --------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | `port`          | [`WorkingTreeCapturePort`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeCapturePort.md) | 捕获端口，由调用方绑定到当前事务                    |
 | `token`         | [`ActiveBranchToken`](/api/rxio-plugin-working-tree/interfaces/ActiveBranchToken.md)           | 调用方在读取 / 实例化实体时捕获的 active 分支 token |
 | `write`         | [`CapturedWrite`](/api/rxio-plugin-working-tree/interfaces/CapturedWrite.md)                   | 这一次要捕获的写                                    |
-| `businessWrite` | () => `Promise`&lt;`TResult`&gt;                                                             | **尚未执行**的业务写入                              |
+| `businessWrite` | () => `Promise`&lt;`TResult`&gt;                                                               | **尚未执行**的业务写入                              |
 
 ## Returns
 

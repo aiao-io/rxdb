@@ -25,8 +25,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/write-entry.ts:378](https
 
 #### Parameters
 
-| Parameter  | Type                                                                                     | Description      |
-| ---------- | ---------------------------------------------------------------------------------------- | ---------------- |
+| Parameter  | Type                                                                                       | Description      |
+| ---------- | ------------------------------------------------------------------------------------------ | ---------------- |
 | `expected` | [`ExpectedActiveBranch`](/api/rxio-plugin-working-tree/interfaces/ExpectedActiveBranch.md) | 调用方提出的断言 |
 | `actual`   | [`ActiveBranchToken`](/api/rxio-plugin-working-tree/interfaces/ActiveBranchToken.md)       | 库里当前的 token |
 

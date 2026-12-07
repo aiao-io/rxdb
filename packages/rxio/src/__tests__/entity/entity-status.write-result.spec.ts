@@ -3,8 +3,8 @@ import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { ENTITY_STATIC_TYPES } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
-import { getEntityStatus } from '../../rxio-utils.js';
 import { RxDB } from '../../RxDB.js';
+import { getEntityStatus } from '../../rxio-utils.js';
 import { registerRxDBTeardown } from '../fixtures/rxio-lifecycle.js';
 
 const { trackRxDB } = registerRxDBTeardown();

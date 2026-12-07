@@ -24,14 +24,14 @@ Defined in: [rxio/src/repository/query-cache-engine.interface.ts:131](https://gi
 
 #### Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                                    | Description                                                                                   |
-| --------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                      | Description                                                                                     |
+| --------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `context` | [`QueryCacheSessionContext`](/api/rxio/interfaces/QueryCacheSessionContext.md)&lt;`T`&gt; | 核心备好的一切，见 [QueryCacheSessionContext](/api/rxio/interfaces/QueryCacheSessionContext.md) |
 
 #### Returns

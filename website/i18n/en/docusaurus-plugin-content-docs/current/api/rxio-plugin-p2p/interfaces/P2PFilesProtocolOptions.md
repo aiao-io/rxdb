@@ -18,8 +18,8 @@ Defined in: [rxio-plugin-p2p/src/files-protocol.ts:42](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------- |
 | `context` | [`P2PFilesAuthorizeContext`](/api/rxio-plugin-p2p/interfaces/P2PFilesAuthorizeContext.md) |
 
 #### Returns

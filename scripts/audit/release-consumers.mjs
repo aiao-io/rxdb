@@ -197,7 +197,15 @@ const COMBOS = [
   },
   {
     id: 'admin-shell',
-    directories: ['utils', 'rxio', 'rxio-i18n', 'rxio-admin', 'rxio-admin-angular', 'rxio-admin-react', 'rxio-admin-vue'],
+    directories: [
+      'utils',
+      'rxio',
+      'rxio-i18n',
+      'rxio-admin',
+      'rxio-admin-angular',
+      'rxio-admin-react',
+      'rxio-admin-vue'
+    ],
     registryDependencies: {
       rxjs: '^7.8.2',
       react: '^19.3.0',

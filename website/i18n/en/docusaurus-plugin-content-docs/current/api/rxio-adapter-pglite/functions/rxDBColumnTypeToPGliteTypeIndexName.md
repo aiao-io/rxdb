@@ -11,8 +11,8 @@ http://www.postgres.cn/docs/current/indexes-opclass.html
 
 ## Parameters
 
-| Parameter  | Type                                                                       |
-| ---------- | -------------------------------------------------------------------------- |
+| Parameter  | Type                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
 | `property` | [`EntityPropertyMetadata`](/api/rxio/type-aliases/EntityPropertyMetadata.md) |
 
 ## Returns

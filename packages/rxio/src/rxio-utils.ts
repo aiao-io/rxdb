@@ -2,8 +2,8 @@ import { v7 as v7_uuid } from 'uuid';
 import { EntityStatus } from './entity/entity-status.js';
 import { EntityType, UUID } from './entity/entity.interface.js';
 import { EntityMetadata } from './entity/metadata.interface.js';
-import { ENTITY_TYPE, METADATA, STATUS } from './rxio.private.js';
 import { RxDBError } from './RxDBError.js';
+import { ENTITY_TYPE, METADATA, STATUS } from './rxio.private.js';
 
 interface SymbolKeyed {
   [METADATA]?: EntityMetadata;

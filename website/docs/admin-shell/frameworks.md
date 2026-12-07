@@ -120,7 +120,7 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
 | 读取外壳       | `useAdminShell()`            | `useAdminShell()`                   | `injectAdminShell()`                          |
 | 订阅存储       | `useAdminStore(store)` → 值  | `useAdminStore(store)` → 只读 `ref` | `injectAdminStore(store)` → `Signal`          |
 | 外壳文案       | `useAdminText()`             | `useAdminText()`                    | `injectAdminText()`                           |
-| 布局           | `<AdminLayout>`              | `<AdminLayout>`                     | `<rxio-admin-layout>`                           |
+| 布局           | `<AdminLayout>`              | `<AdminLayout>`                     | `<rxio-admin-layout>`                         |
 | 菜单图标类型   | `ReactNode`                  | `Component`                         | `AdminIcon`                                   |
 | 路由出口       | `children`                   | 默认插槽                            | 默认投影；刷新重建需 `*rxdbAdminPage`         |
 | 品牌图标       | `brandIcon`                  | 插槽 `brand-icon`                   | 投影 `[brandIcon]`                            |

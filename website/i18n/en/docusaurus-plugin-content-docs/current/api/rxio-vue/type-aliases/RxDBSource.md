@@ -14,8 +14,8 @@ Defined in: [rxio-vue/src/rxio-vue.ts:19](https://github.com/aiao-io/rxio/blob/1
 
 ## Type Parameters
 
-| Type Parameter                                                                | Default type                      | Description |
-| ----------------------------------------------------------------------------- | --------------------------------- | ----------- |
+| Type Parameter                                                                  | Default type                        | Description |
+| ------------------------------------------------------------------------------- | ----------------------------------- | ----------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rxio/classes/RxDB.md) | [`RxDB`](/api/rxio/classes/RxDB.md) | 数据库类型  |
 
 ## Remarks

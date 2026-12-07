@@ -28,11 +28,11 @@ Defined in: [rxio-plugin-replay/src/errors.ts:39](https://github.com/aiao-io/rxi
 
 #### Parameters
 
-| Parameter  | Type                                                                               | Description                                                    |
-| ---------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Parameter  | Type                                                                                 | Description                                                    |
+| ---------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
 | `code`     | [`RxDBReplayErrorCode`](/api/rxio-plugin-replay/type-aliases/RxDBReplayErrorCode.md) | 可判别原因                                                     |
-| `message`  | `string`                                                                           | 给人看的说明                                                   |
-| `options?` | `ErrorOptions`                                                                     | 透传给 `Error`；`cause` 指向触发它的原错误（如录制库连接失败） |
+| `message`  | `string`                                                                             | 给人看的说明                                                   |
+| `options?` | `ErrorOptions`                                                                       | 透传给 `Error`；`cause` 指向触发它的原错误（如录制库连接失败） |
 
 #### Returns
 

@@ -10,10 +10,10 @@ Defined in: [rxio-adapter-sqlite-core/src/query/query\_sql.utils.ts:583](https:/
 
 ## Parameters
 
-| Parameter      | Type                                                                                         |
-| -------------- | -------------------------------------------------------------------------------------------- |
+| Parameter      | Type                                                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------- |
 | `rg`           | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)                                             |
-| `fam`          | `Map`&lt;`string`, `string`&gt;                                                              |
+| `fam`          | `Map`&lt;`string`, `string`&gt;                                                                |
 | `em?`          | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                   |
 | `ad?`          | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)      |
 | `queryParams?` | [`SQLiteCompatibleType`](/api/rxio-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |

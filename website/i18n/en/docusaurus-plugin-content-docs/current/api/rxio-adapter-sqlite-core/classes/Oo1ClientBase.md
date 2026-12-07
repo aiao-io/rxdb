@@ -35,8 +35,8 @@ wa-sqlite 走 C API，**不**复用这里。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                                                             | Default type                                                                             |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                                               | Default type                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-tloadoptions"></a> `TLoadOptions` _extends_ [`Oo1ClientLoadOptions`](/api/rxio-adapter-sqlite-core/interfaces/Oo1ClientLoadOptions.md) | [`Oo1ClientLoadOptions`](/api/rxio-adapter-sqlite-core/interfaces/Oo1ClientLoadOptions.md) |
 
 ## Implements
@@ -112,10 +112,10 @@ Defined in: [rxio-adapter-sqlite-core/src/Oo1ClientBase.ts:109](https://github.c
 
 #### Parameters
 
-| Parameter | Type                                                                               |
-| --------- | ---------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                 |
+| --------- | ------------------------------------------------------------------------------------ |
 | `type`    | [`SQLiteChangeType`](/api/rxio-adapter-sqlite-core/enumerations/SQLiteChangeType.md) |
-| `handler` | (`event`) => `void`                                                                |
+| `handler` | (`event`) => `void`                                                                  |
 
 #### Returns
 
@@ -235,15 +235,15 @@ Defined in: [utils/dist/tools/event.d.ts:60](https://github.com/aiao-io/rxio/blo
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                   |
-| -------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ keyof [`Oo1ClientEvents`](/api/rxio-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
-| `type`    | `T`                                                                                   | 事件名      |
+| Parameter | Type                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------- | ----------- |
+| `type`    | `T`                                                                                     | 事件名      |
 | `data`    | [`Oo1ClientEvents`](/api/rxio-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\] | 事件数据    |
 
 #### Returns
@@ -272,9 +272,9 @@ Defined in: [rxio-adapter-sqlite-core/src/Oo1ClientBase.ts:228](https://github.c
 
 #### Parameters
 
-| Parameter   | Type                                                                                         | Description |
-| ----------- | -------------------------------------------------------------------------------------------- | ----------- |
-| `sql`       | `string`                                                                                     | SQL 语句    |
+| Parameter   | Type                                                                                           | Description |
+| ----------- | ---------------------------------------------------------------------------------------------- | ----------- |
+| `sql`       | `string`                                                                                       | SQL 语句    |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rxio-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 绑定参数    |
 
 #### Returns
@@ -305,15 +305,15 @@ Defined in: [utils/dist/tools/event.d.ts:40](https://github.com/aiao-io/rxio/blo
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                     |
-| ---------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t-1"></a> `T` _extends_ keyof [`Oo1ClientEvents`](/api/rxio-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                     | Description |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `type`     | `T`                                                                                                                                                      | 事件名      |
+| Parameter  | Type                                                                                                                                                       | Description |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                                                                                        | 事件名      |
 | `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`Oo1ClientEvents`](/api/rxio-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\]&gt; | 监听器      |
 
 #### Returns
@@ -430,15 +430,15 @@ Defined in: [utils/dist/tools/event.d.ts:49](https://github.com/aiao-io/rxio/blo
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                     |
-| ---------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t-2"></a> `T` _extends_ keyof [`Oo1ClientEvents`](/api/rxio-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                     | Description |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `type`     | `T`                                                                                                                                                      | 事件名      |
+| Parameter  | Type                                                                                                                                                       | Description |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                                                                                        | 事件名      |
 | `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`Oo1ClientEvents`](/api/rxio-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\]&gt; | 监听器      |
 
 #### Returns

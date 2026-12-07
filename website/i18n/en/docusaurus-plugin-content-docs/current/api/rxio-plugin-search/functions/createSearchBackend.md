@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-search/src/backend/backend-registry.ts:114](https://git
 
 ## Parameters
 
-| Parameter | Type                                                                       | Description |
-| --------- | -------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                         | Description |
+| --------- | ---------------------------------------------------------------------------- | ----------- |
 | `id`      | [`SearchBackendId`](/api/rxio-plugin-search/type-aliases/SearchBackendId.md) | 后端标识    |
 
 ## Returns

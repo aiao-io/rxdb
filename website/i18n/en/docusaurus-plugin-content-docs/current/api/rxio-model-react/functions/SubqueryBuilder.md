@@ -10,8 +10,8 @@ Defined in: [rxio-model-react/src/query-builder/subquery-builder/subquery-builde
 
 ## Parameters
 
-| Parameter           | Type                                                                             |
-| ------------------- | -------------------------------------------------------------------------------- |
+| Parameter           | Type                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------- |
 | `__namedParameters` | [`SubqueryBuilderProps`](/api/rxio-model-react/interfaces/SubqueryBuilderProps.md) |
 
 ## Returns

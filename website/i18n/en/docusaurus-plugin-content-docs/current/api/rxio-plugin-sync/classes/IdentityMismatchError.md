@@ -33,12 +33,12 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.ts:285](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter             | Type                                                                           | Description          |
-| --------------------- | ------------------------------------------------------------------------------ | -------------------- |
+| Parameter             | Type                                                                             | Description          |
+| --------------------- | -------------------------------------------------------------------------------- | -------------------- |
 | `boundIdentityKind`   | [`ScopedIdentityKind`](/api/rxio-plugin-sync/type-aliases/ScopedIdentityKind.md) | 本地库绑定的身份种类 |
 | `currentIdentityKind` | [`ScopedIdentityKind`](/api/rxio-plugin-sync/type-aliases/ScopedIdentityKind.md) | 当前会话的身份种类   |
-| `boundFingerprint`    | `string`                                                                       | 本地库绑定的身份指纹 |
-| `currentFingerprint`  | `string`                                                                       | 当前会话的身份指纹   |
+| `boundFingerprint`    | `string`                                                                         | 本地库绑定的身份指纹 |
+| `currentFingerprint`  | `string`                                                                         | 当前会话的身份指纹   |
 
 #### Returns
 

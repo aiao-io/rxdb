@@ -1,4 +1,9 @@
-import { PropertyType, RelationKind, transitionMetadata as createEntityMetadata, type EntityMetadata } from '@aiao/rxio';
+import {
+  PropertyType,
+  RelationKind,
+  transitionMetadata as createEntityMetadata,
+  type EntityMetadata
+} from '@aiao/rxio';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 import { Project } from '../core/ts-morph-browser.js';

@@ -10,9 +10,9 @@ Defined in: [rxio-model/src/entity-form/form-data.ts:34](https://github.com/aiao
 
 ## Parameters
 
-| Parameter  | Type                                                               | Description  |
-| ---------- | ------------------------------------------------------------------ | ------------ |
-| `original` | `Record`&lt;`string`, `unknown`&gt;                                | 原实体对象   |
+| Parameter  | Type                                                                 | Description  |
+| ---------- | -------------------------------------------------------------------- | ------------ |
+| `original` | `Record`&lt;`string`, `unknown`&gt;                                  | 原实体对象   |
 | `formData` | [`EntityFormData`](/api/rxio-model/interfaces/EntityFormData.md)     | 表单数据     |
 | `fields`   | [`FormFieldConfig`](/api/rxio-model/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
 

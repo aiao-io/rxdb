@@ -16,8 +16,8 @@ Defined in: [rxio-adapter-sqlite-core/src/version/switch\_branch.ts:254](https:/
 
 ## Parameters
 
-| Parameter | Type                                                                                    | Description                                                                  |
-| --------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Parameter | Type                                                                                      | Description                                                                  |
+| --------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `adapter` | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器                                                                |
 | `options` | [`SwitchBranchOptions`](/api/rxio/interfaces/SwitchBranchOptions.md)                      | 包含可选的目标 branchId（省略即「留在当前激活分支」）与 SwitchVersionActions |
 

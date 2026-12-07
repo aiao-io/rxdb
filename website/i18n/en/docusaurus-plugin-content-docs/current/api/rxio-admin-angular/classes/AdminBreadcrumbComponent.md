@@ -97,9 +97,9 @@ Defined in: [rxio-admin-angular/src/layout/breadcrumb.component.ts:30](https://g
 
 #### Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
-| `event`   | `MouseEvent`                                                                            |
+| Parameter | Type                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `event`   | `MouseEvent`                                                                              |
 | `item`    | [`BreadcrumbItem`](/api/rxio-admin/interfaces/BreadcrumbItem.md)&lt;`LucideIconInput`&gt; |
 
 #### Returns

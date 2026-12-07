@@ -10,11 +10,11 @@ Defined in: [rxio-adapter-sqlite-core/src/query/query\_tree\_sql.ts:88](https://
 
 ## Parameters
 
-| Parameter  | Type                                                                                    |
-| ---------- | --------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------- |
 | `adapter`  | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                              |
-| `options`  | `TreeOptions`                                                                           |
+| `options`  | `TreeOptions`                                                                             |
 
 ## Returns
 

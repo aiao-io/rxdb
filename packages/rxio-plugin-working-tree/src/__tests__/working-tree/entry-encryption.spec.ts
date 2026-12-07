@@ -41,9 +41,9 @@ import {
   ACTIVE_BRANCH_KEY,
   getEntityMetadata,
   PropertyType,
-  RXIO_CHANGE_VALUE_ENVELOPE_KEY,
   RxDB,
   RxDBBranch,
+  RXIO_CHANGE_VALUE_ENVELOPE_KEY,
   SyncType
 } from '@aiao/rxio';
 import { describe, expect, it } from 'vitest';

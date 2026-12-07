@@ -10,11 +10,11 @@ Defined in: [rxio/src/sync-contract/entity-sync-resolver.ts:98](https://github.c
 
 ## Parameters
 
-| Parameter              | Type                                                                                                                                                          | Description                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `databaseSync`         | [`SyncOptions`](/api/rxio/type-aliases/SyncOptions.md) \| `undefined`                                                                                           | 数据库级默认 `sync`                                                        |
+| Parameter              | Type                                                                                                                                                              | Description                                                                |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `databaseSync`         | [`SyncOptions`](/api/rxio/type-aliases/SyncOptions.md) \| `undefined`                                                                                             | 数据库级默认 `sync`                                                        |
 | `overrides?`           | `ReadonlyMap`&lt;`Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt;, [`SyncOptions`](/api/rxio/type-aliases/SyncOptions.md)&gt; | 实例级覆盖，以实体元数据为键；内部改按 `namespace:name` 查，省略即没有覆盖 |
-| `junctionEndpointsOf?` | [`JunctionEndpointsLookup`](/api/rxio/type-aliases/JunctionEndpointsLookup.md)                                                                                  | 查多对多中间表的两端；省略时中间表与普通实体一样解析                       |
+| `junctionEndpointsOf?` | [`JunctionEndpointsLookup`](/api/rxio/type-aliases/JunctionEndpointsLookup.md)                                                                                    | 查多对多中间表的两端；省略时中间表与普通实体一样解析                       |
 
 ## Returns
 

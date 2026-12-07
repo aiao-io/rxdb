@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/entity-form/form-data.d.ts:26](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type                                                                   | Description  |
-| --------- | ---------------------------------------------------------------------- | ------------ |
+| Parameter | Type                                                                     | Description  |
+| --------- | ------------------------------------------------------------------------ | ------------ |
 | `fields`  | [`FormFieldConfig`](/api/rxio-model-vue/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
 
 ## Returns

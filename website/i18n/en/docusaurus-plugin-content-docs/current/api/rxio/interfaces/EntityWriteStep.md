@@ -10,8 +10,8 @@ Defined in: [rxio/src/system/exclusion-write-order.ts:132](https://github.com/ai
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Default type                                       |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Type Parameter                                                                                   | Default type                                         |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Properties

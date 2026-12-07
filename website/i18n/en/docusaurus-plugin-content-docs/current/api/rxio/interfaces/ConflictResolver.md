@@ -37,8 +37,8 @@ Defined in: [rxio/src/sync-contract/conflict.ts:79](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter  | Type                                         | Description |
-| ---------- | -------------------------------------------- | ----------- |
+| Parameter  | Type                                           | Description |
+| ---------- | ---------------------------------------------- | ----------- |
 | `conflict` | [`Conflict`](/api/rxio/interfaces/Conflict.md) | 冲突信息    |
 
 #### Returns
@@ -63,8 +63,8 @@ Defined in: [rxio/src/sync-contract/conflict.ts:89](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter   | Type                                           | Description |
-| ----------- | ---------------------------------------------- | ----------- |
+| Parameter   | Type                                             | Description |
+| ----------- | ------------------------------------------------ | ----------- |
 | `conflicts` | [`Conflict`](/api/rxio/interfaces/Conflict.md)[] | 冲突列表    |
 
 #### Returns

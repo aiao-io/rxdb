@@ -119,10 +119,10 @@ Defined in: [rxio/src/system/worktree-table-set.ts:221](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter     | Type                                                                                                 | Description                                               |
-| ------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Parameter     | Type                                                                                                   | Description                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
 | `metadata`    | \| `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt; \| `undefined` | 事件里实体的元数据；查不到元数据（不认得的实体）照收      |
-| `eventSuffix` | `string` \| `undefined`                                                                              | 事件的 `tableSetSuffix`：写落在哪套影子表上，缺省是主表集 |
+| `eventSuffix` | `string` \| `undefined`                                                                                | 事件的 `tableSetSuffix`：写落在哪套影子表上，缺省是主表集 |
 
 #### Returns
 
@@ -150,8 +150,8 @@ Defined in: [rxio/src/system/worktree-table-set.ts:235](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter  | Type                                                       | Description |
-| ---------- | ---------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                         | Description |
+| ---------- | ------------------------------------------------------------ | ----------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据  |
 
 #### Returns
@@ -184,8 +184,8 @@ Defined in: [rxio/src/system/worktree-table-set.ts:191](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter  | Type                                                       | Description |
-| ---------- | ---------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                         | Description |
+| ---------- | ------------------------------------------------------------ | ----------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据  |
 
 #### Returns
@@ -208,8 +208,8 @@ Defined in: [rxio/src/system/worktree-table-set.ts:205](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter  | Type                                                       | Description |
-| ---------- | ---------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                         | Description |
+| ---------- | ------------------------------------------------------------ | ----------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据  |
 
 #### Returns
@@ -265,9 +265,9 @@ Defined in: [rxio/src/system/worktree-table-set.ts:140](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter  | Type                                                                 | Description                                 |
-| ---------- | -------------------------------------------------------------------- | ------------------------------------------- |
-| `suffix`   | `string`                                                             | 物理名后缀：`wt_` 加 1～12 位小写字母或数字 |
+| Parameter  | Type                                                                   | Description                                 |
+| ---------- | ---------------------------------------------------------------------- | ------------------------------------------- |
+| `suffix`   | `string`                                                               | 物理名后缀：`wt_` 加 1～12 位小写字母或数字 |
 | `entities` | `Iterable`&lt;[`EntityType`](/api/rxio/type-aliases/EntityType.md)&gt; | 在这套表里有自己副本的实体                  |
 
 #### Returns
@@ -294,8 +294,8 @@ Defined in: [rxio/src/system/worktree-table-set.ts:181](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter  | Type                                                          | Description  |
-| ---------- | ------------------------------------------------------------- | ------------ |
+| Parameter  | Type                                                            | Description  |
+| ---------- | --------------------------------------------------------------- | ------------ |
 | `entities` | readonly [`EntityType`](/api/rxio/type-aliases/EntityType.md)[] | 这套表的成员 |
 
 #### Returns

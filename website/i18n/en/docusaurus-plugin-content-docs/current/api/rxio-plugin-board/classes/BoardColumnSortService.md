@@ -29,8 +29,8 @@ Defined in: [rxio-plugin-board/src/column-sort-service.ts:67](https://github.com
 
 #### Parameters
 
-| Parameter  | Type                                                                            |
-| ---------- | ------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                              |
+| ---------- | --------------------------------------------------------------------------------- |
 | `rxdb`     | [`RxDB`](/api/rxio/classes/RxDB.md)                                               |
 | `ctx`      | () => [`BoardHostContext`](/api/rxio-plugin-board/interfaces/BoardHostContext.md) |
 | `notifier` | [`BoardWriteNotifier`](/api/rxio-plugin-board/classes/BoardWriteNotifier.md)      |
@@ -51,9 +51,9 @@ Defined in: [rxio-plugin-board/src/column-sort-service.ts:73](https://github.com
 
 #### Parameters
 
-| Parameter  | Type                                                                    |
-| ---------- | ----------------------------------------------------------------------- |
-| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` ``               |
+| Parameter  | Type                                                                      |
+| ---------- | ------------------------------------------------------------------------- |
+| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` ``                 |
 | `mode`     | [`ColumnSortMode`](/api/rxio-plugin-board/type-aliases/ColumnSortMode.md) |
 
 #### Returns

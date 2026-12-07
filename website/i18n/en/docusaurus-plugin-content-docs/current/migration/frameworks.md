@@ -4,7 +4,7 @@ Model definitions, query semantics, and adapters are **completely identical** ac
 
 ## API comparison across the three frameworks
 
-| Capability                   | Angular (`@aiao/rxio-angular`)                                           | React (`@aiao/rxio-react`)                                               | Vue (`@aiao/rxio-vue`)                                                   |
+| Capability                   | Angular (`@aiao/rxio-angular`)                                         | React (`@aiao/rxio-react`)                                             | Vue (`@aiao/rxio-vue`)                                                 |
 | :--------------------------- | :--------------------------------------------------------------------- | :--------------------------------------------------------------------- | :--------------------------------------------------------------------- |
 | Provide the database         | `provideRxDB(source)`                                                  | `<RxDBProvider db={source}>`                                           | `provideRxDB(source)`                                                  |
 | Database shape               | `RxDBSource`                                                           | `RxDBSource`                                                           | `RxDBSource` + `Ref` / `undefined`                                     |

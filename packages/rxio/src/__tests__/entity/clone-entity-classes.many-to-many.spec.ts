@@ -18,8 +18,8 @@ import {
   SyncType,
   type EntityRelationManyToManyMetadata
 } from '../../entity/metadata-options.interface.js';
-import { getEntityMetadata } from '../../rxio-utils.js';
 import { RxDB } from '../../RxDB.js';
+import { getEntityMetadata } from '../../rxio-utils.js';
 
 @Entity({
   name: 'CloneM2MArticle',

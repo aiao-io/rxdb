@@ -230,7 +230,9 @@ describe('rxio-client-generator cli', () => {
     expect(sameCliFileUrl(upper, lower)).toBe(true);
     expect(sameCliFileUrl(lower, other)).toBe(false);
     expect(sameCliFileUrl('file:///D%3A/a/rxio/rxdb/packages/rxio-client-generator/dist/cli.js', lower)).toBe(true);
-    expect(sameCliFileUrl('file://localhost/D:/a/rxio/rxdb/packages/rxio-client-generator/dist/cli.js', upper)).toBe(true);
+    expect(sameCliFileUrl('file://localhost/D:/a/rxio/rxdb/packages/rxio-client-generator/dist/cli.js', upper)).toBe(
+      true
+    );
     expect(sameCliFileUrl('file:///d:/a/rxio/rxdb/packages/rxio-client-generator/dist/cli.js', upper)).toBe(true);
   });
 

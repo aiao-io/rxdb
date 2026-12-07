@@ -10,8 +10,8 @@ Defined in: [rxio-model-react/src/entity-dialog/entity-dialog.tsx:41](https://gi
 
 ## Parameters
 
-| Parameter           | Type                                                                       |
-| ------------------- | -------------------------------------------------------------------------- |
+| Parameter           | Type                                                                         |
+| ------------------- | ---------------------------------------------------------------------------- |
 | `__namedParameters` | [`EntityDialogProps`](/api/rxio-model-react/interfaces/EntityDialogProps.md) |
 
 ## Returns

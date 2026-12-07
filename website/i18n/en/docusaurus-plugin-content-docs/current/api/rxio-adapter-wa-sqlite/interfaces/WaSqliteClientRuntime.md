@@ -120,8 +120,8 @@ Defined in: [rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts:52](https://github
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                  |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`SqliteChangeEvent`](/api/rxio-adapter-sqlite-core/interfaces/SqliteChangeEvent.md)&gt; |
 
 #### Returns

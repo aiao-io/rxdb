@@ -10,8 +10,8 @@ Defined in: [rxio-model/src/entity-field.utils.ts:204](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description |
-| ---------- | ---------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                         | Description |
+| ---------- | ------------------------------------------------------------ | ----------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据  |
 | `i18n?`    | [`ModelI18n`](/api/rxio-model/interfaces/ModelI18n.md)       | -           |
 

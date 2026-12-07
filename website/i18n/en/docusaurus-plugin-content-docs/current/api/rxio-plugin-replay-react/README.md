@@ -83,20 +83,20 @@ rxio-plugin-replay-react - React 会话回放组件
 
 ## Interfaces
 
-| Interface                                                                                          | Description                                                                                                                                                      |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [ReplayerCommitRestoreEvent](/api/rxio-plugin-replay-react/interfaces/ReplayerCommitRestoreEvent.md) | 点 commit 标记恢复的结果；`restoreToCommit()` 抛错时 `reason` 为 `'error'`。                                                                                     |
+| Interface                                                                                            | Description                                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [ReplayerCommitRestoreEvent](/api/rxio-plugin-replay-react/interfaces/ReplayerCommitRestoreEvent.md) | 点 commit 标记恢复的结果；`restoreToCommit()` 抛错时 `reason` 为 `'error'`。                                                                                       |
 | [ReplayerProps](/api/rxio-plugin-replay-react/interfaces/ReplayerProps.md)                           | [Replayer](/api/rxio-plugin-replay-react/variables/Replayer.md) 的 props：输入与 `mountReplayer` 同名，两个回调对应核心视图的 `onTimeChange` / `onCommitRestore`。 |
 
 ## Type Aliases
 
-| Type Alias                                                             | Description                                                                |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Type Alias                                                               | Description                                                                |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
 | [ReplayerRef](/api/rxio-plugin-replay-react/type-aliases/ReplayerRef.md) | 经 `ref` 拿到的命令句柄；加载完成前调用是空操作（`seek` 会记下目标时刻）。 |
 
 ## Variables
 
-| Variable                                                                        | Description                                                                                                              |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Variable                                                                          | Description                                                                                                              |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | [Replayer](/api/rxio-plugin-replay-react/variables/Replayer.md)                   | 会话回放组件：在一个 `div` 里挂核心的 `mountReplayer`，输入变化走 `update()`，卸载时 `destroy()`。                       |
 | [replayRestoreHint](/api/rxio-plugin-replay-react/variables/replayRestoreHint.md) | `restoreToCommit()` 被拒时给用户看的一句英文提示（`git show 2e820521:specs/005-us-909-session-replay/research.md` D8）。 |

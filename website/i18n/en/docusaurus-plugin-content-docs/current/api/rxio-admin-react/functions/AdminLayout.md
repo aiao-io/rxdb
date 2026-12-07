@@ -11,8 +11,8 @@ Defined in: [layout/admin-layout.tsx:46](https://github.com/aiao-io/rxio/blob/16
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description                        |
-| --------- | ------------------------------------------------------------------------ | ---------------------------------- |
+| Parameter | Type                                                                       | Description                        |
+| --------- | -------------------------------------------------------------------------- | ---------------------------------- |
 | `props`   | [`AdminLayoutProps`](/api/rxio-admin-react/interfaces/AdminLayoutProps.md) | 菜单、当前地址、路由出口与扩展槽。 |
 
 ## Returns

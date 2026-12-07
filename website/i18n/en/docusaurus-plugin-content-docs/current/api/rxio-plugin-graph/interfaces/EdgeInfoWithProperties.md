@@ -18,8 +18,8 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:88](https://git
 
 ## Type Parameters
 
-| Type Parameter                                              | Default type                                                                                  |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Type Parameter                                              | Default type                                                                                    |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-edgeproperties"></a> `EdgeProperties` | [`GraphEdgePropertiesRecord`](/api/rxio-plugin-graph/type-aliases/GraphEdgePropertiesRecord.md) |
 
 ## Properties

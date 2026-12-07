@@ -11,10 +11,10 @@ import { computeRxDBSchemaFingerprint } from '../../backup/schema-fingerprint.js
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
-import type { IRxDBPlugin } from '../../rxio-plugin.js';
-import { getEntityMetadata } from '../../rxio-utils.js';
 import { RxDB } from '../../RxDB.js';
 import { RxDBError } from '../../RxDBError.js';
+import type { IRxDBPlugin } from '../../rxio-plugin.js';
+import { getEntityMetadata } from '../../rxio-utils.js';
 import { ACTIVE_BRANCH_KEY } from '../../system/active-branch-guard.js';
 import { RxDBBranch } from '../../system/branch.js';
 import { WorktreeTableSet } from '../../system/worktree-table-set.js';

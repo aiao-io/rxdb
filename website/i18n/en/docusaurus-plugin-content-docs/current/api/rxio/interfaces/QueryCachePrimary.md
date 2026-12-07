@@ -20,8 +20,8 @@ QueryCache 策略下的主仓储。
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Description |
-| ---------------------------------------------------------------------------------------------- | ----------- |
+| Type Parameter                                                                                   | Description |
+| ------------------------------------------------------------------------------------------------ | ----------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 ## Methods
@@ -38,8 +38,8 @@ Defined in: [rxio/src/repository/repository.interface.ts:35](https://github.com/
 
 #### Parameters
 
-| Parameter | Type                                                                                        | Description                                                         |
-| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Parameter | Type                                                                                          | Description                                                           |
+| --------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询选项（详见 [CountOptions](/api/rxio/interfaces/CountOptions.md)） |
 
 #### Returns
@@ -66,8 +66,8 @@ Defined in: [rxio/src/repository/repository.interface.ts:43](https://github.com/
 
 #### Parameters
 
-| Parameter | Type                      | Description                                                                                          |
-| --------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Parameter | Type                      | Description                                                                                            |
+| --------- | ------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `entity`  | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rxio/interfaces/EntityManager.md#instantiate) 创建） |
 
 #### Returns
@@ -94,8 +94,8 @@ Defined in: [rxio/src/repository/repository.interface.ts:27](https://github.com/
 
 #### Parameters
 
-| Parameter | Type                                                                                       | Description                                                       |
-| --------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Parameter | Type                                                                                         | Description                                                         |
+| --------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询选项（详见 [FindOptions](/api/rxio/interfaces/FindOptions.md)） |
 
 #### Returns

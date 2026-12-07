@@ -22,8 +22,8 @@ Defined in: [rxio-plugin-board/src/restore-machine.ts:66](https://github.com/aia
 
 ## Parameters
 
-| Parameter  | Type                                                                    |
-| ---------- | ----------------------------------------------------------------------- |
+| Parameter  | Type                                                                      |
+| ---------- | ------------------------------------------------------------------------- |
 | `snapshot` | [`RestoreSnapshot`](/api/rxio-plugin-board/interfaces/RestoreSnapshot.md) |
 | `input`    | [`RestoreInput`](/api/rxio-plugin-board/type-aliases/RestoreInput.md)     |
 

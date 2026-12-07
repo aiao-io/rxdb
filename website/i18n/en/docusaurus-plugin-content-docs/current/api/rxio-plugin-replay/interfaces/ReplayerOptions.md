@@ -30,8 +30,8 @@ Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:21](https://githu
 
 #### Parameters
 
-| Parameter | Type                                                                                           |
-| --------- | ---------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------ |
 | `event`   | [`ReplayerCommitRestoreEvent`](/api/rxio-plugin-replay/interfaces/ReplayerCommitRestoreEvent.md) |
 
 #### Returns

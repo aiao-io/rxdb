@@ -107,12 +107,12 @@ Tauri 的 [`rust/Cargo.toml`](../../../packages/rxio-adapter-tauri/rust/Cargo.to
 **违约错误的判别。** 按 [`RxDBError.ts`](../../../packages/rxio/src/RxDBError.ts) 的约定「新错误按类名主判别」，
 各 AC 说的「同一错误码」指适配器归一后的**同一个错误类**，不另立码表：
 
-| 违约                                  | 错误类（核心，`RxDBError` 子类）                                                                                  | PG 识别                           | SQLite 识别                                                        |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------ |
-| CHECK（阶段 A）                       | `RxDBCheckViolationError`                                                                                         | SQLSTATE `23514`                  | 原生 `CHECK constraint failed: <约束名>`                           |
+| 违约                                  | 错误类（核心，`RxDBError` 子类）                                                                                    | PG 识别                           | SQLite 识别                                                        |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------ |
+| CHECK（阶段 A）                       | `RxDBCheckViolationError`                                                                                           | SQLSTATE `23514`                  | 原生 `CHECK constraint failed: <约束名>`                           |
 | 条件唯一（阶段 B）                    | 不新增类，与现有唯一冲突同一口径（[`isUniqueConstraintViolation`](../../../packages/rxio/src/system/migration.ts)） | SQLSTATE `23505`                  | 原生 `UNIQUE constraint failed`                                    |
-| 区间排他（阶段 C）                    | `RxDBExclusionViolationError`                                                                                     | SQLSTATE `23P01`                  | 触发器 `RAISE(ABORT, 'rxdb:exclusion_violation:<约束名>:' \|\| …)` |
-| 已有表约束漂移（`init()`，阶段 A 起） | `RxDBConstraintDriftError`                                                                                        | 查 `pg_constraint` / `pg_indexes` | 查 `sqlite_master`                                                 |
+| 区间排他（阶段 C）                    | `RxDBExclusionViolationError`                                                                                       | SQLSTATE `23P01`                  | 触发器 `RAISE(ABORT, 'rxdb:exclusion_violation:<约束名>:' \|\| …)` |
+| 已有表约束漂移（`init()`，阶段 A 起） | `RxDBConstraintDriftError`                                                                                          | 查 `pg_constraint` / `pg_indexes` | 查 `sqlite_master`                                                 |
 
 约束名由元数据确定性生成，适配器凭它反查实体与列；冲突值取自适配器自己发出的那一行（原生 CHECK 消息不带值），
 已有冲突区间取自 PG 的 `DETAIL` 或触发器消息。直连 SQL 拿不到错误类，只拿到原生消息或 `rxdb:` 前缀消息。

@@ -10,8 +10,8 @@ Defined in: [preferences/merge.ts:75](https://github.com/aiao-io/rxio/blob/167a8
 
 ## Parameters
 
-| Parameter | Type                                                               | Description |
-| --------- | ------------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                                 | Description |
+| --------- | -------------------------------------------------------------------- | ----------- |
 | `current` | [`AdminPreferences`](/api/rxio-admin/interfaces/AdminPreferences.md) | 当前偏好。  |
 | `base`    | [`AdminPreferences`](/api/rxio-admin/interfaces/AdminPreferences.md) | 基线偏好。  |
 

@@ -80,7 +80,9 @@ export class FullscreenController {
       else await withTimeout(this.#document.documentElement.requestFullscreen(), FULLSCREEN_TIMEOUT_MS);
     } catch {
       this.#unsupported.set(true);
-      console.warn(`[rxio-admin] Fullscreen toggle failed: this environment rejected or stalled the fullscreen request.`);
+      console.warn(
+        `[rxio-admin] Fullscreen toggle failed: this environment rejected or stalled the fullscreen request.`
+      );
     } finally {
       this.#pending = false;
     }

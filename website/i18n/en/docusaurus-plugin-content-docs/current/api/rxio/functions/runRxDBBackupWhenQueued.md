@@ -16,10 +16,10 @@ Defined in: [rxio/src/backup/backup-queue.ts:28](https://github.com/aiao-io/rxio
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description                |
-| --------- | ------------------------------------------------------------------------ | -------------------------- |
-| `queue`   | [`AsyncQueueExecutor`](/api/utils/classes/AsyncQueueExecutor.md)         | adapter 的串行队列         |
-| `task`    | () => `Promise`&lt;`T`&gt;                                               | 轮到时执行的任务           |
+| Parameter | Type                                                                       | Description                |
+| --------- | -------------------------------------------------------------------------- | -------------------------- |
+| `queue`   | [`AsyncQueueExecutor`](/api/utils/classes/AsyncQueueExecutor.md)           | adapter 的串行队列         |
+| `task`    | () => `Promise`&lt;`T`&gt;                                                 | 轮到时执行的任务           |
 | `options` | [`RxDBBackupQueueOptions`](/api/rxio/interfaces/RxDBBackupQueueOptions.md) | 取消信号、排队时限与操作名 |
 
 ## Returns

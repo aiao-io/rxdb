@@ -10,8 +10,8 @@ Defined in: [rxio/src/repository/query-cache-engine.interface.ts:91](https://git
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Description |
-| ---------------------------------------------------------------------------------------------- | ----------- |
+| Type Parameter                                                                                   | Description |
+| ------------------------------------------------------------------------------------------------ | ----------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型    |
 
 ## Properties

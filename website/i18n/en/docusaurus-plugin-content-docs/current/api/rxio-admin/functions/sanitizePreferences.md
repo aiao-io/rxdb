@@ -11,9 +11,9 @@ Defined in: [preferences/merge.ts:148](https://github.com/aiao-io/rxio/blob/167a
 
 ## Parameters
 
-| Parameter      | Type                                                                           | Description                                    |
-| -------------- | ------------------------------------------------------------------------------ | ---------------------------------------------- |
-| `raw`          | `unknown`                                                                      | 待清洗的输入（来自存储、导入或补丁合并结果）。 |
+| Parameter      | Type                                                                             | Description                                    |
+| -------------- | -------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `raw`          | `unknown`                                                                        | 待清洗的输入（来自存储、导入或补丁合并结果）。 |
 | `defaults`     | [`AdminPreferences`](/api/rxio-admin/interfaces/AdminPreferences.md)             | 默认树，决定形状与回退值。                     |
 | `constraints?` | [`PreferenceConstraints`](/api/rxio-admin/type-aliases/PreferenceConstraints.md) | 叶子约束。                                     |
 

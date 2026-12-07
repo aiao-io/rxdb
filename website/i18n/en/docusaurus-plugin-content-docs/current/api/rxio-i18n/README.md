@@ -70,8 +70,8 @@ Aiao RxDB 客户端的响应式国际化运行时。
 
 ## Classes
 
-| Class                                                              | Description                                                       |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Class                                                                | Description                                                       |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | [I18n](/api/rxio-i18n/classes/I18n.md)                               | 以 RxDB 语言偏好及目录为数据源的国际化运行时。                    |
 | [I18nSettings](/api/rxio-i18n/classes/I18nSettings.md)               | 当前设备的语言状态；不参与跨设备同步。                            |
 | [MessageEntry](/api/rxio-i18n/classes/MessageEntry.md)               | 本地持久覆盖行，永不被远端目录清理。                              |
@@ -80,8 +80,8 @@ Aiao RxDB 客户端的响应式国际化运行时。
 
 ## Interfaces
 
-| Interface                                                                             | Description                                         |
-| ------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Interface                                                                               | Description                                         |
+| --------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | [CatalogMessage](/api/rxio-i18n/interfaces/CatalogMessage.md)                           | 单条目录消息的结构。                                |
 | [I18nInspectedMessage](/api/rxio-i18n/interfaces/I18nInspectedMessage.md)               | 一条目录消息及其存储层。                            |
 | [I18nInspectedMissingMessage](/api/rxio-i18n/interfaces/I18nInspectedMissingMessage.md) | 一条缺失文案诊断。                                  |
@@ -93,15 +93,15 @@ Aiao RxDB 客户端的响应式国际化运行时。
 
 ## Type Aliases
 
-| Type Alias                                                  | Description                        |
-| ----------------------------------------------------------- | ---------------------------------- |
+| Type Alias                                                    | Description                        |
+| ------------------------------------------------------------- | ---------------------------------- |
 | [MessageSource](/api/rxio-i18n/type-aliases/MessageSource.md) | 文案来源，按所在存储层决定优先级。 |
 | [UiLocale](/api/rxio-i18n/type-aliases/UiLocale.md)           | 当前 UI 支持的语言。               |
 
 ## Functions
 
-| Function                                                           | Description                                                  |
-| ------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Function                                                             | Description                                                  |
+| -------------------------------------------------------------------- | ------------------------------------------------------------ |
 | [buildLocaleChain](/api/rxio-i18n/functions/buildLocaleChain.md)     | 每个节点先精确匹配再查父语言，最后按首次出现顺序去重。       |
 | [canonicalizeLocale](/api/rxio-i18n/functions/canonicalizeLocale.md) | 将非空 BCP 47 标签规范化；非法标签抛出 RangeError。          |
 | [catalogMessages](/api/rxio-i18n/functions/catalogMessages.md)       | 完整校验目录后才返回行，调用者可原子合入。                   |

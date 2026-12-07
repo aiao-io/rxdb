@@ -12,8 +12,8 @@ Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:231](https://github.com/aia
 
 ## Parameters
 
-| Parameter  | Type                                                                       |
-| ---------- | -------------------------------------------------------------------------- |
+| Parameter  | Type                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
 | `property` | [`EntityPropertyMetadata`](/api/rxio/type-aliases/EntityPropertyMetadata.md) |
 
 ## Returns

@@ -10,8 +10,8 @@ Defined in: [rxio/src/sortable/sortable.utils.ts:51](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter  | Type                                                                                      | Description |
-| ---------- | ----------------------------------------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                                                        | Description |
+| ---------- | ------------------------------------------------------------------------------------------- | ----------- |
 | `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md), `"manualOrder"`&gt; | 实体元数据  |
 
 ## Returns

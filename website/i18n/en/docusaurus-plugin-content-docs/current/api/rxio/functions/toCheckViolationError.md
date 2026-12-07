@@ -10,11 +10,11 @@ Defined in: [rxio/src/system/check-violation.ts:83](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description                                                    |
-| ---------- | ---------------------------------------------------------- | -------------------------------------------------------------- |
-| `cause`    | `unknown`                                                  | 适配器抛出的原始错误；不是本实体声明的 CHECK 违约时原样返回    |
+| Parameter  | Type                                                         | Description                                                    |
+| ---------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
+| `cause`    | `unknown`                                                    | 适配器抛出的原始错误；不是本实体声明的 CHECK 违约时原样返回    |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 写入实体的元数据                                               |
-| `row`      | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;      | 适配器自己发出的那一行（按**属性名**取值；键不存在的列不上报） |
+| `row`      | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;        | 适配器自己发出的那一行（按**属性名**取值；键不存在的列不上报） |
 
 ## Returns
 

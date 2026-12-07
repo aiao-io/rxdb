@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:12](
 
 ## Properties
 
-| Property                                      | Type                                                | Description            | Defined in                                                               |
-| --------------------------------------------- | --------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------ |
+| Property                                      | Type                                                | Description            | Defined in                                                                 |
+| --------------------------------------------- | --------------------------------------------------- | ---------------------- | -------------------------------------------------------------------------- |
 | <a id="property-combinator"></a> `combinator` | `"and"` \| `"or"`                                   | 逻辑组合符             | packages/rxio-model/dist/query-builder/services/validation.service.d.ts:20 |
 | <a id="property-id"></a> `id`                 | `string`                                            | 规则组唯一标识符       | packages/rxio-model/dist/query-builder/services/validation.service.d.ts:16 |
 | <a id="property-rules"></a> `rules`           | (`ValidationRuleInput` \| `ValidationGroupInput`)[] | 子规则列表（支持嵌套） | packages/rxio-model/dist/query-builder/services/validation.service.d.ts:24 |

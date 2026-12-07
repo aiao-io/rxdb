@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:179](http
 
 ## Parameters
 
-| Parameter  | Type                                                                      | Description                                          |
-| ---------- | ------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Parameter  | Type                                                                        | Description                                          |
+| ---------- | --------------------------------------------------------------------------- | ---------------------------------------------------- |
 | `db`       | [`PGliteQueryable`](/api/rxio-adapter-pglite/interfaces/PGliteQueryable.md) | 已在恢复出的数据目录上启动的 PGlite 或等价的查询入口 |
 | `manifest` | [`RxDBBackupManifest`](/api/rxio/interfaces/RxDBBackupManifest.md)          | 归档 manifest                                        |
 

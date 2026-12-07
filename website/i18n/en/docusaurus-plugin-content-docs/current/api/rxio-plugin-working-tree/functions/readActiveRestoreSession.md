@@ -10,10 +10,10 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-command.ts:471](h
 
 ## Parameters
 
-| Parameter  | Type                                                               | Description    |
-| ---------- | ------------------------------------------------------------------ | -------------- |
+| Parameter  | Type                                                                 | Description    |
+| ---------- | -------------------------------------------------------------------- | -------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 当前事务执行器 |
-| `branchId` | `string`                                                           | 目标分支       |
+| `branchId` | `string`                                                             | 目标分支       |
 
 ## Returns
 

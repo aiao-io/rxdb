@@ -76,8 +76,8 @@ Defined in: [rxio-model-react/src/query-builder/subquery-builder/subquery-builde
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `result`  | [`ValidationResult`](/api/rxio-model-react/interfaces/ValidationResult.md) |
 
 #### Returns

@@ -10,8 +10,8 @@ Defined in: [rxio-model-react/src/query-builder/theme/query-builder-theme.tsx:51
 
 ## Parameters
 
-| Parameter           | Type                                                                                                 |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| Parameter           | Type                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
 | `__namedParameters` | [`QueryBuilderThemeProviderProps`](/api/rxio-model-react/interfaces/QueryBuilderThemeProviderProps.md) |
 
 ## Returns

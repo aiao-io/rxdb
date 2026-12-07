@@ -14,7 +14,16 @@ import { extname, join, resolve } from 'node:path';
 export const DEV_URL_PORT = 1420;
 
 /** 前端产物目录，与 `dev-rxio-tauri` 的 build outputPath 一致。 */
-export const FRONTEND_DIST = resolve(import.meta.dirname, '..', '..', '..', 'dist', 'apps', 'dev-rxio-tauri', 'browser');
+export const FRONTEND_DIST = resolve(
+  import.meta.dirname,
+  '..',
+  '..',
+  '..',
+  'dist',
+  'apps',
+  'dev-rxio-tauri',
+  'browser'
+);
 
 /** 最小 MIME 表；够本 demo 的产物用。 */
 const MIME: Readonly<Record<string, string>> = Object.freeze({

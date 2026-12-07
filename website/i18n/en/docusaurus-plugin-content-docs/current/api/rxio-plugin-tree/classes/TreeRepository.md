@@ -40,10 +40,10 @@ class User extends EntityBase {
 
 ## Type Parameters
 
-| Type Parameter                                                                                                                                                                       | Default type                                                                      | Description                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) & (new (...`args`) => [`ITreeEntity`](/api/rxio-plugin-tree/interfaces/ITreeEntity.md)) | -                                                                                 | 必须是实现 ITreeEntity 接口的实体类型（通常继承 TreeAdjacencyListEntityBase） |
-| <a id="type-parameter-repositorytype"></a> `RepositoryType` _extends_ [`ITreeRepository`](/api/rxio-plugin-tree/interfaces/ITreeRepository.md)&lt;`T`&gt;                              | [`ITreeRepository`](/api/rxio-plugin-tree/interfaces/ITreeRepository.md)&lt;`T`&gt; | -                                                                             |
+| Type Parameter                                                                                                                                                                           | Default type                                                                        | Description                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) & (new (...`args`) => [`ITreeEntity`](/api/rxio-plugin-tree/interfaces/ITreeEntity.md)) | -                                                                                   | 必须是实现 ITreeEntity 接口的实体类型（通常继承 TreeAdjacencyListEntityBase） |
+| <a id="type-parameter-repositorytype"></a> `RepositoryType` _extends_ [`ITreeRepository`](/api/rxio-plugin-tree/interfaces/ITreeRepository.md)&lt;`T`&gt;                                | [`ITreeRepository`](/api/rxio-plugin-tree/interfaces/ITreeRepository.md)&lt;`T`&gt; | -                                                                             |
 
 ## Constructors
 
@@ -57,10 +57,10 @@ Defined in: [rxio-plugin-tree/src/repository/TreeRepository.ts:50](https://githu
 
 #### Parameters
 
-| Parameter    | Type                              |
-| ------------ | --------------------------------- |
+| Parameter    | Type                                |
+| ------------ | ----------------------------------- |
 | `rxdb`       | [`RxDB`](/api/rxio/classes/RxDB.md) |
-| `EntityType` | `T`                               |
+| `EntityType` | `T`                                 |
 
 #### Returns
 
@@ -299,8 +299,8 @@ Defined in: [rxio/dist/repository/Repository.d.ts:107](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                            | Description               |
-| --------- | --------------------------------------------------------------- | ------------------------- |
+| Parameter | Type                                                              | Description               |
+| --------- | ----------------------------------------------------------------- | ------------------------- |
 | `options` | [`CountOptions`](/api/rxio/interfaces/CountOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -325,8 +325,8 @@ Defined in: [rxio-plugin-tree/src/repository/TreeRepository.ts:112](https://gith
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -347,8 +347,8 @@ Defined in: [rxio-plugin-tree/src/repository/TreeRepository.ts:82](https://githu
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -408,8 +408,8 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:50](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                      | Description                            |
-| --------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| Parameter | Type                                                                        | Description                            |
+| --------- | --------------------------------------------------------------------------- | -------------------------------------- |
 | `data`    | [`EntityUpdateData`](/api/rxio/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
 
 #### Returns
@@ -460,8 +460,8 @@ Defined in: [rxio/dist/repository/Repository.d.ts:81](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type                                                          | Description                                 |
-| --------- | ------------------------------------------------------------- | ------------------------------------------- |
+| Parameter | Type                                                            | Description                                 |
+| --------- | --------------------------------------------------------------- | ------------------------------------------- |
 | `options` | [`FindOptions`](/api/rxio/interfaces/FindOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件、limit、offset 等 |
 
 #### Returns
@@ -486,8 +486,8 @@ Defined in: [rxio/dist/repository/Repository.d.ts:87](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type                                                                | Description                                   |
-| --------- | ------------------------------------------------------------------- | --------------------------------------------- |
+| Parameter | Type                                                                  | Description                                   |
+| --------- | --------------------------------------------------------------------- | --------------------------------------------- |
 | `options` | [`FindAllOptions`](/api/rxio/interfaces/FindAllOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件和排序（不限制数量） |
 
 #### Returns
@@ -512,8 +512,8 @@ Defined in: [rxio-plugin-tree/src/repository/TreeRepository.ts:95](https://githu
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -534,8 +534,8 @@ Defined in: [rxio/dist/repository/Repository.d.ts:102](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                                          | Description                                   |
-| --------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
+| Parameter | Type                                                                            | Description                                   |
+| --------- | ------------------------------------------------------------------------------- | --------------------------------------------- |
 | `options` | [`FindByCursorOptions`](/api/rxio/interfaces/FindByCursorOptions.md)&lt;`T`&gt; | 游标分页选项，包含 orderBy、before/after 游标 |
 
 #### Returns
@@ -571,8 +571,8 @@ Defined in: [rxio-plugin-tree/src/repository/TreeRepository.ts:65](https://githu
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rxio-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -593,8 +593,8 @@ Defined in: [rxio/dist/repository/Repository.d.ts:71](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type                                                                | Description               |
-| --------- | ------------------------------------------------------------------- | ------------------------- |
+| Parameter | Type                                                                  | Description               |
+| --------- | --------------------------------------------------------------------- | ------------------------- |
 | `options` | [`FindOneOptions`](/api/rxio/interfaces/FindOneOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -619,8 +619,8 @@ Defined in: [rxio/dist/repository/Repository.d.ts:76](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type                                                                            | Description               |
-| --------- | ------------------------------------------------------------------------------- | ------------------------- |
+| Parameter | Type                                                                              | Description               |
+| --------- | --------------------------------------------------------------------------------- | ------------------------- |
 | `options` | [`FindOneOrFailOptions`](/api/rxio/interfaces/FindOneOrFailOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -645,8 +645,8 @@ Defined in: [rxio/dist/repository/Repository.d.ts:66](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description      |
-| --------- | ------------------------------------------------------------------------------------- | ---------------- |
+| Parameter | Type                                                                                    | Description      |
+| --------- | --------------------------------------------------------------------------------------- | ---------------- |
 | `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体的唯一标识符 |
 
 #### Returns
@@ -673,8 +673,8 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:57](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------- | ----------- |
 | `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
@@ -702,8 +702,8 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:68](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------- | ----------- |
 | `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
@@ -824,9 +824,9 @@ Defined in: [rxio/dist/repository/Repository.d.ts:168](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                  | Description                                                                                                                                                                                                                                        |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;                                                                 | 被移动行的 id                                                                                                                                                                                                                                      |
+| Parameter | Type                                                                                                                                                      | Description                                                                                                                                                                                                                                        |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;                                                                   | 被移动行的 id                                                                                                                                                                                                                                      |
 | `target`  | [`ReorderTarget`](/api/rxio/type-aliases/ReorderTarget.md)&lt;[`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;&gt; | 目标位置：前后邻居 `{ prevId, nextId }`，或追加到某组末尾 `{ group }` （键恰好是分组字段，整表排序为 `{}`）；邻居目标可带 `expectedGroup`，在事务内拒绝已换组的邻居。 两种目标的字段不能混写（`{ group, expectedGroup }` 以 `invalidTarget` 拒绝） |
 
 #### Returns

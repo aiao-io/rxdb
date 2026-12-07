@@ -144,8 +144,8 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.ts:74](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter  | Type                                                                            | Description |
-| ---------- | ------------------------------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                                              | Description |
+| ---------- | --------------------------------------------------------------------------------- | ----------- |
 | `entities` | readonly [`RepositoryIdentifier`](/api/rxio/interfaces/RepositoryIdentifier.md)[] | 要问的实体  |
 
 #### Returns
@@ -180,15 +180,15 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.ts:147](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter   | Type                                             | Description                              |
-| ----------- | ------------------------------------------------ | ---------------------------------------- |
-| `sinceId`   | `number`                                         | 游标：只返回 id 大于它的日志             |
-| `limit`     | `number`                                         | 最多返回条数                             |
-| `namespace` | `string`                                         | 实体命名空间                             |
-| `entity`    | `string`                                         | 实体名                                   |
-| `bucket`    | `string`                                         | 调用者可读的分区                         |
+| Parameter   | Type                                               | Description                              |
+| ----------- | -------------------------------------------------- | ---------------------------------------- |
+| `sinceId`   | `number`                                           | 游标：只返回 id 大于它的日志             |
+| `limit`     | `number`                                           | 最多返回条数                             |
+| `namespace` | `string`                                           | 实体命名空间                             |
+| `entity`    | `string`                                           | 实体名                                   |
+| `bucket`    | `string`                                           | 调用者可读的分区                         |
 | `filter?`   | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md) | 实体同步规则；不再匹配的行以 DELETE 返回 |
-| `branchId?` | `string`                                         | 只拉这个分支                             |
+| `branchId?` | `string`                                           | 只拉这个分支                             |
 
 #### Returns
 
@@ -215,14 +215,14 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.ts:127](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter   | Type                                                            | Description                                              |
-| ----------- | --------------------------------------------------------------- | -------------------------------------------------------- |
-| `namespace` | `string`                                                        | 实体命名空间                                             |
-| `entity`    | `string`                                                        | 实体名                                                   |
-| `bucket`    | `string`                                                        | 调用者可读的分区                                         |
+| Parameter   | Type                                                              | Description                                              |
+| ----------- | ----------------------------------------------------------------- | -------------------------------------------------------- |
+| `namespace` | `string`                                                          | 实体命名空间                                             |
+| `entity`    | `string`                                                          | 实体名                                                   |
+| `bucket`    | `string`                                                          | 调用者可读的分区                                         |
 | `filter`    | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md) \| `undefined` | 实体同步规则                                             |
-| `afterId`   | `string` \| `null`                                              | 上一页最后一行的 id（`String(row.id)`）；第一页为 `null` |
-| `limit`     | `number`                                                        | 每页行数                                                 |
+| `afterId`   | `string` \| `null`                                                | 上一页最后一行的 id（`String(row.id)`）；第一页为 `null` |
+| `limit`     | `number`                                                          | 每页行数                                                 |
 
 #### Returns
 

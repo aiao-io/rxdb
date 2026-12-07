@@ -87,8 +87,8 @@ const pageSize = extension['searchPageSize'] as number;
 
 ## Interfaces
 
-| Interface                                                                            | Description                                                                        |
-| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Interface                                                                              | Description                                                                          |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | [AdminLayoutProps](/api/rxio-admin-react/interfaces/AdminLayoutProps.md)               | [AdminLayout](/api/rxio-admin-react/functions/AdminLayout.md) 的属性。               |
 | [AdminShellProviderProps](/api/rxio-admin-react/interfaces/AdminShellProviderProps.md) | [AdminShellProvider](/api/rxio-admin-react/functions/AdminShellProvider.md) 的属性。 |
 | [BrandProps](/api/rxio-admin-react/interfaces/BrandProps.md)                           | [Brand](/api/rxio-admin-react/functions/Brand.md) 的属性。                           |
@@ -98,14 +98,14 @@ const pageSize = extension['searchPageSize'] as number;
 
 ## Type Aliases
 
-| Type Alias                                                             | Description                          |
-| ---------------------------------------------------------------------- | ------------------------------------ |
+| Type Alias                                                               | Description                          |
+| ------------------------------------------------------------------------ | ------------------------------------ |
 | [RenderMenuExtra](/api/rxio-admin-react/type-aliases/RenderMenuExtra.md) | 菜单项右侧的附加内容（徽标、计数）。 |
 
 ## Functions
 
-| Function                                                                    | Description                                                                                                                                                                                   |
-| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Function                                                                      | Description                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [AdminLayout](/api/rxio-admin-react/functions/AdminLayout.md)                 | 后台外壳布局：侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚，外加偏好抽屉、命令面板、锁屏与水印。 布局模式、尺寸、显隐全部由外壳偏好驱动；路由库无关，应用只需传入当前地址并在 `navigate` 回调里跳转。 |
 | [AdminShellProvider](/api/rxio-admin-react/functions/AdminShellProvider.md)   | 为子树提供外壳，并在挂载期间把外壳绑定到浏览器（快捷键、主题、布局变量、标题）。 为避免首屏闪烁，建议在首次渲染之前就调用 `shell.attach()`；`attach` 幂等。                                   |
 | [Brand](/api/rxio-admin-react/functions/Brand.md)                             | 品牌区：Logo 图片、图标与应用名，点击回首页。                                                                                                                                                 |

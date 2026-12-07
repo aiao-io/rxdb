@@ -19,10 +19,10 @@ import { ENTITY_STATIC_TYPES, type EntityType, type UUID } from '../../entity/en
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import type { EntityPropertyMetadataOptions } from '../../entity/property-types.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import type { IRxDBAdapter } from '../../rxio-adapter.js';
-import { getEntityStatus, uuid } from '../../rxio-utils.js';
 import { RxDB } from '../../RxDB.js';
 import { RxDBError } from '../../RxDBError.js';
+import type { IRxDBAdapter } from '../../rxio-adapter.js';
+import { getEntityStatus, uuid } from '../../rxio-utils.js';
 import { registerRxDBTeardown } from '../fixtures/rxio-lifecycle.js';
 import { createTestDB, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 

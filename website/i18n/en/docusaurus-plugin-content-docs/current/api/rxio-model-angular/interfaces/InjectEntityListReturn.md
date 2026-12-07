@@ -10,8 +10,8 @@ InjectEntityListReturn 的控制器与响应式快照。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                       | Default type                                                             |
-| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Type Parameter                                                                                                         | Default type                                                               |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rxio-model-angular/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rxio-model-angular/type-aliases/EntityInstance.md) |
 
 ## Properties

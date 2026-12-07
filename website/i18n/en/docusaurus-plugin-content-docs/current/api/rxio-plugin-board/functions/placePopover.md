@@ -11,15 +11,15 @@ Defined in: [rxio-plugin-board/src/popover.ts:31](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter         | Type                                                                  |
-| ----------------- | --------------------------------------------------------------------- |
+| Parameter         | Type                                                                    |
+| ----------------- | ----------------------------------------------------------------------- |
 | `anchor`          | [`PopoverAnchor`](/api/rxio-plugin-board/interfaces/PopoverAnchor.md)   |
-| `size`            | \{ `height`: `number`; `width`: `number`; \}                          |
-| `size.height`     | `number`                                                              |
-| `size.width`      | `number`                                                              |
-| `viewport`        | \{ `height`: `number`; `width`: `number`; \}                          |
-| `viewport.height` | `number`                                                              |
-| `viewport.width`  | `number`                                                              |
+| `size`            | \{ `height`: `number`; `width`: `number`; \}                            |
+| `size.height`     | `number`                                                                |
+| `size.width`      | `number`                                                                |
+| `viewport`        | \{ `height`: `number`; `width`: `number`; \}                            |
+| `viewport.height` | `number`                                                                |
+| `viewport.width`  | `number`                                                                |
 | `options?`        | [`PopoverOptions`](/api/rxio-plugin-board/interfaces/PopoverOptions.md) |
 
 ## Returns

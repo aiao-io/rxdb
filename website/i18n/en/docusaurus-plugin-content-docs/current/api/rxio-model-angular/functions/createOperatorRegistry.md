@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/query-builder/services/operator-registry.service.d.
 
 ## Parameters
 
-| Parameter  | Type                                                                                     | Description      |
-| ---------- | ---------------------------------------------------------------------------------------- | ---------------- |
+| Parameter  | Type                                                                                       | Description      |
+| ---------- | ------------------------------------------------------------------------------------------ | ---------------- |
 | `options?` | [`OperatorRegistryOptions`](/api/rxio-model-angular/interfaces/OperatorRegistryOptions.md) | 操作符注册表选项 |
 
 ## Returns

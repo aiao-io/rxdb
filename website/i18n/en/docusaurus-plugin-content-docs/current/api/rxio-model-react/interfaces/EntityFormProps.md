@@ -54,8 +54,8 @@ Defined in: [rxio-model-react/src/entity-form/entity-form.tsx:44](https://github
 
 #### Parameters
 
-| Parameter | Type                                                                             |
-| --------- | -------------------------------------------------------------------------------- |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
 | `event`   | [`FormFieldChangeEvent`](/api/rxio-model-react/interfaces/FormFieldChangeEvent.md) |
 
 #### Returns
@@ -92,8 +92,8 @@ Defined in: [rxio-model-react/src/entity-form/entity-form.tsx:46](https://github
 
 #### Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
 | `data`    | [`EntityFormData`](/api/rxio-model-react/interfaces/EntityFormData.md) |
 
 #### Returns
@@ -114,8 +114,8 @@ Defined in: [rxio-model-react/src/entity-form/entity-form.tsx:50](https://github
 
 #### Parameters
 
-| Parameter | Type                                                                             |
-| --------- | -------------------------------------------------------------------------------- |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
 | `result`  | [`FormValidationResult`](/api/rxio-model-react/interfaces/FormValidationResult.md) |
 
 #### Returns

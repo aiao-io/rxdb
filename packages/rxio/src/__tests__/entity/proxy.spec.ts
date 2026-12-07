@@ -4,9 +4,9 @@ import { Entity } from '../../entity/entity.decorator.js';
 import type { RelationEntityObservable } from '../../entity/entity.interface.js';
 import { PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
 import { createEntityProxy as createProxy } from '../../entity/proxy.js';
+import { RxDB } from '../../RxDB.js';
 import type { IRxDBAdapter } from '../../rxio-adapter.js';
 import { getEntityMetadata, getEntityStatus } from '../../rxio-utils.js';
-import { RxDB } from '../../RxDB.js';
 import { registerRxDBTeardown } from '../fixtures/rxio-lifecycle.js';
 
 const { trackSharedRxDB } = registerRxDBTeardown();

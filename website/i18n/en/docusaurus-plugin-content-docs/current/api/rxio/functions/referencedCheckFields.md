@@ -10,8 +10,8 @@ Defined in: [rxio/src/entity/check-constraint.ts:477](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type                                                                             |
-| --------- | -------------------------------------------------------------------------------- |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
 | `check`   | [`EntityCheckMetadataOptions`](/api/rxio/interfaces/EntityCheckMetadataOptions.md) |
 
 ## Returns

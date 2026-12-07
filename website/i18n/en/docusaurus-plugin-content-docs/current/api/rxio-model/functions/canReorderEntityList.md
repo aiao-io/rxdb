@@ -10,8 +10,8 @@ Defined in: [rxio-model/src/entity-list/manual-order-list.ts:92](https://github.
 
 ## Parameters
 
-| Parameter | Type                                                               | Description |
-| --------- | ------------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                                 | Description |
+| --------- | -------------------------------------------------------------------- | ----------- |
 | `state`   | [`ListReorderState`](/api/rxio-model/interfaces/ListReorderState.md) | 列表状态    |
 
 ## Returns

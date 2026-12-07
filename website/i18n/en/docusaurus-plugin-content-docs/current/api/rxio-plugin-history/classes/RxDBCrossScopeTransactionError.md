@@ -27,8 +27,8 @@ Defined in: [rxio-plugin-history/src/scope-selection.ts:164](https://github.com/
 
 #### Parameters
 
-| Parameter   | Type                                                          | Description                |
-| ----------- | ------------------------------------------------------------- | -------------------------- |
+| Parameter   | Type                                                            | Description                |
+| ----------- | --------------------------------------------------------------- | -------------------------- |
 | `scope`     | [`HistoryScope`](/api/rxio/type-aliases/HistoryScope.md)        | 发起 undo / redo 的作用域  |
 | `histories` | readonly [`HistoryItem`](/api/rxio/interfaces/HistoryItem.md)[] | 越界的历史项（完整未裁剪） |
 

@@ -61,7 +61,7 @@ SQLite 系的备份用 `octet_length()` 做分页探测，要求 SQLite ≥ 3.43
 
 | 字段                                                   | 内容                                                                        | 恢复时                            |
 | ------------------------------------------------------ | --------------------------------------------------------------------------- | --------------------------------- |
-| `format` / `formatVersion`                             | `rxio-backup` / `1`                                                           | 必须逐字相等                      |
+| `format` / `formatVersion`                             | `rxio-backup` / `1`                                                         | 必须逐字相等                      |
 | `scope`                                                | 数据库与外置文件的包含声明                                                  | 校验                              |
 | `adapter.name`                                         | adapter 标识，如 `pglite`                                                   | 相等                              |
 | `adapter.engine` / `adapter.engineCompatibility`       | 引擎与数据兼容键（`sqlite` / `sqlite-3`，`postgres` / `postgres-<大版本>`） | 相等                              |
@@ -332,10 +332,10 @@ await adapter.restore(archiveStream, {
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `RxDBBackupError` / `isRxDBBackupError(error, code?)` / `RxDBBackupErrorCode` | 稳定错误分类；只按 `code` 分支，`message` 仅供人读                                      |
 | `RxDBBackupArchiveWriter` / `RxDBBackupArchiveReader`                         | 流式归档写入 / 读取器；调用顺序 `writeManifest` → `beginEntry` / `writeData` → `finish` |
-| `RXIO_BACKUP_CHUNK_SIZE`                                                        | `64 * 1024`                                                                             |
+| `RXIO_BACKUP_CHUNK_SIZE`                                                      | `64 * 1024`                                                                             |
 | `parseRxDBBackupManifest` / `assertRxDBBackupCompatible`                      | manifest 校验与兼容性判定                                                               |
 | `computeRxDBSchemaFingerprint`                                                | `(entities: readonly EntityType[]) => string`                                           |
-| `RXIO_BACKUP_FORMAT` / `RXIO_BACKUP_FORMAT_VERSION` / `RXIO_BACKUP_SCOPE`           | `'rxio-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`             |
+| `RXIO_BACKUP_FORMAT` / `RXIO_BACKUP_FORMAT_VERSION` / `RXIO_BACKUP_SCOPE`     | `'rxio-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`           |
 
 ## 边界与承诺
 

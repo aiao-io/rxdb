@@ -204,9 +204,9 @@ Defined in: [rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts:281](https://githu
 
 #### Parameters
 
-| Parameter   | Type                                                                                         |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| `sql`       | `string`                                                                                     |
+| Parameter   | Type                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                       |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rxio-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns

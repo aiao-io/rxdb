@@ -10,9 +10,9 @@ Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:168](https://gith
 
 ## Parameters
 
-| Parameter | Type                                                       | Description       |
-| --------- | ---------------------------------------------------------- | ----------------- |
-| `isDark`  | `boolean`                                                  | 是否暗色模式      |
+| Parameter | Type                                                         | Description       |
+| --------- | ------------------------------------------------------------ | ----------------- |
+| `isDark`  | `boolean`                                                    | 是否暗色模式      |
 | `cssVars` | [`CSSVariables`](/api/rxio-model/interfaces/CSSVariables.md) | 主题 CSS 变量集合 |
 
 ## Returns

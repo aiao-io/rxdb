@@ -535,7 +535,9 @@ ${className}
       const extendName = metadata.extends[0];
       const { name: className } = metadata;
       const decoratorArguments = transitionMetadataUtil(metadata);
-      const namedImportsByModule = new Map<string, Set<string>>([['@aiao/rxio', new Set(['Entity', '__decorateClass'])]]);
+      const namedImportsByModule = new Map<string, Set<string>>([
+        ['@aiao/rxio', new Set(['Entity', '__decorateClass'])]
+      ]);
 
       if (extendName) {
         addNamedImport(namedImportsByModule, this.#resolve_entity_base_module(metadata.repository), extendName);

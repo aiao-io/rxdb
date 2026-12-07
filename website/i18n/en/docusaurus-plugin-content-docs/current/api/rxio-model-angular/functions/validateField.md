@@ -10,10 +10,10 @@ Defined in: [rxio-model/dist/entity-form/form-validation.d.ts:10](https://github
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description    |
-| --------- | ------------------------------------------------------------------------ | -------------- |
+| Parameter | Type                                                                       | Description    |
+| --------- | -------------------------------------------------------------------------- | -------------- |
 | `field`   | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md) | 表单字段配置   |
-| `value`   | `unknown`                                                                | 待校验的字段值 |
+| `value`   | `unknown`                                                                  | 待校验的字段值 |
 | `i18n?`   | [`ModelI18n`](/api/rxio-model-angular/interfaces/ModelI18n.md)             | -              |
 
 ## Returns

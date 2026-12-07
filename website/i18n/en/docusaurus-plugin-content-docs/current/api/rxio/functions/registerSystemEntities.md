@@ -10,8 +10,8 @@ Defined in: [rxio/src/system/system-entities.ts:92](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description                      |
-| ---------- | ------------------------------------------------------------- | -------------------------------- |
+| Parameter  | Type                                                            | Description                      |
+| ---------- | --------------------------------------------------------------- | -------------------------------- |
 | `entities` | readonly [`EntityType`](/api/rxio/type-aliases/EntityType.md)[] | 插件的系统实体类，顺序即建表顺序 |
 
 ## Returns

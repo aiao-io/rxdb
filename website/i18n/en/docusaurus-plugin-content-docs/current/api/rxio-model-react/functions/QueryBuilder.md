@@ -16,8 +16,8 @@ Query Builder 主组件。
 
 ## Parameters
 
-| Parameter           | Type                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------- |
+| Parameter           | Type                                                                                    |
+| ------------------- | --------------------------------------------------------------------------------------- |
 | `__namedParameters` | [`QueryBuilderProps`](/api/rxio-model-react/interfaces/QueryBuilderProps.md)&lt;`T`&gt; |
 
 ## Returns

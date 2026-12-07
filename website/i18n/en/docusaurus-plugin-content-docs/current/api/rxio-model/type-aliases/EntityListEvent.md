@@ -53,6 +53,6 @@ Defined in: [rxio-model/src/entity-list/headless.ts:25](https://github.com/aiao-
 
 ## Type Parameters
 
-| Type Parameter                                                                                               | Default type                                                     |
-| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Type Parameter                                                                                                 | Default type                                                       |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rxio-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rxio-model/type-aliases/EntityInstance.md) |

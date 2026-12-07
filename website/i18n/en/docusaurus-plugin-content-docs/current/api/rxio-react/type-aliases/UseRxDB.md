@@ -14,8 +14,8 @@ Defined in: [rxio-react/src/rxio-react.tsx:52](https://github.com/aiao-io/rxio/b
 
 ## Type Parameters
 
-| Type Parameter                                                                |
-| ----------------------------------------------------------------------------- |
+| Type Parameter                                                                  |
+| ------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rxio/classes/RxDB.md) |
 
 ## Parameters

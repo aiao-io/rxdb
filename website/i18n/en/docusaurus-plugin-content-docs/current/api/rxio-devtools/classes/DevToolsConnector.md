@@ -18,8 +18,8 @@ Defined in: [connector.ts:201](https://github.com/aiao-io/rxio/blob/167a80d18ca1
 
 #### Parameters
 
-| Parameter  | Type                                                                | Description                                                                                                     |
-| ---------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                  | Description                                                                                                       |
+| ---------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `options?` | [`DevToolsOptions`](/api/rxio-devtools/interfaces/DevToolsOptions.md) | 连接器配置，缺省项见 [DevToolsOptions](/api/rxio-devtools/interfaces/DevToolsOptions.md) 各成员的 `@defaultValue` |
 
 #### Returns
@@ -142,11 +142,11 @@ Defined in: [connector.ts:228](https://github.com/aiao-io/rxio/blob/167a80d18ca1
 
 #### Parameters
 
-| Parameter            | Type                                                                                                              | Description                                                                                                                                                                                            |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Parameter            | Type                                                                                                                | Description                                                                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `rxdb`               | [`DevToolsRxDB`](/api/rxio-devtools/type-aliases/DevToolsRxDB.md)                                                   | 要观测的 RxDB 实例；`@aiao/rxio` 的 `RxDB` 可直接传入，无需断言                                                                                                                                          |
 | `getEntityMetadata?` | [`GetEntityMetadataFn`](/api/rxio-devtools/type-aliases/GetEntityMetadataFn.md)                                     | 实体元数据读取函数（通常是 `@aiao/rxio` 的 `getEntityMetadata`）。省略时连接器不知道任何实体，`INSPECT_DB` 回 `null`、 `QUERY_ENTITY` 回"实体不存在"，且**加密字段不会被遮罩**（无从得知哪些字段是密文） |
-| `options?`           | `Pick`&lt;[`DevToolsOptions`](/api/rxio-devtools/interfaces/DevToolsOptions.md), `"i18n"` \| `"mutationPolicy"`&gt; | 可在运行时构造后补充国际化端口与写策略；改变时重建调试会话。                                                                                                                                           |
+| `options?`           | `Pick`&lt;[`DevToolsOptions`](/api/rxio-devtools/interfaces/DevToolsOptions.md), `"i18n"` \| `"mutationPolicy"`&gt; | 可在运行时构造后补充国际化端口与写策略；改变时重建调试会话。                                                                                                                                             |
 
 #### Returns
 

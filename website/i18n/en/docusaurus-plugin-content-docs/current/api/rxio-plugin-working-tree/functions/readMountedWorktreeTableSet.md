@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:123](htt
 
 ## Parameters
 
-| Parameter  | Type                              | Description |
-| ---------- | --------------------------------- | ----------- |
+| Parameter  | Type                                | Description |
+| ---------- | ----------------------------------- | ----------- |
 | `database` | [`RxDB`](/api/rxio/classes/RxDB.md) | 主实例      |
 
 ## Returns

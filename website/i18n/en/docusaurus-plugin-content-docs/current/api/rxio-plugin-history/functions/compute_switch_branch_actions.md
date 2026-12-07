@@ -13,11 +13,11 @@ switch\_branch\_actions 的本体。
 
 ## Parameters
 
-| Parameter       | Type                                                                                          | Description                                                                                    |
-| --------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Parameter       | Type                                                                                            | Description                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `readers`       | [`SwitchBranchActionReaders`](/api/rxio-plugin-history/interfaces/SwitchBranchActionReaders.md) | 见 [SwitchBranchActionReaders](/api/rxio-plugin-history/interfaces/SwitchBranchActionReaders.md) |
-| `branchId`      | `string`                                                                                      | 要切换到的分支 id                                                                              |
-| `fromBranchId?` | `string`                                                                                      | 起点分支；不给就是主检出位激活的那一条                                                         |
+| `branchId`      | `string`                                                                                        | 要切换到的分支 id                                                                                |
+| `fromBranchId?` | `string`                                                                                        | 起点分支；不给就是主检出位激活的那一条                                                           |
 
 ## Returns
 

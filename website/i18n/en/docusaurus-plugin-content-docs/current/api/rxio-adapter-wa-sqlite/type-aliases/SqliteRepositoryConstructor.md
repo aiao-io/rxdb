@@ -14,14 +14,14 @@ SQLite 仓库构造函数类型。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`RepositoryBase`](/api/rxio/classes/RepositoryBase.md)&lt;`AnyEntityType`&gt; |
 
 ## Parameters
 
-| Parameter    | Type                                                                                     |
-| ------------ | ---------------------------------------------------------------------------------------- |
+| Parameter    | Type                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------ |
 | `adapter`    | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-wa-sqlite/interfaces/RxDBAdapterSqliteBase.md) |
 | `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)                                       |
 

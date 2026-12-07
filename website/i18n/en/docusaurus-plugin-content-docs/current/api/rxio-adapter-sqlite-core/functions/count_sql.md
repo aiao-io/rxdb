@@ -10,10 +10,10 @@ Defined in: [rxio-adapter-sqlite-core/src/query/count\_sql.ts:33](https://github
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `adapter`  | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)                                  |
-| `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                                               |
+| Parameter  | Type                                                                                                                         |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `adapter`  | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)                                    |
+| `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                                                 |
 | `options`  | [`CountOptions`](/api/rxio/interfaces/CountOptions.md)&lt;[`EntityType`](/api/rxio/type-aliases/EntityType.md), `object`&gt; |
 
 ## Returns

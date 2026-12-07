@@ -10,10 +10,10 @@ Defined in: [rxio-model-react/src/entity-table/config.tsx:31](https://github.com
 
 ## Parameters
 
-| Parameter         | Type                                                                                                                 | Description                               |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Parameter         | Type                                                                                                                   | Description                               |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | `props`           | \{ `children?`: `ReactNode`; `value`: [`EntityTableConfig`](/api/rxio-model-react/interfaces/EntityTableConfig.md); \} | `value` 为表格配置，`children` 为消费子树 |
-| `props.children?` | `ReactNode`                                                                                                          | -                                         |
+| `props.children?` | `ReactNode`                                                                                                            | -                                         |
 | `props.value`     | [`EntityTableConfig`](/api/rxio-model-react/interfaces/EntityTableConfig.md)                                           | -                                         |
 
 ## Returns

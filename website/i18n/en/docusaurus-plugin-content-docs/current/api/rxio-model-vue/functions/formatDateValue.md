@@ -10,9 +10,9 @@ Defined in: [rxio-model/dist/entity-table/columns/column-utils.d.ts:86](https://
 
 ## Parameters
 
-| Parameter | Type                                                     | Description                                  |
-| --------- | -------------------------------------------------------- | -------------------------------------------- |
-| `v`       | `unknown`                                                | 待格式化的日期值                             |
+| Parameter | Type                                                       | Description                                  |
+| --------- | ---------------------------------------------------------- | -------------------------------------------- |
+| `v`       | `unknown`                                                  | 待格式化的日期值                             |
 | `i18n?`   | [`ModelI18n`](/api/rxio-model-vue/interfaces/ModelI18n.md) | 显式配置的格式化运行时；省略时保留原日期格式 |
 
 ## Returns

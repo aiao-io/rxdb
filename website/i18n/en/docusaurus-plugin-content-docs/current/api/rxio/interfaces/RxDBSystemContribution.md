@@ -110,8 +110,8 @@ Defined in: [rxio/src/rxio-plugin-system.ts:301](https://github.com/aiao-io/rxio
 
 #### Parameters
 
-| Parameter | Type                                                                               | Description                                           |
-| --------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Parameter | Type                                                                                 | Description                                           |
+| --------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------- |
 | `context` | [`RxDBSystemActivationContext`](/api/rxio/interfaces/RxDBSystemActivationContext.md) | 已建表、已迁移、已 `completeBootstrap()` 的本地适配器 |
 
 #### Returns
@@ -148,8 +148,8 @@ Defined in: [rxio/src/rxio-plugin-system.ts:269](https://github.com/aiao-io/rxio
 
 #### Parameters
 
-| Parameter       | Type                                                                             | Description                 |
-| --------------- | -------------------------------------------------------------------------------- | --------------------------- |
+| Parameter       | Type                                                                               | Description                 |
+| --------------- | ---------------------------------------------------------------------------------- | --------------------------- |
 | `entityManager` | [`EntityManager`](/api/rxio/interfaces/EntityManager.md)                           | 用来 `instantiate()` 行对象 |
 | `context`       | [`RxDBSystemBootstrapContext`](/api/rxio/interfaces/RxDBSystemBootstrapContext.md) | 建表时点已经存在的事实      |
 
@@ -173,8 +173,8 @@ Defined in: [rxio/src/rxio-plugin-system.ts:280](https://github.com/aiao-io/rxio
 
 #### Parameters
 
-| Parameter       | Type                                                   | Description                     |
-| --------------- | ------------------------------------------------------ | ------------------------------- |
+| Parameter       | Type                                                     | Description                     |
+| --------------- | -------------------------------------------------------- | ------------------------------- |
 | `entityManager` | [`EntityManager`](/api/rxio/interfaces/EntityManager.md) | 迁移用来 `instantiate()` 行对象 |
 
 #### Returns
@@ -197,8 +197,8 @@ Defined in: [rxio/src/rxio-plugin-system.ts:369](https://github.com/aiao-io/rxio
 
 #### Parameters
 
-| Parameter | Type                                                                       | Description                                                  |
-| --------- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Parameter | Type                                                                         | Description                                                  |
+| --------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `context` | [`RxDBBranchSwitchContext`](/api/rxio/interfaces/RxDBBranchSwitchContext.md) | 切换事务的执行器、当前/目标分支 id，以及调用方提出的前置条件 |
 
 #### Returns
@@ -247,8 +247,8 @@ Defined in: [rxio/src/rxio-plugin-system.ts:339](https://github.com/aiao-io/rxio
 
 #### Parameters
 
-| Parameter | Type                                                                         | Description                           |
-| --------- | ---------------------------------------------------------------------------- | ------------------------------------- |
+| Parameter | Type                                                                           | Description                           |
+| --------- | ------------------------------------------------------------------------------ | ------------------------------------- |
 | `context` | [`RxDBBranchRemovalContext`](/api/rxio/interfaces/RxDBBranchRemovalContext.md) | 调用方的事务执行器与即将被删的分支 id |
 
 #### Returns
@@ -285,8 +285,8 @@ Defined in: [rxio/src/rxio-plugin-system.ts:424](https://github.com/aiao-io/rxio
 
 #### Parameters
 
-| Parameter | Type                                                                                     | Description                 |
-| --------- | ---------------------------------------------------------------------------------------- | --------------------------- |
+| Parameter | Type                                                                                       | Description                 |
+| --------- | ------------------------------------------------------------------------------------------ | --------------------------- |
 | `context` | [`RxDBBranchSwitchFailureContext`](/api/rxio/interfaces/RxDBBranchSwitchFailureContext.md) | 当前/目标分支 id 与那个错误 |
 
 #### Returns
@@ -327,8 +327,8 @@ Defined in: [rxio/src/rxio-plugin-system.ts:399](https://github.com/aiao-io/rxio
 
 #### Parameters
 
-| Parameter | Type                                                                                       | Description                                                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                         | Description                                                                                                                                            |
+| --------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `context` | [`RxDBBranchSwitchTakeoverContext`](/api/rxio/interfaces/RxDBBranchSwitchTakeoverContext.md) | 当前/目标分支 id 与调用方提出的前置条件；**没有执行器**，见 [RxDBBranchSwitchTakeoverContext](/api/rxio/interfaces/RxDBBranchSwitchTakeoverContext.md) |
 
 #### Returns
@@ -377,8 +377,8 @@ Defined in: [rxio/src/rxio-plugin-system.ts:318](https://github.com/aiao-io/rxio
 
 #### Parameters
 
-| Parameter       | Type                                                                           | Description                         |
-| --------------- | ------------------------------------------------------------------------------ | ----------------------------------- |
+| Parameter       | Type                                                                             | Description                         |
+| --------------- | -------------------------------------------------------------------------------- | ----------------------------------- |
 | `entityManager` | [`EntityManager`](/api/rxio/interfaces/EntityManager.md)                         | 用来 `instantiate()` 行对象         |
 | `context`       | [`RxDBBranchCreationContext`](/api/rxio/interfaces/RxDBBranchCreationContext.md) | 调用方的事务执行器与刚写下的分支 id |
 

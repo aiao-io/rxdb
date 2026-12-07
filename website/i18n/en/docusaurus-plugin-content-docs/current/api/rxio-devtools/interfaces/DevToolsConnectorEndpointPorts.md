@@ -78,8 +78,8 @@ Defined in: [v2/endpoint.ts:93](https://github.com/aiao-io/rxio/blob/167a80d18ca
 
 #### Parameters
 
-| Parameter | Type                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                            |
+| --------- | --------------------------------------------------------------------------------------------------------------- |
 | `message` | [`DevToolsConnectorNegotiationMessage`](/api/rxio-devtools/type-aliases/DevToolsConnectorNegotiationMessage.md) |
 
 #### Returns

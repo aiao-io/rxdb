@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-tauri/src/tauri-host-transport.ts:111](https://github.
 
 ## Parameters
 
-| Parameter | Type                                                                                         | Description                 |
-| --------- | -------------------------------------------------------------------------------------------- | --------------------------- |
+| Parameter | Type                                                                                           | Description                 |
+| --------- | ---------------------------------------------------------------------------------------------- | --------------------------- |
 | `options` | [`TauriHostTransportOptions`](/api/rxio-adapter-tauri/interfaces/TauriHostTransportOptions.md) | 注入的 Tauri API 与错误回调 |
 
 ## Returns

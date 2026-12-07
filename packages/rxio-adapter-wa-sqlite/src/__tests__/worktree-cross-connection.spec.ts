@@ -24,7 +24,14 @@
  * 断言看推送历史而不只看最新一次：错合进来的值随后可能被一次整查冲掉。
  */
 
-import { ENTITY_LOCAL_UPDATE_EVENT, RxDB, SyncType, getEntityMetadata, uuid, type TransactionExecutor } from '@aiao/rxio';
+import {
+  ENTITY_LOCAL_UPDATE_EVENT,
+  RxDB,
+  SyncType,
+  getEntityMetadata,
+  uuid,
+  type TransactionExecutor
+} from '@aiao/rxio';
 import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
 import { rxDBPluginWorkingTree } from '@aiao/rxio-plugin-working-tree';
 import { ConformanceNote, WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rxio-plugin-working-tree/testing';

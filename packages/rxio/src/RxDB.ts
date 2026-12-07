@@ -20,6 +20,7 @@ import {
   missingQueryCacheOutboxError,
   type QueryCacheOutboxProvider
 } from './repository/query-cache-outbox.interface.js';
+import { RxDBError, RxDBLocalAdapterCapabilityError } from './RxDBError.js';
 import {
   AdapterFactory,
   IRxDBAdapter,
@@ -65,7 +66,6 @@ import {
   runIsolated
 } from './rxio.transaction.js';
 import type { EventListener, IRepositoryConfig, RxDBConfig, TransactionContext } from './rxio.types.js';
-import { RxDBError, RxDBLocalAdapterCapabilityError } from './RxDBError.js';
 import { SchemaManager } from './schema/SchemaManager.js';
 import type { BranchMaterializationSource } from './sync-contract/branch-materialization-source.js';
 import { createEntitySyncResolver, type EntitySyncResolver } from './sync-contract/entity-sync-resolver.js';

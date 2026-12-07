@@ -18,8 +18,8 @@ Defined in: [rxio/src/entity/entity.decorator.ts:48](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter         | Type                                                                   | Description                                                |
-| ----------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Parameter         | Type                                                                     | Description                                                |
+| ----------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
 | `metadataOptions` | [`EntityMetadataOptions`](/api/rxio/interfaces/EntityMetadataOptions.md) | 实体元数据选项，包含名称、显示名称、属性、关系、索引等配置 |
 
 ## Returns

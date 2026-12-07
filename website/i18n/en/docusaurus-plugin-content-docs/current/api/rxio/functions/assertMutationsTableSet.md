@@ -10,14 +10,14 @@ Defined in: [rxio/src/entity/worktree-table-set-guard.ts:49](https://github.com/
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type                                                                    | Description    |
-| --------- | ----------------------------------------------------------------------- | -------------- |
+| Parameter | Type                                                                      | Description    |
+| --------- | ------------------------------------------------------------------------- | -------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md)                                       | 发起写入的实例 |
 | `options` | [`RxDBMutationsMap`](/api/rxio/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 整批实体变更   |
 

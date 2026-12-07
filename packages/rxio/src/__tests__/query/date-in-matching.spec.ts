@@ -10,8 +10,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import { isEntityMatchWhere } from '../../query/query-matching.utils.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
-import { EntityLocalUpdatedEvent } from '../../rxio-events.js';
 import { RxDB } from '../../RxDB.js';
+import { EntityLocalUpdatedEvent } from '../../rxio-events.js';
 import { createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 import { Tag, TEST_ENTITIES } from '../fixtures/test-entities.js';
 

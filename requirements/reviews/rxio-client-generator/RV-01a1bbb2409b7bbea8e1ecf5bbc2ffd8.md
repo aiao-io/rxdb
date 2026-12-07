@@ -17,7 +17,8 @@ found_snapshot: '0ffa3c419fcc59dc3e13d695ca4658116134bfa0'
 found_range: 'project'
 created: '2026-11-08'
 updated: '2026-11-10'
-anchors: ['packages/rxio-client-generator/src/cli/cli.interface.ts#RxDBClientCLIentGeneratorOptions.repositoryGenerators']
+anchors:
+  ['packages/rxio-client-generator/src/cli/cli.interface.ts#RxDBClientCLIentGeneratorOptions.repositoryGenerators']
 affected_projects: []
 related_findings: []
 pr: null

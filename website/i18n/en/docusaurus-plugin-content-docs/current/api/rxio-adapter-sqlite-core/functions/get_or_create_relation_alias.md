@@ -8,10 +8,10 @@ Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:47](https://github.
 
 ## Parameters
 
-| Parameter     | Type                                                                   |
-| ------------- | ---------------------------------------------------------------------- |
+| Parameter     | Type                                                                     |
+| ------------- | ------------------------------------------------------------------------ |
 | `context`     | [`JoinContext`](/api/rxio-adapter-sqlite-core/interfaces/JoinContext.md) |
-| `relationKey` | `string`                                                               |
+| `relationKey` | `string`                                                                 |
 
 ## Returns
 

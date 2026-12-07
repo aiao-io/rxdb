@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts:400](https://
 
 ## Parameters
 
-| Parameter  | Type                                                                                            |
-| ---------- | ----------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------- |
 | `executor` | [`SqliteTransactionExecutor`](/api/rxio-adapter-sqlite-core/classes/SqliteTransactionExecutor.md) |
 
 ## Returns

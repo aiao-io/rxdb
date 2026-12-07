@@ -52,8 +52,8 @@ Defined in: [rxio/src/network/reachability.ts:152](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter  | Type                                                               |
-| ---------- | ------------------------------------------------------------------ |
+| Parameter  | Type                                                                 |
+| ---------- | -------------------------------------------------------------------- |
 | `options?` | [`ReachabilityOptions`](/api/rxio/interfaces/ReachabilityOptions.md) |
 
 #### Returns

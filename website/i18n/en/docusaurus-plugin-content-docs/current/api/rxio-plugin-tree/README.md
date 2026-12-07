@@ -124,16 +124,16 @@ RxDB Tree 插件
 
 ## Classes
 
-| Class                                                                                     | Description                                     |
-| ----------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Class                                                                                       | Description                                     |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | [RxDBPluginTree](/api/rxio-plugin-tree/classes/RxDBPluginTree.md)                           | 树形结构插件。                                  |
 | [TreeAdjacencyListEntityBase](/api/rxio-plugin-tree/classes/TreeAdjacencyListEntityBase.md) | 树形实体装饰器配置 定义了树形结构所需的父子关系 |
 | [TreeRepository](/api/rxio-plugin-tree/classes/TreeRepository.md)                           | 树结构实体仓库 根据配置决策实体的具体操作       |
 
 ## Interfaces
 
-| Interface                                                                                  | Description                                                                                      |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Interface                                                                                    | Description                                                                                      |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | [CountAncestorsQuery](/api/rxio-plugin-tree/interfaces/CountAncestorsQuery.md)               | CountAncestors 查询任务 统计指定实体的祖先节点数量                                               |
 | [CountDescendantsQuery](/api/rxio-plugin-tree/interfaces/CountDescendantsQuery.md)           | CountDescendants 查询任务 统计指定实体的后代节点数量                                             |
 | [EntityMetadataTreeFeatures](/api/rxio-plugin-tree/interfaces/EntityMetadataTreeFeatures.md) | 实体元数据树形结构特性接口                                                                       |
@@ -146,24 +146,24 @@ RxDB Tree 插件
 
 ## Type Aliases
 
-| Type Alias                                                           | Description                                                                                                      |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| [TreeEntityType](/api/rxio-plugin-tree/type-aliases/TreeEntityType.md) | 树形实体类型                                                                                                     |
-| [TreeQuery](/api/rxio-plugin-tree/type-aliases/TreeQuery.md)           | 四支树查询任务的联合。                                                                                           |
+| Type Alias                                                             | Description                                                                                                        |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| [TreeEntityType](/api/rxio-plugin-tree/type-aliases/TreeEntityType.md) | 树形实体类型                                                                                                       |
+| [TreeQuery](/api/rxio-plugin-tree/type-aliases/TreeQuery.md)           | 四支树查询任务的联合。                                                                                             |
 | [TreeQueryType](/api/rxio-plugin-tree/type-aliases/TreeQueryType.md)   | 树查询任务类型的联合，由 [TREE\_QUERY\_TYPE\_LIST](/api/rxio-plugin-tree/variables/TREE_QUERY_TYPE_LIST.md) 派生。 |
 
 ## Variables
 
-| Variable                                                                                                                 | Description                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Variable                                                                                                                   | Description                                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | [rxDBPluginTree](/api/rxio-plugin-tree/variables/rxDBPluginTree.md)                                                        | [RxDBPluginTree](/api/rxio-plugin-tree/classes/RxDBPluginTree.md) 的工厂，交给 `RxDB.use()`。 |
-| [TREE\_ADJACENCY\_LIST\_ENTITY\_BASE\_OPTIONS](/api/rxio-plugin-tree/variables/TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS.md) | `TreeAdjacencyListEntityBase` 的 `@Entity` 元数据。                                         |
-| [TREE\_QUERY\_TYPE\_LIST](/api/rxio-plugin-tree/variables/TREE_QUERY_TYPE_LIST.md)                                         | 树查询任务类型的**单一来源**。                                                              |
-| [TREE\_QUERY\_TYPES](/api/rxio-plugin-tree/variables/TREE_QUERY_TYPES.md)                                                  | 树查询任务类型集合                                                                          |
-| [TreeEntity](/api/rxio-plugin-tree/variables/TreeEntity.md)                                                                | 树形实体装饰器 用于将类标记为树形结构实体，并处理树形特定的元数据                           |
+| [TREE\_ADJACENCY\_LIST\_ENTITY\_BASE\_OPTIONS](/api/rxio-plugin-tree/variables/TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS.md) | `TreeAdjacencyListEntityBase` 的 `@Entity` 元数据。                                           |
+| [TREE\_QUERY\_TYPE\_LIST](/api/rxio-plugin-tree/variables/TREE_QUERY_TYPE_LIST.md)                                         | 树查询任务类型的**单一来源**。                                                                |
+| [TREE\_QUERY\_TYPES](/api/rxio-plugin-tree/variables/TREE_QUERY_TYPES.md)                                                  | 树查询任务类型集合                                                                            |
+| [TreeEntity](/api/rxio-plugin-tree/variables/TreeEntity.md)                                                                | 树形实体装饰器 用于将类标记为树形结构实体，并处理树形特定的元数据                             |
 
 ## Functions
 
-| Function                                                            | Description                                  |
-| ------------------------------------------------------------------- | -------------------------------------------- |
+| Function                                                              | Description                                  |
+| --------------------------------------------------------------------- | -------------------------------------------- |
 | [assertTreeLevel](/api/rxio-plugin-tree/functions/assertTreeLevel.md) | 校验树查询深度，未提供时保留不限深度的语义。 |

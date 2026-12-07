@@ -11,8 +11,8 @@ Defined in: [bootstrap.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca19
 
 ## Parameters
 
-| Parameter | Type                                                                           | Description                      |
-| --------- | ------------------------------------------------------------------------------ | -------------------------------- |
+| Parameter | Type                                                                             | Description                      |
+| --------- | -------------------------------------------------------------------------------- | -------------------------------- |
 | `options` | [`BootstrapScriptOptions`](/api/rxio-admin/interfaces/BootstrapScriptOptions.md) | 存储键与 `system` 对应的主题名。 |
 
 ## Returns

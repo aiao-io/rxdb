@@ -28,8 +28,8 @@ Defined in: [rxio-model/dist/entity-table/editors/key-value-editor.d.ts:21](http
 
 #### Parameters
 
-| Parameter | Type                                                                                                    | Description                                    |
-| --------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Parameter | Type                                                                                                      | Description                                    |
+| --------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | `schema?` | \| `Record`&lt;`string`, [`KVSchemaEntry`](/api/rxio-model-vue/interfaces/KVSchemaEntry.md)&gt; \| `null` | 可选的键 Schema 定义；不传或为空时进入自由模式 |
 
 #### Returns

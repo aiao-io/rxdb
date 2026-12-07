@@ -66,8 +66,8 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:108](https://gith
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
+| Parameter | Type                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
 | `opts`    | [`UnlockOptions`](/api/rxio-adapter-encrypted/type-aliases/UnlockOptions.md) |
 
 #### Returns

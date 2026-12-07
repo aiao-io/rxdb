@@ -19,8 +19,8 @@ Defined in: [rxio-plugin-search/src/core/fts5-runtime.ts:248](https://github.com
 
 ## Parameters
 
-| Parameter        | Type                                                                               |
-| ---------------- | ---------------------------------------------------------------------------------- |
+| Parameter        | Type                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------ |
 | `plan`           | [`FtsInstallPlan`](/api/rxio-plugin-search/interfaces/FtsInstallPlan.md)             |
 | `executor`       | [`RuntimeSqlExecutor`](/api/rxio-plugin-search/interfaces/RuntimeSqlExecutor.md)     |
 | `migrationStore` | [`MigrationRecordStore`](/api/rxio-plugin-search/interfaces/MigrationRecordStore.md) |

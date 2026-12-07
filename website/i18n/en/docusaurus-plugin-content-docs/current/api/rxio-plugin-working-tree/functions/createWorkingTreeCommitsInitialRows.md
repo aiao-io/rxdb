@@ -10,10 +10,10 @@ Defined in: [rxio-plugin-working-tree/src/migrations/0004-working-tree-commits.t
 
 ## Parameters
 
-| Parameter       | Type                                                   | Description                             |
-| --------------- | ------------------------------------------------------ | --------------------------------------- |
+| Parameter       | Type                                                     | Description                             |
+| --------------- | -------------------------------------------------------- | --------------------------------------- |
 | `entityManager` | [`EntityManager`](/api/rxio/interfaces/EntityManager.md) | 用于 `instantiate()` 的实体管理器       |
-| `branchIds`     | readonly `string`[]                                    | 需要初始化的分支 id，顺序即代际发放顺序 |
+| `branchIds`     | readonly `string`[]                                      | 需要初始化的分支 id，顺序即代际发放顺序 |
 
 ## Returns
 

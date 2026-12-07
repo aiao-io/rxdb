@@ -11,8 +11,8 @@ Defined in: [rxio-adapter-pglite/src/pglite.interface.ts:172](https://github.com
 
 ## Properties
 
-| Property                                                                             | Type     | Description          | Defined in                                             |
-| ------------------------------------------------------------------------------------ | -------- | -------------------- | ------------------------------------------------------ |
+| Property                                                                             | Type     | Description          | Defined in                                               |
+| ------------------------------------------------------------------------------------ | -------- | -------------------- | -------------------------------------------------------- |
 | <a id="property-column_name"></a> `column_name`                                      | `string` | 列名称               | packages/rxio-adapter-pglite/src/pglite.interface.ts:186 |
 | <a id="property-constraint_catalog"></a> `constraint_catalog`                        | `string` | 约束目录名称         | packages/rxio-adapter-pglite/src/pglite.interface.ts:174 |
 | <a id="property-constraint_name"></a> `constraint_name`                              | `string` | 约束名称             | packages/rxio-adapter-pglite/src/pglite.interface.ts:178 |

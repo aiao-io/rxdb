@@ -572,8 +572,8 @@ Defined in: [rxio-model-angular/src/entity-detail/entity-detail.ts:519](https://
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
 | `tab`     | [`DetailTableTab`](/api/rxio-model-angular/interfaces/DetailTableTab.md) |
 
 #### Returns
@@ -597,8 +597,8 @@ Defined in: [rxio-model-angular/src/entity-detail/entity-detail.ts:504](https://
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
 | `tab`     | [`DetailTableTab`](/api/rxio-model-angular/interfaces/DetailTableTab.md) |
 
 #### Returns
@@ -635,8 +635,8 @@ Defined in: [rxio-model-angular/src/entity-detail/entity-detail.ts:450](https://
 
 #### Parameters
 
-| Parameter | Type                                                                               |
-| --------- | ---------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                 |
+| --------- | ------------------------------------------------------------------------------------ |
 | `event`   | [`FormFieldChangeEvent`](/api/rxio-model-angular/interfaces/FormFieldChangeEvent.md) |
 
 #### Returns
@@ -669,8 +669,8 @@ Defined in: [rxio-model-angular/src/entity-detail/entity-detail.ts:407](https://
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
 | `data`    | [`EntityFormData`](/api/rxio-model-angular/interfaces/EntityFormData.md) |
 
 #### Returns
@@ -689,8 +689,8 @@ Defined in: [rxio-model-angular/src/entity-detail/entity-detail.ts:411](https://
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
 | `data`    | [`EntityFormData`](/api/rxio-model-angular/interfaces/EntityFormData.md) |
 
 #### Returns
@@ -725,8 +725,8 @@ Defined in: [rxio-model-angular/src/entity-detail/entity-detail.ts:459](https://
 
 #### Parameters
 
-| Parameter | Type                                                                               |
-| --------- | ---------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                 |
+| --------- | ------------------------------------------------------------------------------------ |
 | `result`  | [`FormValidationResult`](/api/rxio-model-angular/interfaces/FormValidationResult.md) |
 
 #### Returns

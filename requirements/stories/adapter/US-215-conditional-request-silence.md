@@ -129,16 +129,16 @@ US-214 AC#10 那条用例的语义已从**「已知症状」**改为**「未配�
 
 ## 验收标准
 
-| #   | 前置条件                                                                | 操作                 | 预期结果                                                                                                               | 状态 |
-| --- | ----------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | `conditionalRequests: true`，配了诊断回调，远端 200 但响应读不到 `ETag` | 一次 `fetchMetadata` | 回调被调用一次，载荷含实体名、请求 URL、`Response.type`                                                                | ✅   |
-| 2   | 同 AC#1，载荷文案                                                       | 读文案               | **不**断言成因；同时点出「远端未发」与「跨源未暴露」两种可能，并指向 `Access-Control-Expose-Headers`                   | ✅   |
-| 3   | `conditionalRequests: true`，**未配**回调，远端读不到 `ETag`            | 一次 `fetchMetadata` | 行为与本故事之前逐字相同：缓存条目被删、正常返回值、不抛、控制台零输出                                                 | ✅   |
-| 4   | `conditionalRequests: false`，配了回调                                  | 一次 `fetchMetadata` | 回调不触发——关着的开关不该产生噪音                                                                                     | ✅   |
-| 5   | 同一缓存 key 连续 N 次都读不到 `ETag`                                   | 连续拉取             | 回调只触发一次；不同 key 各自触发一次                                                                                  | ✅   |
-| 6   | 远端正常发 `ETag`                                                       | 两次 `fetchMetadata` | 回调一次都不触发；304 命中行为不变                                                                                     | ✅   |
-| 7   | 回调自身抛错                                                            | 一次 `fetchMetadata` | 不影响本次请求的结果——诊断通道不得成为新的故障源                                                                       | ✅   |
-| 8   | [dev-rxio-http-e2e](../../../apps/dev-rxio-http-e2e/) 的 AC#10 用例         | 跑 e2e               | 按 D3 更新判词后通过；新增的「配了回调有信号」对照用例通过                                                             | ✅   |
+| #   | 前置条件                                                                | 操作                 | 预期结果                                                                                                                   | 状态 |
+| --- | ----------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | `conditionalRequests: true`，配了诊断回调，远端 200 但响应读不到 `ETag` | 一次 `fetchMetadata` | 回调被调用一次，载荷含实体名、请求 URL、`Response.type`                                                                    | ✅   |
+| 2   | 同 AC#1，载荷文案                                                       | 读文案               | **不**断言成因；同时点出「远端未发」与「跨源未暴露」两种可能，并指向 `Access-Control-Expose-Headers`                       | ✅   |
+| 3   | `conditionalRequests: true`，**未配**回调，远端读不到 `ETag`            | 一次 `fetchMetadata` | 行为与本故事之前逐字相同：缓存条目被删、正常返回值、不抛、控制台零输出                                                     | ✅   |
+| 4   | `conditionalRequests: false`，配了回调                                  | 一次 `fetchMetadata` | 回调不触发——关着的开关不该产生噪音                                                                                         | ✅   |
+| 5   | 同一缓存 key 连续 N 次都读不到 `ETag`                                   | 连续拉取             | 回调只触发一次；不同 key 各自触发一次                                                                                      | ✅   |
+| 6   | 远端正常发 `ETag`                                                       | 两次 `fetchMetadata` | 回调一次都不触发；304 命中行为不变                                                                                         | ✅   |
+| 7   | 回调自身抛错                                                            | 一次 `fetchMetadata` | 不影响本次请求的结果——诊断通道不得成为新的故障源                                                                           | ✅   |
+| 8   | [dev-rxio-http-e2e](../../../apps/dev-rxio-http-e2e/) 的 AC#10 用例     | 跑 e2e               | 按 D3 更新判词后通过；新增的「配了回调有信号」对照用例通过                                                                 | ✅   |
 | 9   | 实现完成                                                                | 跑门禁               | `@aiao/rxio-adapter-http` 覆盖率不回退（见 `pnpm nx test rxio-adapter-http --coverage`）；新导出补 TSDoc 并进 api-baseline | ✅   |
 
 AC#1–#7 由 `packages/rxio-adapter-http` 的单元用例证实（`Tests 350 passed (10 files)`，
@@ -193,8 +193,8 @@ AC#9 的门禁：`lint test build` 全绿，`tsc -p tsconfig.lib.json --noEmit` 
 
 ## 实现文件
 
-| 文件                                                                                                                    | 说明                                                              |
-| ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 文件                                                                                                                        | 说明                                                              |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | [packages/rxio-adapter-http/src/http.interface.ts](../../../packages/rxio-adapter-http/src/http.interface.ts)               | 新增 `HttpEtagUnreadableReport` / `HttpEtagUnreadableHook` 与选项 |
 | [packages/rxio-adapter-http/src/transport.ts](../../../packages/rxio-adapter-http/src/transport.ts)                         | 触发点 `#reportEtagUnreadable` + 文案 + `entityName` 透传         |
 | [packages/rxio-adapter-http/src/conditional-cache.ts](../../../packages/rxio-adapter-http/src/conditional-cache.ts)         | `markEtagUnreadable()`：有界去重表，随 `clear()` 清空             |
@@ -204,7 +204,7 @@ AC#9 的门禁：`lint test build` 全绿，`tsc -p tsconfig.lib.json --noEmit` 
 | [requirements/api-baseline/rxio-adapter-http.json](../../api-baseline/rxio-adapter-http.json)                               | AC#9：两个新导出进基线                                            |
 | [apps/dev-rxio-http/src/app/etag-diagnostics.ts](../../../apps/dev-rxio-http/src/app/etag-diagnostics.ts)                   | 新增：demo 侧诊断收集器（见 US-214 的产物缺陷记录）               |
 | [apps/dev-rxio-http/src/app/demo-config.ts](../../../apps/dev-rxio-http/src/app/demo-config.ts)                             | `resolveDiagnosticsEnabled`：`?diagnostics=1`                     |
-| [apps/dev-rxio-http/src/app/setup_rxio_http.ts](../../../apps/dev-rxio-http/src/app/setup_rxio_http.ts)                         | 按开关装 `onEtagUnreadable`                                       |
+| [apps/dev-rxio-http/src/app/setup_rxio_http.ts](../../../apps/dev-rxio-http/src/app/setup_rxio_http.ts)                     | 按开关装 `onEtagUnreadable`                                       |
 | [apps/dev-rxio-http/src/app/app.ts](../../../apps/dev-rxio-http/src/app/app.ts)                                             | 诊断信号 + 清空联动                                               |
 | [apps/dev-rxio-http/src/app/app.html](../../../apps/dev-rxio-http/src/app/app.html)                                         | 诊断面板；未开启时明说这是默认行为                                |
 | [apps/dev-rxio-http-e2e/src/conditional-requests.spec.ts](../../../apps/dev-rxio-http-e2e/src/conditional-requests.spec.ts) | AC#8：AC#10 判词按 D3 改写 + 新增对照用例                         |

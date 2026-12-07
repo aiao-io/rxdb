@@ -47,11 +47,11 @@ Defined in: [rxio-adapter-http/src/errors.ts:271](https://github.com/aiao-io/rxi
 
 #### Parameters
 
-| Parameter   | Type                                                                                      |
-| ----------- | ----------------------------------------------------------------------------------------- |
+| Parameter   | Type                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------- |
 | `reason`    | [`HttpRequestBuildFailure`](/api/rxio-adapter-http/type-aliases/HttpRequestBuildFailure.md) |
-| `operation` | `string`                                                                                  |
-| `detail`    | `string`                                                                                  |
+| `operation` | `string`                                                                                    |
+| `detail`    | `string`                                                                                    |
 
 #### Returns
 

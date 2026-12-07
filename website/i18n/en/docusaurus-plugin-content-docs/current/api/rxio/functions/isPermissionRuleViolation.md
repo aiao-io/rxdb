@@ -10,8 +10,8 @@ Defined in: [rxio/src/entity/entity-permissions.ts:163](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter   | Type                                                               | Description                                                                                      |
-| ----------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Parameter   | Type                                                                 | Description                                                                                        |
+| ----------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `violation` | [`PermissionViolation`](/api/rxio/interfaces/PermissionViolation.md) | [PermissionDeniedError.violations](/api/rxio/classes/PermissionDeniedError.md#violations) 里的一项 |
 
 ## Returns

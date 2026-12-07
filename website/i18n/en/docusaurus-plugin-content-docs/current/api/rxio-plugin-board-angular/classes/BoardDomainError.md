@@ -20,10 +20,10 @@ Defined in: [rxio-plugin-board/dist/errors.d.ts:12](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type                                                                    |
-| --------- | ----------------------------------------------------------------------- |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
 | `code`    | [`BoardErrorCode`](/api/rxio-plugin-board/type-aliases/BoardErrorCode.md) |
-| `message` | `string`                                                                |
+| `message` | `string`                                                                  |
 
 #### Returns
 

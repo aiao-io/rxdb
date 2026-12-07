@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:430](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type                                                                                                      |
-| --------- | --------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                        |
+| --------- | ----------------------------------------------------------------------------------------------------------- |
 | `report`  | [`HttpChangeFeedNotificationReport`](/api/rxio-adapter-http/interfaces/HttpChangeFeedNotificationReport.md) |
 
 ## Returns

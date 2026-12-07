@@ -10,8 +10,8 @@ Defined in: [connector.ts:1092](https://github.com/aiao-io/rxio/blob/167a80d18ca
 
 ## Parameters
 
-| Parameter  | Type                                                                |
-| ---------- | ------------------------------------------------------------------- |
+| Parameter  | Type                                                                  |
+| ---------- | --------------------------------------------------------------------- |
 | `options?` | [`DevToolsOptions`](/api/rxio-devtools/interfaces/DevToolsOptions.md) |
 
 ## Returns

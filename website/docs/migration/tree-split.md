@@ -68,8 +68,8 @@ Repository 'TreeRepository' not found for entity 'Menu'. 已注册的仓储：Re
 
 三框架的四个树 hook 不再由 `@aiao/rxio-{framework}` 导出：
 
-| 原来                             | 现在                           |
-| :------------------------------- | :----------------------------- |
+| 原来                               | 现在                             |
+| :--------------------------------- | :------------------------------- |
 | `@aiao/rxio-angular` 的四个树 hook | `@aiao/rxio-plugin-tree-angular` |
 | `@aiao/rxio-react` 的四个树 hook   | `@aiao/rxio-plugin-tree-react`   |
 | `@aiao/rxio-vue` 的四个树 hook     | `@aiao/rxio-plugin-tree-vue`     |

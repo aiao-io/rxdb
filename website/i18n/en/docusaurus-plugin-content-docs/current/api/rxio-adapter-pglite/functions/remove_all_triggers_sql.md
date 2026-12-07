@@ -12,8 +12,8 @@ Defined in: [rxio-adapter-pglite/src/table/remove\_trigger\_sql.ts:62](https://g
 
 ## Parameters
 
-| Parameter  | Type                                                                       | Description       |
-| ---------- | -------------------------------------------------------------------------- | ----------------- |
+| Parameter  | Type                                                                         | Description       |
+| ---------- | ---------------------------------------------------------------------------- | ----------------- |
 | `adapter`  | [`RxDBAdapterPGlite`](/api/rxio-adapter-pglite/classes/RxDBAdapterPGlite.md) | PGlite 适配器实例 |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)                  | -                 |
 

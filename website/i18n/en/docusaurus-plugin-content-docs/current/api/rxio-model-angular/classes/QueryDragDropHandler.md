@@ -103,12 +103,12 @@ Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.compon
 
 #### Parameters
 
-| Parameter      | Type                                                                   |
-| -------------- | ---------------------------------------------------------------------- |
-| `targetItemId` | `string`                                                               |
+| Parameter      | Type                                                                     |
+| -------------- | ------------------------------------------------------------------------ |
+| `targetItemId` | `string`                                                                 |
 | `dropMode`     | [`QueryDropMode`](/api/rxio-model-angular/type-aliases/QueryDropMode.md) |
-| `isValid`      | `boolean`                                                              |
-| `depth`        | `number`                                                               |
+| `isValid`      | `boolean`                                                                |
+| `depth`        | `number`                                                                 |
 
 #### Returns
 

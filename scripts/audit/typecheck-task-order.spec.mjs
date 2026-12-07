@@ -34,7 +34,12 @@ test('Angular 模型类型检查必须等引用项目完成类型声明写入', 
     });
     const { dependencies } = JSON.parse(readFileSync(graphPath, 'utf8')).tasks;
     const predecessors = predecessorsOf(dependencies, 'rxio-model-angular:typecheck');
-    const referencedChecks = ['rxio:typecheck', 'rxio-model:typecheck', 'rxio-angular:typecheck', 'rxio-test:typecheck'];
+    const referencedChecks = [
+      'rxio:typecheck',
+      'rxio-model:typecheck',
+      'rxio-angular:typecheck',
+      'rxio-test:typecheck'
+    ];
     assert.deepEqual(
       referencedChecks.filter(task => !predecessors.has(task)),
       []

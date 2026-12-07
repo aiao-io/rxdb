@@ -10,12 +10,12 @@ Defined in: [rxio-plugin-board/dist/drop-resolution.d.ts:46](https://github.com/
 
 ## Parameters
 
-| Parameter | Type                                                                                     |
-| --------- | ---------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------ |
 | `columns` | readonly [`CardDropColumnView`](/api/rxio-plugin-board/interfaces/CardDropColumnView.md)[] |
 | `movedId` | [`UUID`](/api/rxio/type-aliases/UUID.md)                                                   |
-| `x`       | `number`                                                                                 |
-| `y`       | `number`                                                                                 |
+| `x`       | `number`                                                                                   |
+| `y`       | `number`                                                                                   |
 
 ## Returns
 

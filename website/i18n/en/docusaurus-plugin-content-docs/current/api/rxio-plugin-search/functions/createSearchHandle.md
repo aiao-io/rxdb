@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-search/src/core/search-handle.ts:83](https://github.com
 
 ## Parameters
 
-| Parameter | Type                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------- |
 | `opts`    | [`CreateSearchHandleOptions`](/api/rxio-plugin-search/interfaces/CreateSearchHandleOptions.md) |
 
 ## Returns

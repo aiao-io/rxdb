@@ -30,10 +30,10 @@ Defined in: [rxio-plugin-p2p/src/transfer.ts:24](https://github.com/aiao-io/rxio
 
 #### Parameters
 
-| Parameter | Type                                                                  |
-| --------- | --------------------------------------------------------------------- |
+| Parameter | Type                                                                    |
+| --------- | ----------------------------------------------------------------------- |
 | `request` | [`P2PChunkRequest`](/api/rxio-plugin-p2p/interfaces/P2PChunkRequest.md) |
-| `signal`  | `AbortSignal`                                                         |
+| `signal`  | `AbortSignal`                                                           |
 
 #### Returns
 

@@ -67,8 +67,8 @@ await downloadP2PFile({ manifest, sources: [createP2PFilesSource(session, holder
 
 ## Classes
 
-| Class                                                                        | Description                                                             |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Class                                                                          | Description                                                             |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
 | [P2PFileManifestEntity](/api/rxio-plugin-p2p/classes/P2PFileManifestEntity.md) | 经同步复制的 P2P 持有声明；文件字节仍由 P2P 通道传输。                  |
 | [P2PManifestStore](/api/rxio-plugin-p2p/classes/P2PManifestStore.md)           | 本地清单仓库；同步适配器可把 upsert/revoke 调用映射到 RxDB repository。 |
 | [P2PRequestError](/api/rxio-plugin-p2p/classes/P2PRequestError.md)             | 对端拒绝了一次请求。                                                    |
@@ -79,8 +79,8 @@ await downloadP2PFile({ manifest, sources: [createP2PFilesSource(session, holder
 
 ## Interfaces
 
-| Interface                                                                               | Description                                                                               |
-| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Interface                                                                                 | Description                                                                               |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | [P2PByteTransport](/api/rxio-plugin-p2p/interfaces/P2PByteTransport.md)                   | 承载已编码帧的双向字节通道。                                                              |
 | [P2PCall](/api/rxio-plugin-p2p/interfaces/P2PCall.md)                                     | 一次请求的调用内容。                                                                      |
 | [P2PChunkDescriptor](/api/rxio-plugin-p2p/interfaces/P2PChunkDescriptor.md)               | 单个文件块的字节区间。                                                                    |
@@ -114,8 +114,8 @@ await downloadP2PFile({ manifest, sources: [createP2PFilesSource(session, holder
 
 ## Type Aliases
 
-| Type Alias                                                                                | Description                                                          |
-| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Type Alias                                                                                  | Description                                                          |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | [P2PContentLookup](/api/rxio-plugin-p2p/type-aliases/P2PContentLookup.md)                   | 按内容哈希查本端持有的文件；没有时返回 undefined。                   |
 | [P2PDataChannelEvent](/api/rxio-plugin-p2p/type-aliases/P2PDataChannelEvent.md)             | DataChannel 事件名。                                                 |
 | [P2PFrame](/api/rxio-plugin-p2p/type-aliases/P2PFrame.md)                                   | 会话帧：JSON 元数据加二进制负载；只有请求与应答带负载。              |
@@ -128,8 +128,8 @@ await downloadP2PFile({ manifest, sources: [createP2PFilesSource(session, holder
 
 ## Variables
 
-| Variable                                                                                    | Description                                                                                     |
-| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Variable                                                                                      | Description                                                                                     |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | [DEFAULT\_P2P\_CHUNK\_SIZE](/api/rxio-plugin-p2p/variables/DEFAULT_P2P_CHUNK_SIZE.md)         | 默认 48 KiB：一块加帧元数据放得进一条 64 KiB 的 DataChannel 消息，不必分片。                    |
 | [MAX\_P2P\_CHUNK\_SIZE](/api/rxio-plugin-p2p/variables/MAX_P2P_CHUNK_SIZE.md)                 | 清单允许的最大块大小，等于会话帧的负载上限；超过 DataChannel 单条消息上限的块由传输层分片发送。 |
 | [P2P\_FILE\_MANIFEST\_ENTITY](/api/rxio-plugin-p2p/variables/P2P_FILE_MANIFEST_ENTITY.md)     | 同步层使用的文件清单实体名。                                                                    |
@@ -140,8 +140,8 @@ await downloadP2PFile({ manifest, sources: [createP2PFilesSource(session, holder
 
 ## Functions
 
-| Function                                                                                                 | Description                                                                                 |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Function                                                                                                   | Description                                                                                 |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | [createAuthenticatedP2PFileManifest](/api/rxio-plugin-p2p/functions/createAuthenticatedP2PFileManifest.md) | 从已经认证的主体创建带持有声明的文件清单。                                                  |
 | [createChunkRequestHandler](/api/rxio-plugin-p2p/functions/createChunkRequestHandler.md)                   | 建立只服务本清单内容的块请求处理器。                                                        |
 | [createLocalManifestDiscovery](/api/rxio-plugin-p2p/functions/createLocalManifestDiscovery.md)             | 由本地清单仓库创建离线可用的发现实现。                                                      |

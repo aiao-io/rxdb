@@ -20,17 +20,17 @@ Defined in: [rxio-adapter-sqlite-core/src/entity/inserts\_sql.ts:36](https://git
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter     | Type                                                                               |
-| ------------- | ---------------------------------------------------------------------------------- |
+| Parameter     | Type                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------ |
 | `metadata`    | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                         |
 | `tableSet`    | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)                          |
-| `entities`    | `InstanceType`&lt;`T`&gt;[]                                                        |
+| `entities`    | `InstanceType`&lt;`T`&gt;[]                                                          |
 | `context?`    | [`RxDBContext`](/api/rxio/interfaces/RxDBContext.md)                                 |
 | `encryption?` | [`EncryptionContext`](/api/rxio-adapter-sqlite-core/interfaces/EncryptionContext.md) |
 | `options?`    | [`InsertsSqlOptions`](/api/rxio-adapter-sqlite-core/interfaces/InsertsSqlOptions.md) |

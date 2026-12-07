@@ -29,8 +29,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-facade.ts:17
 
 #### Parameters
 
-| Parameter    | Type                                                                           | Description                                                              |
-| ------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Parameter    | Type                                                                             | Description                                                              |
+| ------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `rxdb`       | [`RxDB`](/api/rxio/classes/RxDB.md)                                              | 宿主实例；整个门面只持有它这一个引用                                     |
 | `worktrees?` | [`WorktreeOptions`](/api/rxio-plugin-working-tree/interfaces/WorktreeOptions.md) | 插件的 `worktrees` 选项，交给 [WorkingTreeManager.checkouts](#checkouts) |
 
@@ -138,9 +138,9 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-facade.ts:34
 
 #### Parameters
 
-| Parameter | Type                                                                       | Description                                                                                                     |
-| --------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `message` | `string`                                                                   | 提交消息                                                                                                        |
+| Parameter | Type                                                                         | Description                                                                                                       |
+| --------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `message` | `string`                                                                     | 提交消息                                                                                                          |
 | `options` | [`CommitOptions`](/api/rxio-plugin-working-tree/interfaces/CommitOptions.md) | 见 [CommitOptions](/api/rxio-plugin-working-tree/interfaces/CommitOptions.md)；三个捕获位与作者、操作 id 全部必填 |
 
 #### Returns
@@ -270,8 +270,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-facade.ts:31
 
 #### Parameters
 
-| Parameter  | Type                                                                                         | Description                    |
-| ---------- | -------------------------------------------------------------------------------------------- | ------------------------------ |
+| Parameter  | Type                                                                                           | Description                    |
+| ---------- | ---------------------------------------------------------------------------------------------- | ------------------------------ |
 | `options?` | [`WorkingTreeDiffOptions`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) | 粒度、实体过滤与分页；全部可选 |
 
 #### Returns
@@ -306,8 +306,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-facade.ts:36
 
 #### Parameters
 
-| Parameter | Type                                                                                         | Description                                                                                                           |
-| --------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                           | Description                                                                                                             |
+| --------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`WorkingTreeCredentials`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeCredentials.md) | 见 [WorkingTreeDiscardOptions](/api/rxio-plugin-working-tree/type-aliases/WorkingTreeDiscardOptions.md)；三个捕获位必填 |
 
 #### Returns
@@ -455,8 +455,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-facade.ts:38
 
 #### Parameters
 
-| Parameter  | Type                                                                             | Description                          |
-| ---------- | -------------------------------------------------------------------------------- | ------------------------------------ |
+| Parameter  | Type                                                                               | Description                          |
+| ---------- | ---------------------------------------------------------------------------------- | ------------------------------------ |
 | `options?` | [`CommitLogOptions`](/api/rxio-plugin-working-tree/interfaces/CommitLogOptions.md) | 条数上限、时间窗与实体过滤；全部可选 |
 
 #### Returns
@@ -497,8 +497,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-facade.ts:42
 
 #### Parameters
 
-| Parameter | Type                                                                                             | Description                                                                                                                     |
-| --------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                               | Description                                                                                                                       |
+| --------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `target`  | [`WorkingTreeRestoreTarget`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) | 见 [WorkingTreeRestoreTarget](/api/rxio-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md)；`entities` 缺省即整个 commit |
 | `options` | [`WorkingTreeCredentials`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeCredentials.md)     | 见 [WorkingTreeRestoreOptions](/api/rxio-plugin-working-tree/type-aliases/WorkingTreeRestoreOptions.md)；三个捕获位必填           |
 

@@ -10,10 +10,10 @@ Defined in: [rxio-adapter-sqlite-core/src/query/query\_sql.utils.ts:636](https:/
 
 ## Parameters
 
-| Parameter           | Type                                                                                         | Default value     | Description                                         |
-| ------------------- | -------------------------------------------------------------------------------------------- | ----------------- | --------------------------------------------------- |
-| `rule`              | `QueryRule`                                                                                  | `undefined`       | 规则对象                                            |
-| `fieldAliasMap`     | `Map`&lt;`string`, `string`&gt;                                                              | `undefined`       | 字段别名映射                                        |
+| Parameter           | Type                                                                                           | Default value     | Description                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------- | ----------------- | --------------------------------------------------- |
+| `rule`              | `QueryRule`                                                                                    | `undefined`       | 规则对象                                            |
+| `fieldAliasMap`     | `Map`&lt;`string`, `string`&gt;                                                                | `undefined`       | 字段别名映射                                        |
 | `entityMetadata?`   | `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt;           | `undefined`       | 实体元数据                                          |
 | `adapter?`          | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)      | `undefined`       | SQLite 适配器实例（可选，用于 EXISTS 查询）         |
 | `buildRuleGroupFn?` | [`BuildRuleGroupFn`](/api/rxio-adapter-sqlite-core/type-aliases/BuildRuleGroupFn.md)           | `undefined`       | buildRuleGroup 函数引用（可选，用于 EXISTS 子查询） |

@@ -49,12 +49,12 @@ Defined in: [rxio/src/RxDBError.ts:402](https://github.com/aiao-io/rxio/blob/167
 
 #### Parameters
 
-| Parameter    | Type                                                                                | Description                                                                                                       |
-| ------------ | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `entity`     | `string`                                                                            | 违反约束的实体名（元数据里的 `name`）                                                                             |
-| `constraint` | `string`                                                                            | 约束名（`ex_` 起头的确定性名）                                                                                    |
-| `ranges`     | readonly [`ExclusionRangeConflict`](/api/rxio/interfaces/ExclusionRangeConflict.md)[] | 逐维的双方区间；后端没有回报冲突键时为空                                                                          |
-| `cause?`     | `unknown`                                                                           | 适配器抛出的原始违约错误（仓库 `cause` 惯例，见 [RxDBPartialSyncError](/api/rxio/classes/RxDBPartialSyncError.md)） |
+| Parameter    | Type                                                                                  | Description                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `entity`     | `string`                                                                              | 违反约束的实体名（元数据里的 `name`）                                                                               |
+| `constraint` | `string`                                                                              | 约束名（`ex_` 起头的确定性名）                                                                                      |
+| `ranges`     | readonly [`ExclusionRangeConflict`](/api/rxio/interfaces/ExclusionRangeConflict.md)[] | 逐维的双方区间；后端没有回报冲突键时为空                                                                            |
+| `cause?`     | `unknown`                                                                             | 适配器抛出的原始违约错误（仓库 `cause` 惯例，见 [RxDBPartialSyncError](/api/rxio/classes/RxDBPartialSyncError.md)） |
 
 #### Returns
 

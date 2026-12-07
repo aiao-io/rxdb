@@ -11,8 +11,8 @@ Defined in: [rxio/src/system/exclusion-write-order.ts:103](https://github.com/ai
 
 ## Parameters
 
-| Parameter  | Type                                                                   | Description                |
-| ---------- | ---------------------------------------------------------------------- | -------------------------- |
+| Parameter  | Type                                                                     | Description                |
+| ---------- | ------------------------------------------------------------------------ | -------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)             | 实体元数据                 |
 | `change`   | [`ExclusionUpdateChange`](/api/rxio/interfaces/ExclusionUpdateChange.md) | 更新的新旧值（属性名为键） |
 

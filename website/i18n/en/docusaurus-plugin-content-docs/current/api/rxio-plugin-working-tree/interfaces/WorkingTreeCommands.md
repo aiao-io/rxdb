@@ -48,9 +48,9 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-commands.ts:
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
-| `message` | `string`                                                                   |
+| Parameter | Type                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
+| `message` | `string`                                                                     |
 | `options` | [`CommitOptions`](/api/rxio-plugin-working-tree/interfaces/CommitOptions.md) |
 
 #### Returns
@@ -116,8 +116,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-commands.ts:
 
 #### Parameters
 
-| Parameter  | Type                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------- |
 | `options?` | [`WorkingTreeDiffOptions`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) |
 
 #### Returns
@@ -138,8 +138,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-commands.ts:
 
 #### Parameters
 
-| Parameter | Type                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------- |
 | `options` | [`WorkingTreeCredentials`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeCredentials.md) |
 
 #### Returns
@@ -208,8 +208,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-commands.ts:
 
 #### Parameters
 
-| Parameter  | Type                                                                             |
-| ---------- | -------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                               |
+| ---------- | ---------------------------------------------------------------------------------- |
 | `options?` | [`CommitLogOptions`](/api/rxio-plugin-working-tree/interfaces/CommitLogOptions.md) |
 
 #### Returns
@@ -230,8 +230,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-commands.ts:
 
 #### Parameters
 
-| Parameter | Type                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------ |
+| Parameter | Type                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------- |
 | `target`  | [`WorkingTreeRestoreTarget`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) |
 | `options` | [`WorkingTreeCredentials`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeCredentials.md)     |
 
@@ -289,9 +289,9 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-commands.ts:
 
 #### Parameters
 
-| Parameter  | Type                                                                                     |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| `branchId` | `string`                                                                                 |
+| Parameter  | Type                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| `branchId` | `string`                                                                                   |
 | `options?` | [`RxDBBranchSwitchPreconditions`](/api/rxio/type-aliases/RxDBBranchSwitchPreconditions.md) |
 
 #### Returns

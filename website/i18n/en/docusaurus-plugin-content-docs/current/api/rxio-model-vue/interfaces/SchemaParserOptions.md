@@ -55,8 +55,8 @@ Defined in: [rxio-model/dist/query-builder/services/schema-parser.service.d.ts:3
 
 #### Parameters
 
-| Parameter | Type                                                             |
-| --------- | ---------------------------------------------------------------- |
+| Parameter | Type                                                               |
+| --------- | ------------------------------------------------------------------ |
 | `field`   | [`FieldMetadata`](/api/rxio-model-vue/interfaces/FieldMetadata.md) |
 
 #### Returns

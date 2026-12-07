@@ -124,15 +124,15 @@ INVEST 检查清单:
 
 9 条 AC 全部通过。证据落点：
 
-| AC       | 证据                                                                                                                                                                         |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC       | 证据                                                                                                                                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | #1 #3 #5 | `apps/dev-rxio-electron-e2e/src/storage-persistence.spec.ts` —— 打包产物真实重启 / 整目录拷贝 / SIGKILL 三段；与既有 9 条 smoke + SQLite 持久化用例合计 11/11 绿               |
 | #2       | `packages/rxio-plugin-storage/src/__tests__/backend-parity.spec.ts` —— 15 组行为 × 2 后端 = 30 用例，测试体不知道自己跑在哪个后端上，无跳过项                                  |
 | #4       | `packages/rxio-adapter-electron/src/__tests__/electron-file-host.spec.ts` 的恶意路径矩阵 + 存储根外零写入断言                                                                  |
 | #6       | `packages/rxio-plugin-storage/src/__tests__/desktop-failure.spec.ts` —— 故障注入在**传输层**，host 与磁盘都是真的，补偿路径发出的 `writeAbort` / `remove` 走真实实现           |
-| #7       | 同 `electron-file-host.spec.ts` 的锁仲裁段：两个独立 session（等价于两个窗口）在同一路径上串行、共享锁并发、无关锁名不互相阻塞、session 关闭释放持有与排队中的锁             |
+| #7       | 同 `electron-file-host.spec.ts` 的锁仲裁段：两个独立 session（等价于两个窗口）在同一路径上串行、共享锁并发、无关锁名不互相阻塞、session 关闭释放持有与排队中的锁               |
 | #8       | `public-api.spec.ts` 的 import 图断言（以每个 renderer 入口为图根，含 `desktop.ts`）+ `requirements/api-baseline/rxio-plugin-storage.json` 的子路径入口快照 + 浏览器套件 20/20 |
-| #9       | `desktop-filesystem.spec.ts` 的 `adapter_mismatch` 两例                                                                                                                      |
+| #9       | `desktop-filesystem.spec.ts` 的 `adapter_mismatch` 两例                                                                                                                        |
 
 包级门禁：`rxio-plugin-storage` node 侧 200/200 绿、语句覆盖率 92.3%（门槛 90%），browser 侧 20/20 绿，两包 lint 零警告。
 

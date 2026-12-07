@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-p2p/src/session/frame.ts:124](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
+| Parameter | Type                                                        |
+| --------- | ----------------------------------------------------------- |
 | `frame`   | [`P2PFrame`](/api/rxio-plugin-p2p/type-aliases/P2PFrame.md) |
 
 ## Returns

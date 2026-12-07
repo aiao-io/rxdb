@@ -12,11 +12,11 @@ Defined in: [rxio/src/sync-contract/sync-record-utils.ts:76](https://github.com/
 
 ## Parameters
 
-| Parameter   | Type                                                               | Description      |
-| ----------- | ------------------------------------------------------------------ | ---------------- |
+| Parameter   | Type                                                                 | Description      |
+| ----------- | -------------------------------------------------------------------- | ---------------- |
 | `rxdb`      | [`RxDB`](/api/rxio/classes/RxDB.md)                                  | RxDB 实例        |
-| `namespace` | `string`                                                           | 命名空间         |
-| `entity`    | `string`                                                           | 实体名           |
+| `namespace` | `string`                                                             | 命名空间         |
+| `entity`    | `string`                                                             | 实体名           |
 | `syncType`  | [`RepositorySyncType`](/api/rxio/type-aliases/RepositorySyncType.md) | 已解析的同步类型 |
 
 ## Returns

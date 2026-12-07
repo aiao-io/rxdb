@@ -10,10 +10,10 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:72](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter  | Type                                                       |
-| ---------- | ---------------------------------------------------------- |
+| Parameter  | Type                                                         |
+| ---------- | ------------------------------------------------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) |
-| `field`    | `string`                                                   |
+| `field`    | `string`                                                     |
 
 ## Returns
 

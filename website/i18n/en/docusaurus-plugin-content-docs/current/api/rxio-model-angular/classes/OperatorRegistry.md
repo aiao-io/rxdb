@@ -17,8 +17,8 @@ Defined in: [rxio-model/dist/query-builder/services/operator-registry.service.d.
 
 #### Parameters
 
-| Parameter  | Type                                                                                     | Description          |
-| ---------- | ---------------------------------------------------------------------------------------- | -------------------- |
+| Parameter  | Type                                                                                       | Description          |
+| ---------- | ------------------------------------------------------------------------------------------ | -------------------- |
 | `options?` | [`OperatorRegistryOptions`](/api/rxio-model-angular/interfaces/OperatorRegistryOptions.md) | 初始注册的操作符集合 |
 
 #### Returns
@@ -73,8 +73,8 @@ Defined in: [rxio-model/dist/query-builder/services/operator-registry.service.d.
 
 #### Parameters
 
-| Parameter | Type                                                                 | Description |
-| --------- | -------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                   | Description |
+| --------- | ---------------------------------------------------------------------- | ----------- |
 | `key`     | [`OperatorName`](/api/rxio-model-angular/type-aliases/OperatorName.md) | 操作符键值  |
 
 #### Returns
@@ -115,8 +115,8 @@ Defined in: [rxio-model/dist/query-builder/services/operator-registry.service.d.
 
 #### Parameters
 
-| Parameter | Type                                                                 | Description |
-| --------- | -------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                   | Description |
+| --------- | ---------------------------------------------------------------------- | ----------- |
 | `field`   | [`FieldMetadata`](/api/rxio-model-angular/interfaces/FieldMetadata.md) | 字段元数据  |
 
 #### Returns
@@ -139,8 +139,8 @@ Defined in: [rxio-model/dist/query-builder/services/operator-registry.service.d.
 
 #### Parameters
 
-| Parameter   | Type                                                                 | Description |
-| ----------- | -------------------------------------------------------------------- | ----------- |
+| Parameter   | Type                                                                   | Description |
+| ----------- | ---------------------------------------------------------------------- | ----------- |
 | `fieldType` | [`PropertyType`](/api/rxio-model-angular/type-aliases/PropertyType.md) | 字段类型    |
 
 #### Returns
@@ -170,8 +170,8 @@ Defined in: [rxio-model/dist/query-builder/services/operator-registry.service.d.
 
 #### Parameters
 
-| Parameter     | Type                                                                 | Description |
-| ------------- | -------------------------------------------------------------------- | ----------- |
+| Parameter     | Type                                                                   | Description |
+| ------------- | ---------------------------------------------------------------------- | ----------- |
 | `operatorKey` | [`OperatorName`](/api/rxio-model-angular/type-aliases/OperatorName.md) | 操作符键值  |
 
 #### Returns
@@ -194,8 +194,8 @@ Defined in: [rxio-model/dist/query-builder/services/operator-registry.service.d.
 
 #### Parameters
 
-| Parameter     | Type                                                                 | Description |
-| ------------- | -------------------------------------------------------------------- | ----------- |
+| Parameter     | Type                                                                   | Description |
+| ------------- | ---------------------------------------------------------------------- | ----------- |
 | `operatorKey` | [`OperatorName`](/api/rxio-model-angular/type-aliases/OperatorName.md) | 操作符键值  |
 | `field`       | [`FieldMetadata`](/api/rxio-model-angular/interfaces/FieldMetadata.md) | 字段元数据  |
 
@@ -219,8 +219,8 @@ Defined in: [rxio-model/dist/query-builder/services/operator-registry.service.d.
 
 #### Parameters
 
-| Parameter     | Type                                                                 | Description |
-| ------------- | -------------------------------------------------------------------- | ----------- |
+| Parameter     | Type                                                                   | Description |
+| ------------- | ---------------------------------------------------------------------- | ----------- |
 | `operatorKey` | [`OperatorName`](/api/rxio-model-angular/type-aliases/OperatorName.md) | 操作符键值  |
 | `fieldType`   | [`PropertyType`](/api/rxio-model-angular/type-aliases/PropertyType.md) | 字段类型    |
 
@@ -244,8 +244,8 @@ Defined in: [rxio-model/dist/query-builder/services/operator-registry.service.d.
 
 #### Parameters
 
-| Parameter  | Type                                                                           | Description |
-| ---------- | ------------------------------------------------------------------------------ | ----------- |
+| Parameter  | Type                                                                             | Description |
+| ---------- | -------------------------------------------------------------------------------- | ----------- |
 | `operator` | [`OperatorDefinition`](/api/rxio-model-angular/interfaces/OperatorDefinition.md) | 操作符定义  |
 
 #### Returns
@@ -277,8 +277,8 @@ Defined in: [rxio-model/dist/query-builder/services/operator-registry.service.d.
 
 #### Parameters
 
-| Parameter   | Type                                                                             | Description    |
-| ----------- | -------------------------------------------------------------------------------- | -------------- |
+| Parameter   | Type                                                                               | Description    |
+| ----------- | ---------------------------------------------------------------------------------- | -------------- |
 | `operators` | [`OperatorDefinition`](/api/rxio-model-angular/interfaces/OperatorDefinition.md)[] | 操作符定义数组 |
 
 #### Returns
@@ -315,8 +315,8 @@ Defined in: [rxio-model/dist/query-builder/services/operator-registry.service.d.
 
 #### Parameters
 
-| Parameter | Type                                                                 | Description |
-| --------- | -------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                   | Description |
+| --------- | ---------------------------------------------------------------------- | ----------- |
 | `key`     | [`OperatorName`](/api/rxio-model-angular/type-aliases/OperatorName.md) | 操作符键值  |
 
 #### Returns

@@ -35,7 +35,7 @@
  */
 
 import type { EntityManager, EntityMetadata } from '@aiao/rxio';
-import { getEntityMetadata, PropertyType, RXIO_CHANGE_VALUE_ENVELOPE_KEY, RxDB, SyncType } from '@aiao/rxio';
+import { getEntityMetadata, PropertyType, RxDB, RXIO_CHANGE_VALUE_ENVELOPE_KEY, SyncType } from '@aiao/rxio';
 import { describe, expect, it } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint, computeCommitContentFingerprint } from '../../commit/change-unit.js';

@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:314](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------- |
 | `report`  | [`HttpEtagUnreadableReport`](/api/rxio-adapter-http/interfaces/HttpEtagUnreadableReport.md) |
 
 ## Returns

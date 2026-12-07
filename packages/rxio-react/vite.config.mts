@@ -116,7 +116,8 @@ export default defineConfig(() => ({
     reporters: ['default'],
     coverage: {
       // Node / browser 两个 project 并行时不能共用 coverage 产物（Vitest 的 .tmp 会互相删除）
-      reportsDirectory: isBrowserTest ? '../../coverage/packages/rxio-react-browser' : '../../coverage/packages/rxio-react',
+      reportsDirectory:
+        isBrowserTest ? '../../coverage/packages/rxio-react-browser' : '../../coverage/packages/rxio-react',
       provider: 'v8' as const,
       reporter: ['text', 'json-summary', 'json', 'lcovonly', 'html']
     }

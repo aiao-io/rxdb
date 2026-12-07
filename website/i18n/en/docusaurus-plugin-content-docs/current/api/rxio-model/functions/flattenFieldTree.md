@@ -10,11 +10,11 @@ Defined in: [rxio-model/src/query-builder/utils/field-tree.ts:263](https://githu
 
 ## Parameters
 
-| Parameter    | Type                                                           | Default value | Description              |
-| ------------ | -------------------------------------------------------------- | ------------- | ------------------------ |
+| Parameter    | Type                                                             | Default value | Description              |
+| ------------ | ---------------------------------------------------------------- | ------------- | ------------------------ |
 | `nodes`      | [`FieldTreeNode`](/api/rxio-model/interfaces/FieldTreeNode.md)[] | `undefined`   | 字段树节点               |
-| `separator?` | `string`                                                       | `' › '`       | 层级分隔符（默认 ' › '） |
-| `prefix?`    | `string`                                                       | `''`          | 前缀路径（递归用）       |
+| `separator?` | `string`                                                         | `' › '`       | 层级分隔符（默认 ' › '） |
+| `prefix?`    | `string`                                                         | `''`          | 前缀路径（递归用）       |
 
 ## Returns
 

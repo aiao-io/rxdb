@@ -51,10 +51,10 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/write-entry.ts:346](https
 
 #### Parameters
 
-| Parameter         | Type                                                                                                  | Description                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Parameter         | Type                                                                                                    | Description                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `row`             | [`WorkingTreeEntryRow`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeEntryRow.md) \| `undefined` | 折叠后的行；`undefined` 表示**删除**该实体的单元（净无变化） |
-| `entryCountDelta` | `number`                                                                                              | 与 `row` 同来自一次折叠，原样转交                            |
+| `entryCountDelta` | `number`                                                                                                | 与 `row` 同来自一次折叠，原样转交                            |
 
 #### Returns
 
@@ -97,8 +97,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/write-entry.ts:338](https
 
 #### Parameters
 
-| Parameter | Type                                                                                   | Description    |
-| --------- | -------------------------------------------------------------------------------------- | -------------- |
+| Parameter | Type                                                                                     | Description    |
+| --------- | ---------------------------------------------------------------------------------------- | -------------- |
 | `key`     | [`WorkingTreeEntryKey`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeEntryKey.md) | 实体身份三元组 |
 
 #### Returns

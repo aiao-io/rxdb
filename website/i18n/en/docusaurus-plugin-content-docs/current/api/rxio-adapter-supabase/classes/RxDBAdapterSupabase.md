@@ -40,8 +40,8 @@ Defined in: [rxio-adapter-supabase/src/RxDBAdapterSupabase.ts:202](https://githu
 
 #### Parameters
 
-| Parameter | Type                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md)                                                         |
 | `options` | [`SupabaseAdapterOptions`](/api/rxio-adapter-supabase/interfaces/SupabaseAdapterOptions.md) |
 
@@ -331,10 +331,10 @@ Defined in: [rxio-adapter-supabase/src/RxDBAdapterSupabase.ts:698](https://githu
 
 #### Parameters
 
-| Parameter   | Type                                                                                                         | Description                                                 |
-| ----------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| Parameter   | Type                                                                                                           | Description                                                 |
+| ----------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | `probes`    | readonly [`SupabasePendingChangeProbe`](/api/rxio-adapter-supabase/interfaces/SupabasePendingChangeProbe.md)[] | 探针：实体（分区实体细到一个区）、游标与本库推上去的远端 id |
-| `branchIds` | readonly `string`[]                                                                                          | 只数这些分支，与拉取同口径                                  |
+| `branchIds` | readonly `string`[]                                                                                            | 只数这些分支，与拉取同口径                                  |
 
 #### Returns
 
@@ -394,9 +394,9 @@ Defined in: [rxio-adapter-supabase/src/RxDBAdapterSupabase.ts:1167](https://gith
 
 #### Parameters
 
-| Parameter     | Type                                                              | Description |
-| ------------- | ----------------------------------------------------------------- | ----------- |
-| `entityName`  | `string`                                                          | 实体名称    |
+| Parameter     | Type                                                                | Description |
+| ------------- | ------------------------------------------------------------------- | ----------- |
+| `entityName`  | `string`                                                            | 实体名称    |
 | `queryFilter` | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | -           |
 
 #### Returns
@@ -644,16 +644,16 @@ Defined in: [rxio-adapter-supabase/src/RxDBAdapterSupabase.ts:613](https://githu
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter    | Type                                                                                                  | Description                                                              |
-| ------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `EntityType` | `T`                                                                                                   | 实体类                                                                   |
-| `entityId`   | `string` \| `number`                                                                                  | 行 id                                                                    |
+| Parameter    | Type                                                                                                    | Description                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `EntityType` | `T`                                                                                                     | 实体类                                                                   |
+| `entityId`   | `string` \| `number`                                                                                    | 行 id                                                                    |
 | `options?`   | [`SupabaseEntityHistoryOptions`](/api/rxio-adapter-supabase/interfaces/SupabaseEntityHistoryOptions.md) | 分页：`afterId` 传上一页最后一条的 `id`，`limit` 一页最多几条（1～1000） |
 
 #### Returns
@@ -760,9 +760,9 @@ Defined in: [rxio-adapter-supabase/src/RxDBAdapterSupabase.ts:394](https://githu
 
 #### Type Parameters
 
-| Type Parameter                                                                                              | Default type                                                  |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)            | -                                                             |
+| Type Parameter                                                                                                | Default type                                                    |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)            | -                                                               |
 | <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](/api/rxio/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rxio/interfaces/IRepository.md)&lt;`T`&gt; |
 
 #### Parameters
@@ -802,8 +802,8 @@ Defined in: [rxio-adapter-supabase/src/RxDBAdapterSupabase.ts:415](https://githu
 
 #### Parameters
 
-| Parameter    | Type                                               |
-| ------------ | -------------------------------------------------- |
+| Parameter    | Type                                                 |
+| ------------ | ---------------------------------------------------- |
 | `EntityType` | [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Returns
@@ -843,10 +843,10 @@ Defined in: [rxio-adapter-supabase/src/RxDBAdapterSupabase.ts:971](https://githu
 
 #### Parameters
 
-| Parameter   | Type                                                                 | Description                                                                               |
-| ----------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Parameter   | Type                                                                   | Description                                                                               |
+| ----------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `actions`   | [`SwitchVersionActions`](/api/rxio/interfaces/SwitchVersionActions.md) | 压缩后的变更操作集合                                                                      |
-| `branchId?` | `string`                                                             | 分支 ID                                                                                   |
+| `branchId?` | `string`                                                               | 分支 ID                                                                                   |
 | `changes?`  | [`IRxDBChange`](/api/rxio/interfaces/IRxDBChange.md)[]                 | 完整的原始变更记录（可选，用于保留完整历史）                                              |
 | `options?`  | [`RemoteMergeOptions`](/api/rxio/interfaces/RemoteMergeOptions.md)     | 外键成环时先写空、再补写的外键（US-038），换成 `p_deferred_columns` 发给 `rxdb_mutations` |
 
@@ -887,14 +887,14 @@ Defined in: [rxio-adapter-supabase/src/RxDBAdapterSupabase.ts:353](https://githu
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                    |
-| --------- | ----------------------------------------------------------------------- |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
 | `options` | [`RxDBMutationsMap`](/api/rxio/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; |
 
 #### Returns
@@ -955,15 +955,15 @@ Defined in: [rxio-adapter-supabase/src/RxDBAdapterSupabase.ts:849](https://githu
 
 #### Parameters
 
-| Parameter   | Type                                                              | Description                              |
-| ----------- | ----------------------------------------------------------------- | ---------------------------------------- |
-| `sinceId`   | `number`                                                          | 游标：只返回 id 大于它的日志             |
-| `limit`     | `number`                                                          | 最多返回条数                             |
-| `namespace` | `string`                                                          | 实体命名空间                             |
-| `entity`    | `string`                                                          | 实体名                                   |
-| `bucket`    | `string`                                                          | 调用者可读的分区                         |
+| Parameter   | Type                                                                | Description                              |
+| ----------- | ------------------------------------------------------------------- | ---------------------------------------- |
+| `sinceId`   | `number`                                                            | 游标：只返回 id 大于它的日志             |
+| `limit`     | `number`                                                            | 最多返回条数                             |
+| `namespace` | `string`                                                            | 实体命名空间                             |
+| `entity`    | `string`                                                            | 实体名                                   |
+| `bucket`    | `string`                                                            | 调用者可读的分区                         |
 | `filter?`   | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | 实体同步规则；不再匹配的行以 DELETE 返回 |
-| `branchId?` | `string`                                                          | 只拉这个分支；不传时不按分支过滤         |
+| `branchId?` | `string`                                                            | 只拉这个分支；不传时不按分支过滤         |
 
 #### Returns
 
@@ -996,14 +996,14 @@ Defined in: [rxio-adapter-supabase/src/RxDBAdapterSupabase.ts:811](https://githu
 
 #### Parameters
 
-| Parameter   | Type                                                                                | Description                                              |
-| ----------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `namespace` | `string`                                                                            | 实体命名空间                                             |
-| `entity`    | `string`                                                                            | 实体名                                                   |
-| `bucket`    | `string`                                                                            | 调用者可读的分区                                         |
+| Parameter   | Type                                                                                  | Description                                              |
+| ----------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `namespace` | `string`                                                                              | 实体命名空间                                             |
+| `entity`    | `string`                                                                              | 实体名                                                   |
+| `bucket`    | `string`                                                                              | 调用者可读的分区                                         |
 | `filter`    | \| [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)&lt;`unknown`&gt; \| `undefined` | 实体同步规则，只能在分区内缩小范围                       |
-| `afterId`   | `string` \| `null`                                                                  | 上一页最后一行的 id（`String(row.id)`）；第一页传 `null` |
-| `limit`     | `number`                                                                            | 每页行数                                                 |
+| `afterId`   | `string` \| `null`                                                                    | 上一页最后一行的 id（`String(row.id)`）；第一页传 `null` |
+| `limit`     | `number`                                                                              | 每页行数                                                 |
 
 #### Returns
 
@@ -1039,13 +1039,13 @@ Defined in: [rxio-adapter-supabase/src/RxDBAdapterSupabase.ts:458](https://githu
 
 #### Parameters
 
-| Parameter           | Type                                                              | Default value | Description                                      |
-| ------------------- | ----------------------------------------------------------------- | ------------- | ------------------------------------------------ |
-| `sinceId`           | `number`                                                          | `undefined`   | 拉取此 ID 之后的变更（不包含该 ID）              |
-| `limit?`            | `number`                                                          | `1000`        | 最大拉取数量                                     |
-| `repositoryFilter?` | `string`[]                                                        | `undefined`   | 可选的实体过滤列表（用于 repository-level sync） |
+| Parameter           | Type                                                                | Default value | Description                                      |
+| ------------------- | ------------------------------------------------------------------- | ------------- | ------------------------------------------------ |
+| `sinceId`           | `number`                                                            | `undefined`   | 拉取此 ID 之后的变更（不包含该 ID）              |
+| `limit?`            | `number`                                                            | `1000`        | 最大拉取数量                                     |
+| `repositoryFilter?` | `string`[]                                                          | `undefined`   | 可选的实体过滤列表（用于 repository-level sync） |
 | `filter?`           | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | `undefined`   | 可选的行级过滤条件（用于 SyncType.Filter）       |
-| `branchId?`         | `string`                                                          | `undefined`   | -                                                |
+| `branchId?`         | `string`                                                            | `undefined`   | -                                                |
 
 #### Returns
 
@@ -1091,11 +1091,11 @@ Defined in: [rxio-adapter-supabase/src/RxDBAdapterSupabase.ts:1044](https://gith
 
 #### Parameters
 
-| Parameter    | Type                                                           | Default value |
-| ------------ | -------------------------------------------------------------- | ------------- |
+| Parameter    | Type                                                             | Default value |
+| ------------ | ---------------------------------------------------------------- | ------------- |
 | `requests`   | [`PullBatchRequest`](/api/rxio/interfaces/PullBatchRequest.md)[] | `undefined`   |
-| `limit?`     | `number`                                                       | `1000`        |
-| `branchIds?` | `string`[]                                                     | `undefined`   |
+| `limit?`     | `number`                                                         | `1000`        |
+| `branchIds?` | `string`[]                                                       | `undefined`   |
 
 #### Returns
 
@@ -1149,8 +1149,8 @@ Defined in: [rxio-adapter-supabase/src/RxDBAdapterSupabase.ts:338](https://githu
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -1179,15 +1179,15 @@ Defined in: [rxio/dist/rxio-adapter.d.ts:354](https://github.com/aiao-io/rxio/bl
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                                                             |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](/api/rxio/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rxio/type-aliases/EntityType.md)&gt; |
 
 #### Parameters
 
-| Parameter         | Type                                                                                                                      |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `repositoryName`  | `string`                                                                                                                  |
+| Parameter         | Type                                                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `repositoryName`  | `string`                                                                                                                    |
 | `RepositoryClass` | [`AdapterRepositoryConstructor`](/api/rxio/type-aliases/AdapterRepositoryConstructor.md)&lt;`RxDBAdapterSupabase`, `RT`&gt; |
 
 #### Returns
@@ -1212,8 +1212,8 @@ Defined in: [rxio-adapter-supabase/src/RxDBAdapterSupabase.ts:327](https://githu
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-5"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters

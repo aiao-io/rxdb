@@ -13,8 +13,8 @@ Defined in: [rxio-adapter-miniprogram/src/host.ts:161](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type                                                                                     |
-| --------- | ---------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------ |
 | `wechat`  | [`MiniProgramWechatApi`](/api/rxio-adapter-miniprogram/interfaces/MiniProgramWechatApi.md) |
 
 ## Returns

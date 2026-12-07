@@ -61,35 +61,35 @@ Aiao RxDB 的 React 绑定。
 
 ## Interfaces
 
-| Interface                                                                    | Description                                                                  |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Interface                                                                      | Description                                                                    |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | [ActionResource](/api/rxio-react/interfaces/ActionResource.md)                 | [useAction](/api/rxio-react/functions/useAction.md) 的返回值。                 |
 | [EntityChangeOptions](/api/rxio-react/interfaces/EntityChangeOptions.md)       | [useEntityChange](/api/rxio-react/functions/useEntityChange.md) 的时间窗配置。 |
-| [EntityChangeResource](/api/rxio-react/interfaces/EntityChangeResource.md)     | 实体 patch 到 React 渲染的桥接结果。                                         |
-| [GraphPath](/api/rxio-react/interfaces/GraphPath.md)                           | 图路径结果                                                                   |
-| [InfiniteScrollResource](/api/rxio-react/interfaces/InfiniteScrollResource.md) | -                                                                            |
-| [NeighborResult](/api/rxio-react/interfaces/NeighborResult.md)                 | 图邻居查询结果（基础）                                                       |
-| [PersistedState](/api/rxio-react/interfaces/PersistedState.md)                 | 某个 `namespace + name` 的持久化状态。                                       |
+| [EntityChangeResource](/api/rxio-react/interfaces/EntityChangeResource.md)     | 实体 patch 到 React 渲染的桥接结果。                                           |
+| [GraphPath](/api/rxio-react/interfaces/GraphPath.md)                           | 图路径结果                                                                     |
+| [InfiniteScrollResource](/api/rxio-react/interfaces/InfiniteScrollResource.md) | -                                                                              |
+| [NeighborResult](/api/rxio-react/interfaces/NeighborResult.md)                 | 图邻居查询结果（基础）                                                         |
+| [PersistedState](/api/rxio-react/interfaces/PersistedState.md)                 | 某个 `namespace + name` 的持久化状态。                                         |
 | [ProviderProps](/api/rxio-react/interfaces/ProviderProps.md)                   | [RxDBProvider](/api/rxio-react/variables/RxDBProvider.md) 的 props。           |
-| [RxDBProviderSet](/api/rxio-react/interfaces/RxDBProviderSet.md)               | 一组相互隔离的 RxDB Provider 与读取 hook。                                   |
-| [RxDBResource](/api/rxio-react/interfaces/RxDBResource.md)                     | React 查询 hook 在当前 render 返回的资源快照。                               |
+| [RxDBProviderSet](/api/rxio-react/interfaces/RxDBProviderSet.md)               | 一组相互隔离的 RxDB Provider 与读取 hook。                                     |
+| [RxDBResource](/api/rxio-react/interfaces/RxDBResource.md)                     | React 查询 hook 在当前 render 返回的资源快照。                                 |
 
 ## Type Aliases
 
-| Type Alias                                                           | Description                                                                                |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [GraphQueryResult](/api/rxio-react/type-aliases/GraphQueryResult.md)   | 带资源截断状态的图查询数组。                                                               |
-| [RxDBProviderType](/api/rxio-react/type-aliases/RxDBProviderType.md)   | RxDB Provider 组件类型。                                                                   |
-| [RxDBSource](/api/rxio-react/type-aliases/RxDBSource.md)               | `RxDBProvider` 接受的数据库形态：实例、Promise，或返回二者之一的工厂。                     |
+| Type Alias                                                             | Description                                                                                  |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [GraphQueryResult](/api/rxio-react/type-aliases/GraphQueryResult.md)   | 带资源截断状态的图查询数组。                                                                 |
+| [RxDBProviderType](/api/rxio-react/type-aliases/RxDBProviderType.md)   | RxDB Provider 组件类型。                                                                     |
+| [RxDBSource](/api/rxio-react/type-aliases/RxDBSource.md)               | `RxDBProvider` 接受的数据库形态：实例、Promise，或返回二者之一的工厂。                       |
 | [SyncStateResource](/api/rxio-react/type-aliases/SyncStateResource.md) | [useSyncState](/api/rxio-react/functions/useSyncState.md) 在当前 render 返回的同步状态快照。 |
-| [UseOptions](/api/rxio-react/type-aliases/UseOptions.md)               | React 查询 hook 接受的选项形态。                                                           |
-| [UseRxDB](/api/rxio-react/type-aliases/UseRxDB.md)                     | 从显式参数或最近的 Provider 读取 RxDB 的 hook 类型；未就绪时抛错。                         |
-| [UseRxDBOptional](/api/rxio-react/type-aliases/UseRxDBOptional.md)     | 从显式参数或最近的 Provider 读取 RxDB 的 hook 类型；未就绪时返回 `undefined`。             |
+| [UseOptions](/api/rxio-react/type-aliases/UseOptions.md)               | React 查询 hook 接受的选项形态。                                                             |
+| [UseRxDB](/api/rxio-react/type-aliases/UseRxDB.md)                     | 从显式参数或最近的 Provider 读取 RxDB 的 hook 类型；未就绪时抛错。                           |
+| [UseRxDBOptional](/api/rxio-react/type-aliases/UseRxDBOptional.md)     | 从显式参数或最近的 Provider 读取 RxDB 的 hook 类型；未就绪时返回 `undefined`。               |
 
 ## Variables
 
-| Variable                                                            | Description                                                                                                       |
-| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Variable                                                              | Description                                                                                                         |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | [RxDBProvider](/api/rxio-react/variables/RxDBProvider.md)             | 默认 RxDB Provider；`db` 可以是实例、Promise 或工厂，见 [RxDBSource](/api/rxio-react/type-aliases/RxDBSource.md)。  |
 | [useHasRxDBProvider](/api/rxio-react/variables/useHasRxDBProvider.md) | 组件树中有没有最近的 [RxDBProvider](/api/rxio-react/variables/RxDBProvider.md)。                                    |
 | [useRxDB](/api/rxio-react/variables/useRxDB.md)                       | 读取显式传入的 RxDB，或最近的 [RxDBProvider](/api/rxio-react/variables/RxDBProvider.md)。                           |
@@ -97,8 +97,8 @@ Aiao RxDB 的 React 绑定。
 
 ## Functions
 
-| Function                                                            | Description                                                      |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Function                                                              | Description                                                      |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | [makeRxDBProvider](/api/rxio-react/functions/makeRxDBProvider.md)     | 创建隔离的 RxDB React context 与访问 hook。                      |
 | [useAction](/api/rxio-react/functions/useAction.md)                   | 把一个异步函数包装成带在途状态的 action。                        |
 | [useCount](/api/rxio-react/functions/useCount.md)                     | 统计匹配实体数量。                                               |

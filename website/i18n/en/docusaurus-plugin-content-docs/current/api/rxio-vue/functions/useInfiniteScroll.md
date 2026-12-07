@@ -10,15 +10,15 @@ Defined in: [rxio-vue/src/useInfiniteScroll.ts:134](https://github.com/aiao-io/r
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                             | Description                                   |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `EntityType` | `T`                                                                                                                                                              | 实体类。                                      |
+| Parameter    | Type                                                                                                                                                                 | Description                                   |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `EntityType` | `T`                                                                                                                                                                  | 实体类。                                      |
 | `options`    | [`UseOptions`](/api/rxio-vue/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"findByCursorOptions"`&gt;&gt; | 带有游标分页的查询选项、响应式引用或 getter。 |
 
 ## Returns

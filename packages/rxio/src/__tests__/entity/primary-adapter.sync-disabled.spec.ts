@@ -4,9 +4,9 @@ import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, type SyncOptions, SyncType } from '../../entity/metadata-options.interface.js';
 import { resolveBatchPrimaryAdapter, RxDBMissingPrimaryAdapterError } from '../../entity/primary-adapter.js';
+import { RxDB } from '../../RxDB.js';
 import type { IRxDBAdapter, RxDBMutationsMap } from '../../rxio-adapter.js';
 import { getEntityMetadata, getEntityStatus } from '../../rxio-utils.js';
-import { RxDB } from '../../RxDB.js';
 import { createEntitySyncResolver } from '../../sync-contract/entity-sync-resolver.js';
 import { registerRxDBTeardown } from '../fixtures/rxio-lifecycle.js';
 

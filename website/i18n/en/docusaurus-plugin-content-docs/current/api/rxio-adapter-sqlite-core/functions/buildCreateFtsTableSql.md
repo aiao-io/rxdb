@@ -16,9 +16,9 @@ Defined in: [rxio-adapter-sqlite-core/src/fts5/create-fts-table.ts:18](https://g
 
 ## Parameters
 
-| Parameter | Type                                                                        | Description                                            |
-| --------- | --------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `table`   | `string`                                                                    | 业务表名（不带 `_fts_` 前缀）                          |
+| Parameter | Type                                                                          | Description                                            |
+| --------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `table`   | `string`                                                                      | 业务表名（不带 `_fts_` 前缀）                          |
 | `fields`  | readonly [`FtsField`](/api/rxio-adapter-sqlite-core/interfaces/FtsField.md)[] | 参与 FTS5 索引的字段（顺序保留，作为 FTS5 列声明顺序） |
 
 ## Returns

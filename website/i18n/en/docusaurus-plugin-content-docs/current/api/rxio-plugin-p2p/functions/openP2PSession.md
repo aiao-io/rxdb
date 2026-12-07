@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-p2p/src/session/session.ts:749](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
 | `options` | [`P2PSessionOptions`](/api/rxio-plugin-p2p/interfaces/P2PSessionOptions.md) |
 
 ## Returns

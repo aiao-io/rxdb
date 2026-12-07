@@ -10,19 +10,19 @@ RxDB 仓库查询的核心钩子实现，管理响应式订阅和状态更新。
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
-| <a id="type-parameter-toptions"></a> `TOptions`                                                |
-| <a id="type-parameter-rt"></a> `RT`                                                            |
+| <a id="type-parameter-toptions"></a> `TOptions`                                                  |
+| <a id="type-parameter-rt"></a> `RT`                                                              |
 
 ## Parameters
 
-| Parameter      | Type                                                                     | Description                                            |
-| -------------- | ------------------------------------------------------------------------ | ------------------------------------------------------ |
-| `EntityType`   | `T`                                                                      | 实体类。                                               |
-| `method`       | `string`                                                                 | 仓库上的查询方法名。                                   |
-| `defaultValue` | `RT`                                                                     | 订阅到首个值之前的占位值。                             |
+| Parameter      | Type                                                                       | Description                                            |
+| -------------- | -------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `EntityType`   | `T`                                                                        | 实体类。                                               |
+| `method`       | `string`                                                                   | 仓库上的查询方法名。                                   |
+| `defaultValue` | `RT`                                                                       | 订阅到首个值之前的占位值。                             |
 | `options`      | [`UseOptions`](/api/rxio-vue/type-aliases/UseOptions.md)&lt;`TOptions`&gt; | 查询选项，可以是常量、getter、`Ref` 或 `ComputedRef`。 |
 
 ## Returns

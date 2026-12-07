@@ -11,11 +11,11 @@ import {
 } from '../entity/permission-rules.js';
 import { selectPrimaryAdapterKind } from '../entity/primary-adapter.js';
 import { assertMountedTableSet } from '../entity/worktree-table-set-guard.js';
+import { RxDB } from '../RxDB.js';
+import { RxDBError, RxDBReadOnlyError } from '../RxDBError.js';
 import type { RawQueryResult } from '../rxio-adapter.js';
 import { REMOTE_ENTITY_INVALIDATED_EVENT, RemoteEntityInvalidatedEvent } from '../rxio-events.js';
 import { getEntityMetadata, getEntityStatus, tryGetEntityStatus } from '../rxio-utils.js';
-import { RxDB } from '../RxDB.js';
-import { RxDBError, RxDBReadOnlyError } from '../RxDBError.js';
 import { SortOrderError } from '../sortable/sortable-error.js';
 import { SORT_ORDER_FIELD, type ReorderTarget } from '../sortable/sortable.interface.js';
 import {

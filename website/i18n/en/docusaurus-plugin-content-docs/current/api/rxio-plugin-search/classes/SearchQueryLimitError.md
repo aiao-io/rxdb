@@ -24,11 +24,11 @@ Defined in: [rxio-plugin-search/src/types.ts:180](https://github.com/aiao-io/rxi
 
 #### Parameters
 
-| Parameter | Type                                                                                 |
-| --------- | ------------------------------------------------------------------------------------ |
+| Parameter | Type                                                                                   |
+| --------- | -------------------------------------------------------------------------------------- |
 | `kind`    | [`SearchQueryLimitKind`](/api/rxio-plugin-search/type-aliases/SearchQueryLimitKind.md) |
-| `max`     | `number`                                                                             |
-| `actual`  | `number`                                                                             |
+| `max`     | `number`                                                                               |
+| `actual`  | `number`                                                                               |
 
 #### Returns
 

@@ -10,9 +10,9 @@ Defined in: [rxio-adapter-miniprogram/src/create-client.ts:97](https://github.co
 
 ## Parameters
 
-| Parameter | Type                                                                                                                 |
-| --------- | -------------------------------------------------------------------------------------------------------------------- |
-| `dbName`  | `string`                                                                                                             |
+| Parameter | Type                                                                                                                   |
+| --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `dbName`  | `string`                                                                                                               |
 | `options` | [`WaSqliteMiniProgramAdapterOptions`](/api/rxio-adapter-miniprogram/type-aliases/WaSqliteMiniProgramAdapterOptions.md) |
 
 ## Returns

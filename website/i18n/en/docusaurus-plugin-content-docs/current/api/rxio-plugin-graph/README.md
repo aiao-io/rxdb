@@ -90,16 +90,16 @@ RxDB Graph 插件
 
 ## Classes
 
-| Class                                                              | Description                                             |
-| ------------------------------------------------------------------ | ------------------------------------------------------- |
+| Class                                                                | Description                                             |
+| -------------------------------------------------------------------- | ------------------------------------------------------- |
 | [GraphEntityBase](/api/rxio-plugin-graph/classes/GraphEntityBase.md) | 图实体装饰器配置 定义了图结构所需的边关系和遍历能力     |
 | [GraphRepository](/api/rxio-plugin-graph/classes/GraphRepository.md) | 图结构实体仓库 提供图查询能力：邻居节点查询、路径查询等 |
 | [RxDBPluginGraph](/api/rxio-plugin-graph/classes/RxDBPluginGraph.md) | RxDB 插件接口                                           |
 
 ## Interfaces
 
-| Interface                                                                                             | Description                                        |
-| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Interface                                                                                               | Description                                        |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | [CountNeighborsQuery](/api/rxio-plugin-graph/interfaces/CountNeighborsQuery.md)                         | CountNeighbors 查询任务 统计指定节点的邻居节点数量 |
 | [EdgeFilterOptionsFull](/api/rxio-plugin-graph/interfaces/EdgeFilterOptionsFull.md)                     | 边过滤条件（权重 + 属性）                          |
 | [EdgeFilterOptionsWithProperties](/api/rxio-plugin-graph/interfaces/EdgeFilterOptionsWithProperties.md) | 边过滤条件（带属性）                               |
@@ -118,8 +118,8 @@ RxDB Graph 插件
 
 ## Type Aliases
 
-| Type Alias                                                                                  | Description                                                     |
-| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Type Alias                                                                                    | Description                                                     |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | [EdgeFilterOptions](/api/rxio-plugin-graph/type-aliases/EdgeFilterOptions.md)                 | 边过滤条件基础接口(无权重、无属性)                              |
 | [GraphEdgeInfoType](/api/rxio-plugin-graph/type-aliases/GraphEdgeInfoType.md)                 | -                                                               |
 | [GraphEdgeProperties](/api/rxio-plugin-graph/type-aliases/GraphEdgeProperties.md)             | -                                                               |
@@ -132,8 +132,8 @@ RxDB Graph 插件
 
 ## Variables
 
-| Variable                                                                                      | Description                                                  |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Variable                                                                                        | Description                                                  |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | [GRAPH\_DEFAULT\_MAX\_DEPTH](/api/rxio-plugin-graph/variables/GRAPH_DEFAULT_MAX_DEPTH.md)       | 路径查询默认最大深度                                         |
 | [GRAPH\_DEFAULT\_RESULT\_LIMIT](/api/rxio-plugin-graph/variables/GRAPH_DEFAULT_RESULT_LIMIT.md) | 图查询默认最多返回的结果数。                                 |
 | [GRAPH\_ENTITY\_BASE\_OPTIONS](/api/rxio-plugin-graph/variables/GRAPH_ENTITY_BASE_OPTIONS.md)   | 图实体基类的元数据选项                                       |
@@ -146,8 +146,8 @@ RxDB Graph 插件
 
 ## Functions
 
-| Function                                                                                 | Description                                                                  |
-| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Function                                                                                   | Description                                                                  |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
 | [createGraphQueryResult](/api/rxio-plugin-graph/functions/createGraphQueryResult.md)       | 给数组附加不可枚举的截断状态，保持既有数组比较与序列化行为。                 |
 | [GraphEntity](/api/rxio-plugin-graph/functions/GraphEntity.md)                             | 图实体装饰器 用于将类标记为图结构实体，并处理图特定的元数据, 生成 edges 表等 |
 | [normalizeNeighborsOptions](/api/rxio-plugin-graph/functions/normalizeNeighborsOptions.md) | 规范化邻居查询选项                                                           |

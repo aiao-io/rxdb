@@ -10,10 +10,10 @@ Defined in: [rxio-adapter-sqlite-core/src/query-cache-row-contract.ts:266](https
 
 ## Parameters
 
-| Parameter    | Type                                                                                                 | Description                                                                 |
-| ------------ | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `entityName` | `string`                                                                                             | `QueryCacheEngine` 传入的逻辑实体名，原样进错误消息                         |
-| `rows`       | readonly `object`[]                                                                                  | 待落地的远端行                                                              |
+| Parameter    | Type                                                                                                   | Description                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `entityName` | `string`                                                                                               | `QueryCacheEngine` 传入的逻辑实体名，原样进错误消息                         |
+| `rows`       | readonly `object`[]                                                                                    | 待落地的远端行                                                              |
 | `metadata`   | \| `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt; \| `undefined` | 实体元数据；查不到时跳过前两条判据（本地表的非空列集无从算起），第 3 条照旧 |
 
 ## Returns

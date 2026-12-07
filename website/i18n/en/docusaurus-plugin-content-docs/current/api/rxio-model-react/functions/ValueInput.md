@@ -10,8 +10,8 @@ Defined in: [rxio-model-react/src/query-builder/value-input/value-input.tsx:146]
 
 ## Parameters
 
-| Parameter           | Type                                                                   |
-| ------------------- | ---------------------------------------------------------------------- |
+| Parameter           | Type                                                                     |
+| ------------------- | ------------------------------------------------------------------------ |
 | `__namedParameters` | [`ValueInputProps`](/api/rxio-model-react/interfaces/ValueInputProps.md) |
 
 ## Returns

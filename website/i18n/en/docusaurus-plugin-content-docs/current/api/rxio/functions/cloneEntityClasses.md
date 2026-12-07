@@ -10,9 +10,9 @@ Defined in: [rxio/src/entity/clone-entity-classes.ts:147](https://github.com/aia
 
 ## Parameters
 
-| Parameter  | Type                                                                           | Description                                                                     |
-| ---------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `entities` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)[]                           | 待克隆的实体类，顺序保留                                                        |
+| Parameter  | Type                                                                             | Description                                                                       |
+| ---------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `entities` | [`EntityType`](/api/rxio/type-aliases/EntityType.md)[]                           | 待克隆的实体类，顺序保留                                                          |
 | `options?` | [`CloneEntityClassesOptions`](/api/rxio/interfaces/CloneEntityClassesOptions.md) | 见 [CloneEntityClassesOptions](/api/rxio/interfaces/CloneEntityClassesOptions.md) |
 
 ## Returns

@@ -4,8 +4,8 @@
 
 ## 包与入口
 
-| 包                              | 主要入口                                                                                |
-| :------------------------------ | :-------------------------------------------------------------------------------------- |
+| 包                                | 主要入口                                                                                |
+| :-------------------------------- | :-------------------------------------------------------------------------------------- |
 | `@aiao/rxio-plugin-board`         | `Board`、`Column`、`Task`、`BoardLabel`、`TaskLabel`，领域服务与 `BoardShellController` |
 | `@aiao/rxio-plugin-board-angular` | `BoardViewComponent`、`BoardShellComponent`、`useBoard`                                 |
 | `@aiao/rxio-plugin-board-react`   | `BoardView`、`BoardShell`、`useBoard`                                                   |

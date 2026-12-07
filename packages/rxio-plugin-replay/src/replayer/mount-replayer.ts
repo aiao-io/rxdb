@@ -179,7 +179,10 @@ class ReplayerView implements ReplayerHandle {
         if (generation !== this.#generation) return;
         const snapshot = firstSnapshot(events);
         if (snapshot === undefined) {
-          this.#render('empty', element('p', { className: 'rxio-replayer__empty', textContent: 'No events to replay' }));
+          this.#render(
+            'empty',
+            element('p', { className: 'rxio-replayer__empty', textContent: 'No events to replay' })
+          );
           return;
         }
         this.#mount(events, snapshot, markers, rrweb.Replayer);

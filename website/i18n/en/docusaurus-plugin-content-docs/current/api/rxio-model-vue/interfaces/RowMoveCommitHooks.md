@@ -30,8 +30,8 @@ Defined in: [rxio-model/dist/entity-list/manual-order-list.d.ts:72](https://gith
 
 #### Parameters
 
-| Parameter | Type                                                           |
-| --------- | -------------------------------------------------------------- |
+| Parameter | Type                                                             |
+| --------- | ---------------------------------------------------------------- |
 | `move`    | [`RowMoveEvent`](/api/rxio-model-vue/interfaces/RowMoveEvent.md) |
 
 #### Returns

@@ -10,11 +10,11 @@ Defined in: [rxio-model/dist/query-builder/utils/field-tree.d.ts:71](https://git
 
 ## Parameters
 
-| Parameter    | Type                                                                   | Description              |
-| ------------ | ---------------------------------------------------------------------- | ------------------------ |
+| Parameter    | Type                                                                     | Description              |
+| ------------ | ------------------------------------------------------------------------ | ------------------------ |
 | `nodes`      | [`FieldTreeNode`](/api/rxio-model-angular/interfaces/FieldTreeNode.md)[] | 字段树节点               |
-| `separator?` | `string`                                                               | 层级分隔符（默认 ' › '） |
-| `prefix?`    | `string`                                                               | 前缀路径（递归用）       |
+| `separator?` | `string`                                                                 | 层级分隔符（默认 ' › '） |
+| `prefix?`    | `string`                                                                 | 前缀路径（递归用）       |
 
 ## Returns
 

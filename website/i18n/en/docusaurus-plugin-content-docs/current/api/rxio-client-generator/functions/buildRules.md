@@ -10,11 +10,11 @@ Defined in: [generators/RepositoryGeneratorBase.ts:57](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter              | Type                                                                    | Description                                                                                              |
-| ---------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `entityRules`          | [`RuleTypeData`](/api/rxio-client-generator/interfaces/RuleTypeData.md)[] | [generateEntityRules](/api/rxio-client-generator/functions/generateEntityRules.md) 产出的规则数据          |
-| `rxdbNamedImports`     | `Set`&lt;`string`&gt;                                                   | 从 `@aiao/rxio` 引入的规则名集合，渲染时就地补齐                                                           |
-| `siblingNamedImports?` | `Map`&lt;`string`, `Set`&lt;`string`&gt;&gt;                            | 同目录实体文件的命名导入集合，关系递归产生的 `Partial<XxxKeyValue>` 会登记到对端实体名下；不传则跳过登记 |
+| Parameter              | Type                                                                      | Description                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `entityRules`          | [`RuleTypeData`](/api/rxio-client-generator/interfaces/RuleTypeData.md)[] | [generateEntityRules](/api/rxio-client-generator/functions/generateEntityRules.md) 产出的规则数据        |
+| `rxdbNamedImports`     | `Set`&lt;`string`&gt;                                                     | 从 `@aiao/rxio` 引入的规则名集合，渲染时就地补齐                                                         |
+| `siblingNamedImports?` | `Map`&lt;`string`, `Set`&lt;`string`&gt;&gt;                              | 同目录实体文件的命名导入集合，关系递归产生的 `Partial<XxxKeyValue>` 会登记到对端实体名下；不传则跳过登记 |
 
 ## Returns
 

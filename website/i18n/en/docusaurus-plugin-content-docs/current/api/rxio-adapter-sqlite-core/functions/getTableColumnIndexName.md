@@ -10,11 +10,11 @@ Defined in: [rxio-adapter-sqlite-core/src/table-name-resolver.ts:138](https://gi
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                                        | Description      |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                                                                                  | 实体元数据       |
+| Parameter  | Type                                                                                                                                                            | Description      |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                                                                                    | 实体元数据       |
 | `property` | \| [`EntityPropertyMetadata`](/api/rxio/type-aliases/EntityPropertyMetadata.md) \| [`EntityRelationMetadata`](/api/rxio/type-aliases/EntityRelationMetadata.md) | 属性或关系元数据 |
-| `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)                                                                                                   | 表集             |
+| `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)                                                                                                     | 表集             |
 
 ## Returns
 

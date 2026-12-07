@@ -10,11 +10,11 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:211](
 
 ## Parameters
 
-| Parameter        | Type                                                               | Description                    |
-| ---------------- | ------------------------------------------------------------------ | ------------------------------ |
+| Parameter        | Type                                                                 | Description                    |
+| ---------------- | -------------------------------------------------------------------- | ------------------------------ |
 | `executor`       | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 当前事务执行器                 |
-| `headCommitId`   | `string` \| `null`                                                 | 当前分支 HEAD；空分支为 `null` |
-| `targetCommitId` | `string`                                                           | 目标 commit id                 |
+| `headCommitId`   | `string` \| `null`                                                   | 当前分支 HEAD；空分支为 `null` |
+| `targetCommitId` | `string`                                                             | 目标 commit id                 |
 
 ## Returns
 

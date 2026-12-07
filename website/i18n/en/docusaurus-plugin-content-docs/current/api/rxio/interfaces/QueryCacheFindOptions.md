@@ -10,8 +10,8 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:101](https://github.co
 
 ## Type Parameters
 
-| Type Parameter                                                                                         |
-| ------------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                           |
+| -------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityBaseType`](/api/rxio/type-aliases/EntityBaseType.md) |
 
 ## Properties
@@ -104,8 +104,8 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:105](https://github.co
 
 #### Parameters
 
-| Parameter | Type                                           |
-| --------- | ---------------------------------------------- |
+| Parameter | Type                                             |
+| --------- | ------------------------------------------------ |
 | `stats`   | [`SyncStats`](/api/rxio/interfaces/SyncStats.md) |
 
 #### Returns

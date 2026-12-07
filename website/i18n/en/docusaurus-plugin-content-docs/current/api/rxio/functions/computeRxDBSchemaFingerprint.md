@@ -10,8 +10,8 @@ Defined in: [rxio/src/backup/schema-fingerprint.ts:42](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description              |
-| ---------- | ------------------------------------------------------------- | ------------------------ |
+| Parameter  | Type                                                            | Description              |
+| ---------- | --------------------------------------------------------------- | ------------------------ |
 | `entities` | readonly [`EntityType`](/api/rxio/type-aliases/EntityType.md)[] | 实体类（可混入系统实体） |
 
 ## Returns

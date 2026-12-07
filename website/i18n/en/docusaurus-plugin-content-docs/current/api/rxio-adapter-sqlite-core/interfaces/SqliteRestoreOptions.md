@@ -22,8 +22,8 @@ Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:69](
 
 #### Parameters
 
-| Parameter | Type                                                                                   |
-| --------- | -------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------- |
 | `stage`   | [`SqliteRestoreStage`](/api/rxio-adapter-sqlite-core/type-aliases/SqliteRestoreStage.md) |
 
 #### Returns

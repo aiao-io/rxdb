@@ -2,12 +2,12 @@ import { nextMicroTask } from '@aiao/utils';
 import { firstValueFrom, Observable } from 'rxjs';
 import { Repository } from '../repository/Repository.js';
 import { RepositoryBase } from '../repository/RepositoryBase.js';
+import { RxDB } from '../RxDB.js';
+import { RxDBError, RxDBReadOnlyError } from '../RxDBError.js';
 import { IRxDBAdapter, RxDBMutationsMap } from '../rxio-adapter.js';
 import { EntityLocalNewEvent, EntityLocalUpdatedEvent } from '../rxio-events.js';
 import { getEntityMetadata, getEntityStatus } from '../rxio-utils.js';
 import { ENTITY_MANAGER, ENTITY_TYPE, PROXY, STATUS } from '../rxio.private.js';
-import { RxDB } from '../RxDB.js';
-import { RxDBError, RxDBReadOnlyError } from '../RxDBError.js';
 import { SortOrderError } from '../sortable/sortable-error.js';
 import {
   appendBatchSortOrders,

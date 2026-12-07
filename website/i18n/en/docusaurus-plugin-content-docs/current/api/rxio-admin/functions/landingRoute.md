@@ -16,8 +16,8 @@ Defined in: [layout/menu.ts:106](https://github.com/aiao-io/rxio/blob/167a80d18c
 
 ## Parameters
 
-| Parameter | Type                                                          | Description |
-| --------- | ------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                            | Description |
+| --------- | --------------------------------------------------------------- | ----------- |
 | `node`    | [`MenuNode`](/api/rxio-admin/interfaces/MenuNode.md)&lt;`T`&gt; | 菜单节点。  |
 
 ## Returns

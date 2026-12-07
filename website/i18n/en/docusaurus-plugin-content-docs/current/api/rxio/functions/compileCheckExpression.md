@@ -10,8 +10,8 @@ Defined in: [rxio/src/entity/check-constraint.ts:442](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter  | Type                                                                             | Description                             |
-| ---------- | -------------------------------------------------------------------------------- | --------------------------------------- |
+| Parameter  | Type                                                                               | Description                             |
+| ---------- | ---------------------------------------------------------------------------------- | --------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                       | `transitionMetadata()` 产出的实体元数据 |
 | `check`    | [`EntityCheckMetadataOptions`](/api/rxio/interfaces/EntityCheckMetadataOptions.md) | 实体级 CHECK 声明                       |
 

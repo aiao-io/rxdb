@@ -164,7 +164,9 @@ const addFixedDeclarationImportSymbols = (table: GeneratedSymbolTable, generator
     entityInterfaces.forEach(symbol => addImport(symbol, `entity base interface import "${symbol}"`));
     // 插件基类（`extends` 的第一项）同样按名导入；与固定导入同名同源的（核心 `EntityBase`）不重复占名
     baseClassImports(generator, scopeMetadata)
-      .filter(({ module, symbol }) => module !== DEFAULT_ENTITY_BASE_MODULE || !FIXED_RXIO_TYPE_IMPORTS.includes(symbol))
+      .filter(
+        ({ module, symbol }) => module !== DEFAULT_ENTITY_BASE_MODULE || !FIXED_RXIO_TYPE_IMPORTS.includes(symbol)
+      )
       .forEach(({ symbol }) => addImport(symbol, `entity base class import "${symbol}"`));
   });
 };

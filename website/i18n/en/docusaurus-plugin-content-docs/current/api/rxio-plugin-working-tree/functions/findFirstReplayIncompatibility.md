@@ -10,11 +10,11 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:259](
 
 ## Parameters
 
-| Parameter  | Type                                                                                                     | Description                                          |
-| ---------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Parameter  | Type                                                                                                       | Description                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                                       | 当前事务执行器                                       |
 | `codec`    | [`WorkingTreePatchCodecContext`](/api/rxio-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文；这里只用到 `resolveTargetMetadata` |
-| `path`     | readonly `string`[]                                                                                      | 重放路径，按重放顺序                                 |
+| `path`     | readonly `string`[]                                                                                        | 重放路径，按重放顺序                                 |
 
 ## Returns
 

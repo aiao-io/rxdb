@@ -33,8 +33,8 @@ Defined in: [rxio-plugin-working-tree/src/plugin.ts:265](https://github.com/aiao
 
 #### Parameters
 
-| Parameter  | Type                                                                                                     | Description                          |
-| ---------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Parameter  | Type                                                                                                       | Description                          |
+| ---------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | `rxdb`     | [`RxDB`](/api/rxio/classes/RxDB.md)                                                                        | 宿主实例                             |
 | `options?` | [`RxDBPluginWorkingTreeOptions`](/api/rxio-plugin-working-tree/interfaces/RxDBPluginWorkingTreeOptions.md) | 插件选项；`worktrees` 给只读检出位用 |
 

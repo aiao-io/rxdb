@@ -20,8 +20,8 @@ Defined in: [rxio-plugin-p2p/src/session/session.ts:67](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
 | `request` | [`P2PInboundRequest`](/api/rxio-plugin-p2p/interfaces/P2PInboundRequest.md) |
 
 #### Returns

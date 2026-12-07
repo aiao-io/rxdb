@@ -11,9 +11,9 @@ Defined in: [rxio-plugin-board/src/filter/board-filter.ts:281](https://github.co
 
 ## Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
-| `query`   | `string`                                                                      |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
+| `query`   | `string`                                                                        |
 | `context` | [`BoardFilterContext`](/api/rxio-plugin-board/interfaces/BoardFilterContext.md) |
 
 ## Returns

@@ -13,7 +13,8 @@ anchors:
     'packages/rxio/src/system/sync.ts#RxDBSync',
     'docker/sql/01-rxio-system-tables.sql#rxdb_change'
   ]
-affected_projects: ['rxdb', 'rxio-adapter-supabase', 'rxio-adapter-sqlite-core', 'rxio-adapter-pglite', 'rxio-adapter-http']
+affected_projects:
+  ['rxdb', 'rxio-adapter-supabase', 'rxio-adapter-sqlite-core', 'rxio-adapter-pglite', 'rxio-adapter-http']
 related_findings: ['RV-01a1c49dee517814adf2e68788ad084e']
 found_on_branch: 'refs/heads/live-store'
 found_view: commit

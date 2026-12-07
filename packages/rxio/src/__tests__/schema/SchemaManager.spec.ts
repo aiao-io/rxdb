@@ -4,9 +4,9 @@ import { Entity } from '../../entity/entity.decorator.js';
 import { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
 import { IRepository } from '../../repository/repository.interface.js';
+import { RxDB } from '../../RxDB.js';
 import { IRxDBAdapter } from '../../rxio-adapter.js';
 import { getEntityMetadata } from '../../rxio-utils.js';
-import { RxDB } from '../../RxDB.js';
 import { registerRxDBTeardown } from '../fixtures/rxio-lifecycle.js';
 
 const createRepository = <T extends EntityType>(): IRepository<T> => ({

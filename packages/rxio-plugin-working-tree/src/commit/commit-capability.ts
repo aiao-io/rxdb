@@ -16,8 +16,8 @@
 import type { RxDBCapabilityVersionKind, TransactionExecutor } from '@aiao/rxio';
 import {
   getEntityMetadata,
-  RXIO_CHANGE_CODEC_VERSION,
   RxDBError,
+  RXIO_CHANGE_CODEC_VERSION,
   sqlBooleanLiteral,
   sqlStringLiteral,
   sqlTimestampLiteral,

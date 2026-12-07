@@ -22,10 +22,10 @@ Defined in: [rxio-adapter-pglite/src/change-pipeline.types.ts:23](https://github
 
 #### Parameters
 
-| Parameter     | Type                                                                                                                |
-| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Parameter     | Type                                                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `diagnostics` | [`RxDBChangePipelineTimeoutDiagnostics`](/api/rxio-adapter-pglite/interfaces/RxDBChangePipelineTimeoutDiagnostics.md) |
-| `cause`       | `Error`                                                                                                             |
+| `cause`       | `Error`                                                                                                               |
 
 #### Returns
 

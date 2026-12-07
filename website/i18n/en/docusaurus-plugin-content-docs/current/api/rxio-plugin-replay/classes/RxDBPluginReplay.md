@@ -29,8 +29,8 @@ Defined in: [rxio-plugin-replay/src/plugin.ts:41](https://github.com/aiao-io/rxi
 
 #### Parameters
 
-| Parameter  | Type                                                                         |
-| ---------- | ---------------------------------------------------------------------------- |
+| Parameter  | Type                                                                           |
+| ---------- | ------------------------------------------------------------------------------ |
 | `rxdb`     | [`RxDB`](/api/rxio/classes/RxDB.md)                                            |
 | `options?` | [`RxDBReplayOptions`](/api/rxio-plugin-replay/interfaces/RxDBReplayOptions.md) |
 

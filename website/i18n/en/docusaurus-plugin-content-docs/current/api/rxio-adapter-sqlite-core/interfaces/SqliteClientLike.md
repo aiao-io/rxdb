@@ -23,11 +23,11 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:23](https://githu
 
 #### Parameters
 
-| Parameter | Type                                                                               | Description                                                                               |
-| --------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                 | Description                                                                               |
+| --------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | `type`    | [`SQLiteChangeType`](/api/rxio-adapter-sqlite-core/enumerations/SQLiteChangeType.md) | 变更类型                                                                                  |
-| `handler` | (`event`) => `void`                                                                | 监听器                                                                                    |
-| `owner?`  | `string`                                                                           | 登记它的持有者（见 [SqliteClientLike.release](#release)）；不认识持有者的客户端忽略这一项 |
+| `handler` | (`event`) => `void`                                                                  | 监听器                                                                                    |
+| `owner?`  | `string`                                                                             | 登记它的持有者（见 [SqliteClientLike.release](#release)）；不认识持有者的客户端忽略这一项 |
 
 #### Returns
 
@@ -122,9 +122,9 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:13](https://githu
 
 #### Parameters
 
-| Parameter   | Type                                                                                         |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| `sql`       | `string`                                                                                     |
+| Parameter   | Type                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                       |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rxio-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns

@@ -10,10 +10,10 @@ Defined in: [rxio-adapter-pglite/src/query-cache/query\_cache\_row\_contract.ts:
 
 ## Parameters
 
-| Parameter    | Type                                                       | Description                                                          |
-| ------------ | ---------------------------------------------------------- | -------------------------------------------------------------------- |
-| `entityName` | `string`                                                   | `QueryCacheEngine` 传入的逻辑实体名，原样进错误消息                  |
-| `rows`       | readonly `object`[]                                        | 待落地的远端行                                                       |
+| Parameter    | Type                                                         | Description                                                          |
+| ------------ | ------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `entityName` | `string`                                                     | `QueryCacheEngine` 传入的逻辑实体名，原样进错误消息                  |
+| `rows`       | readonly `object`[]                                          | 待落地的远端行                                                       |
 | `metadata`   | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据（`resolveQueryCacheTarget` 已 fail-fast，这里必然拿得到） |
 
 ## Returns

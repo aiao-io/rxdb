@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:38
 
 ## Parameters
 
-| Parameter  | Type                                                                     | Description                                                             |
-| ---------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Parameter  | Type                                                                       | Description                                                             |
+| ---------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `tx`       | [`SqlExecutor`](/api/rxio-adapter-sqlite-core/type-aliases/SqlExecutor.md) | 当前事务的执行器                                                        |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)                | 本实例挂的表集：挂在可写检出位上时读的是那套表持有的分支（US-314 B1.4） |
 

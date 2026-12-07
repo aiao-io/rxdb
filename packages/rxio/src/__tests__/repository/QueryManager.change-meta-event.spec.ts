@@ -13,8 +13,8 @@
 import type { Subscription } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SyncType } from '../../entity/metadata-options.interface.js';
-import { EntityLocalCreatedEvent, EntityLocalUpdatedEvent } from '../../rxio-events.js';
 import { RxDB } from '../../RxDB.js';
+import { EntityLocalCreatedEvent, EntityLocalUpdatedEvent } from '../../rxio-events.js';
 import { RxDBChange } from '../../system/change.js';
 import { createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 import { TEST_ENTITIES } from '../fixtures/test-entities.js';

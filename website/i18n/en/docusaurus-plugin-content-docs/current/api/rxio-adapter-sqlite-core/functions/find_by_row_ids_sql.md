@@ -10,11 +10,11 @@ Defined in: [rxio-adapter-sqlite-core/src/query/find\_by\_row\_ids\_sql.ts:9](ht
 
 ## Parameters
 
-| Parameter  | Type                                                       |
-| ---------- | ---------------------------------------------------------- |
+| Parameter  | Type                                                         |
+| ---------- | ------------------------------------------------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)  |
-| `rowIds`   | `bigint`[]                                                 |
+| `rowIds`   | `bigint`[]                                                   |
 
 ## Returns
 

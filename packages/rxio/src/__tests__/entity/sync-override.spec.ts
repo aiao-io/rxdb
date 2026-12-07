@@ -17,11 +17,11 @@ import {
   type EntitySyncOverride
 } from '../../entity/sync-override.js';
 import { Repository } from '../../repository/Repository.js';
+import { RxDB } from '../../RxDB.js';
+import { RxDBError, RxDBMissingPluginError } from '../../RxDBError.js';
 import type { IRxDBAdapter, RepositoryConstructor } from '../../rxio-adapter.js';
 import { getEntityMetadata, uuid } from '../../rxio-utils.js';
 import type { RxDBOptions } from '../../rxio.interface.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBError, RxDBMissingPluginError } from '../../RxDBError.js';
 import {
   createEntitySyncResolver,
   isEntitySyncResolver,

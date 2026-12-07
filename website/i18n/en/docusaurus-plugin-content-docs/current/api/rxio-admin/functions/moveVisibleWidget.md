@@ -10,13 +10,13 @@ Defined in: [widgets/widget-order.ts:20](https://github.com/aiao-io/rxio/blob/16
 
 ## Parameters
 
-| Parameter       | Type                                                                                                                                         | Description                                                                        |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `widget`        | \{ `hidden`: [`WidgetKey`](/api/rxio-admin/type-aliases/WidgetKey.md)[]; `order`: [`WidgetKey`](/api/rxio-admin/type-aliases/WidgetKey.md)[]; \} | 偏好里的部件配置。                                                                 |
-| `widget.hidden` | [`WidgetKey`](/api/rxio-admin/type-aliases/WidgetKey.md)[]                                                                                     | 被隐藏的部件；`preferences` 不可隐藏。                                             |
-| `widget.order`  | [`WidgetKey`](/api/rxio-admin/type-aliases/WidgetKey.md)[]                                                                                     | 部件顺序，始终是 [WidgetKey](/api/rxio-admin/type-aliases/WidgetKey.md) 的一个排列。 |
-| `from`          | `number`                                                                                                                                     | 可见列表内的起始下标。                                                             |
-| `to`            | `number`                                                                                                                                     | 可见列表内的目标下标。                                                             |
+| Parameter       | Type                                                                                                                                             | Description                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `widget`        | \{ `hidden`: [`WidgetKey`](/api/rxio-admin/type-aliases/WidgetKey.md)[]; `order`: [`WidgetKey`](/api/rxio-admin/type-aliases/WidgetKey.md)[]; \} | 偏好里的部件配置。                                                                   |
+| `widget.hidden` | [`WidgetKey`](/api/rxio-admin/type-aliases/WidgetKey.md)[]                                                                                       | 被隐藏的部件；`preferences` 不可隐藏。                                               |
+| `widget.order`  | [`WidgetKey`](/api/rxio-admin/type-aliases/WidgetKey.md)[]                                                                                       | 部件顺序，始终是 [WidgetKey](/api/rxio-admin/type-aliases/WidgetKey.md) 的一个排列。 |
+| `from`          | `number`                                                                                                                                         | 可见列表内的起始下标。                                                               |
+| `to`            | `number`                                                                                                                                         | 可见列表内的目标下标。                                                               |
 
 ## Returns
 

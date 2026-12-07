@@ -11,8 +11,8 @@ Defined in: [types.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420
 
 ## Parameters
 
-| Parameter    | Type                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------ |
+| Parameter    | Type                                                                                   |
+| ------------ | -------------------------------------------------------------------------------------- |
 | `props`      | \{ `node`: [`MenuNode`](/api/rxio-admin/interfaces/MenuNode.md)&lt;`Component`&gt;; \} |
 | `props.node` | [`MenuNode`](/api/rxio-admin/interfaces/MenuNode.md)&lt;`Component`&gt;                |
 

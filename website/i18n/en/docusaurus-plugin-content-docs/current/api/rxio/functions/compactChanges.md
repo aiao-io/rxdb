@@ -15,15 +15,15 @@ Defined in: [rxio/src/sync-contract/compact-changes.ts:46](https://github.com/ai
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`IRxDBChange`](/api/rxio/interfaces/IRxDBChange.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                                 | Description                      |
-| ---------- | -------------------------------------------------------------------- | -------------------------------- |
-| `changes`  | `T`[]                                                                | 原始变更列表（会自动按 id 排序） |
+| Parameter  | Type                                                                   | Description                      |
+| ---------- | ---------------------------------------------------------------------- | -------------------------------- |
+| `changes`  | `T`[]                                                                  | 原始变更列表（会自动按 id 排序） |
 | `actions?` | [`SwitchVersionActions`](/api/rxio/interfaces/SwitchVersionActions.md) | -                                |
 
 ## Returns

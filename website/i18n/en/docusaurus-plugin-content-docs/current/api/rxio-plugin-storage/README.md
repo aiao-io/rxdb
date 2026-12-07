@@ -273,28 +273,28 @@ RxDB Storage 插件
 
 ## Classes
 
-| Class                                                                                          | Description                                                                                                                     |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [ObjectUrlRegistry](/api/rxio-plugin-storage/classes/ObjectUrlRegistry.md)                       | 统一管理对象 URL 的创建与回收。                                                                                                 |
-| [OpfsStorageFilesystem](/api/rxio-plugin-storage/classes/OpfsStorageFilesystem.md)               | 把文件内容写进浏览器 OPFS 的默认后端。                                                                                          |
+| Class                                                                                            | Description                                                                                                                       |
+| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| [ObjectUrlRegistry](/api/rxio-plugin-storage/classes/ObjectUrlRegistry.md)                       | 统一管理对象 URL 的创建与回收。                                                                                                   |
+| [OpfsStorageFilesystem](/api/rxio-plugin-storage/classes/OpfsStorageFilesystem.md)               | 把文件内容写进浏览器 OPFS 的默认后端。                                                                                            |
 | [RxdbFileStorage](/api/rxio-plugin-storage/classes/RxdbFileStorage.md)                           | 用 [StorageFilesystem](/api/rxio-plugin-storage/interfaces/StorageFilesystem.md) 保存文件、用 RxDB 保存 metadata 的文件存储服务。 |
 | [RxDBPluginStorage](/api/rxio-plugin-storage/classes/RxDBPluginStorage.md)                       | 把 [RxdbFileStorage](/api/rxio-plugin-storage/classes/RxdbFileStorage.md) 安装到单个 RxDB 实例的插件生命周期对象。                |
-| [StorageBackendError](/api/rxio-plugin-storage/classes/StorageBackendError.md)                   | 文件后端或桌面 host 侧的失败。                                                                                                  |
-| [StorageConflictError](/api/rxio-plugin-storage/classes/StorageConflictError.md)                 | 写操作命中已存在目标且未允许 overwrite 时抛出。                                                                                 |
-| [StorageDestroyedError](/api/rxio-plugin-storage/classes/StorageDestroyedError.md)               | 在 storage service 已进入销毁流程后调用公开 API 时抛出。                                                                        |
-| [StorageFetchError](/api/rxio-plugin-storage/classes/StorageFetchError.md)                       | 远程请求成功送达但返回非 2xx 时抛出。                                                                                           |
-| [StorageFetchUrlConflictError](/api/rxio-plugin-storage/classes/StorageFetchUrlConflictError.md) | 同一 `opfsPath` 上已有一个**指向别的 URL** 的 fetch 正在进行。                                                                  |
-| [StorageFileMeta](/api/rxio-plugin-storage/classes/StorageFileMeta.md)                           | OPFS 文件对应的持久化 metadata 实体。                                                                                           |
-| [StorageInvalidPathError](/api/rxio-plugin-storage/classes/StorageInvalidPathError.md)           | 路径不是本次操作的合法目标时抛出。                                                                                              |
-| [StorageMimeTypeMissingError](/api/rxio-plugin-storage/classes/StorageMimeTypeMissingError.md)   | HTTP 响应成功但既未传 `options.mimeType` 也无 `Content-Type` 响应头时抛出。                                                     |
-| [StorageOfflineError](/api/rxio-plugin-storage/classes/StorageOfflineError.md)                   | 远程资源不可达时抛出。                                                                                                          |
-| [StoragePreviewLimitError](/api/rxio-plugin-storage/classes/StoragePreviewLimitError.md)         | 文件超过预览字节上限时抛出。                                                                                                    |
-| [StorageUnavailableError](/api/rxio-plugin-storage/classes/StorageUnavailableError.md)           | 当前环境或 RxDB 配置无法提供 storage 依赖时抛出。                                                                               |
+| [StorageBackendError](/api/rxio-plugin-storage/classes/StorageBackendError.md)                   | 文件后端或桌面 host 侧的失败。                                                                                                    |
+| [StorageConflictError](/api/rxio-plugin-storage/classes/StorageConflictError.md)                 | 写操作命中已存在目标且未允许 overwrite 时抛出。                                                                                   |
+| [StorageDestroyedError](/api/rxio-plugin-storage/classes/StorageDestroyedError.md)               | 在 storage service 已进入销毁流程后调用公开 API 时抛出。                                                                          |
+| [StorageFetchError](/api/rxio-plugin-storage/classes/StorageFetchError.md)                       | 远程请求成功送达但返回非 2xx 时抛出。                                                                                             |
+| [StorageFetchUrlConflictError](/api/rxio-plugin-storage/classes/StorageFetchUrlConflictError.md) | 同一 `opfsPath` 上已有一个**指向别的 URL** 的 fetch 正在进行。                                                                    |
+| [StorageFileMeta](/api/rxio-plugin-storage/classes/StorageFileMeta.md)                           | OPFS 文件对应的持久化 metadata 实体。                                                                                             |
+| [StorageInvalidPathError](/api/rxio-plugin-storage/classes/StorageInvalidPathError.md)           | 路径不是本次操作的合法目标时抛出。                                                                                                |
+| [StorageMimeTypeMissingError](/api/rxio-plugin-storage/classes/StorageMimeTypeMissingError.md)   | HTTP 响应成功但既未传 `options.mimeType` 也无 `Content-Type` 响应头时抛出。                                                       |
+| [StorageOfflineError](/api/rxio-plugin-storage/classes/StorageOfflineError.md)                   | 远程资源不可达时抛出。                                                                                                            |
+| [StoragePreviewLimitError](/api/rxio-plugin-storage/classes/StoragePreviewLimitError.md)         | 文件超过预览字节上限时抛出。                                                                                                      |
+| [StorageUnavailableError](/api/rxio-plugin-storage/classes/StorageUnavailableError.md)           | 当前环境或 RxDB 配置无法提供 storage 依赖时抛出。                                                                                 |
 
 ## Interfaces
 
-| Interface                                                                                 | Description                                                |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Interface                                                                                   | Description                                                |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | [CreateDirectoryOptions](/api/rxio-plugin-storage/interfaces/CreateDirectoryOptions.md)     | 目录创建选项。                                             |
 | [DownloadOptions](/api/rxio-plugin-storage/interfaces/DownloadOptions.md)                   | 文件下载选项。                                             |
 | [FetchRemoteOptions](/api/rxio-plugin-storage/interfaces/FetchRemoteOptions.md)             | 远程拉取选项。                                             |
@@ -312,24 +312,24 @@ RxDB Storage 插件
 
 ## Type Aliases
 
-| Type Alias                                                                                  | Description                                                                                                         |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [StorageBackendErrorCode](/api/rxio-plugin-storage/type-aliases/StorageBackendErrorCode.md)   | 后端（含桌面 host）失败的稳定判别码。                                                                               |
+| Type Alias                                                                                    | Description                                                                                                           |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [StorageBackendErrorCode](/api/rxio-plugin-storage/type-aliases/StorageBackendErrorCode.md)   | 后端（含桌面 host）失败的稳定判别码。                                                                                 |
 | [StorageBrowserEntry](/api/rxio-plugin-storage/type-aliases/StorageBrowserEntry.md)           | [RxdbFileStorage.listEntries](/api/rxio-plugin-storage/classes/RxdbFileStorage.md#listentries) 返回的目录或文件条目。 |
-| [StorageFilesystemFactory](/api/rxio-plugin-storage/type-aliases/StorageFilesystemFactory.md) | 按存储根目录创建后端实例的工厂。                                                                                    |
+| [StorageFilesystemFactory](/api/rxio-plugin-storage/type-aliases/StorageFilesystemFactory.md) | 按存储根目录创建后端实例的工厂。                                                                                      |
 
 ## Variables
 
-| Variable                                                                                       | Description                                                                                                                           |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Variable                                                                                         | Description                                                                                                                             |
+| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
 | [createOpfsStorageFilesystem](/api/rxio-plugin-storage/variables/createOpfsStorageFilesystem.md) | 创建 OPFS 后端；这是 storage 插件的默认 [StorageFilesystemFactory](/api/rxio-plugin-storage/type-aliases/StorageFilesystemFactory.md)。 |
-| [rxDBPluginStorage](/api/rxio-plugin-storage/variables/rxDBPluginStorage.md)                     | RxDB Storage 插件工厂。                                                                                                               |
+| [rxDBPluginStorage](/api/rxio-plugin-storage/variables/rxDBPluginStorage.md)                     | RxDB Storage 插件工厂。                                                                                                                 |
 | [rxdbStorage](/api/rxio-plugin-storage/variables/rxdbStorage.md)                                 | [rxDBPluginStorage](/api/rxio-plugin-storage/variables/rxDBPluginStorage.md) 的兼容别名。                                               |
 
 ## Functions
 
-| Function                                                                                         | Description                                            |
-| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| Function                                                                                           | Description                                            |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | [getDirectoryPathFromOpfsPath](/api/rxio-plugin-storage/functions/getDirectoryPathFromOpfsPath.md) | 返回 OPFS 相对路径所在的 storage 绝对目录。            |
 | [getFileNameFromOpfsPath](/api/rxio-plugin-storage/functions/getFileNameFromOpfsPath.md)           | 返回 OPFS 相对路径的最后一个路径段。                   |
 | [isOpfsPathInDirectory](/api/rxio-plugin-storage/functions/isOpfsPathInDirectory.md)               | 判断文件是否直属于指定目录。                           |

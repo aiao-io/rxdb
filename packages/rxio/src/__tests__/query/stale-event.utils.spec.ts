@@ -6,8 +6,8 @@ import {
   isStaleEventPayload,
   readUpdatedAtTime
 } from '../../query/stale-event.utils.js';
-import type { RxDBEntityLocalCreatedEventData, RxDBEntityLocalRemovedEventData } from '../../rxio-events.js';
 import { RxDB } from '../../RxDB.js';
+import type { RxDBEntityLocalCreatedEventData, RxDBEntityLocalRemovedEventData } from '../../rxio-events.js';
 
 describe('stale-event.utils', () => {
   class TestEntity {

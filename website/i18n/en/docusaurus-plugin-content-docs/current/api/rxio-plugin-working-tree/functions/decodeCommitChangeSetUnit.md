@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-codec.ts:258](https://gi
 
 ## Parameters
 
-| Parameter | Type                                                                                                     | Description                                              |
-| --------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Parameter | Type                                                                                                       | Description                                              |
+| --------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | `context` | [`WorkingTreePatchCodecContext`](/api/rxio-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文；本函数不判定 at-rest，因此不需要判定器 |
 | `row`     | [`CommitChangeSetRow`](/api/rxio-plugin-working-tree/type-aliases/CommitChangeSetRow.md)                   | 落库行的九列                                             |
 

@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.interface.ts:91](https://g
 
 ## Parameters
 
-| Parameter | Type                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------- |
 | `event`   | [`SqliteChangeErrorEvent`](/api/rxio-adapter-sqlite-core/interfaces/SqliteChangeErrorEvent.md) |
 
 ## Returns

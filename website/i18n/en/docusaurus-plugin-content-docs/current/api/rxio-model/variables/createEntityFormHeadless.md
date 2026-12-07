@@ -12,8 +12,8 @@ Defined in: [rxio-model/src/entity-form/headless.ts:388](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type                                                                                     |
-| --------- | ---------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------ |
 | `options` | [`EntityFormControllerOptions`](/api/rxio-model/interfaces/EntityFormControllerOptions.md) |
 
 ## Returns

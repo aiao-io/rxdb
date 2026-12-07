@@ -802,7 +802,13 @@ export class DevToolsConnector {
     // 只判「有没有 init 过」。`entityManager` 在真实 `RxDB` 上是构造期就赋值的必填成员，
     // 再加一层 `!rxdb.entityManager` 是给鸭子类型留的兜底 —— 而 init 的入参现在就是真类型。
     if (!rxdb) {
-      this.#replyEntityData(payload.entityName, 'rxio 未初始化', [], { errorCode: 'RXIO_NOT_READY' }, payload.namespace);
+      this.#replyEntityData(
+        payload.entityName,
+        'rxio 未初始化',
+        [],
+        { errorCode: 'RXIO_NOT_READY' },
+        payload.namespace
+      );
       return;
     }
 

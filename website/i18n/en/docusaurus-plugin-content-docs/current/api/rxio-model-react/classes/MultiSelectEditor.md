@@ -30,11 +30,11 @@ Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:33](ht
 
 #### Parameters
 
-| Parameter      | Type                                                                         | Description                                                         |
-| -------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Parameter      | Type                                                                           | Description                                                         |
+| -------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
 | `options`      | [`MultiSelectOption`](/api/rxio-model-react/interfaces/MultiSelectOption.md)[] | 全部可选项                                                          |
-| `selectedIds?` | `string`[] \| `null`                                                         | 初始选中的选项 ID；不传（null / undefined）时从单元格 origin 值读取 |
-| `onCommit?`    | (`ids`) => `void`                                                            | 结束编辑时的提交回调，收到当前选中的 ID 列表                        |
+| `selectedIds?` | `string`[] \| `null`                                                           | 初始选中的选项 ID；不传（null / undefined）时从单元格 origin 值读取 |
+| `onCommit?`    | (`ids`) => `void`                                                              | 结束编辑时的提交回调，收到当前选中的 ID 列表                        |
 
 #### Returns
 

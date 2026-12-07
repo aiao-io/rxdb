@@ -13,7 +13,7 @@ Defined in: [v2/authorization.ts:147](https://github.com/aiao-io/rxio/blob/167a8
 | Parameter    | Type                                                                                                                                                                                                                                                                                 | Description      |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
 | `type`       | \| `"HANDSHAKE"` \| `"HANDSHAKE_ACK"` \| `"EVENT"` \| `"DISCONNECT"` \| `"PING"` \| `"PROTOCOL_HELLO"` \| `"PONG"` \| `"CLEAR_EVENT_BUFFER"` \| `"REQUEST"` \| `"RESPONSE"` \| `"ERROR"` \| `"TRANSFER_START"` \| `"TRANSFER_CHUNK"` \| `"TRANSFER_COMPLETE"` \| `"TRANSFER_CANCEL"` | v2 消息类型。    |
-| `capability` | [`DevToolsCapability`](/api/rxio-devtools/type-aliases/DevToolsCapability.md)                                                                                                                                                                                                          | 本地配置的档位。 |
+| `capability` | [`DevToolsCapability`](/api/rxio-devtools/type-aliases/DevToolsCapability.md)                                                                                                                                                                                                        | 本地配置的档位。 |
 
 ## Returns
 

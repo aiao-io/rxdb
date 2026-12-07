@@ -8,8 +8,8 @@ Defined in: [rxio-vue/src/rxio-vue.ts:202](https://github.com/aiao-io/rxio/blob/
 
 ## Parameters
 
-| Parameter | Type                                                                                          |
-| --------- | --------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                              |
+| --------- | ------------------------------------------------------------------------------------------------- |
 | `db`      | [`RxDBInput`](/api/rxio-vue/type-aliases/RxDBInput.md)&lt;[`RxDB`](/api/rxio/classes/RxDB.md)&gt; |
 
 ## Returns

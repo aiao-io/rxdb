@@ -27,8 +27,8 @@ Defined in: [rxio-model/dist/query-builder/services/query-converter.service.d.ts
 
 #### Parameters
 
-| Parameter  | Type                                                                                 | Description |
-| ---------- | ------------------------------------------------------------------------------------ | ----------- |
+| Parameter  | Type                                                                                   | Description |
+| ---------- | -------------------------------------------------------------------------------------- | ----------- |
 | `options?` | [`QueryConverterOptions`](/api/rxio-model-angular/interfaces/QueryConverterOptions.md) | 转换器配置  |
 
 #### Returns
@@ -49,8 +49,8 @@ Defined in: [rxio-model/dist/query-builder/services/query-converter.service.d.ts
 
 #### Parameters
 
-| Parameter | Type                                                                      | Description             |
-| --------- | ------------------------------------------------------------------------- | ----------------------- |
+| Parameter | Type                                                                        | Description             |
+| --------- | --------------------------------------------------------------------------- | ----------------------- |
 | `query`   | [`RuleGroup`](/api/rxio-model-angular/type-aliases/RuleGroup.md)&lt;`T`&gt; | RxDB RuleGroup 查询对象 |
 
 #### Returns
@@ -80,8 +80,8 @@ Defined in: [rxio-model/dist/query-builder/services/query-converter.service.d.ts
 
 #### Parameters
 
-| Parameter | Type                                                                                    | Description       |
-| --------- | --------------------------------------------------------------------------------------- | ----------------- |
+| Parameter | Type                                                                                      | Description       |
+| --------- | ----------------------------------------------------------------------------------------- | ----------------- |
 | `state`   | [`QueryBuilderState`](/api/rxio-model-angular/interfaces/QueryBuilderState.md)&lt;`T`&gt; | QueryBuilder 状态 |
 
 #### Returns

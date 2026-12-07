@@ -17,16 +17,16 @@ import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import type { IRxDBAdapter } from '../../rxio-adapter.js';
 import { RxDB } from '../../RxDB.js';
 import { RxDBError } from '../../RxDBError.js';
+import type { IRxDBAdapter } from '../../rxio-adapter.js';
 import {
   getRxDBIdentityKey,
   identityWatermarkName,
+  RxDBIdentityMismatchError,
   RXIO_ANONYMOUS_SUBJECT,
   RXIO_IDENTITY_CLAIM_NAME,
   RXIO_IDENTITY_WATERMARK_PREFIX,
-  RxDBIdentityMismatchError,
   type RxDBIdentity
 } from '../../system/identity-binding.js';
 import { RxDBMigration } from '../../system/migration.js';
@@ -378,9 +378,9 @@ describe('两个身份同时第一次打开本功能之前建的库', () => {
     expect(raced).toBe(true);
     expect(identityRows(adapter.names)).toEqual([nameOf(USER_A)]);
     // B 自己一条身份行、一条竞争行都没写下
-    expect(adapter.appended.filter(name => name === RXIO_IDENTITY_CLAIM_NAME || identityRows([name]).length > 0)).toEqual(
-      []
-    );
+    expect(
+      adapter.appended.filter(name => name === RXIO_IDENTITY_CLAIM_NAME || identityRows([name]).length > 0)
+    ).toEqual([]);
     await expect(open(adapter, identityOf(USER_A)).connect(adapter.name)).resolves.toBe(adapter);
   });
 

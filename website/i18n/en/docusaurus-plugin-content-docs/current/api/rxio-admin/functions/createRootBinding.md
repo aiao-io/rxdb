@@ -10,8 +10,8 @@ Defined in: [shell/root-binding.ts:50](https://github.com/aiao-io/rxio/blob/167a
 
 ## Parameters
 
-| Parameter | Type                                                   | Description |
-| --------- | ------------------------------------------------------ | ----------- |
+| Parameter | Type                                                     | Description |
+| --------- | -------------------------------------------------------- | ----------- |
 | `root`    | [`RootTarget`](/api/rxio-admin/interfaces/RootTarget.md) | 根节点。    |
 
 ## Returns

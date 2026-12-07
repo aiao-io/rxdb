@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:127](h
 
 ## Parameters
 
-| Parameter     | Type                                                                                                   | Description                |
-| ------------- | ------------------------------------------------------------------------------------------------------ | -------------------------- |
+| Parameter     | Type                                                                                                     | Description                |
+| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------- |
 | `credentials` | [`WorkingTreeCredentials`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeCredentials.md)           | 调用方捕获的三个位         |
 | `observed`    | [`WorkingTreeRevisionSnapshot`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeRevisionSnapshot.md) | 命令在写事务里读到的当前值 |
 

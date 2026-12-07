@@ -8,12 +8,12 @@ Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:56](https://github.
 
 ## Parameters
 
-| Parameter        | Type                                                                                    |
-| ---------------- | --------------------------------------------------------------------------------------- |
+| Parameter        | Type                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------- |
 | `adapter`        | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
 | `entityMetadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                              |
-| `parts`          | `string`[]                                                                              |
-| `cut`            | `number`                                                                                |
+| `parts`          | `string`[]                                                                                |
+| `cut`            | `number`                                                                                  |
 
 ## Returns
 

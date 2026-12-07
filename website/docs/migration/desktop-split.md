@@ -2,8 +2,8 @@
 
 `@aiao/rxdb-adapter-desktop` 已按运行时拆成两个包，**下一个发布版本起**生效：
 
-| 旧                                         | 新                          |
-| ------------------------------------------ | --------------------------- |
+| 旧                                         | 新                            |
+| ------------------------------------------ | ----------------------------- |
 | `@aiao/rxdb-adapter-desktop`               | `@aiao/rxio-adapter-electron` |
 | `@aiao/rxdb-adapter-desktop`（Tauri 半边） | `@aiao/rxio-adapter-tauri`    |
 
@@ -31,8 +31,8 @@ pnpm add @aiao/rxio-adapter-tauri
 
 入口的划分方式没变，只是包名换了：
 
-| 用途                              | 旧                                | 新                               |
-| --------------------------------- | --------------------------------- | -------------------------------- |
+| 用途                              | 旧                                | 新                                 |
+| --------------------------------- | --------------------------------- | ---------------------------------- |
 | renderer / WebView                | `@aiao/rxdb-adapter-desktop`      | `@aiao/rxio-adapter-electron`      |
 | Electron 主进程 / 它拥有的 worker | `@aiao/rxdb-adapter-desktop/host` | `@aiao/rxio-adapter-electron/host` |
 | Tauri WebView                     | `@aiao/rxdb-adapter-desktop`      | `@aiao/rxio-adapter-tauri`         |

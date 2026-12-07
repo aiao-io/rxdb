@@ -3,10 +3,10 @@ import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
 import entityTypeDependencies from '../../query/entity_type_dependencies.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
-import { getEntityMetadata, tryGetEntityMetadata } from '../../rxio-utils.js';
-import { METADATA } from '../../rxio.private.js';
 import type { RxDB } from '../../RxDB.js';
 import { RxDBError } from '../../RxDBError.js';
+import { getEntityMetadata, tryGetEntityMetadata } from '../../rxio-utils.js';
+import { METADATA } from '../../rxio.private.js';
 
 interface DependencyRule {
   field: string;

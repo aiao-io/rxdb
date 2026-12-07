@@ -16,8 +16,8 @@
  */
 import {
   isRxDBBackupError,
-  RXIO_BACKUP_CHUNK_SIZE,
   RxDBBackupArchiveReader,
+  RXIO_BACKUP_CHUNK_SIZE,
   type RxDB,
   type RxDBBackupTrailer
 } from '@aiao/rxio';

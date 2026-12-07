@@ -10,8 +10,8 @@ Defined in: [rxio-model-vue/src/query-builder/theme/query-builder-theme.ts:41](h
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description |
-| --------- | ------------------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                                       | Description |
+| --------- | -------------------------------------------------------------------------- | ----------- |
 | `theme`   | [`QueryBuilderTheme`](/api/rxio-model-vue/interfaces/QueryBuilderTheme.md) | 主题配置    |
 
 ## Returns

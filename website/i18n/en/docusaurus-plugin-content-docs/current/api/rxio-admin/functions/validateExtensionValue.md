@@ -10,10 +10,10 @@ Defined in: [preferences/schema/extension.ts:12](https://github.com/aiao-io/rxio
 
 ## Parameters
 
-| Parameter   | Type                                                                     | Description  |
-| ----------- | ------------------------------------------------------------------------ | ------------ |
+| Parameter   | Type                                                                       | Description  |
+| ----------- | -------------------------------------------------------------------------- | ------------ |
 | `extension` | [`PreferenceExtension`](/api/rxio-admin/interfaces/PreferenceExtension.md) | 扩展声明。   |
-| `value`     | `unknown`                                                                | 待校验的值。 |
+| `value`     | `unknown`                                                                  | 待校验的值。 |
 
 ## Returns
 

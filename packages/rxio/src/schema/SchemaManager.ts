@@ -11,9 +11,9 @@ import {
   RelationKind
 } from '../entity/metadata-options.interface.js';
 import { EntityMetadata } from '../entity/metadata.interface.js';
-import { getEntityMetadata } from '../rxio-utils.js';
 import { RxDB } from '../RxDB.js';
 import { RxDBError } from '../RxDBError.js';
+import { getEntityMetadata } from '../rxio-utils.js';
 
 /**
  * 获取实体缓存 key

@@ -10,12 +10,12 @@
     "code-editor-angular": {
       "statements": 98,
       "branches": 94,
-      "functions": 96,
-      "lines": 99
+      "functions": 100,
+      "lines": 100
     },
     "code-editor-react": {
-      "statements": 97,
-      "branches": 94,
+      "statements": 98,
+      "branches": 96,
       "functions": 100,
       "lines": 100
     },
@@ -290,9 +290,9 @@
       "lines": 98
     },
     "utils": {
-      "statements": 95,
+      "statements": 96,
       "branches": 93,
-      "functions": 96,
+      "functions": 97,
       "lines": 97
     }
   }

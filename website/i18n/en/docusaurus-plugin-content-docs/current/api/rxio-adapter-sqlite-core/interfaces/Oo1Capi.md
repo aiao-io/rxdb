@@ -20,11 +20,11 @@ Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:63](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type                                                                               |
-| --------- | ---------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                 |
+| --------- | ------------------------------------------------------------------------------------ |
 | `db`      | `number` \| [`Oo1Database`](/api/rxio-adapter-sqlite-core/interfaces/Oo1Database.md) |
-| `xUpdate` | (`userCtx`, `op`, `dbName`, `tableName`, `newRowId`) => `void`                     |
-| `userCtx` | `number`                                                                           |
+| `xUpdate` | (`userCtx`, `op`, `dbName`, `tableName`, `newRowId`) => `void`                       |
+| `userCtx` | `number`                                                                             |
 
 #### Returns
 

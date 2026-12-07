@@ -88,8 +88,8 @@ Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:33](https://githu
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                      |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | `Partial`&lt;`Pick`&lt;[`ReplayerOptions`](/api/rxio-plugin-replay/interfaces/ReplayerOptions.md), `"replay"` \| `"sessionId"` \| `"initialTime"`&gt;&gt; |
 
 #### Returns

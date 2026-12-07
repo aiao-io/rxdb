@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:222](https://github.com/ai
 
 ## Parameters
 
-| Parameter  | Type                                                                          | Description                                                       |
-| ---------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Parameter  | Type                                                                            | Description                                                       |
+| ---------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `rxdb`     | [`RxDB`](/api/rxio/classes/RxDB.md)                                             | 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件） |
 | `options?` | [`UseBoardOptions`](/api/rxio-plugin-board-react/interfaces/UseBoardOptions.md) | 本地记录存储（默认 localStorage）                                 |
 

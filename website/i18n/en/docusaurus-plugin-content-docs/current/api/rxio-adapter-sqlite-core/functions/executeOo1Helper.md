@@ -21,11 +21,11 @@ Defined in: [rxio-adapter-sqlite-core/src/execute\_oo1\_helper.ts:84](https://gi
 
 ## Parameters
 
-| Parameter    | Type                                                                                         |
-| ------------ | -------------------------------------------------------------------------------------------- |
-| `clientName` | `string`                                                                                     |
+| Parameter    | Type                                                                                           |
+| ------------ | ---------------------------------------------------------------------------------------------- |
+| `clientName` | `string`                                                                                       |
 | `db`         | [`Oo1Database`](/api/rxio-adapter-sqlite-core/interfaces/Oo1Database.md)                       |
-| `sql`        | `string`                                                                                     |
+| `sql`        | `string`                                                                                       |
 | `bindings?`  | [`SQLiteCompatibleType`](/api/rxio-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 ## Returns

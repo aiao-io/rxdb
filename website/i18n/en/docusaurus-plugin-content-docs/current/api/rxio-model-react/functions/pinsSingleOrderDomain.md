@@ -10,9 +10,9 @@ Defined in: [rxio-model/dist/entity-list/manual-order-list.d.ts:44](https://gith
 
 ## Parameters
 
-| Parameter     | Type                                                                                | Description        |
-| ------------- | ----------------------------------------------------------------------------------- | ------------------ |
-| `groupFields` | readonly `string`[]                                                                 | 实体声明的分组字段 |
+| Parameter     | Type                                                                                  | Description        |
+| ------------- | ------------------------------------------------------------------------------------- | ------------------ |
+| `groupFields` | readonly `string`[]                                                                   | 实体声明的分组字段 |
 | `fixedQuery`  | [`ListFixedQuery`](/api/rxio-model-react/interfaces/ListFixedQuery.md) \| `undefined` | 列表的固定查询     |
 
 ## Returns

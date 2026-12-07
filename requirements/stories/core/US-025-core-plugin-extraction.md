@@ -60,18 +60,18 @@ QueryCache 归 `@aiao/rxio-plugin-querycache`、树归 `@aiao/rxio-plugin-tree`�
 依赖边数由遍历 `packages/rxio/src` 下全部非测试 `.ts` 的相对 `import` / `export … from` 规格得出，
 出边 = 该切片依赖的核心模块数，入边 = 依赖该切片的核心模块数。
 
-| 子系统                        | 位置                                                                                    | 行数   | 判定                                                                                           |
-| ----------------------------- | --------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------- |
-| QueryCache 读路径             | `repository/QueryCacheRepository.ts` `query-cache-primary.ts` `-sync-memo.ts`           | 1,541  | **已拆**（阶段 B ✅）                                                                          |
-| QueryCache 写回出站           | `repository/query-cache-outbox.ts`                                                      | 837    | **已拆**（阶段 D ✅，随推拉同步）                                                              |
-| 跨 tab 网关                   | `gateway/`                                                                              | 416    | **不拆**，原地作用域化（阶段 A）                                                               |
-| 历史 / 撤销重做 / 分支        | `version/HistoryManager.ts` 等                                                          | ~3,525 | **已拆**（阶段 C ✅）                                                                          |
+| 子系统                        | 位置                                                                                    | 行数   | 判定                                                                                             |
+| ----------------------------- | --------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------ |
+| QueryCache 读路径             | `repository/QueryCacheRepository.ts` `query-cache-primary.ts` `-sync-memo.ts`           | 1,541  | **已拆**（阶段 B ✅）                                                                            |
+| QueryCache 写回出站           | `repository/query-cache-outbox.ts`                                                      | 837    | **已拆**（阶段 D ✅，随推拉同步）                                                                |
+| 跨 tab 网关                   | `gateway/`                                                                              | 416    | **不拆**，原地作用域化（阶段 A）                                                                 |
+| 历史 / 撤销重做 / 分支        | `version/HistoryManager.ts` 等                                                          | ~3,525 | **已拆**（阶段 C ✅）                                                                            |
 | 推拉同步 / 冲突解决           | `version/push*.ts` `pull*.ts` `sync*.ts` `conflict.ts`                                  | 4,482  | **已拆**（阶段 D ✅）——`version/` 随阶段 C 整棵迁出核心，D 从 `@aiao/rxio-plugin-history` 里切出 |
-| 可达性 + 同步状态             | `network/` `sync-state.ts`                                                              | 449    | **留核心**——迁走的只有消费者，见「必须留在核心」                                               |
-| 树实体 + 树增量 merge         | `entity/tree-entity*.ts` `repository/TreeRepository.ts` `query/merge-update-tree.ts` 等 | 1,983  | **已拆**（阶段 E ✅）                                                                          |
-| 迁移执行器                    | `system/migration*.ts`                                                                  | 378    | 不拆，见下                                                                                     |
-| 元数据校验                    | `entity/metadata-validate.ts`                                                           | 534    | 不拆，**价值待证**                                                                             |
-| 事务 / 实体 / Schema / 活查询 | `transaction/` `entity/` `schema/` `query/`                                             | 剩余   | **核心，不拆**                                                                                 |
+| 可达性 + 同步状态             | `network/` `sync-state.ts`                                                              | 449    | **留核心**——迁走的只有消费者，见「必须留在核心」                                                 |
+| 树实体 + 树增量 merge         | `entity/tree-entity*.ts` `repository/TreeRepository.ts` `query/merge-update-tree.ts` 等 | 1,983  | **已拆**（阶段 E ✅）                                                                            |
+| 迁移执行器                    | `system/migration*.ts`                                                                  | 378    | 不拆，见下                                                                                       |
+| 元数据校验                    | `entity/metadata-validate.ts`                                                           | 534    | 不拆，**价值待证**                                                                               |
+| 事务 / 实体 / Schema / 活查询 | `transaction/` `entity/` `schema/` `query/`                                             | 剩余   | **核心，不拆**                                                                                   |
 
 ### 为什么 QueryCache 必须切成两半
 
@@ -239,11 +239,11 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 
 ### 阶段 A
 
-| #   | 前置条件               | 操作                                     | 预期结果                                                                                          | 状态 |
-| --- | ---------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------- | ---- |
-| A1  | 装 `rxio-plugin-graph`   | 在 `@Entity({ repository: … })` 处取补全 | 候选含插件经 `declare module` 注册的 `'GraphRepository'`；核心 `repository?` 不再硬编码字面量联合 | ✅   |
-| A2  | 声明一个未注册的仓储名 | `init()`                                 | 仍按 `Repository '<name>' not found for entity '<entity>'` 抛错——类型放宽不得削弱运行期护栏       | ✅   |
-| A3  | `multiInstance` 未关闭 | `disconnectAll()`                        | 网关经连接作用域逆序释放；`RxDB.#shutdown()` 里不再有点名 `#gateway` 的销毁代码                   | ✅   |
+| #   | 前置条件               | 操作                                       | 预期结果                                                                                          | 状态 |
+| --- | ---------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------- | ---- |
+| A1  | 装 `rxio-plugin-graph` | 在 `@Entity({ repository: … })` 处取补全   | 候选含插件经 `declare module` 注册的 `'GraphRepository'`；核心 `repository?` 不再硬编码字面量联合 | ✅   |
+| A2  | 声明一个未注册的仓储名 | `init()`                                   | 仍按 `Repository '<name>' not found for entity '<entity>'` 抛错——类型放宽不得削弱运行期护栏       | ✅   |
+| A3  | `multiInstance` 未关闭 | `disconnectAll()`                          | 网关经连接作用域逆序释放；`RxDB.#shutdown()` 里不再有点名 `#gateway` 的销毁代码                   | ✅   |
 | A4  | 阶段 A 完成            | 核对 `requirements/api-baseline/rxio.json` | 零运行时代码迁出核心；基线只新增 `RxDBRepositories` / `RxDBRepositoryName`，无删除项（非破坏性）  | ✅   |
 
 ### 阶段 B
@@ -251,7 +251,7 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 | #   | 前置条件                         | 操作                                        | 预期结果                                                                                                         | 状态 |
 | --- | -------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---- |
 | B1  | 应用只配 `SyncType.None` + local | 构建产物并核对依赖图                        | `QueryCacheEngine` / `query-cache-primary` / `query-cache-sync-memo` 均不在图内                                  | ✅   |
-| B2  | 装 `rxio-plugin-querycache`        | 实体声明 `SyncType.QueryCache`、`connect()` | 读路径行为与外移前逐条一致（复用 US-020～024 测试，仅改 import）                                                 | ✅   |
+| B2  | 装 `rxio-plugin-querycache`      | 实体声明 `SyncType.QueryCache`、`connect()` | 读路径行为与外移前逐条一致（复用 US-020～024 测试，仅改 import）                                                 | ✅   |
 | B3  | 未装 querycache 插件             | 实体声明 `SyncType.QueryCache`、`connect()` | 在 `connect()` 阶段抛出点名缺失插件的错误，不静默降级为本地读                                                    | ✅   |
 | B4  | 装 querycache 插件               | 离线写入后重新联网                          | 出站仍由核心的 `query-cache-outbox.ts` 提交（阶段 B 不动写回路径；阶段 D 后改由 sync 插件驱动，见 D5），行为不变 | ✅   |
 | B5  | 阶段 B 完成                      | 核对插件包依赖                              | 插件包对 `version/` 零依赖（读路径 13 条出边无一进 `version/`）；`SyncType.QueryCache` 仍留核心                  | ✅   |
@@ -282,7 +282,7 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 | D3  | 核心 `Repository`                               | 构造 QueryCache 主仓储          | 核心不再值导入 `pendingQueryCacheWriteIds`——待提交写的查询改由插件注入                                                       | ✅   |
 | D4  | 装 sync 插件                                    | 断网后恢复                      | 退避重放与 `syncState` 面板数字与外移前一致                                                                                  | ✅   |
 | D5  | 装 sync + querycache 插件                       | QueryCache 实体离线写、恢复联网 | `flushQueryCacheOutbox` 由 sync 插件驱动，水位线仍是 `RxDBSync.lastPushedChangeId`，与 push 共用                             | ✅   |
-| D6  | 装 sync、未装 querycache，无 QueryCache 实体    | `connect()`                     | 正常运行——两包间连类型边都没有（`QueryCacheRemoteAdapter` 由核心导出，各自从 `@aiao/rxio` 取），不产生 `inject` 运行期依赖     | ✅   |
+| D6  | 装 sync、未装 querycache，无 QueryCache 实体    | `connect()`                     | 正常运行——两包间连类型边都没有（`QueryCacheRemoteAdapter` 由核心导出，各自从 `@aiao/rxio` 取），不产生 `inject` 运行期依赖   | ✅   |
 
 **`SyncType.QueryCache` 实体需要三个插件**：`rxio-plugin-querycache`（读引擎）+
 `rxio-plugin-sync`（出站队列）。`QueryCacheOutboxProvider` 槽位不能缺席退化成空集（空集的含义是
@@ -472,12 +472,12 @@ readonly reason = 'v1 supports SyncType.QueryCache only'
 
 ## 实现文件
 
-| 阶段 | 新增包                                                                      | 迁出自 / 就地改动                                                                                                                                                                                                                                                                                                                                         |
-| ---- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A    | 无                                                                          | 就地：`entity/entity-options.interface.ts`、`rxio-adapter.ts`（注册表模板）、`RxDB.ts`（网关作用域化）                                                                                                                                                                                                                                                      |
-| B    | `packages/rxio-plugin-querycache/`                                            | `packages/rxio-plugin-querycache/src/QueryCacheEngine.ts` `query-cache-primary.ts` `query-cache-sync-memo.ts`                                                                                                                                                                                                                                               |
-| C    | `packages/rxio-plugin-history/`                                               | `packages/rxio/src/version/`（**整棵**，含推拉半区）；核心留下 `system/system-repositories.ts` 与 `sync-contract/`                                                                                                                                                                                                                                          |
-| D    | `packages/rxio-plugin-sync/`                                                  | `packages/rxio-plugin-history/src/`（`push*.ts` `pull*.ts` `sync*.ts`）+ `packages/rxio/src/repository/query-cache-outbox.ts`；`network/` 与 `sync-state.ts` **留核心**                                                                                                                                                                                       |
+| 阶段 | 新增包                                                                          | 迁出自 / 就地改动                                                                                                                                                                                                                                                                                                                                               |
+| ---- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A    | 无                                                                              | 就地：`entity/entity-options.interface.ts`、`rxio-adapter.ts`（注册表模板）、`RxDB.ts`（网关作用域化）                                                                                                                                                                                                                                                          |
+| B    | `packages/rxio-plugin-querycache/`                                              | `packages/rxio-plugin-querycache/src/QueryCacheEngine.ts` `query-cache-primary.ts` `query-cache-sync-memo.ts`                                                                                                                                                                                                                                                   |
+| C    | `packages/rxio-plugin-history/`                                                 | `packages/rxio/src/version/`（**整棵**，含推拉半区）；核心留下 `system/system-repositories.ts` 与 `sync-contract/`                                                                                                                                                                                                                                              |
+| D    | `packages/rxio-plugin-sync/`                                                    | `packages/rxio-plugin-history/src/`（`push*.ts` `pull*.ts` `sync*.ts`）+ `packages/rxio/src/repository/query-cache-outbox.ts`；`network/` 与 `sync-state.ts` **留核心**                                                                                                                                                                                         |
 | E    | `packages/rxio-plugin-tree/` + `packages/rxio-plugin-tree-{angular,react,vue}/` | `packages/rxio/src/entity/tree-entity*.ts` + `repository/TreeRepository.ts` + `repository/tree-level.utils.ts` + `query/{merge-update-tree,tree-helper,query-tree.utils}.ts`；三框架的四个树 hook 从 `packages/rxio-{angular,react,vue}/src/hooks.ts` 迁出；`website/project.json` 的 `api-docs` 预构建列表补 `rxio-plugin-tree-angular`（净树上不补会 TS6305） |
 
 受影响但不迁移：`packages/rxio/src/RxDB.ts`、`packages/rxio/src/gateway/`、`packages/rxio-devtools/`、

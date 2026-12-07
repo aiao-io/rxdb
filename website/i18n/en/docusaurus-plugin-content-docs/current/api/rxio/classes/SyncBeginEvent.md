@@ -18,8 +18,8 @@ Defined in: [rxio/src/rxio-events.ts:493](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter   | Type                                                     | Description |
-| ----------- | -------------------------------------------------------- | ----------- |
+| Parameter   | Type                                                       | Description |
+| ----------- | ---------------------------------------------------------- | ----------- |
 | `direction` | [`SyncDirection`](/api/rxio/type-aliases/SyncDirection.md) | 同步方向    |
 
 #### Returns

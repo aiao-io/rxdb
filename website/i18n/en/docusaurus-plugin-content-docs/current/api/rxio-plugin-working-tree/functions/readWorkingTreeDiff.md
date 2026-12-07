@@ -10,10 +10,10 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:272](https://gith
 
 ## Parameters
 
-| Parameter  | Type                                                                                         | Description                                                                                   |
-| ---------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                           | 调用方那个事务的执行器；本函数不自己开事务                                                    |
-| `branchId` | `string`                                                                                     | 要摊开的分支                                                                                  |
+| Parameter  | Type                                                                                           | Description                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                           | 调用方那个事务的执行器；本函数不自己开事务                                                      |
+| `branchId` | `string`                                                                                       | 要摊开的分支                                                                                    |
 | `options?` | [`WorkingTreeDiffOptions`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) | 见 [WorkingTreeDiffOptions](/api/rxio-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) |
 
 ## Returns

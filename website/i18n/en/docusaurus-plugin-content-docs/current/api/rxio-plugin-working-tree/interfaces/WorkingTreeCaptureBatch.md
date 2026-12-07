@@ -54,8 +54,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:306](h
 
 #### Parameters
 
-| Parameter | Type                                                                                   | Description        |
-| --------- | -------------------------------------------------------------------------------------- | ------------------ |
+| Parameter | Type                                                                                     | Description        |
+| --------- | ---------------------------------------------------------------------------------------- | ------------------ |
 | `key`     | [`WorkingTreeEntryKey`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeEntryKey.md) | 这条变更的实体身份 |
 
 #### Returns

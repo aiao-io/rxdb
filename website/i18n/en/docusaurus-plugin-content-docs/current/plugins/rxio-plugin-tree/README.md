@@ -97,8 +97,8 @@ The plugin declares `lifecycle: 'scoped'`; its only host mutation — registerin
 
 The four tree query hooks live in their framework packages, with the same names and shapes across all three:
 
-| Framework | Package                        | Entry points                                                                            |
-| :-------- | :----------------------------- | :-------------------------------------------------------------------------------------- |
+| Framework | Package                          | Entry points                                                                            |
+| :-------- | :------------------------------- | :-------------------------------------------------------------------------------------- |
 | Angular   | `@aiao/rxio-plugin-tree-angular` | `useFindDescendants` / `useCountDescendants` / `useFindAncestors` / `useCountAncestors` |
 | React     | `@aiao/rxio-plugin-tree-react`   | Same as above                                                                           |
 | Vue       | `@aiao/rxio-plugin-tree-vue`     | Same as above                                                                           |

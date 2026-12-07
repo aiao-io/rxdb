@@ -30,8 +30,8 @@ Defined in: [rxio-plugin-p2p/src/plugin.ts:25](https://github.com/aiao-io/rxio/b
 
 #### Parameters
 
-| Parameter | Type                              | Description                |
-| --------- | --------------------------------- | -------------------------- |
+| Parameter | Type                                | Description                |
+| --------- | ----------------------------------- | -------------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md) | 要登记清单实体的数据库实例 |
 
 #### Returns

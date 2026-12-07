@@ -10,10 +10,10 @@ Defined in: [rxio-adapter-sqlite-core/src/version/switch\_branch.ts:46](https://
 
 ## Parameters
 
-| Parameter  | Type                                                                                    |
-| ---------- | --------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------- |
 | `adapter`  | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
-| `branchId` | `string`                                                                                |
+| `branchId` | `string`                                                                                  |
 
 ## Returns
 

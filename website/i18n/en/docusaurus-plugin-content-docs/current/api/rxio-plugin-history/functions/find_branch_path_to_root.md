@@ -27,8 +27,8 @@ Defined in: [rxio-plugin-history/src/find-switch-branch-step.ts:96](https://gith
 
 ## Parameters
 
-| Parameter   | Type                                                                         | Description                    |
-| ----------- | ---------------------------------------------------------------------------- | ------------------------------ |
+| Parameter   | Type                                                                           | Description                    |
+| ----------- | ------------------------------------------------------------------------------ | ------------------------------ |
 | `branch`    | [`RxDBBranch`](/api/rxio/classes/RxDBBranch.md)                                | 起点分支                       |
 | `branchMap` | `ReadonlyMap`&lt;`string`, [`RxDBBranch`](/api/rxio/classes/RxDBBranch.md)&gt; | 分支 id → 分支；必须是全量集合 |
 

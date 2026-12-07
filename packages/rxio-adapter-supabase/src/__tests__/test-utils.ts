@@ -2,7 +2,10 @@ import { getEntityMetadata, RxDBChange, RxDBSync, WorktreeTableSet } from '@aiao
 import { RxDBAdapterWaSqlite, sqliteGetTableNameByMetadata } from '@aiao/rxio-adapter-wa-sqlite';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-export const LOCAL_RXIO_CHANGE_TABLE = sqliteGetTableNameByMetadata(getEntityMetadata(RxDBChange), WorktreeTableSet.MAIN);
+export const LOCAL_RXIO_CHANGE_TABLE = sqliteGetTableNameByMetadata(
+  getEntityMetadata(RxDBChange),
+  WorktreeTableSet.MAIN
+);
 export const LOCAL_RXIO_SYNC_TABLE = sqliteGetTableNameByMetadata(getEntityMetadata(RxDBSync), WorktreeTableSet.MAIN);
 
 /**

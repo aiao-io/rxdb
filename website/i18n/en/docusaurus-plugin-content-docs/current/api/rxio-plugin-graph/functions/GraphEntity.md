@@ -11,8 +11,8 @@ Defined in: [rxio-plugin-graph/src/@GraphEntity.ts:12](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter         | Type                                                                   |
-| ----------------- | ---------------------------------------------------------------------- |
+| Parameter         | Type                                                                     |
+| ----------------- | ------------------------------------------------------------------------ |
 | `metadataOptions` | [`EntityMetadataOptions`](/api/rxio/interfaces/EntityMetadataOptions.md) |
 
 ## Returns

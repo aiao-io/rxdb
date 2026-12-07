@@ -17,8 +17,8 @@ Defined in: [rxio-model/src/query-builder/services/validation.service.ts:107](ht
 
 #### Parameters
 
-| Parameter  | Type                                                                               | Description                  |
-| ---------- | ---------------------------------------------------------------------------------- | ---------------------------- |
+| Parameter  | Type                                                                                 | Description                  |
+| ---------- | ------------------------------------------------------------------------------------ | ---------------------------- |
 | `options?` | [`ValidationServiceOptions`](/api/rxio-model/interfaces/ValidationServiceOptions.md) | 校验服务配置（自定义规则等） |
 
 #### Returns
@@ -55,8 +55,8 @@ Defined in: [rxio-model/src/query-builder/services/validation.service.ts:260](ht
 
 #### Parameters
 
-| Parameter | Type                                                           |
-| --------- | -------------------------------------------------------------- |
+| Parameter | Type                                                             |
+| --------- | ---------------------------------------------------------------- |
 | `rule`    | [`ValidationRule`](/api/rxio-model/interfaces/ValidationRule.md) |
 
 #### Returns
@@ -99,8 +99,8 @@ Defined in: [rxio-model/src/query-builder/services/validation.service.ts:224](ht
 
 #### Parameters
 
-| Parameter | Type                                                                                |
-| --------- | ----------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                  |
+| --------- | ------------------------------------------------------------------------------------- |
 | `group`   | [`ValidationGroupInput`](/api/rxio-model/type-aliases/ValidationGroupInput.md)        |
 | `fields`  | `Map`&lt;`string`, [`FieldMetadata`](/api/rxio-model/interfaces/FieldMetadata.md)&gt; |
 
@@ -122,9 +122,9 @@ Defined in: [rxio-model/src/query-builder/services/validation.service.ts:124](ht
 
 #### Parameters
 
-| Parameter | Type                                                         |
-| --------- | ------------------------------------------------------------ |
-| `rule`    | `ValidationRuleInput`                                        |
+| Parameter | Type                                                           |
+| --------- | -------------------------------------------------------------- |
+| `rule`    | `ValidationRuleInput`                                          |
 | `field`   | [`FieldMetadata`](/api/rxio-model/interfaces/FieldMetadata.md) |
 
 #### Returns

@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.interface.ts:33](https://g
 
 ## Parameters
 
-| Parameter   | Type                                                                               | Description           |
-| ----------- | ---------------------------------------------------------------------------------- | --------------------- |
+| Parameter   | Type                                                                                 | Description           |
+| ----------- | ------------------------------------------------------------------------------------ | --------------------- |
 | `eventType` | [`SQLiteChangeType`](/api/rxio-adapter-sqlite-core/enumerations/SQLiteChangeType.md) | SQLite 变更类型枚举值 |
 
 ## Returns

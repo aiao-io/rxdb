@@ -10,8 +10,8 @@ Applications without `SyncType.QueryCache` entities are unaffected and can upgra
 
 One complete QueryCache read/write path spans three packages; all are required:
 
-| Capability                   | Provider                     | Notes                                                                                          |
-| ---------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| Capability                   | Provider                       | Notes                                                                                          |
+| ---------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- |
 | QueryCache read engine       | `@aiao/rxio-plugin-querycache` | Fetches from the remote, compares `updatedAt`, writes the local cache                          |
 | Offline write outbound queue | `@aiao/rxio-plugin-sync`       | The read engine uses it to tell "the remote returned nothing" from "a local offline write"     |
 | Sync-history bridge          | `@aiao/rxio-plugin-history`    | The sync plugin declares `inject: ['plugin:history']`, a hard prerequisite for becoming active |

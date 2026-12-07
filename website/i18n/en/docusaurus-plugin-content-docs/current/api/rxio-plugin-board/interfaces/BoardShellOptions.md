@@ -54,8 +54,8 @@ Defined in: [rxio-plugin-board/src/board-shell.ts:106](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md) |
 
 #### Returns
@@ -88,8 +88,8 @@ Defined in: [rxio-plugin-board/src/board-shell.ts:104](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md) |
 
 #### Returns

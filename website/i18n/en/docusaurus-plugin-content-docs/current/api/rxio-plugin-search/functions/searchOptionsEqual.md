@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-search/src/core/options-equality.ts:53](https://github.
 
 ## Parameters
 
-| Parameter | Type                                                                                | Description                            |
-| --------- | ----------------------------------------------------------------------------------- | -------------------------------------- |
+| Parameter | Type                                                                                  | Description                            |
+| --------- | ------------------------------------------------------------------------------------- | -------------------------------------- |
 | `left`    | [`SearchOptions`](/api/rxio-plugin-search/interfaces/SearchOptions.md) \| `undefined` | 上一次生效的选项；`undefined` 表示未传 |
 | `right`   | [`SearchOptions`](/api/rxio-plugin-search/interfaces/SearchOptions.md) \| `undefined` | 本次传入的选项；`undefined` 表示未传   |
 

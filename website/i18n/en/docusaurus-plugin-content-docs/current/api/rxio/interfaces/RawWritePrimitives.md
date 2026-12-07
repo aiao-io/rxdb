@@ -54,11 +54,11 @@ Defined in: [rxio/src/capture/capture-interceptor.ts:78](https://github.com/aiao
 
 #### Parameters
 
-| Parameter          | Type                                                                  |
-| ------------------ | --------------------------------------------------------------------- |
+| Parameter          | Type                                                                    |
+| ------------------ | ----------------------------------------------------------------------- |
 | `actions`          | [`SwitchVersionActions`](/api/rxio/interfaces/SwitchVersionActions.md)  |
 | `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rxio/classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean`                                                             |
+| `disableTriggers?` | `boolean`                                                               |
 
 #### Returns
 
@@ -78,8 +78,8 @@ Defined in: [rxio/src/capture/capture-interceptor.ts:85](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type                                                               |
-| --------- | ------------------------------------------------------------------ |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
 | `options` | [`SwitchBranchOptions`](/api/rxio/interfaces/SwitchBranchOptions.md) |
 
 #### Returns
@@ -100,10 +100,10 @@ Defined in: [rxio/src/capture/capture-interceptor.ts:75](https://github.com/aiao
 
 #### Parameters
 
-| Parameter         | Type                                                       |
-| ----------------- | ---------------------------------------------------------- |
+| Parameter         | Type                                                         |
+| ----------------- | ------------------------------------------------------------ |
 | `fun`             | [`TransactionFun`](/api/rxio/type-aliases/TransactionFun.md) |
-| `transactionLog?` | `boolean`                                                  |
+| `transactionLog?` | `boolean`                                                    |
 
 #### Returns
 

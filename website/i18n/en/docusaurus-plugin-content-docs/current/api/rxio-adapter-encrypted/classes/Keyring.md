@@ -108,8 +108,8 @@ Defined in: [rxio-adapter-encrypted/src/keyring.ts:299](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
 | `args`    | [`DecryptArgs`](/api/rxio-adapter-encrypted/interfaces/DecryptArgs.md) |
 
 #### Returns
@@ -138,8 +138,8 @@ Defined in: [rxio-adapter-encrypted/src/keyring.ts:271](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
 | `args`    | [`EncryptArgs`](/api/rxio-adapter-encrypted/interfaces/EncryptArgs.md) |
 
 #### Returns
@@ -214,8 +214,8 @@ Defined in: [rxio-adapter-encrypted/src/keyring.ts:250](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
+| Parameter | Type                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
 | `opts`    | [`UnlockOptions`](/api/rxio-adapter-encrypted/type-aliases/UnlockOptions.md) |
 
 #### Returns

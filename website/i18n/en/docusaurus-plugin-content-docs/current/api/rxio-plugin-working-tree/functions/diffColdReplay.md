@@ -10,10 +10,10 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/cold-replay.ts:303](https
 
 ## Parameters
 
-| Parameter  | Type                                                                                   | Description                                                                            |
-| ---------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                     | Description                                                                              |
+| ---------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `replayed` | [`ColdReplaySnapshot`](/api/rxio-plugin-working-tree/type-aliases/ColdReplaySnapshot.md) | [replayWorkingTree](/api/rxio-plugin-working-tree/functions/replayWorkingTree.md) 的结果 |
-| `actual`   | [`ColdReplaySnapshot`](/api/rxio-plugin-working-tree/type-aliases/ColdReplaySnapshot.md) | 业务表里读出来的实际内容                                                               |
+| `actual`   | [`ColdReplaySnapshot`](/api/rxio-plugin-working-tree/type-aliases/ColdReplaySnapshot.md) | 业务表里读出来的实际内容                                                                 |
 
 ## Returns
 

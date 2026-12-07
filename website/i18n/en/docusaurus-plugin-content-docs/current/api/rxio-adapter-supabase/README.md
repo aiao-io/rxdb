@@ -400,8 +400,8 @@ MIT
 
 ## Classes
 
-| Class                                                                                                            | Description                                                          |
-| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Class                                                                                                              | Description                                                          |
+| ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
 | [RxDBAdapterSupabase](/api/rxio-adapter-supabase/classes/RxDBAdapterSupabase.md)                                   | Supabase 适配器                                                      |
 | [SupabaseConfigError](/api/rxio-adapter-supabase/classes/SupabaseConfigError.md)                                   | 配置错误                                                             |
 | [SupabaseDataError](/api/rxio-adapter-supabase/classes/SupabaseDataError.md)                                       | 数据错误                                                             |
@@ -413,26 +413,26 @@ MIT
 
 ## Interfaces
 
-| Interface                                                                                           | Description                                                                                               |
-| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| [SupabaseAdapterOptions](/api/rxio-adapter-supabase/interfaces/SupabaseAdapterOptions.md)             | Supabase Adapter 配置选项                                                                                 |
+| Interface                                                                                             | Description                                                                                                 |
+| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [SupabaseAdapterOptions](/api/rxio-adapter-supabase/interfaces/SupabaseAdapterOptions.md)             | Supabase Adapter 配置选项                                                                                   |
 | [SupabaseDataErrorOptions](/api/rxio-adapter-supabase/interfaces/SupabaseDataErrorOptions.md)         | [SupabaseDataError](/api/rxio-adapter-supabase/classes/SupabaseDataError.md) 从数据库错误体里保留下来的字段 |
-| [SupabaseEntityHistoryItem](/api/rxio-adapter-supabase/interfaces/SupabaseEntityHistoryItem.md)       | 一条远端变更历史：`rxdb_entity_history()` 返回的一行（US-229）                                            |
-| [SupabaseEntityHistoryOptions](/api/rxio-adapter-supabase/interfaces/SupabaseEntityHistoryOptions.md) | 读变更历史的分页选项（US-229）                                                                            |
-| [SupabaseEntitySyncInfo](/api/rxio-adapter-supabase/interfaces/SupabaseEntitySyncInfo.md)             | 实体在远端的同步登记（`rxdb_entity_sync_info()` 的结果，US-033）                                          |
-| [SupabasePendingChangeProbe](/api/rxio-adapter-supabase/interfaces/SupabasePendingChangeProbe.md)     | 待拉数探针：`rxdb_pending_change_counts()` 的一项入参（US-236）                                           |
-| [SupabaseRlsCheckOptions](/api/rxio-adapter-supabase/interfaces/SupabaseRlsCheckOptions.md)           | -                                                                                                         |
-| [SupabaseRlsCheckTable](/api/rxio-adapter-supabase/interfaces/SupabaseRlsCheckTable.md)               | -                                                                                                         |
+| [SupabaseEntityHistoryItem](/api/rxio-adapter-supabase/interfaces/SupabaseEntityHistoryItem.md)       | 一条远端变更历史：`rxdb_entity_history()` 返回的一行（US-229）                                              |
+| [SupabaseEntityHistoryOptions](/api/rxio-adapter-supabase/interfaces/SupabaseEntityHistoryOptions.md) | 读变更历史的分页选项（US-229）                                                                              |
+| [SupabaseEntitySyncInfo](/api/rxio-adapter-supabase/interfaces/SupabaseEntitySyncInfo.md)             | 实体在远端的同步登记（`rxdb_entity_sync_info()` 的结果，US-033）                                            |
+| [SupabasePendingChangeProbe](/api/rxio-adapter-supabase/interfaces/SupabasePendingChangeProbe.md)     | 待拉数探针：`rxdb_pending_change_counts()` 的一项入参（US-236）                                             |
+| [SupabaseRlsCheckOptions](/api/rxio-adapter-supabase/interfaces/SupabaseRlsCheckOptions.md)           | -                                                                                                           |
+| [SupabaseRlsCheckTable](/api/rxio-adapter-supabase/interfaces/SupabaseRlsCheckTable.md)               | -                                                                                                           |
 
 ## Type Aliases
 
-| Type Alias                                                                                        | Description                                                                                      |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Type Alias                                                                                          | Description                                                                                      |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | [SupabaseScopedSyncIdentity](/api/rxio-adapter-supabase/type-aliases/SupabaseScopedSyncIdentity.md) | 同步插件绑定本地库时用的调用者身份，与 `RxDBAdapterSupabase.callerIdentity()` 同一编码（US-033） |
 
 ## Variables
 
-| Variable                                                                             | Description                                                                                |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Variable                                                                               | Description                                                                                |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | [ADAPTER\_NAME](/api/rxio-adapter-supabase/variables/ADAPTER_NAME.md)                  | -                                                                                          |
 | [SUPABASE\_SDK\_VERSION](/api/rxio-adapter-supabase/variables/SUPABASE_SDK_VERSION.md) | 适配器所基于的 @supabase/supabase-js 最低支持版本（与 package.json peerDependencies 对齐） |

@@ -8,14 +8,14 @@ Defined in: [rxio/src/query/need\_refresh\_create.ts:24](https://github.com/aiao
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Default type                                       |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Type Parameter                                                                                   | Default type                                         |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter           | Type                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------------- |
+| Parameter           | Type                                                                                                      |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
 | `task`              | [`QueryTask`](/api/rxio/classes/QueryTask.md)&lt;`T`&gt;                                                  |
 | `changes`           | [`RxDBEntityLocalCreatedEventData`](/api/rxio/interfaces/RxDBEntityLocalCreatedEventData.md)&lt;`T`&gt;[] |
 | `refresh_rules`     | [`RefreshMatchRules`](/api/rxio/type-aliases/RefreshMatchRules.md)                                        |

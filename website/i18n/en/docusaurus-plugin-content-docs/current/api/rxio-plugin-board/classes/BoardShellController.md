@@ -26,8 +26,8 @@ Defined in: [rxio-plugin-board/src/board-shell.ts:208](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                                        | Description                                          |
-| --------- | --------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Parameter | Type                                                                          | Description                                          |
+| --------- | ----------------------------------------------------------------------------- | ---------------------------------------------------- |
 | `options` | [`BoardShellOptions`](/api/rxio-plugin-board/interfaces/BoardShellOptions.md) | 宿主配置：实例工厂、适配器名、可选的演示数据与运行时 |
 
 #### Returns

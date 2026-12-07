@@ -10,9 +10,9 @@ Defined in: [rxio-model/dist/entity-table/vtable/table-row-move.d.ts:87](https:/
 
 ## Parameters
 
-| Parameter   | Type                                                                                  | Description                            |
-| ----------- | ------------------------------------------------------------------------------------- | -------------------------------------- |
-| `table`     | `ListTableAll`                                                                        | 目标表格实例                           |
+| Parameter   | Type                                                                                    | Description                            |
+| ----------- | --------------------------------------------------------------------------------------- | -------------------------------------- |
+| `table`     | `ListTableAll`                                                                          | 目标表格实例                           |
 | `records`   | [`EntityTableRecord`](/api/rxio-model-react/interfaces/EntityTableRecord.md)[]          | 交给表格的那份记录数组（会被原地改回） |
 | `committed` | readonly [`EntityTableRecord`](/api/rxio-model-react/interfaces/EntityTableRecord.md)[] | 最近一次 `setRecords` 时记下的顺序副本 |
 

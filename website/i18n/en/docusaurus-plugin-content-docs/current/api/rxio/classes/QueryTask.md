@@ -17,10 +17,10 @@ Defined in: [rxio/src/repository/QueryTask.ts:116](https://github.com/aiao-io/rx
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Default type |
-| ---------------------------------------------------------------------------------------------- | ------------ |
+| Type Parameter                                                                                   | Default type |
+| ------------------------------------------------------------------------------------------------ | ------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | -            |
-| <a id="type-parameter-rt"></a> `RT`                                                            | `unknown`    |
+| <a id="type-parameter-rt"></a> `RT`                                                              | `unknown`    |
 
 ## Constructors
 
@@ -34,8 +34,8 @@ Defined in: [rxio/src/repository/QueryTask.ts:260](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
 | `opt`     | [`QueryTaskOptions`](/api/rxio/interfaces/QueryTaskOptions.md)&lt;`T`, `RT`&gt; |
 
 #### Returns
@@ -268,8 +268,8 @@ Defined in: [rxio/src/repository/QueryTask.ts:179](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter | Type                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------- |
 | `data`    | [`RxDBEntityLocalEventData`](/api/rxio/type-aliases/RxDBEntityLocalEventData.md)&lt;`T`&gt; |
 
 #### Returns

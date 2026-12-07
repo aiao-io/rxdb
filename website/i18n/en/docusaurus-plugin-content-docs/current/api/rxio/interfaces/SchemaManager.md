@@ -51,8 +51,8 @@ Defined in: [rxio/src/schema/SchemaManager.ts:241](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter  | Type                                                                       | Description  |
-| ---------- | -------------------------------------------------------------------------- | ------------ |
+| Parameter  | Type                                                                         | Description  |
+| ---------- | ---------------------------------------------------------------------------- | ------------ |
 | `meta`     | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                 | -            |
 | `relation` | [`EntityRelationMetadata`](/api/rxio/type-aliases/EntityRelationMetadata.md) | 当前关系属性 |
 
@@ -126,8 +126,8 @@ Defined in: [rxio/src/schema/SchemaManager.ts:368](https://github.com/aiao-io/rx
 
 #### Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -155,8 +155,8 @@ Defined in: [rxio/src/schema/SchemaManager.ts:378](https://github.com/aiao-io/rx
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
@@ -184,10 +184,10 @@ Defined in: [rxio/src/schema/SchemaManager.ts:278](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter  | Type                                                       | Description    |
-| ---------- | ---------------------------------------------------------- | -------------- |
+| Parameter  | Type                                                         | Description    |
+| ---------- | ------------------------------------------------------------ | -------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | -              |
-| `field`    | `string`                                                   | 查询条件的字段 |
+| `field`    | `string`                                                     | 查询条件的字段 |
 
 #### Returns
 
@@ -243,8 +243,8 @@ Defined in: [rxio/src/schema/SchemaManager.ts:320](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                        | Description                                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Parameter | Type                                                                                                                                            | Description                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | `target`  | \| [`EntityType`](/api/rxio/type-aliases/EntityType.md) \| `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt; | 实体类或实体元数据，按 `namespace` + `name` 认 |
 
 #### Returns
@@ -267,8 +267,8 @@ Defined in: [rxio/src/schema/SchemaManager.ts:348](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                        | Description                                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Parameter | Type                                                                                                                                            | Description                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | `target`  | \| [`EntityType`](/api/rxio/type-aliases/EntityType.md) \| `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt; | 实体类或实体元数据，按 `namespace` + `name` 认 |
 
 #### Returns
@@ -298,8 +298,8 @@ Defined in: [rxio/src/schema/SchemaManager.ts:333](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                        | Description                                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Parameter | Type                                                                                                                                            | Description                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | `target`  | \| [`EntityType`](/api/rxio/type-aliases/EntityType.md) \| `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt; | 实体类或实体元数据，按 `namespace` + `name` 认 |
 
 #### Returns

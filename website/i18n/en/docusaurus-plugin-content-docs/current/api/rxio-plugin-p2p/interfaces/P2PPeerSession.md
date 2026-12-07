@@ -128,11 +128,11 @@ Defined in: [rxio-plugin-p2p/src/session/session.ts:135](https://github.com/aiao
 
 #### Parameters
 
-| Parameter  | Type                                                  | Description                                        |
-| ---------- | ----------------------------------------------------- | -------------------------------------------------- |
-| `protocol` | `string`                                              | -                                                  |
+| Parameter  | Type                                                    | Description                                        |
+| ---------- | ------------------------------------------------------- | -------------------------------------------------- |
+| `protocol` | `string`                                                | -                                                  |
 | `call`     | [`P2PCall`](/api/rxio-plugin-p2p/interfaces/P2PCall.md) | -                                                  |
-| `signal?`  | `AbortSignal`                                         | 取消这次请求：本端立刻放弃等待，并通知对端中止处理 |
+| `signal?`  | `AbortSignal`                                           | 取消这次请求：本端立刻放弃等待，并通知对端中止处理 |
 
 #### Returns
 

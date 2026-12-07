@@ -67,8 +67,8 @@ rxio-plugin-tree-vue - Vue 集成层
 
 ## Functions
 
-| Function                                                                        | Description                  |
-| ------------------------------------------------------------------------------- | ---------------------------- |
+| Function                                                                          | Description                  |
+| --------------------------------------------------------------------------------- | ---------------------------- |
 | [useCountAncestors](/api/rxio-plugin-tree-vue/functions/useCountAncestors.md)     | 统计树形结构下的祖先实体数   |
 | [useCountDescendants](/api/rxio-plugin-tree-vue/functions/useCountDescendants.md) | 统计树形结构下的子孙实体数   |
 | [useFindAncestors](/api/rxio-plugin-tree-vue/functions/useFindAncestors.md)       | 查找树形结构下的所有祖先实体 |

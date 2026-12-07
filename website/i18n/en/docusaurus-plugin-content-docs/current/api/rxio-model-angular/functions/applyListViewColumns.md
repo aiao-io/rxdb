@@ -10,9 +10,9 @@ Defined in: [rxio-model/dist/entity-list/list-view.d.ts:31](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
-| `columns` | readonly `ColumnDefine`[]                                            |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| `columns` | readonly `ColumnDefine`[]                                              |
 | `state`   | [`ListViewState`](/api/rxio-model-angular/interfaces/ListViewState.md) |
 
 ## Returns

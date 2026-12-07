@@ -10,8 +10,8 @@ Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selec
 
 ## Parameters
 
-| Parameter           | Type                                                                               |
-| ------------------- | ---------------------------------------------------------------------------------- |
+| Parameter           | Type                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------ |
 | `__namedParameters` | [`OperatorSelectorProps`](/api/rxio-model-react/interfaces/OperatorSelectorProps.md) |
 
 ## Returns

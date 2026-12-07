@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/entity-form/form-validation.d.ts:26](https://github
 
 ## Parameters
 
-| Parameter | Type                                                                               | Description                |
-| --------- | ---------------------------------------------------------------------------------- | -------------------------- |
+| Parameter | Type                                                                                 | Description                |
+| --------- | ------------------------------------------------------------------------------------ | -------------------------- |
 | `result`  | [`FormValidationResult`](/api/rxio-model-angular/interfaces/FormValidationResult.md) | 最近一次已显示的校验结果。 |
 | `fields`  | [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md)[]         | 当前显示字段。             |
 | `i18n?`   | [`ModelI18n`](/api/rxio-model-angular/interfaces/ModelI18n.md)                       | 当前组件运行时。           |

@@ -10,8 +10,8 @@ Defined in: [rxio-model-react/src/query-builder/popover-select/popover-select.ts
 
 ## Parameters
 
-| Parameter           | Type                                                                         |
-| ------------------- | ---------------------------------------------------------------------------- |
+| Parameter           | Type                                                                           |
+| ------------------- | ------------------------------------------------------------------------------ |
 | `__namedParameters` | [`PopoverSelectProps`](/api/rxio-model-react/interfaces/PopoverSelectProps.md) |
 
 ## Returns

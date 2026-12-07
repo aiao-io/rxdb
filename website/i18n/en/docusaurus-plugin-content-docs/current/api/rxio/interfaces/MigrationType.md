@@ -54,8 +54,8 @@ Defined in: [rxio/src/rxio.interface.ts:39](https://github.com/aiao-io/rxio/blob
 
 #### Parameters
 
-| Parameter  | Type                                                               | Description              |
-| ---------- | ------------------------------------------------------------------ | ------------------------ |
+| Parameter  | Type                                                                 | Description              |
+| ---------- | -------------------------------------------------------------------- | ------------------------ |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 本次迁移所在事务的执行器 |
 
 #### Returns

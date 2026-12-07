@@ -144,8 +144,8 @@ Defined in: [rxio-plugin-sync/src/SyncManager.ts:701](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter  | Type                                                                   | Description  |
-| ---------- | ---------------------------------------------------------------------- | ------------ |
+| Parameter  | Type                                                                     | Description  |
+| ---------- | ------------------------------------------------------------------------ | ------------ |
 | `options?` | [`BulkSyncOptions`](/api/rxio-plugin-sync/interfaces/BulkSyncOptions.md) | 批量同步选项 |
 
 #### Returns
@@ -203,8 +203,8 @@ Defined in: [rxio-plugin-sync/src/SyncManager.ts:721](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter  | Type                                                                   | Description                          |
-| ---------- | ---------------------------------------------------------------------- | ------------------------------------ |
+| Parameter  | Type                                                                     | Description                          |
+| ---------- | ------------------------------------------------------------------------ | ------------------------------------ |
 | `options?` | [`BulkSyncOptions`](/api/rxio-plugin-sync/interfaces/BulkSyncOptions.md) | 同 [SyncManager.bulkSync](#bulksync) |
 
 #### Returns
@@ -278,10 +278,10 @@ Defined in: [rxio-plugin-sync/src/SyncManager.ts:549](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter   | Type                                                                               | Description  |
-| ----------- | ---------------------------------------------------------------------------------- | ------------ |
-| `namespace` | `string`                                                                           | 实体命名空间 |
-| `entity`    | `string`                                                                           | 实体名称     |
+| Parameter   | Type                                                                                 | Description  |
+| ----------- | ------------------------------------------------------------------------------------ | ------------ |
+| `namespace` | `string`                                                                             | 实体命名空间 |
+| `entity`    | `string`                                                                             | 实体名称     |
 | `options?`  | [`CleanupExpiredOptions`](/api/rxio-plugin-sync/interfaces/CleanupExpiredOptions.md) | 清理选项     |
 
 #### Returns
@@ -344,8 +344,8 @@ Defined in: [rxio-plugin-sync/src/SyncManager.ts:633](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type                                                                                                     | Description  |
-| --------- | -------------------------------------------------------------------------------------------------------- | ------------ |
+| Parameter | Type                                                                                                       | Description  |
+| --------- | ---------------------------------------------------------------------------------------------------------- | ------------ |
 | `filter?` | [`GetAllRepositorySyncStatusFilter`](/api/rxio-plugin-sync/interfaces/GetAllRepositorySyncStatusFilter.md) | 可选过滤条件 |
 
 #### Returns
@@ -584,8 +584,8 @@ Defined in: [rxio-plugin-sync/src/SyncManager.ts:232](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter  | Type                                               | Description |
-| ---------- | -------------------------------------------------- | ----------- |
+| Parameter  | Type                                                 | Description |
+| ---------- | ---------------------------------------------------- | ----------- |
 | `options?` | [`PullOptions`](/api/rxio/interfaces/PullOptions.md) | 可选配置    |
 
 #### Returns
@@ -629,10 +629,10 @@ Defined in: [rxio-plugin-sync/src/SyncManager.ts:388](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter   | Type                                                                   | Description                 |
-| ----------- | ---------------------------------------------------------------------- | --------------------------- |
-| `namespace` | `string`                                                               | 实体命名空间（如 "public"） |
-| `entity`    | `string`                                                               | 实体名称（如 "Todo"）       |
+| Parameter   | Type                                                                     | Description                 |
+| ----------- | ------------------------------------------------------------------------ | --------------------------- |
+| `namespace` | `string`                                                                 | 实体命名空间（如 "public"） |
+| `entity`    | `string`                                                                 | 实体名称（如 "Todo"）       |
 | `options?`  | [`PullRepositoryOptions`](/api/rxio/interfaces/PullRepositoryOptions.md) | 拉取选项                    |
 
 #### Returns
@@ -681,8 +681,8 @@ Defined in: [rxio-plugin-sync/src/SyncManager.ts:286](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter  | Type                                               | Description |
-| ---------- | -------------------------------------------------- | ----------- |
+| Parameter  | Type                                                 | Description |
+| ---------- | ---------------------------------------------------- | ----------- |
 | `options?` | [`PushOptions`](/api/rxio/interfaces/PushOptions.md) | 可选配置    |
 
 #### Returns
@@ -848,11 +848,11 @@ Defined in: [rxio-plugin-sync/src/SyncManager.ts:327](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter       | Type                                                                                                                            | Description |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Parameter       | Type                                                                                                                                | Description |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | `options?`      | \{ `pull?`: [`PullOptions`](/api/rxio/interfaces/PullOptions.md); `push?`: [`PushOptions`](/api/rxio/interfaces/PushOptions.md); \} | 可选配置    |
-| `options.pull?` | [`PullOptions`](/api/rxio/interfaces/PullOptions.md)                                                                              | -           |
-| `options.push?` | [`PushOptions`](/api/rxio/interfaces/PushOptions.md)                                                                              | -           |
+| `options.pull?` | [`PullOptions`](/api/rxio/interfaces/PullOptions.md)                                                                                | -           |
+| `options.push?` | [`PushOptions`](/api/rxio/interfaces/PushOptions.md)                                                                                | -           |
 
 #### Returns
 

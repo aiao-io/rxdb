@@ -10,15 +10,15 @@ Defined in: [use-tree.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198
 
 ## Type Parameters
 
-| Type Parameter                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                                       |
+| -------------------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`TreeEntityType`](/api/rxio-plugin-tree/type-aliases/TreeEntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                    | Description |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `EntityType` | `T`                                                                                                                     | 实体类      |
+| Parameter    | Type                                                                                                                      | Description |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `EntityType` | `T`                                                                                                                       | 实体类      |
 | `options`    | `UseOptions`&lt;[`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"findAncestorsOptions"`&gt;&gt; | 树查询参数  |
 
 ## Returns

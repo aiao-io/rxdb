@@ -10,14 +10,14 @@ Defined in: [rxio/src/entity/entity.utils.ts:469](https://github.com/aiao-io/rxi
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Default type                                       |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Type Parameter                                                                                   | Default type                                         |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type                                                                                |
-| --------- | ----------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                  |
+| --------- | ------------------------------------------------------------------------------------- |
 | `options` | [`EntityMutationsOptions`](/api/rxio/interfaces/EntityMutationsOptions.md)&lt;`T`&gt; |
 
 ## Returns

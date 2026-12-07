@@ -97,8 +97,8 @@ Category.findDescendants({ entityId: rootId, level: 2 }).subscribe(nodes => {
 
 四个树查询 hook 在各自的框架包里，三端同名同形：
 
-| 框架    | 包                             | 入口                                                                                    |
-| :------ | :----------------------------- | :-------------------------------------------------------------------------------------- |
+| 框架    | 包                               | 入口                                                                                    |
+| :------ | :------------------------------- | :-------------------------------------------------------------------------------------- |
 | Angular | `@aiao/rxio-plugin-tree-angular` | `useFindDescendants` / `useCountDescendants` / `useFindAncestors` / `useCountAncestors` |
 | React   | `@aiao/rxio-plugin-tree-react`   | 同上                                                                                    |
 | Vue     | `@aiao/rxio-plugin-tree-vue`     | 同上                                                                                    |

@@ -56,8 +56,8 @@ Defined in: [rxio-plugin-p2p/src/discovery.ts:7](https://github.com/aiao-io/rxio
 
 #### Parameters
 
-| Parameter | Type                                                                            |
-| --------- | ------------------------------------------------------------------------------- |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
 | `message` | [`P2PSignalingMessage`](/api/rxio-plugin-p2p/type-aliases/P2PSignalingMessage.md) |
 
 #### Returns

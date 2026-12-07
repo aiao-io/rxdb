@@ -10,10 +10,10 @@ Defined in: [rxio/src/entity/entity-value.utils.ts:252](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type                                                           |
-| --------- | -------------------------------------------------------------- |
+| Parameter | Type                                                             |
+| --------- | ---------------------------------------------------------------- |
 | `field`   | [`EntityFieldConfig`](/api/rxio/interfaces/EntityFieldConfig.md) |
-| `value`   | `unknown`                                                      |
+| `value`   | `unknown`                                                        |
 
 ## Returns
 

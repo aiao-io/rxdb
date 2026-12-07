@@ -11,10 +11,10 @@ PGlite 返回行作为对象，主要用于类型转换
 
 ## Parameters
 
-| Parameter  | Type                                                                          | Description                                                                                                                                  |
-| ---------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                            | Description                                                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                    | -                                                                                                                                            |
-| `row`      | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;                         | -                                                                                                                                            |
+| `row`      | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;                           | -                                                                                                                                            |
 | `opts?`    | [`EncryptionContext`](/api/rxio-adapter-pglite/interfaces/EncryptionContext.md) | 可选加密上下文；当包含 keyring 时，自动解密 envelope 字符串列。 任一列解密失败时，整行拒绝并清空已成功解密的明文（partial-failure policy）。 |
 
 ## Returns

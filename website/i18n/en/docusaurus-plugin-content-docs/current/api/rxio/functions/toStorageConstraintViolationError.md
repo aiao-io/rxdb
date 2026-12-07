@@ -14,7 +14,7 @@ Defined in: [rxio/src/system/exclusion-violation.ts:303](https://github.com/aiao
 | Parameter  | Type                                                             | Description                                                                         |
 | ---------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `cause`    | `unknown`                                                        | 适配器抛出的原始错误                                                                |
-| `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)       | 写入实体的元数据                                                                    |
+| `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)     | 写入实体的元数据                                                                    |
 | `rows`     | readonly `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;[] | 适配器自己发出的行（CHECK 的冲突值只能取自它们，见 `toCheckViolationErrorForRows`） |
 
 ## Returns

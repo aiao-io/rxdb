@@ -30,8 +30,8 @@ Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:38](https://gi
 
 #### Parameters
 
-| Parameter  | Type                                                                                                        |
-| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
 | `options?` | [`QueryBuilderControllerOptions`](/api/rxio-model-vue/interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -93,9 +93,9 @@ Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:44](https://gi
 
 #### Parameters
 
-| Parameter        | Type                                                                                                                       |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `parentGroupId?` | `string` \| `null`                                                                                                         |
+| Parameter        | Type                                                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `parentGroupId?` | `string` \| `null`                                                                                                           |
 | `rule?`          | `Partial`&lt;`Omit`&lt;[`QueryBuilderRule`](/api/rxio-model-vue/type-aliases/QueryBuilderRule.md)&lt;`T`&gt;, `"id"`&gt;&gt; |
 
 #### Returns
@@ -148,8 +148,8 @@ Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:58](https://gi
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                    |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                        |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `query`   | \| [`RuleGroup`](/api/rxio-model-vue/type-aliases/RuleGroup.md)&lt;`T`&gt; \| [`QueryBuilderRuleGroup`](/api/rxio-model-vue/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; |
 
 #### Returns
@@ -220,8 +220,8 @@ Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:42](https://gi
 
 #### Parameters
 
-| Parameter | Type                                                               |
-| --------- | ------------------------------------------------------------------ |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
 | `fields`  | [`FieldMetadata`](/api/rxio-model-vue/interfaces/FieldMetadata.md)[] |
 
 #### Returns
@@ -303,9 +303,9 @@ Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:48](https://gi
 
 #### Parameters
 
-| Parameter | Type                                                                                                                       |
-| --------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `ruleId`  | `string`                                                                                                                   |
+| Parameter | Type                                                                                                                         |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `ruleId`  | `string`                                                                                                                     |
 | `updates` | `Partial`&lt;`Omit`&lt;[`QueryBuilderRule`](/api/rxio-model-vue/type-aliases/QueryBuilderRule.md)&lt;`T`&gt;, `"id"`&gt;&gt; |
 
 #### Returns

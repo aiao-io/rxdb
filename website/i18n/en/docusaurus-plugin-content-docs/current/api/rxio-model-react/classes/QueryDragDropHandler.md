@@ -125,12 +125,12 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:84](
 
 #### Parameters
 
-| Parameter      | Type                                                                 |
-| -------------- | -------------------------------------------------------------------- |
-| `targetItemId` | `string`                                                             |
+| Parameter      | Type                                                                   |
+| -------------- | ---------------------------------------------------------------------- |
+| `targetItemId` | `string`                                                               |
 | `dropMode`     | [`QueryDropMode`](/api/rxio-model-react/type-aliases/QueryDropMode.md) |
-| `isValid`      | `boolean`                                                            |
-| `depth`        | `number`                                                             |
+| `isValid`      | `boolean`                                                              |
+| `depth`        | `number`                                                               |
 
 #### Returns
 

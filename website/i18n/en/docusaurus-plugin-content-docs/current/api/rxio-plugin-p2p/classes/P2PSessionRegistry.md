@@ -64,8 +64,8 @@ Defined in: [rxio-plugin-p2p/src/session/registry.ts:45](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type                                                                |
-| --------- | ------------------------------------------------------------------- |
+| Parameter | Type                                                                  |
+| --------- | --------------------------------------------------------------------- |
 | `session` | [`P2PPeerSession`](/api/rxio-plugin-p2p/interfaces/P2PPeerSession.md) |
 
 #### Returns
@@ -108,8 +108,8 @@ Defined in: [rxio-plugin-p2p/src/session/registry.ts:62](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type                                                                  |
-| --------- | --------------------------------------------------------------------- |
+| Parameter | Type                                                                    |
+| --------- | ----------------------------------------------------------------------- |
 | `peer`    | [`P2PPeerIdentity`](/api/rxio-plugin-p2p/interfaces/P2PPeerIdentity.md) |
 
 #### Returns

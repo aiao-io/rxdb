@@ -10,11 +10,11 @@ Defined in: [rxio-plugin-p2p/src/session/tcp-transport.ts:101](https://github.co
 
 ## Parameters
 
-| Parameter                    | Type                                                                    |
-| ---------------------------- | ----------------------------------------------------------------------- |
+| Parameter                    | Type                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------- |
 | `socket`                     | [`P2PTcpSocketLike`](/api/rxio-plugin-p2p/interfaces/P2PTcpSocketLike.md) |
-| `options?`                   | \{ `requireEncryption?`: `boolean`; \}                                  |
-| `options.requireEncryption?` | `boolean`                                                               |
+| `options?`                   | \{ `requireEncryption?`: `boolean`; \}                                    |
+| `options.requireEncryption?` | `boolean`                                                                 |
 
 ## Returns
 

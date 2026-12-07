@@ -13,9 +13,9 @@
  *
  * 判定逻辑只在这里写一次，`Repository` 与 `EntityManager` 都从这里取。
  */
+import { RxDBError, RxDBMixedVersionedCacheTransactionError } from '../RxDBError.js';
 import type { RxDBMutationsMap } from '../rxio-adapter.js';
 import { getEntityMetadata } from '../rxio-utils.js';
-import { RxDBError, RxDBMixedVersionedCacheTransactionError } from '../RxDBError.js';
 import { toEntitySyncResolver, type EntitySyncResolver } from '../sync-contract/entity-sync-resolver.js';
 import type { EntityType } from './entity.interface.js';
 import { SyncType, type SyncOptions } from './metadata-options.interface.js';

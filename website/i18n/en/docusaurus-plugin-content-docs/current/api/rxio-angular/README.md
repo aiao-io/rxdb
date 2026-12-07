@@ -62,28 +62,28 @@ Aiao RxDB 的 Angular 绑定。
 
 ## Classes
 
-| Class                                                                             | Description                                                                                                                                                |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Class                                                                               | Description                                                                                                                                                |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [InfiniteScrollingList](/api/rxio-angular/classes/InfiniteScrollingList.md)         | 基于游标分页的无限滚动列表。                                                                                                                               |
 | [RxDBEntityChangeDirective](/api/rxio-angular/classes/RxDBEntityChangeDirective.md) | RxDB 实体变化指令 如果你使用了 `changeDetection: ChangeDetectionStrategy.OnPush` 那么正在输入的变化不会触发 angular 渲染机制，使用这个指令可以实现实时渲染 |
 
 ## Interfaces
 
-| Interface                                                                      | Description                                                          |
-| ------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Interface                                                                        | Description                                                            |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | [ActionResource](/api/rxio-angular/interfaces/ActionResource.md)                 | [useAction](/api/rxio-angular/functions/useAction.md) 的返回值。       |
-| [GraphPath](/api/rxio-angular/interfaces/GraphPath.md)                           | 图路径结果                                                           |
-| [InfiniteScrollResource](/api/rxio-angular/interfaces/InfiniteScrollResource.md) | Angular 无限滚动资源。                                               |
-| [NamespacedState](/api/rxio-angular/interfaces/NamespacedState.md)               | 某个 `namespace + name` 的状态入口。                                 |
-| [NeighborResult](/api/rxio-angular/interfaces/NeighborResult.md)                 | 图邻居查询结果（基础）                                               |
-| [PersistedState](/api/rxio-angular/interfaces/PersistedState.md)                 | 某个 `namespace + name` 的持久化状态。                               |
-| [RxDBResource](/api/rxio-angular/interfaces/RxDBResource.md)                     | -                                                                    |
+| [GraphPath](/api/rxio-angular/interfaces/GraphPath.md)                           | 图路径结果                                                             |
+| [InfiniteScrollResource](/api/rxio-angular/interfaces/InfiniteScrollResource.md) | Angular 无限滚动资源。                                                 |
+| [NamespacedState](/api/rxio-angular/interfaces/NamespacedState.md)               | 某个 `namespace + name` 的状态入口。                                   |
+| [NeighborResult](/api/rxio-angular/interfaces/NeighborResult.md)                 | 图邻居查询结果（基础）                                                 |
+| [PersistedState](/api/rxio-angular/interfaces/PersistedState.md)                 | 某个 `namespace + name` 的持久化状态。                                 |
+| [RxDBResource](/api/rxio-angular/interfaces/RxDBResource.md)                     | -                                                                      |
 | [SyncStateResource](/api/rxio-angular/interfaces/SyncStateResource.md)           | [useSyncState](/api/rxio-angular/functions/useSyncState.md) 的返回值。 |
 
 ## Type Aliases
 
-| Type Alias                                                                     | Description                                                           |
-| ------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| Type Alias                                                                       | Description                                                           |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | [GraphQueryResult](/api/rxio-angular/type-aliases/GraphQueryResult.md)           | 带资源截断状态的图查询数组。                                          |
 | [InfiniteScrollOptions](/api/rxio-angular/type-aliases/InfiniteScrollOptions.md) | Angular 无限滚动查询选项或响应式选项读取器。                          |
 | [RxDBSource](/api/rxio-angular/type-aliases/RxDBSource.md)                       | `provideRxDB` 接受的数据库形态：实例、Promise，或返回二者之一的工厂。 |
@@ -91,8 +91,8 @@ Aiao RxDB 的 Angular 绑定。
 
 ## Functions
 
-| Function                                                              | Description                                                  |
-| --------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Function                                                                | Description                                                  |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------ |
 | [provideRxDB](/api/rxio-angular/functions/provideRxDB.md)               | 配置 Angular 注入器使用的 RxDB 实例。                        |
 | [useAction](/api/rxio-angular/functions/useAction.md)                   | 把一个异步函数包成带加载状态的可调用 action。                |
 | [useCount](/api/rxio-angular/functions/useCount.md)                     | 统计满足条件的实体数量                                       |

@@ -16,8 +16,8 @@ Defined in: [rxio-model/dist/query-builder/services/query-converter.service.d.ts
 
 ## Parameters
 
-| Parameter  | Type                                                                               | Description |
-| ---------- | ---------------------------------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                                                 | Description |
+| ---------- | ------------------------------------------------------------------------------------ | ----------- |
 | `options?` | [`QueryConverterOptions`](/api/rxio-model-react/interfaces/QueryConverterOptions.md) | 转换选项    |
 
 ## Returns

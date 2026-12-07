@@ -23,12 +23,12 @@ Defined in: [rxio/src/rxio-events.ts:576](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter        | Type                                                                         | Description      |
-| ---------------- | ---------------------------------------------------------------------------- | ---------------- |
+| Parameter        | Type                                                                           | Description      |
+| ---------------- | ------------------------------------------------------------------------------ | ---------------- |
 | `direction`      | [`RepositorySyncDirection`](/api/rxio/type-aliases/RepositorySyncDirection.md) | 同步方向         |
-| `namespace`      | `string`                                                                     | 命名空间         |
-| `entity`         | `string`                                                                     | 实体名称         |
-| `includeRelated` | `boolean`                                                                    | 是否包含关联实体 |
+| `namespace`      | `string`                                                                       | 命名空间         |
+| `entity`         | `string`                                                                       | 实体名称         |
+| `includeRelated` | `boolean`                                                                      | 是否包含关联实体 |
 
 #### Returns
 

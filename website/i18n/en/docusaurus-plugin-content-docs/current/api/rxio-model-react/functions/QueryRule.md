@@ -10,8 +10,8 @@ Defined in: [rxio-model-react/src/query-builder/query-rule/query-rule.tsx:42](ht
 
 ## Parameters
 
-| Parameter           | Type                                                                 |
-| ------------------- | -------------------------------------------------------------------- |
+| Parameter           | Type                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
 | `__namedParameters` | [`QueryRuleProps`](/api/rxio-model-react/interfaces/QueryRuleProps.md) |
 
 ## Returns

@@ -19,8 +19,8 @@ Defined in: [rxio/src/rxio-adapter.ts:122](https://github.com/aiao-io/rxio/blob/
 
 ## Type Parameters
 
-| Type Parameter                                                                                                 | Default type                                                     |
-| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Type Parameter                                                                                                   | Default type                                                       |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | <a id="type-parameter-rt"></a> `RT` _extends_ [`RepositoryInstance`](/api/rxio/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rxio/interfaces/RepositoryInstance.md) |
 
 ## Constructors
@@ -53,10 +53,10 @@ Defined in: [rxio/src/rxio-adapter.ts:124](https://github.com/aiao-io/rxio/blob/
 
 #### Parameters
 
-| Parameter    | Type                              |
-| ------------ | --------------------------------- |
+| Parameter    | Type                                |
+| ------------ | ----------------------------------- |
 | `rxdb`       | [`RxDB`](/api/rxio/classes/RxDB.md) |
-| `EntityType` | `RT`\[`"EntityType"`\]            |
+| `EntityType` | `RT`\[`"EntityType"`\]              |
 
 #### Returns
 

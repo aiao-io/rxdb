@@ -23,8 +23,8 @@ Defined in: [rxio/src/rxio-plugin.ts:21](https://github.com/aiao-io/rxio/blob/16
 
 #### Parameters
 
-| Parameter  | Type                                                               | Description                                                                          |
-| ---------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Parameter  | Type                                                                 | Description                                                                          |
+| ---------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 建表的那笔事务；在它上面建附属对象，抛错整笔回滚                                     |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)          | 刚建好的那套表。执行器的 `tableSet` 是发起事务的实例挂的那套（通常是主表集），不是它 |
 
@@ -46,8 +46,8 @@ Defined in: [rxio/src/rxio-plugin.ts:32](https://github.com/aiao-io/rxio/blob/16
 
 #### Parameters
 
-| Parameter  | Type                                                      | Description                    |
-| ---------- | --------------------------------------------------------- | ------------------------------ |
+| Parameter  | Type                                                        | Description                    |
+| ---------- | ----------------------------------------------------------- | ------------------------------ |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md) | 那套表；只看它的成员，不看后缀 |
 
 #### Returns

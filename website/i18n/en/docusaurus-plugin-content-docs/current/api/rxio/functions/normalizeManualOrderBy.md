@@ -16,10 +16,10 @@ Defined in: [rxio/src/sortable/sortable.utils.ts:77](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter  | Type                                                                                      | Description                  |
-| ---------- | ----------------------------------------------------------------------------------------- | ---------------------------- |
+| Parameter  | Type                                                                                        | Description                  |
+| ---------- | ------------------------------------------------------------------------------------------- | ---------------------------- |
 | `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md), `"manualOrder"`&gt; | 实体元数据                   |
-| `options`  | `O`                                                                                       | 调用方的查询选项，不会被改写 |
+| `options`  | `O`                                                                                         | 调用方的查询选项，不会被改写 |
 
 ## Returns
 

@@ -10,8 +10,8 @@ Defined in: [rxio-model/src/query-builder/services/validation.service.ts:396](ht
 
 ## Parameters
 
-| Parameter  | Type                                                                               | Description  |
-| ---------- | ---------------------------------------------------------------------------------- | ------------ |
+| Parameter  | Type                                                                                 | Description  |
+| ---------- | ------------------------------------------------------------------------------------ | ------------ |
 | `options?` | [`ValidationServiceOptions`](/api/rxio-model/interfaces/ValidationServiceOptions.md) | 校验服务选项 |
 
 ## Returns

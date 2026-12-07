@@ -10,10 +10,10 @@ Defined in: [rxio/src/entity/check-constraint.ts:496](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter        | Type                                                       |
-| ---------------- | ---------------------------------------------------------- |
+| Parameter        | Type                                                         |
+| ---------------- | ------------------------------------------------------------ |
 | `metadata`       | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) |
-| `constraintName` | `string`                                                   |
+| `constraintName` | `string`                                                     |
 
 ## Returns
 

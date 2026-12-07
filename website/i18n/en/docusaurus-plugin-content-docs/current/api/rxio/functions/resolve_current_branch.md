@@ -10,8 +10,8 @@ Defined in: [rxio/src/system/system-repositories.ts:48](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter          | Type                                                                           | Default value           | Description                                                                        |
-| ------------------ | ------------------------------------------------------------------------------ | ----------------------- | ---------------------------------------------------------------------------------- |
+| Parameter          | Type                                                                             | Default value           | Description                                                                        |
+| ------------------ | -------------------------------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------- |
 | `branchRepository` | [`LocalRxDBBranchRepository`](/api/rxio/interfaces/LocalRxDBBranchRepository.md) | `undefined`             | 分支仓库                                                                           |
 | `rxdb`             | [`RxDB`](/api/rxio/classes/RxDB.md)                                              | `undefined`             | RxDB 实例，只用于 `worktreeTableSet` 与 `entityManager.instantiate`                |
 | `tableSet?`        | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)                      | `rxdb.worktreeTableSet` | 读哪一套表持有的分支，缺省是本实例挂的那套；只在主表集的实体（QueryCache）传主表集 |

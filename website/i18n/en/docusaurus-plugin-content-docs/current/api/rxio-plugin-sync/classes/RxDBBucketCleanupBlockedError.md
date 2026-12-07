@@ -46,10 +46,10 @@ Defined in: [rxio-plugin-sync/src/bucket-cleanup-blocked-error.ts:26](https://gi
 
 #### Parameters
 
-| Parameter      | Type                                                                            | Description       |
-| -------------- | ------------------------------------------------------------------------------- | ----------------- |
+| Parameter      | Type                                                                              | Description       |
+| -------------- | --------------------------------------------------------------------------------- | ----------------- |
 | `repository`   | [`RepositoryIdentifier`](/api/rxio/interfaces/RepositoryIdentifier.md)            | 要清理的仓库      |
-| `bucket`       | `string`                                                                        | 要清理的分区      |
+| `bucket`       | `string`                                                                          | 要清理的分区      |
 | `entityIds`    | readonly [`RxDBEntityId`](/api/rxio/type-aliases/RxDBEntityId.md)[]               | 留在本机的行的 id |
 | `referencedBy` | readonly [`RepositoryIdentifier`](/api/rxio/interfaces/RepositoryIdentifier.md)[] | 引用它们的仓库    |
 

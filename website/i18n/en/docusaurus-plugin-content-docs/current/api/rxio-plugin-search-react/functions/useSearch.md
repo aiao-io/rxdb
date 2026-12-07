@@ -10,9 +10,9 @@ Defined in: [rxio-plugin-search-react/src/use-search.ts:90](https://github.com/a
 
 ## Parameters
 
-| Parameter  | Type                                                                             | Description                                                                         |
-| ---------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `source`   | [`SearchSourceLike`](/api/rxio-plugin-search-react/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的数据源（`RxDB` / `RxCollection`）                             |
+| Parameter  | Type                                                                               | Description                                                                           |
+| ---------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `source`   | [`SearchSourceLike`](/api/rxio-plugin-search-react/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的数据源（`RxDB` / `RxCollection`）                               |
 | `options?` | [`SearchOptions`](/api/rxio-plugin-search-react/interfaces/SearchOptions.md)       | 单次调用级 [SearchOptions](/api/rxio-plugin-search-react/interfaces/SearchOptions.md) |
 
 ## Returns

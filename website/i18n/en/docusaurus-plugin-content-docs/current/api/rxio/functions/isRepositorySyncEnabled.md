@@ -10,8 +10,8 @@ Defined in: [rxio/src/sync-contract/sync-type-utils.ts:234](https://github.com/a
 
 ## Parameters
 
-| Parameter   | Type                                                                           | Description                                                   |
-| ----------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Parameter   | Type                                                                             | Description                                                   |
+| ----------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `repoSync?` | [`RepositorySyncSwitch`](/api/rxio/interfaces/RepositorySyncSwitch.md) \| `null` | 该仓库在当前分支上的同步记录；查不到时传 `undefined` / `null` |
 
 ## Returns

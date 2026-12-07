@@ -10,10 +10,10 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:237](https://gi
 
 ## Type Parameters
 
-| Type Parameter                                                                                                            | Default type                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Type Parameter                                                                                                              | Default type                                                                    |
+| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md)                            | [`EntityType`](/api/rxio/type-aliases/EntityType.md)                            |
-| <a id="type-parameter-u"></a> `U`                                                                                         | [`GraphWhere`](/api/rxio-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;    |
+| <a id="type-parameter-u"></a> `U`                                                                                           | [`GraphWhere`](/api/rxio-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;    |
 | <a id="type-parameter-v"></a> `V` _extends_ [`EdgeFilterOptions`](/api/rxio-plugin-graph/type-aliases/EdgeFilterOptions.md) | [`EdgeFilterOptions`](/api/rxio-plugin-graph/type-aliases/EdgeFilterOptions.md) |
 
 ## Properties

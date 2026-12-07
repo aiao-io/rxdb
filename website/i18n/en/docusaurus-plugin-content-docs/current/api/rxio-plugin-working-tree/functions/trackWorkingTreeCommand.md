@@ -16,10 +16,10 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/async-state.ts:222](https
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                                                                                          | Description |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                                                                                                                                              | Description |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | `emit`    | [`WorkingTreeStateSink`](/api/rxio-plugin-working-tree/type-aliases/WorkingTreeStateSink.md)&lt;[`WorkingTreeCommandState`](/api/rxio-plugin-working-tree/type-aliases/WorkingTreeCommandState.md)&lt;`T`&gt;&gt; | 状态去处    |
-| `run`     | () => `Promise`&lt;`T`&gt;                                                                                                                                                                                    | 真正的调用  |
+| `run`     | () => `Promise`&lt;`T`&gt;                                                                                                                                                                                        | 真正的调用  |
 
 ## Returns
 

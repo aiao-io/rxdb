@@ -20,8 +20,8 @@ Defined in: [rxio/src/system/change-codec.ts:433](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter | Type                                                   |
-| --------- | ------------------------------------------------------ |
+| Parameter | Type                                                     |
+| --------- | -------------------------------------------------------- |
 | `id`      | [`RxDBEntityId`](/api/rxio/type-aliases/RxDBEntityId.md) |
 
 ## Returns

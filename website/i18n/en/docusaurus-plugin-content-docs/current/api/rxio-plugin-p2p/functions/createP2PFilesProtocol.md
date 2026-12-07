@@ -10,8 +10,8 @@ files 协议：对端按请求方清单的字节区间取块，一条会话上�
 
 ## Parameters
 
-| Parameter  | Type                                                                                  |
-| ---------- | ------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------- |
 | `options?` | [`P2PFilesProtocolOptions`](/api/rxio-plugin-p2p/interfaces/P2PFilesProtocolOptions.md) |
 
 ## Returns

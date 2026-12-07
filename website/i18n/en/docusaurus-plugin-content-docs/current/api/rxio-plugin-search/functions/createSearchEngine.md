@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-search/src/core/search-engine.ts:201](https://github.co
 
 ## Parameters
 
-| Parameter  | Type                                                               |
-| ---------- | ------------------------------------------------------------------ |
+| Parameter  | Type                                                                 |
+| ---------- | -------------------------------------------------------------------- |
 | `executor` | [`FtsExecutor`](/api/rxio-plugin-search/type-aliases/FtsExecutor.md) |
 
 ## Returns

@@ -10,10 +10,10 @@ Defined in: [rxio/src/entity/exclusion-constraint.ts:288](https://github.com/aia
 
 ## Parameters
 
-| Parameter        | Type                                                       |
-| ---------------- | ---------------------------------------------------------- |
+| Parameter        | Type                                                         |
+| ---------------- | ------------------------------------------------------------ |
 | `metadata`       | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) |
-| `constraintName` | `string`                                                   |
+| `constraintName` | `string`                                                     |
 
 ## Returns
 

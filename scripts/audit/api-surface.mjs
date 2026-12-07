@@ -629,7 +629,12 @@ const NAMING = {
    */
   grandfathered: {
     rxio: ['SwitchBranchOptions'],
-    'rxio-plugin-workspace': ['WorkspaceCacheEntry', 'WorkspaceCacheId', 'WorkspaceCorruptedEntry', 'WorkspaceFlushError']
+    'rxio-plugin-workspace': [
+      'WorkspaceCacheEntry',
+      'WorkspaceCacheId',
+      'WorkspaceCorruptedEntry',
+      'WorkspaceFlushError'
+    ]
   }
 };
 

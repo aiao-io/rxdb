@@ -6,16 +6,16 @@ import { BehaviorSubject, distinctUntilChanged, firstValueFrom, type Observable 
 import { getEntityAccessScope } from '../entity/entity-permissions.js';
 import { isNetworkError } from '../repository/network-error.js';
 import type { FindOptions } from '../repository/query-options.interface.js';
-import type { RxDBAdapterLocalBase } from '../rxio-adapter.js';
-import { getEntityMetadata } from '../rxio-utils.js';
 import type { RxDB } from '../RxDB.js';
 import { RxDBError, RxDBReadOnlyError } from '../RxDBError.js';
+import type { RxDBAdapterLocalBase } from '../rxio-adapter.js';
+import { getEntityMetadata } from '../rxio-utils.js';
 import type { CallerIdentityReporter } from '../system/identity-binding.js';
 import type { TransactionExecutor } from '../transaction/transaction-executor.interface.js';
 import {
-  grantsIssue,
   RXIO_GRANT_SOURCES,
   RxDBGrantSnapshot,
+  grantsIssue,
   type RxDBGrant,
   type RxDBGrantSource
 } from './grant-snapshot.js';
@@ -34,7 +34,8 @@ interface GrantStateFields {
   readonly updatedAt: Date;
 }
 
-const isGrantSource = (value: unknown): value is RxDBGrantSource => RXIO_GRANT_SOURCES.includes(value as RxDBGrantSource);
+const isGrantSource = (value: unknown): value is RxDBGrantSource =>
+  RXIO_GRANT_SOURCES.includes(value as RxDBGrantSource);
 
 /** 能报告授权的远端：实现了 `RxDBAdapterRemoteBase.callerGrants()` */
 interface CallerGrantsReporter extends CallerIdentityReporter {

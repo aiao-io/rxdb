@@ -16,10 +16,10 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts:7
 
 ## Parameters
 
-| Parameter | Type                                                                                               | Description            |
-| --------- | -------------------------------------------------------------------------------------------------- | ---------------------- |
+| Parameter | Type                                                                                                 | Description            |
+| --------- | ---------------------------------------------------------------------------------------------------- | ---------------------- |
 | `request` | [`ExternalNotifyGateRequest`](/api/rxio-plugin-working-tree/interfaces/ExternalNotifyGateRequest.md) | 实体名、目标类与能力位 |
-| `notify`  | () => `TResult`                                                                                    | **还没被调用的**通知体 |
+| `notify`  | () => `TResult`                                                                                      | **还没被调用的**通知体 |
 
 ## Returns
 

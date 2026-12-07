@@ -30,8 +30,8 @@ Defined in: [preferences/schema/types.ts:73](https://github.com/aiao-io/rxio/blo
 
 #### Parameters
 
-| Parameter | Type                                                               |
-| --------- | ------------------------------------------------------------------ |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
 | `prefs`   | [`AdminPreferences`](/api/rxio-admin/interfaces/AdminPreferences.md) |
 
 #### Returns

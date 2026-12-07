@@ -10,8 +10,8 @@ Defined in: [rxio/src/rxio-adapter.ts:1217](https://github.com/aiao-io/rxio/blob
 
 ## Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
 | `rxDB`    | [`RxDB`](/api/rxio/classes/RxDB.md) |
 
 ## Returns

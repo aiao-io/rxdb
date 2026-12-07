@@ -18,8 +18,8 @@ Defined in: [rxio-adapter-miniprogram/src/hosts/alipay.ts:68](https://github.com
 
 ## Parameters
 
-| Parameter | Type                                                                                                     | Description                                              |
-| --------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Parameter | Type                                                                                                       | Description                                              |
+| --------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | `my`      | [`MiniProgramAlipayApi`](/api/rxio-adapter-miniprogram/interfaces/MiniProgramAlipayApi.md)                 | 支付宝全局 `my`                                          |
 | `options` | [`AlipayMiniProgramHostOptions`](/api/rxio-adapter-miniprogram/interfaces/AlipayMiniProgramHostOptions.md) | 随机数 Worker、逻辑层 `WebAssembly` 与可选的真实全局对象 |
 

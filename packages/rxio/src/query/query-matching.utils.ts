@@ -2,8 +2,8 @@ import { get, isEqual } from '@aiao/utils';
 import { OrderBy } from '../repository/query-options.interface.js';
 import { RuleGroup } from '../repository/query.interface.js';
 import { RefreshMatchRules } from '../repository/QueryManager.interface.js';
-import { deterministicStringify } from '../rxio-utils.js';
 import { RxDBError } from '../RxDBError.js';
+import { deterministicStringify } from '../rxio-utils.js';
 
 /**
  * 计算结果

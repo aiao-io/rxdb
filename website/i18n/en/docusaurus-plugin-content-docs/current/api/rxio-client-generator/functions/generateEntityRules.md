@@ -10,14 +10,14 @@ Defined in: [generators/entity-rules.ts:289](https://github.com/aiao-io/rxio/blo
 
 ## Parameters
 
-| Parameter        | Type                                                                               | Default value | Description                                                 |
-| ---------------- | ---------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------- |
+| Parameter        | Type                                                                                 | Default value | Description                                                 |
+| ---------------- | ------------------------------------------------------------------------------------ | ------------- | ----------------------------------------------------------- |
 | `generator`      | [`RxDBClientGenerator`](/api/rxio-client-generator/classes/RxDBClientGenerator.md)   | `undefined`   | 持有全部实体元数据的生成器实例，用于解析关系对端            |
 | `metadata`       | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                         | `undefined`   | 当前递归层级的实体元数据                                    |
 | `firstMetadata?` | `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt; | `undefined`   | 递归起点的实体元数据，缺省时取 `metadata`                   |
-| `ignoreKeys?`    | `string`[]                                                                         | `[]`          | 本层需要跳过的属性名，避免关系回环重复展开                  |
+| `ignoreKeys?`    | `string`[]                                                                           | `[]`          | 本层需要跳过的属性名，避免关系回环重复展开                  |
 | `result?`        | [`RuleTypeData`](/api/rxio-client-generator/interfaces/RuleTypeData.md)[]            | `[]`          | 累积结果数组，递归时透传                                    |
-| `patch?`         | `PatchData`[]                                                                      | `[]`          | 从递归起点到当前层的路径片段，用于拼出 `a.b.c` 形式的规则键 |
+| `patch?`         | `PatchData`[]                                                                        | `[]`          | 从递归起点到当前层的路径片段，用于拼出 `a.b.c` 形式的规则键 |
 
 ## Returns
 

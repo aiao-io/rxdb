@@ -2,10 +2,10 @@ import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import { QueryManager, type MergeQueryTaskCreateFn } from '../../repository/QueryManager.js';
+import type { RxDB } from '../../RxDB.js';
 import { ENTITY_LOCAL_CREATE_EVENT, ENTITY_LOCAL_REMOVE_EVENT, ENTITY_LOCAL_UPDATE_EVENT } from '../../rxio-events.js';
 import { getEntityMetadata } from '../../rxio-utils.js';
 import { METADATA } from '../../rxio.private.js';
-import type { RxDB } from '../../RxDB.js';
 import { WorktreeTableSet } from '../../system/worktree-table-set.js';
 
 class TestEntity {

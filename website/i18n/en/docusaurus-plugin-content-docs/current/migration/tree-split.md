@@ -68,8 +68,8 @@ This repository is registered by a plugin; make sure you called rxdb.use(...) fo
 
 The three frameworks' four tree hooks are no longer exported by `@aiao/rxio-{framework}`:
 
-| Before                               | Now                            |
-| :----------------------------------- | :----------------------------- |
+| Before                                 | Now                              |
+| :------------------------------------- | :------------------------------- |
 | `@aiao/rxio-angular`'s four tree hooks | `@aiao/rxio-plugin-tree-angular` |
 | `@aiao/rxio-react`'s four tree hooks   | `@aiao/rxio-plugin-tree-react`   |
 | `@aiao/rxio-vue`'s four tree hooks     | `@aiao/rxio-plugin-tree-vue`     |

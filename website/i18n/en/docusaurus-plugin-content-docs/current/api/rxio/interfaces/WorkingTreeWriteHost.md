@@ -28,8 +28,8 @@ Defined in: [rxio/src/capture/capture-interceptor.ts:59](https://github.com/aiao
 
 #### Type Parameters
 
-| Type Parameter                                                                                         |
-| ------------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                           |
+| -------------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`TransactionFun`](/api/rxio/type-aliases/TransactionFun.md) |
 
 #### Parameters

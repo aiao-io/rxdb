@@ -10,13 +10,13 @@ Defined in: [rxio/src/entity/constraint-name.ts:50](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter    | Type                                                       | Description                                      |
-| ------------ | ---------------------------------------------------------- | ------------------------------------------------ |
-| `prefix`     | `string`                                                   | `ck_` / `uq_` / `ex_`                            |
+| Parameter    | Type                                                         | Description                                      |
+| ------------ | ------------------------------------------------------------ | ------------------------------------------------ |
+| `prefix`     | `string`                                                     | `ck_` / `uq_` / `ex_`                            |
 | `metadata`   | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 约束所在实体的元数据                             |
-| `name`       | `string`                                                   | 作者给的约束名                                   |
-| `definition` | `string`                                                   | 规范化定义（哈希输入）                           |
-| `kind`       | `string`                                                   | 错误消息里的约束种类，如 `CHECK`、`条件唯一索引` |
+| `name`       | `string`                                                     | 作者给的约束名                                   |
+| `definition` | `string`                                                     | 规范化定义（哈希输入）                           |
+| `kind`       | `string`                                                     | 错误消息里的约束种类，如 `CHECK`、`条件唯一索引` |
 
 ## Returns
 

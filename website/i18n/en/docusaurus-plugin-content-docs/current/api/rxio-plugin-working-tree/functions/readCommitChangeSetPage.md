@@ -10,11 +10,11 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-changes.ts:37](https://g
 
 ## Parameters
 
-| Parameter  | Type                                                                                                     | Description                                                             |
-| ---------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                       | Description                                                             |
+| ---------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                                       | 调用方那个事务的执行器；本函数**不自己开事务**                          |
 | `codec`    | [`WorkingTreePatchCodecContext`](/api/rxio-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 解码用的元数据解析上下文；不需要 at-rest 判定器（本函数不判、也不解密） |
-| `commitId` | `string`                                                                                                 | 要读的 commit id                                                        |
+| `commitId` | `string`                                                                                                   | 要读的 commit id                                                        |
 
 ## Returns
 

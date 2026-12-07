@@ -10,8 +10,8 @@ Defined in: [rxio/src/rxio-utils.ts:75](https://github.com/aiao-io/rxio/blob/167
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description                                                                                          |
-| ---------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                         | Description                                                                                            |
+| ---------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据（由 [getEntityMetadata](/api/rxio/functions/getEntityMetadata.md) 或 `SchemaManager` 取得） |
 
 ## Returns

@@ -10,10 +10,10 @@ Count 查询选项
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Default type                                                                      |
-| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   | Default type                                                                        |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | [`EntityType`](/api/rxio/type-aliases/EntityType.md)                                |
-| <a id="type-parameter-u"></a> `U`                                                              | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
+| <a id="type-parameter-u"></a> `U`                                                                | [`RuleGroup`](/api/rxio/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
 
 ## Properties
 

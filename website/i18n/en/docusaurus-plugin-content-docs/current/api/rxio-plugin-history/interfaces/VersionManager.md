@@ -347,14 +347,14 @@ Defined in: [rxio-plugin-history/src/VersionManager.ts:590](https://github.com/a
 
 #### Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                 | Description                                                                                                                                                                                                                                                          |
-| ---------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                   | Description                                                                                                                                                                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options?` | \| `T` \| `InstanceType`&lt;`T`&gt; \| readonly [`EntityType`](/api/rxio/type-aliases/EntityType.md)[] | 作用域选项： - 不传参数 → database 作用域（整个数据库） - EntityType 类 → repository 作用域（该实体的所有记录） - EntityType 类数组 → repositories 作用域（这几个实体合起来，两端都在其中的多对多中间表一并列入，US-316） - 实体实例 → entity 作用域（该实例的历史） |
 
 #### Returns
@@ -425,9 +425,9 @@ Defined in: [rxio-plugin-history/src/VersionManager.ts:467](https://github.com/a
 
 #### Parameters
 
-| Parameter        | Type                                                             | Description |
-| ---------------- | ---------------------------------------------------------------- | ----------- |
-| `sourceBranchId` | `string`                                                         | 源分支 ID   |
+| Parameter        | Type                                                               | Description |
+| ---------------- | ------------------------------------------------------------------ | ----------- |
+| `sourceBranchId` | `string`                                                           | 源分支 ID   |
 | `options?`       | [`MergeBranchOptions`](/api/rxio/interfaces/MergeBranchOptions.md) | 合并选项    |
 
 #### Returns
@@ -478,9 +478,9 @@ Defined in: [rxio-plugin-history/src/VersionManager.ts:550](https://github.com/a
 
 #### Parameters
 
-| Parameter        | Type                                                                              | Description                                                                                                       |
-| ---------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `sourceBranchId` | `string`                                                                          | 源分支                                                                                                            |
+| Parameter        | Type                                                                                | Description                                                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `sourceBranchId` | `string`                                                                            | 源分支                                                                                                              |
 | `options?`       | [`MergePreviewOptions`](/api/rxio-plugin-history/interfaces/MergePreviewOptions.md) | 见 [MergePreviewOptions](/api/rxio-plugin-history/interfaces/MergePreviewOptions.md)；按合并策略计算条目与 `merged` |
 
 #### Returns
@@ -589,15 +589,15 @@ Defined in: [rxio-plugin-history/src/VersionManager.ts:604](https://github.com/a
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
+| Type Parameter                                                                                     |
+| -------------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                 | Description                                                 |
-| --------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt;                                            | 被删除的实体实例（需要包含 metadata 信息）                  |
+| Parameter | Type                                                                   | Description                                                 |
+| --------- | ---------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt;                                              | 被删除的实体实例（需要包含 metadata 信息）                  |
 | `options` | [`RestoreEntityOptions`](/api/rxio/interfaces/RestoreEntityOptions.md) | 恢复选项，包含 changeId（DELETE 类型的 RxDBChange 记录 ID） |
 
 #### Returns
@@ -620,9 +620,9 @@ Defined in: [rxio-plugin-history/src/VersionManager.ts:342](https://github.com/a
 
 #### Parameters
 
-| Parameter        | Type                                                                                     | Description                                            |
-| ---------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `branchId`       | `string`                                                                                 | 目标分支 ID                                            |
+| Parameter        | Type                                                                                       | Description                                            |
+| ---------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `branchId`       | `string`                                                                                   | 目标分支 ID                                            |
 | `preconditions?` | [`RxDBBranchSwitchPreconditions`](/api/rxio/type-aliases/RxDBBranchSwitchPreconditions.md) | 【可选】切换前要成立的条件；不传时行为与以往逐字节一致 |
 
 #### Returns

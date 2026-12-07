@@ -27,12 +27,12 @@ import {
 } from '../../entity/metadata-options.interface.js';
 import type { EntityMetadata } from '../../entity/metadata.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
+import { RxDB } from '../../RxDB.js';
 import type { IRxDBAdapter } from '../../rxio-adapter.js';
 import type { RxDBSystemContribution } from '../../rxio-plugin-system.js';
 import type { Plugin } from '../../rxio-plugin.js';
 import { getEntityMetadata } from '../../rxio-utils.js';
 import type { MigrationType } from '../../rxio.interface.js';
-import { RxDB } from '../../RxDB.js';
 import { RxDBBranch } from '../../system/branch.js';
 import { capabilityWatermarkName } from '../../system/capability-watermark.js';
 import { RxDBMigration } from '../../system/migration.js';

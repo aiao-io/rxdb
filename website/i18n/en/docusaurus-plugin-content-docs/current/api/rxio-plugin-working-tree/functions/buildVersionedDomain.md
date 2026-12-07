@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/versioned-domain.ts:426](
 
 ## Parameters
 
-| Parameter  | Type                                                                                                            | Description                    |
-| ---------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Parameter  | Type                                                                                                              | Description                    |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------ |
 | `entities` | readonly [`VersionedDomainEntityInput`](/api/rxio-plugin-working-tree/interfaces/VersionedDomainEntityInput.md)[] | 全部已登记实体；**不会被修改** |
 
 ## Returns

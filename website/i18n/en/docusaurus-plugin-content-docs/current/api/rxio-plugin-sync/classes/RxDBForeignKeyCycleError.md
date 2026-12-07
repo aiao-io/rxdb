@@ -41,12 +41,12 @@ Defined in: [rxio-plugin-sync/src/foreign-key-cycle-error.ts:33](https://github.
 
 #### Parameters
 
-| Parameter    | Type                                                                                         | Description                          |
-| ------------ | -------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Parameter    | Type                                                                                           | Description                          |
+| ------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------ |
 | `repository` | [`RepositoryIdentifier`](/api/rxio/interfaces/RepositoryIdentifier.md)                         | 没有被同步的仓库                     |
 | `cycle`      | [`DependencyCycle`](/api/rxio-plugin-sync/interfaces/DependencyCycle.md)                       | 它所在的环                           |
 | `reason`     | [`RxDBForeignKeyCycleReason`](/api/rxio-plugin-sync/type-aliases/RxDBForeignKeyCycleReason.md) | 原因                                 |
-| `detail?`    | `string`                                                                                     | 补充说明：要补写的外键、不支持的成员 |
+| `detail?`    | `string`                                                                                       | 补充说明：要补写的外键、不支持的成员 |
 
 #### Returns
 

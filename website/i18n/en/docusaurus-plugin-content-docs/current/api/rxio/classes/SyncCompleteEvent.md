@@ -18,9 +18,9 @@ Defined in: [rxio/src/rxio-events.ts:507](https://github.com/aiao-io/rxio/blob/1
 
 #### Parameters
 
-| Parameter   | Type                                                                                                    | Description |
-| ----------- | ------------------------------------------------------------------------------------------------------- | ----------- |
-| `direction` | [`SyncDirection`](/api/rxio/type-aliases/SyncDirection.md)                                                | 同步方向    |
+| Parameter   | Type                                                                                                        | Description |
+| ----------- | ----------------------------------------------------------------------------------------------------------- | ----------- |
+| `direction` | [`SyncDirection`](/api/rxio/type-aliases/SyncDirection.md)                                                  | 同步方向    |
 | `result`    | \| [`PullResult`](/api/rxio/interfaces/PullResult.md) \| [`PushResult`](/api/rxio/interfaces/PushResult.md) | 同步结果    |
 
 #### Returns

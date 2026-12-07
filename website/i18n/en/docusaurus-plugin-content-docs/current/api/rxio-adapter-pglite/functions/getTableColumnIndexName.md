@@ -10,9 +10,9 @@ Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:297](https://github.com/aia
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                                        |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                                                                                  |
+| Parameter  | Type                                                                                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                                                                                    |
 | `property` | \| [`EntityPropertyMetadata`](/api/rxio/type-aliases/EntityPropertyMetadata.md) \| [`EntityRelationMetadata`](/api/rxio/type-aliases/EntityRelationMetadata.md) |
 
 ## Returns

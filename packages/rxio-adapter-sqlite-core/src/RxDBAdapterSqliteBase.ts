@@ -27,10 +27,6 @@ import {
   hasRxDBBackupWebLocks,
   isCurrentRxDBSystemVersion,
   MAIN_BRANCH_ID,
-  RXIO_CHANGE_CODEC_WATERMARK,
-  RXIO_CHANGE_CODEC_WATERMARK_PREFIX,
-  RXIO_SYSTEM_SCHEMA_WATERMARK,
-  RXIO_SYSTEM_SCHEMA_WATERMARK_PREFIX,
   RxDB,
   RxDBAdapterLocalBase,
   RxDBBackupError,
@@ -40,6 +36,10 @@ import {
   RxDBMutationsMap,
   RxDBSync,
   RxDBSystemMigrationLockError,
+  RXIO_CHANGE_CODEC_WATERMARK,
+  RXIO_CHANGE_CODEC_WATERMARK_PREFIX,
+  RXIO_SYSTEM_SCHEMA_WATERMARK,
+  RXIO_SYSTEM_SCHEMA_WATERMARK_PREFIX,
   SwitchBranchOptions,
   SwitchVersionActions,
   TransactionBeginEvent,
@@ -2106,7 +2106,10 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
           try {
             await this.#invalidateClient(client);
           } catch (disconnectError) {
-            console.error('[rxio-adapter-sqlite-core] Failed to discard client after ROLLBACK failure:', disconnectError);
+            console.error(
+              '[rxio-adapter-sqlite-core] Failed to discard client after ROLLBACK failure:',
+              disconnectError
+            );
           }
         }
       }

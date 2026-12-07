@@ -100,8 +100,8 @@ electron: Failed to load URL: http://localhost:4120/ with error: ERR_CONNECTION_
 
 由 [`devtools-extension.ts`](../dev-rxio-electron/src-electron/devtools-extension.ts) 解析，**一律显式给全，缺一即抛**——没有默认扩展目录、没有默认档位。猜一个目录出来意味着路径写错时会去加载另一个碰巧存在的扩展；给档位一个默认值意味着漏配的那次运行拿到的是「某个人当初觉得合理」的权限。
 
-| 变量                         | 取值                         | 含义                                      |
-| ---------------------------- | ---------------------------- | ----------------------------------------- |
+| 变量                           | 取值                         | 含义                                      |
+| ------------------------------ | ---------------------------- | ----------------------------------------- |
 | `DEV_RXIO_DEVTOOLS`            | 逐字 `1`                     | 总开关；不是 `1` 就一步都不往下走         |
 | `DEV_RXIO_DEVTOOLS_EXTENSION`  | **绝对路径**                 | unpacked 扩展目录，即 `dist-desktop-dev/` |
 | `DEV_RXIO_DEVTOOLS_CAPABILITY` | `none` / `readonly` / `full` | 本次运行的能力档                          |

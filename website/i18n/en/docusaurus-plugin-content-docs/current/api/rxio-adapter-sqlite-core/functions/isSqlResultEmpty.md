@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.utils.ts:77](https://githu
 
 ## Parameters
 
-| Parameter | Type                                                                                   | Description     |
-| --------- | -------------------------------------------------------------------------------------- | --------------- |
+| Parameter | Type                                                                                     | Description     |
+| --------- | ---------------------------------------------------------------------------------------- | --------------- |
 | `result`  | [`SqliteSuccessResult`](/api/rxio-adapter-sqlite-core/interfaces/SqliteSuccessResult.md) | SQLite 查询结果 |
 
 ## Returns

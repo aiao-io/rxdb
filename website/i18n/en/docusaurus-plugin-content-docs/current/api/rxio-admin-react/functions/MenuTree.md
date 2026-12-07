@@ -10,8 +10,8 @@ Defined in: [layout/menu-tree.tsx:136](https://github.com/aiao-io/rxio/blob/167a
 
 ## Parameters
 
-| Parameter | Type                                                               | Description  |
-| --------- | ------------------------------------------------------------------ | ------------ |
+| Parameter | Type                                                                 | Description  |
+| --------- | -------------------------------------------------------------------- | ------------ |
 | `props`   | [`MenuTreeProps`](/api/rxio-admin-react/interfaces/MenuTreeProps.md) | 菜单与形态。 |
 
 ## Returns

@@ -66,8 +66,8 @@ Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:31](htt
 
 #### Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
 | `context` | [`ValidationContext`](/api/rxio-model/interfaces/ValidationContext.md) |
 
 #### Returns

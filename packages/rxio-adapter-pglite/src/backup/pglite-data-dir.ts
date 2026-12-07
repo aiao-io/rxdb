@@ -1,7 +1,7 @@
 import {
   classifyBackupIoError,
-  RXIO_BACKUP_CHUNK_SIZE,
   RxDBBackupError,
+  RXIO_BACKUP_CHUNK_SIZE,
   type RxDBBackupArchiveItem,
   type RxDBBackupArchiveReader,
   type RxDBBackupArchiveWriter,

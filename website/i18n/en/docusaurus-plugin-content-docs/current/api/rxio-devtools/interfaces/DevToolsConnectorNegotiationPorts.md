@@ -66,8 +66,8 @@ Defined in: [v2/negotiation-connector.ts:50](https://github.com/aiao-io/rxio/blo
 
 #### Parameters
 
-| Parameter | Type                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                            |
+| --------- | --------------------------------------------------------------------------------------------------------------- |
 | `message` | [`DevToolsConnectorNegotiationMessage`](/api/rxio-devtools/type-aliases/DevToolsConnectorNegotiationMessage.md) |
 
 #### Returns

@@ -26,9 +26,9 @@ Defined in: [rxio-adapter-supabase/src/errors.ts:87](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter  | Type                                                                                          |
-| ---------- | --------------------------------------------------------------------------------------------- |
-| `message`  | `string`                                                                                      |
+| Parameter  | Type                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| `message`  | `string`                                                                                        |
 | `options?` | [`SupabaseDataErrorOptions`](/api/rxio-adapter-supabase/interfaces/SupabaseDataErrorOptions.md) |
 
 #### Returns

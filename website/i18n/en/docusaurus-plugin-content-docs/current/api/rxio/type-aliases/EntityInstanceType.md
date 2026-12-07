@@ -16,8 +16,8 @@ Defined in: [rxio/src/entity/entity.interface.ts:129](https://github.com/aiao-io
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Description            |
-| ---------------------------------------------------------------------------------------------- | ---------------------- |
+| Type Parameter                                                                                   | Description            |
+| ------------------------------------------------------------------------------------------------ | ---------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型（构造函数侧） |
 
 ## Remarks

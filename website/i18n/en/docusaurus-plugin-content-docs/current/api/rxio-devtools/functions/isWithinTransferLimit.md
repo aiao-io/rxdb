@@ -10,9 +10,9 @@ Defined in: [provider/limits.ts:55](https://github.com/aiao-io/rxio/blob/167a80d
 
 ## Parameters
 
-| Parameter         | Type      | Description                                                                                             |
-| ----------------- | --------- | ------------------------------------------------------------------------------------------------------- |
-| `totalBytes`      | `unknown` | `TRANSFER_START` 声明的 `totalBytes`。                                                                  |
+| Parameter         | Type      | Description                                                                                               |
+| ----------------- | --------- | --------------------------------------------------------------------------------------------------------- |
+| `totalBytes`      | `unknown` | `TRANSFER_START` 声明的 `totalBytes`。                                                                    |
 | `negotiatedLimit` | `number`  | [resolveNegotiatedTransferLimit](/api/rxio-devtools/functions/resolveNegotiatedTransferLimit.md) 的结果。 |
 
 ## Returns

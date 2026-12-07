@@ -26,8 +26,8 @@ Defined in: [palette/controller.ts:159](https://github.com/aiao-io/rxio/blob/167
 
 #### Parameters
 
-| Parameter | Type                                                                               | Description        |
-| --------- | ---------------------------------------------------------------------------------- | ------------------ |
+| Parameter | Type                                                                                 | Description        |
+| --------- | ------------------------------------------------------------------------------------ | ------------------ |
 | `options` | [`PaletteControllerOptions`](/api/rxio-admin/interfaces/PaletteControllerOptions.md) | 偏好、存储与防抖。 |
 
 #### Returns
@@ -172,8 +172,8 @@ Defined in: [palette/controller.ts:179](https://github.com/aiao-io/rxio/blob/167
 
 #### Parameters
 
-| Parameter | Type                                                         | Description |
-| --------- | ------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                           | Description |
+| --------- | -------------------------------------------------------------- | ----------- |
 | `source`  | [`PaletteSource`](/api/rxio-admin/interfaces/PaletteSource.md) | 来源。      |
 
 #### Returns

@@ -100,8 +100,8 @@ Defined in: [rxio-model-react/src/query-builder/query-builder/query-builder.tsx:
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `query`   | [`RxDBQueryOutput`](/api/rxio-model-react/interfaces/RxDBQueryOutput.md)&lt;`T`&gt; |
 
 #### Returns
@@ -122,8 +122,8 @@ Defined in: [rxio-model-react/src/query-builder/query-builder/query-builder.tsx:
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
 | `result`  | [`ValidationResult`](/api/rxio-model-react/interfaces/ValidationResult.md) |
 
 #### Returns

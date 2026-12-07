@@ -242,40 +242,40 @@ Tauri 的特权侧是 Rust——它随应用二进制走，不经 npm 分发，�
 
 ## Classes
 
-| Class                                                                               | Description                                             |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Class                                                                                 | Description                                             |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | [DesktopSqliteClient](/api/rxio-adapter-tauri/classes/DesktopSqliteClient.md)         | 通过桌面 host 访问本地 SQLite 文件的客户端。            |
 | [RxDBAdapterDesktopError](/api/rxio-adapter-tauri/classes/RxDBAdapterDesktopError.md) | 桌面适配器错误。                                        |
 | [RxDBAdapterTauri](/api/rxio-adapter-tauri/classes/RxDBAdapterTauri.md)               | 把 RxDB 接到 Tauri 应用私有目录里的真实 SQLite 文件上。 |
 
 ## Interfaces
 
-| Interface                                                                                          | Description                                                                                                  |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| [DesktopHostChangeEventMessage](/api/rxio-adapter-tauri/interfaces/DesktopHostChangeEventMessage.md) | host 主动推送给 renderer 的变更事件。                                                                        |
-| [DesktopHostCloseRequest](/api/rxio-adapter-tauri/interfaces/DesktopHostCloseRequest.md)             | 关闭会话并释放数据库句柄。                                                                                   |
-| [DesktopHostExecuteRequest](/api/rxio-adapter-tauri/interfaces/DesktopHostExecuteRequest.md)         | 在已打开的会话上执行 SQL。                                                                                   |
-| [DesktopHostFileEntry](/api/rxio-adapter-tauri/interfaces/DesktopHostFileEntry.md)                   | 目录条目：只有名称与类型，不泄漏物理路径。                                                                   |
-| [DesktopHostFileReadResult](/api/rxio-adapter-tauri/interfaces/DesktopHostFileReadResult.md)         | `file.read` 的一帧结果。                                                                                     |
-| [DesktopHostFileStat](/api/rxio-adapter-tauri/interfaces/DesktopHostFileStat.md)                     | 单个路径的元信息；目标不存在时以 `null` 表达，而不是错误。                                                   |
-| [DesktopHostHandshakeRequest](/api/rxio-adapter-tauri/interfaces/DesktopHostHandshakeRequest.md)     | 协商线协议版本。                                                                                             |
-| [DesktopHostHandshakeResult](/api/rxio-adapter-tauri/interfaces/DesktopHostHandshakeResult.md)       | `handshake` 请求的响应。                                                                                     |
-| [DesktopHostMuteRequest](/api/rxio-adapter-tauri/interfaces/DesktopHostMuteRequest.md)               | 暂停 / 恢复会话的变更事件采集（协议 v2）。                                                                   |
-| [DesktopHostOpenRequest](/api/rxio-adapter-tauri/interfaces/DesktopHostOpenRequest.md)               | 打开一个数据库会话。                                                                                         |
-| [DesktopHostOpenResult](/api/rxio-adapter-tauri/interfaces/DesktopHostOpenResult.md)                 | `open` 请求的响应。                                                                                          |
-| [DesktopHostTransport](/api/rxio-adapter-tauri/interfaces/DesktopHostTransport.md)                   | renderer 与 host 之间的传输层。                                                                              |
-| [DesktopHostVersionRequest](/api/rxio-adapter-tauri/interfaces/DesktopHostVersionRequest.md)         | 查询会话所连数据库的引擎版本。                                                                               |
-| [DesktopOptions](/api/rxio-adapter-tauri/interfaces/DesktopOptions.md)                               | 桌面适配器选项。                                                                                             |
-| [DesktopPgliteDirectoryStorage](/api/rxio-adapter-tauri/interfaces/DesktopPgliteDirectoryStorage.md) | PGlite data directory 桌面存储。                                                                             |
+| Interface                                                                                            | Description                                                                                                    |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [DesktopHostChangeEventMessage](/api/rxio-adapter-tauri/interfaces/DesktopHostChangeEventMessage.md) | host 主动推送给 renderer 的变更事件。                                                                          |
+| [DesktopHostCloseRequest](/api/rxio-adapter-tauri/interfaces/DesktopHostCloseRequest.md)             | 关闭会话并释放数据库句柄。                                                                                     |
+| [DesktopHostExecuteRequest](/api/rxio-adapter-tauri/interfaces/DesktopHostExecuteRequest.md)         | 在已打开的会话上执行 SQL。                                                                                     |
+| [DesktopHostFileEntry](/api/rxio-adapter-tauri/interfaces/DesktopHostFileEntry.md)                   | 目录条目：只有名称与类型，不泄漏物理路径。                                                                     |
+| [DesktopHostFileReadResult](/api/rxio-adapter-tauri/interfaces/DesktopHostFileReadResult.md)         | `file.read` 的一帧结果。                                                                                       |
+| [DesktopHostFileStat](/api/rxio-adapter-tauri/interfaces/DesktopHostFileStat.md)                     | 单个路径的元信息；目标不存在时以 `null` 表达，而不是错误。                                                     |
+| [DesktopHostHandshakeRequest](/api/rxio-adapter-tauri/interfaces/DesktopHostHandshakeRequest.md)     | 协商线协议版本。                                                                                               |
+| [DesktopHostHandshakeResult](/api/rxio-adapter-tauri/interfaces/DesktopHostHandshakeResult.md)       | `handshake` 请求的响应。                                                                                       |
+| [DesktopHostMuteRequest](/api/rxio-adapter-tauri/interfaces/DesktopHostMuteRequest.md)               | 暂停 / 恢复会话的变更事件采集（协议 v2）。                                                                     |
+| [DesktopHostOpenRequest](/api/rxio-adapter-tauri/interfaces/DesktopHostOpenRequest.md)               | 打开一个数据库会话。                                                                                           |
+| [DesktopHostOpenResult](/api/rxio-adapter-tauri/interfaces/DesktopHostOpenResult.md)                 | `open` 请求的响应。                                                                                            |
+| [DesktopHostTransport](/api/rxio-adapter-tauri/interfaces/DesktopHostTransport.md)                   | renderer 与 host 之间的传输层。                                                                                |
+| [DesktopHostVersionRequest](/api/rxio-adapter-tauri/interfaces/DesktopHostVersionRequest.md)         | 查询会话所连数据库的引擎版本。                                                                                 |
+| [DesktopOptions](/api/rxio-adapter-tauri/interfaces/DesktopOptions.md)                               | 桌面适配器选项。                                                                                               |
+| [DesktopPgliteDirectoryStorage](/api/rxio-adapter-tauri/interfaces/DesktopPgliteDirectoryStorage.md) | PGlite data directory 桌面存储。                                                                               |
 | [DesktopSqliteClientOptions](/api/rxio-adapter-tauri/interfaces/DesktopSqliteClientOptions.md)       | [DesktopSqliteClient.connect](/api/rxio-adapter-tauri/classes/DesktopSqliteClient.md#connect) 的可选行为参数。 |
-| [DesktopSqliteFileStorage](/api/rxio-adapter-tauri/interfaces/DesktopSqliteFileStorage.md)           | SQLite 单文件桌面存储。                                                                                      |
+| [DesktopSqliteFileStorage](/api/rxio-adapter-tauri/interfaces/DesktopSqliteFileStorage.md)           | SQLite 单文件桌面存储。                                                                                        |
 | [TauriHostTransportOptions](/api/rxio-adapter-tauri/interfaces/TauriHostTransportOptions.md)         | [createTauriHostTransport](/api/rxio-adapter-tauri/functions/createTauriHostTransport.md) 的依赖注入点。       |
-| [TauriOptions](/api/rxio-adapter-tauri/interfaces/TauriOptions.md)                                   | Tauri 适配器选项。                                                                                           |
+| [TauriOptions](/api/rxio-adapter-tauri/interfaces/TauriOptions.md)                                   | Tauri 适配器选项。                                                                                             |
 
 ## Type Aliases
 
-| Type Alias                                                                                       | Description                                       |
-| ------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| Type Alias                                                                                         | Description                                       |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | [DesktopHostFileLockMode](/api/rxio-adapter-tauri/type-aliases/DesktopHostFileLockMode.md)         | 锁模式，与 Web Locks 的同名取值一致。             |
 | [DesktopHostFileRequest](/api/rxio-adapter-tauri/type-aliases/DesktopHostFileRequest.md)           | renderer 可以发给文件 host 的全部请求。           |
 | [DesktopHostFileResponse](/api/rxio-adapter-tauri/type-aliases/DesktopHostFileResponse.md)         | host 对一次文件请求的应答，失败同样走正常返回值。 |
@@ -286,8 +286,8 @@ Tauri 的特权侧是 Rust——它随应用二进制走，不经 npm 分发，�
 
 ## Variables
 
-| Variable                                                                                                       | Description                                             |
-| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Variable                                                                                                         | Description                                             |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | [DESKTOP\_DEFAULT\_DATABASE\_SUFFIX](/api/rxio-adapter-tauri/variables/DESKTOP_DEFAULT_DATABASE_SUFFIX.md)       | 由 RxDB 数据库名推导逻辑文件名时补的后缀。              |
 | [DESKTOP\_HOST\_MAX\_BINDINGS](/api/rxio-adapter-tauri/variables/DESKTOP_HOST_MAX_BINDINGS.md)                   | 单条请求允许的绑定参数个数上限。                        |
 | [DESKTOP\_HOST\_MAX\_BLOB\_BYTES](/api/rxio-adapter-tauri/variables/DESKTOP_HOST_MAX_BLOB_BYTES.md)              | 单个 blob 绑定参数的字节上限。                          |
@@ -301,8 +301,8 @@ Tauri 的特权侧是 Rust——它随应用二进制走，不经 npm 分发，�
 
 ## Functions
 
-| Function                                                                                              | Description                                                 |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Function                                                                                                | Description                                                 |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | [assertDesktopHostResponse](/api/rxio-adapter-tauri/functions/assertDesktopHostResponse.md)             | 校验一条 host 应答，并把错误应答还原成本地异常。            |
 | [assertDesktopSqliteStorage](/api/rxio-adapter-tauri/functions/assertDesktopSqliteStorage.md)           | 校验存储配置确实是本协议唯一承载的那个引擎——SQLite 单文件。 |
 | [assertValidDesktopDatabaseName](/api/rxio-adapter-tauri/functions/assertValidDesktopDatabaseName.md)   | 校验逻辑数据库名。                                          |
@@ -314,4 +314,4 @@ Tauri 的特权侧是 Rust——它随应用二进制走，不经 npm 分发，�
 | [parseDesktopHostChangeEvent](/api/rxio-adapter-tauri/functions/parseDesktopHostChangeEvent.md)         | 校验 host 推送过来的变更事件。                              |
 | [parseDesktopHostHandshakeResult](/api/rxio-adapter-tauri/functions/parseDesktopHostHandshakeResult.md) | 校验 `handshake` 响应。                                     |
 | [parseDesktopHostOpenResult](/api/rxio-adapter-tauri/functions/parseDesktopHostOpenResult.md)           | 校验 `open` 响应。                                          |
-| [resolveDesktopHostTransport](/api/rxio-adapter-tauri/functions/resolveDesktopHostTransport.md)         | 转出只为与 `@aiao/rxio-adapter-electron` 的导出面对称。       |
+| [resolveDesktopHostTransport](/api/rxio-adapter-tauri/functions/resolveDesktopHostTransport.md)         | 转出只为与 `@aiao/rxio-adapter-electron` 的导出面对称。     |

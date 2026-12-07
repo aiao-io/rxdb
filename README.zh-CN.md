@@ -26,8 +26,8 @@
 
 ## Demo
 
-| 框架    | 地址                                                       |
-| ------- | ---------------------------------------------------------- |
+| 框架    | 地址                                                           |
+| ------- | -------------------------------------------------------------- |
 | Angular | [rxio.aiao.io/demo/angular](https://rxio.aiao.io/demo/angular) |
 | React   | [rxio.aiao.io/demo/react](https://rxio.aiao.io/demo/react)     |
 | Vue     | [rxio.aiao.io/demo/vue](https://rxio.aiao.io/demo/vue)         |
@@ -162,16 +162,16 @@ rxdb/
 | 能力                       | 包族 / 目录                                                            |
 | -------------------------- | ---------------------------------------------------------------------- |
 | Web 应用隔离运行           | [`@aiao/orbit`](packages/orbit/README.md)，含 Angular、React、Vue 适配 |
-| 核心与框架绑定             | `rxdb`、`rxio-{angular,react,vue}`                                       |
-| 存储与加密                 | `rxio-adapter-*`，选择见[适配器文档](website/docs/adapters/README.md)    |
-| 实体 UI 与 Headless        | `rxio-model`、`rxio-model-{angular,react,vue}`                             |
-| 后台外壳                   | `rxio-admin`、`rxio-admin-{angular,react,vue}`                             |
-| 客户端国际化               | `rxio-i18n`、`rxio-i18n-{angular,react,vue}`                               |
-| 任务看板                   | `rxio-plugin-board`、`rxio-plugin-board-{angular,react,vue}`               |
-| P2P 会话与文件共享         | `rxio-plugin-p2p`                                                        |
-| 历史、同步、搜索与其他插件 | `rxio-plugin-*`，入口见[插件文档](website/docs/plugins/README.md)        |
+| 核心与框架绑定             | `rxdb`、`rxio-{angular,react,vue}`                                     |
+| 存储与加密                 | `rxio-adapter-*`，选择见[适配器文档](website/docs/adapters/README.md)  |
+| 实体 UI 与 Headless        | `rxio-model`、`rxio-model-{angular,react,vue}`                         |
+| 后台外壳                   | `rxio-admin`、`rxio-admin-{angular,react,vue}`                         |
+| 客户端国际化               | `rxio-i18n`、`rxio-i18n-{angular,react,vue}`                           |
+| 任务看板                   | `rxio-plugin-board`、`rxio-plugin-board-{angular,react,vue}`           |
+| P2P 会话与文件共享         | `rxio-plugin-p2p`                                                      |
+| 历史、同步、搜索与其他插件 | `rxio-plugin-*`，入口见[插件文档](website/docs/plugins/README.md)      |
 | 编辑器                     | `code-editor`、`code-editor-{angular,react,vue}`                       |
-| 开发与测试工具             | `rxio-client-generator`、`rxio-devtools`、`rxio-test`                        |
+| 开发与测试工具             | `rxio-client-generator`、`rxio-devtools`、`rxio-test`                  |
 
 完整包清单见 [packages/](packages/)，发布组合见[包关系登记](requirements/package-graph.json)。
 
@@ -239,18 +239,18 @@ pnpm nx serve dev-rxio-vue
 
 其他工作区示例：
 
-| 示例               | 启动方式                                                                                  |
-| ------------------ | ----------------------------------------------------------------------------------------- |
-| 单人任务看板       | `pnpm nx serve dev-rxio-board`                                                              |
-| Angular 后台模板   | `pnpm nx serve rxdb-admin-template-angular`                                               |
-| React 后台模板     | `pnpm nx serve rxdb-admin-template-react`                                                 |
-| Vue 后台模板       | `pnpm nx serve rxdb-admin-template-vue`                                                   |
+| 示例               | 启动方式                                                                                      |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| 单人任务看板       | `pnpm nx serve dev-rxio-board`                                                                |
+| Angular 后台模板   | `pnpm nx serve rxdb-admin-template-angular`                                                   |
+| React 后台模板     | `pnpm nx serve rxdb-admin-template-react`                                                     |
+| Vue 后台模板       | `pnpm nx serve rxdb-admin-template-vue`                                                       |
 | P2P 会话与文件共享 | `pnpm nx serve dev-rxio-p2p`，认证与本地服务配置见[应用说明](apps/dev-rxio-p2p/README.md)     |
 | HTTP 同步          | 分别运行 `pnpm nx serve dev-rxio-http-server` 与 `pnpm nx serve dev-rxio-http`                |
 | Supabase 同步      | `pnpm nx serve dev-rxio-supabase`，服务配置见[应用说明](apps/dev-rxio-supabase/README.md)     |
 | Electron / Tauri   | `pnpm nx serve dev-rxio-electron` / `pnpm nx serve dev-rxio-tauri`，宿主要求见对应应用 README |
-| 浏览器调试扩展     | `pnpm nx serve rxdb-devtools-extension`                                                   |
-| 文档站             | `pnpm nx serve website`                                                                   |
+| 浏览器调试扩展     | `pnpm nx serve rxdb-devtools-extension`                                                       |
+| 文档站             | `pnpm nx serve website`                                                                       |
 
 ### 提交前检查
 

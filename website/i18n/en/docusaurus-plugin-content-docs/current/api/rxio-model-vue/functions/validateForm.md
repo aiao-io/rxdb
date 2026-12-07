@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/entity-form/form-validation.d.ts:18](https://github
 
 ## Parameters
 
-| Parameter | Type                                                                   | Description  |
-| --------- | ---------------------------------------------------------------------- | ------------ |
+| Parameter | Type                                                                     | Description  |
+| --------- | ------------------------------------------------------------------------ | ------------ |
 | `fields`  | [`FormFieldConfig`](/api/rxio-model-vue/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
 | `data`    | [`EntityFormData`](/api/rxio-model-vue/interfaces/EntityFormData.md)     | 表单数据     |
 | `i18n?`   | [`ModelI18n`](/api/rxio-model-vue/interfaces/ModelI18n.md)               | -            |

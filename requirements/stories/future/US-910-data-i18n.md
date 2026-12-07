@@ -122,7 +122,7 @@ tags: [i18n, plugin, sync, search]
 | B6  | 多语言数据已就绪                                                                            | 调用 `resolveTranslation` / `findLocalized`                                            | 纯函数和 repository API 使用同一 fallback 契约，返回命中 locale、是否 fallback 和主实体关联                                                     | ⬜   |
 | B7  | 三端绑定包                                                                                  | 调用 Angular / React / Vue 绑定                                                        | 三端对外导出同名核心类型、同一输入输出语义；框架层只负责响应式生命周期，`tri-framework-check` 通过                                              | ⬜   |
 | B8  | 搜索插件已安装且生成实体已提前注册                                                          | 调用 `searchLocalized`                                                                 | 复用现有 collection scope；结果映射到主实体 id；C-L 不需要新增 locale where；SQLite FTS5 / PGlite 搜索能力按 US-702 / US-703 的适配器矩阵验收   | ⬜   |
-| B9  | 交付前                                                                                      | 执行 lint / typecheck / test / build / coverage                                        | 新增包和 recipes-domain 覆盖率 ≥ 80%；核心 `rxio` 改动按核心 ≥ 90% 门禁；三端 parity、TSDoc、零 ESLint 警告                                       | ⬜   |
+| B9  | 交付前                                                                                      | 执行 lint / typecheck / test / build / coverage                                        | 新增包和 recipes-domain 覆盖率 ≥ 80%；核心 `rxio` 改动按核心 ≥ 90% 门禁；三端 parity、TSDoc、零 ESLint 警告                                     | ⬜   |
 
 ## 数据与 API 契约
 

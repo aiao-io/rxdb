@@ -10,10 +10,10 @@ Defined in: [rxio-model/dist/i18n.d.ts:21](https://github.com/aiao-io/rxio/blob/
 
 ## Parameters
 
-| Parameter | Type                                                       |
-| --------- | ---------------------------------------------------------- |
-| `key`     | `string`                                                   |
-| `params?` | `Record`&lt;`string`, `unknown`&gt;                        |
+| Parameter | Type                                                         |
+| --------- | ------------------------------------------------------------ |
+| `key`     | `string`                                                     |
+| `params?` | `Record`&lt;`string`, `unknown`&gt;                          |
 | `i18n?`   | [`ModelI18n`](/api/rxio-model-react/interfaces/ModelI18n.md) |
 
 ## Returns

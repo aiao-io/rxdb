@@ -35,11 +35,11 @@ Both are declared as `optional: true` peers precisely so SQLite-only apps never 
 
 The package is **deliberately** split into four entry points; do not mix them. The split follows two orthogonal lines: **renderer / privileged side** (who may touch the file system) × **SQLite / PGlite** (which optional peer gets imported).
 
-| entry                                   | loaded by                                | heavy dependency imported                     |
-| --------------------------------------- | ---------------------------------------- | --------------------------------------------- |
+| entry                                     | loaded by                                | heavy dependency imported                     |
+| ----------------------------------------- | ---------------------------------------- | --------------------------------------------- |
 | `@aiao/rxio-adapter-electron`             | renderer (browser context)               | none, safe to bundle                          |
 | `@aiao/rxio-adapter-electron/host`        | Electron main process / a worker it owns | `node:sqlite`                                 |
-| `@aiao/rxio-adapter-electron/pglite`      | renderer (browser context)               | only `@aiao/rxio-adapter-pglite` + types        |
+| `@aiao/rxio-adapter-electron/pglite`      | renderer (browser context)               | only `@aiao/rxio-adapter-pglite` + types      |
 | `@aiao/rxio-adapter-electron/pglite-host` | Electron main process / a worker it owns | `@electric-sql/pglite` (full PostgreSQL WASM) |
 
 :::warning Host entries must never enter a renderer bundle

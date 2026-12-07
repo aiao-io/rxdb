@@ -50,10 +50,10 @@ Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:65](https://git
 
 #### Parameters
 
-| Parameter  | Type                                                                                             | Description                                                                                                                       |
-| ---------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `type`     | `T`                                                                                              | 变更类型                                                                                                                          |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器                                                                                                                            |
+| Parameter  | Type                                                                                             | Description                                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `type`     | `T`                                                                                              | 变更类型                                                                                                                            |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器                                                                                                                              |
 | `owner?`   | `string`                                                                                         | 登记它的持有者；给了的话交还时一并摘掉（[WaSqliteClientBase.release](/api/rxio-adapter-wa-sqlite/classes/SqliteClient.md#release)） |
 
 #### Returns
@@ -204,9 +204,9 @@ Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:113](https://gi
 
 #### Parameters
 
-| Parameter   | Type                                                                                         |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| `sql`       | `string`                                                                                     |
+| Parameter   | Type                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                       |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rxio-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns
@@ -270,11 +270,11 @@ Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:57](https://git
 
 #### Parameters
 
-| Parameter | Type                                                                                                                 | Description                                                                                                                                                |
-| --------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dbName`  | `string`                                                                                                             | 库名                                                                                                                                                       |
-| `options` | [`WaSqliteMiniProgramAdapterOptions`](/api/rxio-adapter-miniprogram/type-aliases/WaSqliteMiniProgramAdapterOptions.md) | 平台加载配置                                                                                                                                               |
-| `owner?`  | `string`                                                                                                             | 持有者键：SharedWorker 上每个标签页的适配器各给一个，交还时凭它（[WaSqliteClientBase.release](/api/rxio-adapter-wa-sqlite/classes/SqliteClient.md#release)） |
+| Parameter | Type                                                                                                                   | Description                                                                                                                                                  |
+| --------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dbName`  | `string`                                                                                                               | 库名                                                                                                                                                         |
+| `options` | [`WaSqliteMiniProgramAdapterOptions`](/api/rxio-adapter-miniprogram/type-aliases/WaSqliteMiniProgramAdapterOptions.md) | 平台加载配置                                                                                                                                                 |
+| `owner?`  | `string`                                                                                                               | 持有者键：SharedWorker 上每个标签页的适配器各给一个，交还时凭它（[WaSqliteClientBase.release](/api/rxio-adapter-wa-sqlite/classes/SqliteClient.md#release)） |
 
 #### Returns
 

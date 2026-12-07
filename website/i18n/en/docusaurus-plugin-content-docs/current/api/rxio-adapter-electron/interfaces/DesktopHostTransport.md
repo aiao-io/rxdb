@@ -24,8 +24,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:27
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                            | Description |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                                                                                                                                                | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | `payload` | \| [`DesktopHostFileRequest`](/api/rxio-adapter-electron/type-aliases/DesktopHostFileRequest.md) \| [`DesktopHostRequest`](/api/rxio-adapter-electron/type-aliases/DesktopHostRequest.md) \| `DesktopPgliteRequest` | 协议请求    |
 
 #### Returns

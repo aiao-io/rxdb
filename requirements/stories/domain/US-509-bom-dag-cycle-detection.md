@@ -88,7 +88,7 @@ tags: [domain, bom, graph, integrity]
 | 档           | 适配器                                                                                                                  | 环约束落在哪  | AC#5 是否成立           |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------- |
 | DDL 本仓掌控 | `sqlite` / `sqlite-wasm` / `wa-sqlite` / `sqliteai` / `electron` / `tauri` / `miniprogram`（DDL 由 `sqlite-core` 生成） | SQLite 触发器 | ✅                      |
-| DDL 本仓掌控 | `pglite` / `electron` 的 PGlite 入口（`@aiao/rxio-adapter-electron/pglite`，继承 `RxDBAdapterPGlite`）                    | PG 触发器     | ✅                      |
+| DDL 本仓掌控 | `pglite` / `electron` 的 PGlite 入口（`@aiao/rxio-adapter-electron/pglite`，继承 `RxDBAdapterPGlite`）                  | PG 触发器     | ✅                      |
 | DDL 在远端   | `supabase` / `http`                                                                                                     | 本仓发不出去  | ❌，按 AC#6 / AC#7 降级 |
 
 触发器生成有现成先例：FTS 按方言各有一份生成器，PGlite 的

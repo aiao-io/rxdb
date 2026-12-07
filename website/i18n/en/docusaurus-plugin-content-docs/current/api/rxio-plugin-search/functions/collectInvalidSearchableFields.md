@@ -11,8 +11,8 @@ Defined in: [rxio-plugin-search/src/core/schema-validator.ts:54](https://github.
 
 ## Parameters
 
-| Parameter   | Type                                                                                          |
-| ----------- | --------------------------------------------------------------------------------------------- |
+| Parameter   | Type                                                                                            |
+| ----------- | ----------------------------------------------------------------------------------------------- |
 | `metadatas` | readonly `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt;[] |
 
 ## Returns

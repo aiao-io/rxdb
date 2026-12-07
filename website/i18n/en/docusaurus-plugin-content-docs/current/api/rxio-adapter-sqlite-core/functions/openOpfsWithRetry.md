@@ -16,9 +16,9 @@ Defined in: [rxio-adapter-sqlite-core/src/opfs-open-retry.ts:56](https://github.
 
 ## Parameters
 
-| Parameter | Type                                                                                     | Description                                                                               |
-| --------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `open`    | () => `Promise`&lt;`T`&gt;                                                               | 一次完整的打开（每次都新建 VFS 与连接）                                                   |
+| Parameter | Type                                                                                       | Description                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `open`    | () => `Promise`&lt;`T`&gt;                                                                 | 一次完整的打开（每次都新建 VFS 与连接）                                                     |
 | `options` | [`OpfsOpenRetryOptions`](/api/rxio-adapter-sqlite-core/interfaces/OpfsOpenRetryOptions.md) | 见 [OpfsOpenRetryOptions](/api/rxio-adapter-sqlite-core/interfaces/OpfsOpenRetryOptions.md) |
 
 ## Returns

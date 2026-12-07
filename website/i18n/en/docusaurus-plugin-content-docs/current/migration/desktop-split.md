@@ -2,8 +2,8 @@
 
 `@aiao/rxdb-adapter-desktop` has been split into two packages by runtime, **effective from the next published version**:
 
-| Old                                       | New                         |
-| ----------------------------------------- | --------------------------- |
+| Old                                       | New                           |
+| ----------------------------------------- | ----------------------------- |
 | `@aiao/rxdb-adapter-desktop`              | `@aiao/rxio-adapter-electron` |
 | `@aiao/rxdb-adapter-desktop` (Tauri half) | `@aiao/rxio-adapter-tauri`    |
 
@@ -31,8 +31,8 @@ pnpm add @aiao/rxio-adapter-tauri
 
 The entry-point split is unchanged; only the package names changed:
 
-| Purpose                             | Old                               | New                              |
-| ----------------------------------- | --------------------------------- | -------------------------------- |
+| Purpose                             | Old                               | New                                |
+| ----------------------------------- | --------------------------------- | ---------------------------------- |
 | Renderer / WebView                  | `@aiao/rxdb-adapter-desktop`      | `@aiao/rxio-adapter-electron`      |
 | Electron main process / its workers | `@aiao/rxdb-adapter-desktop/host` | `@aiao/rxio-adapter-electron/host` |
 | Tauri WebView                       | `@aiao/rxdb-adapter-desktop`      | `@aiao/rxio-adapter-tauri`         |

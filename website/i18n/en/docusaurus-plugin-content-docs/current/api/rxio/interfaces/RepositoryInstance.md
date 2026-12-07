@@ -10,8 +10,8 @@ Defined in: [rxio/src/rxio-adapter.ts:107](https://github.com/aiao-io/rxio/blob/
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Default type                                       |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Type Parameter                                                                                   | Default type                                         |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Properties

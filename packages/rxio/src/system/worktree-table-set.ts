@@ -12,8 +12,8 @@ import {
 } from '../backup/schema-fingerprint-encoding.js';
 import type { EntityType } from '../entity/entity.interface.js';
 import type { EntityMetadata } from '../entity/metadata.interface.js';
-import { getEntityMetadata } from '../rxio-utils.js';
 import { RxDBError } from '../RxDBError.js';
+import { getEntityMetadata } from '../rxio-utils.js';
 import type { SwitchVersionActions } from '../sync-contract/VersionManager.interface.js';
 import { ACTIVE_BRANCH_KEY } from './active-branch-guard.js';
 

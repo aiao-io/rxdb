@@ -27,8 +27,8 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:136]
 
 #### Parameters
 
-| Parameter  | Type                                                                                              | Description                                          |
-| ---------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Parameter  | Type                                                                                                | Description                                          |
+| ---------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | `options?` | [`QueryBuilderServiceOptions`](/api/rxio-model/interfaces/QueryBuilderServiceOptions.md)&lt;`T`&gt; | 查询构建器配置（schema / initialQuery / 嵌套上限等） |
 
 #### Returns
@@ -120,9 +120,9 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:245]
 
 #### Parameters
 
-| Parameter        | Type                                                                                  | Default value |
-| ---------------- | ------------------------------------------------------------------------------------- | ------------- |
-| `parentGroupId?` | `string` \| `null`                                                                    | `null`        |
+| Parameter        | Type                                                                                    | Default value |
+| ---------------- | --------------------------------------------------------------------------------------- | ------------- |
+| `parentGroupId?` | `string` \| `null`                                                                      | `null`        |
 | `rule?`          | `Partial`&lt;`Omit`&lt;[`UIRule`](/api/rxio-model/interfaces/UIRule.md), `"id"`&gt;&gt; | `undefined`   |
 
 #### Returns
@@ -178,8 +178,8 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:401]
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                            |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `query`   | \| [`QueryBuilderRuleGroup`](/api/rxio-model/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; \| [`RuleGroup`](/api/rxio-model/type-aliases/RuleGroup.md)&lt;`T`&gt; |
 
 #### Returns
@@ -347,8 +347,8 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:229]
 
 #### Parameters
 
-| Parameter | Type                                                           |
-| --------- | -------------------------------------------------------------- |
+| Parameter | Type                                                             |
+| --------- | ---------------------------------------------------------------- |
 | `fields`  | [`FieldMetadata`](/api/rxio-model/interfaces/FieldMetadata.md)[] |
 
 #### Returns
@@ -430,9 +430,9 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:297]
 
 #### Parameters
 
-| Parameter | Type                                                                                  |
-| --------- | ------------------------------------------------------------------------------------- |
-| `ruleId`  | `string`                                                                              |
+| Parameter | Type                                                                                    |
+| --------- | --------------------------------------------------------------------------------------- |
+| `ruleId`  | `string`                                                                                |
 | `updates` | `Partial`&lt;`Omit`&lt;[`UIRule`](/api/rxio-model/interfaces/UIRule.md), `"id"`&gt;&gt; |
 
 #### Returns

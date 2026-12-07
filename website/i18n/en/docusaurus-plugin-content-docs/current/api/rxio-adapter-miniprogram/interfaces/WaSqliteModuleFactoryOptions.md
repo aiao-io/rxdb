@@ -16,9 +16,9 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:185](https:/
 
 #### Parameters
 
-| Parameter         | Type                                                                                     |
-| ----------------- | ---------------------------------------------------------------------------------------- |
-| `imports`         | `WebAssembly.Imports`                                                                    |
+| Parameter         | Type                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| `imports`         | `WebAssembly.Imports`                                                                      |
 | `receiveInstance` | [`ReceiveWasmInstance`](/api/rxio-adapter-miniprogram/type-aliases/ReceiveWasmInstance.md) |
 
 #### Returns

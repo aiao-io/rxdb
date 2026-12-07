@@ -506,10 +506,6 @@
         "kind": "type"
       },
       {
-        "name": "rxio_adapter_mutations",
-        "kind": "value"
-      },
-      {
         "name": "RxDBAdapterSqliteBase",
         "kind": "both"
       },
@@ -524,6 +520,10 @@
       {
         "name": "RxDBQueryCacheRowContractError",
         "kind": "both"
+      },
+      {
+        "name": "rxio_adapter_mutations",
+        "kind": "value"
       },
       {
         "name": "serializeForEnvelope",

@@ -10,8 +10,8 @@ Defined in: [v2/authorization.ts:172](https://github.com/aiao-io/rxio/blob/167a8
 
 ## Parameters
 
-| Parameter | Type                                                                                      | Description                    |
-| --------- | ----------------------------------------------------------------------------------------- | ------------------------------ |
+| Parameter | Type                                                                                        | Description                    |
+| --------- | ------------------------------------------------------------------------------------------- | ------------------------------ |
 | `input`   | [`DevToolsAuthorizationInput`](/api/rxio-devtools/interfaces/DevToolsAuthorizationInput.md) | 本地配置与被请求的领域、操作。 |
 
 ## Returns

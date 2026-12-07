@@ -70,8 +70,8 @@ Aiao RxDB 的实体模型工具，供各框架共用。
 
 ## Classes
 
-| Class                                                                             | Description                                                                                                                                   |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Class                                                                               | Description                                                                                                                                   |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | [CellTooltipManager](/api/rxio-model/classes/CellTooltipManager.md)                 | 单元格错误 tooltip 生命周期管理                                                                                                               |
 | [DateEditor](/api/rxio-model/classes/DateEditor.md)                                 | 日期时间选择编辑器                                                                                                                            |
 | [EntityDetailController](/api/rxio-model/classes/EntityDetailController.md)         | 详情页的 Tab、草稿、保存与取消状态。                                                                                                          |
@@ -101,128 +101,128 @@ Aiao RxDB 的实体模型工具，供各框架共用。
 
 ## Interfaces
 
-| Interface                                                                                          | Description                                                                                      |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [BatchChangeItem](/api/rxio-model/interfaces/BatchChangeItem.md)                                     | 批量变更项                                                                                       |
-| [BuildEditableColumnsOptions](/api/rxio-model/interfaces/BuildEditableColumnsOptions.md)             | 构建可编辑列的选项                                                                               |
-| [CellChangeEvent](/api/rxio-model/interfaces/CellChangeEvent.md)                                     | 单元格变更事件                                                                                   |
-| [ClipboardCell](/api/rxio-model/interfaces/ClipboardCell.md)                                         | 单个单元格的剪贴板快照                                                                           |
-| [CreateCapability](/api/rxio-model/interfaces/CreateCapability.md)                                   | 一条待建的行能不能新建，不能时的原因                                                             |
-| [CSSVariables](/api/rxio-model/interfaces/CSSVariables.md)                                           | daisyUI 主题 CSS 变量集合                                                                        |
-| [DetailFormTab](/api/rxio-model/interfaces/DetailFormTab.md)                                         | 表单标签配置（展示实体的基本信息表单）                                                           |
-| [DetailTabBase](/api/rxio-model/interfaces/DetailTabBase.md)                                         | 详情页标签基础配置                                                                               |
-| [DetailTableTab](/api/rxio-model/interfaces/DetailTableTab.md)                                       | 表格标签配置（展示关联实体的关系数据）                                                           |
-| [EntityCapabilities](/api/rxio-model/interfaces/EntityCapabilities.md)                               | 实体在公开写入口上允许的界面操作                                                                 |
+| Interface                                                                                            | Description                                                                                        |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [BatchChangeItem](/api/rxio-model/interfaces/BatchChangeItem.md)                                     | 批量变更项                                                                                         |
+| [BuildEditableColumnsOptions](/api/rxio-model/interfaces/BuildEditableColumnsOptions.md)             | 构建可编辑列的选项                                                                                 |
+| [CellChangeEvent](/api/rxio-model/interfaces/CellChangeEvent.md)                                     | 单元格变更事件                                                                                     |
+| [ClipboardCell](/api/rxio-model/interfaces/ClipboardCell.md)                                         | 单个单元格的剪贴板快照                                                                             |
+| [CreateCapability](/api/rxio-model/interfaces/CreateCapability.md)                                   | 一条待建的行能不能新建，不能时的原因                                                               |
+| [CSSVariables](/api/rxio-model/interfaces/CSSVariables.md)                                           | daisyUI 主题 CSS 变量集合                                                                          |
+| [DetailFormTab](/api/rxio-model/interfaces/DetailFormTab.md)                                         | 表单标签配置（展示实体的基本信息表单）                                                             |
+| [DetailTabBase](/api/rxio-model/interfaces/DetailTabBase.md)                                         | 详情页标签基础配置                                                                                 |
+| [DetailTableTab](/api/rxio-model/interfaces/DetailTableTab.md)                                       | 表格标签配置（展示关联实体的关系数据）                                                             |
+| [EntityCapabilities](/api/rxio-model/interfaces/EntityCapabilities.md)                               | 实体在公开写入口上允许的界面操作                                                                   |
 | [EntityCapabilityContext](/api/rxio-model/interfaces/EntityCapabilityContext.md)                     | [deriveEntityCapabilities](/api/rxio-model/functions/deriveEntityCapabilities.md) 的实例侧上下文。 |
-| [EntityDetailControllerOptions](/api/rxio-model/interfaces/EntityDetailControllerOptions.md)         | 详情表单输入及初始 Tab 与打开状态。                                                              |
-| [EntityDetailSnapshot](/api/rxio-model/interfaces/EntityDetailSnapshot.md)                           | 详情页模式、Tab、表单草稿和保存生命周期快照。                                                    |
-| [EntityDialogControllerOptions](/api/rxio-model/interfaces/EntityDialogControllerOptions.md)         | 对话框初始数据及打开状态。                                                                       |
-| [EntityDialogSnapshot](/api/rxio-model/interfaces/EntityDialogSnapshot.md)                           | 无弹窗实现依赖的对话框生命周期状态。                                                             |
-| [EntityFieldConfig](/api/rxio-model/interfaces/EntityFieldConfig.md)                                 | 实体字段配置                                                                                     |
-| [EntityFormControllerOptions](/api/rxio-model/interfaces/EntityFormControllerOptions.md)             | 创建 headless 表单所需的输入。                                                                   |
-| [EntityFormData](/api/rxio-model/interfaces/EntityFormData.md)                                       | 表单数据（字段名到字段值的映射）                                                                 |
-| [EntityFormFieldSnapshot](/api/rxio-model/interfaces/EntityFormFieldSnapshot.md)                     | 单个字段的配置、当前值、错误与展示状态。                                                         |
-| [EntityFormSnapshot](/api/rxio-model/interfaces/EntityFormSnapshot.md)                               | 表单状态快照，消费方可以直接映射到自己的控件。                                                   |
-| [EntityListControllerOptions](/api/rxio-model/interfaces/EntityListControllerOptions.md)             | 列表初始状态、查询数据源与持久化动作。                                                           |
-| [EntityListLoadContext](/api/rxio-model/interfaces/EntityListLoadContext.md)                         | 查询数据源收到的请求上下文。                                                                     |
-| [EntityListLoadResult](/api/rxio-model/interfaces/EntityListLoadResult.md)                           | 列表查询结果。                                                                                   |
-| [EntityListSnapshot](/api/rxio-model/interfaces/EntityListSnapshot.md)                               | 当前查询、分页、选择、记录及能力约束的列表快照。                                                 |
-| [EntityTableConfig](/api/rxio-model/interfaces/EntityTableConfig.md)                                 | 表格配置                                                                                         |
-| [EntityTableHandle](/api/rxio-model/interfaces/EntityTableHandle.md)                                 | 实体表格的命令面：三端 `EntityTable` 组件对外暴露的同一组命令。                                  |
-| [EntityTableRecord](/api/rxio-model/interfaces/EntityTableRecord.md)                                 | 通用实体表记录基础接口                                                                           |
-| [EnumItem](/api/rxio-model/interfaces/EnumItem.md)                                                   | 枚举选项配置                                                                                     |
-| [FieldExtractorConfig](/api/rxio-model/interfaces/FieldExtractorConfig.md)                           | 字段提取器配置                                                                                   |
-| [FieldMetadata](/api/rxio-model/interfaces/FieldMetadata.md)                                         | 字段元数据                                                                                       |
-| [FieldTreeNode](/api/rxio-model/interfaces/FieldTreeNode.md)                                         | 字段树节点（用于 CascadeSelect）                                                                 |
-| [FieldValidationError](/api/rxio-model/interfaces/FieldValidationError.md)                           | 字段校验错误                                                                                     |
-| [FormFieldChangeEvent](/api/rxio-model/interfaces/FormFieldChangeEvent.md)                           | 表单字段值变更事件                                                                               |
-| [FormFieldConfig](/api/rxio-model/interfaces/FormFieldConfig.md)                                     | 表单字段配置                                                                                     |
-| [FormFieldValidationError](/api/rxio-model/interfaces/FormFieldValidationError.md)                   | 表单字段校验错误                                                                                 |
-| [FormValidationResult](/api/rxio-model/interfaces/FormValidationResult.md)                           | 表单校验结果                                                                                     |
-| [HeaderPositionChange](/api/rxio-model/interfaces/HeaderPositionChange.md)                           | VTable `change_header_position` 事件参数中本模块用到的部分                                       |
-| [HeaderSortClick](/api/rxio-model/interfaces/HeaderSortClick.md)                                     | 列头排序点击时 VTable 交出的状态                                                                 |
-| [~~IconLabeledItem~~](/api/rxio-model/interfaces/IconLabeledItem.md)                                 | 带图标的列表条目                                                                                 |
-| [KeyboardHandlerContext](/api/rxio-model/interfaces/KeyboardHandlerContext.md)                       | 键盘处理上下文 — 由组件提供回调                                                                  |
-| [KeyValueSchemaEntry](/api/rxio-model/interfaces/KeyValueSchemaEntry.md)                             | 键值类型字段中单个键的 Schema 配置                                                               |
-| [KVSchemaEntry](/api/rxio-model/interfaces/KVSchemaEntry.md)                                         | keyValue 模式中单个键的属性描述                                                                  |
-| [ListFixedQuery](/api/rxio-model/interfaces/ListFixedQuery.md)                                       | 列表的固定查询（详情页关系标签传入），结构同查询构建器的规则组                                   |
-| [ListReorderState](/api/rxio-model/interfaces/ListReorderState.md)                                   | 判定列表能否拖拽排序时用到的列表状态                                                             |
-| [ListViewField](/api/rxio-model/interfaces/ListViewField.md)                                         | 可配置的数据字段及查询能力。                                                                     |
-| [ListViewSettingsControllerOptions](/api/rxio-model/interfaces/ListViewSettingsControllerOptions.md) | 列表配置交互控制器使用的字段顺序与重排回调。                                                     |
-| [ListViewState](/api/rxio-model/interfaces/ListViewState.md)                                         | 实体列表的字段配置、查询排序与单字段分组。                                                       |
-| [ModelI18n](/api/rxio-model/interfaces/ModelI18n.md)                                                 | 组件消费的翻译运行时。                                                                           |
-| [ModelInfo](/api/rxio-model/interfaces/ModelInfo.md)                                                 | 模型信息接口                                                                                     |
-| [MultiSelectOption](/api/rxio-model/interfaces/MultiSelectOption.md)                                 | 多选选项：id + 显示名 + 可选色点 / 禁用                                                          |
-| [NumberEditorOptions](/api/rxio-model/interfaces/NumberEditorOptions.md)                             | 数字编辑器的可选行为配置                                                                         |
-| [OperatorDefinition](/api/rxio-model/interfaces/OperatorDefinition.md)                               | 操作符定义 包含操作符的元数据和约束                                                              |
-| [OperatorRegistryOptions](/api/rxio-model/interfaces/OperatorRegistryOptions.md)                     | 操作符注册表选项                                                                                 |
-| [PendingWrite](/api/rxio-model/interfaces/PendingWrite.md)                                           | 剪贴板/批量写入的待提交操作                                                                      |
-| [PropertyColumnConfig](/api/rxio-model/interfaces/PropertyColumnConfig.md)                           | 构建属性列所需的配置                                                                             |
-| [QueryBuilderConfig](/api/rxio-model/interfaces/QueryBuilderConfig.md)                               | 查询构建器配置                                                                                   |
-| [QueryBuilderControllerOptions](/api/rxio-model/interfaces/QueryBuilderControllerOptions.md)         | 创建查询状态机的选项。                                                                           |
-| [QueryBuilderRuleGroup](/api/rxio-model/interfaces/QueryBuilderRuleGroup.md)                         | 规则组（复用 RxDB RuleGroup 类型 + UI 元数据）                                                   |
-| [QueryBuilderServiceOptions](/api/rxio-model/interfaces/QueryBuilderServiceOptions.md)               | QueryBuilderService 选项                                                                         |
-| [QueryBuilderSnapshot](/api/rxio-model/interfaces/QueryBuilderSnapshot.md)                           | 查询构建器快照。                                                                                 |
-| [QueryBuilderState](/api/rxio-model/interfaces/QueryBuilderState.md)                                 | 查询构建器状态（简化版本，只包含必要字段）                                                       |
-| [QueryConverterOptions](/api/rxio-model/interfaces/QueryConverterOptions.md)                         | 转换选项                                                                                         |
-| [QueryExample](/api/rxio-model/interfaces/QueryExample.md)                                           | 查询示例接口                                                                                     |
-| [QueryTableControllerOptions](/api/rxio-model/interfaces/QueryTableControllerOptions.md)             | 查询表格的初始列表状态及数据源动作。                                                             |
-| [QueryTableSnapshot](/api/rxio-model/interfaces/QueryTableSnapshot.md)                               | 查询表格复用列表状态的无渲染快照。                                                               |
-| [RelatedEntityItem](/api/rxio-model/interfaces/RelatedEntityItem.md)                                 | 关联实体条目                                                                                     |
-| [RelatedEntityProvider](/api/rxio-model/interfaces/RelatedEntityProvider.md)                         | 关联实体数据提供者                                                                               |
-| [RowCapabilities](/api/rxio-model/interfaces/RowCapabilities.md)                                     | 一行能不能编辑、能不能删除，不能时的原因                                                         |
-| [RowDeleteEvent](/api/rxio-model/interfaces/RowDeleteEvent.md)                                       | 行删除事件                                                                                       |
-| [RowMoveCommitHooks](/api/rxio-model/interfaces/RowMoveCommitHooks.md)                               | 行拖放落库时与界面交互的钩子                                                                     |
-| [RowMoveEvent](/api/rxio-model/interfaces/RowMoveEvent.md)                                           | 单行拖放的结果：被拖行与它落点前后的邻居                                                         |
-| [RowReorderEvent](/api/rxio-model/interfaces/RowReorderEvent.md)                                     | 行重排事件                                                                                       |
-| [SchemaInfo](/api/rxio-model/interfaces/SchemaInfo.md)                                               | Schema 信息                                                                                      |
-| [SchemaParserOptions](/api/rxio-model/interfaces/SchemaParserOptions.md)                             | 解析器配置选项                                                                                   |
-| [UIRule](/api/rxio-model/interfaces/UIRule.md)                                                       | UI 规则（宽松类型，用于查询构建器组件内部）                                                      |
-| [ValidationContext](/api/rxio-model/interfaces/ValidationContext.md)                                 | 验证上下文                                                                                       |
-| [ValidationError](/api/rxio-model/interfaces/ValidationError.md)                                     | 验证错误项                                                                                       |
-| [ValidationResult](/api/rxio-model/interfaces/ValidationResult.md)                                   | 验证结果                                                                                         |
-| [ValidationRule](/api/rxio-model/interfaces/ValidationRule.md)                                       | 验证规则                                                                                         |
-| [ValidationServiceOptions](/api/rxio-model/interfaces/ValidationServiceOptions.md)                   | 校验服务选项                                                                                     |
+| [EntityDetailControllerOptions](/api/rxio-model/interfaces/EntityDetailControllerOptions.md)         | 详情表单输入及初始 Tab 与打开状态。                                                                |
+| [EntityDetailSnapshot](/api/rxio-model/interfaces/EntityDetailSnapshot.md)                           | 详情页模式、Tab、表单草稿和保存生命周期快照。                                                      |
+| [EntityDialogControllerOptions](/api/rxio-model/interfaces/EntityDialogControllerOptions.md)         | 对话框初始数据及打开状态。                                                                         |
+| [EntityDialogSnapshot](/api/rxio-model/interfaces/EntityDialogSnapshot.md)                           | 无弹窗实现依赖的对话框生命周期状态。                                                               |
+| [EntityFieldConfig](/api/rxio-model/interfaces/EntityFieldConfig.md)                                 | 实体字段配置                                                                                       |
+| [EntityFormControllerOptions](/api/rxio-model/interfaces/EntityFormControllerOptions.md)             | 创建 headless 表单所需的输入。                                                                     |
+| [EntityFormData](/api/rxio-model/interfaces/EntityFormData.md)                                       | 表单数据（字段名到字段值的映射）                                                                   |
+| [EntityFormFieldSnapshot](/api/rxio-model/interfaces/EntityFormFieldSnapshot.md)                     | 单个字段的配置、当前值、错误与展示状态。                                                           |
+| [EntityFormSnapshot](/api/rxio-model/interfaces/EntityFormSnapshot.md)                               | 表单状态快照，消费方可以直接映射到自己的控件。                                                     |
+| [EntityListControllerOptions](/api/rxio-model/interfaces/EntityListControllerOptions.md)             | 列表初始状态、查询数据源与持久化动作。                                                             |
+| [EntityListLoadContext](/api/rxio-model/interfaces/EntityListLoadContext.md)                         | 查询数据源收到的请求上下文。                                                                       |
+| [EntityListLoadResult](/api/rxio-model/interfaces/EntityListLoadResult.md)                           | 列表查询结果。                                                                                     |
+| [EntityListSnapshot](/api/rxio-model/interfaces/EntityListSnapshot.md)                               | 当前查询、分页、选择、记录及能力约束的列表快照。                                                   |
+| [EntityTableConfig](/api/rxio-model/interfaces/EntityTableConfig.md)                                 | 表格配置                                                                                           |
+| [EntityTableHandle](/api/rxio-model/interfaces/EntityTableHandle.md)                                 | 实体表格的命令面：三端 `EntityTable` 组件对外暴露的同一组命令。                                    |
+| [EntityTableRecord](/api/rxio-model/interfaces/EntityTableRecord.md)                                 | 通用实体表记录基础接口                                                                             |
+| [EnumItem](/api/rxio-model/interfaces/EnumItem.md)                                                   | 枚举选项配置                                                                                       |
+| [FieldExtractorConfig](/api/rxio-model/interfaces/FieldExtractorConfig.md)                           | 字段提取器配置                                                                                     |
+| [FieldMetadata](/api/rxio-model/interfaces/FieldMetadata.md)                                         | 字段元数据                                                                                         |
+| [FieldTreeNode](/api/rxio-model/interfaces/FieldTreeNode.md)                                         | 字段树节点（用于 CascadeSelect）                                                                   |
+| [FieldValidationError](/api/rxio-model/interfaces/FieldValidationError.md)                           | 字段校验错误                                                                                       |
+| [FormFieldChangeEvent](/api/rxio-model/interfaces/FormFieldChangeEvent.md)                           | 表单字段值变更事件                                                                                 |
+| [FormFieldConfig](/api/rxio-model/interfaces/FormFieldConfig.md)                                     | 表单字段配置                                                                                       |
+| [FormFieldValidationError](/api/rxio-model/interfaces/FormFieldValidationError.md)                   | 表单字段校验错误                                                                                   |
+| [FormValidationResult](/api/rxio-model/interfaces/FormValidationResult.md)                           | 表单校验结果                                                                                       |
+| [HeaderPositionChange](/api/rxio-model/interfaces/HeaderPositionChange.md)                           | VTable `change_header_position` 事件参数中本模块用到的部分                                         |
+| [HeaderSortClick](/api/rxio-model/interfaces/HeaderSortClick.md)                                     | 列头排序点击时 VTable 交出的状态                                                                   |
+| [~~IconLabeledItem~~](/api/rxio-model/interfaces/IconLabeledItem.md)                                 | 带图标的列表条目                                                                                   |
+| [KeyboardHandlerContext](/api/rxio-model/interfaces/KeyboardHandlerContext.md)                       | 键盘处理上下文 — 由组件提供回调                                                                    |
+| [KeyValueSchemaEntry](/api/rxio-model/interfaces/KeyValueSchemaEntry.md)                             | 键值类型字段中单个键的 Schema 配置                                                                 |
+| [KVSchemaEntry](/api/rxio-model/interfaces/KVSchemaEntry.md)                                         | keyValue 模式中单个键的属性描述                                                                    |
+| [ListFixedQuery](/api/rxio-model/interfaces/ListFixedQuery.md)                                       | 列表的固定查询（详情页关系标签传入），结构同查询构建器的规则组                                     |
+| [ListReorderState](/api/rxio-model/interfaces/ListReorderState.md)                                   | 判定列表能否拖拽排序时用到的列表状态                                                               |
+| [ListViewField](/api/rxio-model/interfaces/ListViewField.md)                                         | 可配置的数据字段及查询能力。                                                                       |
+| [ListViewSettingsControllerOptions](/api/rxio-model/interfaces/ListViewSettingsControllerOptions.md) | 列表配置交互控制器使用的字段顺序与重排回调。                                                       |
+| [ListViewState](/api/rxio-model/interfaces/ListViewState.md)                                         | 实体列表的字段配置、查询排序与单字段分组。                                                         |
+| [ModelI18n](/api/rxio-model/interfaces/ModelI18n.md)                                                 | 组件消费的翻译运行时。                                                                             |
+| [ModelInfo](/api/rxio-model/interfaces/ModelInfo.md)                                                 | 模型信息接口                                                                                       |
+| [MultiSelectOption](/api/rxio-model/interfaces/MultiSelectOption.md)                                 | 多选选项：id + 显示名 + 可选色点 / 禁用                                                            |
+| [NumberEditorOptions](/api/rxio-model/interfaces/NumberEditorOptions.md)                             | 数字编辑器的可选行为配置                                                                           |
+| [OperatorDefinition](/api/rxio-model/interfaces/OperatorDefinition.md)                               | 操作符定义 包含操作符的元数据和约束                                                                |
+| [OperatorRegistryOptions](/api/rxio-model/interfaces/OperatorRegistryOptions.md)                     | 操作符注册表选项                                                                                   |
+| [PendingWrite](/api/rxio-model/interfaces/PendingWrite.md)                                           | 剪贴板/批量写入的待提交操作                                                                        |
+| [PropertyColumnConfig](/api/rxio-model/interfaces/PropertyColumnConfig.md)                           | 构建属性列所需的配置                                                                               |
+| [QueryBuilderConfig](/api/rxio-model/interfaces/QueryBuilderConfig.md)                               | 查询构建器配置                                                                                     |
+| [QueryBuilderControllerOptions](/api/rxio-model/interfaces/QueryBuilderControllerOptions.md)         | 创建查询状态机的选项。                                                                             |
+| [QueryBuilderRuleGroup](/api/rxio-model/interfaces/QueryBuilderRuleGroup.md)                         | 规则组（复用 RxDB RuleGroup 类型 + UI 元数据）                                                     |
+| [QueryBuilderServiceOptions](/api/rxio-model/interfaces/QueryBuilderServiceOptions.md)               | QueryBuilderService 选项                                                                           |
+| [QueryBuilderSnapshot](/api/rxio-model/interfaces/QueryBuilderSnapshot.md)                           | 查询构建器快照。                                                                                   |
+| [QueryBuilderState](/api/rxio-model/interfaces/QueryBuilderState.md)                                 | 查询构建器状态（简化版本，只包含必要字段）                                                         |
+| [QueryConverterOptions](/api/rxio-model/interfaces/QueryConverterOptions.md)                         | 转换选项                                                                                           |
+| [QueryExample](/api/rxio-model/interfaces/QueryExample.md)                                           | 查询示例接口                                                                                       |
+| [QueryTableControllerOptions](/api/rxio-model/interfaces/QueryTableControllerOptions.md)             | 查询表格的初始列表状态及数据源动作。                                                               |
+| [QueryTableSnapshot](/api/rxio-model/interfaces/QueryTableSnapshot.md)                               | 查询表格复用列表状态的无渲染快照。                                                                 |
+| [RelatedEntityItem](/api/rxio-model/interfaces/RelatedEntityItem.md)                                 | 关联实体条目                                                                                       |
+| [RelatedEntityProvider](/api/rxio-model/interfaces/RelatedEntityProvider.md)                         | 关联实体数据提供者                                                                                 |
+| [RowCapabilities](/api/rxio-model/interfaces/RowCapabilities.md)                                     | 一行能不能编辑、能不能删除，不能时的原因                                                           |
+| [RowDeleteEvent](/api/rxio-model/interfaces/RowDeleteEvent.md)                                       | 行删除事件                                                                                         |
+| [RowMoveCommitHooks](/api/rxio-model/interfaces/RowMoveCommitHooks.md)                               | 行拖放落库时与界面交互的钩子                                                                       |
+| [RowMoveEvent](/api/rxio-model/interfaces/RowMoveEvent.md)                                           | 单行拖放的结果：被拖行与它落点前后的邻居                                                           |
+| [RowReorderEvent](/api/rxio-model/interfaces/RowReorderEvent.md)                                     | 行重排事件                                                                                         |
+| [SchemaInfo](/api/rxio-model/interfaces/SchemaInfo.md)                                               | Schema 信息                                                                                        |
+| [SchemaParserOptions](/api/rxio-model/interfaces/SchemaParserOptions.md)                             | 解析器配置选项                                                                                     |
+| [UIRule](/api/rxio-model/interfaces/UIRule.md)                                                       | UI 规则（宽松类型，用于查询构建器组件内部）                                                        |
+| [ValidationContext](/api/rxio-model/interfaces/ValidationContext.md)                                 | 验证上下文                                                                                         |
+| [ValidationError](/api/rxio-model/interfaces/ValidationError.md)                                     | 验证错误项                                                                                         |
+| [ValidationResult](/api/rxio-model/interfaces/ValidationResult.md)                                   | 验证结果                                                                                           |
+| [ValidationRule](/api/rxio-model/interfaces/ValidationRule.md)                                       | 验证规则                                                                                           |
+| [ValidationServiceOptions](/api/rxio-model/interfaces/ValidationServiceOptions.md)                   | 校验服务选项                                                                                       |
 
 ## Type Aliases
 
-| Type Alias                                                                               | Description                                                                                                                |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| [CapabilityDeniedReason](/api/rxio-model/type-aliases/CapabilityDeniedReason.md)           | 某个操作在界面上不可用的原因                                                                                               |
-| [ClipboardContent](/api/rxio-model/type-aliases/ClipboardContent.md)                       | 剪贴板内容：行优先二维数组 `[rowOffset][colOffset]`                                                                        |
-| [DetailTab](/api/rxio-model/type-aliases/DetailTab.md)                                     | 详情页标签配置                                                                                                             |
-| [DetailTabType](/api/rxio-model/type-aliases/DetailTabType.md)                             | 详情页标签类型                                                                                                             |
-| [EntityFieldType](/api/rxio-model/type-aliases/EntityFieldType.md)                         | 实体字段类型                                                                                                               |
-| [EntityFormEvent](/api/rxio-model/type-aliases/EntityFormEvent.md)                         | 表单状态变化原因。                                                                                                         |
-| [EntityFormSubmitResult](/api/rxio-model/type-aliases/EntityFormSubmitResult.md)           | 表单提交结果。                                                                                                             |
-| [EntityFormValidationEvent](/api/rxio-model/type-aliases/EntityFormValidationEvent.md)     | 校验完成（包括校验通过）的事件。                                                                                           |
-| [EntityInstance](/api/rxio-model/type-aliases/EntityInstance.md)                           | RxDB 实体实例（用于 CRUD 操作）。                                                                                          |
-| [EntityListEvent](/api/rxio-model/type-aliases/EntityListEvent.md)                         | 列表动作或数据源推进状态时发出的事件。                                                                                     |
-| [EntityListInput](/api/rxio-model/type-aliases/EntityListInput.md)                         | 列表可随宿主更新的输入，经 `syncInput` 同步；`load` 与写入回调只在构造时读取。                                             |
-| [EntityWriteBlockedReason](/api/rxio-model/type-aliases/EntityWriteBlockedReason.md)       | 整个实体的写入口都关着、要告诉用户为什么时的原因                                                                           |
-| [FilterQuery](/api/rxio-model/type-aliases/FilterQuery.md)                                 | 筛选查询结构（与用户筛选条件做 AND 合并）。                                                                                |
-| [FormMode](/api/rxio-model/type-aliases/FormMode.md)                                       | 表单模式                                                                                                                   |
-| [IconData](/api/rxio-model/type-aliases/IconData.md)                                       | Lucide 图标数据 — [tagName, attributes] 元组数组                                                                           |
-| [ManualOrderListMetadata](/api/rxio-model/type-aliases/ManualOrderListMetadata.md)         | 列表排序判定需要的实体元数据                                                                                               |
-| [OperatorName](/api/rxio-model/type-aliases/OperatorName.md)                               | 所有操作符                                                                                                                 |
-| [PropertyType](/api/rxio-model/type-aliases/PropertyType.md)                               | 属性类型                                                                                                                   |
+| Type Alias                                                                                 | Description                                                                                                                  |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| [CapabilityDeniedReason](/api/rxio-model/type-aliases/CapabilityDeniedReason.md)           | 某个操作在界面上不可用的原因                                                                                                 |
+| [ClipboardContent](/api/rxio-model/type-aliases/ClipboardContent.md)                       | 剪贴板内容：行优先二维数组 `[rowOffset][colOffset]`                                                                          |
+| [DetailTab](/api/rxio-model/type-aliases/DetailTab.md)                                     | 详情页标签配置                                                                                                               |
+| [DetailTabType](/api/rxio-model/type-aliases/DetailTabType.md)                             | 详情页标签类型                                                                                                               |
+| [EntityFieldType](/api/rxio-model/type-aliases/EntityFieldType.md)                         | 实体字段类型                                                                                                                 |
+| [EntityFormEvent](/api/rxio-model/type-aliases/EntityFormEvent.md)                         | 表单状态变化原因。                                                                                                           |
+| [EntityFormSubmitResult](/api/rxio-model/type-aliases/EntityFormSubmitResult.md)           | 表单提交结果。                                                                                                               |
+| [EntityFormValidationEvent](/api/rxio-model/type-aliases/EntityFormValidationEvent.md)     | 校验完成（包括校验通过）的事件。                                                                                             |
+| [EntityInstance](/api/rxio-model/type-aliases/EntityInstance.md)                           | RxDB 实体实例（用于 CRUD 操作）。                                                                                            |
+| [EntityListEvent](/api/rxio-model/type-aliases/EntityListEvent.md)                         | 列表动作或数据源推进状态时发出的事件。                                                                                       |
+| [EntityListInput](/api/rxio-model/type-aliases/EntityListInput.md)                         | 列表可随宿主更新的输入，经 `syncInput` 同步；`load` 与写入回调只在构造时读取。                                               |
+| [EntityWriteBlockedReason](/api/rxio-model/type-aliases/EntityWriteBlockedReason.md)       | 整个实体的写入口都关着、要告诉用户为什么时的原因                                                                             |
+| [FilterQuery](/api/rxio-model/type-aliases/FilterQuery.md)                                 | 筛选查询结构（与用户筛选条件做 AND 合并）。                                                                                  |
+| [FormMode](/api/rxio-model/type-aliases/FormMode.md)                                       | 表单模式                                                                                                                     |
+| [IconData](/api/rxio-model/type-aliases/IconData.md)                                       | Lucide 图标数据 — [tagName, attributes] 元组数组                                                                             |
+| [ManualOrderListMetadata](/api/rxio-model/type-aliases/ManualOrderListMetadata.md)         | 列表排序判定需要的实体元数据                                                                                                 |
+| [OperatorName](/api/rxio-model/type-aliases/OperatorName.md)                               | 所有操作符                                                                                                                   |
+| [PropertyType](/api/rxio-model/type-aliases/PropertyType.md)                               | 属性类型                                                                                                                     |
 | [PropertyTypeString](/api/rxio-model/type-aliases/PropertyTypeString.md)                   | 实体属性类型字符串字面量 与 `@aiao/rxio` 的 `PropertyType` 枚举值一一对应，另扩展关系类型与计算属性                          |
-| [QueryBuilderEvent](/api/rxio-model/type-aliases/QueryBuilderEvent.md)                     | 查询状态、字段元数据或校验结果的变更事件。                                                                                 |
-| [QueryBuilderOperator](/api/rxio-model/type-aliases/QueryBuilderOperator.md)               | 操作符类型（直接复用 RxDB 定义）                                                                                           |
-| [QueryBuilderRule](/api/rxio-model/type-aliases/QueryBuilderRule.md)                       | 查询规则（复用 RxDB Rule 类型 + UI 元数据）                                                                                |
+| [QueryBuilderEvent](/api/rxio-model/type-aliases/QueryBuilderEvent.md)                     | 查询状态、字段元数据或校验结果的变更事件。                                                                                   |
+| [QueryBuilderOperator](/api/rxio-model/type-aliases/QueryBuilderOperator.md)               | 操作符类型（直接复用 RxDB 定义）                                                                                             |
+| [QueryBuilderRule](/api/rxio-model/type-aliases/QueryBuilderRule.md)                       | 查询规则（复用 RxDB Rule 类型 + UI 元数据）                                                                                  |
 | [QueryTableHandle](/api/rxio-model/type-aliases/QueryTableHandle.md)                       | 查询表格的命令面：成员与 [EntityTableHandle](/api/rxio-model/interfaces/EntityTableHandle.md) 相同，全部委托给内部实体表格。 |
-| [RecordDeletePredicate](/api/rxio-model/type-aliases/RecordDeletePredicate.md)             | 判定某一行能否删除；`actionsColumn` 逐行调用                                                                               |
-| [RelatedItemsProviderFactory](/api/rxio-model/type-aliases/RelatedItemsProviderFactory.md) | 关联实体候选 provider 工厂：根据外键字段和关联实体名返回 provider 函数                                                     |
-| [Rule](/api/rxio-model/type-aliases/Rule.md)                                               | 查询规则                                                                                                                   |
-| [RuleGroup](/api/rxio-model/type-aliases/RuleGroup.md)                                     | 查询规则组（自动计算类型）                                                                                                 |
-| [SwitchDisableCallback](/api/rxio-model/type-aliases/SwitchDisableCallback.md)             | switch 禁用状态判断回调                                                                                                    |
-| [TagsMode](/api/rxio-model/type-aliases/TagsMode.md)                                       | 标签编辑器模式：'string' 字符串标签 / 'number' 数字标签                                                                    |
-| [ValidationGroupInput](/api/rxio-model/type-aliases/ValidationGroupInput.md)               | 校验规则组输入（宽松递归结构）                                                                                             |
+| [RecordDeletePredicate](/api/rxio-model/type-aliases/RecordDeletePredicate.md)             | 判定某一行能否删除；`actionsColumn` 逐行调用                                                                                 |
+| [RelatedItemsProviderFactory](/api/rxio-model/type-aliases/RelatedItemsProviderFactory.md) | 关联实体候选 provider 工厂：根据外键字段和关联实体名返回 provider 函数                                                       |
+| [Rule](/api/rxio-model/type-aliases/Rule.md)                                               | 查询规则                                                                                                                     |
+| [RuleGroup](/api/rxio-model/type-aliases/RuleGroup.md)                                     | 查询规则组（自动计算类型）                                                                                                   |
+| [SwitchDisableCallback](/api/rxio-model/type-aliases/SwitchDisableCallback.md)             | switch 禁用状态判断回调                                                                                                      |
+| [TagsMode](/api/rxio-model/type-aliases/TagsMode.md)                                       | 标签编辑器模式：'string' 字符串标签 / 'number' 数字标签                                                                      |
+| [ValidationGroupInput](/api/rxio-model/type-aliases/ValidationGroupInput.md)               | 校验规则组输入（宽松递归结构）                                                                                               |
 
 ## Variables
 
-| Variable                                                                            | Description                                                                                                      |
-| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Variable                                                                              | Description                                                                                                      |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | [BUILTIN\_VALIDATION\_RULES](/api/rxio-model/variables/BUILTIN_VALIDATION_RULES.md)   | 内置验证规则                                                                                                     |
 | [createEntityDetailHeadless](/api/rxio-model/variables/createEntityDetailHeadless.md) | 详情控制器工厂的 headless 别名。                                                                                 |
 | [createEntityDialogHeadless](/api/rxio-model/variables/createEntityDialogHeadless.md) | 对话框控制器工厂的 headless 别名。                                                                               |
@@ -247,8 +247,8 @@ Aiao RxDB 的实体模型工具，供各框架共用。
 
 ## Functions
 
-| Function                                                                                | Description                                                                                                                                                                                                                                                       |
-| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Function                                                                                  | Description                                                                                                                                                                                                                                                       |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [\_resetEditorRegistry](/api/rxio-model/functions/resetEditorRegistry.md)                 | 重置编辑器注册状态（仅供测试使用）                                                                                                                                                                                                                                |
 | [actionsColumn](/api/rxio-model/functions/actionsColumn.md)                               | 操作列：可选包含查看（view）和删除按钮                                                                                                                                                                                                                            |
 | [applyClipboard](/api/rxio-model/functions/applyClipboard.md)                             | 从内部剪贴板收集待写入操作（按列位置匹配，类 Excel 行为）。 cellType 必须一致；行/列数不足时循环复用。 跳过只读行、新增行与不可写列（列级只读、系统 / 选择 / 操作列）； 若目标列定义了 menuList，则跳过不在枚举范围内的值。                                       |

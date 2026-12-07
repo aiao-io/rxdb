@@ -30,12 +30,12 @@ Defined in: [rxio/src/entity/sync-override.ts:60](https://github.com/aiao-io/rxi
 
 #### Parameters
 
-| Parameter | Type                                                                                 | Description                                             |
-| --------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| Parameter | Type                                                                                   | Description                                             |
+| --------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `reason`  | [`RxDBSyncOverrideErrorReason`](/api/rxio/type-aliases/RxDBSyncOverrideErrorReason.md) | 非法原因                                                |
-| `index`   | `number`                                                                             | 条目下标                                                |
-| `entity`  | `string` \| `undefined`                                                              | 目标实体的 `namespace.name`；认不出实体时为 `undefined` |
-| `detail`  | `string`                                                                             | 补充说明                                                |
+| `index`   | `number`                                                                               | 条目下标                                                |
+| `entity`  | `string` \| `undefined`                                                                | 目标实体的 `namespace.name`；认不出实体时为 `undefined` |
+| `detail`  | `string`                                                                               | 补充说明                                                |
 
 #### Returns
 

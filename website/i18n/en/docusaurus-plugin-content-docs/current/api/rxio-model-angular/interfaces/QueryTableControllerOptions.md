@@ -14,8 +14,8 @@ Defined in: [rxio-model/dist/entity-table/headless.d.ts:9](https://github.com/ai
 
 ## Type Parameters
 
-| Type Parameter                                                                                                       | Default type                                                             |
-| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Type Parameter                                                                                                         | Default type                                                               |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rxio-model-angular/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rxio-model-angular/type-aliases/EntityInstance.md) |
 
 ## Properties
@@ -48,8 +48,8 @@ Defined in: [rxio-model/dist/entity-list/headless.d.ts:73](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type                                                                                 |
-| --------- | ------------------------------------------------------------------------------------ |
+| Parameter | Type                                                                                   |
+| --------- | -------------------------------------------------------------------------------------- |
 | `context` | [`EntityListLoadContext`](/api/rxio-model-angular/interfaces/EntityListLoadContext.md) |
 
 #### Returns

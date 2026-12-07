@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/activation-state.ts:65](h
 
 ## Parameters
 
-| Parameter  | Type                                                      | Description      |
-| ---------- | --------------------------------------------------------- | ---------------- |
+| Parameter  | Type                                                        | Description      |
+| ---------- | ----------------------------------------------------------- | ---------------- |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md) | 本实例挂的那套表 |
 
 ## Returns

@@ -10,8 +10,8 @@ Defined in: [locale.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca19842
 
 ## Parameters
 
-| Parameter     | Type                                                                |
-| ------------- | ------------------------------------------------------------------- |
+| Parameter     | Type                                                                  |
+| ------------- | --------------------------------------------------------------------- |
 | `preferences` | [`LocalePreferences`](/api/rxio-i18n/interfaces/LocalePreferences.md) |
 
 ## Returns

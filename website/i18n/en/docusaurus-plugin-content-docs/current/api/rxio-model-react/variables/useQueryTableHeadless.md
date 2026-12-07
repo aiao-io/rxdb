@@ -12,14 +12,14 @@ React 查询表格状态绑定；输入同步规则与 `useEntityList` 相同。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                           | Default type                                                           |
-| ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Type Parameter                                                                                                             | Default type                                                             |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | <a id="type-parameter-__typet"></a> `T` _extends_ [`EntityInstance`](/api/rxio-model-react/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rxio-model-react/type-aliases/EntityInstance.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                                                                      |
-| ---------- | --------------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
 | `options?` | [`QueryTableControllerOptions`](/api/rxio-model-react/interfaces/QueryTableControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns

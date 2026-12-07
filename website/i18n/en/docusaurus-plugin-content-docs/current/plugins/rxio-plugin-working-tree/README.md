@@ -17,7 +17,7 @@ A database without this package installed costs **zero** — the twelve system t
 | `restore()`                | Write the content of a reachable historical commit back into the working tree as **new uncommitted changes**; does not move HEAD, does not delete history                                                                                                      |
 | `restoreSession()`         | The current branch's unfinished restore session                                                                                                                                                                                                                |
 | `commits$`                 | Emits `{ commitId, branchId }` once whenever `commit()` **actually wrote a new commit**, for recording/replay and other subscribers to correlate commits                                                                                                       |
-| `switchBranch()`           | Switching branches can require "the current branch must be clean" and "the activation generation must match"; lives on `@aiao/rxio-plugin-history`'s `db.versionManager`                                                                                         |
+| `switchBranch()`           | Switching branches can require "the current branch must be clean" and "the activation generation must match"; lives on `@aiao/rxio-plugin-history`'s `db.versionManager`                                                                                       |
 | `checkouts`                | Read-only checkouts: without switching branches or touching the working tree, open the complete data of another branch or a reachable commit on the current branch read-only (see [Read-only checkouts](#read-only-checkouts))                                 |
 | `createBranchFromCommit()` | Create a branch from a commit in the current branch's history: HEAD is that commit, the working tree is empty, no switch; `checkBranchFromCommit()` asks first whether it can be created (see [Create a branch from a commit](#create-a-branch-from-a-commit)) |
 
@@ -33,7 +33,7 @@ Enabling leaves a capability watermark row in `rxdb_migration`, and **clients wi
 
 ### 2. The working tree ≠ the draft cache; they are different layers and do not replace each other
 
-|                 | Working tree (this package)                                                     | Draft cache (`@aiao/rxio-plugin-workspace`)                  |
+|                 | Working tree (this package)                                                     | Draft cache (`@aiao/rxio-plugin-workspace`)                |
 | --------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | Content         | Changes **already written to the database** but not yet committed as a snapshot | The editor's **not-yet-saved** buffer                      |
 | Storage         | System tables in the main database, participating in transactions               | The plugin's own IndexedDB, **never in the main database** |
@@ -536,7 +536,7 @@ await view.close(); // disconnect the read-only instance, delete the snapshot da
 
 | Member            | Description                                                                                                                                                                       |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `view.rxdb`       | The read-only second instance; hand it to each framework's Provider, and existing query hooks and rxio-model entity lists work as usual                                             |
+| `view.rxdb`       | The read-only second instance; hand it to each framework's Provider, and existing query hooks and rxio-model entity lists work as usual                                           |
 | `view.entityOf()` | The corresponding class of the main instance's entity class on the snapshot instance (same namespace, same name); throws `incomplete_entities` when the snapshot does not have it |
 | `view.refresh()`  | Rebuild the snapshot against the same target, returning a new view; the old one closes with it                                                                                    |
 | `view.close()`    | Disconnect, delete the snapshot database, revoke the registration                                                                                                                 |

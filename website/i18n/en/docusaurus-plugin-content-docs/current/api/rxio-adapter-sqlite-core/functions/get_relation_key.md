@@ -10,10 +10,10 @@ Defined in: [rxio-adapter-sqlite-core/src/query/sql\_alias.utils.ts:68](https://
 
 ## Parameters
 
-| Parameter       | Type                                                                       |
-| --------------- | -------------------------------------------------------------------------- |
+| Parameter       | Type                                                                         |
+| --------------- | ---------------------------------------------------------------------------- |
 | `relations`     | [`RelationPair`](/api/rxio-adapter-sqlite-core/interfaces/RelationPair.md)[] |
-| `joinTableName` | `string`                                                                   |
+| `joinTableName` | `string`                                                                     |
 | `relation`      | [`EntityRelationMetadata`](/api/rxio/type-aliases/EntityRelationMetadata.md) |
 
 ## Returns

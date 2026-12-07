@@ -10,15 +10,15 @@ Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:159](https:/
 
 ## Type Parameters
 
-| Type Parameter                                                                                                               |
-| ---------------------------------------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`SqliteClientLike`](/api/rxio-adapter-sqlite-core/interfaces/SqliteClientLike.md) |
 
 ## Parameters
 
-| Parameter      | Type                                                                                               | Description                                   |
-| -------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `directClient` | `T`                                                                                                | 主线程客户端实例，未配置 transport 时原样返回 |
+| Parameter      | Type                                                                                                 | Description                                   |
+| -------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `directClient` | `T`                                                                                                  | 主线程客户端实例，未配置 transport 时原样返回 |
 | `options`      | [`CreateSqliteClientOptions`](/api/rxio-adapter-sqlite-core/interfaces/CreateSqliteClientOptions.md) | transport 与所有权配置                        |
 
 ## Returns

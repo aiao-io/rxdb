@@ -18,8 +18,8 @@ vi.mock('../pglite.utils.js', async importOriginal => {
 import { EntityType, RxDB, SyncType } from '@aiao/rxio';
 import { ENTITIES, User } from '@aiao/rxio-test/shop';
 import { RxdbAdapterPGliteError } from '../pglite.utils.js';
-import mutations from '../rxio_adapter_mutations.js';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import mutations from '../rxio_adapter_mutations.js';
 
 describe('rxio_adapter_mutations unit edges', () => {
   let adapter: RxDBAdapterPGlite;

@@ -17,9 +17,9 @@ Comlink 用 `postMessage` 传参，函数不在结构化克隆算法的支持范
 
 ## Parameters
 
-| Parameter     | Type                                                                                               | Description                               |
-| ------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `loadOptions` | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;                                              | 将被传给 `client.init` 的运行期选项       |
+| Parameter     | Type                                                                                                 | Description                               |
+| ------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `loadOptions` | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;                                                | 将被传给 `client.init` 的运行期选项       |
 | `options`     | [`CreateSqliteClientOptions`](/api/rxio-adapter-sqlite-core/interfaces/CreateSqliteClientOptions.md) | transport 配置，用于判断是否真的跨 worker |
 
 ## Returns

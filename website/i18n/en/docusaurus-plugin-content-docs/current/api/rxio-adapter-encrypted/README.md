@@ -179,11 +179,11 @@ MIT
 
 ## Classes
 
-| Class                                                                                           | Description                                                   |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Class                                                                                             | Description                                                   |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | [EncryptedConfigurationError](/api/rxio-adapter-encrypted/classes/EncryptedConfigurationError.md) | Schema / 初始化 / 生命周期阶段的配置错误。                    |
 | [EncryptedDecryptError](/api/rxio-adapter-encrypted/classes/EncryptedDecryptError.md)             | 读取时信封层失败。                                            |
-| [EncryptedError](/api/rxio-adapter-encrypted/classes/EncryptedError.md)                           | `@aiao/rxio-adapter-encrypted` 抛出的所有错误的抽象基类。       |
+| [EncryptedError](/api/rxio-adapter-encrypted/classes/EncryptedError.md)                           | `@aiao/rxio-adapter-encrypted` 抛出的所有错误的抽象基类。     |
 | [EncryptedLockedError](/api/rxio-adapter-encrypted/classes/EncryptedLockedError.md)               | 在 `Keyring.isLocked` 时进入 encrypt / decrypt 路径触发。     |
 | [EncryptedQueryError](/api/rxio-adapter-encrypted/classes/EncryptedQueryError.md)                 | 查询引用了加密列。                                            |
 | [EncryptedUnlockError](/api/rxio-adapter-encrypted/classes/EncryptedUnlockError.md)               | `unlock()` 密钥校验或 provider 分发失败，或被 `lock()` 取消。 |
@@ -191,8 +191,8 @@ MIT
 
 ## Interfaces
 
-| Interface                                                                                    | Description                                                                          |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Interface                                                                                      | Description                                                                          |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | [CryptoEnvelope](/api/rxio-adapter-encrypted/interfaces/CryptoEnvelope.md)                     | 解码后的 AES-GCM 信封字段。二进制字段均为独立的 `Uint8Array`。                       |
 | [CryptoKeyUnlockOptions](/api/rxio-adapter-encrypted/interfaces/CryptoKeyUnlockOptions.md)     | 通过具备 encrypt/decrypt usage 的 AES-GCM-256 `CryptoKey` 解锁。                     |
 | [DecryptArgs](/api/rxio-adapter-encrypted/interfaces/DecryptArgs.md)                           | 单元格解密参数。实体 namespace、表、列和类型化主键必须与加密时的 AAD 身份一致。      |
@@ -208,8 +208,8 @@ MIT
 
 ## Type Aliases
 
-| Type Alias                                                                                   | Description                                                                                |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Type Alias                                                                                     | Description                                                                                |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | [EncryptedEntityResolver](/api/rxio-adapter-encrypted/type-aliases/EncryptedEntityResolver.md) | 按实体名与可选 namespace 解析关系目标元数据。返回 `undefined` 会使跨实体查询 fail-closed。 |
 | [EncryptedErrorCode](/api/rxio-adapter-encrypted/type-aliases/EncryptedErrorCode.md)           | 所有具体子类 `code` 字面量的联合类型。                                                     |
 | [EnvelopeVersion](/api/rxio-adapter-encrypted/type-aliases/EnvelopeVersion.md)                 | 可被解析的信封版本；新写入固定使用 v2，v1 仅供显式迁移读取。                               |
@@ -218,18 +218,18 @@ MIT
 
 ## Variables
 
-| Variable                                                                       | Description                             |
-| ------------------------------------------------------------------------------ | --------------------------------------- |
+| Variable                                                                         | Description                             |
+| -------------------------------------------------------------------------------- | --------------------------------------- |
 | [ENVELOPE\_ALG](/api/rxio-adapter-encrypted/variables/ENVELOPE_ALG.md)           | 冻结的当前算法标签。                    |
 | [ENVELOPE\_VERSION](/api/rxio-adapter-encrypted/variables/ENVELOPE_VERSION.md)   | 冻结的当前信封版本。                    |
 | [VERIFIER\_SENTINEL](/api/rxio-adapter-encrypted/variables/VERIFIER_SENTINEL.md) | keyring verifier 探测加密用的固定明文。 |
 
 ## Functions
 
-| Function                                                                                                                                | Description                                                                                                                               |
-| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Function                                                                                                                                  | Description                                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | [buildAAD](/api/rxio-adapter-encrypted/functions/buildAAD.md)                                                                             | -                                                                                                                                         |
-| [createKeyring](/api/rxio-adapter-encrypted/functions/createKeyring.md)                                                                   | 创建初始锁定、绑定指定数据库认证域与持久化存储的 [Keyring](/api/rxio-adapter-encrypted/classes/Keyring.md)。                                |
+| [createKeyring](/api/rxio-adapter-encrypted/functions/createKeyring.md)                                                                   | 创建初始锁定、绑定指定数据库认证域与持久化存储的 [Keyring](/api/rxio-adapter-encrypted/classes/Keyring.md)。                              |
 | [decodeEnvelope](/api/rxio-adapter-encrypted/functions/decodeEnvelope.md)                                                                 | -                                                                                                                                         |
 | [deserializeFromEnvelope](/api/rxio-adapter-encrypted/functions/deserializeFromEnvelope.md)                                               | 按持久化时的属性类型把已认证明文字节还原为业务值。                                                                                        |
 | [encodeEnvelope](/api/rxio-adapter-encrypted/functions/encodeEnvelope.md)                                                                 | -                                                                                                                                         |

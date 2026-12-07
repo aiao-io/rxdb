@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:78](
 
 ## Parameters
 
-| Parameter    | Type     | Description                                                                                            |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------ |
+| Parameter    | Type     | Description                                                                                              |
+| ------------ | -------- | -------------------------------------------------------------------------------------------------------- |
 | `storageKey` | `string` | [SqliteBackupStorage](/api/rxio-adapter-sqlite-core/type-aliases/SqliteBackupStorage.md) 的 `storageKey` |
 
 ## Returns

@@ -15,10 +15,10 @@
 import type { LifecycleScope } from '@aiao/utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SyncType } from '../entity/metadata-options.interface.js';
-import type { IRxDBAdapter, RxDBAdapterLocalBase } from '../rxio-adapter.js';
-import type { IRxDBPlugin } from '../rxio-plugin.js';
 import { RxDB } from '../RxDB.js';
 import { RxDBPluginAmbiguousDependencyError, RxDBPluginDependencyCycleError } from '../RxDBError.js';
+import type { IRxDBAdapter, RxDBAdapterLocalBase } from '../rxio-adapter.js';
+import type { IRxDBPlugin } from '../rxio-plugin.js';
 import { createMockAdapter } from './fixtures/test-db-setup.js';
 
 /** `createTables` 声明在本地适配器基类上，`IRxDBAdapter` 不含它；假适配器两边都实现了。 */

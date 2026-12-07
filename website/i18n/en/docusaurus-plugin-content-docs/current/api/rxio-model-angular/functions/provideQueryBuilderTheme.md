@@ -10,8 +10,8 @@ Defined in: [rxio-model-angular/src/query-builder/theme/query-builder-theme.toke
 
 ## Parameters
 
-| Parameter | Type                                                                         |
-| --------- | ---------------------------------------------------------------------------- |
+| Parameter | Type                                                                           |
+| --------- | ------------------------------------------------------------------------------ |
 | `theme`   | [`QueryBuilderTheme`](/api/rxio-model-angular/interfaces/QueryBuilderTheme.md) |
 
 ## Returns

@@ -10,9 +10,9 @@ Defined in: [rxio-adapter-sqlite-core/src/table-name-resolver.ts:156](https://gi
 
 ## Parameters
 
-| Parameter        | Type                                                       | Description                                       |
-| ---------------- | ---------------------------------------------------------- | ------------------------------------------------- |
-| `constraintName` | `string`                                                   | 核心给出的确定性约束名（`storageConstraintName`） |
+| Parameter        | Type                                                         | Description                                       |
+| ---------------- | ------------------------------------------------------------ | ------------------------------------------------- |
+| `constraintName` | `string`                                                     | 核心给出的确定性约束名（`storageConstraintName`） |
 | `metadata`       | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 约束所在实体的元数据                              |
 | `tableSet`       | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)  | 表集                                              |
 

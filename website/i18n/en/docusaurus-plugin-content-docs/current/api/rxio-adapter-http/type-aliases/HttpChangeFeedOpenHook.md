@@ -12,8 +12,8 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:391](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------- |
 | `report`  | [`HttpChangeFeedOpenReport`](/api/rxio-adapter-http/interfaces/HttpChangeFeedOpenReport.md) |
 
 ## Returns

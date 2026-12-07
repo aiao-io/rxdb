@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:781]
 
 ## Parameters
 
-| Parameter | Type                                                                                 | Description    |
-| --------- | ------------------------------------------------------------------------------------ | -------------- |
+| Parameter | Type                                                                                   | Description    |
+| --------- | -------------------------------------------------------------------------------------- | -------------- |
 | `input`   | [`SqliteRestoreInput`](/api/rxio-adapter-sqlite-core/interfaces/SqliteRestoreInput.md) | adapter 上下文 |
 
 ## Returns

@@ -11,8 +11,8 @@ Defined in: [rxio-plugin-board-react/src/board-shell.tsx:196](https://github.com
 
 ## Parameters
 
-| Parameter           | Type                                                                          |
-| ------------------- | ----------------------------------------------------------------------------- |
+| Parameter           | Type                                                                            |
+| ------------------- | ------------------------------------------------------------------------------- |
 | `__namedParameters` | [`BoardShellProps`](/api/rxio-plugin-board-react/interfaces/BoardShellProps.md) |
 
 ## Returns

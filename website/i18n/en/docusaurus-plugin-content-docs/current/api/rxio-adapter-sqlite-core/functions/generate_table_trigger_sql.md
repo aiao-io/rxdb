@@ -10,10 +10,10 @@ Defined in: [rxio-adapter-sqlite-core/src/table/trigger\_sql.ts:52](https://gith
 
 ## Parameters
 
-| Parameter        | Type                                                       | Description                   |
-| ---------------- | ---------------------------------------------------------- | ----------------------------- |
+| Parameter        | Type                                                         | Description                   |
+| ---------------- | ------------------------------------------------------------ | ----------------------------- |
 | `entityMetadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | -                             |
-| `options`        | `TriggerOptions`                                           | 触发器选项，见 TriggerOptions |
+| `options`        | `TriggerOptions`                                             | 触发器选项，见 TriggerOptions |
 
 ## Returns
 

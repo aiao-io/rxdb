@@ -10,10 +10,10 @@ Defined in: [rxio/dist/entity/entity.utils.d.ts:161](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description                |
-| ---------- | ---------------------------------------------------------- | -------------------------- |
+| Parameter  | Type                                                         | Description                |
+| ---------- | ------------------------------------------------------------ | -------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据                 |
-| `entity`   | `object`                                                   | 待写入的实体实例或数据对象 |
+| `entity`   | `object`                                                     | 待写入的实体实例或数据对象 |
 
 ## Returns
 

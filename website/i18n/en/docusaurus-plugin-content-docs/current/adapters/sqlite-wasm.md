@@ -166,7 +166,7 @@ export default defineConfig({
 
 ## Compared with wa-sqlite
 
-| dimension               | `rxio-adapter-sqlite-wasm`                    | `rxio-adapter-wa-sqlite`       |
+| dimension               | `rxio-adapter-sqlite-wasm`                  | `rxio-adapter-wa-sqlite`     |
 | ----------------------- | ------------------------------------------- | ---------------------------- |
 | underlying WASM         | @subframe7536/sqlite-wasm                   | wa-sqlite                    |
 | FTS5 support            | ✅ built in                                 | ❌ unsupported               |

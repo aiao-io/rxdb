@@ -20,8 +20,8 @@ Defined in: [rxio-model/dist/entity-form/headless.d.ts:89](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------ |
+| Parameter | Type                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------- |
 | `options` | [`EntityFormControllerOptions`](/api/rxio-model-angular/interfaces/EntityFormControllerOptions.md) |
 
 #### Returns
@@ -144,8 +144,8 @@ Defined in: [rxio-model/dist/entity-form/headless.d.ts:95](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
 | `data`    | [`EntityFormData`](/api/rxio-model-angular/interfaces/EntityFormData.md) |
 
 #### Returns
@@ -229,8 +229,8 @@ Defined in: [rxio-model/dist/entity-form/headless.d.ts:99](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type                                                                                |
-| --------- | ----------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                  |
+| --------- | ------------------------------------------------------------------------------------- |
 | `fields`  | readonly [`FormFieldConfig`](/api/rxio-model-angular/interfaces/FormFieldConfig.md)[] |
 
 #### Returns
@@ -251,8 +251,8 @@ Defined in: [rxio-model/dist/entity-form/headless.d.ts:103](https://github.com/a
 
 #### Parameters
 
-| Parameter | Type                                                         |
-| --------- | ------------------------------------------------------------ |
+| Parameter | Type                                                           |
+| --------- | -------------------------------------------------------------- |
 | `mode`    | [`FormMode`](/api/rxio-model-angular/type-aliases/FormMode.md) |
 
 #### Returns
@@ -273,8 +273,8 @@ Defined in: [rxio-model/dist/entity-form/headless.d.ts:101](https://github.com/a
 
 #### Parameters
 
-| Parameter  | Type                                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------ |
+| Parameter  | Type                                                                                                     |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
 | `provider` | \| [`RelatedEntityProvider`](/api/rxio-model-angular/interfaces/RelatedEntityProvider.md) \| `undefined` |
 
 #### Returns

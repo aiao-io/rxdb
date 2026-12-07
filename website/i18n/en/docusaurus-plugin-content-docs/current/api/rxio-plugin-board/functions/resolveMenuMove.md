@@ -10,12 +10,12 @@ Defined in: [rxio-plugin-board/src/drop-resolution.ts:151](https://github.com/ai
 
 ## Parameters
 
-| Parameter        | Type                                                                                     |
-| ---------------- | ---------------------------------------------------------------------------------------- |
+| Parameter        | Type                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------ |
 | `columns`        | readonly [`MenuMoveColumnView`](/api/rxio-plugin-board/interfaces/MenuMoveColumnView.md)[] |
-| `movedId`        | `` `${string}-${string}-${string}-${string}-${string}` ``                                |
-| `targetColumnId` | `` `${string}-${string}-${string}-${string}-${string}` ``                                |
-| `position`       | `number`                                                                                 |
+| `movedId`        | `` `${string}-${string}-${string}-${string}-${string}` ``                                  |
+| `targetColumnId` | `` `${string}-${string}-${string}-${string}-${string}` ``                                  |
+| `position`       | `number`                                                                                   |
 
 ## Returns
 

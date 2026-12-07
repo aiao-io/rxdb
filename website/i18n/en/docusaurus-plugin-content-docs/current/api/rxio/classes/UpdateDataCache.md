@@ -16,8 +16,8 @@ Defined in: [rxio/src/query/merge-update.utils.ts:123](https://github.com/aiao-i
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Constructors
@@ -32,10 +32,10 @@ Defined in: [rxio/src/query/merge-update.utils.ts:128](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter   | Type                                                                                                    |
-| ----------- | ------------------------------------------------------------------------------------------------------- |
+| Parameter   | Type                                                                                                      |
+| ----------- | --------------------------------------------------------------------------------------------------------- |
 | `data`      | [`RxDBEntityLocalUpdatedEventData`](/api/rxio/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] |
-| `serialize` | (`event`) => `InstanceType`&lt;`T`&gt;                                                                  |
+| `serialize` | (`event`) => `InstanceType`&lt;`T`&gt;                                                                    |
 
 #### Returns
 
@@ -57,8 +57,8 @@ Defined in: [rxio/src/query/merge-update.utils.ts:183](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                   |
-| --------- | ------------------------------------------------------ |
+| Parameter | Type                                                     |
+| --------- | -------------------------------------------------------- |
 | `id`      | [`RxDBEntityId`](/api/rxio/type-aliases/RxDBEntityId.md) |
 
 #### Returns
@@ -89,8 +89,8 @@ where 判定错误。这里以更新后实体为底叠加本批合并后的 inve
 
 #### Parameters
 
-| Parameter | Type                                                   | Description |
-| --------- | ------------------------------------------------------ | ----------- |
+| Parameter | Type                                                     | Description |
+| --------- | -------------------------------------------------------- | ----------- |
 | `id`      | [`RxDBEntityId`](/api/rxio/type-aliases/RxDBEntityId.md) | 实体 id     |
 
 #### Returns
@@ -111,8 +111,8 @@ Defined in: [rxio/src/query/merge-update.utils.ts:142](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                   |
-| --------- | ------------------------------------------------------ |
+| Parameter | Type                                                     |
+| --------- | -------------------------------------------------------- |
 | `id`      | [`RxDBEntityId`](/api/rxio/type-aliases/RxDBEntityId.md) |
 
 #### Returns

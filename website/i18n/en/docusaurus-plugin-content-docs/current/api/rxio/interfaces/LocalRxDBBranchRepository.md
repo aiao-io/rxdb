@@ -18,8 +18,8 @@ count 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                     | Description |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                                                                                                                           | Description |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | `options` | [`CountOptions`](/api/rxio/interfaces/CountOptions.md)&lt;_typeof_ [`RxDBBranch`](/api/rxio/classes/RxDBBranch.md), [`RxDBBranchRuleGroup`](/api/rxio/type-aliases/RxDBBranchRuleGroup.md)&gt; | 查询选项    |
 
 #### Returns
@@ -42,8 +42,8 @@ Defined in: [rxio/src/system/types.local.ts:44](https://github.com/aiao-io/rxio/
 
 #### Parameters
 
-| Parameter | Type                                          | Description  |
-| --------- | --------------------------------------------- | ------------ |
+| Parameter | Type                                            | Description  |
+| --------- | ----------------------------------------------- | ------------ |
 | `entity`  | [`RxDBBranch`](/api/rxio/classes/RxDBBranch.md) | 要创建的实体 |
 
 #### Returns
@@ -66,8 +66,8 @@ find 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                                               | Description |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                                                                                                                                                                                                                                       | Description |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | `options` | [`FindOptions`](/api/rxio/interfaces/FindOptions.md)&lt;_typeof_ [`RxDBBranch`](/api/rxio/classes/RxDBBranch.md), [`RxDBBranchRuleGroup`](/api/rxio/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rxio/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
@@ -90,8 +90,8 @@ Defined in: [rxio/src/system/types.local.ts:62](https://github.com/aiao-io/rxio/
 
 #### Parameters
 
-| Parameter | Type                                          | Description  |
-| --------- | --------------------------------------------- | ------------ |
+| Parameter | Type                                            | Description  |
+| --------- | ----------------------------------------------- | ------------ |
 | `entity`  | [`RxDBBranch`](/api/rxio/classes/RxDBBranch.md) | 要删除的实体 |
 
 #### Returns
@@ -114,8 +114,8 @@ Defined in: [rxio/src/system/types.local.ts:52](https://github.com/aiao-io/rxio/
 
 #### Parameters
 
-| Parameter | Type                                                                                          | Description  |
-| --------- | --------------------------------------------------------------------------------------------- | ------------ |
+| Parameter | Type                                                                                            | Description  |
+| --------- | ----------------------------------------------------------------------------------------------- | ------------ |
 | `entity`  | [`RxDBBranch`](/api/rxio/classes/RxDBBranch.md)                                                 | 要更新的实体 |
 | `patch`   | `Partial`&lt;`InstanceType`&lt;_typeof_ [`RxDBBranch`](/api/rxio/classes/RxDBBranch.md)&gt;&gt; | 更新数据     |
 

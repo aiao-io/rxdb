@@ -10,10 +10,10 @@ Defined in: [tabs/tabs-ops.ts:219](https://github.com/aiao-io/rxio/blob/167a80d1
 
 ## Parameters
 
-| Parameter | Type                                                 | Description                                   |
-| --------- | ---------------------------------------------------- | --------------------------------------------- |
+| Parameter | Type                                                   | Description                                   |
+| --------- | ------------------------------------------------------ | --------------------------------------------- |
 | `state`   | [`TabsState`](/api/rxio-admin/interfaces/TabsState.md) | 当前状态。                                    |
-| `resolve` | (`url`) => `string` \| `undefined`                   | 由地址返回标题；返回 `undefined` 保持原标题。 |
+| `resolve` | (`url`) => `string` \| `undefined`                     | 由地址返回标题；返回 `undefined` 保持原标题。 |
 
 ## Returns
 

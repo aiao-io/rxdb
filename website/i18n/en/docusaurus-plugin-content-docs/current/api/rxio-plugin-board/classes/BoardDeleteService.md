@@ -16,8 +16,8 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:59](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type                                                                            |
-| --------- | ------------------------------------------------------------------------------- |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md)                                               |
 | `ctx`     | () => [`BoardHostContext`](/api/rxio-plugin-board/interfaces/BoardHostContext.md) |
 
@@ -39,8 +39,8 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:166](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                            |
-| --------- | --------------------------------------------------------------- |
+| Parameter | Type                                                              |
+| --------- | ----------------------------------------------------------------- |
 | `plan`    | [`DeletePlan`](/api/rxio-plugin-board/type-aliases/DeletePlan.md) |
 
 #### Returns

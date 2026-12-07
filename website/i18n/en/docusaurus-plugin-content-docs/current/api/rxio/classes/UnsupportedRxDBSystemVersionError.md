@@ -38,11 +38,11 @@ Defined in: [rxio/src/system/migration.ts:175](https://github.com/aiao-io/rxio/b
 
 #### Parameters
 
-| Parameter          | Type                                                                                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter          | Type                                                                                                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `kind`             | \| [`RxDBSystemVersionKind`](/api/rxio/type-aliases/RxDBSystemVersionKind.md) \| [`RxDBCapabilityVersionKind`](/api/rxio/interfaces/RxDBCapabilityVersionKind.md) |
-| `actualVersion`    | `unknown`                                                                                                                                                     |
-| `supportedVersion` | `number`                                                                                                                                                      |
+| `actualVersion`    | `unknown`                                                                                                                                                         |
+| `supportedVersion` | `number`                                                                                                                                                          |
 
 #### Returns
 

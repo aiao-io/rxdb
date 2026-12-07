@@ -58,10 +58,10 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:14
 
 #### Parameters
 
-| Parameter | Type                                                                               | Description    |
-| --------- | ---------------------------------------------------------------------------------- | -------------- |
+| Parameter | Type                                                                                 | Description    |
+| --------- | ------------------------------------------------------------------------------------ | -------------- |
 | `type`    | [`SQLiteChangeType`](/api/rxio-adapter-sqlite-core/enumerations/SQLiteChangeType.md) | 关心的变更类型 |
-| `handler` | (`event`) => `void`                                                                | 事件回调       |
+| `handler` | (`event`) => `void`                                                                  | 事件回调       |
 
 #### Returns
 
@@ -204,9 +204,9 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:12
 
 #### Parameters
 
-| Parameter   | Type                                                                                         | Description  |
-| ----------- | -------------------------------------------------------------------------------------------- | ------------ |
-| `sql`       | `string`                                                                                     | 待执行的 SQL |
+| Parameter   | Type                                                                                           | Description  |
+| ----------- | ---------------------------------------------------------------------------------------------- | ------------ |
+| `sql`       | `string`                                                                                       | 待执行的 SQL |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rxio-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 位置绑定参数 |
 
 #### Returns
@@ -298,8 +298,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:10
 
 #### Parameters
 
-| Parameter   | Type                                                                                           | Description                           |
-| ----------- | ---------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Parameter   | Type                                                                                             | Description                           |
+| ----------- | ------------------------------------------------------------------------------------------------ | ------------------------------------- |
 | `transport` | [`DesktopHostTransport`](/api/rxio-adapter-tauri/interfaces/DesktopHostTransport.md)             | 由 preload 或 worker 桥接提供的传输层 |
 | `storage`   | [`DesktopSqliteFileStorage`](/api/rxio-adapter-tauri/interfaces/DesktopSqliteFileStorage.md)     | 桌面存储配置                          |
 | `options?`  | [`DesktopSqliteClientOptions`](/api/rxio-adapter-tauri/interfaces/DesktopSqliteClientOptions.md) | 可选行为参数                          |
@@ -328,8 +328,8 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:11
 
 #### Parameters
 
-| Parameter   | Type                                                                                       | Description                           |
-| ----------- | ------------------------------------------------------------------------------------------ | ------------------------------------- |
+| Parameter   | Type                                                                                         | Description                           |
+| ----------- | -------------------------------------------------------------------------------------------- | ------------------------------------- |
 | `transport` | [`DesktopHostTransport`](/api/rxio-adapter-tauri/interfaces/DesktopHostTransport.md)         | 由 preload 或 worker 桥接提供的传输层 |
 | `storage`   | [`DesktopSqliteFileStorage`](/api/rxio-adapter-tauri/interfaces/DesktopSqliteFileStorage.md) | 要删的库                              |
 

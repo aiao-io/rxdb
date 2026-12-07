@@ -76,7 +76,12 @@ export default function EntityDetailPage(): React.JSX.Element {
 `EntityForm`：按模式渲染全部字段类型的输入控件，create / edit / view 三模式，view 模式全部字段只读。
 
 ```tsx
-import { EntityForm, type EntityFormData, type FormFieldConfig, type FormValidationResult } from '@aiao/rxio-model-react';
+import {
+  EntityForm,
+  type EntityFormData,
+  type FormFieldConfig,
+  type FormValidationResult
+} from '@aiao/rxio-model-react';
 
 function EditForm({ fields, initial }: { fields: FormFieldConfig[]; initial: EntityFormData }): React.JSX.Element {
   const [formData, setFormData] = React.useState(initial);

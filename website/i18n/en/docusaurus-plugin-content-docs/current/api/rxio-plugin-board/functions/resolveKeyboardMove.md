@@ -10,10 +10,10 @@ Alt + 方向键移动目标：上下越过同列相邻的可见卡片，左右�
 
 ## Parameters
 
-| Parameter   | Type                                                                                       |
-| ----------- | ------------------------------------------------------------------------------------------ |
+| Parameter   | Type                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------- |
 | `columns`   | readonly [`BoardKeyboardColumn`](/api/rxio-plugin-board/interfaces/BoardKeyboardColumn.md)[] |
-| `movedId`   | `` `${string}-${string}-${string}-${string}-${string}` ``                                  |
+| `movedId`   | `` `${string}-${string}-${string}-${string}-${string}` ``                                    |
 | `direction` | [`BoardMoveDirection`](/api/rxio-plugin-board/type-aliases/BoardMoveDirection.md)            |
 
 ## Returns

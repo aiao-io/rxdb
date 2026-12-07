@@ -46,8 +46,8 @@ An entity must mark at least one `searchable` field to get search mounted; other
 
 The search plugin's framework layers are feature-symmetric:
 
-| Framework | Package                          | Entry         |
-| :-------- | :------------------------------- | :------------ |
+| Framework | Package                            | Entry         |
+| :-------- | :--------------------------------- | :------------ |
 | Angular   | `@aiao/rxio-plugin-search-angular` | `useSearch()` |
 | React     | `@aiao/rxio-plugin-search-react`   | `useSearch()` |
 | Vue       | `@aiao/rxio-plugin-search-vue`     | `useSearch()` |

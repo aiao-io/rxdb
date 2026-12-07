@@ -5,6 +5,7 @@ import merge_create from '../query/merge_create.js';
 import merge_remove from '../query/merge_remove.js';
 import merge_update from '../query/merge_update.js';
 import { isStaleEventPayload, readUpdatedAtTime } from '../query/stale-event.utils.js';
+import type { RxDB } from '../RxDB.js';
 import {
   ENTITY_LOCAL_CREATE_EVENT,
   ENTITY_LOCAL_REMOVE_EVENT,
@@ -18,7 +19,6 @@ import {
   RxDBEntityLocalUpdatedEventData
 } from '../rxio-events.js';
 import { deterministicStringify, getEntityStatus, tryGetEntityMetadata } from '../rxio-utils.js';
-import type { RxDB } from '../RxDB.js';
 import type { WorktreeTableSet } from '../system/worktree-table-set.js';
 import { restoreEventDates } from './event-date-payload.utils.js';
 import { Fingerprint } from './fingerprint.utils.js';

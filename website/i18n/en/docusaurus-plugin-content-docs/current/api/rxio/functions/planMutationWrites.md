@@ -10,14 +10,14 @@ Defined in: [rxio/src/system/exclusion-write-order.ts:160](https://github.com/ai
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter   | Type                                                                    | Description |
-| ----------- | ----------------------------------------------------------------------- | ----------- |
+| Parameter   | Type                                                                      | Description |
+| ----------- | ------------------------------------------------------------------------- | ----------- |
 | `mutations` | [`RxDBMutationsMap`](/api/rxio/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 批量写入    |
 
 ## Returns

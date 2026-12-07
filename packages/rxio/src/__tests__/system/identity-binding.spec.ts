@@ -21,9 +21,9 @@ import {
   getRxDBIdentityDatabaseName,
   getRxDBIdentityKey,
   identityWatermarkName,
+  RxDBIdentityMismatchError,
   RXIO_ANONYMOUS_SUBJECT,
   RXIO_IDENTITY_WATERMARK_PREFIX,
-  RxDBIdentityMismatchError,
   type RxDBIdentity
 } from '../../system/identity-binding.js';
 

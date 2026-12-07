@@ -32,8 +32,8 @@
 import type { EntityManager, EntityType, IRepository, TransactionExecutor } from '@aiao/rxio';
 import {
   getEntityMetadata,
-  RXIO_CHANGE_CODEC_VERSION,
   RxDB,
+  RXIO_CHANGE_CODEC_VERSION,
   SyncType,
   UnsupportedRxDBSystemVersionError,
   WorktreeTableSet

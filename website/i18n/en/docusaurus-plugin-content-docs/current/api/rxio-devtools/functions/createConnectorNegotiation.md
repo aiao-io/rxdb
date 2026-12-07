@@ -10,8 +10,8 @@ Defined in: [v2/negotiation-connector.ts:254](https://github.com/aiao-io/rxio/bl
 
 ## Parameters
 
-| Parameter | Type                                                                                                    | Description                                        |
-| --------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Parameter | Type                                                                                                      | Description                                        |
+| --------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | `ports`   | [`DevToolsConnectorNegotiationPorts`](/api/rxio-devtools/interfaces/DevToolsConnectorNegotiationPorts.md) | 收发回调、时钟、本地可信配置与 eager legacy 握手。 |
 
 ## Returns

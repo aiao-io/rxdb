@@ -39,8 +39,8 @@ Defined in: [rxio/src/sync-contract/entity-sync-resolver.ts:45](https://github.c
 
 #### Parameters
 
-| Parameter | Type                                                           | Description        |
-| --------- | -------------------------------------------------------------- | ------------------ |
+| Parameter | Type                                                             | Description        |
+| --------- | ---------------------------------------------------------------- | ------------------ |
 | `target`  | [`EntitySyncTarget`](/api/rxio/type-aliases/EntitySyncTarget.md) | 实体类或实体元数据 |
 
 #### Returns
@@ -69,8 +69,8 @@ Defined in: [rxio/src/sync-contract/entity-sync-resolver.ts:57](https://github.c
 
 #### Parameters
 
-| Parameter | Type                                                           | Description        |
-| --------- | -------------------------------------------------------------- | ------------------ |
+| Parameter | Type                                                             | Description        |
+| --------- | ---------------------------------------------------------------- | ------------------ |
 | `target`  | [`EntitySyncTarget`](/api/rxio/type-aliases/EntitySyncTarget.md) | 实体类或实体元数据 |
 
 #### Returns

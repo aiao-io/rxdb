@@ -10,7 +10,14 @@
  * 每条用例换一个 worker 名字，各是各的 worker 与内存库。
  */
 
-import { ENTITY_LOCAL_CREATE_EVENT, RxDB, SyncType, getEntityMetadata, uuid, type TransactionExecutor } from '@aiao/rxio';
+import {
+  ENTITY_LOCAL_CREATE_EVENT,
+  RxDB,
+  SyncType,
+  getEntityMetadata,
+  uuid,
+  type TransactionExecutor
+} from '@aiao/rxio';
 import { SQLiteChangeType } from '@aiao/rxio-adapter-sqlite-core';
 import { ConformanceNote, WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rxio-plugin-working-tree/testing';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';

@@ -46,7 +46,10 @@ test('parseArgs：未知参数抛错', () => {
 });
 
 test('topologicalOrder：依赖先于依赖者', () => {
-  const packages = [record('@aiao/rxio', { dependencies: { '@aiao/utils': 'workspace:^' } }), record('@aiao/utils', {})];
+  const packages = [
+    record('@aiao/rxio', { dependencies: { '@aiao/utils': 'workspace:^' } }),
+    record('@aiao/utils', {})
+  ];
   const names = topologicalOrder(packages).map(pkg => pkg.name);
   assert.ok(names.indexOf('@aiao/utils') < names.indexOf('@aiao/rxio'));
 });

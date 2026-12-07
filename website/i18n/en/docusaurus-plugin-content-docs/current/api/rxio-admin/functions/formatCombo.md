@@ -10,8 +10,8 @@ Defined in: [shortcuts/combo.ts:136](https://github.com/aiao-io/rxio/blob/167a80
 
 ## Parameters
 
-| Parameter  | Type                                                                 | Description      |
-| ---------- | -------------------------------------------------------------------- | ---------------- |
+| Parameter  | Type                                                                   | Description      |
+| ---------- | ---------------------------------------------------------------------- | ---------------- |
 | `combo`    | [`ParsedCombo`](/api/rxio-admin/interfaces/ParsedCombo.md)             | 解析后的组合键。 |
 | `platform` | [`ShortcutPlatform`](/api/rxio-admin/type-aliases/ShortcutPlatform.md) | 运行平台。       |
 

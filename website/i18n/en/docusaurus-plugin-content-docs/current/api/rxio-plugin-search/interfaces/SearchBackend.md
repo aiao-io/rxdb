@@ -45,10 +45,10 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:90](https://github
 
 #### Parameters
 
-| Parameter  | Type                                                                           | Description                       |
-| ---------- | ------------------------------------------------------------------------------ | --------------------------------- |
+| Parameter  | Type                                                                             | Description                       |
+| ---------- | -------------------------------------------------------------------------------- | --------------------------------- |
 | `executor` | [`RuntimeSqlExecutor`](/api/rxio-plugin-search/interfaces/RuntimeSqlExecutor.md) | 引导期 SQL 执行器                 |
-| `adapter`  | `string`                                                                       | 当前 adapter 名（仅用于错误归因） |
+| `adapter`  | `string`                                                                         | 当前 adapter 名（仅用于错误归因） |
 
 #### Returns
 
@@ -76,8 +76,8 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:116](https://githu
 
 #### Parameters
 
-| Parameter  | Type                                                                   | Description                                  |
-| ---------- | ---------------------------------------------------------------------- | -------------------------------------------- |
+| Parameter  | Type                                                                     | Description                                  |
+| ---------- | ------------------------------------------------------------------------ | -------------------------------------------- |
 | `plan`     | [`FtsInstallPlan`](/api/rxio-plugin-search/interfaces/FtsInstallPlan.md) | 由实体元数据推导出的安装计划                 |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)             | 计划所属实体的元数据                         |
 | `tableSet` | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)              | 要绑的那套表；不是它成员的实体照旧落在主表集 |
@@ -133,8 +133,8 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:135](https://githu
 
 #### Parameters
 
-| Parameter  | Type                                                               | Description       |
-| ---------- | ------------------------------------------------------------------ | ----------------- |
+| Parameter  | Type                                                                 | Description       |
+| ---------- | -------------------------------------------------------------------- | ----------------- |
 | `executor` | [`FtsExecutor`](/api/rxio-plugin-search/type-aliases/FtsExecutor.md) | 查询期 SQL 执行器 |
 
 #### Returns
@@ -159,8 +159,8 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:99](https://github
 
 #### Parameters
 
-| Parameter        | Type                                                                               | Description                  |
-| ---------------- | ---------------------------------------------------------------------------------- | ---------------------------- |
+| Parameter        | Type                                                                                 | Description                  |
+| ---------------- | ------------------------------------------------------------------------------------ | ---------------------------- |
 | `plan`           | [`FtsInstallPlan`](/api/rxio-plugin-search/interfaces/FtsInstallPlan.md)             | 由实体元数据推导出的安装计划 |
 | `executor`       | [`RuntimeSqlExecutor`](/api/rxio-plugin-search/interfaces/RuntimeSqlExecutor.md)     | 引导期 SQL 执行器            |
 | `migrationStore` | [`MigrationRecordStore`](/api/rxio-plugin-search/interfaces/MigrationRecordStore.md) | 迁移记录读写                 |
@@ -183,8 +183,8 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:128](https://githu
 
 #### Parameters
 
-| Parameter  | Type                                                                           | Description                                                   |
-| ---------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Parameter  | Type                                                                             | Description                                                   |
+| ---------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `plan`     | [`FtsInstallPlan`](/api/rxio-plugin-search/interfaces/FtsInstallPlan.md)         | 已经绑到那套表上的计划（[SearchBackend.bindPlan](#bindplan)） |
 | `executor` | [`RuntimeSqlExecutor`](/api/rxio-plugin-search/interfaces/RuntimeSqlExecutor.md) | 建表集或补建那笔事务的执行器                                  |
 

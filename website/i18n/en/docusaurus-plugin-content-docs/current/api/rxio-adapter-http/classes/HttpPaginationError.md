@@ -29,10 +29,10 @@ Defined in: [rxio-adapter-http/src/errors.ts:160](https://github.com/aiao-io/rxi
 
 #### Parameters
 
-| Parameter | Type                                                                                  |
-| --------- | ------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                    |
+| --------- | --------------------------------------------------------------------------------------- |
 | `reason`  | [`HttpPaginationFailure`](/api/rxio-adapter-http/type-aliases/HttpPaginationFailure.md) |
-| `message` | `string`                                                                              |
+| `message` | `string`                                                                                |
 
 #### Returns
 

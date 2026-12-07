@@ -13,14 +13,14 @@ DELETE 事件的 `patch` 是 `null`，同样落到「无从判断 → 不拦」�
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type                                                                                      | Description                               |
-| --------- | ----------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Parameter | Type                                                                                        | Description                               |
+| --------- | ------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md)                                                         | RxDB 实例，用于解析实体类型与读取实体缓存 |
 | `event`   | [`RxDBEntityLocalEventData`](/api/rxio/type-aliases/RxDBEntityLocalEventData.md)&lt;`T`&gt; | 本地实体变更事件                          |
 

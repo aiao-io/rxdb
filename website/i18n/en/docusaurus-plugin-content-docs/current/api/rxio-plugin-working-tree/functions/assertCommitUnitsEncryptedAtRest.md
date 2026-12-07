@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-codec.ts:228](https://gi
 
 ## Parameters
 
-| Parameter | Type                                                                                                      | Description                                             |
-| --------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Parameter | Type                                                                                                        | Description                                             |
+| --------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `context` | [`CommitPatchCodecContext`](/api/rxio-plugin-working-tree/interfaces/CommitPatchCodecContext.md)            | 元数据解析与 at-rest 判定上下文                         |
 | `units`   | readonly [`CommitChangeUnitContent`](/api/rxio-plugin-working-tree/interfaces/CommitChangeUnitContent.md)[] | 待提交的变更单元，**按写入顺序**；baseline 提交传空数组 |
 

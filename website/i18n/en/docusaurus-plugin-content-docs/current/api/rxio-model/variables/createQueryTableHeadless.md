@@ -12,14 +12,14 @@ Defined in: [rxio-model/src/entity-table/headless.ts:40](https://github.com/aiao
 
 ## Type Parameters
 
-| Type Parameter                                                                                                     | Default type                                                     |
-| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Type Parameter                                                                                                       | Default type                                                       |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | <a id="type-parameter-__typet"></a> `T` _extends_ [`EntityInstance`](/api/rxio-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rxio-model/type-aliases/EntityInstance.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                                                                |
-| ---------- | --------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                  |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
 | `options?` | [`QueryTableControllerOptions`](/api/rxio-model/interfaces/QueryTableControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns

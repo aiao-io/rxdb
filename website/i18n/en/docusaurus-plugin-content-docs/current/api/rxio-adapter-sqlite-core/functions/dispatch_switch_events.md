@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-sqlite-core/src/version/execute\_switch\_actions.ts:13
 
 ## Parameters
 
-| Parameter      | Type                                                                                         | Default value      | Description                                                                         |
-| -------------- | -------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------- |
+| Parameter      | Type                                                                                           | Default value      | Description                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------- |
 | `adapter`      | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)      | `undefined`        | SQLite 适配器                                                                       |
 | `switchAction` | [`SwitchVersionSqlResult`](/api/rxio-adapter-sqlite-core/interfaces/SwitchVersionSqlResult.md) | `undefined`        | 已执行的切换 SQL                                                                    |
 | `tableSet?`    | [`WorktreeTableSet`](/api/rxio/classes/WorktreeTableSet.md)                                    | `adapter.tableSet` | 这批写落在哪套表上，缺省是派发时本实例挂的那套；事件按它打上表集标记（US-314 B2.3） |

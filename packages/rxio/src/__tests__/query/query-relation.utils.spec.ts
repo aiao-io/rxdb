@@ -9,8 +9,8 @@ import { isRelationEntityRelated, separateEntities, whereUsesRelations } from '.
 import type { RuleGroup } from '../../repository/query.interface.js';
 import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { QueryTask } from '../../repository/QueryTask.js';
-import { getEntityMetadata, uuid } from '../../rxio-utils.js';
 import type { RxDB } from '../../RxDB.js';
+import { getEntityMetadata, uuid } from '../../rxio-utils.js';
 import { createTestDB } from '../fixtures/test-db-setup.js';
 import { Post, Tag, User } from '../fixtures/test-entities.js';
 

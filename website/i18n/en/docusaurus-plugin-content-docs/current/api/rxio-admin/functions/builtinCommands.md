@@ -16,8 +16,8 @@ Defined in: [shell/builtins.ts:34](https://github.com/aiao-io/rxio/blob/167a80d1
 
 ## Parameters
 
-| Parameter | Type                                                              | Description |
-| --------- | ----------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                | Description |
+| --------- | ------------------------------------------------------------------- | ----------- |
 | `shell`   | [`AdminShell`](/api/rxio-admin/interfaces/AdminShell.md)&lt;`T`&gt; | 外壳。      |
 
 ## Returns

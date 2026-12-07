@@ -12,7 +12,11 @@ pnpm add @aiao/rxio @aiao/rxio-plugin-replay @aiao/rxio-plugin-replay-angular @a
 
 ```typescript
 import type { ReplayManager } from '@aiao/rxio-plugin-replay';
-import { ReplayerComponent, replayRestoreHint, type ReplayerCommitRestoreEvent } from '@aiao/rxio-plugin-replay-angular';
+import {
+  ReplayerComponent,
+  replayRestoreHint,
+  type ReplayerCommitRestoreEvent
+} from '@aiao/rxio-plugin-replay-angular';
 import { Component, input, signal } from '@angular/core';
 
 @Component({
@@ -79,18 +83,18 @@ rxio-plugin-replay-angular - Angular 会话回放组件
 
 ## Classes
 
-| Class                                                                           | Description                                                                                                |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Class                                                                             | Description                                                                                                |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | [ReplayerComponent](/api/rxio-plugin-replay-angular/classes/ReplayerComponent.md) | 会话回放组件：在组件内的一个 `div` 上挂核心的 `mountReplayer`，输入变化走 `update()`，销毁时 `destroy()`。 |
 
 ## Interfaces
 
-| Interface                                                                                            | Description                                                                  |
-| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Interface                                                                                              | Description                                                                  |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
 | [ReplayerCommitRestoreEvent](/api/rxio-plugin-replay-angular/interfaces/ReplayerCommitRestoreEvent.md) | 点 commit 标记恢复的结果；`restoreToCommit()` 抛错时 `reason` 为 `'error'`。 |
 
 ## Variables
 
-| Variable                                                                          | Description                                                                                                              |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Variable                                                                            | Description                                                                                                              |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | [replayRestoreHint](/api/rxio-plugin-replay-angular/variables/replayRestoreHint.md) | `restoreToCommit()` 被拒时给用户看的一句英文提示（`git show 2e820521:specs/005-us-909-session-replay/research.md` D8）。 |

@@ -17,9 +17,9 @@ UPDATE trigger 带 `WHEN OLD.<f> IS NOT NEW.<f> OR ...` 守卫：仅 searchable 
 
 ## Parameters
 
-| Parameter  | Type                                                                               | Description                                                                                                     |
-| ---------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `table`    | `string`                                                                           | 业务表名                                                                                                        |
+| Parameter  | Type                                                                                 | Description                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `table`    | `string`                                                                             | 业务表名                                                                                                          |
 | `fields`   | readonly [`FtsField`](/api/rxio-adapter-sqlite-core/interfaces/FtsField.md)[]        | 与 [buildCreateFtsTableSql](/api/rxio-adapter-sqlite-core/functions/buildCreateFtsTableSql.md) 完全一致的字段集合 |
 | `options?` | [`FtsTriggerOptions`](/api/rxio-adapter-sqlite-core/interfaces/FtsTriggerOptions.md) | 可选的写入变换，见 [FtsTriggerOptions](/api/rxio-adapter-sqlite-core/interfaces/FtsTriggerOptions.md)             |
 

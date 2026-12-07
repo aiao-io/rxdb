@@ -25,7 +25,7 @@ Defined in: [rxio/src/rxio-events.ts:596](https://github.com/aiao-io/rxio/blob/1
 
 | Parameter                   | Type                                                                                                                                                         | Description  |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
-| `direction`                 | [`RepositorySyncDirection`](/api/rxio/type-aliases/RepositorySyncDirection.md)                                                                                 | 同步方向     |
+| `direction`                 | [`RepositorySyncDirection`](/api/rxio/type-aliases/RepositorySyncDirection.md)                                                                               | 同步方向     |
 | `namespace`                 | `string`                                                                                                                                                     | 命名空间     |
 | `entity`                    | `string`                                                                                                                                                     | 实体名称     |
 | `result`                    | \{ `compacted?`: `number`; `conflictsDeferred?`: `number`; `conflictsResolved?`: `number`; `failed?`: `number`; `pulled?`: `number`; `pushed?`: `number`; \} | 同步结果统计 |

@@ -10,8 +10,8 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:199](https://githu
 
 ## Parameters
 
-| Parameter           | Type                                                                   |
-| ------------------- | ---------------------------------------------------------------------- |
+| Parameter           | Type                                                                     |
+| ------------------- | ------------------------------------------------------------------------ |
 | `__namedParameters` | [`EntityListProps`](/api/rxio-model-react/interfaces/EntityListProps.md) |
 
 ## Returns

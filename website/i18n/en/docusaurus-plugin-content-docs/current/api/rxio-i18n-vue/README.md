@@ -36,20 +36,20 @@ The binding exposes `t`, `resolve`, `locale`, `availableLocales`, `setLocale`, `
 
 ## Interfaces
 
-| Interface                                                 | Description                |
-| --------------------------------------------------------- | -------------------------- |
+| Interface                                                   | Description                |
+| ----------------------------------------------------------- | -------------------------- |
 | [I18nBinding](/api/rxio-i18n-vue/interfaces/I18nBinding.md) | Vue 原生响应式国际化绑定。 |
 
 ## Variables
 
-| Variable                                   | Description                  |
-| ------------------------------------------ | ---------------------------- |
+| Variable                                     | Description                  |
+| -------------------------------------------- | ---------------------------- |
 | [I18N](/api/rxio-i18n-vue/variables/I18N.md) | 当前组件树中的国际化运行时。 |
 
 ## Functions
 
-| Function                                                         | Description                                          |
-| ---------------------------------------------------------------- | ---------------------------------------------------- |
+| Function                                                           | Description                                          |
+| ------------------------------------------------------------------ | ---------------------------------------------------- |
 | [provideI18n](/api/rxio-i18n-vue/functions/provideI18n.md)         | 为后代组件提供运行时，销毁责任归调用方。             |
 | [useI18n](/api/rxio-i18n-vue/functions/useI18n.md)                 | 订阅当前国际化运行时，随 effect scope 销毁清理订阅。 |
 | [useI18nOptional](/api/rxio-i18n-vue/functions/useI18nOptional.md) | 订阅可选的 provider，缺少时不创建订阅。              |

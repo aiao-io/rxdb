@@ -10,11 +10,11 @@ Defined in: [rxio-plugin-board/src/filter/board-filter.ts:239](https://github.co
 
 ## Parameters
 
-| Parameter | Type                                                                        | Description                                             |
-| --------- | --------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Parameter | Type                                                                          | Description                                             |
+| --------- | ----------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `target`  | [`BoardFilterTarget`](/api/rxio-plugin-board/interfaces/BoardFilterTarget.md) | -                                                       |
 | `filter`  | [`BoardFilter`](/api/rxio-plugin-board/interfaces/BoardFilter.md)             | -                                                       |
-| `today`   | `string`                                                                    | 本地今天 `YYYY-MM-DD`（`due:overdue` 等相对条件的基准） |
+| `today`   | `string`                                                                      | 本地今天 `YYYY-MM-DD`（`due:overdue` 等相对条件的基准） |
 
 ## Returns
 

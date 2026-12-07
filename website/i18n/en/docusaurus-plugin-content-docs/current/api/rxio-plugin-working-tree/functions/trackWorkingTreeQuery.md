@@ -16,11 +16,11 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/async-state.ts:250](https
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                                                                                      | Description                  |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Parameter | Type                                                                                                                                                                                                          | Description                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
 | `emit`    | [`WorkingTreeStateSink`](/api/rxio-plugin-working-tree/type-aliases/WorkingTreeStateSink.md)&lt;[`WorkingTreeQueryState`](/api/rxio-plugin-working-tree/type-aliases/WorkingTreeQueryState.md)&lt;`T`&gt;&gt; | 状态去处                     |
-| `isEmpty` | (`value`) => `boolean`                                                                                                                                                                                    | 判空谓词；只在成功结果上求值 |
-| `run`     | () => `Promise`&lt;`T`&gt;                                                                                                                                                                                | 真正的调用                   |
+| `isEmpty` | (`value`) => `boolean`                                                                                                                                                                                        | 判空谓词；只在成功结果上求值 |
+| `run`     | () => `Promise`&lt;`T`&gt;                                                                                                                                                                                    | 真正的调用                   |
 
 ## Returns
 

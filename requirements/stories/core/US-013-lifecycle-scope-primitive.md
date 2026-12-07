@@ -90,7 +90,7 @@ INVEST 检查清单:
 | 6   | 某个 disposer 的实现内部调用 `scope.acquire()`     | `await scope.dispose()`                                              | 该调用抛 `LifecycleScopeDisposedError`；按 AC#7 的隔离规则其余 disposer 照常跑完。该错误**不被特殊对待**：disposer 未自行捕获时，它与其余 disposer 抛的错走同一条出口（AC#7 聚合 / AC#8 原样重抛）                                                        | ✅   |
 | 6b  | 某个 disposer **同步地**调用本作用域的 `dispose()` | `await scope.dispose()`                                              | 该调用是空操作并立即返回一个已 resolve 的 Promise（**不是**本轮 in-flight 的那个）；清单只跑一遍，作用域正常进入 `disposed`。与登记条目数、有无子作用域无关。判定只圈 disposer 的**同步调用帧**，外部的并发 `dispose()` 仍按 AC#4 拿到同一个 Promise 实例 | ✅   |
 | 7   | 三个 disposer 中第 2、3 个抛错                     | `await scope.dispose()`                                              | 三个**全部**被调用（不短路）；`dispose()` 以 `AggregateError` reject，`errors` 按**执行顺序**排列；作用域仍进入 `disposed`                                                                                                                                | ✅   |
-| 8   | 三个 disposer 中恰好 1 个抛错                      | `await scope.dispose()`                                              | `dispose()` 直接以**该原始错误**reject（不包 `AggregateError`），与 [`runIsolated`](../../../packages/rxio/src/rxio.transaction.ts#L39) 的首错口径一致                                                                                                        | ✅   |
+| 8   | 三个 disposer 中恰好 1 个抛错                      | `await scope.dispose()`                                              | `dispose()` 直接以**该原始错误**reject（不包 `AggregateError`），与 [`runIsolated`](../../../packages/rxio/src/rxio.transaction.ts#L39) 的首错口径一致                                                                                                    | ✅   |
 | 9   | 父作用域上依次登记 A、子作用域 S、B                | 在 S 上登记 s1、s2，然后 `await parent.dispose()`                    | 顺序为 B → (s2 → s1) → A：子作用域在**它被创建的那个位置**整体释放，不是全部提前或全部推后；S 的 `state` 为 `disposed`                                                                                                                                    | ✅   |
 | 9b  | 同 AC#9 但**尚未释放**                             | `parent.getEntries()`                                                | 返回按登记顺序的三个条目 `[A, S, B]`，S 的条目 `children` 为 `[s1, s2]`；未传 `label` 的条目为 `'anonymous'`；调用**不改变**任何状态，再次调用结果相同                                                                                                    | ✅   |
 | 10  | 子作用域 S 已独立 `dispose()`                      | 随后 `await parent.dispose()`                                        | S 的 disposer 不被二次调用；S 已从父清单摘除；父的其余条目正常释放                                                                                                                                                                                        | ✅   |
@@ -146,9 +146,9 @@ INVEST 检查清单:
 原语管理的是**资源所有权与存活期**，不是响应式依赖追踪。用 `Effect` 命名会与两个一等目标框架的
 同名不同义概念直接相撞。
 
-| 方案                            | 主要风险                                                                                                                   | 结论        |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `LifecycleScope` + `acquire()`  | `acquire` 对「把实体推进 `config.entities` 数组」这类**注册**型副作用略显勉强                                              | ✅ **推荐** |
+| 方案                            | 主要风险                                                                                                                     | 结论        |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `LifecycleScope` + `acquire()`  | `acquire` 对「把实体推进 `config.entities` 数组」这类**注册**型副作用略显勉强                                                | ✅ **推荐** |
 | `ResourceScope` + `acquire()`   | 同上；且「resource」在 rxio 里已被适配器/存储语境占用                                                                        | ❌          |
 | 保留 `EffectScope` + `effect()` | 与 Vue 3.5 的 `EffectScope`/`effectScope()`、Angular 的 `effect()` 同名不同义；`rxio-vue` 中一个文件同时 import 两者必然混淆 | ❌          |
 
@@ -162,11 +162,11 @@ INVEST 检查清单:
 
 #### D2 — 原语放哪个包
 
-| 方案                      | 主要风险                                                                                   | 结论        |
-| ------------------------- | ------------------------------------------------------------------------------------------ | ----------- |
-| `@aiao/utils`             | 扩大 utils 的定位（从「工具函数」到「运行时构件」）                                        | ✅ **推荐** |
-| `@aiao/rxio`                | `code-editor-*` 等非 rxio 包用不到；`@aiao/utils` 反向依赖 `@aiao/rxio` 不可接受，只能各写一份 | ❌          |
-| 新建 `@aiao/lifecycle` 包 | 为 ~120 行新增一个公开包，连带 build / 覆盖率 / 基线 / 文档五套配置                        | ❌          |
+| 方案                      | 主要风险                                                                                       | 结论        |
+| ------------------------- | ---------------------------------------------------------------------------------------------- | ----------- |
+| `@aiao/utils`             | 扩大 utils 的定位（从「工具函数」到「运行时构件」）                                            | ✅ **推荐** |
+| `@aiao/rxio`              | `code-editor-*` 等非 rxio 包用不到；`@aiao/utils` 反向依赖 `@aiao/rxio` 不可接受，只能各写一份 | ❌          |
+| 新建 `@aiao/lifecycle` 包 | 为 ~120 行新增一个公开包，连带 build / 覆盖率 / 基线 / 文档五套配置                            | ❌          |
 
 选 `@aiao/utils` 的实质理由不是「它是杂物箱」，而是**它已经在提供有生命周期的运行时构件**：
 `async/AsyncQueueExecutor`、`@browser/leader-election`、`@browser/broadcast-channel-pool` 都不是纯函数，

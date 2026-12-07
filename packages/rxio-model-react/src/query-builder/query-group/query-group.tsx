@@ -378,7 +378,9 @@ export function QueryGroup({
   };
 
   return (
-    <div className={cn('rxio-query-group border-base-300 my-1 rounded-lg border p-2', depth % 2 === 1 && 'bg-base-200')}>
+    <div
+      className={cn('rxio-query-group border-base-300 my-1 rounded-lg border p-2', depth % 2 === 1 && 'bg-base-200')}
+    >
       <div className={cn('flex items-center gap-2', !collapsed && 'mb-2')}>
         <div className='join'>
           <button

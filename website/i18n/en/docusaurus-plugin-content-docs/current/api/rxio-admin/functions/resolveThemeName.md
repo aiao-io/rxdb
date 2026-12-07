@@ -10,10 +10,10 @@ Defined in: [theme/themes.ts:83](https://github.com/aiao-io/rxio/blob/167a80d18c
 
 ## Parameters
 
-| Parameter    | Type                                                                | Description                         |
-| ------------ | ------------------------------------------------------------------- | ----------------------------------- |
-| `name`       | `string`                                                            | 偏好里的主题名，`system` 跟随系统。 |
-| `systemDark` | `boolean`                                                           | 系统当前是否深色。                  |
+| Parameter    | Type                                                                  | Description                         |
+| ------------ | --------------------------------------------------------------------- | ----------------------------------- |
+| `name`       | `string`                                                              | 偏好里的主题名，`system` 跟随系统。 |
+| `systemDark` | `boolean`                                                             | 系统当前是否深色。                  |
 | `themes`     | readonly [`ThemeOption`](/api/rxio-admin/interfaces/ThemeOption.md)[] | 可选主题。                          |
 
 ## Returns

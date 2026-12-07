@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-miniprogram/src/runtime-global.ts:69](https://github.c
 
 ## Parameters
 
-| Parameter | Type                                                                           | Description |
-| --------- | ------------------------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                                             | Description |
+| --------- | -------------------------------------------------------------------------------- | ----------- |
 | `host`    | [`MiniProgramHost`](/api/rxio-adapter-miniprogram/interfaces/MiniProgramHost.md) | 小程序宿主  |
 
 ## Returns

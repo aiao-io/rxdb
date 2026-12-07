@@ -36,8 +36,8 @@ Repository 的间接路径。层级口径见 `requirements/versioning-policy.md`
 
 ## Type Parameters
 
-| Type Parameter                                                                                         | Default type                                               | Description |
-| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- | ----------- |
+| Type Parameter                                                                                           | Default type                                                 | Description |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityBaseType`](/api/rxio/type-aliases/EntityBaseType.md) | [`EntityBaseType`](/api/rxio/type-aliases/EntityBaseType.md) | 实体类型    |
 
 ## Constructors
@@ -60,9 +60,9 @@ Defined in: [rxio-plugin-querycache/src/QueryCacheEngine.ts:214](https://github.
 
 #### Parameters
 
-| Parameter         | Type                                                                                                    | Description                                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `entityName`      | `string`                                                                                                | 实体名                                                        |
+| Parameter         | Type                                                                                                      | Description                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `entityName`      | `string`                                                                                                  | 实体名                                                        |
 | `remoteAdapter`   | [`QueryCacheRemoteAdapter`](/api/rxio/interfaces/QueryCacheRemoteAdapter.md)                              | 远端适配器                                                    |
 | `localAdapter`    | [`QueryCacheLocalAdapter`](/api/rxio/interfaces/QueryCacheLocalAdapter.md)                                | 本地适配器，负责写侧（upsert / delete）与单实体元数据         |
 | `localReader`     | [`QueryCacheLocalReader`](/api/rxio/interfaces/QueryCacheLocalReader.md)&lt;`InstanceType`&lt;`T`&gt;&gt; | 本地行读取出口，通常是该实体的本地 `IRepository`（US-020 D8） |
@@ -205,8 +205,8 @@ Defined in: [rxio-plugin-querycache/src/QueryCacheEngine.ts:256](https://github.
 
 #### Parameters
 
-| Parameter | Type                                                                              | Description |
-| --------- | --------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                | Description |
+| --------- | ----------------------------------------------------------------------------------- | ----------- |
 | `options` | [`QueryCacheFindOptions`](/api/rxio/interfaces/QueryCacheFindOptions.md)&lt;`T`&gt; | 查询选项    |
 
 #### Returns
@@ -245,8 +245,8 @@ Defined in: [rxio-plugin-querycache/src/QueryCacheEngine.ts:352](https://github.
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------- | ----------- |
 | `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体 ID     |
 
 #### Returns

@@ -10,12 +10,12 @@ Defined in: [rxio-adapter-sqlite-core/src/query/query\_sql.ts:72](https://github
 
 ## Parameters
 
-| Parameter        | Type                                                                                    | Description                                  |
-| ---------------- | --------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Parameter        | Type                                                                                      | Description                                  |
+| ---------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------- |
 | `orderBy?`       | [`OrderBy`](/api/rxio/interfaces/OrderBy.md)&lt;`string`&gt;[]                            | 排序条件                                     |
 | `metadata?`      | `Readonly`&lt;[`EntityMetadataType`](/api/rxio/interfaces/EntityMetadataType.md)&gt;      | 实体元数据                                   |
 | `adapter?`       | [`RxDBAdapterSqliteBase`](/api/rxio-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器实例                            |
-| `fieldAliasMap?` | `Map`&lt;`string`, `string`&gt;                                                         | 字段到 JOIN 别名 / json_extract 表达式的映射 |
+| `fieldAliasMap?` | `Map`&lt;`string`, `string`&gt;                                                           | 字段到 JOIN 别名 / json_extract 表达式的映射 |
 
 ## Returns
 

@@ -323,13 +323,13 @@ Commit 记录 `originBranchId` 表示创建位置，不表示节点只属于该�
 
 ## 实现文件
 
-| 路径                                                    | 阶段 | 用途                                                                                                                                                                |
-| ------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 路径                                                      | 阶段 | 用途                                                                                                                                                                |
+| --------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/rxio-plugin-working-tree/src/commit/`           | A    | commit 图、HEAD 与分支引用（`write-commit.ts`、`commit-log.ts`、`commit-graph-guard.ts`）                                                                           |
 | `packages/rxio-plugin-working-tree/src/commit/`           | A    | commit 元数据表（`commit.entity.ts`、`commit-branch-ref.entity.ts`、`commit-change-set.entity.ts`）                                                                 |
 | `packages/rxio-plugin-working-tree/src/`                  | B    | 首次启用迁移、baseline、`WorkingTreeActivationState`（`commit/enable-migration.ts`、`migrations/0004-working-tree-commits.ts`、`working-tree/activation-state.ts`） |
-| `packages/rxio/src/system/migration.ts`                   | B    | `RXIO_SYSTEM_SCHEMA_VERSION` 抬升与迁移登记（常量在核心，本故事只抬号登记）                                                                                           |
-| `requirements/migration-release.json`                   | B    | `kind=migration`、bridge 锚点与 `oldBundlePolicy` 回填                                                                                                              |
+| `packages/rxio/src/system/migration.ts`                   | B    | `RXIO_SYSTEM_SCHEMA_VERSION` 抬升与迁移登记（常量在核心，本故事只抬号登记）                                                                                         |
+| `requirements/migration-release.json`                     | B    | `kind=migration`、bridge 锚点与 `oldBundlePolicy` 回填                                                                                                              |
 | `packages/rxio-plugin-working-tree/src/__tests__/`        | A/B  | 核心回归套件                                                                                                                                                        |
 | `requirements/api-baseline/rxio-plugin-working-tree.json` | A/B  | 新增公开类型登记                                                                                                                                                    |
 

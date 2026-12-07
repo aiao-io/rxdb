@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:348](h
 
 ## Parameters
 
-| Parameter  | Type                                                                                         | Description                  |
-| ---------- | -------------------------------------------------------------------------------------------- | ---------------------------- |
+| Parameter  | Type                                                                                           | Description                  |
+| ---------- | ---------------------------------------------------------------------------------------------- | ---------------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md)                           | 业务写所在的那个事务         |
 | `host`     | [`WorkingTreeCaptureHost`](/api/rxio-plugin-working-tree/interfaces/WorkingTreeCaptureHost.md) | 造实例用的实体管理器宿主     |
 | `token`    | [`ActiveBranchToken`](/api/rxio-plugin-working-tree/interfaces/ActiveBranchToken.md)           | 本批写持有的 active 分支令牌 |

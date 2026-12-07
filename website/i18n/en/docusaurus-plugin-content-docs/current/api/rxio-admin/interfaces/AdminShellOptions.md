@@ -160,8 +160,8 @@ Defined in: [shell/types.ts:53](https://github.com/aiao-io/rxio/blob/167a80d18ca
 
 #### Parameters
 
-| Parameter | Type                                                     |
-| --------- | -------------------------------------------------------- |
+| Parameter | Type                                                       |
+| --------- | ---------------------------------------------------------- |
 | `storage` | [`StorageLike`](/api/rxio-admin/interfaces/StorageLike.md) |
 
 #### Returns

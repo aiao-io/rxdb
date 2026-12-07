@@ -18,7 +18,7 @@ the repositories, transactions, migrations, and change events of `@aiao/rxio-ada
 | data volume      | the VFS buffers the whole database file in memory; currently only suitable for compatibility verification within about 10 MB, not for large data                                                                                                                                                                                                                                               |
 | quota            | counted separately from the memory buffer. The Douyin user directory totals about 10 MB (measured at most 9 MiB in a single write on iOS), shared by the database file, the `-journal`, and a 128 KiB rollback allowance per database; when full, transactions fail with `SQLITE_FULL` and the platform's original text is on the `cause` chain; committed data is still there after reopening |
 | random source    | a 64 KiB random pool prefetched from `wx.getRandomValues` / `tt.getRandomValues` / the Alipay Worker's `crypto.getRandomValues`, replenished in the background as it runs low; when replenishment fails and the pool is exhausted it throws, **never degrading** to `Math.random` under any circumstances                                                                                      |
-| full-text search | the wasm is built with FTS5 and you can write SQL virtual tables directly; but `@aiao/rxio-plugin-search` has not allowlisted this adapter                                                                                                                                                                                                                                                       |
+| full-text search | the wasm is built with FTS5 and you can write SQL virtual tables directly; but `@aiao/rxio-plugin-search` has not allowlisted this adapter                                                                                                                                                                                                                                                     |
 
 :::
 
@@ -82,7 +82,10 @@ async function createDatabase() {
   const runtime = await import('@aiao/rxio-adapter-miniprogram/runtime');
   await runtime.prepareMiniProgramRuntime(wx);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rxio'), import('@aiao/rxio-adapter-miniprogram')]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([
+    import('@aiao/rxio'),
+    import('@aiao/rxio-adapter-miniprogram')
+  ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   const database = new rxdbPackage.RxDB({
     dbName: 'todo',
@@ -124,7 +127,10 @@ async function createDatabase() {
   const host = runtime.createDouyinMiniProgramHost(tt, { runtimeGlobal });
   await runtime.prepareMiniProgramHostRuntime(host);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rxio'), import('@aiao/rxio-adapter-miniprogram')]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([
+    import('@aiao/rxio'),
+    import('@aiao/rxio-adapter-miniprogram')
+  ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   const database = new rxdbPackage.RxDB({/* same as WeChat */});
 
@@ -191,7 +197,10 @@ async function createDatabase() {
   // Checks WebAssembly, fills in BigInt and queueMicrotask, fetches random numbers through the Worker
   await runtime.prepareMiniProgramHostRuntime(host);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rxio'), import('@aiao/rxio-adapter-miniprogram')]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([
+    import('@aiao/rxio'),
+    import('@aiao/rxio-adapter-miniprogram')
+  ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   // When webAssembly is undefined, the bootstrap above already reported the missing logic-layer-webassembly; execution never gets here
   const wasmRuntime = adapterPackage.createAlipayWasmRuntime(my, webAssembly!);

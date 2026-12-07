@@ -10,8 +10,8 @@ Defined in: [rxio-model/dist/query-builder/services/schema-parser.service.d.ts:8
 
 ## Parameters
 
-| Parameter  | Type                                                                         | Description    |
-| ---------- | ---------------------------------------------------------------------------- | -------------- |
+| Parameter  | Type                                                                           | Description    |
+| ---------- | ------------------------------------------------------------------------------ | -------------- |
 | `options?` | [`SchemaParserOptions`](/api/rxio-model-vue/interfaces/SchemaParserOptions.md) | 解析器配置选项 |
 
 ## Returns

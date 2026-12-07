@@ -58,8 +58,8 @@ The adapter pins its upstream `wa-sqlite` archive to an immutable commit and ver
 
 ## Classes
 
-| Class                                                                                 | Description               |
-| ------------------------------------------------------------------------------------- | ------------------------- |
+| Class                                                                                   | Description               |
+| --------------------------------------------------------------------------------------- | ------------------------- |
 | [RxDBAdapterSqlite](/api/rxio-adapter-wa-sqlite/classes/RxDBAdapterSqlite.md)           | 浏览器 wa-sqlite 适配器。 |
 | [RxDBAdapterSqliteError](/api/rxio-adapter-wa-sqlite/classes/RxDBAdapterSqliteError.md) | RxDB SQLite 适配器错误类  |
 | [SqliteClient](/api/rxio-adapter-wa-sqlite/classes/SqliteClient.md)                     | 浏览器 wa-sqlite 客户端。 |
@@ -67,29 +67,29 @@ The adapter pins its upstream `wa-sqlite` archive to an immutable commit and ver
 
 ## Interfaces
 
-| Interface                                                                                              | Description                                                                                                        |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| [GenerateSqlResult](/api/rxio-adapter-wa-sqlite/interfaces/GenerateSqlResult.md)                         | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。                                                                    |
+| Interface                                                                                                | Description                                                                                                          |
+| -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [GenerateSqlResult](/api/rxio-adapter-wa-sqlite/interfaces/GenerateSqlResult.md)                         | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。                                                                      |
 | [LoadedSqlite](/api/rxio-adapter-wa-sqlite/interfaces/LoadedSqlite.md)                                   | [waSqliteLoad](/api/rxio-adapter-wa-sqlite/functions/sqliteLoad.md) 的返回值：已初始化的 SQLite API 及其注册的 VFS。 |
-| [ResolvedWaSqliteClientOptions](/api/rxio-adapter-wa-sqlite/interfaces/ResolvedWaSqliteClientOptions.md) | wa-sqlite 客户端规范化后的运行参数。                                                                               |
-| [RxDBAdapterSqliteBase](/api/rxio-adapter-wa-sqlite/interfaces/RxDBAdapterSqliteBase.md)                 | 与后端无关的 SQLite adapter 基类。                                                                                 |
-| [SqliteOptions](/api/rxio-adapter-wa-sqlite/interfaces/SqliteOptions.md)                                 | wa-sqlite 适配器配置。                                                                                             |
-| [WaSqliteClientRuntime](/api/rxio-adapter-wa-sqlite/interfaces/WaSqliteClientRuntime.md)                 | wa-sqlite 客户端的平台运行时。                                                                                     |
-| [WaSqliteVfsConfig](/api/rxio-adapter-wa-sqlite/interfaces/WaSqliteVfsConfig.md)                         | wa-sqlite VFS 的只读能力与加载配置。                                                                               |
-| [WaSqliteVfsFactory](/api/rxio-adapter-wa-sqlite/interfaces/WaSqliteVfsFactory.md)                       | 上游 example VFS 模块暴露的最小工厂结构。                                                                          |
+| [ResolvedWaSqliteClientOptions](/api/rxio-adapter-wa-sqlite/interfaces/ResolvedWaSqliteClientOptions.md) | wa-sqlite 客户端规范化后的运行参数。                                                                                 |
+| [RxDBAdapterSqliteBase](/api/rxio-adapter-wa-sqlite/interfaces/RxDBAdapterSqliteBase.md)                 | 与后端无关的 SQLite adapter 基类。                                                                                   |
+| [SqliteOptions](/api/rxio-adapter-wa-sqlite/interfaces/SqliteOptions.md)                                 | wa-sqlite 适配器配置。                                                                                               |
+| [WaSqliteClientRuntime](/api/rxio-adapter-wa-sqlite/interfaces/WaSqliteClientRuntime.md)                 | wa-sqlite 客户端的平台运行时。                                                                                       |
+| [WaSqliteVfsConfig](/api/rxio-adapter-wa-sqlite/interfaces/WaSqliteVfsConfig.md)                         | wa-sqlite VFS 的只读能力与加载配置。                                                                                 |
+| [WaSqliteVfsFactory](/api/rxio-adapter-wa-sqlite/interfaces/WaSqliteVfsFactory.md)                       | 上游 example VFS 模块暴露的最小工厂结构。                                                                            |
 
 ## Type Aliases
 
-| Type Alias                                                                                           | Description                                |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Type Alias                                                                                             | Description                                |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
 | [LoadModuleOptions](/api/rxio-adapter-wa-sqlite/type-aliases/LoadModuleOptions.md)                     | wa-sqlite 模块加载与客户端初始化所需配置。 |
 | [SqliteRepositoryConstructor](/api/rxio-adapter-wa-sqlite/type-aliases/SqliteRepositoryConstructor.md) | SQLite 仓库构造函数类型。                  |
 | [SupportVFS](/api/rxio-adapter-wa-sqlite/type-aliases/SupportVFS.md)                                   | 支持的虚拟文件系统类型。                   |
 
 ## Variables
 
-| Variable                                                                                                           | Description                                                                                                                                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Variable                                                                                                             | Description                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [BATCH\_TIMEOUT](/api/rxio-adapter-wa-sqlite/variables/BATCH_TIMEOUT.md)                                             | 变更事件批处理超时档位（毫秒）。 越短延迟越低但 CPU 唤醒越频繁；越长越省电但 UI 响应延后。 - `IMMEDIATE` (0): 同步派发，仅在测试场景使用 - `FAST` (4): 约一帧内合并 - `BALANCED` (16): 默认值，约一帧（60fps） - `POWER_SAVE` (50): 移动端 / 后台场景 |
 | [buildRuleGroup](/api/rxio-adapter-wa-sqlite/variables/buildRuleGroup.md)                                            | 生成 ruleGroup sql 查询条件                                                                                                                                                                                                                           |
 | [ROWID](/api/rxio-adapter-wa-sqlite/variables/ROWID.md)                                                              | sqlite 行 id 列名                                                                                                                                                                                                                                     |
@@ -100,8 +100,8 @@ The adapter pins its upstream `wa-sqlite` archive to an immutable commit and ver
 
 ## Functions
 
-| Function                                                                                        | Description                         |
-| ----------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Function                                                                                          | Description                         |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | [assertWaSqliteDatabaseName](/api/rxio-adapter-wa-sqlite/functions/assertWaSqliteDatabaseName.md) | 在加载浏览器 VFS 前校验数据库名。   |
 | [sqliteLoad](/api/rxio-adapter-wa-sqlite/functions/sqliteLoad.md)                                 | 加载 wa-sqlite 模块并注册选定 VFS。 |
 

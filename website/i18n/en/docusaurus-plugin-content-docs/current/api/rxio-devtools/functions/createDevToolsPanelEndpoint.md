@@ -10,8 +10,8 @@ Defined in: [v2/panel-endpoint.ts:904](https://github.com/aiao-io/rxio/blob/167a
 
 ## Parameters
 
-| Parameter | Type                                                                                      | Description      |
-| --------- | ----------------------------------------------------------------------------------------- | ---------------- |
+| Parameter | Type                                                                                        | Description      |
+| --------- | ------------------------------------------------------------------------------------------- | ---------------- |
 | `ports`   | [`DevToolsPanelEndpointPorts`](/api/rxio-devtools/interfaces/DevToolsPanelEndpointPorts.md) | 收发回调与时钟。 |
 
 ## Returns

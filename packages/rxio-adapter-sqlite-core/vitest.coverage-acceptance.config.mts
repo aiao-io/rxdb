@@ -188,7 +188,10 @@ const createEnvironmentConfig = (suiteName: SuiteName) =>
 
 const createMergeProject = (suiteName: SuiteName): ViteUserConfig => ({
   root: suiteRoots[suiteName],
-  cacheDir: path.join(workspaceRoot, `node_modules/.vite/packages/rxio-adapter-sqlite-core-coverage-${suiteName}-merge`),
+  cacheDir: path.join(
+    workspaceRoot,
+    `node_modules/.vite/packages/rxio-adapter-sqlite-core-coverage-${suiteName}-merge`
+  ),
   resolve: createResolveConfig(),
   server: {
     fs: {

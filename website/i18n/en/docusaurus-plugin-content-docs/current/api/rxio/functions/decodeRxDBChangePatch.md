@@ -13,10 +13,10 @@ Defined in: [rxio/src/system/change-codec.ts:324](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter                | Type                                                                                           |
-| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| Parameter                | Type                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------ |
 | `metadata`               | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)                                     |
-| `patch`                  | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `null` \| `undefined`                 |
+| `patch`                  | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `null` \| `undefined`                   |
 | `resolveEntityMetadata?` | [`RxDBChangeEntityMetadataResolver`](/api/rxio/type-aliases/RxDBChangeEntityMetadataResolver.md) |
 
 ## Returns

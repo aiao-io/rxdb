@@ -118,8 +118,8 @@ Defined in: [generators/RepositoryGenerator.interface.ts:162](https://github.com
 
 #### Parameters
 
-| Parameter  | Type                                                       | Description      |
-| ---------- | ---------------------------------------------------------- | ---------------- |
+| Parameter  | Type                                                         | Description      |
+| ---------- | ------------------------------------------------------------ | ---------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 当前实体的元数据 |
 
 #### Returns
@@ -148,8 +148,8 @@ Defined in: [generators/RepositoryGenerator.interface.ts:168](https://github.com
 
 #### Parameters
 
-| Parameter | Type                                                                          | Description |
-| --------- | ----------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                            | Description |
+| --------- | ------------------------------------------------------------------------------- | ----------- |
 | `context` | [`GeneratorContext`](/api/rxio-client-generator/interfaces/GeneratorContext.md) | 生成上下文  |
 
 #### Returns

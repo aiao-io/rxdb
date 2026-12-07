@@ -49,11 +49,11 @@ Defined in: [rxio/src/RxDBError.ts:326](https://github.com/aiao-io/rxio/blob/167
 
 #### Parameters
 
-| Parameter    | Type                | Description                                                                                                       |
-| ------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `entity`     | `string`            | 违反约束的实体名（元数据里的 `name`）                                                                             |
-| `constraint` | `string`            | 约束名（`ck_` 起头的确定性名）                                                                                    |
-| `conflicts`  | readonly `object`[] | 约束引用的列与该行送出的值（列名是物理列名）                                                                      |
+| Parameter    | Type                | Description                                                                                                         |
+| ------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `entity`     | `string`            | 违反约束的实体名（元数据里的 `name`）                                                                               |
+| `constraint` | `string`            | 约束名（`ck_` 起头的确定性名）                                                                                      |
+| `conflicts`  | readonly `object`[] | 约束引用的列与该行送出的值（列名是物理列名）                                                                        |
 | `cause?`     | `unknown`           | 适配器抛出的原始违约错误（仓库 `cause` 惯例，见 [RxDBPartialSyncError](/api/rxio/classes/RxDBPartialSyncError.md)） |
 
 #### Returns

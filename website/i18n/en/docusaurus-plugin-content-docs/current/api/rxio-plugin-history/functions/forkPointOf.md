@@ -20,8 +20,8 @@ Defined in: [rxio-plugin-history/src/find-switch-branch-step.ts:69](https://gith
 
 ## Parameters
 
-| Parameter | Type                                          | Description |
-| --------- | --------------------------------------------- | ----------- |
+| Parameter | Type                                            | Description |
+| --------- | ----------------------------------------------- | ----------- |
 | `branch`  | [`RxDBBranch`](/api/rxio/classes/RxDBBranch.md) | 分支行      |
 
 ## Returns

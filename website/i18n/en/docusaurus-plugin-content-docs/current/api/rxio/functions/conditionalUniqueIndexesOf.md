@@ -10,8 +10,8 @@ Defined in: [rxio/src/entity/conditional-unique-index.ts:43](https://github.com/
 
 ## Parameters
 
-| Parameter  | Type                                                       |
-| ---------- | ---------------------------------------------------------- |
+| Parameter  | Type                                                         |
+| ---------- | ------------------------------------------------------------ |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) |
 
 ## Returns

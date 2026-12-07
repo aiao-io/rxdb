@@ -75,23 +75,23 @@ Aiao RxDB 的 Vue 3 绑定。
 
 ## Interfaces
 
-| Interface                                                                    | Description                                                                                                                  |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| [ActionResource](/api/rxio-vue/interfaces/ActionResource.md)                   | 被包装后的异步操作。                                                                                                         |
+| Interface                                                                      | Description                                                                                                                    |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| [ActionResource](/api/rxio-vue/interfaces/ActionResource.md)                   | 被包装后的异步操作。                                                                                                           |
 | [EntityChangeOptions](/api/rxio-vue/interfaces/EntityChangeOptions.md)         | [useEntityChange](/api/rxio-vue/functions/useEntityChange.md) 的时间窗配置。                                                   |
-| [EntityChangeResource](/api/rxio-vue/interfaces/EntityChangeResource.md)       | 实体 patch 到 Vue 响应式系统的桥接结果。                                                                                     |
-| [GraphPath](/api/rxio-vue/interfaces/GraphPath.md)                             | 图路径结果                                                                                                                   |
-| [InfiniteScrollResource](/api/rxio-vue/interfaces/InfiniteScrollResource.md)   | 无限滚动资源。                                                                                                               |
-| [NeighborResult](/api/rxio-vue/interfaces/NeighborResult.md)                   | 图邻居查询结果（基础）                                                                                                       |
-| [PersistedState](/api/rxio-vue/interfaces/PersistedState.md)                   | 某个 `namespace + name` 的持久化状态。                                                                                       |
+| [EntityChangeResource](/api/rxio-vue/interfaces/EntityChangeResource.md)       | 实体 patch 到 Vue 响应式系统的桥接结果。                                                                                       |
+| [GraphPath](/api/rxio-vue/interfaces/GraphPath.md)                             | 图路径结果                                                                                                                     |
+| [InfiniteScrollResource](/api/rxio-vue/interfaces/InfiniteScrollResource.md)   | 无限滚动资源。                                                                                                                 |
+| [NeighborResult](/api/rxio-vue/interfaces/NeighborResult.md)                   | 图邻居查询结果（基础）                                                                                                         |
+| [PersistedState](/api/rxio-vue/interfaces/PersistedState.md)                   | 某个 `namespace + name` 的持久化状态。                                                                                         |
 | [RxDBDependencyInjection](/api/rxio-vue/interfaces/RxDBDependencyInjection.md) | [makeRxDBDependencyInjector](/api/rxio-vue/functions/makeRxDBDependencyInjector.md) 产出的一组互相隔离的 provider / injector。 |
-| [RxDBResource](/api/rxio-vue/interfaces/RxDBResource.md)                       | 基础查询 hooks 返回的响应式资源。                                                                                            |
+| [RxDBResource](/api/rxio-vue/interfaces/RxDBResource.md)                       | 基础查询 hooks 返回的响应式资源。                                                                                              |
 | [SyncStateResource](/api/rxio-vue/interfaces/SyncStateResource.md)             | [useSyncState](/api/rxio-vue/functions/useSyncState.md) 的返回值。                                                             |
 
 ## Type Aliases
 
-| Type Alias                                                       | Description                                                           |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Type Alias                                                         | Description                                                           |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------- |
 | [GraphQueryResult](/api/rxio-vue/type-aliases/GraphQueryResult.md) | 带资源截断状态的图查询数组。                                          |
 | [RxDBInput](/api/rxio-vue/type-aliases/RxDBInput.md)               | `provideRxDB` 接受的数据库形态（Vue 超集）。                          |
 | [RxDBRef](/api/rxio-vue/type-aliases/RxDBRef.md)                   | injector 返回的只读数据库引用；`undefined` 表示数据库尚未就绪。       |
@@ -100,16 +100,16 @@ Aiao RxDB 的 Vue 3 绑定。
 
 ## Variables
 
-| Variable                                                | Description |
-| ------------------------------------------------------- | ----------- |
+| Variable                                                  | Description |
+| --------------------------------------------------------- | ----------- |
 | [injectRxDB](/api/rxio-vue/variables/injectRxDB.md)       | -           |
 | [injectRxDBRef](/api/rxio-vue/variables/injectRxDBRef.md) | -           |
 | [provideRxDB](/api/rxio-vue/variables/provideRxDB.md)     | -           |
 
 ## Functions
 
-| Function                                                                          | Description                                                          |
-| --------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Function                                                                            | Description                                                          |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | [makeRxDBDependencyInjector](/api/rxio-vue/functions/makeRxDBDependencyInjector.md) | 创建一组类型安全的 RxDB Vue 依赖注入函数。                           |
 | [useAction](/api/rxio-vue/functions/useAction.md)                                   | 把一个异步函数包成带加载状态的可调用 action。                        |
 | [useCount](/api/rxio-vue/functions/useCount.md)                                     | 统计匹配条件的实体数                                                 |

@@ -18,9 +18,9 @@ Defined in: [rxio/src/entity/metadata-transition.ts:104](https://github.com/aiao
 
 ## Parameters
 
-| Parameter         | Type                                                                                                                                                                                                                                                                              | Description                            |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `metadataOptions` | [`EntityMetadataOptions`](/api/rxio/interfaces/EntityMetadataOptions.md)                                                                                                                                                                                                            | 实体元数据选项，包含实体的基本配置     |
+| Parameter         | Type                                                                                                                                                                                                                                                                                      | Description                            |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `metadataOptions` | [`EntityMetadataOptions`](/api/rxio/interfaces/EntityMetadataOptions.md)                                                                                                                                                                                                                  | 实体元数据选项，包含实体的基本配置     |
 | `options?`        | \| [`EntityType`](/api/rxio/type-aliases/EntityType.md) \| [`EntityMetadataOptions`](/api/rxio/interfaces/EntityMetadataOptions.md) \| [`AbstractEntityType`](/api/rxio/type-aliases/AbstractEntityType.md) \| [`EntityMetadataOptions`](/api/rxio/interfaces/EntityMetadataOptions.md)[] | 可选的目标类，用于获取原型链上的元数据 |
 
 ## Returns

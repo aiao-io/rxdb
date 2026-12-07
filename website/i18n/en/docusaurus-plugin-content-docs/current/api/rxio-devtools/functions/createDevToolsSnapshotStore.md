@@ -10,8 +10,8 @@ Defined in: [provider/snapshot.ts:360](https://github.com/aiao-io/rxio/blob/167a
 
 ## Parameters
 
-| Parameter | Type                                                                            | Description      |
-| --------- | ------------------------------------------------------------------------------- | ---------------- |
+| Parameter | Type                                                                              | Description      |
+| --------- | --------------------------------------------------------------------------------- | ---------------- |
 | `ports`   | [`DevToolsSnapshotPorts`](/api/rxio-devtools/interfaces/DevToolsSnapshotPorts.md) | 时钟与物化来源。 |
 
 ## Returns

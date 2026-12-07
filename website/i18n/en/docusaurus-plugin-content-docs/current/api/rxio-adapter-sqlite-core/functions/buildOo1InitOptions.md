@@ -12,8 +12,8 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:240](https://
 
 ## Parameters
 
-| Parameter  | Type                                                                         | Description |
-| ---------- | ---------------------------------------------------------------------------- | ----------- |
+| Parameter  | Type                                                                           | Description |
+| ---------- | ------------------------------------------------------------------------------ | ----------- |
 | `options?` | [`Oo1LoadOptions`](/api/rxio-adapter-sqlite-core/interfaces/Oo1LoadOptions.md) | 加载选项    |
 
 ## Returns

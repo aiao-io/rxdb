@@ -10,10 +10,10 @@ Defined in: [rxio/src/entity/entity-value.utils.ts:186](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description                                 |
-| ---------- | ---------------------------------------------------------- | ------------------------------------------- |
+| Parameter  | Type                                                         | Description                                 |
+| ---------- | ------------------------------------------------------------ | ------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md) | 实体元数据；决定每个键按哪种类型解码        |
-| `raw`      | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;      | 原始记录，典型来源是远端 REST 响应这类 JSON |
+| `raw`      | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;        | 原始记录，典型来源是远端 REST 响应这类 JSON |
 
 ## Returns
 

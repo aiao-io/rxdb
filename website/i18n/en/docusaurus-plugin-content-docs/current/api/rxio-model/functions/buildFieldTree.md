@@ -10,8 +10,8 @@ Defined in: [rxio-model/src/query-builder/utils/field-tree.ts:83](https://github
 
 ## Parameters
 
-| Parameter | Type                                                           | Description          |
-| --------- | -------------------------------------------------------------- | -------------------- |
+| Parameter | Type                                                             | Description          |
+| --------- | ---------------------------------------------------------------- | -------------------- |
 | `fields`  | [`FieldMetadata`](/api/rxio-model/interfaces/FieldMetadata.md)[] | 扁平的字段元数据列表 |
 | `i18n?`   | [`ModelI18n`](/api/rxio-model/interfaces/ModelI18n.md)           | -                    |
 

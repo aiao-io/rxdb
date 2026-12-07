@@ -26,8 +26,8 @@ Defined in: [rxio/src/repository/RepositoryBase.ts:20](https://github.com/aiao-i
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Description                                                          |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Type Parameter                                                                                   | Description                                                          |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rxio/type-aliases/EntityType.md) | 实体类型构造器，决定 `findOptions` / `idType` 等静态类型的派生路径。 |
 
 ## Constructors
@@ -42,10 +42,10 @@ Defined in: [rxio/src/repository/RepositoryBase.ts:42](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter    | Type                              |
-| ------------ | --------------------------------- |
+| Parameter    | Type                                |
+| ------------ | ----------------------------------- |
 | `rxdb`       | [`RxDB`](/api/rxio/classes/RxDB.md) |
-| `EntityType` | `T`                               |
+| `EntityType` | `T`                                 |
 
 #### Returns
 
@@ -126,8 +126,8 @@ Defined in: [rxio/src/repository/RepositoryBase.ts:58](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                                      | Description                            |
-| --------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| Parameter | Type                                                                        | Description                            |
+| --------- | --------------------------------------------------------------------------- | -------------------------------------- |
 | `data`    | [`EntityUpdateData`](/api/rxio/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
 
 #### Returns
@@ -158,8 +158,8 @@ Defined in: [rxio/src/repository/RepositoryBase.ts:68](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------- | ----------- |
 | `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
@@ -183,8 +183,8 @@ Defined in: [rxio/src/repository/RepositoryBase.ts:82](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| Parameter | Type                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------- | ----------- |
 | `id`      | [`EntityStaticType`](/api/rxio/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns

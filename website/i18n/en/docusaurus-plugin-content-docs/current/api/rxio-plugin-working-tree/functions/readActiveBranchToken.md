@@ -10,8 +10,8 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:176](h
 
 ## Parameters
 
-| Parameter  | Type                                                               | Description            |
-| ---------- | ------------------------------------------------------------------ | ---------------------- |
+| Parameter  | Type                                                                 | Description            |
+| ---------- | -------------------------------------------------------------------- | ---------------------- |
 | `executor` | [`TransactionExecutor`](/api/rxio/interfaces/TransactionExecutor.md) | 调用方那个事务的执行器 |
 
 ## Returns

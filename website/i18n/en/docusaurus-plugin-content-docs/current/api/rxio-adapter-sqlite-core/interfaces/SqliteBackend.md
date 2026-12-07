@@ -56,9 +56,9 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:89](https:
 
 #### Parameters
 
-| Parameter | Type                                                                                                      | Description                         |
-| --------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `name`    | `string`                                                                                                  | SQL 中可用的函数名（例如 'regexp'） |
+| Parameter | Type                                                                                                        | Description                         |
+| --------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `name`    | `string`                                                                                                    | SQL 中可用的函数名（例如 'regexp'） |
 | `fn`      | (...`args`) => [`SQLiteCompatibleType`](/api/rxio-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md) | 实现函数                            |
 
 #### Returns
@@ -79,9 +79,9 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:75](https:
 
 #### Parameters
 
-| Parameter   | Type                                                                                         | Description       |
-| ----------- | -------------------------------------------------------------------------------------------- | ----------------- |
-| `sql`       | `string`                                                                                     | 要执行的 SQL 语句 |
+| Parameter   | Type                                                                                           | Description       |
+| ----------- | ---------------------------------------------------------------------------------------------- | ----------------- |
+| `sql`       | `string`                                                                                       | 要执行的 SQL 语句 |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rxio-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 可选的参数绑定    |
 
 #### Returns
@@ -104,9 +104,9 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:61](https:
 
 #### Parameters
 
-| Parameter  | Type                                                                                     | Description                                      |
-| ---------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `filename` | `string`                                                                                 | 数据库文件名（例如 ':memory:'、'/mydb.sqlite3'） |
+| Parameter  | Type                                                                                       | Description                                      |
+| ---------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| `filename` | `string`                                                                                   | 数据库文件名（例如 ':memory:'、'/mydb.sqlite3'） |
 | `options?` | [`SqliteBackendOptions`](/api/rxio-adapter-sqlite-core/interfaces/SqliteBackendOptions.md) | 与后端相关的初始化选项                           |
 
 #### Returns
@@ -128,8 +128,8 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:82](https:
 
 #### Parameters
 
-| Parameter  | Type                                                                                             | Description            |
-| ---------- | ------------------------------------------------------------------------------------------------ | ---------------------- |
+| Parameter  | Type                                                                                               | Description            |
+| ---------- | -------------------------------------------------------------------------------------------------- | ---------------------- |
 | `callback` | [`UpdateHookCallback`](/api/rxio-adapter-sqlite-core/type-aliases/UpdateHookCallback.md) \| `null` | 钩子函数，传 null 注销 |
 
 #### Returns

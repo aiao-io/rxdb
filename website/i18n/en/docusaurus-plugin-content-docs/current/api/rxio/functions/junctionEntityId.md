@@ -10,9 +10,9 @@ Defined in: [rxio/src/entity/many-to-many-entity.ts:79](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter   | Type                                                                                                                                                | Description                |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `junction`  | [`JunctionName`](/api/rxio/interfaces/JunctionName.md)                                                                                                | 中间表实体的命名空间与名字 |
+| Parameter   | Type                                                                                                                                                    | Description                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `junction`  | [`JunctionName`](/api/rxio/interfaces/JunctionName.md)                                                                                                  | 中间表实体的命名空间与名字 |
 | `endpoints` | readonly \[[`JunctionEndpointKey`](/api/rxio/interfaces/JunctionEndpointKey.md), [`JunctionEndpointKey`](/api/rxio/interfaces/JunctionEndpointKey.md)\] | 两端的外键与主键，顺序无关 |
 
 ## Returns

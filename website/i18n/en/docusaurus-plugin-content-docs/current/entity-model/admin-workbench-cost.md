@@ -35,18 +35,18 @@ The current app batch does not implement independent replication, nor does it su
 
 The direct dependencies are as listed in the template [package.json](https://github.com/aiao-io/rxio/blob/main/apps/rxdb-admin-template-react/package.json):
 
-| Package                                                   | Role in the template                                          |
-| --------------------------------------------------------- | ------------------------------------------------------------- |
-| `@aiao/rxio`                                                | Entities, metadata, and database                              |
-| `@aiao/rxio-adapter-sqlite-wasm`                            | Adapter used by current local persistence, search, and backup |
-| `@aiao/rxio-react`                                          | Provider and reactive queries                                 |
-| `@aiao/rxio-model-react`                                    | Model-driven entity UI                                        |
+| Package                                                       | Role in the template                                          |
+| ------------------------------------------------------------- | ------------------------------------------------------------- |
+| `@aiao/rxio`                                                  | Entities, metadata, and database                              |
+| `@aiao/rxio-adapter-sqlite-wasm`                              | Adapter used by current local persistence, search, and backup |
+| `@aiao/rxio-react`                                            | Provider and reactive queries                                 |
+| `@aiao/rxio-model-react`                                      | Model-driven entity UI                                        |
 | `@aiao/rxio-admin` / `@aiao/rxio-admin-react`                 | Admin shell, layout, and preferences                          |
-| `@aiao/rxio-plugin-history`                                 | Form history and undo / redo                                  |
+| `@aiao/rxio-plugin-history`                                   | Form history and undo / redo                                  |
 | `@aiao/rxio-plugin-search` / `@aiao/rxio-plugin-search-react` | Full-text search                                              |
-| `@aiao/rxio-devtools`                                       | Debug entry for development mode                              |
-| `@aiao/rxio-test`                                           | E2E database isolation naming helper for the current repo     |
-| `lucide-react` / `rxjs`                                   | Icons and the reactive runtime                                |
+| `@aiao/rxio-devtools`                                         | Debug entry for development mode                              |
+| `@aiao/rxio-test`                                             | E2E database isolation naming helper for the current repo     |
+| `lucide-react` / `rxjs`                                       | Icons and the reactive runtime                                |
 
 Style development dependencies are Tailwind, daisyUI, and `@tailwindcss/vite`. React, React DOM, React Router, Vite, TypeScript,
 and the related types and tooling come from the current workspace configuration. This list records the in-repo wiring, not a complete standalone project dependency table validated by an out-of-repo install.
@@ -69,7 +69,7 @@ which is not the amount of new business code, and cannot be directly subtracted 
 | `src/app/pages/search-page.tsx`       | 69    |
 | `src/app/pages/start-page.tsx`        | 22    |
 | `src/app/router.tsx`                  | 54    |
-| `src/app/rxio/setup_rxio.ts`              | 55    |
+| `src/app/rxio/setup_rxio.ts`          | 55    |
 | `src/app/shell/record-search.ts`      | 49    |
 | `src/app/shell/workbench-menu.tsx`    | 65    |
 | `src/app/shell/workbench-shell.ts`    | 87    |

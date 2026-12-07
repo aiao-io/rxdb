@@ -23,10 +23,10 @@ Defined in: [rxio-adapter-pglite/src/fts/build-fts-triggers.ts:83](https://githu
 
 ## Parameters
 
-| Parameter  | Type                                                                   | Description                                                                                                                                                                                 |
-| ---------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `table`    | `string`                                                               | 业务表名（**不含** schema；schema 走 [FtsOptions.schema](/api/rxio-adapter-pglite/interfaces/FtsOptions.md#schema)）                                                                          |
-| `fields`   | readonly [`FtsField`](/api/rxio-adapter-pglite/interfaces/FtsField.md)[] | 参与 FTS 的字段（顺序影响 `concat_ws` 中字段拼接顺序，对 ranking 有轻微影响）                                                                                                               |
+| Parameter  | Type                                                                     | Description                                                                                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `table`    | `string`                                                                 | 业务表名（**不含** schema；schema 走 [FtsOptions.schema](/api/rxio-adapter-pglite/interfaces/FtsOptions.md#schema)）                                                                            |
+| `fields`   | readonly [`FtsField`](/api/rxio-adapter-pglite/interfaces/FtsField.md)[] | 参与 FTS 的字段（顺序影响 `concat_ws` 中字段拼接顺序，对 ranking 有轻微影响）                                                                                                                   |
 | `options?` | [`FtsOptions`](/api/rxio-adapter-pglite/interfaces/FtsOptions.md)        | 可选 `regconfig`（默认 [DEFAULT\_FTS\_REGCONFIG](/api/rxio-adapter-pglite/variables/DEFAULT_FTS_REGCONFIG.md)）与 [FtsOptions.schema](/api/rxio-adapter-pglite/interfaces/FtsOptions.md#schema) |
 
 ## Returns

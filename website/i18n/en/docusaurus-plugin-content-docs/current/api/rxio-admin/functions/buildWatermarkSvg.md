@@ -10,9 +10,9 @@ Defined in: [widgets/watermark.ts:41](https://github.com/aiao-io/rxio/blob/167a8
 
 ## Parameters
 
-| Parameter  | Type                                                               | Default value               | Description |
-| ---------- | ------------------------------------------------------------------ | --------------------------- | ----------- |
-| `content`  | `string`                                                           | `undefined`                 | 水印文案。  |
+| Parameter  | Type                                                                 | Default value               | Description |
+| ---------- | -------------------------------------------------------------------- | --------------------------- | ----------- |
+| `content`  | `string`                                                             | `undefined`                 | 水印文案。  |
 | `options?` | [`WatermarkOptions`](/api/rxio-admin/interfaces/WatermarkOptions.md) | `DEFAULT_WATERMARK_OPTIONS` | 单元参数。  |
 
 ## Returns

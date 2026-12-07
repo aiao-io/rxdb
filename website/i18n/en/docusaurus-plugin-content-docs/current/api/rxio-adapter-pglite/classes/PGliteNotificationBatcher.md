@@ -20,8 +20,8 @@ Defined in: [rxio-adapter-pglite/src/notify/notification-batcher.ts:87](https://
 
 #### Parameters
 
-| Parameter | Type                                                                                                        |
-| --------- | ----------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
 | `options` | [`PGliteNotificationBatcherOptions`](/api/rxio-adapter-pglite/interfaces/PGliteNotificationBatcherOptions.md) |
 
 #### Returns

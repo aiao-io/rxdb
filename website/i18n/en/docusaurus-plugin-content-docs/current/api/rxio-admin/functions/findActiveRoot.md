@@ -16,10 +16,10 @@ Defined in: [layout/menu.ts:97](https://github.com/aiao-io/rxio/blob/167a80d18ca
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description |
-| --------- | ------------------------------------------------------------------------ | ----------- |
+| Parameter | Type                                                                       | Description |
+| --------- | -------------------------------------------------------------------------- | ----------- |
 | `nodes`   | readonly [`MenuNode`](/api/rxio-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 菜单树。    |
-| `url`     | `string`                                                                 | 当前地址。  |
+| `url`     | `string`                                                                   | 当前地址。  |
 
 ## Returns
 

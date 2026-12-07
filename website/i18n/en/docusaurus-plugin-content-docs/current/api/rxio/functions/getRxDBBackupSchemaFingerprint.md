@@ -10,8 +10,8 @@ Defined in: [rxio/src/backup/backup-target.ts:31](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter | Type                              | Description        |
-| --------- | --------------------------------- | ------------------ |
+| Parameter | Type                                | Description        |
+| --------- | ----------------------------------- | ------------------ |
 | `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md) | 已 `init()` 的实例 |
 
 ## Returns

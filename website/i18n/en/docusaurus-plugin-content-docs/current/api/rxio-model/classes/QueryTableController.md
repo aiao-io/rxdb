@@ -14,8 +14,8 @@ QueryTable 的查询、分页、排序、选择状态；渲染可由消费方完
 
 ## Type Parameters
 
-| Type Parameter                                                                                               | Default type                                                     |
-| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Type Parameter                                                                                                 | Default type                                                       |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rxio-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rxio-model/type-aliases/EntityInstance.md) |
 
 ## Constructors
@@ -30,8 +30,8 @@ Defined in: [rxio-model/src/entity-list/headless.ts:127](https://github.com/aiao
 
 #### Parameters
 
-| Parameter  | Type                                                                                                |
-| ---------- | --------------------------------------------------------------------------------------------------- |
+| Parameter  | Type                                                                                                  |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
 | `options?` | [`EntityListControllerOptions`](/api/rxio-model/interfaces/EntityListControllerOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -149,8 +149,8 @@ Defined in: [rxio-model/src/entity-list/headless.ts:242](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                  |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                                                                                                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `loader?` | \| ((`context`) => \| [`EntityListLoadResult`](/api/rxio-model/interfaces/EntityListLoadResult.md)&lt;`T`&gt; \| `Promise`&lt;[`EntityListLoadResult`](/api/rxio-model/interfaces/EntityListLoadResult.md)&lt;`T`&gt;&gt;) \| `undefined` |
 
 #### Returns
@@ -227,8 +227,8 @@ Defined in: [rxio-model/src/entity-list/headless.ts:235](https://github.com/aiao
 
 #### Parameters
 
-| Parameter      | Type                                                                                  |
-| -------------- | ------------------------------------------------------------------------------------- |
+| Parameter      | Type                                                                                    |
+| -------------- | --------------------------------------------------------------------------------------- |
 | `capabilities` | [`EntityCapabilities`](/api/rxio-model/interfaces/EntityCapabilities.md) \| `undefined` |
 
 #### Returns
@@ -385,8 +385,8 @@ Defined in: [rxio-model/src/entity-table/headless.ts:29](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type                                                                  |
-| --------- | --------------------------------------------------------------------- |
+| Parameter | Type                                                                    |
+| --------- | ----------------------------------------------------------------------- |
 | `sorts`   | readonly [`OrderBy`](/api/rxio/interfaces/OrderBy.md)&lt;`string`&gt;[] |
 
 #### Returns
@@ -437,8 +437,8 @@ Defined in: [rxio-model/src/entity-list/headless.ts:155](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
 | `input`   | [`EntityListInput`](/api/rxio-model/type-aliases/EntityListInput.md)&lt;`T`&gt; |
 
 #### Returns

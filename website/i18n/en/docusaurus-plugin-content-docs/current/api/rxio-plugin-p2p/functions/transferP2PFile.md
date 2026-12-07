@@ -13,8 +13,8 @@ Defined in: [rxio-plugin-p2p/src/transfer.ts:482](https://github.com/aiao-io/rxi
 
 ## Parameters
 
-| Parameter | Type                                                                        |
-| --------- | --------------------------------------------------------------------------- |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
 | `options` | [`P2PTransferOptions`](/api/rxio-plugin-p2p/interfaces/P2PTransferOptions.md) |
 
 ## Returns

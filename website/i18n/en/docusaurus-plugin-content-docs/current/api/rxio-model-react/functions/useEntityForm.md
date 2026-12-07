@@ -10,8 +10,8 @@ Defined in: [rxio-model-react/src/entity-form/headless.ts:24](https://github.com
 
 ## Parameters
 
-| Parameter | Type                                                                                           |
-| --------- | ---------------------------------------------------------------------------------------------- |
+| Parameter | Type                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------ |
 | `options` | [`EntityFormControllerOptions`](/api/rxio-model-react/interfaces/EntityFormControllerOptions.md) |
 
 ## Returns

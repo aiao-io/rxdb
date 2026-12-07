@@ -10,8 +10,8 @@ Defined in: [rxio-adapter-http/src/rest.ts:395](https://github.com/aiao-io/rxio/
 
 ## Parameters
 
-| Parameter  | Type                                                                            | Description                |
-| ---------- | ------------------------------------------------------------------------------- | -------------------------- |
+| Parameter  | Type                                                                              | Description                |
+| ---------- | --------------------------------------------------------------------------------- | -------------------------- |
 | `options?` | [`RestHandlersOptions`](/api/rxio-adapter-http/interfaces/RestHandlersOptions.md) | 资源映射与逐操作的模板覆盖 |
 
 ## Returns
