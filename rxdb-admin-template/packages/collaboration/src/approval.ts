@@ -387,12 +387,13 @@ export function reassignment(
   members: Readonly<Record<string, Member>>,
   reviews: readonly Review[],
   pr: Pick<PullRequest, 'id'>,
-  candidate: Pick<CandidateSummary, 'id'>,
+  candidate: ApprovalCandidate,
   excluded: Exclusion,
   reviewerId: string,
-  stageId: string
+  stageId: string,
+  bases?: ApprovalBases
 ): Reassignment | null {
-  const now = stageAssignment(policy, members, reviews, pr, candidate, excluded);
+  const now = stageAssignment(policy, members, reviews, pr, candidate, excluded, bases);
   const from = now.assigned.get(reviewerId);
   if (from === undefined || from === stageId) return null;
   const approval = (id: string): Review => ({
@@ -409,7 +410,7 @@ export function reassignment(
     at: 0
   });
   const lands = (...ids: string[]) =>
-    stageAssignment(policy, members, [...reviews, ...ids.map(approval)], pr, candidate, excluded).assigned.get(
+    stageAssignment(policy, members, [...reviews, ...ids.map(approval)], pr, candidate, excluded, bases).assigned.get(
       reviewerId
     ) === stageId;
   if (lands(reviewerId)) return 'reapprove';

@@ -2789,6 +2789,7 @@ export class CollaborationController extends EventTarget {
       this.tasks.ledger.rememberProtection(scope, {
         version: data.policy.version,
         stages: data.policy.stages,
+        ...(data.policy.keepApprovals === true && { keepApprovals: true }),
         readAt: Date.now()
       });
       // 当前数据模式版本（ADMIN-US-239）：离线时据它取落盘的清单

@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29
-updated: 2026-12-06
+updated: 2026-12-07
 tags: [admin, sync, push, collaboration]
 dependsOn: [ADMIN-US-206, ADMIN-US-227, ADMIN-US-230, ADMIN-US-249, ADMIN-US-250, ADMIN-US-226]
 capabilities: [rxdb:US-306, rxdb:US-319, rxdb:US-320]
@@ -22,6 +22,7 @@ capabilities: [rxdb:US-306, rxdb:US-319, rxdb:US-320]
 ## 背景
 
 - **D-29 改写（2026-12-06）**：（一）与 [ADMIN-US-231](ADMIN-US-231-sync-center.md) 的互等拆开（[评审](../../plans/requirements-review-2026-12-06.md)「一项行为只有一个主验收归属」，产品负责人逐项拍板见 [D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口)）：AC#5、AC#8 里「我的修改」页底部推送入口的断言移出，页底推送入口的停用由 ADMIN-US-231 AC#2、AC#10 验收，本故事只验顶栏同步按钮的呈现、推送命令的停用判定与服务端拒绝；两条仍是 ⚠️，差什么见验收证据。（二）待确认请求不再停用推送（D-29 第 2 项，[C13](../../collaboration-contract.md#待确认请求不停用命令)）：AC#6 里再次推送不因结果未确认而停用，发出之前先按原幂等键核对上一次（由 ADMIN-US-232 AC#15 验收），技术笔记里「ADMIN-US-232 交付后推送按 `pending-request` 拦下」的说法取消。（三）与 [ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) AC#11 的收窄对齐（评审全量复评第 1 条）：超限分批重放这一项补充观测移交本故事步骤三作开工条件，开工前用 V5 的同一对照套件补测，证据区与技术笔记里「待 226 的 V5 补充观测给出结论」「结论由 226 随 V5 给出」的说法同步改写；AC#7 仍是 ⬜，步骤三不通过时的处置不变。
+- **D-29 与 US-324 落地（2026-12-07）**：AC#5、AC#8（页底推送入口的停用由 ADMIN-US-231 AC#2、AC#10 验收）与 AC#7（超限分批按根 US-324 交付）已转 ✅，证据见各条。
 - **D-25、D-26 改写（2026-12-01）**：推送入口改为顶栏同步按钮的推送态（[D-26](../../decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页) 第 3 项，ADMIN-US-227 的单按钮）与「我的修改」页底部的推送（第 5 项，由 [ADMIN-US-231](ADMIN-US-231-sync-center.md) 承载，执行本故事的同一条推送命令、读同一个判定）。按钮照 GitHub Desktop 先拉取：有待拉取的版本时先是「拉取 ↓M」，拉取完成后才是「推送 ↑N」；这只是界面上的顺序，服务端照旧不因本机落后拒绝推送（AC#4 保留）。直接推送取消（[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 第 3 项），推送一律只到分支，↑N 一律是当前分支尚未推送的记录数，没有主干位置上的口径；结果提示的下一步改由 ADMIN-US-262 按主干保护给出（送审、请求合并或无需审核档的一键合并到主干）。AC#1、AC#4、AC#5、AC#6、AC#8、AC#10 按此改写措辞；规则见 [C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)，处置见[改动清单](../../plans/unified-workbench-tasks.md)。
 - 交付阶段：阶段 1，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-006](../../epics/ADMIN-EPIC-006.md)。前置 [ADMIN-US-227](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（内核与顶栏同步组）、[ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md)（本机分支）、[ADMIN-US-250](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（推送段与独占段）、[ADMIN-US-230](ADMIN-US-230-explicit-pull-visible.md)（落后数），四条同在阶段 1、先于本故事标 Done。
 - 现状：上行入口只有协作页任务状态条里的「同步」（协作包 `rxdb-admin-template/packages/collaboration/src/` 下的 `client/task-view.ts` 的 `actions()`，本节其余路径同此前缀）。它一步做完三件事（`client/controller.ts` 的 `sync()` 与 `upload()`）：把整棵工作树存成一个版本（说明固定为任务名）、分批上传、确认回执。用户看不到会推哪些记录；状态条分别显示工作树条目数与未上传版本数，没有按记录合一的数字，离开协作页就看不到。

@@ -237,6 +237,7 @@ export function detailConditions(input: DetailConditionInput): MergeCondition[] 
     policy: input.policy,
     members: Object.fromEntries(input.members.map(member => [member.id, member])),
     reviews: detail.reviews,
+    approvalBases: detail.candidates,
     blocking: { reviews: detail.governance.blockers, threads: detail.governance.threads },
     requests: detail.governance.requests,
     lineageTooLong: detail.governance.lineageTooLong === true,

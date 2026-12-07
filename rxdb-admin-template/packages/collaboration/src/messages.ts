@@ -4,6 +4,19 @@
  * 凡是会显示给用户的中文字面量（含服务端经 HTTP 返回的消息）都必须在此登记，`messages.spec.ts` 会扫描源码强制检查。
  */
 export const collaborationEnglish: Record<string, string> = {
+  '批准所针对的预览 {v0}': 'Approved preview {v0}',
+  '工作台已开启保留批准，主干前进后本次批准可能继续有效': 'This workspace keeps eligible approvals when main advances',
+  '{v0} 的批准沿用自预览 {v1}': '{v0}’s approval carried forward from preview {v1}',
+  '沿用预览 {v1} 上的批准，以预览 {v2} 合并变更请求 {v0}': 'Merged change request {v0} using preview {v2}, with approvals carried from {v1}',
+  '修改了主干保护，并开启保留批准': 'Changed main protection and enabled approval retention',
+  '修改了主干保护，并关闭保留批准': 'Changed main protection and disabled approval retention',
+  主干前进但没有冲突时保留已有批准: 'Keep approvals when main advances without conflicts',
+  '主干前进后，修改与冲突选择均相同时可沿用批准。审核时看到的主干可能与合并时不同':
+    'Approvals can carry forward if main advances and the changes and conflict resolutions stay the same. Reviewers may see a different main version from the one used at merge time',
+  保存后开启保留已有批准: 'Saving will enable approval retention',
+  保存后关闭保留已有批准: 'Saving will disable approval retention',
+  需要审核时才能开启保留批准: 'Approval retention is available when review is required',
+  无需审核时不保留批准: 'Approvals are not retained when review is optional',
   '实时连接暂不可用，可点「拉取」查看最新状态': 'The live connection is unavailable. Pull to see the latest status',
   'JSON 格式错误': 'Invalid JSON',
   变更请求不在可合并状态: 'This change request is not ready to merge',

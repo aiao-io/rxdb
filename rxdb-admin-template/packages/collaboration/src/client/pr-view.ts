@@ -868,16 +868,15 @@ export class PullRequestView {
         if (itemOpen) item.append(this.candidateRecords(c.id));
         detail.reviews
           .filter(r => r.candidateId === c.id)
-          .forEach(r =>
-            item.append(
-              element(
-                'p',
-                `${this.who(r.reviewerId)} · ${tx(reviewLabel(r.decision))} · ${r.reason}`,
-                'text-xs text-base-content/70',
-                true
-              )
-            )
-          );
+          .forEach(r => {
+            const line = element('p', `${this.who(r.reviewerId)} · ${tx(reviewLabel(r.decision))} · ${r.reason}`,
+              'text-xs text-base-content/70', true);
+            if (r.decision === 'approve' && this.controller.snapshot?.policy.keepApprovals) {
+              line.append(` · ${tx('批准所针对的预览 {v0}', { v0: shortId(c.id) })}`);
+              line.dataset['approvalPreview'] = c.id;
+            }
+            item.append(line);
+          });
         body.append(item);
       });
     history.append(body);
@@ -1937,9 +1936,15 @@ export class PullRequestView {
       ...this.approveMergeButton(pr, detail, reason, current ? candidate : null, gate?.code ?? null),
       back
     );
-    if (!why) return actions;
+    if (!why && !policy.keepApprovals) return actions;
     const box = element('div', '', 'space-y-1');
-    box.append(actions, why);
+    if (policy.keepApprovals) {
+      const note = element('p', '工作台已开启保留批准，主干前进后本次批准可能继续有效', 'text-sm text-base-content/70');
+      note.dataset['testid'] = 'approval-retention-note';
+      box.append(note);
+    }
+    box.append(actions);
+    if (why) box.append(why);
     return box;
   }
   /**
@@ -1979,6 +1984,20 @@ export class PullRequestView {
             true
           )
         );
+      const carried = this.controller.snapshot?.policy.keepApprovals && candidate?.approvalBaseId
+        ? carriedPreviews(detail, candidate, stage.approverIds)
+        : [];
+      if (carried.length) {
+        row.dataset['carried'] = 'true';
+        for (const prev of carried) {
+          const note = element('p', tx('{v0} 的批准沿用自预览 {v1}', {
+            v0: this.who(prev.reviewerId), v1: shortId(prev.previewId)
+          }), 'text-xs text-base-content/70', true);
+          note.dataset['testid'] = 'approval-carried';
+          note.dataset['approvalPreview'] = prev.previewId;
+          body.append(note);
+        }
+      }
       body.append(...hints.filter(hint => hint.stageId === stage.id).map(hint => hint.node));
       if (!stage.complete && reach !== null && Object.hasOwn(reach, stage.id))
         body.append(...this.approverLine(reach[stage.id]));
@@ -2003,7 +2022,7 @@ export class PullRequestView {
     const data = this.controller.snapshot!;
     const members = Object.fromEntries(data.members.map(member => [member.id, member]));
     const excluded = reviewExclusion(pr, candidate, detail.governance.branch);
-    const assignment = stageAssignment(data.policy, members, detail.reviews, pr, candidate, excluded);
+    const assignment = stageAssignment(data.policy, members, detail.reviews, pr, candidate, excluded, detail.candidates);
     return approvableBy(data.policy, members, assignment, excluded);
   }
   /**
@@ -2068,7 +2087,7 @@ export class PullRequestView {
     const data = this.controller.snapshot!;
     const members = Object.fromEntries(data.members.map(member => [member.id, member]));
     const excluded = reviewExclusion(pr, candidate, detail.governance.branch);
-    const { uncounted } = stageAssignment(data.policy, members, detail.reviews, pr, candidate, excluded);
+    const { uncounted } = stageAssignment(data.policy, members, detail.reviews, pr, candidate, excluded, detail.candidates);
     const stages = detail.governance.stages;
     const hints: { stageId: string; node: HTMLElement }[] = [];
     const add = (stageId: string, kind: 'full' | 'waiting' | 'counted-elsewhere', text: string) => {
@@ -2097,7 +2116,7 @@ export class PullRequestView {
         })
       );
     for (const { stageId, id, elsewhere } of moved) {
-      const path = reassignment(data.policy, members, detail.reviews, pr, candidate, excluded, id, stageId);
+      const path = reassignment(data.policy, members, detail.reviews, pr, candidate, excluded, id, stageId, detail.candidates);
       add(stageId, 'counted-elsewhere', tx(reassignmentTexts[path ?? 'none'], { v0: this.who(id), v1: elsewhere }));
     }
     return hints;
@@ -2511,6 +2530,20 @@ export class PullRequestView {
     view.append(form);
     return view;
   }
+}
+
+/** 已计入的批准里，找出来源相同而针对旧预览的结论。 */
+function carriedPreviews(detail: PullRequestDetail, candidate: CandidateSummary, approverIds: readonly string[]) {
+  const included = new Set(approverIds);
+  const latest = new Map<string, PullRequestDetail['reviews'][number]>();
+  for (const review of detail.reviews)
+    if (included.has(review.reviewerId) && review.decision !== 'dismiss') latest.set(review.reviewerId, review);
+  return [...latest.values()].flatMap(review => {
+    const id = review.candidateId;
+    if (review.decision !== 'approve' || !id || id === candidate.id) return [];
+    const base = detail.candidates[id]?.approvalBaseId ?? id;
+    return base === candidate.approvalBaseId ? [{ reviewerId: review.reviewerId, previewId: id }] : [];
+  });
 }
 
 /** 审核决定在界面上的写法。 */

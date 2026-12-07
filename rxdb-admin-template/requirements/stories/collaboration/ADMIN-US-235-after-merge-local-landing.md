@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29
-updated: 2026-12-06
+updated: 2026-12-07
 tags: [admin, sync, merge, branch, needs-attention, collaboration]
 dependsOn: [ADMIN-US-212, ADMIN-US-226, ADMIN-US-229, ADMIN-US-230, ADMIN-US-231, ADMIN-US-232, ADMIN-US-234]
 capabilities: [rxdb:US-319, rxdb:US-306, rxdb:US-314]
@@ -22,6 +22,7 @@ capabilities: [rxdb:US-319, rxdb:US-306, rxdb:US-314]
 ## 背景
 
 - **D-29 改写（2026-12-06）**：（一）待确认请求不再停用命令（[D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 2 项，[C13](../../collaboration-contract.md#待确认请求不停用命令)）：AC#6 的第三个场景（合并结果不确定）补写点拉取时的自动核对——拉取与同分支的下一条命令发出之前先按原幂等键核对这次合并，已生效的拉取落地一次、条目消失，没生效的写明服务端没有收到、本机不变；「刷新或重开之后才确认成功的不快进、↓N 含这次合并、由用户拉取」不变。AC#6 因此退回 ⚠️：现有用例只覆盖同页确认与重开后确认，没有覆盖由拉取触发的核对，差什么见验收证据。（二）与 [ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md) 的互等拆分（[评审](../../plans/requirements-review-2026-12-06.md)「一项行为只有一个主验收归属」）：已合并的分支上有未推送修改时，推送停用的原因与出路归本故事 AC#8，拉取后的搬迁与去向归 AC#3、AC#4（搬不动时的出路在 AC#4）；249 AC#17 只验芯片标已合并、分支菜单里的上下文说明、分支仍可切换与修改保留，不再等本故事改写它。
+- **D-29 落地（2026-12-07）**：拉取触发的核对已覆盖，AC#6 转 ✅，证据见各条。
 - **D-28 改写（2026-12-03）**：[D-28](../../decisions.md#d-28线上同步与实体页减负) 撤下实体页上方的旧「工作台」面板，列表顶部的常驻说明进分支菜单，「查看主干」改为在分支菜单里选「主干」（AC#4 按此改写，判定不变）；「另存为新分支…」是分支菜单里的一项。
 - **D-25、D-26 改写（2026-12-01）**：[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 取消直接推送：C07 显式边界的例外只剩本人触发的合并（合并到主干、批准并合并，以及无需审核档的一键「合并到主干」，[ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md)），直接推送成功后的快进删去。合并改为压缩合并（[ADMIN-US-275](ADMIN-US-275-squash-merge-single-parent-main.md)）：主干上的合并版本只有一个父，来源分支的版本不进入主干的祖先链，来源分支合并后为终态并自动归档（[C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)「压缩合并」）。作者一侧不变：检测到已合并后，拉取即回到主干，未推送的修改搬到一条以最新主干为起点的新分支，搬迁只看记录内容，不依赖来源分支在主干上的可达性。来源分支正是合并人当前所在的分支时（无需审核时合并自己的分支最常见），快进后直接回到主干，新增 AC#10。同步中心改为「我的修改」页，芯片的下拉改称分支菜单（[D-26](../../decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页)）。处置见[改动清单](../../plans/unified-workbench-tasks.md)。AC#1～AC#3、AC#9 只改称呼。
 - 交付阶段：阶段 2，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-006](../../epics/ADMIN-EPIC-006.md)。阶段 2 的合并仍由沿用的审核界面发起；[ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md)（无需审核档的一键「合并到主干」）与 [ADMIN-US-263](ADMIN-US-263-single-screen-review-merge-checklist.md)（审核一屏完成）复用同一套落地。阶段 1（本故事交付前）计划接受一处空档：作者自己的变更请求被合并后点拉取，落入 [ADMIN-US-230](ADMIN-US-230-explicit-pull-visible.md) 的常驻提示（提示里未并入的那个主干版本就是这次合并；下一步按已合并写：在分支芯片里选「主干」回到主干，还有未推送修改时用「另存为新分支…」继续），拉取即回到主干与修改的搬迁由本故事补上。

@@ -477,10 +477,58 @@ describe('主干干净前进保留批准的持久化（ADMIN-US-264）', () => {
     const current = await prRow(bench.space, change.id);
     await merge(change.id, change.taskId, current.candidate_id);
     expect(await reviews(bench.space, change.id)).toHaveLength(1);
-    expect((await auditOf(bench.space, change.id)).at(-1)).toMatchObject({ action: 'merge', details: { result: {
+    expect((await auditOf(bench.space, change.id)).at(-1)).toMatchObject({ action: 'merge', details: { details: { result: {
       approvalPreviews: [{ originalCandidateId: original.candidate_id, mergedCandidateId: current.candidate_id }]
-    } } });
+    } } } });
     expect(() => parseCommand({ type: 'candidate', prId: change.id, expectedRevision: 0, resolutions: [],
       operationId: 'fake-base', approvalBaseId: original.candidate_id })).toThrow();
   });
+});
+
+it('沿用的批准不能跳过授权代次、必须处理讨论与退回修改（ADMIN-US-264 AC#4）', async () => {
+  const admin = person('admin');
+  const author = person('author');
+  const reviewer = person('reviewer');
+  const blocker = person('blocker');
+  const bench = await workbench(admin, [
+    [author, rolePresets.editor], [reviewer, rolePresets.reviewer], [blocker, rolePresets.reviewer]
+  ]);
+  const stages = [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }];
+  await bench.op(admin, { type: 'policy', stages, keepApprovals: true, expectedVersion: 1 });
+  const change = await submitted(bench, author, '这条分支的改动');
+  await bench.op(reviewer, await conclusion(bench, reviewer, change.id));
+  const first = (await prRow(bench.space, change.id)).candidate_id;
+  const unrelated = await submitted(bench, author, '无关记录的改动');
+  await bench.op(reviewer, await conclusion(bench, reviewer, unrelated.id));
+  const other = await prRow(bench.space, unrelated.id);
+  await bench.op(admin, { type: 'merge', prId: unrelated.id, candidateId: other.candidate_id,
+    expectedSource: await branchHead(bench.space, unrelated.taskId), expectedTarget: await mainHead(bench.space) });
+  const stale = await prRow(bench.space, change.id);
+  await bench.op(admin, { type: 'candidate', prId: change.id, expectedRevision: stale.revision, resolutions: [] });
+  const candidateId = (await prRow(bench.space, change.id)).candidate_id;
+  expect((await one<{ approval_base_id: string }>(
+    'SELECT approval_base_id FROM admin_private.candidates WHERE team_id = $1 AND app_id = $2 AND id = $3',
+    [...scoped(bench.space), candidateId]
+  )).approval_base_id).toBe(first);
+  const head = await mainHead(bench.space);
+  const merge = { type: 'merge', prId: change.id, candidateId,
+    expectedSource: await branchHead(bench.space, change.taskId), expectedTarget: head };
+  const generation = async () => (await one<{ generation: number }>(
+    'SELECT generation FROM admin_private.memberships WHERE team_id = $1 AND app_id = $2 AND user_id = $3',
+    [...scoped(bench.space), reviewer.id]
+  )).generation;
+  await bench.op(admin, { type: 'member', userId: reviewer.id, permissions: ['read'], active: true, expectedGeneration: await generation() });
+  expect((await rejection(bench.op(admin, merge))).code).toBe('approval');
+  await bench.op(admin, { type: 'member', userId: reviewer.id, permissions: rolePresets.reviewer, active: true, expectedGeneration: await generation() });
+  expect((await rejection(bench.op(admin, merge))).code).toBe('approval');
+  await bench.op(reviewer, { ...await conclusion(bench, reviewer, change.id), expectedRevision: 1 });
+
+  await bench.op(blocker, { ...await conclusion(bench, blocker, change.id), decision: 'request_changes', reason: '还需要修改' });
+  expect((await rejection(bench.op(admin, merge))).code).toBe('review');
+  await bench.op(blocker, { ...await conclusion(bench, blocker, change.id), expectedRevision: 1 });
+  const threadId = randomUUID();
+  await bench.op(blocker, { type: 'thread', id: threadId, prId: change.id, candidateId, recordId: null,
+    field: null, body: '需要先确认', required: true, mentions: [] });
+  expect((await rejection(bench.op(admin, merge))).code).toBe('thread');
+  expect(await mainHead(bench.space)).toBe(head);
 });

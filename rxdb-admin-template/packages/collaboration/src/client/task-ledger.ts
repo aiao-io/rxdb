@@ -711,6 +711,7 @@ const leftKey = (userId: string) => `admin-collaboration-left-v1:${JSON.stringif
 export interface CachedProtection {
   readonly version: number;
   readonly stages: readonly Stage[];
+  readonly keepApprovals?: boolean;
   readonly readAt: number;
 }
 /**

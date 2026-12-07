@@ -5,7 +5,7 @@ status: Done
 priority: Medium
 epic: ADMIN-EPIC-010
 created: 2026-11-29
-updated: 2026-12-06
+updated: 2026-12-07
 tags: [admin, workbench, local-first, decommission, collaboration]
 dependsOn:
   [
@@ -34,6 +34,7 @@ capabilities: []
 ## 背景
 
 - **D-29 改写（2026-12-06）**：[D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 3 项拍板：产品还没上线，删去旧本机数据的过渡窗口与旧备份的处置；本机工作台库仍按 D-25 第 6 项的顺序下线，前置改为 [ADMIN-US-246](ADMIN-US-246-entity-space-declaration-schema-rollout.md)、[ADMIN-US-247](ADMIN-US-247-team-space-search-dashboard.md) 交付，以及 [ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md) 收窄后的两项（未推送修改的可读导出、从云端重建）；下线时旧库照旧不打开、不迁移、不删除（D-11 第 4 条），这点不变。工作台副本同样不提供从备份文件恢复（268 不再有恢复），所以：AC#8 原位改写，侧栏「备份」进入工作台的导出页（268），没有任何从文件恢复的入口，`/local/backup` 落到工作台的导出页（与 AC#3 一致），不再断言「本机库的备份被拒」与「工作台的备份照常恢复」；AC#9 里「备份恢复（由 ADMIN-US-268 在工作台上复验）」改为工作台没有备份恢复、对应旧断言作废，随本机库删除；旧本机库导出的备份文件不做任何处置，不拒绝、不提示，也不需要「被拒并写明……」这类验收。依据 D-29 与 [C13](../../collaboration-contract.md#c13多标签页写入待确认请求与本机库下线) 的「本机工作台库下线与恢复」。状态保持 ⬜，dependsOn 不变（已含 246、247、268）。
+- **实现落地（2026-12-07）**：本机工作台库已按计划下线（`/local/*` 与账号菜单入口撤下、退役模拟认证服务），AC 全部转 ✅，证据见各条。
 - **D-28 改写（2026-12-03）**：[D-28](../../decisions.md#d-28线上同步与实体页减负) 把「从本机数据导入…」随实体页改版提前删去（ADMIN-US-238、ADMIN-US-239），本故事不再负责删它；本故事处理 `/local/*` 与账号菜单的本机库入口，接着把三端应用用例切到全栈基座。产品内从备份文件恢复副本的取舍由 ADMIN-US-268 单独评估，结论已由 D-29 给出：不提供文件恢复，下线依赖 268 收窄后的导出与云端重建两项；退出时的未推送修改保护按 ADMIN-US-234 验收。
 - **D-25、D-26 改写（2026-12-01）**：改为「本机工作台库下线」。不再把旧本机数据搬入个人空间（[ADMIN-US-266](ADMIN-US-266-personal-space.md) 不交付），旧数据不迁移，按 D-11 第 4 条对旧设备共用库的做法不打开、不迁移、不删除；原来的引导卡、预览导入、只读保留与清除都取消，对应的 AC 原位改写成反向断言。以 [ADMIN-US-246](ADMIN-US-246-entity-space-declaration-schema-rollout.md)、[ADMIN-US-247](ADMIN-US-247-team-space-search-dashboard.md)、[ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md) 交付为前提（D-25 第 6 项，阶段 0 的 V8、V9 已通过），不再需要产品负责人单独确认，也不是价值待证，删去解锁条件；dependsOn 去掉 266、加上 268。下线时删去本机库子树 `/local/…` 与账号菜单里的本机数据入口，不再保留「仅本机」实体的入口（下线之后没有仅本机的实体，246 的启动期校验已不接受）；三端应用用例改跑 ADMIN-US-225 的全栈基座，D-10 第 5 条的模拟认证服务退役。依据 [D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干)、[D-26](../../decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页)、[C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)，处置见[改动清单](../../plans/unified-workbench-tasks.md)。
 - 交付阶段：阶段 8（[统一工作台改动清单](../../plans/unified-workbench-tasks.md)「实施顺序」第 7 步）；归属 [ADMIN-EPIC-010](../../epics/ADMIN-EPIC-010.md)。开工前提：ADMIN-US-246（实体接入工作台，planning 成为工作台实体）、ADMIN-US-247（工作台的搜索、概览与命令面板）、ADMIN-US-268（工作台的导出与云端重建）都已交付；任一条未交付时不开工，本机库与它的入口保持现状。

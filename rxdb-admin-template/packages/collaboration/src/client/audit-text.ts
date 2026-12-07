@@ -337,7 +337,19 @@ function lapsedSentence(event: Audit, context: AuditContext, values: Record<stri
 /** 合并：普通合并、批准并合并，或批准到位时按开启者的自动合并（ADMIN-US-263，结果的 `trigger` 与合并人）。 */
 function mergeSentence(event: Audit, context: AuditContext): AuditRendered {
   const values = { v0: prOf(event, context) };
-  const trigger = textOf(resultOf(event), 'trigger');
+  const result = resultOf(event);
+  const previews = result?.['approvalPreviews'];
+  const merged = textOf(result, 'candidateId');
+  const carried = Array.isArray(previews) ? previews.flatMap(preview => {
+    const original = textOf(preview, 'originalCandidateId');
+    return original && original !== merged ? [original] : [];
+  }) : [];
+  if (merged && carried.length) return said('沿用预览 {v1} 上的批准，以预览 {v2} 合并变更请求 {v0}', {
+    ...values,
+    v1: { text: [...new Set(carried)].map(shortId).join(tx('、')), user: false },
+    v2: { text: shortId(merged), user: false }
+  });
+  const trigger = textOf(result, 'trigger');
   if (trigger === 'approve_merge') return said('批准并合并了变更请求 {v0}', values);
   if (trigger !== 'auto_merge') return said('把变更请求 {v0} 合并到主干', values);
   const by = personValue(context, textOf(resultOf(event), 'mergedBy'), null);
@@ -455,6 +467,10 @@ export const auditRegistry: Readonly<Record<AuditAction, AuditEntryText>> = Obje
     const result = resultOf(event);
     const to = levelValue(textOf(result, 'to')) ?? stagesValue(event.details['stages']);
     const change = to ? { from: levelValue(textOf(result, 'from')), to } : undefined;
+    if (result?.['keepApprovals'] === true && result['previousKeepApprovals'] === false)
+      return said('修改了主干保护，并开启保留批准', {}, change);
+    if (result?.['keepApprovals'] === false && result['previousKeepApprovals'] === true)
+      return said('修改了主干保护，并关闭保留批准', {}, change);
     return said('修改了主干保护', {}, change);
   }),
   schema: workbench(event => {

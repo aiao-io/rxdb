@@ -1,12 +1,14 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { diffRecords } from '../../src/changes.js';
+import { shortId } from '../../src/client/format.js';
 import type { Stage } from '../../src/model.js';
 import { fixtures, roleFixture, type RoleFixture } from '../fixtures.js';
 import {
   accountContext,
   act,
   api,
+  bilingual,
   enterWorkbench,
   exchangeCommit,
   expectForbidden,
@@ -21,6 +23,7 @@ import {
   scope,
   secondTab,
   state,
+  t,
   type Fixture
 } from '../support/index.js';
 
@@ -861,4 +864,72 @@ test('可信初始化的初始档：不指定时为需要审核（一个阶段�
     { details: { actorId: none.accounts.admin.id, from: 'none', to: 'review', policyVersion: 2 } }
   ]);
   await editorSide.context.close();
+});
+
+
+test('保留批准开关默认关闭，保存后入策略与审计，无需审核时自动关闭（ADMIN-US-264 AC#1）', bilingual, async ({ page }) => {
+  const fixture = await roleFixture(page.request);
+  await login(page, fixture.accounts.admin);
+  await openProtection(page);
+  const toggle = page.getByTestId('keep-approvals-toggle');
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  const save = async (revisionNumber: number, enabled: boolean) => {
+    await saveButton(page).click();
+    const dialog = page.getByTestId('settings-confirm');
+    await expect(dialog.locator('[data-effect="keep-approvals"]')).toContainText(
+      t(enabled ? '保存后开启保留已有批准' : '保存后关闭保留已有批准')
+    );
+    await dialog.getByTestId('settings-confirm-submit').click();
+    await expect(revision(page)).toHaveText(t('修订 {v0}', { v0: revisionNumber }), { timeout: 30_000 });
+  };
+  await save(2, true);
+  await expect(toggle).toBeChecked();
+  const persisted = async () => (await rows<{ policy_keep_approvals: boolean }>(
+    page, fixture, `admin_workspaces?${scope(fixture.workbench)}&select=policy_keep_approvals`
+  ))[0].policy_keep_approvals;
+  expect(await persisted()).toBe(true);
+  await openView(page, '审计');
+  await expect(page.getByText(t('修改了主干保护，并开启保留批准'))).toBeVisible();
+  await openProtection(page);
+  await radio(page, 'none').check();
+  await expect(toggle).toBeDisabled();
+  await expect(toggle).not.toBeChecked();
+  await save(3, false);
+  expect(await persisted()).toBe(false);
+});
+
+test('主干前进沿用批准并列出原先预览，合并时审计可追溯（ADMIN-US-264 AC#2）', bilingual, async ({ page, browser, baseURL }) => {
+  const fixture = await roleFixture(page.request);
+  await login(page, fixture.accounts.admin);
+  await enterWorkbench(page);
+  await act(page, fixture.workbench, { type: 'policy', keepApprovals: true, stages: [reviewStage], expectedVersion: 1 });
+  const editor = await accountContext(browser, baseURL, fixture.accounts.editor);
+  const reviewer = await accountContext(browser, baseURL, fixture.accounts.reviewer);
+  try {
+    const author = { page: editor.page, id: fixture.accounts.editor.id };
+    const original = await openRequest(author, fixture, '先批准的记录');
+    await openPr(reviewer.page, /先批准的记录/);
+    await expect(reviewer.page.getByTestId('approval-retention-note')).toBeVisible();
+    await reviewer.page.getByTestId('pr-approve').click();
+    await expect(reviewer.page.getByTestId('pr-stage').first()).toHaveAttribute('data-complete', 'true');
+    const other = await openRequest(author, fixture, '对无关记录的修改');
+    await act(reviewer.page, fixture.workbench, approval(other));
+    await act(page, fixture.workbench, merging(other));
+    const refreshed = await regenerate(author, fixture, original);
+    await reviewer.page.reload();
+    await enterWorkbench(reviewer.page);
+    const carried = reviewer.page.getByTestId('approval-carried');
+    await expect(carried).toHaveAttribute('data-approval-preview', original.candidateId, { timeout: 30_000 });
+    await expect(reviewer.page.getByTestId('pr-stage').first()).toHaveAttribute('data-carried', 'true');
+    await act(page, fixture.workbench, merging(refreshed));
+    expect((await statuses(page, fixture))[original.id]).toBe('merged');
+    await openView(page, '审计');
+    await expect(page.getByText(t('沿用预览 {v1} 上的批准，以预览 {v2} 合并变更请求 {v0}', {
+      v0: original.title, v1: shortId(original.candidateId), v2: shortId(refreshed.candidateId)
+    }))).toBeVisible();
+  } finally {
+    await reviewer.context.close();
+    await editor.context.close();
+  }
 });

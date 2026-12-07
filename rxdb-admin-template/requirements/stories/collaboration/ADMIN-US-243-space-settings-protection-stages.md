@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-007
 created: 2026-11-29
-updated: 2026-12-06
+updated: 2026-12-07
 tags: [admin, workbench, settings, policy, approval, collaboration]
 dependsOn: [ADMIN-US-216, ADMIN-US-233, ADMIN-US-237, ADMIN-US-241, ADMIN-US-242]
 capabilities: []
@@ -22,6 +22,7 @@ capabilities: []
 ## 背景
 
 - **评审改写（2026-12-06）**：[需求深度评审](../../plans/requirements-review-2026-12-06.md)指出，AC#3 要求有手动重新生成合并预览的入口，实际用例已随 [ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md) 改走「打开即重算」，且没有覆盖全部过期停用提示；262 AC#6 验的是主干前进，不能代替策略变化的证据。AC#3 原位改写，按 262 AC#6 的机制写：改档后列表与页面显示「预览待刷新」，批准与合并在变更请求页上停用并写明原因，有权的成员打开即重算、只读成员打开不触发、同时打开只产生一份新预览，旧批准不计入新预览，针对旧预览的直接调用被服务端拒绝；编号与状态（⚠️）不变，证据写明还差什么。
+- **实现落地（2026-12-07）**：AC#3 已按 262 AC#6 的机制交付并转 ✅，证据见各条。
 - **D-25、D-26 改写（2026-12-01）**：标题由「空间设置：主干保护与审批阶段配置」改为「主干保护：三档与审批阶段配置」。没有空间与空间设置页，本故事交付侧栏「设置」组的「主干保护」页（`/protection`）；主干保护是工作台的属性，三档改为无需审核（零个审批阶段）、需要审核、多级审批，直接推送取消（[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干)、[C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)「主干保护与一键合并」）。默认档由可信初始化给出，缺省为需要审核；创建向导的按人数预选、空间改名与归档的分区、个人空间固定为直接推送都随空间取消。原来直接推送的 AC 改写为无需审核下的同一行为或反向断言。页面的地址与菜单项按 [D-26](../../decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页) 与[改动清单](../../plans/unified-workbench-tasks.md)的信息架构。
 - 交付阶段：阶段 3，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。排在同阶段的 [ADMIN-US-242](ADMIN-US-242-role-based-visibility.md)（功能权限表、菜单过滤与路由的门）与 [ADMIN-US-233](ADMIN-US-233-permission-change-feedback.md)（通知表的类别与详情两列）之后。「无需审核」一档的效果是变更请求不需要批准、由有合并权的成员合并；[ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md) 交付之后，同时有编辑权与合并权的所有者还可以一键把自己已推送的分支合并到主干。档名始终不变，说明文字随 262 改写一次，见技术笔记「文案」。
 - 承接的旧验收：ADMIN-US-216 AC#4（策略呈现为三档保护）。「当前适用的策略进入合并预览，旧策略下的结果不能授权新的合并」这一服务端语义保留；界面由「审批策略 v N」改为三档主干保护加策略修订号。旧故事保持 Done 留档，本故事交付时在该 AC 旁注明接替关系。

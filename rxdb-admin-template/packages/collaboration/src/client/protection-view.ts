@@ -138,6 +138,8 @@ interface ProtectionDraft {
   readonly scope: string;
   readonly base: number;
   readonly baseStages: readonly Stage[];
+  readonly baseKeepApprovals: boolean;
+  keepApprovals: boolean;
   /** 所基于的阶段配置的规范化 JSON：要保存的配置与它相同即没有改动 */
   readonly original: string;
   level: ProtectionLevel;
@@ -151,7 +153,8 @@ const scopeOf = (controller: CollaborationController) =>
 /** 保存时要发出的阶段：多级审批用表单里的阶段，另外两档用规范形态。 */
 const savedStages = (draft: ProtectionDraft): Stage[] =>
   draft.level === 'staged' ? draft.stages : stagesFor(draft.level);
-const isDirty = (draft: ProtectionDraft) => canonical(savedStages(draft)) !== draft.original;
+const isDirty = (draft: ProtectionDraft) =>
+  canonical(savedStages(draft)) !== draft.original || draft.keepApprovals !== draft.baseKeepApprovals;
 
 /** 以当前策略为基准的新草稿：改选多级审批时以当前阶段配置为起点，当前是无需审核则以需要审核的规范阶段为起点。 */
 function freshDraft(scope: string, policy: Policy): ProtectionDraft {
@@ -160,6 +163,8 @@ function freshDraft(scope: string, policy: Policy): ProtectionDraft {
     scope,
     base: policy.version,
     baseStages: structuredClone(policy.stages),
+    baseKeepApprovals: policy.keepApprovals === true,
+    keepApprovals: policy.keepApprovals === true,
     original: canonical(policy.stages),
     level,
     stages: level === 'none' ? stagesFor('review') : structuredClone(policy.stages),
@@ -230,6 +235,14 @@ function protectionContent(host: SectionHost): HTMLElement[] {
       extra: level => (level === 'review' && ctx.draft.level === 'review' ? reviewerHint(ctx) : [])
     }),
     ...stageEditor(ctx),
+    keepApprovalsToggle(
+      ctx.draft.keepApprovals,
+      ctx.draft.level === 'none' ? null : checked => {
+        ctx.draft.keepApprovals = checked;
+        refresh(ctx);
+      },
+      ctx.draft.level === 'none' ? '无需审核时不保留批准' : undefined
+    ),
     saveBar(ctx)
   ];
   refresh(ctx);
@@ -268,6 +281,27 @@ function staleNotice(ctx: Context): HTMLElement[] {
   const notice = alert(body, 'warning');
   notice.dataset['testid'] = 'settings-stale';
   return [notice];
+}
+
+/** 主干前进时保留批准的设置。切换时与审批阶段一起进入草稿。 */
+function keepApprovalsToggle(
+  checked: boolean, change: ((checked: boolean) => void) | null, disabledReason?: string
+): HTMLElement {
+  const input = element('input', '', 'toggle toggle-sm');
+  input.type = 'checkbox';
+  input.checked = checked;
+  input.disabled = change === null;
+  input.dataset['testid'] = 'keep-approvals-toggle';
+  input.dataset['focusKey'] = 'keep-approvals';
+  const help = element('p', disabledReason ?? '主干前进后，修改与冲突选择均相同时可沿用批准。审核时看到的主干可能与合并时不同', 'text-sm text-base-content/70');
+  help.id = 'keep-approvals-help';
+  input.setAttribute('aria-describedby', help.id);
+  if (change) input.addEventListener('change', () => change(input.checked));
+  const label = element('label', '', 'flex items-center gap-2 text-sm font-semibold');
+  label.append(input, element('span', '主干前进但没有冲突时保留已有批准'));
+  const section = element('div', '', 'space-y-2');
+  section.append(label, help);
+  return section;
 }
 
 /** 三档单选的交互：在线时选中即换档；离线时 `choose` 为 null，单选保留焦点、读出原因、不能改选。 */
@@ -327,6 +361,7 @@ function levelOption(level: ProtectionLevel, checked: boolean, options: LevelGro
 /** 换档：只改草稿里的选择，整块重绘（多级审批时展开阶段配置）。 */
 function choose(ctx: Context, level: ProtectionLevel): void {
   ctx.draft.level = level;
+  if (level === 'none') ctx.draft.keepApprovals = false;
   ctx.redraw(`level-${level}`);
 }
 
@@ -759,6 +794,8 @@ function confirmLines(draft: ProtectionDraft, stages: Stage[], count: number): H
         )
       )
     );
+  if (draft.keepApprovals !== draft.baseKeepApprovals)
+    lines.push(effect('keep-approvals', tx(draft.keepApprovals ? '保存后开启保留已有批准' : '保存后关闭保留已有批准')));
   const requests = effect(
     'requests',
     count ?
@@ -775,6 +812,7 @@ function confirmLines(draft: ProtectionDraft, stages: Stage[], count: number): H
 /** 保存前的确认框（`settings-confirm`）：确认才发命令。 */
 function openConfirm(ctx: Context, count: number): void {
   const stages = structuredClone(savedStages(ctx.draft));
+  const keepApprovals = ctx.draft.keepApprovals;
   const { dialog, box, close } = modal('保存主干保护', { icon: 'shield-check' });
   dialog.dataset['testid'] = 'settings-confirm';
   const list = element('ul', '', 'list-disc space-y-2 ps-5 text-sm');
@@ -785,7 +823,7 @@ function openConfirm(ctx: Context, count: number): void {
     '确认保存',
     () => {
       close();
-      return ctx.perform(() => save(ctx, stages));
+      return ctx.perform(() => save(ctx, stages, keepApprovals));
     },
     false,
     { tone: 'primary' }
@@ -799,11 +837,14 @@ function openConfirm(ctx: Context, count: number): void {
  * 按草稿所基于的修订号发 `policy` 命令。成功后草稿作废，按（已重读的）新策略重建；别人先保存了（`stale`）时不覆盖：
  * 重读工作台，保留没保存的输入，页面提示保存被拒并给出「载入最新」。其余失败原样抛出，交给执行入口提示。
  */
-async function save(ctx: Context, stages: Stage[]): Promise<void> {
+async function save(ctx: Context, stages: Stage[], keepApprovals: boolean): Promise<void> {
   const level = ctx.draft.level;
   const original = canonical(stages);
   try {
-    await ctx.controller.run({ type: 'policy', stages, expectedVersion: ctx.draft.base });
+    await ctx.controller.run({
+      type: 'policy', stages, expectedVersion: ctx.draft.base,
+      ...(keepApprovals !== ctx.draft.baseKeepApprovals && { keepApprovals })
+    });
   } catch (error) {
     if (!(error instanceof CollaborationError) || error.code !== 'stale') throw error;
     ctx.draft.rejected = true;
@@ -812,13 +853,14 @@ async function save(ctx: Context, stages: Stage[]): Promise<void> {
     return;
   }
   if (drafts.get(ctx.controller) === ctx.draft) {
-    if (ctx.draft.level === level && canonical(savedStages(ctx.draft)) === original) {
+    if (ctx.draft.level === level && ctx.draft.keepApprovals === keepApprovals && canonical(savedStages(ctx.draft)) === original) {
       drafts.delete(ctx.controller);
     } else {
       drafts.set(ctx.controller, {
         ...ctx.draft,
         base: ctx.draft.base + 1,
         baseStages: stages,
+        baseKeepApprovals: keepApprovals,
         original,
         rejected: false
       });
@@ -864,6 +906,7 @@ function offlineContent(controller: CollaborationController): HTMLElement[] {
     reason,
     levelGroup(level, { choose: null, reasonId: reason.id, extra: () => [] }),
     ...(level === 'staged' ? [stageSummary(cached.stages)] : []),
+    keepApprovalsToggle(cached.keepApprovals === true, null, offlineReason),
     save
   ];
 }

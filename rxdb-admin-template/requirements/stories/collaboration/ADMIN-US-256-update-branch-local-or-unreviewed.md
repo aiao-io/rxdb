@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-008
 created: 2026-11-29
-updated: 2026-12-06
+updated: 2026-12-07
 tags: [admin, branch, merge, conflict, collaboration]
 dependsOn: [ADMIN-US-226, ADMIN-US-230, ADMIN-US-232, ADMIN-US-235, ADMIN-US-255, ADMIN-US-242]
 capabilities: [rxdb:US-306, rxdb:US-319, rxdb:US-314, rxdb:US-308]
@@ -22,6 +22,7 @@ capabilities: [rxdb:US-306, rxdb:US-319, rxdb:US-314, rxdb:US-308]
 ## 背景
 
 - **D-29 改写（2026-12-06）**：待确认请求不再停用命令（[D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 2 项，[C13](../../collaboration-contract.md#待确认请求不停用命令)）。更新分支与待确认请求的交互改为：结果不确定的推送、接替登记等不再停用更新分支，停用原因 `pending-request` 取消；更新分支与同分支的下一条云端命令发出之前，先按原幂等键核对上一条，已生效的按成功处理（接替登记按 `adoptSuccession()` 改指到接替分支，条目消失），没生效的写明服务端没有收到、新分支与版本留在本机、可以再更新一次；对已被接替的分支再更新由服务端按状态拒绝。AC#5（更新结果不确定）与 AC#6（更新做不成时的停用情形）原位改写，现有实现与用例仍按旧口径停用，两条退回 ⚠️，差什么见验收证据；AC#4 的单测里「被待确认请求拦下」的细节同样按旧口径，不影响它表格里的预期结果；技术笔记里「声明为会拦同分支命令」的几处同步改写；同批去掉已取消的停用原因 `restore-unreconciled`（D-29 第 3 项，工作台副本不提供从备份文件恢复）。
+- **D-29 落地（2026-12-07）**：实现与用例已按新口径交付，AC#5、AC#6 已转 ✅，证据见各条。
 - 交付阶段：阶段 4，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)。与 [ADMIN-US-255](ADMIN-US-255-readable-diff-conflict-resolution.md) 同批交付；[ADMIN-US-257](ADMIN-US-257-succeed-reviewed-branch-with-trace.md)、[ADMIN-US-261](ADMIN-US-261-direct-push-to-main.md) 以本故事为前置。
 - 现状：分支没有办法跟上主干。服务端的分支起点登记后不变（协作包 `rxdb-admin-template/packages/collaboration/src/`，本节路径同此前缀；`server/tasks.ts` 的 `task` 命令写 `base: state.head`，`server/state-changes.ts` 的 `taskChanges()` 只放行头的变化）；客户端没有任何把主干新版本并进分支的动作，主干前进只在生成合并预览时以冲突的形式暴露（`client/pr-view.ts` 的 `previewControls()`）。[ADMIN-US-230](ADMIN-US-230-explicit-pull-visible.md) 交付后，拉取在以下情况只给常驻提示：分支已推送（含审核中），有已存成、未上传的版本，与主干新版本有同字段冲突，或自动带入的重放被本机拒绝；提示只说明合并时这些主干版本会在合并预览里一并并入，没有让分支现在就跟上的出路。
 - 做法是「接替」，不在原分支上原地合并（[D-14～D-24](../../decisions.md#d-14单一数据通道) 中的 D-20；[共享契约的下一版规则](../../collaboration-contract.md#下一版规则)中 C09 的接替）。以最新主干为起点建一条新分支，把原分支的净变更重放上去，同字段冲突由所有者逐项选择。仅在此设备的分支全程在本机完成；已推送的分支由服务端登记接替关系：新分支继承名称与所有者，原分支变为「已被接替」、只读留档。版本的形状因此不变：分支上的版本仍只有一个父版本，主干上的合并版本仍必带合并预览（迁移 `202611180002_exchange_commits.sql` 的 `commits_exchange_shape`）；分支登记表仍只追加。

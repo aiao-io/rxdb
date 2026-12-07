@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29
-updated: 2026-12-06
+updated: 2026-12-07
 tags: [admin, sync, shell, a11y, angular, react, vue]
 dependsOn: [ADMIN-US-221, ADMIN-US-223, ADMIN-US-224, ADMIN-US-225]
 capabilities: [rxdb:US-306, rxdb:US-237, rxdb:US-029]
@@ -22,6 +22,7 @@ capabilities: [rxdb:US-306, rxdb:US-237, rxdb:US-029]
 ## 背景
 
 - **D-29 改写（2026-12-06）**：待确认请求不再停用命令（[D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 2 项，[C13](../../collaboration-contract.md#待确认请求不停用命令)）：停用原因 `pending-request` 取消，停用原因表里本故事的情形由九种减为八种，追加表与次序里的相关处同步删去。AC#4 的「当前分支有结果不确定的请求」一种改成反向情形：此时同步按钮与「我的修改」页底部的推送都不停用，发出之前先按原幂等键核对上一条（核对由 [ADMIN-US-232](ADMIN-US-232-needs-attention-divergence-uncertain-session.md) AC#15 验收）。AC#4 仍是 ⚠️：浏览器层原有的两条「结果不确定」用例按旧口径断言停用，要改成断言不停用，差什么见验收证据。同批按 D-29 第 3 项（工作台副本不提供从备份文件恢复，[C13](../../collaboration-contract.md#本机工作台库下线与恢复)「本机工作台库下线与恢复」）取消停用原因 `restore-unreconciled`，并把 [ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md)（收窄为导出与云端重建）的 testid 登记与旧标题改到现行说法。
+- **D-29 落地（2026-12-07）**：浏览器层两条「结果不确定」用例已改断言不停用，AC#4 转 ✅，证据见各条。
 - **D-25、D-26 改写（2026-12-01）**：顶栏只留全局入口（[D-26](../../decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页) 第 1、2 项）：模板默认偏好收起语言、时区、主题、全屏、刷新、锁屏六个平台部件，账号只显示头像，邮箱在可访问名称、悬停提示与下拉里。「拉取」「推送」两个按钮与同步中心开关合成一个同步按钮 `sync-action`，照 GitHub Desktop 先拉取后推送（第 3 项）：进行中 → 离线或会话过期 → 当前分支分叉 → 有待拉取时「拉取 ↓M」（同时显示 ↑N）→ 只有未推送时「推送 ↑N」→ 都没有时「已是最新」，下拉里只有「检查更新」；折叠级别取消，窄屏只是按钮变紧凑。同步中心改为「我的修改」页（ADMIN-US-231），条件主动作放「我的修改」页与分支菜单，都不进顶栏。状态标识在平台状态栏插槽交付后移到底部状态栏，交付前留在顶栏。没有空间与切换器（[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干)），位置标识 `shell-location` 取消，本机库页面顶部的常驻横幅由 ADMIN-US-237 登记（暂定 `local-data-banner`）。AC#1～AC#4、AC#6～AC#10 按此改写，新增 AC#11（判定顺序）、AC#12（检查更新）；规则见 [C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)，标识与顺序见[改动清单](../../plans/unified-workbench-tasks.md)。代码标识（`useSpaceAccess`、快照键 `space`、`enterSpace` 等）不随界面词改名，同 ADMIN-US-228 的口径。
 - 交付阶段：阶段 1，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-006](../../epics/ADMIN-EPIC-006.md)。不承接旧验收；它是 ADMIN-US-229、ADMIN-US-230、ADMIN-US-231、ADMIN-US-232、ADMIN-US-237、ADMIN-US-249 的共同前置。
 - 现状：同步入口只在协作页里。[`mountCollaboration`](../../../packages/collaboration/src/client/mount.ts) 在页面挂载时新建 `CollaborationController`，页面卸载即释放；「同步」「拉取远端版本」在任务状态条（`task-view.ts`（D-28 随实体页上方的旧面板删除）），在线 / 离线标识与「刷新团队状态」在协作页页头（[chrome.ts](../../../packages/collaboration/src/client/chrome.ts)）。离开 `/collaboration` 后，外壳上看不到有没有未推送的修改、是否在线、上一次结果如何。

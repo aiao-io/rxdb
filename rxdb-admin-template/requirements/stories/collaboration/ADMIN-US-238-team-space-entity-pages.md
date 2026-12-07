@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-007
 created: 2026-11-29
-updated: 2026-12-06
+updated: 2026-12-07
 tags: [admin, workbench, entity, working-tree, collaboration]
 dependsOn: [ADMIN-US-224, ADMIN-US-226, ADMIN-US-237]
 capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306, rxdb:US-546]
@@ -22,6 +22,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306, rxdb:US-546]
 ## 背景
 
 - **平台前置补记（2026-12-06）**：[需求深度评审](../../plans/requirements-review-2026-12-06.md)指出，AC#3 的「只用键盘打开详情」被记为平台缺口，却没有进入依赖治理：根需求里没有对应故事，本故事的平台能力引用里也没有这一前置。现已立项为根 [US-546](../../../../requirements/stories/domain/US-546-entity-list-row-actions-keyboard.md)（EntityList 行内操作的键盘入口），登记进 [ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口表第 25 行，`capabilities` 加入 `rxdb:US-546`。产品已定不在产品侧做替代实现；AC 与状态不变，AC#3 保持 ⚠️，等 US-546 交付、三端用例补上键盘打开详情之后再转通过。
+- **US-546 落地（2026-12-07）**：根 US-546 已交付，三端用例已补「只读成员与审核者只用键盘走一遍……（AC#3）」，AC#3 转 ✅。
 - **D-28 改写（2026-12-03）**：[D-28](../../decisions.md#d-28线上同步与实体页减负) 撤下实体页上方的旧「工作台」面板（`mount.ts`、`chrome.ts` 在实体路由上渲染的页头、离线状态、上下文条、落后提示与分支操作条），以 `/entities/assets/Asset` 为代表验收：同步走顶栏同步组，上下文条、落后说明与「另存为新分支…」进分支菜单，待处理事项在「我的修改」页，离线状态在「我的修改」页与其他分区的页头；实体页上方只在出现时才有邀请的落地卡片、首次保存的说明、「有未保存的输入」与历史恢复的说明，都没有时整块不占位。「从本机数据导入…」随之移除（AC#6 改为移除回归）。在线人数进顶栏是 ADMIN-US-265 的候选，在此之前在线成员在变更请求等分区的页头里。
 - **D-25、D-26 改写（2026-12-01）**：[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 废除空间，团队数据就是一个部署里唯一的共享工作台。本故事由「团队空间的实体页」改为「工作台的实体页」：实体页、只读说明、未保存拦截、按记录标识筛选与记录清单保留，地址随 [ADMIN-US-237](ADMIN-US-237-space-switcher-routes-restore.md) 改到站点根（`/entities/:namespace/:name`），本机数据的实体页移到 `/local/entities/…`；「从本机数据导入…」保留到本机库下线（[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md)）；实体列表的行上不做新增、修改、删除标记，未推送的记录在「我的修改」页查看（[D-26](../../decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页)）；只读说明里「空间已归档」的写法随 ADMIN-US-271 不交付而删去。规则见 [C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)，处置见[改动清单](../../plans/unified-workbench-tasks.md)。AC 只改称呼，编号与状态不变；路由改到站点根之后，证据里的用例改用新地址复验。
 - 交付阶段：阶段 1，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。与 [ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md)、[ADMIN-US-250](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) 同批交付。

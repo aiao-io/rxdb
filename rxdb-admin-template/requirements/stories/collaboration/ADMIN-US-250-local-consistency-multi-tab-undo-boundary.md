@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-008
 created: 2026-11-29
-updated: 2026-12-06
+updated: 2026-12-07
 tags: [admin, branch, multi-tab, undo, web-locks, collaboration]
 dependsOn: [ADMIN-US-226, ADMIN-US-249]
 capabilities: [rxdb:US-306, rxdb:US-308, rxdb:US-302, rxdb:US-333, rxdb:US-547]
@@ -22,6 +22,7 @@ capabilities: [rxdb:US-306, rxdb:US-308, rxdb:US-302, rxdb:US-333, rxdb:US-547]
 ## 背景
 
 - **D-29 改写（2026-12-06）**：[D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 1 项与 [C13](../../collaboration-contract.md#c13多标签页写入待确认请求与本机库下线)「多标签页写入」：多标签页照常并行编辑，写入只落在预期的位置；不再允许正常保存误落本机主干镜像、事后发现再搬走（那等于让用户替系统纠错），也不降级为同一时刻只有一个标签页可编辑。AC#8、AC#9、AC#15 原位改写并转 ⚠️，表尾新增 AC#16：AC#8 用测试注入点把乙的保存停在落库边界，与拉取、切换分支、往返切换交错，逐分支读实际记录核对落点；AC#9 绕过界面在受控时刻直接写入，每次要么落在预期分支、要么被前置条件拒绝，不再以「事后被发现」为通过条件；AC#15 要求三端运行含 AC#8、AC#9、AC#16 的同一份可控时序用例；AC#16 验同一分支两个标签页同时编辑（不同记录各自成功，同一记录的不同字段能安全合并时自动合并，同一字段改成不同的值是冲突）。落库边界内的核对由平台提供：根 [US-333](../../../../requirements/stories/collaboration/US-333-write-preconditions-expected-branch-record-baseline.md)（预期分支与记录基线的写入前置条件）与根 [US-547](../../../../requirements/stories/domain/US-547-entity-form-write-conflict.md)（实体表单的写入冲突）是本故事的发布前置，交付之前这四条不转 ✅；[US-332](../../../../requirements/stories/collaboration/US-332-import-into-inactive-branch-or-branch-write-guard.md) 相关但不是前置。原 AC#8 里「落到镜像被发现、经搬到新分支搬走、再拉取一次仍成功」的断言删去：搬运与恢复拉取归 [ADMIN-US-236](ADMIN-US-236-local-copy-self-check-repair.md) AC#2、AC#8，它只处理已经存在的异常副本；另一台设备先推进同一条云端分支归 [ADMIN-US-229](ADMIN-US-229-explicit-push.md) AC#6。AC#8、AC#9 的旧随机多轮用例与根因分析在验收证据里精简为「旧做法的记录」，不再作为放行依据。
+- **US-333 与 US-547 落地（2026-12-07）**：两条平台前置已交付并合入，AC#8、AC#9、AC#15、AC#16 已转 ✅，证据见各条。
 - **D-25 修订（2026-12-01）**：[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 废除空间，一个部署只有一个工作台，下文的「空间」读作工作台（[C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)）。没有别的空间可回：AC#7 与 `mirror-dirty` 遮罩的出路由「离开此空间、回到空间列表」改为经遮罩上的「本机数据」按钮进入本机数据（本机库下线之前）与 ADMIN-US-236 的修复；通道消息 `leave` 之后其他标签页停在不可进入页（`space-unavailable` 的 `removed`，ADMIN-US-234）。其余规则不变，处置见[改动清单](../../plans/unified-workbench-tasks.md)。
 - **解除阻塞（2026-12-01）**：[ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V4 首轮不通过，本故事曾标 Blocked；平台按[根 US-323](../../../../requirements/stories/collaboration/US-323-switch-branch-writes-never-lost.md) 修复后复验 200 轮零丢失（[阶段 0 技术验证记录](../../plans/sync-workbench-validation-verification.md)），回到待办。V3 通过：多标签页按本故事的锁与广播交付，回执等待上限取 300 毫秒（实测往返最长约 0.1 秒）。V7 通过但需要「每次打开空间库后也清一次」：AC#11 的撤销边界按「导入、推送成功、切换分支之后清栈，并且每次打开空间库后也清一次」交付。
 - 交付阶段：阶段 1，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)。不承接旧验收。与 [ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md)、[ADMIN-US-238](ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-229](ADMIN-US-229-explicit-push.md)、[ADMIN-US-230](ADMIN-US-230-explicit-pull-visible.md) 同批交付：它们的推送、拉取与切换都在本故事的锁与遮罩里执行。

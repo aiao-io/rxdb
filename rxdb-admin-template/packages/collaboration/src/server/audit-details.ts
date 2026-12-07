@@ -70,7 +70,7 @@ export interface AuditFieldSpec<T extends AuditedCommand> {
 /** 审批阶段（主干保护的配置）：阶段标识、名称、人数、指定审核人与前置阶段。 */
 const stagePick: AuditPick = ['id', 'name', 'minimum', 'reviewers', 'after'];
 /** 主干保护：修订号与阶段配置。 */
-const policyPick: AuditPick = ['version', ['stages', stagePick]];
+const policyPick: AuditPick = ['version', ['stages', stagePick], 'keepApprovals'];
 /** 生成合并预览的结果摘要：预览、冲突数、检查数与因此重新打开的讨论。 */
 const previewPick = ['candidateId', 'conflictCount', 'checkCount', 'reopenedThreads'] as const;
 /** 分支的改名、归档、恢复与删除：结果带变更前后的名称与状态。 */
@@ -208,7 +208,7 @@ export const auditFields: { readonly [T in AuditedCommand]: AuditFieldSpec<T> } 
   // `approvals` 是合并时这条变更请求上的全部审核记录（已有的读取方用它）；谁的批准算数看 `approvedBy`
   merge: {
     command: ['prId', 'candidateId', 'expectedSource', 'expectedTarget'],
-    result: [...landedResult, 'approvals', 'approvalPreviews', 'mergedBy', 'trigger'],
+    result: [...landedResult, 'approvals', ['approvalPreviews', ['reviewId', 'originalCandidateId', 'mergedCandidateId']], 'mergedBy', 'trigger'],
     derived: (state, command) => ({ approvedBy: mergeApprovers(state, command) })
   },
   // 批准并合并（ADMIN-US-263 AC#5）：引擎按 `review` 与 `merge` 两条审计写下（`engine.ts` 的 `auditedSteps()`），这一项只在两步的白名单之外
