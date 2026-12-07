@@ -6,7 +6,7 @@
 
 产品根目录见 [rxdb-admin-template](../../README.md)。同功能版本：[Angular](../angular/README.md)（端口 4207）与 [Vue](../vue/README.md)（端口 4208）。三端共用浏览器验收场景，默认数据库与偏好存储分别隔离。
 
-工作台占用站点根下的业务路由（ADMIN-US-237），站点根落到概览 `/dashboard`（ADMIN-US-247）：统计卡按注册的实体自动派生，快捷操作里本应用的入口在 [workbench-page-settings.ts](src/app/shell/workbench-page-settings.ts)。本机工作台库已下线（ADMIN-US-267）：没有 `/local/…` 子树、本机数据的概览、搜索与备份恢复页；旧地址 `/local` 落到站点根，`/local/<段>` 落到工作台的同名页面。此设备上升级前的本机库原样留在浏览器里，不打开、不迁移、不删除，旧本机库导出的备份文件也没有恢复入口。
+工作台占用站点根下的业务路由（ADMIN-US-237），站点根落到概览 `/dashboard`（ADMIN-US-247）：统计卡按注册的实体自动派生，快捷操作里本应用的入口在 [workbench-page-settings.ts](src/app/shell/workbench-page-settings.ts)。本机工作台库已下线（ADMIN-US-267）：没有 `/local/…` 子树、本机数据的概览、搜索与备份恢复页；旧地址 `/local` 落到站点根，`/local/<段>` 落到工作台的同名页面。
 
 三端优化进度与剩余事项见 [实施清单](../../requirements/plans/nexus-template-optimization-tasks.md)，已执行结果见 [Dashboard 验收记录](../../requirements/plans/nexus-dashboard-verification.md)。
 

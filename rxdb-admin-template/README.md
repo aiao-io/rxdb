@@ -117,6 +117,6 @@ pnpm nx run rxdb-admin-template-vue:requirements-check
 
 三个应用的工作台页面使用同一个产品私有包，支持按角色邀请、在分支上修改、双设备分叉恢复、变更请求、字段讨论、合并预览审批和原子合并。登录是全局的：全局登录页、路由守卫与外壳顶栏的账号菜单（只显示头像）共用协作包的全局会话（`@rxdb-admin-template/collaboration/auth`），工作台只跟随它的身份。
 
-本机工作台库已下线（[ADMIN-US-267](requirements/stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)）：外壳不再创建、打开或探测本机库，`/local/…` 子树、账号菜单里的本机数据入口与「此设备上的数据」里的本机数据一行都已删去，每个人只面对共享工作台这一份数据。**升级说明**：本机库的旧数据不迁移——此设备上升级前的本机库（按账号派生的与 ADMIN-US-222 之前的设备共用库）原样留在浏览器里、不再打开，随用户清除站点数据一并消失；旧本机库导出的备份文件没有恢复入口（工作台不提供从备份文件恢复，D-29）。模板因此必须部署协作迁移与命令入口才能使用，最小部署面见[部署手册](deploy/README.md)。
+本机工作台库已下线（[ADMIN-US-267](requirements/stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)）：外壳不再创建、打开或探测本机库，`/local/…` 子树、账号菜单里的本机数据入口与「此设备上的数据」里的本机数据一行都已删去，每个人只面对共享工作台这一份数据。模板因此必须部署协作迁移与命令入口才能使用，最小部署面见[部署手册](deploy/README.md)。
 
 协作 API 需要 Supabase Auth 与 PostgreSQL。服务配置、迁移、可信初始化、测试入口和当前容量边界见 [协作包运行说明](packages/collaboration/README.md)，首版实现与验收的历史记录见 [协作记录](requirements/plans/collaboration-implementation.md)，现行边界以协作包运行说明为准。

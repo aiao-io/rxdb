@@ -108,7 +108,7 @@ AC 按交付阶段排列：AC#1～AC#11 属阶段 A，AC#12～AC#19 属阶段 B�
 验收证据（全部 AC 的浏览器用例已在三端、中文与英文共六个项目运行通过）：
 
 - 复验入口：`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- working-branch.spec branch-menu.spec branch-guards.spec status-bar.spec`（不带 `--project` 即三端各中英文）；单测 `pnpm nx test admin-collaboration`。
-- 位置模型与本机分支记录：`src/client/task-ledger.spec.ts`（每条分支一个键、两个标签页交错改写不互盖、旧账本不读）；`src/client/team-tasks.spec.ts` 的「位置模型」一组（主干头上建未命名工作分支、保存即得名与重名加序号、新建本机分支、记录缺失时找回、未命名记录指向不存在的分支时删除、修改清零、未登记分支第一次推送带登记信息）；`src/client/controller.spec.ts`（进入空间停在位置上、保存即得名不发命令、新建分支只在本机、修改清零、没有编辑权只停在主干）。
+- 位置模型与本机分支记录：`src/client/task-ledger.spec.ts`（每条分支一个键、两个标签页交错改写不互盖）；`src/client/team-tasks.spec.ts` 的「位置模型」一组（主干头上建未命名工作分支、保存即得名与重名加序号、新建本机分支、记录缺失时找回、未命名记录指向不存在的分支时删除、修改清零、未登记分支第一次推送带登记信息）；`src/client/controller.spec.ts`（进入空间停在位置上、保存即得名不发命令、新建分支只在本机、修改清零、没有编辑权只停在主干）。
 - 芯片与上下文条：`src/client/branch-chip.spec.ts`、`src/client/branch-context.spec.ts`、`src/client/sync-workbench.spec.ts` 的「快照的 branch」、`src/client/sync-slot.spec.ts`（芯片在同步组之前）。
 - 阶段 B、C 的单测（下拉、切换、改名、新建分支）：`src/client/branch-chip.spec.ts` 的「芯片下拉」一组；`src/client/team-tasks.spec.ts` 的改名、回到主干、带到新分支；`src/client/controller.spec.ts` 的「芯片下拉」「新建分支」。
 - 浏览器用例，位置：`packages/collaboration/e2e/shell/working-branch.spec.ts`（AC#1～AC#11、AC#20、AC#21、AC#22、AC#24、AC#25：窄屏 760 像素、改名的三种拦截、两种放弃修改、撤销、两个注入、三项修改的新建分支）；`packages/collaboration/e2e/shell/branch-menu.spec.ts`（AC#12、AC#13 四条分支与键盘切换，AC#14 取回要先拉取，AC#15 的两种情形，AC#16 五十一条分支，AC#18 推送进行中）；`packages/collaboration/e2e/shell/branch-guards.spec.ts`（AC#19 未保存输入拦截，AC#17）；`packages/collaboration/e2e/shell/status-bar.spec.ts`（AC#26 的芯片部分）。
