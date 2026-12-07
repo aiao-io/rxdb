@@ -32,7 +32,14 @@ function fromLegacy(value: unknown, owner: string): TaskEntry | undefined {
   const context = readContext(data?.['context'], owner);
   if (!data || !context) return;
   const { name, base, branchId, remoteHead, locked, verifiedAt } = data;
-  if (typeof name !== 'string' || typeof branchId !== 'string' || !branchId || !isCommitId(base) || !isCommitId(remoteHead)) return;
+  if (
+    typeof name !== 'string' ||
+    typeof branchId !== 'string' ||
+    !branchId ||
+    !isCommitId(base) ||
+    !isCommitId(remoteHead)
+  )
+    return;
   if (typeof locked !== 'boolean' || !timestamp(verifiedAt) || !Array.isArray(data['uploads'])) return;
   const uploads: PendingUpload[] = [];
   for (const value of data['uploads']) {
@@ -81,6 +88,21 @@ function parseLedger(raw: string, owner: string): TaskEntry[] | undefined {
   }
 }
 
+function verificationByScope(entries: readonly TaskEntry[]): Map<string, { locked: boolean; verifiedAt: number }> {
+  const scopes = new Map<string, { locked: boolean; verifiedAt: number }>();
+  for (const entry of entries) {
+    const key = legacyScopeKey(entry.context);
+    const known = scopes.get(key);
+    scopes.set(key, {
+      locked: (known?.locked ?? true) && entry.locked,
+      verifiedAt: Math.max(known?.verifiedAt ?? 0, entry.verifiedAt)
+    });
+  }
+  return scopes;
+}
+
+const legacyScopeKey = ({ teamId, appId }: Context) => JSON.stringify([teamId, appId]);
+
 /** 旧账本解析失败时，恢复路径只读取已打开的团队库及已验证的远端分支。 */
 export function damagedLegacyLedger(ledger: TaskLedger, userId: string): boolean {
   const raw = ledger.storage.getItem(legacyLedgerKey(userId));
@@ -103,10 +125,18 @@ export function migrateLegacyTaskLedger(ledger: TaskLedger, userId: string): voi
     ledger.storage.setItem(`${key}:damaged:${digest}`, raw);
     return;
   }
-  const expected = entries.map(entry => ledger.read(entry.context) ?? ledger.write(entry.context, current => current ?? entry));
+  const verification = verificationByScope(entries);
+  const expected = entries.map(entry => {
+    const upgraded = { ...entry, ...verification.get(legacyScopeKey(entry.context)) };
+    return ledger.read(entry.context) ?? ledger.write(entry.context, current => current ?? upgraded);
+  });
   const verified = entries.every((entry, index) => {
     const read = ledger.read(entry.context);
-    return read?.context && contextKey(read.context) === contextKey(entry.context) && JSON.stringify(read) === JSON.stringify(expected[index]);
+    return (
+      read?.context &&
+      contextKey(read.context) === contextKey(entry.context) &&
+      JSON.stringify(read) === JSON.stringify(expected[index])
+    );
   });
   if (verified && ledger.storage.getItem(key) === raw) ledger.storage.removeItem(key);
 }

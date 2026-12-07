@@ -55,6 +55,10 @@
 - `rxdb-admin-template-fullstack-e2e:e2e` 在三端中文与英文项目通过 33 项定向用例。覆盖语言切换、工作台命令面板、首次载入断网恢复、离线首次进入及放弃修改。入口在 `e2e/app/i18n.spec.ts`、`e2e/shell/search-dashboard.spec.ts`、`first-load.spec.ts`、`offline-start.spec.ts`、`space-session.spec.ts`、`my-changes.spec.ts`。
 - 357 项协作单测与 43 项三端工作台宿主单测通过。覆盖离线外壳等待激活，以及命令面板的记录来源随当前库、分支、授权、语言和卸载变化。
 
+## 旧版本升级
+
+ADMIN-US-274 的旧账本、待确认请求、离线身份及损坏副本恢复在 Angular、React、Vue 的中文和英文项目复验通过。复验入口与每条验收标准的证据见 [ADMIN-US-274](stories/collaboration/ADMIN-US-274-upgrade-convert-local-ledger-pending.md#验收标准)。
+
 ## 尚未证明
 
 - 独立复制、仓外安装、正式部署或发行；当前继续在本仓库孵化。

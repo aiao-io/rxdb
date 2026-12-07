@@ -203,6 +203,8 @@ export interface Stage {
 export interface Policy {
   version: number;
   stages: Stage[];
+  /** 主干前进且净变更一致时沿用批准。未配置时关闭。 */
+  keepApprovals?: boolean;
 }
 /** 数据 PR：把任务的提交合并进共享分支的申请。`revision` 在每次状态变更后递增，`candidateId` 指向当前合并候选。 */
 export interface PullRequest {
@@ -278,6 +280,8 @@ export interface CandidateSummary {
   target: string;
   schemaVersion: number;
   policyVersion: number;
+  /** 服务端写入的沿用批准基准。缺省使用这份预览的标识。 */
+  approvalBaseId?: string;
   resolutions: Resolution[];
   conflicts: Conflict[];
   checks: Check[];
@@ -708,6 +712,8 @@ export interface Workspace {
   tasks: Record<string, Task>;
   prs: Record<string, PullRequest>;
   candidates: Record<string, StoredCandidate>;
+  /** 命令事务读取的历史审核预览基准。候选内容按原有计划读取。 */
+  approvalBases?: Record<string, Pick<CandidateSummary, 'approvalBaseId'>>;
   invitations: Record<string, Invitation>;
   reviews: Review[];
   threads: Record<string, Thread>;

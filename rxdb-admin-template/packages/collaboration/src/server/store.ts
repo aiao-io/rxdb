@@ -98,6 +98,8 @@ export interface WorkspaceLoader {
   requiredThreads(taskIds: readonly string[]): Promise<void>;
   /** 读取（不加锁）这些候选，含存储的变更。 */
   candidates(ids: readonly string[]): Promise<void>;
+  /** 只读这条变更请求审核所引用的历史预览基准。 */
+  approvalBases(prId: string, ids: readonly string[]): Promise<void>;
   /** 读取邀请。 */
   invitation(id: string): Promise<void>;
   /** 读取属于 `userId` 的这条通知。 */

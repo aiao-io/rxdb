@@ -49,6 +49,7 @@ import { protectionOf } from '../protection.js';
 import { canonical, maxChanges, mergeRecords, rowAt } from '../records.js';
 import { assertRecordsFit, namespaceOf, recordKeys, schemaModel, systemFieldOf } from '../schema.js';
 import { authorize, expected, mayManagePr, openPr, prFor, taskFor, unmergedPr } from './access.js';
+import { retainedApprovalBase } from './approval-retention.js';
 import { notifyStageReady } from './discussion.js';
 import {
   preloaded,
@@ -171,7 +172,15 @@ export function assertBranchClear(state: Workspace, taskId: string): void {
 }
 /** 当前候选在各审批阶段的进度，规则见 `approval.ts`。 */
 export function progress(state: Workspace, pr: PullRequest, candidate: StoredCandidate): StageProgress[] {
-  return stageProgress(state.policy, state.members, state.reviews, pr, candidate, taskFor(state, pr.taskId));
+  return stageProgress(
+    state.policy,
+    state.members,
+    state.reviews,
+    pr,
+    candidate,
+    taskFor(state, pr.taskId),
+    state.candidates
+  );
 }
 /**
  * 为变更请求生成合并预览要预加载的三方输入（契约 C04）：分支的共同起点与已入库的头、此刻的主干，已解决的必须处理线程所锚定的
@@ -507,6 +516,13 @@ export function generatePreview(
         overridesOf({ ...inputs.trace, base: inputs.base, head: inputs.source, system: systemFieldOf(state.schema) })
       : []
   };
+  const previous = pr.candidateId ? state.candidates[pr.candidateId] : undefined;
+  const approvalBaseId = retainedApprovalBase(
+    state.policy.keepApprovals === true && state.policy.stages.length > 0,
+    previous,
+    candidate
+  );
+  if (approvalBaseId) candidate.approvalBaseId = approvalBaseId;
   state.candidates[candidate.id] = candidate;
   pr.candidateId = candidate.id;
   return { candidate, reopenedThreads: reopenThreads(state, pr, inputs, merged.records, run.facts) };
@@ -684,6 +700,7 @@ function mergeState(state: Workspace, pr: PullRequest) {
     policy: state.policy,
     members: state.members,
     reviews: state.reviews,
+    approvalBases: state.approvalBases ?? state.candidates,
     blocking,
     requests: Object.values(state.prs),
     lineageTooLong: lineageTooLong(lineageOf(state.tasks, pr.taskId)),

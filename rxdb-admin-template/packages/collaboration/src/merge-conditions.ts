@@ -7,7 +7,7 @@
  * 服务端取引擎的局部状态，浏览器取团队页与变更请求详情。拦截项（退回修改与必须处理的讨论）两边各按自己的读取推导（服务端
  * `branchBlocking()`，浏览器 `reader.ts` 的治理状态），规则都在 `approval.ts` 的 `lineageBlockers()`。
  */
-import { lineageLimit, stageProgress, type BranchBlockers, type ReviewBranch } from './approval.js';
+import { lineageLimit, stageProgress, type ApprovalBases, type BranchBlockers, type ReviewBranch } from './approval.js';
 import type {
   BlockingRequest,
   BlockingThread,
@@ -94,6 +94,8 @@ export interface MergeConditionInput {
   readonly members: Readonly<Record<string, Member>>;
   /** 审核记录，按写入顺序（可含别的变更请求的） */
   readonly reviews: readonly Review[];
+  /** 已读到的不可变预览，用于追溯已有批准的基准。 */
+  readonly approvalBases?: ApprovalBases;
   /** 这条分支连同来源链上仍拦着合并的退回修改与必须处理的讨论（`approval.ts` 的 `lineageBlockers()`） */
   readonly blocking: BranchBlockers<BlockingThread>;
   /** 拦截项所在的变更请求（可以含这一条与其他无关的），用来写明拦截项在哪 */
@@ -140,7 +142,15 @@ function placeOf(pr: PullRequest, requests: MergeConditionInput['requests']) {
 function currentConditions(input: MergeConditionInput, candidate: CandidateSummary): MergeCondition[] {
   const { pr, blocking, changeCount } = input;
   const place = placeOf(pr, input.requests);
-  const stages = stageProgress(input.policy, input.members, input.reviews, pr, candidate, input.branch);
+  const stages = stageProgress(
+    input.policy,
+    input.members,
+    input.reviews,
+    pr,
+    candidate,
+    input.branch,
+    input.approvalBases
+  );
   return [
     evaluated('conflicts', !candidate.conflicts.length, { count: candidate.conflicts.length }),
     evaluated('checks', !candidate.checks.length, { checks: candidate.checks }),

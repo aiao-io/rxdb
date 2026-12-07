@@ -154,7 +154,7 @@ const lineageSelect = `WITH RECURSIVE chain AS (
   WHERE t.team_id = $1 AND t.app_id = $2
   ORDER BY chain.depth`;
 const candidateColumns =
-  'id, pr_id, base, source, target, schema_version, policy_version, resolutions, conflicts, checks, actor_id, at, changes, overrides';
+  'id, pr_id, base, source, target, schema_version, policy_version, resolutions, conflicts, checks, actor_id, at, changes, overrides, approval_base_id';
 const threadSelect = `SELECT th.id, th.pr_id, th.candidate_id, th.record_id, th.field, th.required, th.resolved,
     th.resolved_candidate_id, th.revision,
     coalesce((SELECT json_agg(json_build_object('id', c.id, 'authorId', c.author_id, 'body', c.body, 'deleted', c.deleted,
@@ -223,6 +223,7 @@ class PgWorkspaceRows {
     if (!row) return false;
     const rest = await this.query<{
       stages: Workspace['policy']['stages'] | null;
+      keep_approvals: boolean;
       schema: unknown;
       head: string | null;
       root: string | null;
@@ -232,6 +233,7 @@ class PgWorkspaceRows {
     }>(
       `SELECT
          (SELECT stages FROM admin_private.policies WHERE team_id = $1 AND app_id = $2 AND version = $3) AS stages,
+         (SELECT keep_approvals FROM admin_private.policies WHERE team_id = $1 AND app_id = $2 AND version = $3) AS keep_approvals,
          (SELECT manifest FROM admin_private.schemas WHERE team_id = $1 AND app_id = $2 AND version = $4) AS schema,
          (SELECT head FROM admin_private.refs WHERE team_id = $1 AND app_id = $2 AND ref = 'shared') AS head,
          (SELECT id FROM admin_private.commits WHERE team_id = $1 AND app_id = $2 AND kind = 'baseline') AS root,
@@ -245,7 +247,16 @@ class PgWorkspaceRows {
             AND (branch_versions > 0 OR branch_bytes > 0)) AS member_usage`,
       [row.policy_version, row.schema_version]
     );
-    const { stages, schema, head, root, members, usage, member_usage: memberUsage } = rest.rows[0];
+    const {
+      stages,
+      keep_approvals: keepApprovals,
+      schema,
+      head,
+      root,
+      members,
+      usage,
+      member_usage: memberUsage
+    } = rest.rows[0];
     // 当前版本的策略与清单、共享引用与共享分支根都随初始化写入，缺了说明数据已损坏，按内部错误处理
     if (stages === null) throw new Error(`The policy ${row.policy_version} of ${this.teamId}/${this.appId} is missing`);
     if (schema === null) throw new Error(`The schema ${row.schema_version} of ${this.teamId}/${this.appId} is missing`);
@@ -257,7 +268,7 @@ class PgWorkspaceRows {
       initialAdminId: row.initial_admin_id,
       schemaVersion: row.schema_version,
       schema: parseSchemaManifest(schema),
-      policy: { version: row.policy_version, stages },
+      policy: { version: row.policy_version, stages, ...(keepApprovals && { keepApprovals }) },
       head,
       root,
       members: Object.fromEntries(members.map(member => [member.id, member])),
@@ -371,6 +382,17 @@ export class PgWorkspaceLoader extends PgWorkspaceRows implements WorkspaceLoade
   }
   prThreads(prId: string): Promise<void> {
     return this.readThreads('th.pr_id = $3', [prId]);
+  }
+  async approvalBases(prId: string, ids: readonly string[]): Promise<void> {
+    if (!ids.length) return;
+    const found = await this.query<{ id: string; approval_base_id: string | null }>(
+      `SELECT id, approval_base_id FROM admin_private.candidates
+       WHERE team_id = $1 AND app_id = $2 AND pr_id = $3 AND id = ANY($4::text[])`,
+      [prId, [...ids]]
+    );
+    this.state.approvalBases = Object.fromEntries(found.rows.map(row =>
+      [row.id, row.approval_base_id ? { approvalBaseId: row.approval_base_id } : {}]
+    ));
   }
   async prReviews(prId: string): Promise<void> {
     const found = await this.query<ReviewRow>(
@@ -785,8 +807,8 @@ export class PgWorkspaceWriter {
   /** 新策略版本只追加，治理行指向它；只有持治理行排他锁的策略命令会走到这里。 */
   private async policy(policy: Workspace['policy']): Promise<void> {
     await this.client.query(
-      'INSERT INTO admin_private.policies(team_id, app_id, version, stages) VALUES ($1, $2, $3, $4)',
-      [...this.scope, policy.version, JSON.stringify(policy.stages)]
+      'INSERT INTO admin_private.policies(team_id, app_id, version, stages, keep_approvals) VALUES ($1, $2, $3, $4, $5)',
+      [...this.scope, policy.version, JSON.stringify(policy.stages), policy.keepApprovals === true]
     );
     await this.client.query(
       'UPDATE admin_private.workspaces SET policy_version = $3 WHERE team_id = $1 AND app_id = $2',
@@ -947,7 +969,8 @@ export class PgWorkspaceWriter {
         ['actor_id', 'text'],
         ['at', 'bigint'],
         ['changes', 'jsonb'],
-        ['overrides', 'jsonb']
+        ['overrides', 'jsonb'],
+        ['approval_base_id', 'text']
       ],
       candidates.map(item => ({
         id: item.id,
@@ -963,7 +986,8 @@ export class PgWorkspaceWriter {
         actor_id: item.actorId,
         at: item.at,
         changes: item.changes,
-        overrides: item.overrides
+        overrides: item.overrides,
+        approval_base_id: item.approvalBaseId ?? null
       }))
     );
   }

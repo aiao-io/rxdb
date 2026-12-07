@@ -65,6 +65,7 @@ import { readableError } from './error-text.js';
 import { personName } from './format.js';
 import { tokenDigest, type InvitationTicket } from './invitation-link.js';
 import { legacyPendingPrIds, migrateLegacyPending } from './legacy-pending.js';
+import { damagedLegacyLedger } from './legacy-task-ledger.js';
 import { localCopyItem, type LocalCopyFacts } from './local-copy-item.js';
 import { LocalCopyReload, reloadRemovalMissing, type ReloadExport, type ReloadPrecheck } from './local-copy-reload.js';
 import {
@@ -807,11 +808,12 @@ export class CollaborationController extends EventTarget {
     const remembered = this.tasks.ledger.workbench(this.user.id);
     if (remembered || this.online) return remembered;
     const scopes = new Map(
-      this.tasks.ledger.list(this.user.id)
+      this.tasks.ledger
+        .list(this.user.id)
         .filter(entry => entry.legacyCountPending && openableOffline(entry))
         .map(({ context }) => [encodeSpaceId(context), { ...pick(context), name: context.teamId }])
     );
-    return scopes.size === 1 ? scopes.values().next().value ?? null : null;
+    return scopes.size === 1 ? (scopes.values().next().value ?? null) : null;
   }
   /**
    * 此设备留有当前身份的工作台副本（完成过首次载入）：在线读不到工作区时据此区分「无权访问」（曾是成员）与「还不是成员」
@@ -967,6 +969,7 @@ export class CollaborationController extends EventTarget {
    * 还没完成时只标为在线，进入完成时再读团队页（{@link CollaborationController.enterSpaceOffline}）。
    */
   async reconnect(): Promise<void> {
+    const legacy = this.legacyBranchListWaiting() ? this.pendingScope() : undefined;
     if (!navigator.onLine || !this.session.auth || !this.user) {
       this.online = navigator.onLine;
       this.changed();
@@ -980,6 +983,14 @@ export class CollaborationController extends EventTarget {
       return;
     }
     await this.refresh();
+    if (
+      legacy &&
+      this.user?.id === legacy.userId &&
+      this.workspace &&
+      sameSpace(this.workspace, legacy) &&
+      !this.unsavedInput
+    )
+      this.showTask(await this.current(this.locateOrGate(legacy, { editable: this.editableIn(legacy.userId) })));
     // 不在工作台里（没有团队页可读）：会话层刷新成功即在线
     if (!this.workspace) {
       this.online = true;
@@ -1308,10 +1319,17 @@ export class CollaborationController extends EventTarget {
    * 标 `locked`（ADMIN-US-252 AC#2）。一键合并到主干的结果还没确认的分支（ADMIN-US-262 AC#12）不按已合并显示：云端已合并的那条变更请求
    * 先不算，确认之后再按云端显示（同内核的位置状态）。
    */
+  /** 损坏旧账本的分支列表需等已授权的云端投影。 */
+  legacyBranchListWaiting(): boolean {
+    const scope = this.pendingScope();
+    if (!scope || this.online || !damagedLegacyLedger(this.tasks.ledger, scope.userId)) return false;
+    return !this.tasks.ledger.list(scope.userId).some(entry => entry.registered && sameSpace(entry.context, scope));
+  }
+
   branchMenu(): BranchMenuItem[] {
     const user = this.user;
     const workspace = this.workspace;
-    if (!user || !workspace) return [];
+    if (!user || !workspace || this.legacyBranchListWaiting()) return [];
     const entries = this.tasks.ledger.list(user.id).filter(entry => sameSpace(entry.context, workspace));
     const current = this.task?.context.taskId;
     // 分支菜单只列进行中的分支（ADMIN-US-253）：已归档、本机已删除的只在分支页；当前所在的照列
@@ -1329,8 +1347,12 @@ export class CollaborationController extends EventTarget {
       }));
     const archived = new Set(this.snapshot?.tasks.filter(task => !!task.archivedAt).map(task => task.id));
     const remote = this.remoteBranches(user.id, workspace)
-      .filter(branch => !archived.has(branch.id) || branch.id === current ||
-        entries.some(entry => entry.context.taskId === branch.id && entry.legacyCountPending))
+      .filter(
+        branch =>
+          !archived.has(branch.id) ||
+          branch.id === current ||
+          entries.some(entry => entry.context.taskId === branch.id && entry.legacyCountPending)
+      )
       .map(branch => {
         const entry = entries.find(item => item.context.taskId === branch.id);
         const from = this.previousOwner(branch.id, user.id);
@@ -1599,7 +1621,9 @@ export class CollaborationController extends EventTarget {
       name: remembered && sameSpace(remembered, space) ? remembered.name : space.teamId
     };
     await this.current(
-      this.tasks.enterSpace({ userId: user.id, ...pick(space) }, this.download(workspace), undefined, { offline: true }),
+      this.tasks.enterSpace({ userId: user.id, ...pick(space) }, this.download(workspace), undefined, {
+        offline: true
+      }),
       epoch
     );
     this.workspace = workspace;

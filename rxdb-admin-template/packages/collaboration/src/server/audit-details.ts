@@ -115,7 +115,8 @@ export function mergeApprovers(state: Workspace, command: CommandOf<'merge'>): s
     state.reviews,
     pr,
     candidate,
-    reviewExclusion(pr, candidate, loaded(state.tasks, pr.taskId, 'source branch'))
+    reviewExclusion(pr, candidate, loaded(state.tasks, pr.taskId, 'source branch')),
+    state.approvalBases ?? state.candidates
   );
   return [...assigned.keys(), ...uncounted];
 }

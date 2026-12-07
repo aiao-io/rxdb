@@ -395,7 +395,9 @@ export class TeamTasks {
   }
   /** 旧账本已确认过的分支仍需用打开的团队库核对。 */
   hasOfflineLegacyBranches(scope: TeamScope): boolean {
-    return this.entriesOf(scope).some(entry => entry.legacyCountPending && this.unlocked.has(contextKey(entry.context)));
+    return this.entriesOf(scope).some(
+      entry => entry.legacyCountPending && this.unlocked.has(contextKey(entry.context))
+    );
   }
   /** 任务必须属于当前用户、已在本会话解锁，且纪元未变，否则按已锁定拒绝。 */
   assert(context: Context, epoch = this.generation): void {
@@ -480,15 +482,6 @@ export class TeamTasks {
       true,
       () => (waited = true)
     );
-  }
-  private async enterLegacyOffline(database: TeamDatabase, scope: TeamScope): Promise<{ firstLoad: false }> {
-    const branches = new Set(await database.branchIds());
-    const previouslyOpened = this.entriesOf(scope).some(entry =>
-      entry.legacyCountPending && this.unlocked.has(contextKey(entry.context)) && branches.has(entry.branchId)
-    );
-    demand(previouslyOpened, 'offline', '首次进入需要联网');
-    this.ledger.markSpaceLoaded(scope);
-    return { firstLoad: false };
   }
   /**
    * 让出工作台（ADMIN-US-234 移除工作台副本之前）：关掉工作台的锁与通道、关闭团队库，本机记录不锁定（删库失败时副本照常可用）。
@@ -585,7 +578,9 @@ export class TeamTasks {
         const here = legacy.mergedClean ? undefined : mine.find(item => item.branchId === current);
         const entry =
           (here && (editable || here.nameSource === 'unnamed') ? here : undefined) ??
-          (editable && !this.unclaimedLegacyHas(scope, current) ? await this.recover(database, scope, current, remote) : undefined) ??
+          (editable && !this.unclaimedLegacyHas(scope, current) ?
+            await this.recover(database, scope, current, remote)
+          : undefined) ??
           mine.find(item => item.nameSource === 'unnamed') ??
           (await this.createWorkingBranch(database, scope, '', 'unnamed'));
         demand(
@@ -598,34 +593,6 @@ export class TeamTasks {
       true
     );
   }
-  /** 旧记录损坏时，只有唯一对应的本机分支才挂回原云端标识。 */
-  private recoverDamagedLedger(scope: TeamScope, existing: ReadonlySet<string>, remote: readonly RemoteTask[]): void {
-    this.unclaimedLegacy = undefined;
-    if (!damagedLegacyLedger(this.ledger, scope.userId)) return;
-    const byTask = new Map<string, string[]>();
-    for (const branchId of existing) {
-      const taskId = /^task\/([^/]+)\//.exec(branchId)?.[1];
-      if (taskId) byTask.set(taskId, [...(byTask.get(taskId) ?? []), branchId]);
-    }
-    const candidates = new Map<string, { task: RemoteTask; branches: readonly string[] }>();
-    for (const task of remote) {
-      const context = { ...scope, taskId: task.id };
-      if (this.ledger.read(context)) continue;
-      const branches = byTask.get(task.id) ?? [];
-      if (branches.length > 1) candidates.set(task.id, { task, branches });
-      if (branches.length === 1) this.ledger.write(context, current => current ?? legacyRecoveredEntry(scope, task, branches[0]));
-    }
-    this.unclaimedLegacy = { scope, candidates };
-  }
-
-  private unclaimedFor(scope: TeamScope) {
-    return this.unclaimedLegacy && sameScope(this.unclaimedLegacy.scope, scope) ? this.unclaimedLegacy.candidates : undefined;
-  }
-
-  private unclaimedLegacyHas(scope: TeamScope, platformBranch: string): boolean {
-    return [...(this.unclaimedFor(scope)?.values() ?? [])].some(({ branches }) => branches.includes(platformBranch));
-  }
-
   /** 一条云端分支上有几份无法认领的本机副本。 */
   unclaimedLegacyCount(scope: TeamScope, taskId: string): number {
     return this.unclaimedFor(scope)?.get(taskId)?.branches.length ?? 0;
@@ -643,7 +610,10 @@ export class TeamTasks {
           for (const branchId of branches) {
             await database.switchBranch(branchId);
             const entry = await legacyConfirmedEntry(database, legacyRecoveredEntry(scope, task, branchId), task.head);
-            changes.push({ name: `${task.name} (${branchId})`, rows: foldPending(await unpushedUnits(database, entry)) });
+            changes.push({
+              name: `${task.name} (${branchId})`,
+              rows: foldPending(await unpushedUnits(database, entry))
+            });
           }
         }
         return changes;
@@ -651,60 +621,6 @@ export class TeamTasks {
         if ((await database.currentBranch()) !== origin) await database.switchBranch(origin);
       }
     });
-  }
-
-  /** 在进入工作台的独占段里核对旧账本的未推送项数。记录原位置供页面中途退出后续做。 */
-  private async recountLegacyBranches(
-    database: TeamDatabase,
-    scope: TeamScope,
-    current: string,
-    verified: boolean,
-    existing: ReadonlySet<string>,
-    remote: readonly RemoteTask[]
-  ): Promise<{ branchId: string; mergedClean: boolean }> {
-    const resume = this.ledger.legacyUpgradeOrigin(scope);
-    const origin = resume && existing.has(resume) ? resume : current;
-    const legacy = this.entriesOf(scope).filter(entry => entry.legacyCountPending && existing.has(entry.branchId));
-    const merged = new Set(this.ledger.remoteBranches(scope).filter(branch => branch.state === 'merged').map(branch => branch.id));
-    const candidates = legacy.filter(entry =>
-      (verified || this.unlocked.has(contextKey(entry.context))) &&
-      (entry.branchId === origin || entry.uploads.length > 0 || !merged.has(entry.context.taskId))
-    );
-    if (!resume && !candidates.length) return { branchId: current, mergedClean: false };
-    this.ledger.setLegacyUpgradeOrigin(scope, origin);
-    try {
-      const heads = new Map(remote.map(task => [task.id, task.head]));
-      for (const entry of candidates) {
-        await this.countLegacyBranch(database, entry, heads.get(entry.context.taskId));
-        await reachTestPoint('legacy-upgrade-counted');
-      }
-    } finally {
-      if ((await database.currentBranch()) !== origin) await database.switchBranch(origin);
-      this.ledger.setLegacyUpgradeOrigin(scope, null);
-    }
-    const entry = this.entriesOf(scope).find(record => record.branchId === origin);
-    const mergedClean = !!entry && merged.has(entry.context.taskId) && !entry.legacyCountPending && entry.unpushed === 0 && !entry.uploads.length;
-    return { branchId: origin, mergedClean };
-  }
-
-  private async countLegacyBranch(database: TeamDatabase, entry: TaskEntry, remoteHead?: string): Promise<void> {
-    try {
-      if ((await database.currentBranch()) !== entry.branchId) await database.switchBranch(entry.branchId);
-      const confirmed = await legacyConfirmedEntry(database, entry, remoteHead);
-      const count = foldPending(await unpushedUnits(database, confirmed)).length;
-      this.ledger.write(entry.context, current => {
-        const counted = {
-          ...(current ?? entry),
-          remoteHead: confirmed.remoteHead,
-          uploads: confirmed.uploads,
-          unpushed: count
-        };
-        delete counted.legacyCountPending;
-        return counted;
-      });
-    } catch (error) {
-      if (!localCopyOf(error)) throw error;
-    }
   }
 
   /**
@@ -1955,6 +1871,118 @@ export class TeamTasks {
    * 把修复包里的修改写到新分支上（可重入）：没有记录就先写记录（找回、系统起名、未登记），分支不在就回到主干镜像在本机主干头建它，
    * 切过去，还没写过就按变更写入；最后核对条目数等于修改数。修复包里没有可写回的修改（只改了系统字段）时什么都不建。
    */
+  private async enterLegacyOffline(database: TeamDatabase, scope: TeamScope): Promise<{ firstLoad: false }> {
+    const branches = new Set(await database.branchIds());
+    const previouslyOpened = this.entriesOf(scope).some(
+      entry => entry.legacyCountPending && this.unlocked.has(contextKey(entry.context)) && branches.has(entry.branchId)
+    );
+    demand(previouslyOpened, 'offline', '首次进入需要联网');
+    this.ledger.markSpaceLoaded(scope);
+    return { firstLoad: false };
+  }
+  /** 旧记录损坏时，只有唯一对应的本机分支才挂回原云端标识。 */
+  private recoverDamagedLedger(scope: TeamScope, existing: ReadonlySet<string>, remote: readonly RemoteTask[]): void {
+    this.unclaimedLegacy = undefined;
+    if (!damagedLegacyLedger(this.ledger, scope.userId)) return;
+    const byTask = new Map<string, string[]>();
+    for (const branchId of existing) {
+      const taskId = /^task\/([^/]+)\//.exec(branchId)?.[1];
+      if (taskId) byTask.set(taskId, [...(byTask.get(taskId) ?? []), branchId]);
+    }
+    const candidates = new Map<string, { task: RemoteTask; branches: readonly string[] }>();
+    for (const task of remote) {
+      const context = { ...scope, taskId: task.id };
+      if (this.ledger.read(context)) continue;
+      const branches = byTask.get(task.id) ?? [];
+      if (branches.length > 1) candidates.set(task.id, { task, branches });
+      if (branches.length === 1)
+        this.ledger.write(context, current => current ?? legacyRecoveredEntry(scope, task, branches[0]));
+    }
+    this.unclaimedLegacy = { scope, candidates };
+  }
+
+  private unclaimedFor(scope: TeamScope) {
+    return this.unclaimedLegacy && sameScope(this.unclaimedLegacy.scope, scope) ?
+        this.unclaimedLegacy.candidates
+      : undefined;
+  }
+
+  private unclaimedLegacyHas(scope: TeamScope, platformBranch: string): boolean {
+    return [...(this.unclaimedFor(scope)?.values() ?? [])].some(({ branches }) => branches.includes(platformBranch));
+  }
+
+  /** 在进入工作台的独占段里核对旧账本的未推送项数。记录原位置供页面中途退出后续做。 */
+  private async recountLegacyBranches(
+    database: TeamDatabase,
+    scope: TeamScope,
+    current: string,
+    verified: boolean,
+    existing: ReadonlySet<string>,
+    remote: readonly RemoteTask[]
+  ): Promise<{ branchId: string; mergedClean: boolean }> {
+    const resume = this.ledger.legacyUpgradeOrigin(scope);
+    const origin = resume && existing.has(resume) ? resume : current;
+    const legacy = this.entriesOf(scope).filter(entry => entry.legacyCountPending && existing.has(entry.branchId));
+    const merged = new Set(
+      this.ledger
+        .remoteBranches(scope)
+        .filter(branch => branch.state === 'merged')
+        .map(branch => branch.id)
+    );
+    const candidates = legacy.filter(
+      entry =>
+        (verified || this.unlocked.has(contextKey(entry.context))) &&
+        (entry.branchId === origin || entry.uploads.length > 0 || !merged.has(entry.context.taskId))
+    );
+    if (!resume && !candidates.length) return { branchId: current, mergedClean: false };
+    this.ledger.setLegacyUpgradeOrigin(scope, origin);
+    try {
+      const heads = new Map(remote.map(task => [task.id, task.head]));
+      for (const entry of candidates) {
+        await this.countLegacyBranch(database, entry, heads.get(entry.context.taskId));
+        await reachTestPoint('legacy-upgrade-counted');
+      }
+    } finally {
+      if ((await database.currentBranch()) !== origin) await database.switchBranch(origin);
+      this.ledger.setLegacyUpgradeOrigin(scope, null);
+    }
+    const entry = this.entriesOf(scope).find(record => record.branchId === origin);
+    const mergedClean =
+      !!entry &&
+      merged.has(entry.context.taskId) &&
+      !entry.legacyCountPending &&
+      entry.unpushed === 0 &&
+      !entry.uploads.length;
+    return { branchId: origin, mergedClean };
+  }
+
+  private async countLegacyBranch(database: TeamDatabase, entry: TaskEntry, remoteHead?: string): Promise<void> {
+    try {
+      if ((await database.currentBranch()) !== entry.branchId) await database.switchBranch(entry.branchId);
+      const confirmed = await legacyConfirmedEntry(database, entry, remoteHead);
+      const count = foldPending(await unpushedUnits(database, confirmed)).length;
+      this.ledger.write(entry.context, current => {
+        if (
+          current &&
+          (!current.legacyCountPending ||
+            current.branchId !== entry.branchId ||
+            current.remoteHead !== entry.remoteHead)
+        )
+          return current;
+        const counted = {
+          ...(current ?? entry),
+          remoteHead: confirmed.remoteHead,
+          uploads: confirmed.uploads,
+          unpushed: count
+        };
+        delete counted.legacyCountPending;
+        return counted;
+      });
+    } catch (error) {
+      if (!localCopyOf(error)) throw error;
+    }
+  }
+
   /**
    * 读出一条分支的净变化（重修复的导出）：切过去，云端已确认头之后的本机版本加工作树条目折叠成一条记录一行，改后取读出的当前值。
    * 切不进去（版本记录损坏）时为 `unreadable`；其余错误原样抛出。
@@ -3068,11 +3096,7 @@ export class TeamTasks {
   /** 当前团队库，且它正是任务所在的作用域。 */
   private databaseOf(context: TeamScope): TeamDatabase {
     const database = this.current;
-    demand(
-      database && sameScope(database.scope, context),
-      'locked',
-      '工作台里的修改已锁定，请重新验证身份与权限'
-    );
+    demand(database && sameScope(database.scope, context), 'locked', '工作台里的修改已锁定，请重新验证身份与权限');
     return database;
   }
   /** 串行执行：前一个动作结束（成功或失败）之后才开始下一个。 */

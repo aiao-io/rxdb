@@ -20,13 +20,38 @@ describe('旧账本升级（ADMIN-US-274）', () => {
     migrateLegacyTaskLedger(ledger, 'alice');
 
     expect(ledger.read(mine.context)).toMatchObject({
-      name: 'mine', nameSource: 'user', registered: true, base: 'base', branchId: 'task/mine/old', remoteHead: 'head',
-      verifiedAt: 1, locked: false, legacyCountPending: true, uploads: [{ ...upload, register: null }], forkArchive: mine.forkArchive
+      name: 'mine',
+      nameSource: 'user',
+      registered: true,
+      base: 'base',
+      branchId: 'task/mine/old',
+      remoteHead: 'head',
+      verifiedAt: 1,
+      locked: false,
+      legacyCountPending: true,
+      uploads: [{ ...upload, register: null }],
+      forkArchive: mine.forkArchive
     });
-    expect(ledger.read(context('other', 'alice', 'other-team'))).toMatchObject({ locked: true, legacyCountPending: true });
+    expect(ledger.read(context('other', 'alice', 'other-team'))).toMatchObject({
+      locked: true,
+      legacyCountPending: true
+    });
     expect(storage.getItem(legacyLedgerKey('alice'))).toBeNull();
     expect(storage.getItem(legacyLedgerKey('bob'))).toBe(foreign);
     expect(ledger.list('bob')).toEqual([]);
+  });
+
+  it('按工作台汇总旧验证时间和锁定状态', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    writeLegacyLedger(storage, 'alice', [
+      { ...oldEntry('first'), verifiedAt: 20 },
+      { ...oldEntry('second'), locked: true, verifiedAt: 10 },
+      { ...oldEntry('locked', 'alice', 'other'), locked: true, verifiedAt: 30 }
+    ]);
+    migrateLegacyTaskLedger(ledger, 'alice');
+    expect(ledger.read(context('second'))).toMatchObject({ locked: false, verifiedAt: 20 });
+    expect(ledger.read(context('locked', 'alice', 'other'))).toMatchObject({ locked: true, verifiedAt: 30 });
   });
 
   it('写到一半失败后可以继续，晚到的旧页账本只补新的分支', () => {

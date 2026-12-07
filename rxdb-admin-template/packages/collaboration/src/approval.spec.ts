@@ -91,6 +91,28 @@ const manual = (actorId: string): Pick<CandidateSummary, 'id' | 'resolutions' | 
   actorId
 });
 
+describe('沿用批准仍受当前资格约束（ADMIN-US-264）', () => {
+  it('同一批准基准计入一次，授权代次、当前排除名单与关掉开关都会取消计入', () => {
+    const configured = { ...policy(stage('review')), keepApprovals: true };
+    const next = { id: 'third', approvalBaseId: 'first' };
+    const bases = { second: { approvalBaseId: 'first' } };
+    const approved = [review('yi', 'approve', 1, { candidateId: 'second' })];
+    const count = (selected: Policy, roster: Record<string, Member>, excluded: ReturnType<typeof reviewExclusion>) =>
+      stageAssignment(selected, roster, approved, pr, next, excluded, bases).assigned.size;
+    expect(count(configured, members, () => null)).toBe(1);
+    expect(count({ ...configured, keepApprovals: false }, members, () => null)).toBe(0);
+    expect(count(configured, { ...members, yi: { ...members['yi'], generation: 2 } }, () => null)).toBe(0);
+    expect(
+      count(
+        configured,
+        members,
+        reviewExclusion(pr, { ...cand, actorId: 'yi', resolutions: manual('yi').resolutions }, branch)
+      )
+    ).toBe(0);
+    expect(stageAssignment(configured, members, approved, pr, next, () => null, {}).assigned.size).toBe(0);
+  });
+});
+
 describe('此刻能批准的成员：被请求审核的收件人（ADMIN-US-262 步骤三）', () => {
   it('需要审核（一个不指定审核人的阶段）：有效、持有审核权、不是变更请求作者的成员都能批准；停用的、只读的与作者不在其中', () => {
     expect(approversNow(policy(stage('review')), members, [], pr, cand, branch)).toEqual(['yi', 'geng', 'bing']);

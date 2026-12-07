@@ -207,18 +207,27 @@ export function stageWaiting(policy: Policy, progress: readonly StageProgress[],
   const waiting = new Set(listed.flatMap(stage => stage.after.filter(id => !complete.has(id))));
   return policy.stages.filter(stage => waiting.has(stage.id)).map(stage => stage.id);
 }
+export type ApprovalBases = Readonly<Record<string, Pick<CandidateSummary, 'approvalBaseId'>>>;
+type ApprovalCandidate = Pick<CandidateSummary, 'id' | 'approvalBaseId'>;
+
 /**
  * 一次批准是否对当前候选有效：批准的就是这个候选、审核者仍是有审核权的有效成员，且授权代次没有变过（授权变更后旧批准作废）。
  * 审核者是否在排除名单上（含作者）另由 {@link Exclusion} 判定。
  */
 function validApproval(
   members: Readonly<Record<string, Member>>,
-  candidate: Pick<CandidateSummary, 'id'>,
-  review: Review
+  candidate: ApprovalCandidate,
+  review: Review,
+  bases?: ApprovalBases
 ): boolean {
+  const approvalBaseId =
+    review.candidateId ? (bases?.[review.candidateId]?.approvalBaseId ?? review.candidateId) : null;
+  const samePreview = review.candidateId === candidate.id;
+  const sameBase =
+    bases !== undefined && candidate.approvalBaseId !== undefined && approvalBaseId === candidate.approvalBaseId;
   return (
     review.decision === 'approve' &&
-    review.candidateId === candidate.id &&
+    (samePreview || sameBase) &&
     canReview(members, review.reviewerId) &&
     members[review.reviewerId].generation === review.generation
   );
@@ -231,8 +240,9 @@ function latestApprovals(
   members: Readonly<Record<string, Member>>,
   reviews: readonly Review[],
   pr: Pick<PullRequest, 'id'>,
-  candidate: Pick<CandidateSummary, 'id'>,
-  excluded: Exclusion
+  candidate: ApprovalCandidate,
+  excluded: Exclusion,
+  bases?: ApprovalBases
 ): string[] {
   const latest = new Map<string, number>();
   reviews.forEach((review, index) => {
@@ -241,7 +251,7 @@ function latestApprovals(
   return [...latest.values()]
     .sort((a, b) => a - b)
     .map(index => reviews[index])
-    .filter(review => validApproval(members, candidate, review) && excluded(review.reviewerId) === null)
+    .filter(review => validApproval(members, candidate, review, bases) && excluded(review.reviewerId) === null)
     .map(review => review.reviewerId);
 }
 /**
@@ -286,10 +296,18 @@ export function stageAssignment(
   members: Readonly<Record<string, Member>>,
   reviews: readonly Review[],
   pr: Pick<PullRequest, 'id'>,
-  candidate: Pick<CandidateSummary, 'id'>,
-  excluded: Exclusion
+  candidate: ApprovalCandidate,
+  excluded: Exclusion,
+  bases?: ApprovalBases
 ): StageAssignment {
-  const approvals = latestApprovals(members, reviews, pr, candidate, excluded);
+  const approvals = latestApprovals(
+    members,
+    reviews,
+    pr,
+    candidate,
+    excluded,
+    policy.keepApprovals ? bases : undefined
+  );
   const counted = new Map(policy.stages.map(stage => [stage.id, [] as string[]]));
   const assigned = new Map<string, string>();
   let changed = true;
@@ -538,8 +556,9 @@ export function stageProgress(
   members: Readonly<Record<string, Member>>,
   reviews: readonly Review[],
   pr: PullRequest,
-  candidate: Pick<CandidateSummary, 'id' | 'resolutions' | 'actorId'>,
-  branch: ReviewBranch
+  candidate: Pick<CandidateSummary, 'id' | 'resolutions' | 'actorId' | 'approvalBaseId'>,
+  branch: ReviewBranch,
+  bases?: ApprovalBases
 ): StageProgress[] {
-  return stageAssignment(policy, members, reviews, pr, candidate, reviewExclusion(pr, candidate, branch)).stages;
+  return stageAssignment(policy, members, reviews, pr, candidate, reviewExclusion(pr, candidate, branch), bases).stages;
 }

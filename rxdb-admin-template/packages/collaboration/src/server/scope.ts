@@ -181,7 +181,7 @@ async function candidate(
   if (!pr) return;
   await loader.sharedRef('share');
   await loader.task(pr.taskId, 'none');
-  const refresh = !mayManagePr(loader.state, user, pr) && pr.candidateId !== null;
+  const refresh = (!mayManagePr(loader.state, user, pr) || loader.state.policy.keepApprovals === true) && pr.candidateId !== null;
   await discussion(loader, pr.id, refresh ? [pr.candidateId!] : []);
 }
 /**
@@ -201,6 +201,7 @@ async function review(loader: WorkspaceLoader, command: Extract<Command, { type:
   await loader.task(pr.taskId, 'none');
   await loader.prReviews(pr.id);
   if (command.candidateId !== null) await loader.candidates([command.candidateId]);
+  await reviewedBases(loader, pr.id);
 }
 /**
  * 合并在锁定 PR 之后要取的锁与读的行（合并、批准并合并与批准时的自动合并共用）：锁定共享引用 → 来源任务引用加共享锁 → 候选与这条 PR 的
@@ -220,8 +221,21 @@ async function mergeRows(
   await loader.taskPrs(branches);
   await loader.taskReviews(branches);
   await loader.requiredThreads(branches);
+  await reviewedBases(loader, prId);
 }
 /** 发起讨论：锁定 PR → 同 ID 的线程（判重）与锚定的候选；锚定到记录时共享引用加共享锁，保证推导锚点时共享内容不变。 */
+/** 只按当前变更请求各审核者的最近一次批准读历史基准。 */
+async function reviewedBases(loader: WorkspaceLoader, prId: string): Promise<void> {
+  if (loader.state.policy.keepApprovals !== true) return;
+  const latest = new Map<string, (typeof loader.state.reviews)[number]>();
+  for (const review of loader.state.reviews)
+    if (review.prId === prId && review.decision !== 'dismiss') latest.set(review.reviewerId, review);
+  const ids = [...new Set([...latest.values()].flatMap(review =>
+    review.decision === 'approve' && review.candidateId ? [review.candidateId] : []
+  ))];
+  if (ids.length) await loader.approvalBases(prId, ids);
+}
+
 async function thread(loader: WorkspaceLoader, command: Extract<Command, { type: 'thread' }>) {
   await loader.lockPrs([command.prId]);
   await loader.threads([command.id]);

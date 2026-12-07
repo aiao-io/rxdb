@@ -87,6 +87,7 @@ export interface CandidateRow {
   target: string;
   schema_version: number;
   policy_version: number;
+  approval_base_id?: string | null;
   resolutions: StoredCandidate['resolutions'];
   conflicts: StoredCandidate['conflicts'];
   checks: StoredCandidate['checks'];
@@ -392,6 +393,7 @@ export const candidateOf = (row: CandidateRow): StoredCandidate => ({
   target: row.target,
   schemaVersion: row.schema_version,
   policyVersion: row.policy_version,
+  ...(row.approval_base_id && { approvalBaseId: row.approval_base_id }),
   resolutions: row.resolutions,
   conflicts: row.conflicts,
   checks: row.checks,

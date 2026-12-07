@@ -130,7 +130,7 @@ export function notifyStageReady(
   env: Environment
 ): void {
   const excluded = reviewExclusion(pr, candidate, taskFor(state, pr.taskId));
-  const after = stageAssignment(state.policy, state.members, state.reviews, pr, candidate, excluded);
+  const after = stageAssignment(state.policy, state.members, state.reviews, pr, candidate, excluded, state.approvalBases ?? state.candidates);
   const opened = (progress: readonly StageProgress[]) => {
     const complete = new Set(progress.filter(stage => stage.complete).map(stage => stage.id));
     return new Set(
