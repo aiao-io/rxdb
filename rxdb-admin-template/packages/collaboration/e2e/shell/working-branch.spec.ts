@@ -121,6 +121,7 @@ test(
     await closeBranchMenu(page);
     expect(sent).toEqual([]);
     await page.reload();
+    await enterWorkbench(page);
     await expect(chip(page)).toHaveText(branchText(name, t('仅在此设备'), t('未推送 {v0}', { v0: 1 })));
     await expectList(page, '资产分类', 'name', ['直接保存']);
   }
