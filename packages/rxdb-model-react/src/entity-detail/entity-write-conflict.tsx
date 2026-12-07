@@ -40,7 +40,7 @@ export function EntityWriteConflict({ view, onChoose }: EntityWriteConflictProps
       className='border-base-300 flex shrink-0 flex-col gap-3 border-t px-4 py-3 text-sm'
       data-testid='entity-detail-conflict'
     >
-      <p className='text-warning font-medium' id={`${id}-title`}>
+      <p className='bg-warning text-warning-content rounded-field px-2 py-1 font-medium' id={`${id}-title`}>
         {view.title}
       </p>
       {view.fields.map(field => (

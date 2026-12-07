@@ -1058,6 +1058,10 @@
         "kind": "type"
       },
       {
+        "name": "renewEntityWriteExpectations",
+        "kind": "value"
+      },
+      {
         "name": "RestoreRowFocusOptions",
         "kind": "type"
       },

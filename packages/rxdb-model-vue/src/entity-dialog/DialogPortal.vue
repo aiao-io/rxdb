@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { Dialog, DialogBackdrop, DialogContent } from '@ui-sdk/vue/dialog';
-import { provide, type CSSProperties } from 'vue';
+import { provide, useId, type CSSProperties } from 'vue';
 import { ENTITY_DIALOG_CONTEXT, type EntityDialogContext } from './dialog-context';
 
 const props = withDefaults(
@@ -29,7 +29,8 @@ const emit = defineEmits<{
 const close = (result?: unknown): void => {
   emit('closed', result);
 };
-provide(ENTITY_DIALOG_CONTEXT, { close } satisfies EntityDialogContext);
+const titleId = useId();
+provide(ENTITY_DIALOG_CONTEXT, { close, titleId } satisfies EntityDialogContext);
 
 const paneStyle: CSSProperties = {
   width: props.width,
@@ -51,6 +52,7 @@ const onOpenChange = (open: boolean): void => {
   >
     <DialogBackdrop class="rxdb-dialog-overlay" />
     <DialogContent
+      :aria-labelledby="titleId"
       initial-focus="content"
       class="rxdb-dialog-pane"
       :class="panelClass"

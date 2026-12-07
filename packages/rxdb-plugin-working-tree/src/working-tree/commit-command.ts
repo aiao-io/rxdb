@@ -38,12 +38,12 @@ import type { Commit } from '../commit/commit.entity.js';
 import { readCommitBranchRef } from '../commit/list-commits.js';
 import { writeCommit, type WriteCommitOutcome } from '../commit/write-commit.js';
 import { readActiveBranchToken, readBranchEntries, readWorkingTreeStateRow } from './capture-runtime.js';
+import { readCommitBatchRows, type CommitBatchSchema } from './commit-batch-rows.js';
 import {
-  orderEntriesForCommitBatches,
+  planCommitBatches,
   takeFirstCommitBatch,
   type WorkingTreeCommitBatch,
-  type WorkingTreeCommitLimit,
-  type WorkingTreeEntityMetadataSource
+  type WorkingTreeCommitLimit
 } from './commit-batches.js';
 import { findCommitConflict, type CommitConflict, type WorkingTreeCredentials } from './commit-conflict.js';
 import { commitActiveRestoreSession } from './restore-session-transitions.js';
@@ -398,7 +398,7 @@ export interface CommitBatchRun extends CommitRun {
  * @param context - 见 {@link CommitWriteContext}
  * @param message - 用户消息；每一段都用它
  * @param options - 见 {@link CommitOptions}；`limit` 必填，三个捕获位是这一段的期望值
- * @param metadataOf - 按命名空间与实体名取元数据（外键依赖排序用）
+ * @param schema - 当前库的元数据与实体注册表
  * @returns 见 {@link CommitBatchRun}
  * @throws {@link CommitValidationError} 消息为空、或工作树是干净的（`empty_commit`）
  * @throws {@link RxDBError} 有一条变更单元自己就超过字节上限
@@ -413,7 +413,7 @@ export const runCommitWorkingTreeBatch = async (
   context: CommitWriteContext,
   message: string,
   options: CommitOptions & { readonly limit: WorkingTreeCommitLimit },
-  metadataOf: WorkingTreeEntityMetadataSource
+  schema: CommitBatchSchema
 ): Promise<CommitBatchRun> => {
   const token = await readActiveBranchToken(executor);
   await assertCommitGraphIntact(executor, token.branchId);
@@ -434,7 +434,13 @@ export const runCommitWorkingTreeBatch = async (
   }
 
   const entries = await readBranchEntries(executor, token.branchId);
-  const batch = takeFirstCommitBatch(orderEntriesForCommitBatches(entries, metadataOf), options.limit, toChangeUnit);
+  const currentRows = await readCommitBatchRows(executor, schema, entries);
+  const plan = planCommitBatches(
+    entries,
+    (namespace, entity) => schema.getEntityMetadata(entity, namespace),
+    entry => currentRows.get(entry)
+  );
+  const batch = takeFirstCommitBatch(plan.ordered, options.limit, toChangeUnit, plan.previousBatch);
   const outcome = await writeCommit(executor, context, {
     branchId: token.branchId,
     branchGeneration: ref.generation,

@@ -15,7 +15,13 @@ import { Dialog, DialogContent } from '@ui-sdk/angular/dialog';
   `,
   template: `
     <ng-container [open]="true" (openChange)="close($event)" uiDialog>
-      <div class="h-full w-full" [inline]="true" initialFocus="content" uiDialogContent>
+      <div
+        class="h-full w-full"
+        [attr.aria-labelledby]="titleId"
+        [inline]="true"
+        initialFocus="content"
+        uiDialogContent
+      >
         <ng-template cdkPortalOutlet />
       </div>
     </ng-container>
@@ -23,6 +29,7 @@ import { Dialog, DialogContent } from '@ui-sdk/angular/dialog';
 })
 class EntityDialogContainer extends CdkDialogContainer {
   readonly #ref = inject(DialogRef);
+  protected readonly titleId = entityDialogTitleId(this.#ref.id);
 
   protected override _contentAttached(): void {
     // 由 UI SDK 捕获焦点，CDK 只负责注入和挂载。
@@ -32,6 +39,8 @@ class EntityDialogContainer extends CdkDialogContainer {
     if (!open) this.#ref.close();
   }
 }
+
+export const entityDialogTitleId = (dialogId: string): string => `${dialogId}-entity-title`;
 
 export const entityDialogContainer = {
   container: EntityDialogContainer,

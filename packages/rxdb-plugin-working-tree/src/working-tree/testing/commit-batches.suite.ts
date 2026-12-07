@@ -195,6 +195,72 @@ export const workingTreeCommitBatchesConformanceSuite = (context: WorktreeConfor
       expect((await database.workingTree.status()).clean).toBe(true);
     });
 
+    it('AC#2 重用唯一键时先解除引用、删除原行，然后新行才能接手', async () => {
+      const task = await save(database, WorktreeConformanceTask, { title: '引用旧标签' });
+      const old = await save(database, WorktreeConformanceLabel, { name: '旧标签', code: 'same-code' });
+      task.labels$.add(old);
+      await task.save();
+      const baseline = await database.workingTree.commit('基线', await commitOptionsOf(database, undefined));
+      expect(baseline.ok).toBe(true);
+      if (!baseline.ok) throw new Error('未能建立基线');
+
+      task.labels$.remove(old);
+      await task.save();
+      await old.remove();
+      const replacement = await save(database, WorktreeConformanceLabel, { name: '新标签', code: 'same-code' });
+      const result = await database.workingTree.commit('换标签', await commitOptionsOf(database, { maxEntries: 1 }));
+      expect(result.ok).toBe(true);
+      if (!result.ok) throw new Error('未能拆分提交');
+
+      const keys = await Promise.all((result.batches ?? []).map(batch => commitKeys(batch.commitId)));
+      expect(keys).toHaveLength(3);
+      expect(keys[0][0]).toMatch(/:delete$/);
+      expect(keys.slice(1)).toEqual([
+        [`WorktreeConformanceLabel#${old.id}:delete`],
+        [`WorktreeConformanceLabel#${replacement.id}:insert`]
+      ]);
+      for (const batch of result.batches ?? []) {
+        expect(await danglingJunctionRowsAt(batch.commitId)).toEqual([]);
+      }
+      expect((await database.workingTree.status()).clean).toBe(true);
+    });
+
+    it('AC#2 复合唯一键转让：未修改的列须参与判断，导入每段时先释放再接手', async () => {
+      const old = await save(database, WorktreeConformanceLabel, { name: '标签', rankKey: '旧顺位' });
+      const baseline = await database.workingTree.commit('基线', await commitOptionsOf(database, undefined));
+      expect(baseline.ok).toBe(true);
+      if (!baseline.ok) throw new Error('未能建立基线');
+      const device = await context.createDatabase();
+      const { commits } = await database.workingTree.exportCommits();
+      expect(await device.workingTree.importCommits(commits, await commitOptionsOf(device, undefined))).toMatchObject({
+        ok: true,
+        headCommitId: baseline.commitId
+      });
+
+      old.rankKey = '新顺位';
+      await old.save();
+      const replacement = await save(database, WorktreeConformanceLabel, { name: '标签', rankKey: '旧顺位' });
+      const result = await database.workingTree.commit('换顺位', await commitOptionsOf(database, { maxEntries: 2 }));
+      expect(result.ok).toBe(true);
+      if (!result.ok) throw new Error('未能拆分提交');
+      const keys = await Promise.all((result.batches ?? []).map(batch => commitKeys(batch.commitId)));
+      expect(keys).toEqual([
+        [`WorktreeConformanceLabel#${old.id}:update`],
+        [`WorktreeConformanceLabel#${replacement.id}:insert`]
+      ]);
+      for (const batch of result.batches ?? []) {
+        expect(await danglingJunctionRowsAt(batch.commitId)).toEqual([]);
+      }
+      const exported = await database.workingTree.exportCommits({ afterCommitId: baseline.commitId });
+      expect(
+        await device.workingTree.importCommits(exported.commits, await commitOptionsOf(device, undefined))
+      ).toMatchObject({
+        ok: true,
+        headCommitId: result.commitId,
+        appliedCount: 2
+      });
+    });
+
     it('AC#3 拆到一半事务失败：已完成的提交保留，剩余条目仍在工作树里；重读状态后再拆接着拆完，不丢不重', async () => {
       for (let index = 0; index < 5; index++) await save(database, WorktreeConformanceLabel, { name: `标签 ${index}` });
       const original = await workingTreeKeys();

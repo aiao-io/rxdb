@@ -5,7 +5,7 @@
  * 六个后端的落库用例在 `testing/commit-batches.suite.ts`；这里钉判据本身：
  *
  * - 排序：新建里被引用者在前（跨实体、指向自己的树、多对多中间表指向两端），修改居中，删除里引用者在前；
- *   没有依赖的条目保持捕获顺序；成环的条目按原顺序接在末尾。
+ *   没有依赖的条目保持捕获顺序。
  * - 切段：条数上限与估算字节上限都不越过；单条自己就超过字节上限时整次拒绝。
  * - 上限校验：条数必须是正整数，字节给了必须是正数。
  * - 签名只收上限（AC#4）：上限类型只有两个字段，没有任何条目过滤。
@@ -23,18 +23,27 @@ import {
 import type { CommitOptions } from '../../working-tree/commit-command.js';
 import type { WorkingTreeEntry } from '../../working-tree/working-tree-entry.entity.js';
 
-/** 只有关系清单的元数据替身：排序只读 `foreignKeyRelations` */
+/** 排序用的元数据替身 */
 const metadata = (name: string, relations: { name: string; mappedEntity: string }[] = []): EntityMetadata =>
-  ({ namespace: 'app', name, foreignKeyRelations: relations }) as unknown as EntityMetadata;
+  ({
+    namespace: 'app',
+    name,
+    foreignKeyRelations: relations,
+    indexMap: new Map(),
+    propertyMap: new Map()
+  }) as unknown as EntityMetadata;
 
 const SCHEMA = new Map<string, EntityMetadata>([
   ['Group', metadata('Group')],
   ['Task', metadata('Task', [{ name: 'group', mappedEntity: 'Group' }])],
   ['Node', metadata('Node', [{ name: 'parent', mappedEntity: 'Node' }])],
-  ['Task_labels', metadata('Task_labels', [
-    { name: 'task', mappedEntity: 'Task' },
-    { name: 'label', mappedEntity: 'Label' }
-  ])],
+  [
+    'Task_labels',
+    metadata('Task_labels', [
+      { name: 'task', mappedEntity: 'Task' },
+      { name: 'label', mappedEntity: 'Label' }
+    ])
+  ],
   ['Label', metadata('Label')]
 ]);
 const metadataOf = (_namespace: string, entity: string) => SCHEMA.get(entity);
@@ -60,7 +69,12 @@ const idsOf = (entries: readonly WorkingTreeEntry[]) => entries.map(item => `${i
 describe('orderEntriesForCommitBatches', () => {
   it('新建 → 修改 → 删除；没有依赖的条目保持捕获顺序', () => {
     const ordered = orderEntriesForCommitBatches(
-      [entry('Label', 'd', 'delete'), entry('Label', 'u', 'update'), entry('Label', 'a', 'insert'), entry('Label', 'b', 'insert')],
+      [
+        entry('Label', 'd', 'delete'),
+        entry('Label', 'u', 'update'),
+        entry('Label', 'a', 'insert'),
+        entry('Label', 'b', 'insert')
+      ],
       metadataOf
     );
     expect(idsOf(ordered)).toEqual(['Label#a', 'Label#b', 'Label#u', 'Label#d']);
@@ -106,16 +120,17 @@ describe('orderEntriesForCommitBatches', () => {
     expect(idsOf(ordered)).toEqual(['Task_labels#j1', 'Task#t1', 'Group#g1']);
   });
 
-  it('依赖成环时不丢条目：环上的行按原顺序接在末尾', () => {
-    const ordered = orderEntriesForCommitBatches(
-      [
-        entry('Node', 'a', 'insert', { parentId: 'b' }),
-        entry('Node', 'b', 'insert', { parentId: 'a' }),
-        entry('Node', 'c', 'insert')
-      ],
-      metadataOf
-    );
-    expect(idsOf(ordered)).toEqual(['Node#c', 'Node#a', 'Node#b']);
+  it('依赖成环时拒绝生成可能损坏引用的中间版本', () => {
+    expect(() =>
+      orderEntriesForCommitBatches(
+        [
+          entry('Node', 'a', 'insert', { parentId: 'b' }),
+          entry('Node', 'b', 'insert', { parentId: 'a' }),
+          entry('Node', 'c', 'insert')
+        ],
+        metadataOf
+      )
+    ).toThrow(/循环引用/);
   });
 
   it('本库没注册的实体：按没有外键处理', () => {

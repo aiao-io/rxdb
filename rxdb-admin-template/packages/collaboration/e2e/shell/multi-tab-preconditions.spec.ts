@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { testPointsKey } from '../../src/client/test-points.js';
 import { roleFixture } from '../fixtures.js';
@@ -25,6 +26,7 @@ import {
   syncGroup,
   t,
   twoTabs,
+  uiLanguage,
   unsavedForm,
   writeExpectation
 } from '../support/index.js';
@@ -83,8 +85,9 @@ async function landed(page: Page, checks: { pricing: BranchCheck; restock: Branc
 /** 两页都没有起落错位置或本机副本需要修复的遮罩。 */
 async function noMisplacedGate(...pages: Page[]) {
   for (const page of pages) {
-    const shown = gate(page);
-    if (await shown.count()) await expect(shown).not.toHaveAttribute('data-reason', /misplaced|mirror/);
+    await expect(
+      page.locator('[data-testid="space-gate"]:is([data-reason*="misplaced"], [data-reason*="mirror"])')
+    ).toHaveCount(0);
   }
 }
 
@@ -168,7 +171,12 @@ const rejectedBecause = {
 const rounds = [
   { round: 'pull', title: '拉取', record: '乙在拉取时的', reason: rejectedBecause.switched },
   { round: 'switch', title: '切到「补货」', record: '乙在切走时的', reason: rejectedBecause.changed },
-  { round: 'round-trip', title: '「调价」→「补货」→「调价」往返切换', record: '乙在往返时的', reason: rejectedBecause.switched }
+  {
+    round: 'round-trip',
+    title: '「调价」→「补货」→「调价」往返切换',
+    record: '乙在往返时的',
+    reason: rejectedBecause.switched
+  }
 ] as const;
 
 for (const { round, title, record, reason } of rounds) {
@@ -328,12 +336,25 @@ test(
     await other.getByRole('button', { name: t('保存'), exact: true }).click();
     const conflict = other.getByTestId('entity-detail-conflict');
     await expect(conflict).toBeVisible();
-    const field = conflict.getByTestId('entity-detail-conflict-field');
-    await expect(field.getByTestId('entity-detail-conflict-original')).toHaveText('5');
-    await expect(field.getByTestId('entity-detail-conflict-current')).toHaveText('10');
-    await expect(field.getByTestId('entity-detail-conflict-mine')).toHaveText('20');
-    await field.getByTestId('entity-detail-conflict-use-mine').click();
-    await other.getByRole('button', { name: t('保存'), exact: true }).click();
+    const conflictField = conflict.getByRole('group', { name: t('说明'), exact: true });
+    await expect(conflictField.getByTestId('entity-detail-conflict-original')).toHaveText('5');
+    await expect(conflictField.getByTestId('entity-detail-conflict-current')).toHaveText('10');
+    await expect(conflictField.getByTestId('entity-detail-conflict-mine')).toHaveText('20');
+    await expect(field(other, '说明').getByRole('textbox')).toHaveValue('20');
+    const terms = uiLanguage() === 'zh' ? ['原值', '当前值', '我的修改'] : ['Original', 'Current', 'Mine'];
+    await expect(conflictField.locator('dt')).toHaveText(terms);
+    const keepCurrent = conflictField.getByRole('radio', { name: t('保留当前值'), exact: true });
+    const useMine = conflictField.getByRole('radio', { name: t('使用我的修改'), exact: true });
+    const save = other.getByRole('button', { name: t('保存'), exact: true });
+    await expect(keepCurrent).toBeFocused();
+    await expect(save).toBeDisabled();
+    const report = await new AxeBuilder({ page: other }).include('[data-testid="entity-detail-conflict"]').analyze();
+    expect(report.violations.map(violation => violation.id)).toEqual([]);
+    await other.keyboard.press('ArrowRight');
+    await expect(useMine).toBeFocused();
+    await expect(useMine).toBeChecked();
+    await expect(save).toBeEnabled();
+    await save.click();
     await expect(other.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
     await other.close();
     expect(await recordValue(page, '资产分类', ['name', 'R4'], '说明')).toBe('20');

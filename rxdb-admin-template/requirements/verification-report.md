@@ -44,6 +44,12 @@
 | ADMIN-US-269 #1、#2、#4、#5 | 临时目录正负夹具 / 当前对照表        | `pnpm nx run rxdb-admin-template:ac-continuity-check`、`pnpm nx run rxdb-admin-template:ac-continuity-test`（均挂在产品根 `test`）；对照表 [ac-continuity.md](ac-continuity.md)                                                                       | 219 行旧 AC 逐行登记（保留 180 行、其中 29 行部分接替，接替 35 行，作废 4 行；数字以[对照表](ac-continuity.md)为准，它变动时同批改这里）；负例覆盖缺行多行、处置非法、指向不存在、关键短语对不上、证据入口缺失或被跳过、部分接替缺一类入口 |
 | ADMIN-US-269 #3             | 证据入口复跑                         | 对照表登记的全部入口                                                                                                                                                                                                                                  | 见 ADMIN-US-269 的验收证据                                                                                                                                                                                                                 |
 
+## 平台前置复验
+
+- US-545 底部状态栏。三端以中英文实跑布局、窄屏、页脚、滚动和键盘焦点，复验入口见 [US-545](../../requirements/stories/domain/US-545-admin-layout-status-bar-slot.md#验收证据)。
+- US-546 列表键盘操作。只读成员和审核者使用键盘打开详情并找回原行焦点。平台三端另扫描空列表、有行列表、详情和删除确认。复验入口见 [US-546](../../requirements/stories/domain/US-546-entity-list-row-actions-keyboard.md#验收标准)。
+- US-333、US-547 写入前置条件及表单冲突。六个存储后端验证主干导入、约束拒绝和撤销。三个 Admin 应用实测拉取与切换时的双标签页写入，并以中英文验证冲突区保留输入、键盘可选择及 axe 扫描。复验入口见 [US-333](../../requirements/stories/collaboration/US-333-write-preconditions-expected-branch-record-baseline.md#验收标准) 和 [US-547](../../requirements/stories/domain/US-547-entity-form-write-conflict.md#验收标准)。
+
 ## 尚未证明
 
 - 独立复制、仓外安装、正式部署或发行；当前继续在本仓库孵化。

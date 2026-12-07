@@ -17,8 +17,14 @@
  * @module @aiao/rxdb-plugin-working-tree/testing
  */
 
-import type { LocalRxDBAdapter, RxDB, SwitchBranchOptions, TransactionExecutor, WorkingTreeCaptureHook } from '@aiao/rxdb';
-import { getEntityMutations, getEntityStatus, RxDBChange } from '@aiao/rxdb';
+import type {
+  LocalRxDBAdapter,
+  RxDB,
+  SwitchBranchOptions,
+  TransactionExecutor,
+  WorkingTreeCaptureHook
+} from '@aiao/rxdb';
+import { getEntityMutations, getEntityStatus, RxDBChange, RxDBCheckViolationError, uuid } from '@aiao/rxdb';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -37,6 +43,25 @@ const byId = (id: string) => ({
 });
 
 const ALL = { combinator: 'and' as const, rules: [] };
+
+const credentialsOf = async (rxdb: RxDB) => {
+  const { branchId, activationRevision, headRevision, workingTreeRevision } = await rxdb.workingTree.status();
+  return {
+    expectedBranch: { branchId, activationRevision },
+    expectedHeadRevision: headRevision,
+    expectedWorkingTreeRevision: workingTreeRevision
+  };
+};
+
+const commitSource = async (source: RxDB, message: string): Promise<string> => {
+  const result = await source.workingTree.commit(message, {
+    ...(await credentialsOf(source)),
+    authorId: 'write-preconditions-conformance',
+    operationId: uuid()
+  });
+  if (!result.ok) throw new Error(`远端提交失败：${JSON.stringify(result.conflict)}`);
+  return result.commitId;
+};
 
 /** 一次写被拒时抛出的错误；没被拒时为 `undefined` */
 const rejectionOf = (write: Promise<unknown>): Promise<unknown> =>
@@ -224,26 +249,52 @@ export const workingTreeWritePreconditionsConformanceSuite = (context: WorkingTr
         expect((await database.workingTree.status()).entryCount, '甲的工作树没有条目').toBeGreaterThan(0);
       });
 
-      it('AC#4 窗口里（库临时在主干上）的保存被拒、主干工作树为空；窗口结束后用新读出的预期分支保存成功', async () => {
-        const { note, mainBranchId } = await onBranchAWithNote('原值');
+      it('AC#4 主干镜像的实际导入窗口拒绝旧令牌，切回后新令牌只写到甲', async () => {
+        const source = await context.createDatabase();
+        const remoteNote = source.entityManager.instantiate(ConformanceNote, { title: '原值', body: null });
+        await remoteNote.save();
+        const base = await commitSource(source, '用于建分支的主干版本');
+        const { commits } = await source.workingTree.exportCommits();
+        expect(await database.workingTree.importCommits(commits, await credentialsOf(database))).toMatchObject({
+          ok: true,
+          headCommitId: base
+        });
+        const { branchId: mainBranchId } = await database.workingTree.status();
+        expect(await database.workingTree.createBranchFromCommit(BRANCH_A, base)).toMatchObject({ ok: true });
+        await database.versionManager.switchBranch(BRANCH_A);
         const expected = await expectedBranch();
-        await database.versionManager.switchBranch(mainBranchId);
-        const mainHead = await database.workingTree.status();
+        const note = await withTransaction(async executor => {
+          const [row] = await executor.getRepository(ConformanceNote).find({ where: byId(remoteNote.id), limit: 1 });
+          return row;
+        });
+        note.title = '我的草稿';
 
-        note.title = '窗口里保存的';
-        const error = await rejectionOf(database.entityManager.save(note, { expectedBranch: expected }));
-        expect(error).toBeInstanceOf(StaleActiveBranchError);
-        const mainAfter = await database.workingTree.status();
-        expect(mainAfter.entryCount, '主干镜像的工作树多出了条目').toBe(mainHead.entryCount);
-        expect(mainAfter.workingTreeRevision, '主干镜像的工作树被动过').toBe(mainHead.workingTreeRevision);
-        expect(mainAfter.headRevision, '主干头被动过').toBe(mainHead.headRevision);
+        remoteNote.body = '远端版本';
+        await remoteNote.save();
+        const importedHead = await commitSource(source, '这一次拉取的主干版本');
+        const next = await source.workingTree.exportCommits({ afterCommitId: base });
+        await database.versionManager.switchBranch(mainBranchId);
+        const before = await snapshot();
+        await expect(database.entityManager.save(note, { expectedBranch: expected })).rejects.toBeInstanceOf(
+          StaleActiveBranchError
+        );
+        expect(await snapshot()).toEqual(before);
+        expect(await database.workingTree.importCommits(next.commits, await credentialsOf(database))).toMatchObject({
+          ok: true,
+          headCommitId: importedHead,
+          appliedCount: 1
+        });
+        expect(await database.workingTree.status()).toMatchObject({ clean: true, entryCount: 0 });
+        expect(await rowOf(note.id)).toEqual({ title: '原值', body: '远端版本' });
 
         await database.versionManager.switchBranch(BRANCH_A);
-        note.title = '窗口结束后保存的';
+        note.title = '我的草稿';
         await database.entityManager.save(note, { expectedBranch: await expectedBranch() });
-        expect(await titleOf(note.id)).toBe('窗口结束后保存的');
+        expect(await rowOf(note.id)).toEqual({ title: '我的草稿', body: null });
         await database.versionManager.switchBranch(mainBranchId);
-        expect(await titleOf(note.id), '窗口结束后的保存落到了主干').toBe('原值');
+        expect(await database.workingTree.listCommits({ limit: 1 })).toMatchObject({ headCommitId: importedHead });
+        expect(await database.workingTree.status()).toMatchObject({ clean: true, entryCount: 0 });
+        expect(await rowOf(note.id)).toEqual({ title: '原值', body: '远端版本' });
       });
     });
 
@@ -255,9 +306,7 @@ export const workingTreeWritePreconditionsConformanceSuite = (context: WorkingTr
         const before = await snapshot();
 
         note.title = 'Y2';
-        const error = await rejectionOf(
-          database.entityManager.save(note, { baselines: new Map([[note, baseline]]) })
-        );
+        const error = await rejectionOf(database.entityManager.save(note, { baselines: new Map([[note, baseline]]) }));
         expect(error, '同字段的后保存静默覆盖了先保存的').toBeInstanceOf(WorkingTreeRecordBaselineChangedError);
         const [conflict] = (error as WorkingTreeRecordBaselineChangedError).conflicts;
         expect(conflict).toMatchObject({ entity: 'ConformanceNote', entityId: note.id, reason: 'changed' });
@@ -285,12 +334,36 @@ export const workingTreeWritePreconditionsConformanceSuite = (context: WorkingTr
 
         note.title = '同一个值';
         note.body = '我也改了';
-        const error = await rejectionOf(
-          database.entityManager.save(note, { baselines: new Map([[note, baseline]]) })
-        );
+        const error = await rejectionOf(database.entityManager.save(note, { baselines: new Map([[note, baseline]]) }));
         expect(error, 'body 被对方改过，应当冲突').toBeInstanceOf(WorkingTreeRecordBaselineChangedError);
         const [conflict] = (error as WorkingTreeRecordBaselineChangedError).conflicts;
-        expect(conflict.fields.map(field => field.field), '改成同一个值的字段被当成了冲突').toEqual(['body']);
+        expect(
+          conflict.fields.map(field => field.field),
+          '改成同一个值的字段被当成了冲突'
+        ).toEqual(['body']);
+      });
+
+      it('AC#7、AC#11 合并不同字段违反 CHECK：整笔拒绝，撤销仍只撤最后一次成功写入', async () => {
+        const note = await createNote('标题');
+        const baseline = captureWorkingTreeWriteBaseline(note);
+        const history = database.versionManager.history();
+        const undoCount = () => firstValueFrom(history.undoCount$);
+        await expect.poll(undoCount).toBeGreaterThan(0);
+        const start = await undoCount();
+        await otherWrites(note.id, { body: '重复内容' });
+        await expect.poll(undoCount).toBe(start + 1);
+        const before = await snapshot();
+
+        note.title = '重复内容';
+        const error = await rejectionOf(database.entityManager.save(note, { baselines: new Map([[note, baseline]]) }));
+
+        expect(error).toBeInstanceOf(RxDBCheckViolationError);
+        expect(await rowOf(note.id)).toEqual({ title: '标题', body: '重复内容' });
+        expect(note.title).toBe('重复内容');
+        expect(await snapshot()).toEqual(before);
+        expect(await undoCount()).toBe(start + 1);
+        await history.undo();
+        expect(await rowOf(note.id)).toEqual({ title: '标题', body: null });
       });
 
       it('AC#8 更新基线之后已被删的记录：拒绝并写明已不存在；删除基线之后被改过的记录：拒绝并列出被改的字段', async () => {
@@ -381,7 +454,9 @@ export const workingTreeWritePreconditionsConformanceSuite = (context: WorkingTr
         await database.versionManager.switchBranch(BRANCH_B);
         const before = await snapshot();
 
-        const error = await rejectionOf(database.entityManager.mutations(editAndBatch(), { expectedBranch: stale, baselines }));
+        const error = await rejectionOf(
+          database.entityManager.mutations(editAndBatch(), { expectedBranch: stale, baselines })
+        );
         expect(error).toBeInstanceOf(StaleActiveBranchError);
         expect(await titleOf(fresh.id)).toBeUndefined();
         expect(await titleOf(doomed.id)).toBe('要删的');
@@ -414,7 +489,11 @@ export const workingTreeWritePreconditionsConformanceSuite = (context: WorkingTr
           const original = hook.assertWritePreconditions;
           let reads = 0;
           hook.assertWritePreconditions = (executor, check) =>
-            original.call(hook, countingReads(executor, () => reads++), check);
+            original.call(
+              hook,
+              countingReads(executor, () => reads++),
+              check
+            );
           try {
             await database.entityManager.saveMany(notes, { expectedBranch: await expectedBranch(), baselines });
           } finally {

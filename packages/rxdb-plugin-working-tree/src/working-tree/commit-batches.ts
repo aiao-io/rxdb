@@ -5,15 +5,8 @@
  * 调用方只给上限（条数，可选的估算字节数），**不挑子集**——epic-006 裁决过「无选择性提交」，平台按依赖把整棵工作树排好，
  * 再按上限切段，最后一个提交之后工作树为空。
  *
- * **每个中间提交单独成立。** 排序的判据是外键：
- *
- * 1. 新建排最前，被引用的行先于引用它的行（含指向自己的树、多对多中间表指向两端）；
- * 2. 修改其次：改指向的外键可能指向本批新建的行，也可能离开一条稍后要删的行；
- * 3. 删除最后，引用者先于被引用者删。
- *
- * 行级依赖按条目的 `patch`（新建、修改）或 `inversePatch`（删除）里的外键值认：外键列名是关系名加 `Id`，
- * 指向的实体取关系的 `mappedEntity`。依赖成环（两行互相引用）时环上的行按原顺序排，不保证能拆进不同提交。
- * 唯一键交换（删一行、新建一行占用同一个唯一值）跨提交时不保证单独成立：先建后删的顺序在那一刻会撞唯一键。
+ * 外键决定引用何时可以建立或移除。唯一键转让时，先提交释放旧值的修改或删除，再提交接手该值的行。
+ * 没有依赖的条目仍按新建、修改、删除分组。若没有可以先写的条目，拒绝拆分以免写出不成立的中间提交。
  *
  * **中断可续。** 每一段是独立的一个事务：拆到第 k 段中断，前 k-1 段已落库，剩余条目仍在工作树里，
  * 调用方重读状态拿到新凭据后再拆，接着拆完。每段的操作 id 由调用方的操作 id 加本段第一条条目的 id 派生，
@@ -21,7 +14,7 @@
  */
 
 import type { EntityMetadata } from '@aiao/rxdb';
-import { RxDBError } from '@aiao/rxdb';
+import { deterministicStringify, RelationKind, RxDBError } from '@aiao/rxdb';
 import type { CommitChangeUnitContent } from '../commit/change-unit.js';
 import type { WorkingTreeEntry } from './working-tree-entry.entity.js';
 
@@ -60,7 +53,8 @@ export interface WorkingTreeCommitBatch {
 export type WorkingTreeEntityMetadataSource = (namespace: string, entity: string) => EntityMetadata | undefined;
 
 /** 一行在本次排序里的身份 */
-const rowKey = (namespace: string, entity: string, entityId: unknown): string => `${namespace}:${entity}:${String(entityId)}`;
+const rowKey = (namespace: string, entity: string, entityId: unknown): string =>
+  `${namespace}:${entity}:${String(entityId)}`;
 
 /**
  * 校验上限
@@ -76,80 +70,166 @@ export const assertCommitLimit = (limit: WorkingTreeCommitLimit): void => {
   }
 };
 
-/**
- * 一条条目引用的那些行（外键值指向的行身份）
- *
- * @remarks
- * 新建与修改看 `patch`（写下去的新值），删除看 `inversePatch`（删掉之前的旧值）。
- */
-const referencesOf = (entry: WorkingTreeEntry, metadataOf: WorkingTreeEntityMetadataSource): string[] => {
-  const metadata = metadataOf(entry.namespace, entry.entity);
-  const values = (entry.operation === 'delete' ? entry.inversePatch : entry.patch) ?? {};
-  if (!metadata) return [];
-  return metadata.foreignKeyRelations.flatMap(relation => {
-    const value = values[`${relation.name}Id`];
-    if (value === null || value === undefined) return [];
-    return [rowKey(relation.mappedNamespace ?? metadata.namespace, relation.mappedEntity, value)];
+type RowValues = Readonly<Record<string, unknown>>;
+type Operation = WorkingTreeEntry['operation'];
+
+const operationOrder = ['insert', 'update', 'delete'] as const;
+
+interface BatchRow {
+  readonly entry: WorkingTreeEntry;
+  readonly before: RowValues | null;
+  readonly after: RowValues | null;
+}
+
+const referencesOf = (metadata: EntityMetadata, values: RowValues | null): string[] =>
+  metadata.foreignKeyRelations.flatMap(relation => {
+    const value = values?.[`${relation.name}Id`];
+    return value == null ? [] : [rowKey(relation.mappedNamespace ?? metadata.namespace, relation.mappedEntity, value)];
   });
+
+interface UniqueKey {
+  readonly fields: readonly string[];
+  readonly normalized: boolean;
+}
+
+const uniqueKeysOf = (metadata: EntityMetadata): UniqueKey[] => [
+  ...[...metadata.propertyMap.values()]
+    .filter(property => property.unique)
+    .map(property => ({ fields: [property.name], normalized: false })),
+  ...metadata.foreignKeyRelations
+    .filter(relation => relation.kind === RelationKind.ONE_TO_ONE || ('unique' in relation && relation.unique))
+    .map(relation => ({ fields: [`${relation.name}Id`], normalized: false })),
+  ...[...metadata.indexMap.values()]
+    .filter(index => index.unique && index.where === undefined)
+    .map(index => ({
+      fields: index.properties?.length ? index.properties : [index.name],
+      normalized: index.normalized === true
+    }))
+];
+
+const uniqueValueOf = (row: RowValues | null, key: UniqueKey): string | undefined => {
+  if (!row || key.fields.some(field => !Object.hasOwn(row, field))) return undefined;
+  const values = key.fields.map(field => row[field]);
+  if (!key.normalized && values.some(value => value == null)) return undefined;
+  return deterministicStringify(key.normalized ? values.map(value => String(value ?? '').toLowerCase()) : values);
 };
 
-/**
- * 按依赖稳定排序：`dependsOn(a, b)` 为真时 b 排在 a 前
- *
- * @remarks
- * Kahn 算法，同层按原顺序取；成环的剩余条目按原顺序接在末尾。
- */
-const stableTopologicalSort = (
-  entries: readonly WorkingTreeEntry[],
-  prerequisitesOf: (entry: WorkingTreeEntry) => readonly WorkingTreeEntry[]
-): WorkingTreeEntry[] => {
-  const pending = new Map(entries.map(entry => [entry, new Set(prerequisitesOf(entry))]));
+const keyTransitions = (row: BatchRow, keys: readonly UniqueKey[]) =>
+  keys.flatMap(key => {
+    const before = uniqueValueOf(row.before, key);
+    const after = uniqueValueOf(row.after, key);
+    if (before === after) return [];
+    const identity = [row.entry.namespace, row.entry.entity, key.fields, key.normalized];
+    return [
+      {
+        released: before === undefined ? undefined : JSON.stringify([...identity, before]),
+        claimed: after === undefined ? undefined : JSON.stringify([...identity, after])
+      }
+    ];
+  });
+
+interface DependencyNode {
+  readonly entry: WorkingTreeEntry;
+  readonly dependents: Set<DependencyNode>;
+  readonly previousBatch: Set<WorkingTreeEntry>;
+  remaining: number;
+}
+
+const addPrerequisite = (node: DependencyNode | undefined, prerequisite: DependencyNode | undefined): void => {
+  if (!node || !prerequisite || node === prerequisite || prerequisite.dependents.has(node)) return;
+  prerequisite.dependents.add(node);
+  node.remaining++;
+};
+
+const orderNodes = (nodes: readonly DependencyNode[]): WorkingTreeEntry[] => {
+  const ready: Record<Operation, DependencyNode[]> = { insert: [], update: [], delete: [] };
+  const next: Record<Operation, number> = { insert: 0, update: 0, delete: 0 };
+  for (const node of nodes) if (node.remaining === 0) ready[node.entry.operation].push(node);
   const ordered: WorkingTreeEntry[] = [];
-  for (let ready = nextReady(pending); ready; ready = nextReady(pending)) {
-    ordered.push(ready);
-    pending.delete(ready);
-    for (const prerequisites of pending.values()) prerequisites.delete(ready);
+  for (;;) {
+    const operation = operationOrder.find(key => next[key] < ready[key].length);
+    if (!operation) break;
+    const node = ready[operation][next[operation]++];
+    ordered.push(node.entry);
+    for (const dependent of node.dependents) {
+      if (--dependent.remaining === 0) ready[dependent.entry.operation].push(dependent);
+    }
   }
-  return [...ordered, ...pending.keys()];
+  if (ordered.length !== nodes.length) {
+    throw new RxDBError('工作树存在循环引用或唯一键循环转让，无法拆成依赖顺序有效的提交');
+  }
+  return ordered;
 };
 
-/** 第一条没有未排前置的条目 */
-const nextReady = (pending: Map<WorkingTreeEntry, Set<WorkingTreeEntry>>): WorkingTreeEntry | undefined =>
-  [...pending].find(([, prerequisites]) => prerequisites.size === 0)?.[0];
-
 /**
- * 把整棵工作树排成「每一段前缀都单独成立」的顺序
+ * 按外键和唯一键的行级依赖排列工作树条目。
  *
- * @param entries - 当前分支的全部条目，按捕获顺序
+ * @param entries - 当前分支的工作树
  * @param metadataOf - 按命名空间与实体名取元数据
- * @returns 新建（被引用者在前）→ 修改 → 删除（引用者在前）
- *
- * @public
+ * @param currentOf - 需要补齐复合键时已读出的当前行
+ * @returns 依赖排在接手其数据的条目前的顺序
+ * @throws {@link RxDBError} 条目的依赖成环
  */
+export const planCommitBatches = (
+  entries: readonly WorkingTreeEntry[],
+  metadataOf: WorkingTreeEntityMetadataSource,
+  currentOf: (entry: WorkingTreeEntry) => RowValues | undefined = () => undefined
+) => {
+  const nodes: DependencyNode[] = entries.map(entry => ({
+    entry,
+    dependents: new Set(),
+    previousBatch: new Set(),
+    remaining: 0
+  }));
+  const keyed = (operation: Operation) =>
+    new Map(
+      nodes
+        .filter(node => node.entry.operation === operation)
+        .map(node => {
+          const { namespace, entity, entityId } = node.entry;
+          return [rowKey(namespace, entity, entityId), node];
+        })
+    );
+  const inserts = keyed('insert');
+  const deletes = keyed('delete');
+  const releases = new Map<string, DependencyNode>();
+  const claims: [string, DependencyNode][] = [];
+  const keysByMetadata = new Map<EntityMetadata, UniqueKey[]>();
+  for (const node of nodes) {
+    const { entry } = node;
+    const metadata = metadataOf(entry.namespace, entry.entity);
+    if (!metadata) continue;
+    const current = currentOf(entry);
+    const before = entry.inversePatch === null ? null : { ...current, ...entry.inversePatch };
+    const after = entry.patch === null ? null : { ...current, ...entry.patch };
+    for (const key of referencesOf(metadata, after)) addPrerequisite(node, inserts.get(key));
+    for (const key of referencesOf(metadata, before)) addPrerequisite(deletes.get(key), node);
+    const uniqueKeys = keysByMetadata.get(metadata) ?? uniqueKeysOf(metadata);
+    keysByMetadata.set(metadata, uniqueKeys);
+    for (const { released, claimed } of keyTransitions({ entry, before, after }, uniqueKeys)) {
+      if (released !== undefined) releases.set(released, node);
+      if (claimed !== undefined) claims.push([claimed, node]);
+    }
+  }
+  for (const [key, node] of claims) {
+    const release = releases.get(key);
+    addPrerequisite(node, release);
+    // 重放会先插入再更新。同段有两种操作时，把释放唯一键的更新留在前一段。
+    if (release?.entry.operation === 'update' && node.entry.operation === 'insert') {
+      node.previousBatch.add(release.entry);
+    }
+  }
+  return {
+    ordered: orderNodes(nodes),
+    previousBatch: new Map(nodes.map(node => [node.entry, node.previousBatch]))
+  };
+};
+
+/** 用于测试行级依赖的次序。 */
 export const orderEntriesForCommitBatches = (
   entries: readonly WorkingTreeEntry[],
   metadataOf: WorkingTreeEntityMetadataSource
-): WorkingTreeEntry[] => {
-  const byOperation = (operation: WorkingTreeEntry['operation']) => entries.filter(entry => entry.operation === operation);
-  const inserts = byOperation('insert');
-  const deletes = byOperation('delete');
-  const keyed = (rows: readonly WorkingTreeEntry[]) =>
-    new Map(rows.map(entry => [rowKey(entry.namespace, entry.entity, entry.entityId), entry]));
-  const insertsByKey = keyed(inserts);
-  const deletesByKey = keyed(deletes);
-  const referencedIn = (entry: WorkingTreeEntry, rows: Map<string, WorkingTreeEntry>) =>
-    referencesOf(entry, metadataOf).flatMap(key => rows.get(key) ?? []).filter(target => target !== entry);
-  // 删除：引用者先删，所以被引用者的前置是引用它的那些删除
-  const referrersOf = new Map<WorkingTreeEntry, WorkingTreeEntry[]>();
-  for (const entry of deletes) {
-    for (const target of referencedIn(entry, deletesByKey)) referrersOf.set(target, [...(referrersOf.get(target) ?? []), entry]);
-  }
-  return [
-    ...stableTopologicalSort(inserts, entry => referencedIn(entry, insertsByKey)),
-    ...byOperation('update'),
-    ...stableTopologicalSort(deletes, entry => referrersOf.get(entry) ?? [])
-  ];
-};
+): WorkingTreeEntry[] => planCommitBatches(entries, metadataOf).ordered;
 
 /** 变更单元的估算字节数：UTF-8 编码的 JSON */
 export const estimateChangeUnitBytes = (unit: CommitChangeUnitContent): number =>
@@ -161,6 +241,7 @@ export const estimateChangeUnitBytes = (unit: CommitChangeUnitContent): number =
  * @param ordered - {@link orderEntriesForCommitBatches} 排好的条目
  * @param limit - 单个提交的上限
  * @param unitOf - 条目 → 变更单元（估算字节用）
+ * @param previousBatch - 必须在本段之前已完成的条目
  * @returns 第一段；条目为空时为空数组
  * @throws {@link RxDBError} 第一条变更单元自己就超过字节上限
  *
@@ -169,14 +250,18 @@ export const estimateChangeUnitBytes = (unit: CommitChangeUnitContent): number =
 export const takeFirstCommitBatch = (
   ordered: readonly WorkingTreeEntry[],
   limit: WorkingTreeCommitLimit,
-  unitOf: (entry: WorkingTreeEntry) => CommitChangeUnitContent
+  unitOf: (entry: WorkingTreeEntry) => CommitChangeUnitContent,
+  previousBatch?: ReadonlyMap<WorkingTreeEntry, ReadonlySet<WorkingTreeEntry>>
 ): WorkingTreeEntry[] => {
   const batch: WorkingTreeEntry[] = [];
+  const included = new Set<WorkingTreeEntry>();
   let bytes = 0;
   for (const entry of ordered.slice(0, limit.maxEntries)) {
+    if ([...(previousBatch?.get(entry) ?? [])].some(prerequisite => included.has(prerequisite))) break;
     const size = limit.maxBytes === undefined ? 0 : estimateChangeUnitBytes(unitOf(entry));
     if (limit.maxBytes !== undefined && bytes + size > limit.maxBytes) break;
     batch.push(entry);
+    included.add(entry);
     bytes += size;
   }
   if (batch.length === 0 && ordered.length > 0) {

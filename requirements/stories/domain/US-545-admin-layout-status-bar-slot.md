@@ -1,11 +1,11 @@
 ---
 id: US-545
 title: AdminLayout 底部状态栏插槽：所有布局下常驻的位置与状态信息
-status: In Progress
+status: Done
 priority: Medium
 epic: epic-010-model-driven-admin-framework
 created: 2026-12-01
-updated: 2026-12-02
+updated: 2026-12-07
 tags: [domain, admin-framework, admin-shell, layout, tri-framework, admin]
 ---
 
@@ -47,11 +47,11 @@ Admin 进入工作台后顶栏右侧有约 14 个控件。D-26 把分支芯片�
 
 | #   | 前置条件                                          | 操作                           | 预期结果                                                                                               | 状态 |
 | --- | ------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ | ---- |
-| 1   | 三端 `AdminLayout`，左右扩展位各传入一段内容      | 渲染外壳                       | 状态栏贴住窗口底边，左侧内容靠左、右侧内容靠右；不传任何内容时不渲染状态栏                             | ⚠️   |
-| 2   | 四种布局模式、内容最大化、窄屏（不大于 768 像素） | 逐一切换                       | 状态栏每一种都显示；内容区高度扣除状态栏，滚到底时最后一行不被遮住；窄屏按文档规则收起，不出现横向滚动 | ⚠️   |
-| 3   | 页脚开启（版权与备案号）                          | 渲染外壳                       | 页脚在内容之后，状态栏在页脚之下贴住底边；两者不重叠                                                   | ⚠️   |
-| 4   | 键盘与读屏                                        | Tab 遍历整个外壳，读屏浏览地标 | 焦点顺序与视觉顺序一致；状态栏是带可访问名称的地标；axe 零违规                                         | ⚠️   |
-| 5   | Angular / React / Vue                             | 跑同名同断言的用例             | 三端结论一致，入参名一致                                                                               | ⚠️   |
+| 1   | 三端 `AdminLayout`，左右扩展位各传入一段内容      | 渲染外壳                       | 状态栏贴住窗口底边，左侧内容靠左、右侧内容靠右；不传任何内容时不渲染状态栏                             | ✅   |
+| 2   | 四种布局模式、内容最大化、窄屏（不大于 768 像素） | 逐一切换                       | 状态栏每一种都显示；内容区高度扣除状态栏，滚到底时最后一行不被遮住；窄屏按文档规则收起，不出现横向滚动 | ✅   |
+| 3   | 页脚开启（版权与备案号）                          | 渲染外壳                       | 页脚在内容之后，状态栏在页脚之下贴住底边；两者不重叠                                                   | ✅   |
+| 4   | 键盘与读屏                                        | Tab 遍历整个外壳，读屏浏览地标 | 焦点顺序与视觉顺序一致；状态栏是带可访问名称的地标；axe 零违规                                         | ✅   |
+| 5   | Angular / React / Vue                             | 跑同名同断言的用例             | 三端结论一致，入参名一致                                                                               | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -88,13 +88,14 @@ pnpm nx test rxdb-admin-angular
 
 三端用例在各自 `layout.spec` 的「状态栏」用例组里，标题一一对应（个别框架特有的用例除外）：[React](../../../packages/rxdb-admin-react/src/__tests__/layout.spec.tsx)、[Vue](../../../packages/rxdb-admin-vue/src/__tests__/layout.spec.ts)、[Angular](../../../packages/rxdb-admin-angular/src/__tests__/layout.spec.ts)；核心判定在[布局推导](../../../packages/rxdb-admin/src/__tests__/layout/layout-state.spec.ts)的「状态栏」用例组与[外壳](../../../packages/rxdb-admin/src/__tests__/shell/shell.spec.ts)的派生状态。
 
-- AC#1（⚠️）：单测证明不传任何内容不渲染状态栏、也没有空地标；左右扩展位的内容分别落在左、右容器且 DOM 顺序左先右后；只传一侧时另一侧容器为空；内容后到或撤走时随之出现或卸载。缺口：贴住窗口底边、左侧靠左右侧靠右的几何断言，待 rxdb-admin-template e2e 补。
-- AC#2（⚠️）：单测证明四种布局、内容最大化、窄屏下状态栏都存在，且位于内容列、在内容区与页脚之后；核心 `deriveLayout` 覆盖「四种布局 × 窄屏 × 内容最大化」全矩阵。缺口：内容区高度扣除状态栏、滚到底最后一行不被遮住、不大于 768 像素时按收起规则不出现横向滚动的几何断言，待 rxdb-admin-template e2e 补。
-- AC#3（⚠️）：单测证明页脚开启时状态栏在页脚之后，页脚被内容最大化与全屏内容隐藏时状态栏仍在。缺口：两者不重叠、状态栏贴底的几何断言，待 rxdb-admin-template e2e 补。
-- AC#4（⚠️）：单测证明状态栏是 `region` 地标、名称是本地化文案并随语言切换，焦点顺序（DOM 顺序）依次是页脚链接、状态栏左侧、状态栏右侧且没有正 `tabindex`。缺口：真实浏览器里的 Tab 遍历与 axe 零违规，待 rxdb-admin-template e2e 补。
-- AC#5（⚠️）：三端同名用例、同样的断言、入参名一致（`statusBarStart` / `statusBarEnd`、`status-bar-start` / `status-bar-end`、`[statusBarStart]` / `[statusBarEnd]`）；API 基线含新增导出。缺口：三个模板应用（rxdb-admin-template 的 Angular / React / Vue）的 e2e 同场景复验。
+三端浏览器分别以中文和英文运行 [status-bar.spec.ts](../../../rxdb-admin-template/packages/collaboration/e2e/shell/status-bar.spec.ts)。
 
-## References
+```bash
+pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- e2e/shell/status-bar.spec.ts
+```
 
-- [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 23
-- [US-531 后台外壳布局](US-531-admin-shell-layout-tabbar.md)、[US-543 顶栏在弹性占位之前的扩展位](US-543-admin-layout-header-leading-slot.md)
+- AC#1：单测覆盖双侧、单侧、空插槽与内容动态装卸。浏览器测量状态栏贴住底边、分支芯片在左、同步状态与上次检查时间在右。
+- AC#2：同一概览页逐个切换四种布局并核对实际布局。短窗口和窄屏中滚到最后一个操作，该操作完整可见且位于状态栏上方，页面无横向滚动。另验内容最大化时状态栏仍贴底，窄屏只显示分支名且保留完整可访问名称。
+- AC#3：同时开启固定页脚、版权与备案号，测量内容区、页脚和状态栏依次排列且互不重叠。内容最大化时页脚隐藏，状态栏仍在。
+- AC#4：从内容区最后一个操作用 Tab 经过版权和备案链接到分支芯片，再用 Shift+Tab 回到备案链接。无障碍树含本地化的状态栏地标，状态栏的 axe 扫描通过。
+- AC#5：三端运行同一份浏览器用例。绑定单测覆盖 `statusBarStart` / `statusBarEnd`、`status-bar-start` / `status-bar-end`、`[statusBarStart]` / `[statusBarEnd]` 的对应语义。

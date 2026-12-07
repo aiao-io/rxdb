@@ -46,7 +46,7 @@ watch(
   >
     <p
       :id="`${id}-title`"
-      class="text-warning font-medium"
+      class="bg-warning text-warning-content rounded-field px-2 py-1 font-medium"
     >
       {{ view.title }}
     </p>

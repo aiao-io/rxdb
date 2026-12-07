@@ -737,14 +737,18 @@ export class WorkingTreeManager {
     options: CommitOptions & { readonly limit: WorkingTreeCommitLimit }
   ): Promise<CommitResult> {
     assertCommitLimit(options.limit);
-    const metadataOf = (namespace: string, entity: string) =>
-      this.#rxdb.schemaManager.getEntityMetadata(entity, namespace);
     const batches: WorkingTreeCommitBatch[] = [];
     let credentials: CommitOptions & { readonly limit: WorkingTreeCommitLimit } = options;
     for (;;) {
       const current = credentials;
       const run = await this.runEnabled((executor, adapter) =>
-        runCommitWorkingTreeBatch(executor, createCommitWriteContext(adapter), message, current, metadataOf)
+        runCommitWorkingTreeBatch(
+          executor,
+          createCommitWriteContext(adapter),
+          message,
+          current,
+          this.#rxdb.schemaManager
+        )
       );
       if (!run.result.ok) return { ...run.result, batches };
       if (!run.written) throw new RxDBError('拆分提交没有写入新的提交：这一段的操作 id 已被占用，拆分无法前进');

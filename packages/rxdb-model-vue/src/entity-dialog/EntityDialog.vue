@@ -217,6 +217,7 @@ defineExpose({
       class="border-base-300 flex shrink-0 items-center justify-between border-b px-4 py-2"
     >
       <span
+        :id="dialogContext?.titleId"
         class="flex-1 cursor-grab text-base font-semibold select-none active:cursor-grabbing"
         @mousedown="startDrag"
       >

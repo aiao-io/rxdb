@@ -3,6 +3,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useId,
   useMemo,
   useRef,
   type JSX,
@@ -22,6 +23,8 @@ import './dialog.css';
 export interface DialogContextValue {
   /** 对话框面板元素（全屏切换 / 拖拽 / 缩放直接写其内联样式，对应 CDK 的 `.cdk-overlay-pane`）。 */
   readonly paneRef: RefObject<HTMLDivElement | null>;
+  /** 对话框面板所引用的可见标题 ID。 */
+  readonly titleId: string;
   /** 关闭对话框，携带可选结果（如 `'saved'`）。 */
   close: (result?: unknown) => void;
 }
@@ -67,9 +70,10 @@ export function Dialog({
   className
 }: DialogProps): JSX.Element {
   const paneRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   // 关闭结果始终显式转发：宿主的 `onClose` 看到的是 `(result)` 而不是无参调用，没有结果时 `result` 为 `undefined`
   const close = useCallback((result?: unknown): void => onClose(result), [onClose]);
-  const context = useMemo<DialogContextValue>(() => ({ paneRef, close }), [close]);
+  const context = useMemo<DialogContextValue>(() => ({ paneRef, close, titleId }), [close, titleId]);
 
   return (
     <SdkDialog
@@ -81,6 +85,7 @@ export function Dialog({
       <DialogBackdrop className='rxdb-dialog-backdrop' />
       <DialogContent
         ref={paneRef}
+        aria-labelledby={titleId}
         initialFocus='content'
         className={['rxdb-dialog-pane', className].filter(Boolean).join(' ')}
         style={{ width, minWidth, height, minHeight, maxHeight }}

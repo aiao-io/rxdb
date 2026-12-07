@@ -59,9 +59,9 @@ const fieldErrorsByName = computed(
       ])
     )
 );
-const errorAttributes = (field: string) => {
-  const error = fieldErrorsByName.value.get(field);
-  return { 'aria-invalid': error ? true : undefined, 'aria-describedby': error?.id } as const;
+const inputAttributes = (field: FormFieldConfig, label = field.displayName) => {
+  const error = fieldErrorsByName.value.get(field.field);
+  return { 'aria-label': label, 'aria-invalid': error ? true : undefined, 'aria-describedby': error?.id } as const;
 };
 
 const emit = defineEmits<{
@@ -376,7 +376,7 @@ defineExpose({
       <template v-else>
         <template v-if="field.type === 'boolean'">
           <input
-            v-bind="errorAttributes(field.field)"
+            v-bind="inputAttributes(field)"
             class="toggle"
             :checked="!!formData[field.field]"
             type="checkbox"
@@ -401,7 +401,7 @@ defineExpose({
         />
         <input
           v-else-if="field.type === 'date'"
-          v-bind="errorAttributes(field.field)"
+          v-bind="inputAttributes(field)"
           class="input"
           :type="dateInputType(field)"
           :value="dateInputValue(field)"
@@ -412,7 +412,7 @@ defineExpose({
           class="flex items-center gap-2"
         >
           <input
-            v-bind="errorAttributes(field.field)"
+            v-bind="inputAttributes(field)"
             class="input flex-1"
             :max="numericBounds(field).max"
             :min="numericBounds(field).min"
@@ -433,7 +433,7 @@ defineExpose({
           class="flex items-center gap-2"
         >
           <input
-            v-bind="errorAttributes(field.field)"
+            v-bind="inputAttributes(field)"
             class="input flex-1"
             :max="numericBounds(field).max"
             :min="numericBounds(field).min"
@@ -451,7 +451,7 @@ defineExpose({
         </div>
         <input
           v-else-if="field.type === 'bigint'"
-          v-bind="errorAttributes(field.field)"
+          v-bind="inputAttributes(field)"
           class="input"
           :placeholder="field.placeholder ?? ''"
           :value="displayInputValue(field)"
@@ -461,7 +461,7 @@ defineExpose({
         />
         <textarea
           v-else-if="field.type === 'binary'"
-          v-bind="errorAttributes(field.field)"
+          v-bind="inputAttributes(field)"
           class="textarea min-h-16 font-mono"
           :placeholder="field.placeholder ?? t('text.0f4507b76e')"
           :value="binaryToHex(formData[field.field])"
@@ -477,7 +477,7 @@ defineExpose({
             class="flex items-center gap-2"
           >
             <input
-              v-bind="errorAttributes(field.field)"
+              v-bind="inputAttributes(field, enumOptionLabel(field, val))"
               class="checkbox"
               :checked="multiSelected(field, val)"
               :disabled="enumOptionDisabled(field, val)"
@@ -494,7 +494,7 @@ defineExpose({
         </div>
         <input
           v-else-if="field.type === 'stringArray'"
-          v-bind="errorAttributes(field.field)"
+          v-bind="inputAttributes(field)"
           class="input"
           :placeholder="field.placeholder ?? t('text.07a7f1dd37')"
           :value="arrayJoin(formData[field.field] ?? [])"
@@ -503,7 +503,7 @@ defineExpose({
         />
         <input
           v-else-if="field.type === 'numberArray'"
-          v-bind="errorAttributes(field.field)"
+          v-bind="inputAttributes(field)"
           class="input"
           :placeholder="field.placeholder ?? t('text.65c1f50349')"
           :value="arrayJoin(formData[field.field] ?? [])"
@@ -512,7 +512,7 @@ defineExpose({
         />
         <textarea
           v-else-if="field.type === 'json'"
-          v-bind="errorAttributes(field.field)"
+          v-bind="inputAttributes(field)"
           class="textarea min-h-24"
           :placeholder="field.placeholder ?? 'JSON'"
           :value="jsonOrEmpty(formData[field.field])"
@@ -520,7 +520,7 @@ defineExpose({
         />
         <textarea
           v-else-if="field.type === 'keyValue'"
-          v-bind="errorAttributes(field.field)"
+          v-bind="inputAttributes(field)"
           class="textarea min-h-24"
           :placeholder="field.placeholder ?? 'JSON'"
           :value="jsonOrEmpty(formData[field.field])"
@@ -561,14 +561,14 @@ defineExpose({
           class="flex items-center gap-2"
         >
           <input
-            v-bind="errorAttributes(field.field)"
+            v-bind="inputAttributes(field)"
             class="h-9 w-12 cursor-pointer border-0 bg-transparent"
             :value="colorValue(field)"
             type="color"
             @change="onFieldChange(field, ($event.target as HTMLInputElement).value)"
           />
           <input
-            v-bind="errorAttributes(field.field)"
+            v-bind="inputAttributes(field)"
             class="input flex-1"
             :placeholder="field.placeholder ?? '#rrggbb'"
             :value="displayInputValue(field)"
@@ -578,7 +578,7 @@ defineExpose({
         </div>
         <textarea
           v-else-if="isTextareaFormat(field)"
-          v-bind="errorAttributes(field.field)"
+          v-bind="inputAttributes(field)"
           class="textarea min-h-16"
           :placeholder="field.placeholder ?? ''"
           :value="displayInputValue(field)"
@@ -586,7 +586,7 @@ defineExpose({
         />
         <input
           v-else
-          v-bind="errorAttributes(field.field)"
+          v-bind="inputAttributes(field)"
           class="input"
           :placeholder="field.placeholder ?? ''"
           :type="textInputType(field)"

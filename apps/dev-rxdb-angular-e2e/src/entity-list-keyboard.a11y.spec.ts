@@ -37,10 +37,9 @@ async function tabToRow(page: Page): Promise<number> {
 const focusedTestId = (page: Page): Promise<string | null> =>
   page.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? null);
 
-/** axe 扫描指定区域（可排除其中一部分），返回违规列表。 */
-async function axeViolations(page: Page, selector: string, exclude?: string): Promise<unknown[]> {
-  const builder = new AxeBuilder({ page }).include(selector);
-  const results = await (exclude ? builder.exclude(exclude) : builder).analyze();
+/** axe 扫描指定区域，返回违规列表。 */
+async function axeViolations(page: Page, selector: string): Promise<unknown[]> {
+  const results = await new AxeBuilder({ page }).include(selector).analyze();
   return results.violations;
 }
 
@@ -81,8 +80,8 @@ test.describe('EntityList 行级键盘入口（US-546）', () => {
     const dialog = page.getByRole('dialog');
     await expect(page.getByRole('tab', { name: '基本信息' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
-    // 状态三：详情对话框打开时列表本身零违规（对话框与表单内部的可访问性不在 US-546 范围，另有存量违规）
-    expect(await axeViolations(page, LIST_ROOT, '[role="dialog"]')).toEqual([]);
+    // 状态三：同时检查列表与打开的详情对话框。
+    expect(await axeViolations(page, `${LIST_ROOT}, [role="dialog"]`)).toEqual([]);
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect.poll(() => focusedTestId(page)).toBe('entity-row');

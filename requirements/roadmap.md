@@ -7,14 +7,14 @@
 
 | 状态           | 数量   |
 | :------------- | :----- |
-| ✅ Done        | 124    |
-| 🚧 In Progress | 14     |
-| 👀 In Review   | 7      |
+| ✅ Done        | 128    |
+| 🚧 In Progress | 13     |
+| 👀 In Review   | 4      |
 | 📝 Backlog     | 49     |
 | 🚫 Blocked     | 0      |
-| **未完成合计** | **70** |
+| **未完成合计** | **66** |
 
-仓库还剩 **70 条**未关闭故事（14 In Progress + 7 In Review + 49 Backlog + 0 Blocked）。
+仓库还剩 **66 条**未关闭故事（13 In Progress + 4 In Review + 49 Backlog + 0 Blocked）。
 数字由 story YAML 推导；Backlog 包括已授权任务与价值待证候选，不能把全部未关闭故事当成可开工项。
 
 ## 未完成需求全景
@@ -227,7 +227,7 @@ owner 2026-12-06 要求 Admin 本轮范围内的故事全部收口（[Admin 收�
 | US-330 / US-106                   | Admin 阶段 1（ADMIN-US-227、ADMIN-US-249）开工后由 owner 排期；产品先自带三端薄绑定                                                      |
 | US-329                            | ADMIN-US-239 / ADMIN-US-248 给出首次载入的规模数据后由 owner 排期                                                                        |
 | US-042 / US-242 / US-243          | owner 排期；US-042 开工前冻结 epic-015 决策 2 的前三项，撤快照库路径时同批交付其 AC#1                                                    |
-| US-542 / US-543 / US-544 / US-545 | epic-010 已批准的外壳扩展之外的新范围，owner 决定排期；Admin 本轮各有替代做法；Admin 的 D-25、D-26 之后 US-543、US-544 不再被 Admin 需要 |
+| US-542 / US-543 / US-544          | epic-010 已批准的外壳扩展之外的新范围，owner 决定排期；Admin 本轮各有替代做法；Admin 的 D-25、D-26 之后 US-543、US-544 不再被 Admin 需要 |
 | US-326 / US-327                   | 价值待证：ADMIN-US-247 / ADMIN-US-268 解锁，或出现第二个使用方；Admin 的 D-29 之后 ADMIN-US-268 不做文件恢复，US-327 不再被 Admin 需要   |
 | US-328 / US-331                   | 价值待证：ADMIN-US-260 重新排期（前置 US-241 与 epic-006 的 Admin 场景准入评审）                                                         |
 

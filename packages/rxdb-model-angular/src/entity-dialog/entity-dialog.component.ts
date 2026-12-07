@@ -12,6 +12,7 @@ import {
   signal
 } from '@angular/core';
 import { useModelI18n } from '../i18n';
+import { entityDialogTitleId } from './entity-dialog-container';
 
 /**
  * 对话框外壳组件（CDK Dialog 内使用）：支持拖拽（CdkDrag）、8 向缩放与全屏切换。
@@ -36,11 +37,13 @@ export class EntityDialogComponent implements AfterViewInit {
   #resizing = false;
   #savedPaneState: Pick<CSSStyleDeclaration, 'left' | 'top' | 'width' | 'height' | 'maxHeight'> | null = null;
 
+  protected readonly titleId = this.#dialogRef ? entityDialogTitleId(this.#dialogRef.id) : null;
+
   readonly title = input.required<string>();
   readonly closeRequested = output<void>();
 
   readonly isFullscreen = signal(false);
-  readonly isInDialog = !!inject(DialogRef, { optional: true });
+  readonly isInDialog = this.#dialogRef !== null;
 
   get t() {
     return this.#modelBinding.t;

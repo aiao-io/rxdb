@@ -28,7 +28,9 @@ export interface EntityWriteConflictChoiceEvent {
       [attr.aria-labelledby]="id + '-title'"
       data-testid="entity-detail-conflict"
     >
-      <p class="text-warning font-medium" [id]="id + '-title'">{{ conflict.title }}</p>
+      <p class="bg-warning text-warning-content rounded-field px-2 py-1 font-medium" [id]="id + '-title'">
+        {{ conflict.title }}
+      </p>
       @for (field of conflict.fields; track field.field) {
         <fieldset
           class="fieldset border-base-300 rounded-box border p-3"
@@ -49,9 +51,9 @@ export interface EntityWriteConflictChoiceEvent {
               <input
                 class="radio radio-sm"
                 [checked]="field.choice === 'current'"
+                [name]="id + '-' + field.field"
                 (change)="choose.emit({ field: field.field, choice: 'current' })"
                 data-testid="entity-detail-conflict-keep-current"
-                [name]="id + '-' + field.field"
                 type="radio"
                 value="current"
               />
@@ -61,9 +63,9 @@ export interface EntityWriteConflictChoiceEvent {
               <input
                 class="radio radio-sm"
                 [checked]="field.choice === 'mine'"
+                [name]="id + '-' + field.field"
                 (change)="choose.emit({ field: field.field, choice: 'mine' })"
                 data-testid="entity-detail-conflict-use-mine"
-                [name]="id + '-' + field.field"
                 type="radio"
                 value="mine"
               />

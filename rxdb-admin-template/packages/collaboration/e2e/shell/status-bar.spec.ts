@@ -7,6 +7,7 @@ import {
   createTask,
   enterWorkbench,
   login,
+  preferencesKey,
   presetPreferences,
   switchByKeyboard,
   t,
@@ -48,8 +49,40 @@ async function expectDocked(page: Page, label: string) {
     .poll(() => rightEdge('sync-status'), { message: `${label}：状态标识不在右侧` })
     .toBeGreaterThan(viewport.width / 2);
   const scrollable = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-  expect(scrollable, `${label}：出现了横向滚动`).toBe(false);
+  expect(scrollable, `${label}：页面出现了横向滚动`).toBe(false);
 }
+
+/** 用实际概览页撑开内容，在内容区滚到底并确认最后一个操作可完整显示。 */
+async function expectUncoveredContent(page: Page) {
+  const main = page.getByRole('main');
+  const lastAction = main.getByTestId('dashboard-quick-actions').getByRole('link').last();
+  await expect(main.getByTestId('dashboard-total')).toBeAttached();
+  await expect(lastAction).toBeVisible();
+  await expect(lastAction).not.toBeInViewport({ ratio: 1 });
+  await lastAction.scrollIntoViewIfNeeded();
+  await expect(lastAction).toBeInViewport({ ratio: 1 });
+  const mainBox = (await main.boundingBox())!;
+  const barBox = (await statusBar(page).boundingBox())!;
+  const lastBox = (await lastAction.boundingBox())!;
+  expect(mainBox.y + mainBox.height).toBeLessThanOrEqual(barBox.y + 1);
+  expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(mainBox.y + mainBox.height + 1);
+}
+
+/** 同一页切换偏好后重载，仅写入一次当前偏好。 */
+async function reloadWithLayout(page: Page, layout: (typeof layouts)[number]) {
+  await page.evaluate(
+    ({ key, layout }) => localStorage.setItem(key, JSON.stringify({ version: 1, values: { app: { layout } } })),
+    { key: preferencesKey(), layout }
+  );
+  await page.reload();
+  await enterWorkbench(page);
+  await expect(page.getByTestId('admin-shell')).toHaveAttribute('data-layout', layout);
+}
+
+const footerPreferences = {
+  footer: { enable: true, fixed: true },
+  copyright: { enable: true, companyName: 'RxDB', companySiteLink: 'https://example.com', icp: 'ICP 0000' }
+};
 
 /** 编辑者进入工作台、新建分支并保存一条记录，等分支芯片与状态标识出现在状态栏里。 */
 async function editorInWorkbench(page: Page) {
@@ -74,24 +107,20 @@ test(
     await expect(page.getByRole('banner').getByTestId('sync-status')).toHaveCount(0);
     await expect(statusBar(page).getByTestId('sync-status')).toHaveText(t('在线'));
     await expectDocked(page, '默认布局');
-    // 内容区高度扣除状态栏：主区域的底边不低于状态栏的顶边
-    const main = (await page.getByRole('main').boundingBox())!;
-    const bar = (await statusBar(page).boundingBox())!;
-    expect(main.y + main.height).toBeLessThanOrEqual(bar.y + 1);
-
+    await expect(statusBar(page).getByTestId('sync-checked-at')).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 360 });
+    await page.goto('/dashboard');
     for (const layout of layouts) {
-      await presetPreferences(page, { app: { layout } });
-      await page.reload();
-      await enterWorkbench(page);
+      await reloadWithLayout(page, layout);
       await expectDocked(page, layout);
+      await expectUncoveredContent(page);
     }
 
-    // 窄屏（外壳的移动端判定）：状态栏照样显示，单行收起、不横向滚动
-    await presetPreferences(page, {});
-    await page.setViewportSize({ width: 760, height: 900 });
-    await page.reload();
-    await enterWorkbench(page);
-    await expectDocked(page, '760 像素');
+    await page.setViewportSize({ width: 375, height: 500 });
+    await reloadWithLayout(page, 'sidebar-nav');
+    await expect(page.getByTestId('admin-shell')).toHaveAttribute('data-mobile', 'true');
+    await expectDocked(page, '375 像素');
+    await expectUncoveredContent(page);
   }
 );
 
@@ -100,12 +129,15 @@ test(
   bilingual,
   async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await presetPreferences(page, { footer: { enable: true } });
+    await presetPreferences(page, footerPreferences);
     await editorInWorkbench(page);
     const footer = page.getByTestId('admin-footer');
-    await expect(footer).toBeVisible();
+    await expect(footer.getByRole('link', { name: /RxDB/ })).toBeVisible();
+    await expect(footer.getByRole('link', { name: 'ICP 0000' })).toBeVisible();
+    const mainBox = (await page.getByRole('main').boundingBox())!;
     const footerBox = (await footer.boundingBox())!;
     const barBox = (await statusBar(page).boundingBox())!;
+    expect(mainBox.y + mainBox.height).toBeLessThanOrEqual(footerBox.y + 1);
     expect(footerBox.y + footerBox.height).toBeLessThanOrEqual(barBox.y + 1);
     await expectDocked(page, '页脚开启');
 
@@ -125,11 +157,14 @@ test(
 );
 
 test(
-  '键盘与读屏：状态栏是带名字的地标，芯片与状态标识用 Tab 依次可达、没有正 tabindex；状态栏的 axe 扫描零违规（根 US-545 AC#4）',
+  '键盘与读屏：Tab 从内容区经过页脚进入分支芯片；状态栏有可访问名称，axe 扫描零违规（根 US-545 AC#4）',
   bilingual,
   async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
+    await presetPreferences(page, footerPreferences);
     await editorInWorkbench(page);
+    await page.goto('/dashboard');
+    await enterWorkbench(page);
     const region = page.getByRole('region', { name: statusBarName() });
     await expect(region).toBeVisible();
     const positive = await page.evaluate(
@@ -139,15 +174,20 @@ test(
         ).length
     );
     expect(positive).toBe(0);
-    // 从页面主体往后 Tab：先到状态栏左侧的芯片（芯片之后才是右侧，右侧的状态标识不可聚焦）
-    const chip = region.getByTestId('branch-chip');
-    await page
-      .getByRole('main')
-      .focus()
-      .catch(() => undefined);
-    for (let step = 0; step < 120 && !(await chip.evaluate(node => node === document.activeElement)); step++)
-      await page.keyboard.press('Tab');
-    await expect(chip).toBeFocused();
+    const lastAction = page.getByRole('main').getByTestId('dashboard-quick-actions').getByRole('link').last();
+    const footer = page.getByTestId('admin-footer');
+    await expect(page.getByTestId('dashboard-total')).toBeAttached();
+    await lastAction.focus();
+    await expect(lastAction).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(footer.getByRole('link', { name: /RxDB/ })).toBeFocused();
+    await page.keyboard.press('Tab');
+    const icp = footer.getByRole('link', { name: 'ICP 0000' });
+    await expect(icp).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(region.getByTestId('branch-chip')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(icp).toBeFocused();
     const results = await new AxeBuilder({ page }).include('[data-testid="admin-status-bar"]').analyze();
     expect(results.violations.map(violation => violation.id)).toEqual([]);
   }
