@@ -176,6 +176,7 @@ interface WorkspaceRow {
   schema_version: number;
   policy_version: number;
   policy_stages: Policy['stages'];
+  policy_keep_approvals?: boolean;
   head: string;
   root: string;
   revision: string | number;
@@ -219,6 +220,7 @@ const workspaceColumns = [
   'schema_version',
   'policy_version',
   'policy_stages',
+  'policy_keep_approvals',
   'head',
   'revision',
   'audit_count',
@@ -610,7 +612,7 @@ export class CollaborationReader {
       schemaVersion: row.schema_version,
       head: row.head,
       root: row.root,
-      policy: { version: row.policy_version, stages: row.policy_stages },
+      policy: { version: row.policy_version, stages: row.policy_stages, ...(row.policy_keep_approvals && { keepApprovals: true }) },
       members: members.map(member => ({
         id: member.user_id,
         email: member.email,
@@ -685,7 +687,7 @@ export class CollaborationReader {
           [...threads, ...elsewhere.threads]
         ),
         ...(tooLong ? { lineageTooLong: true as const } : {}),
-        stages: current ? stageProgress(team.policy, members, list, pr, current, reviewBranch) : [],
+        stages: current ? stageProgress(team.policy, members, list, pr, current, reviewBranch, summaries) : [],
         branch: reviewBranch
       }
     };

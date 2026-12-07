@@ -207,12 +207,23 @@ function policy(state: Workspace, user: Identity, command: Extract<Command, { ty
   expected(state.policy.version, command.expectedVersion);
   assertStages(state, command.stages);
   const previous = state.policy;
-  state.policy = { version: previous.version + 1, stages: structuredClone(command.stages) };
+  demand(command.keepApprovals !== true || command.stages.length > 0, 'invalid', '需要审核时才能开启保留批准');
+  const keepApprovals = command.stages.length > 0 && (command.keepApprovals ?? previous.keepApprovals ?? false);
+  state.policy = {
+    version: previous.version + 1,
+    stages: structuredClone(command.stages),
+    ...(keepApprovals && { keepApprovals })
+  };
+  const changedKeep = command.keepApprovals === undefined && !previous.keepApprovals ? {} : {
+    previousKeepApprovals: previous.keepApprovals === true,
+    keepApprovals
+  };
   const details = {
     actorId: user.id,
     from: protectionOf(previous.stages),
     to: protectionOf(state.policy.stages),
-    policyVersion: state.policy.version
+    policyVersion: state.policy.version,
+    ...changedKeep
   };
   for (const member of Object.values(state.members).filter(item => item.id !== user.id && effective(item, 'read')))
     state.notifications.push({
@@ -230,6 +241,7 @@ function policy(state: Workspace, user: Identity, command: Extract<Command, { ty
     policyVersion: state.policy.version,
     previousVersion: previous.version,
     previousStages: previous.stages,
+    ...changedKeep,
     from: details.from,
     to: details.to
   };

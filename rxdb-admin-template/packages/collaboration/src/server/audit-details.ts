@@ -136,8 +136,8 @@ export const auditFields: { readonly [T in AuditedCommand]: AuditFieldSpec<T> } 
   },
   leave: { command: [], result: ['userId', 'generation', 'previousPermissions', 'branches', 'requests'] },
   policy: {
-    command: [['stages', stagePick], 'expectedVersion'],
-    result: ['policyVersion', 'previousVersion', ['previousStages', stagePick], 'from', 'to']
+    command: [['stages', stagePick], 'expectedVersion', 'keepApprovals'],
+    result: ['policyVersion', 'previousVersion', ['previousStages', stagePick], 'previousKeepApprovals', 'keepApprovals', 'from', 'to']
   },
   schema: { command: ['expectedVersion'], result: ['schemaVersion'] },
   task: { command: ['id', 'name', 'expectedHead'], result: ['taskId', 'head'] },
@@ -208,7 +208,7 @@ export const auditFields: { readonly [T in AuditedCommand]: AuditFieldSpec<T> } 
   // `approvals` 是合并时这条变更请求上的全部审核记录（已有的读取方用它）；谁的批准算数看 `approvedBy`
   merge: {
     command: ['prId', 'candidateId', 'expectedSource', 'expectedTarget'],
-    result: [...landedResult, 'approvals', 'mergedBy', 'trigger'],
+    result: [...landedResult, 'approvals', 'approvalPreviews', 'mergedBy', 'trigger'],
     derived: (state, command) => ({ approvedBy: mergeApprovers(state, command) })
   },
   // 批准并合并（ADMIN-US-263 AC#5）：引擎按 `review` 与 `merge` 两条审计写下（`engine.ts` 的 `auditedSteps()`），这一项只在两步的白名单之外

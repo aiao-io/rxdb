@@ -989,7 +989,7 @@ export type Command = Operation &
      * 不再有六项俱全的有效成员、或只剩本人一名成员时以 `state` 拒绝；接任不设新命令，先发一条 `member` 把接任者设为管理员。
      */
     | { type: 'leave' }
-    | { type: 'policy'; stages: Stage[]; expectedVersion: number }
+    | { type: 'policy'; stages: Stage[]; expectedVersion: number; keepApprovals?: boolean }
     | { type: 'schema'; schema: SchemaManifest; expectedVersion: number }
     | { type: 'task'; id: string; name: string; expectedHead: string }
     | {

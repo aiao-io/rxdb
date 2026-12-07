@@ -75,18 +75,23 @@ WHERE m.team_id = authored.team_id AND m.app_id = authored.app_id AND m.user_id 
   AND m.branch_versions = 0 AND m.branch_bytes = 0;
 
 -- 5. 投影：末尾追加用量与配额覆盖值
-CREATE OR REPLACE VIEW public.admin_workspaces WITH (security_barrier = true) AS
-  SELECT w.team_id, w.app_id, w.name, w.schema_version, w.policy_version, p.stages AS policy_stages, r.head,
-    v.revision, v.audit_count,
-    (SELECT c.id FROM admin_private.commits c
-      WHERE c.team_id = w.team_id AND c.app_id = w.app_id AND c.kind = 'baseline') AS root,
-    v.mainline_versions, v.storage_bytes, w.quota_versions, w.quota_storage
-  FROM admin_private.memberships m
-  JOIN admin_private.workspaces w ON w.team_id = m.team_id AND w.app_id = m.app_id
-  JOIN admin_private.policies p ON p.team_id = w.team_id AND p.app_id = w.app_id AND p.version = w.policy_version
-  JOIN admin_private.refs r ON r.team_id = w.team_id AND r.app_id = w.app_id AND r.ref = 'shared'
-  JOIN public.admin_workspace_versions v ON v.team_id = w.team_id AND v.app_id = w.app_id
-  WHERE m.user_id = auth.uid()::text AND m.can_read;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_attribute
+      WHERE attrelid = 'public.admin_workspaces'::regclass AND attname = 'policy_keep_approvals' AND NOT attisdropped) THEN
+    CREATE OR REPLACE VIEW public.admin_workspaces WITH (security_barrier = true) AS
+      SELECT w.team_id, w.app_id, w.name, w.schema_version, w.policy_version, p.stages AS policy_stages, r.head,
+        v.revision, v.audit_count,
+        (SELECT c.id FROM admin_private.commits c
+          WHERE c.team_id = w.team_id AND c.app_id = w.app_id AND c.kind = 'baseline') AS root,
+        v.mainline_versions, v.storage_bytes, w.quota_versions, w.quota_storage
+      FROM admin_private.memberships m
+      JOIN admin_private.workspaces w ON w.team_id = m.team_id AND w.app_id = m.app_id
+      JOIN admin_private.policies p ON p.team_id = w.team_id AND p.app_id = w.app_id AND p.version = w.policy_version
+      JOIN admin_private.refs r ON r.team_id = w.team_id AND r.app_id = w.app_id AND r.ref = 'shared'
+      JOIN public.admin_workspace_versions v ON v.team_id = w.team_id AND v.app_id = w.app_id
+      WHERE m.user_id = auth.uid()::text AND m.can_read;
+  END IF;
+END $$;
 
 NOTIFY pgrst, 'reload schema';
 COMMIT;

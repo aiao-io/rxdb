@@ -187,7 +187,8 @@ export const candidateSummaryColumns = [
   'checks',
   'actor_id',
   'at',
-  'overrides'
+  'overrides',
+  'approval_base_id'
 ] as const;
 /**
  * 团队页补读的预览摘要的五列（ADMIN-US-262「预览待刷新」）：标识、分支版本、主干版本、策略修订与数据模式版本，判定是否仍是当前的

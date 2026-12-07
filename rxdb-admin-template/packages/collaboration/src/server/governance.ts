@@ -7,6 +7,7 @@ import {
   listedInStages,
   reviewExclusion,
   reviewRevision as sharedReviewRevision,
+  stageAssignment,
   stageProgress,
   stageWaiting,
   type BranchBlockers
@@ -833,6 +834,26 @@ function autoMergeAfter(state: Workspace, user: Identity, pr: PullRequest, env: 
   const enabler: Identity = { id: flag.by, email: state.members[flag.by].email, verified: true };
   return { autoMerged: { ...mergeCandidate(state, enabler, pr, candidate, env, run), trigger: 'auto_merge' } };
 }
+/** 写明计入的批准最初针对哪份预览，以及合并时采用的预览。 */
+function approvalPreviews(state: Workspace, pr: PullRequest, candidate: StoredCandidate) {
+  const assignment = stageAssignment(
+    state.policy,
+    state.members,
+    state.reviews,
+    pr,
+    candidate,
+    reviewExclusion(pr, candidate, taskFor(state, pr.taskId)),
+    state.approvalBases ?? state.candidates
+  );
+  const latest = new Map<string, Review>();
+  for (const review of state.reviews)
+    if (review.prId === pr.id && review.decision !== 'dismiss') latest.set(review.reviewerId, review);
+  return [...assignment.assigned.keys()].map(id => {
+    const review = latest.get(id)!;
+    return { reviewId: review.id, originalCandidateId: review.candidateId, mergedCandidateId: candidate.id };
+  });
+}
+
 /**
  * 把已核对过的合并预览合进主干（合并、批准并合并与自动合并共用）：服务端重算并核对预览，再压缩合并（{@link landPreview}）。结果带这条变更请求
  * 上的审核记录与合并人。
@@ -862,6 +883,7 @@ function mergeCandidate(
   return {
     ...landPreview(state, user, pr, candidate, target, env, run),
     approvals: state.reviews.filter(r => r.prId === pr.id).map(r => r.id),
+    ...(state.policy.keepApprovals && { approvalPreviews: approvalPreviews(state, pr, candidate) }),
     mergedBy: user.id
   };
 }

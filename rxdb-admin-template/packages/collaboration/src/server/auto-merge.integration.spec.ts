@@ -7,6 +7,7 @@ import { taskCommit } from '../commit.testing.js';
 import { CollaborationError, type Command, type Identity, type Permission } from '../model.js';
 import { rolePresets } from '../roles.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
+import { parseCommand } from './input.js';
 import { applyMigrations } from './migrate.js';
 import { installRealtime } from './realtime-fixture.js';
 import { CollaborationRepository } from './repository.js';
@@ -430,5 +431,56 @@ describe('批准并合并与通过后自动合并在 PostgreSQL 上（ADMIN-US-2
       expect(uploaded.status).toBe('fulfilled');
       expect(row.status).toBe('review');
     }
+  });
+});
+
+
+describe('主干干净前进保留批准的持久化（ADMIN-US-264）', () => {
+  it('保留最初的批准，主干两次前进后经合并事务检查并记录预览来源', async () => {
+    const admin = person('admin');
+    const author = person('editor');
+    const reviewer = person('reviewer');
+    const bench = await workbench(admin, [[author, rolePresets.editor], [reviewer, rolePresets.reviewer]]);
+    const initial = await one<{ keep_approvals: boolean }>(
+      'SELECT keep_approvals FROM admin_private.policies WHERE team_id = $1 AND app_id = $2 AND version = 1', scoped(bench.space)
+    );
+    expect(initial.keep_approvals).toBe(false);
+    const stages = [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }];
+    expect((await rejection(bench.op(author, { type: 'policy', stages, keepApprovals: true, expectedVersion: 1 }))).code).toBe('forbidden');
+    expect((await rejection(bench.op(admin, { type: 'policy', stages: [], keepApprovals: true, expectedVersion: 1 }))).code).toBe('invalid');
+    await bench.op(admin, { type: 'policy', stages, keepApprovals: true, expectedVersion: 1 });
+
+    const change = await submitted(bench, author, '被批准的改动');
+    const original = await prRow(bench.space, change.id);
+    await bench.op(reviewer, await conclusion(bench, reviewer, change.id));
+    const merge = async (prId: string, taskId: string, candidateId: string) => {
+      const { source, target } = await one<{ source: string; target: string }>(
+        'SELECT source, target FROM admin_private.candidates WHERE team_id = $1 AND app_id = $2 AND id = $3',
+        [...scoped(bench.space), candidateId]
+      );
+      expect(await branchHead(bench.space, taskId)).toBe(source);
+      return bench.op(admin, { type: 'merge', prId, candidateId, expectedSource: source, expectedTarget: target });
+    };
+    for (const title of ['无关改动甲', '无关改动乙']) {
+      const unrelated = await submitted(bench, author, title);
+      await bench.op(reviewer, await conclusion(bench, reviewer, unrelated.id));
+      await merge(unrelated.id, unrelated.taskId, (await prRow(bench.space, unrelated.id)).candidate_id);
+      const previous = await prRow(bench.space, change.id);
+      expect((await rejection(merge(change.id, change.taskId, previous.candidate_id))).code).toBe('stale');
+      await bench.op(admin, { type: 'candidate', prId: change.id, expectedRevision: previous.revision, resolutions: [] });
+      const current = await prRow(bench.space, change.id);
+      expect((await one<{ approval_base_id: string }>(
+        'SELECT approval_base_id FROM admin_private.candidates WHERE team_id = $1 AND app_id = $2 AND id = $3',
+        [...scoped(bench.space), current.candidate_id]
+      )).approval_base_id).toBe(original.candidate_id);
+    }
+    const current = await prRow(bench.space, change.id);
+    await merge(change.id, change.taskId, current.candidate_id);
+    expect(await reviews(bench.space, change.id)).toHaveLength(1);
+    expect((await auditOf(bench.space, change.id)).at(-1)).toMatchObject({ action: 'merge', details: { result: {
+      approvalPreviews: [{ originalCandidateId: original.candidate_id, mergedCandidateId: current.candidate_id }]
+    } } });
+    expect(() => parseCommand({ type: 'candidate', prId: change.id, expectedRevision: 0, resolutions: [],
+      operationId: 'fake-base', approvalBaseId: original.candidate_id })).toThrow();
   });
 });
