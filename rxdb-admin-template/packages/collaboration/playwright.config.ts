@@ -9,7 +9,7 @@ import { defineConfig, type PlaywrightTestConfig } from '@playwright/test';
  *   Angular、Vue 的顺序以逗号分隔），不起 browser-server.mjs，只起 `scripts/deployed-fixtures.mjs`（夹具经部署栈的管理接口准备，
  *   端口 `ADMIN_E2E_FIXTURES_PORT`）。另有几个只在这个目标下的项目：`rls`（PostgREST 层的 RLS 矩阵，不用浏览器）、`otp-<端>`
  *   （真实发信的验证码登录与过期，需要 `ADMIN_E2E_MAIL_URL` 与 `ADMIN_E2E_OTP_EXPIRY_SECONDS`）与 `smoke-<端>`（回滚后的冒烟，
- *   需要 `ADMIN_E2E_SMOKE_*`）。
+ *   需要 `ADMIN_E2E_SMOKE_*`）。带 `@local-fixture` 的用例使用预演数据或专用前端构建，仅在本机拓扑运行。
  * 用例经 `ADMIN_E2E_FIXTURES` 找到夹具服务，这里按目标设好，worker 进程继承。
  */
 const deployed = process.env['ADMIN_E2E_TARGET'] === 'deployed';
@@ -76,6 +76,7 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
       ...frameworks.map((name, index) => ({
         name,
         testIgnore: [deployedOnly, validationOnly],
+        grepInvert: /@local-fixture\b/,
         use: { baseURL: urls[index] }
       })),
       { name: 'rls', testMatch: /deployed-rls\.spec\.ts$/, use: { baseURL: urls[0] } },

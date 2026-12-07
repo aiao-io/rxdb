@@ -6,6 +6,7 @@
  * 上传：服务端接受（前像与指纹核对通过）。第一项（向根 epic-006 发起 Admin 场景的准入评审）是治理评审，不在这里。
  */
 import { getEntityMetadata, RxDBChange, type EntityType } from '@aiao/rxdb';
+import { WorktreeUnavailableError } from '@aiao/rxdb-plugin-working-tree';
 import { parseCommitExchangeRecord, serializeCommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { createClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
@@ -124,6 +125,28 @@ export async function v10Mount(): Promise<{ id: string } | { error: string }> {
   }
 }
 
+/** 在新页面重开原来的本机空间库，不导入任何版本。 */
+export async function v10OpenLocal(teamScope: TeamScope): Promise<void> {
+  space = await openSpace(teamScope, 'v10');
+}
+
+/** 挂载指定检出位，返回挂载结果或平台拒绝的原因。 */
+export async function v10MountExisting(id: string) {
+  try {
+    await space!.rxdb.workingTree.checkouts.mount(id);
+    return 'mounted';
+  } catch (error) {
+    if (error instanceof WorktreeUnavailableError) return error.reason;
+    throw error;
+  }
+}
+
+/** 不切分支，读出当前挂载处的状态与资产。 */
+export async function v10ReadCheckout() {
+  const { branchId, entryCount } = await space!.tree.status();
+  return { branchId, entryCount, assets: await names(space!) };
+}
+
 /** 甲调：`rounds` 轮在 a1、a2 之间写入、存版本、切分支，每轮再拉取一次（切到主干镜像导入一个版本、切回）。 */
 export async function v10MainLoop(options: { rounds: number }) {
   const expected: Record<string, string[]> = { a1: [], a2: [], main: [] };
@@ -210,8 +233,8 @@ export async function v10Upload(options: { teamId: string; appId: string }) {
   return { exported: commits.length, task: task.status, upload: upload.status, body: upload.body };
 }
 
-/** 在当前位置连续保存一组记录，供两个页面共用主检出位的复验使用。 */
-export async function v10WriteSharedMain(prefix: string, rounds: number): Promise<void> {
+/** 在当前挂载的检出位连续保存一组记录。 */
+export async function v10WriteAssets(prefix: string, rounds: number): Promise<void> {
   for (let round = 0; round < rounds; round++) await create(space!, `${prefix}-${round}`);
 }
 

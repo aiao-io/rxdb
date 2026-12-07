@@ -14,7 +14,7 @@ vi.mock('../shell/workbench-shell', () => ({
 
 vi.mock('@rxdb-admin-template/collaboration/auth', () => ({
   mountLogin: vi.fn(() => () => undefined),
-  redirectTarget: vi.fn((raw: string | null) => (raw ? decodeURIComponent(raw) : '/')),
+  redirectTarget: vi.fn((raw: string | null) => raw ?? '/'),
   carriesInvitation: vi.fn(() => false),
   loginUrl: (target: string) => `/login?redirect=${encodeURIComponent(target)}`
 }));
@@ -43,7 +43,7 @@ describe('登录页（ADMIN-US-222；外壳之外单独渲染）', () => {
     await harness.navigateByUrl('/login?redirect=%2Fb');
     await harness.fixture.whenStable();
     expect(mockedMountLogin).toHaveBeenCalledTimes(2);
-    expect(mockedRedirectTarget).toHaveBeenLastCalledWith('%2Fb');
+    expect(mockedRedirectTarget).toHaveBeenLastCalledWith('/b');
   });
 
   it('销毁时不抛错：退订按闭包传给 DestroyRef，不裸传订阅的 unsubscribe 方法引用', async () => {

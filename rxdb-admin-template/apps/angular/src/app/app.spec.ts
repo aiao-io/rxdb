@@ -233,36 +233,18 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
   });
 
   describe('登录页分支（ADMIN-US-222：外壳之外单独渲染）', () => {
-    afterEach(() => {
-      window.history.replaceState({}, '', '/');
-      TestBed.resetTestingModule();
-    });
+    afterEach(() => window.history.replaceState({}, '', '/'));
 
     it('地址是登录页时首帧就是登录分支：不先渲染外壳再切分支', async () => {
-      // 路由在 configureTestingModule 时解析浏览器地址：先把地址换到登录页再建 router（外层 beforeEach 建的那个拿的是 /）
       window.history.replaceState({}, '', '/login?redirect=%2F');
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        providers: [
-          provideAdminShell(createTestShell({ brand: { title: '工作台' } }).shell),
-          provideI18n(runtime),
-          provideRouter([{ path: '**', component: DummyPage }] satisfies Route[]),
-          provideZonelessChangeDetection()
-        ]
-      });
       fixture = TestBed.createComponent(App);
-      router = TestBed.inject(Router);
-      console.log('PROBE url after createComponent:', window.location.href, '| shell?', !!document.querySelector('rxdb-admin-layout'));
-      // 旧实现 url 信号初值取 Router.url（初始导航完成前是 /），首帧渲染外壳、路由在壳内出口激活登录页，
-      // NavigationEnd 之后再销毁外壳切到登录分支——登录页随壳一起销毁，其退订钩子裸引用崩溃，两个分支都空
+      // 首帧（初始导航完成前）就按浏览器地址选对分支：旧实现 url 信号初值取 Router.url（初始导航完成前是 /），
+      // 登录页会先整壳渲染、路由在壳内出口激活登录页，NavigationEnd 之后再销毁外壳切到登录分支——登录页随壳一起销毁，
+      // 其退订钩子裸引用崩溃，两个分支都空（e2e 里登录表单不再出现）。导航完成后的分支状态由全栈 e2e 覆盖：
+      // 单测环境的 Location 是平台替身（path() 恒为空），初始导航总是落到 /。
       fixture.detectChanges();
-      console.log('PROBE url after first CD:', window.location.href, '| shell?', !!document.querySelector('rxdb-admin-layout'));
       expect(document.querySelector('rxdb-admin-layout')).toBeNull();
-      await router.initialNavigation();
-      fixture.detectChanges();
-      await fixture.whenStable();
-      expect(document.querySelector('rxdb-admin-layout')).toBeNull();
-      expect(byTestId('dummy-page')).not.toBeNull();
+      expect(document.querySelector('router-outlet')).not.toBeNull();
     });
   });
 });

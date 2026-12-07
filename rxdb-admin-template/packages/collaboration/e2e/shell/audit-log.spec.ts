@@ -1198,7 +1198,7 @@ test(
 
 test(
   '升级前写入的条目（AC#1）：服务端身份插入的旧形状条目（没有称呼记录）显示为「已离开的成员」加短标识，不写裸标识、不标「已离开」徽标，技术详情另列操作者标识',
-  bilingual,
+  { tag: [bilingual.tag, '@local-fixture'] },
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
     const ghost = randomUUID();
@@ -1228,7 +1228,7 @@ test(
 
 test(
   '升级前写下的订阅与标记通知已读（AC#4）：服务端身份插入的旧行在默认视图、按操作者筛选、读取函数（含点名要这两种动作）与投影里都没有，热表里确实有（用来证明插入成功）',
-  bilingual,
+  { tag: [bilingual.tag, '@local-fixture'] },
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
     const { admin, viewer } = fixture.accounts;
@@ -1283,7 +1283,7 @@ test(
 
 test(
   '升级前写下、带评论正文的讨论事件（AC#9）：服务端身份插入旧形状的发起讨论、回复与编辑评论后按迁移清除存量正文；只读成员与管理员看到条目、技术详情里都没有正文，只读成员经读取函数、投影与热表读到的也没有',
-  bilingual,
+  { tag: [bilingual.tag, '@local-fixture'] },
   async ({ page, browser, baseURL }) => {
     test.slow();
     const fixture = await roleFixture(page.request);

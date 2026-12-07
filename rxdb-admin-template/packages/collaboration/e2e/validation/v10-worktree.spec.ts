@@ -9,14 +9,13 @@ async function validationSession(context: BrowserContext, request: APIRequestCon
   const fixture = await roleFixture(request);
   const space = fixture.workbench;
   const admin = fixture.accounts.admin;
+  const scope = { teamId: space.teamId, appId: space.appId, userId: admin.id };
   const open = async (otp: string): Promise<Page> => {
     const page = await context.newPage();
     await page.goto('/');
     await page.waitForFunction(() => 'validation' in globalThis);
     await page.evaluate(options => validation.v10Open(options), {
-      teamId: space.teamId,
-      appId: space.appId,
-      userId: admin.id,
+      ...scope,
       email: admin.email,
       otp,
       supabaseUrl: fixture.supabaseUrl,
@@ -29,7 +28,7 @@ async function validationSession(context: BrowserContext, request: APIRequestCon
     const { otp } = (await response.json()) as { otp: string };
     return open(otp);
   };
-  return { space, initialPage: () => open(admin.otp), openAgain };
+  return { space, scope, initialPage: () => open(admin.otp), openAgain };
 }
 
 /**
@@ -85,6 +84,42 @@ test('V10：主检出位与可写检出位两个页面互不改动对方，检�
   expect(upload!.upload, JSON.stringify(upload)).toBe(200);
 });
 
+test('V10：刷新后按原 ID 挂回可写检出位，未提交数据保留且仍可写（ADMIN-US-260）', async ({ context, request }) => {
+  const { scope, initialPage, openAgain } = await validationSession(context, request);
+  const main = await initialPage();
+  await main.evaluate(() => validation.v10Setup());
+  const worktree = await openAgain();
+  const mounted = await worktree.evaluate(() => validation.v10Mount());
+  if ('error' in mounted) throw new Error(mounted.error);
+  const { id } = mounted;
+  expect(await main.evaluate(id => validation.v10MountExisting(id), id)).toBe('in_use');
+  await main.evaluate(() => validation.v10WriteAssets('主检出位', 1));
+  await worktree.evaluate(() => validation.v10WriteAssets('刷新前', 1));
+  const before = { branchId: 'wt', entryCount: 2, assets: ['资产-刷新前-0'] };
+  expect(await worktree.evaluate(() => validation.v10ReadCheckout())).toEqual(before);
+
+  // 直接刷新，旧页面不调用 close() 或 release()。
+  await worktree.reload();
+  await worktree.waitForFunction(() => 'validation' in globalThis);
+  await worktree.evaluate(scope => validation.v10OpenLocal(scope), scope);
+  expect(await worktree.evaluate(id => validation.v10MountExisting(id), id)).toBe('mounted');
+  expect(await worktree.evaluate(() => validation.v10ReadCheckout())).toEqual(before);
+
+  await worktree.evaluate(() => validation.v10WriteAssets('刷新后', 1));
+  expect(await worktree.evaluate(() => validation.v10ReadCheckout())).toEqual({
+    branchId: 'wt',
+    entryCount: 4,
+    assets: ['资产-刷新前-0', '资产-刷新后-0']
+  });
+  expect(await main.evaluate(() => validation.v10ReadCheckout())).toEqual({
+    branchId: 'a1',
+    entryCount: 2,
+    assets: ['资产-主检出位-0']
+  });
+  await worktree.evaluate(() => validation.v10Close());
+  await main.evaluate(() => validation.v10Close());
+});
+
 test('US-241：两个页面共用主检出位同时保存，记录全部保留', async ({ context, request }) => {
   const { initialPage, openAgain } = await validationSession(context, request);
   const first = await initialPage();
@@ -92,8 +127,8 @@ test('US-241：两个页面共用主检出位同时保存，记录全部保留',
   const second = await openAgain();
   const rounds = 20;
   await Promise.all([
-    first.evaluate(count => validation.v10WriteSharedMain('甲', count), rounds),
-    second.evaluate(count => validation.v10WriteSharedMain('乙', count), rounds)
+    first.evaluate(count => validation.v10WriteAssets('甲', count), rounds),
+    second.evaluate(count => validation.v10WriteAssets('乙', count), rounds)
   ]);
   const expected = ['甲', '乙']
     .flatMap(prefix => Array.from({ length: rounds }, (_, index) => `资产-${prefix}-${index}`))
@@ -114,7 +149,7 @@ test('US-241：另一页持有写事务时有界超时，无半笔写入，释�
   try {
     const result = await second.evaluate(async () => {
       try {
-        await validation.v10WriteSharedMain('等待超时', 1);
+        await validation.v10WriteAssets('等待超时', 1);
         return 'written';
       } catch (error) {
         if (typeof error === 'object' && error !== null && 'code' in error) return error.code;
@@ -130,7 +165,7 @@ test('US-241：另一页持有写事务时有界超时，无半笔写入，释�
     entries: before.entries + 2,
     changes: before.changes + 2
   });
-  await second.evaluate(() => validation.v10WriteSharedMain('重试', 1));
+  await second.evaluate(() => validation.v10WriteAssets('重试', 1));
   expect(await first.evaluate(() => validation.v10SharedMainNames())).toEqual(['资产-持锁者', '资产-重试-0']);
   await second.evaluate(() => validation.v10Close());
   await first.evaluate(() => validation.v10Close());

@@ -198,6 +198,19 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(host.isConnected).toBe(true);
   });
 
+  it('旧地址由路由表重定向，不喂给路由桥抢改地址（受邀链接不会落到实体页）', async () => {
+    mountPage();
+    await router.push('/collaboration#join=ticket');
+    // 桥的抢改是异步 replace：轮询一小段，确认地址没有被换成第一段 /entities（旧实现 50ms 内变成 /entities）
+    const start = Date.now();
+    while (Date.now() - start < 500 && !router.currentRoute.value.fullPath.startsWith('/entities')) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    // 旧实现把重定向中途的 /collaboration 喂给桥：spaceRouteOf 认不出旧地址，兜底把地址换成第一段 /entities，
+    // 实体壳再重定向到第一个实体——受邀人点「加入」后落在 /entities/assets/Asset 而不是概览（ADMIN-US-245）
+    expect(router.currentRoute.value.fullPath).toBe('/collaboration#join=ticket');
+  });
+
   it('翻译委托工作台运行时，语言切换后输出对应语言并原样传递占位参数', async () => {
     mountPage();
     const { translate } = lastMount().options;

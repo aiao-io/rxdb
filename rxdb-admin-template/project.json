@@ -155,6 +155,11 @@
         "command": "node deploy/scripts/e2e-deployed.mjs"
       }
     },
+    "e2e-hosted": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": { "command": "node rxdb-admin-template/deploy/scripts/e2e-hosted.mjs" }
+    },
     "migration-check": {
       "executor": "nx:run-commands",
       "cache": false,

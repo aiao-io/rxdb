@@ -17,7 +17,7 @@ import {
   SpaceRouteBridge,
   type WorkbenchEntityVisibility
 } from '@rxdb-admin-template/collaboration';
-import { authSession, spaceRouteOf } from '@rxdb-admin-template/collaboration/auth';
+import { authSession, legacyWorkbenchPath, spaceRouteOf } from '@rxdb-admin-template/collaboration/auth';
 import { computed, onMounted, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { loginUrl } from '../shell/auth-gate';
@@ -42,9 +42,14 @@ const bridge = new SpaceRouteBridge(
   },
   SPACE_PAGES
 );
+// 旧地址（/s、/local、/collaboration）由路由表重定向，落定后的地址才是工作台路径；中途的旧地址不能喂给桥——spaceRouteOf 认不出
+// 旧地址，兜底把地址换成第一段 /entities，会抢在路由表重定向之前改掉地址（受邀链接 /collaboration#join=… 会落到实体页而不是概览）
 watch(
   () => route.fullPath,
-  address => bridge.follow(address),
+  address => {
+    if (legacyWorkbenchPath(address.split('#')[0]) !== null) return;
+    bridge.follow(address);
+  },
   { immediate: true }
 );
 const workbench = defaultSyncWorkbench();

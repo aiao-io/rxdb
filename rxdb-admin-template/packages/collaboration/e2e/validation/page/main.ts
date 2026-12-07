@@ -7,15 +7,18 @@ import {
   v10HoldWrite,
   v10MainLoop,
   v10Mount,
+  v10MountExisting,
   v10Open,
+  v10OpenLocal,
+  v10ReadCheckout,
   v10ReleaseWrite,
   v10Seen,
   v10Setup,
   v10SharedMainNames,
   v10Upload,
   v10WorktreeLoop,
-  v10WriteFootprint,
-  v10WriteSharedMain
+  v10WriteAssets,
+  v10WriteFootprint
 } from './v10.js';
 import { runV2 } from './v2.js';
 import { v3Close, v3Open, v3Pull, v3Save, v3Setup, v3Verify } from './v3.js';
@@ -46,8 +49,11 @@ const validation = {
   v9Release,
   v9BackupWhileOtherTabOpen,
   v10Open,
+  v10OpenLocal,
   v10Setup,
   v10Mount,
+  v10MountExisting,
+  v10ReadCheckout,
   v10MainLoop,
   v10WorktreeLoop,
   v10Seen,
@@ -55,7 +61,7 @@ const validation = {
   v10HoldWrite,
   v10ReleaseWrite,
   v10SharedMainNames,
-  v10WriteSharedMain,
+  v10WriteAssets,
   v10WriteFootprint,
   v10Close
 };

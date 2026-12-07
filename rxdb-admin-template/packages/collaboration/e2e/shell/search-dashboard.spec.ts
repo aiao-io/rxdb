@@ -498,6 +498,9 @@ test(
     await pushBranch(page);
     // 重试：重新载入页面、带搜索插件重开（注入点这次放行），可搜到既有记录
     await openSearch(page);
+    // 同步结果提示浮在页面内容上方（保留到下一轮或被关闭）：先收起再点重试，否则提示会截住指针事件
+    const notice = page.getByTestId('sync-result');
+    if (await notice.count()) await notice.getByRole('button').click();
     await page.getByTestId('search-retry').click();
     await enterWorkbench(page);
     await expect(page.getByTestId('search-unavailable')).toHaveCount(0);
@@ -511,7 +514,7 @@ const spaceAccessFixtureKey = 'admin-e2e.space-access-fixture';
 
 test(
   'AC#8：实体菜单「里程碑」声明了只读成员没有的合并权：它的记录与统计卡不出现在只读成员的搜索结果、命令面板与概览里，其余实体照常',
-  bilingual,
+  { tag: [bilingual.tag, '@local-fixture'] },
   async ({ page, browser, baseURL, request }) => {
     const fixture = await roleFixture(request, 0, 'none');
     const merger = await accountContext(browser, baseURL, fixture.accounts.merger);

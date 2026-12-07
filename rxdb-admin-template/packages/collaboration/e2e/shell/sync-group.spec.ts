@@ -435,10 +435,12 @@ test(
     await expect(header.getByTestId('admin-widget-language')).toBeVisible();
     for (const widget of hiddenWidgets.filter(name => name !== 'language'))
       await expect(header.getByTestId(`admin-widget-${widget}`)).toHaveCount(0);
+    // 平台部件在顶栏部件区（搜索之后），全局入口的同步组在部件区之后（三端一致，以 React 为准）
+    const withLanguage = ['admin-widget-search', 'admin-widget-language', 'workbench-sync-group'];
     const order = await header
-      .locator([...ends, 'admin-widget-language'].map(testid => `[data-testid="${testid}"]`).join(','))
+      .locator(withLanguage.map(testid => `[data-testid="${testid}"]`).join(','))
       .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['testid']));
-    expect(order).toEqual([...ends, 'admin-widget-language']);
+    expect(order).toEqual(withLanguage);
   }
 );
 

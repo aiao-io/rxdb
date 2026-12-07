@@ -418,49 +418,55 @@ test('有修改保存后超过 7 天还没推送：打开应用时页面顶部�
   );
 });
 
-test('阈值配置为 1 天（用例构建的阈值开关代替二次开发者改 app.config.json）：修改停留 2 天就提醒；推送之后提醒从顶部、「我的修改」页与读屏描述里消失；再保存并停留 2 天后又提醒，放弃修改之后同样消失（AC#8）', async ({
-  page
-}) => {
-  await page.addInitScript(() => localStorage.setItem('admin-e2e.stale-unpushed-days', '1'));
-  const fixture = await roleFixture(page.request, 0, 'none');
-  await login(page, fixture.accounts.editor);
-  await enterWorkbench(page);
-  await createTask(page, '一天阈值');
-  for (const name of ['阈值甲', '阈值乙']) await createRecord(page, '资产分类', { 分类名: name });
-  await expect(pushableBadge(page)).toHaveText('2');
-  const banner = page.locator('[data-placement="banner"] [data-testid="stale-reminder"]');
-  const reminder = t('有 {v0} 项修改已在此设备上停留 {v1} 天未推送，只存在于此设备', { v0: 2, v1: 2 });
-  await ageUnpushed(page, 2);
-  await page.reload();
-  await expect(banner).toHaveAttribute('data-days', '2');
-  await expect(banner).toContainText(reminder);
-  await banner.getByTestId('stale-reminder-push').click();
-  await expect(myChanges(page).getByTestId('stale-reminder')).toContainText(reminder);
-  const status = page.getByTestId('sync-status');
-  const described = await status.getAttribute('aria-describedby');
-  await expect(page.locator(`[id="${described}"]`)).toContainText(reminder);
-  // 刷新后的进入还在收尾时同步按钮按「正在进入工作台」停用：等它成为可用的推送
-  await expect(syncGroup(page).getByTestId('sync-action')).toHaveAttribute('data-action', 'push', firstOpenOnNewDevice);
-  await pushBranch(page);
-  await expect(pushableBadge(page)).toHaveCount(0);
-  await expect(page.getByTestId('stale-reminder')).toHaveCount(0);
-  const describedAfter = await status.getAttribute('aria-describedby');
-  if (describedAfter) await expect(page.locator(`[id="${describedAfter}"]`)).not.toContainText(reminder);
-  // 再保存 1 项、停留 2 天：又提醒；放弃修改之后提醒消失
-  await createRecord(page, '资产分类', { 分类名: '阈值丙' });
-  await expect(pushableBadge(page)).toHaveText('1');
-  await ageUnpushed(page, 2);
-  await page.reload();
-  const again = t('有 {v0} 项修改已在此设备上停留 {v1} 天未推送，只存在于此设备', { v0: 1, v1: 2 });
-  await expect(banner).toContainText(again);
-  // 顶部那次提示是打开时的一次性提示，选「稍后」收起；之后看「我的修改」页常驻的那条与读屏描述
-  await banner.getByTestId('stale-reminder-later').click();
-  await openMyChanges(page);
-  await expect(myChanges(page).getByTestId('stale-reminder')).toContainText(again);
-  await myChanges(page).getByTestId('my-changes-discard').click();
-  await page.getByTestId('my-changes-discard-dialog').getByTestId('my-changes-discard-confirm').click();
-  await expect(pushableBadge(page)).toHaveCount(0);
-  await expect(page.getByTestId('stale-reminder')).toHaveCount(0);
-  const describedLast = await status.getAttribute('aria-describedby');
-  if (describedLast) await expect(page.locator(`[id="${describedLast}"]`)).not.toContainText(again);
-});
+test(
+  '阈值配置为 1 天（用例构建的阈值开关代替二次开发者改 app.config.json）：修改停留 2 天就提醒；推送之后提醒从顶部、「我的修改」页与读屏描述里消失；再保存并停留 2 天后又提醒，放弃修改之后同样消失（AC#8）',
+  { tag: '@local-fixture' },
+  async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('admin-e2e.stale-unpushed-days', '1'));
+    const fixture = await roleFixture(page.request, 0, 'none');
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await createTask(page, '一天阈值');
+    for (const name of ['阈值甲', '阈值乙']) await createRecord(page, '资产分类', { 分类名: name });
+    await expect(pushableBadge(page)).toHaveText('2');
+    const banner = page.locator('[data-placement="banner"] [data-testid="stale-reminder"]');
+    const reminder = t('有 {v0} 项修改已在此设备上停留 {v1} 天未推送，只存在于此设备', { v0: 2, v1: 2 });
+    await ageUnpushed(page, 2);
+    await page.reload();
+    await expect(banner).toHaveAttribute('data-days', '2');
+    await expect(banner).toContainText(reminder);
+    await banner.getByTestId('stale-reminder-push').click();
+    await expect(myChanges(page).getByTestId('stale-reminder')).toContainText(reminder);
+    const status = page.getByTestId('sync-status');
+    const described = await status.getAttribute('aria-describedby');
+    await expect(page.locator(`[id="${described}"]`)).toContainText(reminder);
+    // 刷新后的进入还在收尾时同步按钮按「正在进入工作台」停用：等它成为可用的推送
+    await expect(syncGroup(page).getByTestId('sync-action')).toHaveAttribute(
+      'data-action',
+      'push',
+      firstOpenOnNewDevice
+    );
+    await pushBranch(page);
+    await expect(pushableBadge(page)).toHaveCount(0);
+    await expect(page.getByTestId('stale-reminder')).toHaveCount(0);
+    const describedAfter = await status.getAttribute('aria-describedby');
+    if (describedAfter) await expect(page.locator(`[id="${describedAfter}"]`)).not.toContainText(reminder);
+    // 再保存 1 项、停留 2 天：又提醒；放弃修改之后提醒消失
+    await createRecord(page, '资产分类', { 分类名: '阈值丙' });
+    await expect(pushableBadge(page)).toHaveText('1');
+    await ageUnpushed(page, 2);
+    await page.reload();
+    const again = t('有 {v0} 项修改已在此设备上停留 {v1} 天未推送，只存在于此设备', { v0: 1, v1: 2 });
+    await expect(banner).toContainText(again);
+    // 顶部那次提示是打开时的一次性提示，选「稍后」收起；之后看「我的修改」页常驻的那条与读屏描述
+    await banner.getByTestId('stale-reminder-later').click();
+    await openMyChanges(page);
+    await expect(myChanges(page).getByTestId('stale-reminder')).toContainText(again);
+    await myChanges(page).getByTestId('my-changes-discard').click();
+    await page.getByTestId('my-changes-discard-dialog').getByTestId('my-changes-discard-confirm').click();
+    await expect(pushableBadge(page)).toHaveCount(0);
+    await expect(page.getByTestId('stale-reminder')).toHaveCount(0);
+    const describedLast = await status.getAttribute('aria-describedby');
+    if (describedLast) await expect(page.locator(`[id="${describedLast}"]`)).not.toContainText(again);
+  }
+);

@@ -578,7 +578,7 @@ test(
 
 test(
   '升级前写入的合并版本与压缩合并版本同在主干上：历史页两者都写「合并：〈标题〉」与合并人，对比跨越新旧两种版本只有后一次合并带来的记录，从旧版本恢复得到当时的数据；审计页两次合并的追溯都能展开；另一台停在更早主干头的设备拉取之后两个版本都落地，数据齐全；旧版本的标识、种类与父前后不变（AC#6）',
-  bilingual,
+  { tag: [bilingual.tag, '@local-fixture'] },
   async ({ page, browser, baseURL }) => {
     test.slow();
     const fixture = await roleFixture(page.request, 0, 'none');

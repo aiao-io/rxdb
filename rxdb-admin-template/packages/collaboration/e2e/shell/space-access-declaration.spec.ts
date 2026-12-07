@@ -54,7 +54,7 @@ async function expectDirect(page: Page, path: string, role: RoleId, allowed: boo
 for (const role of ['viewer', 'reviewer', 'editor', 'merger', 'admin'] as const satisfies readonly RoleId[])
   test(
     `${roleLabel(role)}：为实体菜单「里程碑」与登记的自定义页面声明合并权之后，侧栏与直达按声明显隐，无权时写明需要合并者；原本机库地址落到工作台、同样按声明（AC#6，按 D-30 只在 React 上验收）`,
-    bilingual,
+    { tag: [bilingual.tag, '@local-fixture'] },
     async ({ page, request }) => {
       test.slow();
       const fixture = await roleFixture(request);
@@ -91,7 +91,7 @@ for (const [mode, where] of [
 ] as const)
   test(
     `所需权限的声明有误（${mode === 'unknown-entity' ? '指向不存在的实体' : '权限名不在六项之内'}）：应用启动即报错并指出是哪一项（AC#6，按 D-30 只在 React 上验收）`,
-    bilingual,
+    { tag: [bilingual.tag, '@local-fixture'] },
     async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', error => errors.push(error.message));

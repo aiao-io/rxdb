@@ -329,7 +329,15 @@ pnpm nx run rxdb-admin-template:migration-check
    在该 staging 项目的 Edge Functions 密钥管理页按名称核对 `ADMIN_DATABASE_URL` 等部署配置。对照第 2 节，确认静态托管的构建和运行环境均未配置服务端密钥。将脚本结果和密钥清单核对结果与该 staging 发布 ID 一起归档。
 
 5. 用真实邮箱完成 ADMIN-US-270 AC#5。核对发件域名的 SPF 与 DKIM，收到验证码后登录。另取一码，待它自然过期后确认登录被拒，再请求新码验证可以登录。
-6. 对 staging 的部署地址跑 `e2e-deployed`（三端 + `rls`），结果与发布 ID 关联；复测托管 Edge Function 的冷启动与 CPU 计量（`benchmark-edge` 的规模）。
+6. 为 ADMIN-US-270 AC#6 使用 staging 的 CI 环境。将[验收脚本一览](#8-验收脚本一览)的 `ADMIN_E2E_*` 变量设为该 staging 项目的测试配置。三端站点须使用 HTTPS，函数地址由 `ADMIN_E2E_SUPABASE_URL` 派生。将同一次发布实际上传的产物按 `react/`、`angular/`、`vue/` 放到 `ADMIN_STAGING_ARTIFACTS` 下。
+
+   ```bash
+   pnpm nx run rxdb-admin-template:e2e-hosted -- \
+     --release "$ADMIN_RELEASE" --artifacts "$ADMIN_STAGING_ARTIFACTS" \
+     --out "$RUNNER_TEMP/admin-hosted-e2e.json"
+   ```
+
+   脚本在运行前后核对三端在线首页、公开配置中的 Supabase 项目及健康检查中的发布 ID。证据 JSON 记录发布 ID、首页摘要和每个项目的结果。三端同一组用例和 RLS 均通过时才算通过。`@local-fixture` 标记的预演数据或专用前端用例继续在本机隔离栈运行。归档该 JSON 到这次发布的 CI 制品，再按 `benchmark-edge` 的规模复测托管函数的冷启动和 CPU 计量（AC#7）。
 7. 在 staging 上按 ADMIN-US-217 AC#6 的规模和预算验收，配置 pg_cron 的审计归档。
 8. 接入真正的错误监控（`ADMIN_ERROR_REPORT_URL` 或日志平台），人为触发一次未处理错误核对脱敏；健康检查接入告警。
 9. 在 staging 上实际演练一次「发布新版 → 回滚」，并确认备份与恢复流程。
