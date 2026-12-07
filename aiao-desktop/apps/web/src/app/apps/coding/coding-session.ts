@@ -523,7 +523,7 @@ export class CodingSession {
       if (!record(file) || typeof file['name'] !== 'string') return this.disconnect('failed');
       if (file['operation'] === 'check') {
         this.pending.set({
-          id: frame['questionId'],
+          id: questionId,
           questions: [],
           file: { name: file['name'], operation: 'check', content: '' }
         });
@@ -531,13 +531,13 @@ export class CodingSession {
       }
       if (file['operation'] !== undefined || typeof file['content'] !== 'string') return this.disconnect('failed');
       this.pending.set({
-        id: frame['questionId'],
+        id: questionId,
         questions: [],
         file: { name: file['name'], content: file['content'] }
       });
       return;
     }
-    this.pending.set({ id: frame['questionId'], questions });
+    this.pending.set({ id: questionId, questions });
   }
 
   private complete(frame: Record<string, unknown>): void {

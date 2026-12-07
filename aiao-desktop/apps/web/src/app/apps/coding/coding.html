@@ -190,14 +190,21 @@
           </legend>
           <label>
             {{ i18n.t('apps.coding.filename') }}
-            <input #filename [value]="file.name" maxlength="120" pattern="[a-zA-Z0-9][a-zA-Z0-9_.-]*" required />
+            <input
+              #filename
+              name="filename"
+              [value]="file.name"
+              maxlength="120"
+              pattern="[a-zA-Z0-9][a-zA-Z0-9_.-]*"
+              required
+            />
           </label>
           <label [hidden]="file.operation === 'check'">
             {{ i18n.t('apps.coding.fileContent') }}
-            <textarea #content [value]="file.content" maxlength="8192"></textarea>
+            <textarea #content name="content" [value]="file.content" maxlength="8192"></textarea>
           </label>
           <label>
-            <input #remember type="checkbox" />
+            <input #remember name="remember" type="checkbox" />
             {{ i18n.t('apps.coding.remember') }}
           </label>
           <label>
