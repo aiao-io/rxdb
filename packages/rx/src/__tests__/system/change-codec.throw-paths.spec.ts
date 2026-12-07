@@ -140,7 +140,7 @@ describe('decodeRxDBChangePatch 的信封校验', () => {
   it('信封 type 与列类型不符时抛错，并把两者都写进消息', () => {
     // 一条 binary 列上收到了 bigint 信封：两边都是合法信封，错的是配对。
     expect(() => decodeRxDBChangePatch(metadata, { payload: envelope({ type: 'bigint', value: '1' }) })).toThrow(
-      'AiaoRX change value type mismatch: expected binary, received bigint'
+      'RxDB change value type mismatch: expected binary, received bigint'
     );
   });
 
