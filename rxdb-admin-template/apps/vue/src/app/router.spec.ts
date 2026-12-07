@@ -94,17 +94,20 @@ describe('本机工作台库下线（ADMIN-US-267 AC#3）：/local 子树删去�
     ['/local/', '/dashboard'],
     ['/local/dashboard', '/dashboard'],
     ['/local/entities/assets/Asset', '/entities/assets/Asset'],
-    ['/local/search?q=1', '/search?q=1'],
-    ['/local/backup#top', '/backup#top']
+    ['/local/search?q=1', '/search?q=1']
   ])('%s 到 %s', async (legacy, expected) => {
     expect((await visit(legacy)).fullPath).toBe(expected);
   });
 });
 
-describe('过渡重定向已全部下线：概览、搜索（ADMIN-US-247）与备份（ADMIN-US-268）都是工作台的页面', () => {
+describe('过渡重定向已全部下线：概览与搜索（ADMIN-US-247）都是工作台的页面', () => {
   it.each(['dashboard', 'search'])('/%s 在工作台布局下', async name => {
     expect(await visit(`/${name}`)).toMatchObject({ fullPath: `/${name}`, matched: ['/', `/${name}`] });
   });
+});
+
+it.each(['/backup', '/local/backup', '/s/a~app/backup'])('已下线的备份页 %s 落到概览', async url => {
+  expect((await visit(url)).fullPath).toBe('/dashboard');
 });
 
 describe('通知并进顶栏铃铛（ADMIN-US-265）：旧的通知地址转到变更请求页', () => {

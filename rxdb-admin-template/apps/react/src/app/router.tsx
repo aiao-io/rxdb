@@ -67,9 +67,7 @@ export const routes: RouteObject[] = [
           // 下线的段（ADMIN-US-265：通知并进顶栏铃铛）：旧地址转到清单给出的页面
           ...retiredSpaceRoutes.map(route => ({ path: route.path, element: <Navigate to={route.redirect} replace /> })),
           // 登记进工作台的自定义页面（ADMIN-US-242 AC#6）：站点根下的 /<段名>，渲染在工作台库的出口里
-          ...SPACE_PAGES.map(page => ({ path: page.segment, lazy: lazyRoute(orUnreachable(page.load)) })),
-          // 路由清单里登记、页面尚未交付的段与其他未知地址：回到工作台的第一个页面（ADMIN-US-237）
-          { path: '*', Component: WorkbenchIndex }
+          ...SPACE_PAGES.map(page => ({ path: page.segment, lazy: lazyRoute(orUnreachable(page.load)) }))
         ]
       },
       // 旧地址：/s、/s/:空间/<段> 与 /collaboration 到工作台的同名页面（ADMIN-US-237 AC#6）；本机工作台库已下线，/local 到站点根、
@@ -77,7 +75,9 @@ export const routes: RouteObject[] = [
       ...['s', 's/*', 'collaboration', 'local', 'local/*'].map(path => ({
         path,
         lazy: lazyRoute(() => import('./pages/legacy-redirect'))
-      }))
+      })),
+      // 先处理未知地址，再挂载会同步路由的工作台布局
+      { path: '*', Component: WorkbenchIndex }
     ]
   }
 ];

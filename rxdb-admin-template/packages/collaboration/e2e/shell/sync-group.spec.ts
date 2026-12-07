@@ -42,8 +42,8 @@ const action = (page: Page) => part(page, 'sync-action');
 /** 底部状态栏（根 US-545）里的状态标识（ADMIN-US-249 候选阶段 D 同批改挂）。 */
 const status = (page: Page) => page.getByTestId('admin-status-bar').getByTestId('sync-status');
 
-/** D-26 在模板默认偏好里收起的平台部件（偏好部件由侧栏底部的设置入口接管，也不在顶栏）。 */
-const hiddenWidgets = ['language', 'timezone', 'theme', 'fullscreen', 'refresh', 'lock', 'preferences'];
+/** 模板默认收起的顶栏部件（D-26）。 */
+const hiddenWidgets = ['language', 'timezone', 'theme', 'fullscreen', 'refresh', 'lock'];
 
 /** 记下页面发出的上传与下载版本命令（只看命令入口的 POST）。 */
 function commandLog(page: Page) {
@@ -95,8 +95,7 @@ test(
     const { fixture } = await editorWithOneEdit(page);
     for (const widget of hiddenWidgets) await expect(page.getByTestId(`admin-widget-${widget}`)).toHaveCount(0);
     await expect(page.getByTestId('admin-widget-search')).toBeVisible();
-    // 偏好入口是侧栏底部的「设置」（D-26 第 1 项），不在顶栏部件区
-    await expect(page.getByTestId('workbench-settings')).toBeVisible();
+    await expect(page.getByTestId('admin-sidebar').getByTestId('workbench-settings')).toBeVisible();
     // 账号部件：账号在侧栏底部，显示头像与邮箱；顶栏没有账号菜单
     const account = page.getByTestId('account-menu').locator('summary');
     await expect(account).toHaveAccessibleName(
@@ -383,16 +382,16 @@ test(
 );
 
 test(
-  '顶栏右侧每个页面都有搜索与同步组，账号在侧栏底部；偏好经快捷键打开，「语言」打开后出现在顶栏；顶栏没有偏好部件、账号菜单、同步中心开关、位置标识与送审、请求合并、合并到主干（ADMIN-US-227 AC#1）',
+  '每个页面的顶栏右侧都有搜索、偏好和同步组，账号位于侧栏底部（ADMIN-US-227 AC#1）',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
     await login(page, fixture.accounts.editor);
     await enterWorkbench(page);
     const header = page.getByRole('banner');
-    // 账号在侧栏底部（D-26 第 2 项），偏好部件由侧栏的「设置」接管（D-26 第 1 项）：顶栏只剩搜索与同步组
+    // 顶栏显示全局入口，账号在侧栏底部
     await expect(page.getByTestId('admin-sidebar').getByTestId('account-menu')).toBeVisible();
-    const ends = ['admin-widget-search', 'workbench-sync-group'];
+    const ends = ['admin-widget-search', 'admin-widget-preferences', 'workbench-sync-group'];
     for (const view of ['分支', '我的修改', '历史', '变更请求'] as const) {
       await openView(page, view);
       for (const testid of ends) await expect(header.getByTestId(testid)).toBeVisible();
@@ -401,10 +400,8 @@ test(
         .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['testid']));
       expect(order, `${view}页顶栏右侧的部件与顺序`).toEqual(ends);
     }
-    // 顶栏没有账号菜单与偏好部件（账号在侧栏底部、偏好经侧栏的「设置」打开）、同步中心开关、位置标识与主动作（它们在分支菜单与「我的修改」页）
     const retired = [
       'account-menu',
-      'admin-widget-preferences',
       'sync-center-toggle',
       'sync-pull',
       'sync-push',
@@ -430,7 +427,12 @@ test(
     for (const widget of hiddenWidgets.filter(name => name !== 'language'))
       await expect(header.getByTestId(`admin-widget-${widget}`)).toHaveCount(0);
     // 平台部件在顶栏部件区（搜索之后），全局入口的同步组在部件区之后（三端一致，以 React 为准）
-    const withLanguage = ['admin-widget-search', 'admin-widget-language', 'workbench-sync-group'];
+    const withLanguage = [
+      'admin-widget-search',
+      'admin-widget-language',
+      'admin-widget-preferences',
+      'workbench-sync-group'
+    ];
     const order = await header
       .locator(withLanguage.map(testid => `[data-testid="${testid}"]`).join(','))
       .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['testid']));

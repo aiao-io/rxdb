@@ -29,18 +29,34 @@ function setup(mount: typeof mountSyncSlot = mountSyncSlot) {
   const unmountChip = vi.fn();
   const unmountStatus = vi.fn();
   const unmountBell = vi.fn();
+  const unmountPresence = vi.fn();
+  const controller = {};
   const module: SyncSlotModule = {
     mountSyncGroup: vi.fn(() => unmountGroup),
+    mountPresence: vi.fn(() => unmountPresence),
     mountBranchChip: vi.fn(() => unmountChip),
     mountSyncStatus: vi.fn(() => unmountStatus),
     mountNotifications: vi.fn(() => unmountBell),
-    defaultSyncWorkbench: vi.fn(() => ({}) as never)
+    defaultSyncWorkbench: vi.fn(() => ({ controller: () => controller }) as never)
   };
   const load = vi.fn(async () => module);
   const host = document.createElement('div') as unknown as HTMLElement;
   const navigate = vi.fn();
   const dispose = mount(host, { signal, load, navigate });
-  return { signal, module, load, navigate, unmountGroup, unmountChip, unmountStatus, unmountBell, host, dispose };
+  return {
+    signal,
+    module,
+    load,
+    navigate,
+    unmountGroup,
+    unmountChip,
+    unmountStatus,
+    unmountBell,
+    unmountPresence,
+    controller,
+    host,
+    dispose
+  };
 }
 
 describe('同步部件的槽位（ADMIN-US-227；ADMIN-US-249 候选阶段 D：分支与状态进底部状态栏）', () => {
@@ -50,20 +66,24 @@ describe('同步部件的槽位（ADMIN-US-227；ADMIN-US-249 候选阶段 D：�
     expect(load).not.toHaveBeenCalled();
   });
 
-  it('顶栏槽位只挂同步组：进入工作台后才导入并挂上，回到本机数据时卸载', async () => {
-    const { signal, load, module, unmountGroup, host } = setup();
+  it('同步组右侧挂在线人数，工作台载入后挂上并一起卸载', async () => {
+    const { signal, load, module, unmountGroup, unmountPresence, controller, host } = setup();
     signal.set(space);
     await flush();
     expect(load).toHaveBeenCalledOnce();
     expect(module.mountSyncGroup).toHaveBeenCalledOnce();
+    expect(module.mountPresence).toHaveBeenCalledOnce();
     expect(module.mountBranchChip).not.toHaveBeenCalled();
     const [groupHost] = vi.mocked(module.mountSyncGroup).mock.calls[0]!;
-    expect([...host.children]).toEqual([groupHost]);
+    const [presenceHost, options] = vi.mocked(module.mountPresence).mock.calls[0]!;
+    expect([...host.firstElementChild!.children]).toEqual([groupHost, presenceHost]);
+    expect(options.controller).toBe(controller);
     signal.set({ ...space, role: 'editor' });
     await flush();
     expect(module.mountSyncGroup).toHaveBeenCalledOnce();
     signal.set({ kind: 'local' });
     expect(unmountGroup).toHaveBeenCalledOnce();
+    expect(unmountPresence).toHaveBeenCalledOnce();
     expect(host.children).toHaveLength(0);
   });
 

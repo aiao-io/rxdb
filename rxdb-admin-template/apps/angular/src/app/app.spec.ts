@@ -18,7 +18,6 @@ const mocks = vi.hoisted(() => {
       addEventListener: vi.fn<(type: string, listener: () => void) => void>(),
       removeEventListener: vi.fn<(type: string, listener: () => void) => void>()
     },
-    ui: { setPreferencesOpen: vi.fn<(open: boolean) => void>() },
     mountSlot: vi.fn<(...args: unknown[]) => () => void>(() => () => undefined),
     /** 侧栏显隐存储（工作台外壳布局的子集）：测试里直接改 `showSidebar` 并通知订阅方。 */
     layout: {
@@ -43,7 +42,6 @@ const mocks = vi.hoisted(() => {
 vi.mock('./shell/workbench-shell', () => ({
   workbenchShell: {
     tabs: { value: { tabs: [] }, close: vi.fn(), togglePin: vi.fn() },
-    ui: mocks.ui,
     layout: mocks.layout,
     navigate: vi.fn<(url: string) => void>(),
     i18n: mocks.i18n,
@@ -124,7 +122,6 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
     mocks.session.user = { id: 'u1' };
     mocks.session.addEventListener.mockReset();
     mocks.session.removeEventListener.mockReset();
-    mocks.ui.setPreferencesOpen.mockReset();
     mocks.mountSlot.mockClear();
     mocks.layout.setShowSidebar(true);
     TestBed.configureTestingModule({
@@ -166,11 +163,11 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
 
       byTestId('workbench-settings')?.click();
       await settle();
-      // 侧栏只剩设置组子项，顶部是返回按钮，设置按钮换成偏好按钮
+      // 侧栏只显示设置组子项，顶部是返回按钮
       expect(menu().querySelector('[data-testid="space-members"]')).not.toBeNull();
       expect(menu().querySelector('[data-testid="space-my-changes"]')).toBeNull();
       expect(byTestId('workbench-settings')).toBeNull();
-      expect(byTestId('workbench-preferences')).not.toBeNull();
+      expect(byTestId('workbench-preferences')).toBeNull();
       expect(byTestId('workbench-settings-back')).not.toBeNull();
 
       byTestId('workbench-settings-back')?.click();
@@ -181,15 +178,15 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
       expect(byTestId('workbench-settings')).not.toBeNull();
     });
 
-    it('偏好按钮移出顶栏部件区（hiddenHeaderWidgets），点击打开偏好抽屉', async () => {
+    it('从顶栏直接打开偏好抽屉', async () => {
       enterWorkbench(['read', 'edit', 'manage']);
       await mountApp();
-      expect(byTestId('admin-widget-preferences')).toBeNull();
+      const preferences = document.querySelector<HTMLButtonElement>('header [data-testid="admin-widget-preferences"]');
+      expect(preferences).not.toBeNull();
       expect(byTestId('admin-widget-search')).not.toBeNull();
-      byTestId('workbench-settings')?.click();
+      preferences?.click();
       await settle();
-      byTestId('workbench-preferences')?.click();
-      expect(mocks.ui.setPreferencesOpen).toHaveBeenCalledWith(true);
+      expect(byTestId('admin-preferences')?.querySelector('#admin-prefs-title')).toBeInstanceOf(HTMLElement);
     });
 
     it('侧栏收起时，返回 / 设置按钮与账号菜单移到顶栏', async () => {

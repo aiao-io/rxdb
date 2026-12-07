@@ -10,6 +10,7 @@ import {
   type WidgetKey
 } from '@aiao/rxdb-admin';
 import { resolveUiLocale } from '@aiao/rxdb-i18n';
+import { closeRemovedBackupTabs } from '@rxdb-admin-template/collaboration/auth';
 import type { Component as AdminIcon } from 'vue';
 import { appConfig, type AppConfig } from '../app-config';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
@@ -108,6 +109,7 @@ export function createWorkbenchShell(
     extensions: EXTENSIONS,
     migrateLegacy: readLegacyPreferences
   });
+  closeRemovedBackupTabs(shell.tabs);
   const updateLocale = (): void => {
     const preference = shell.preferences.value.app.locale;
     const locale = preference === '' ? deviceLocale : resolveUiLocale(preference);

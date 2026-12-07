@@ -59,6 +59,31 @@ async function mainWithCategory(page: Page, browser: Parameters<typeof accountCo
   return fixture;
 }
 
+test('重新打开工作台时先显示本机记录，云端目录挂起期间仍可操作', async ({ page }) => {
+  const fixture = await roleFixture(page.request);
+  await login(page, fixture.accounts.editor, '/entities/assets/AssetCategory');
+  await enterWorkbench(page);
+  await createRecord(page, '资产分类', { 分类名: '本机记录' });
+
+  const release = Promise.withResolvers<void>();
+  const directory = /\/rest\/v1\/admin_workspaces(?:\?|$)/;
+  await page.route(directory, async route => {
+    await release.promise;
+    await route.continue();
+  });
+  try {
+    await Promise.all([page.waitForRequest(directory), page.reload()]);
+    await expectList(page, '资产分类', 'name', ['本机记录']);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText('正在进入工作台', { exact: false })).toHaveCount(0);
+    await createRecord(page, '资产分类', { 分类名: '等云端时保存' });
+  } finally {
+    release.resolve();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
+  await expectList(page, '资产分类', 'name', ['本机记录', '等云端时保存']);
+});
+
 test(
   '离线浏览（AC#4）：编辑者联网时只停在「我的修改」页，断网关掉全部标签页后重开，没打开过的实体页、详情与关联选择都可用；新增保存一条 ↑N 加 1、刷新后仍在；变更请求、历史与审计、通知显示需要联网的说明；全程不发云端请求，恢复联网后不自动推送',
   bilingual,

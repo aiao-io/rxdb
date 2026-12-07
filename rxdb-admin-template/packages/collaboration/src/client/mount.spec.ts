@@ -51,6 +51,7 @@ const h = vi.hoisted(() => {
     workbench = vi.fn((): WorkspaceEntry | null => pickWorkbench(this.workspaces));
     /** 此设备上这个身份进入过的工作台（离线进入取它）。 */
     rememberedWorkbench = vi.fn((): WorkspaceEntry | null => null);
+    cachedWorkbench = vi.fn((): WorkspaceEntry | null => null);
     /** 此设备留有这个身份的工作台副本（区分无权访问与还不是成员）。 */
     hasDeviceCopy = vi.fn(() => false);
     spaceLoading = false;
@@ -270,9 +271,6 @@ vi.mock('@ui-sdk/core', () => ({
   }
 }));
 vi.mock('./pr-view.js', () => ({ PullRequestView: h.FakePrs }));
-vi.mock('./chrome.js', () => ({
-  pageHeader: () => document.createElement('header')
-}));
 vi.mock('./team-picker.js', () => ({
   invitationEntry: (open: (link: string) => void) => {
     h.openInvitation = open;
@@ -428,6 +426,7 @@ beforeEach(() => {
   };
   h.controllers.length = 0;
   h.prs.length = 0;
+  h.membersNavigate = undefined;
   h.state.threads = [];
   h.state.controls = false;
   h.state.mergeButtons = 1;
@@ -514,6 +513,17 @@ async function inPullRequest() {
   expect(page.prs.selected).toBe('p1');
   return page;
 }
+
+it.each([
+  ['/changes', 'prs'],
+  ['/history', 'history'],
+  ['/members', 'members']
+])('%s 不显示重复的工作台页头', async (path, section) => {
+  const { host } = setup(member, path);
+  await settle();
+  expect(host.dataset['section']).toBe(section);
+  expect(host.querySelector('header')).toBeNull();
+});
 
 describe('「我的修改」页（ADMIN-US-231）', () => {
   it('地址 /my-changes 挂上页面、不挂工作台的页头；重绘之间是同一个元素、不摘下再插回；页签经路由记进地址；离开分区时卸载', async () => {
@@ -610,8 +620,9 @@ describe('实体页上方不再有旧「工作台」面板（D-28，ADMIN-US-238
     expect(page.host.querySelector('[data-unsaved-input]')).toBeNull();
     expect(page.host.textContent).toContain('修改来自历史版本的恢复，推送后形成新的版本');
     page.route.go('/my-changes');
-    await settle();
-    expect(page.host.querySelector<HTMLElement>('[data-testid="offline-status"]')?.dataset['state']).toBe('failed');
+    await vi.waitFor(() =>
+      expect(page.host.querySelector<HTMLElement>('[data-testid="offline-status"]')?.dataset['state']).toBe('failed')
+    );
   });
 });
 
@@ -1143,7 +1154,7 @@ describe('工作台启动', () => {
       controller.user = alice;
       controller.rememberedWorkbench.mockReturnValue(teamA);
       controller.spaceLoadedOnDevice.mockReturnValue(true);
-      Object.assign(controller, { cachedWorkbench: () => teamA });
+      controller.cachedWorkbench.mockReturnValue(teamA);
       controller.selectWorkspace.mockReturnValue(opening.promise);
       controller.gate = { reason: 'busy', operation: 'enter', remote: false, startedAt: Date.now() };
     }, '/entities/assets/Asset');
@@ -1151,12 +1162,20 @@ describe('工作台启动', () => {
     expect(page.controller.selectWorkspace).toHaveBeenCalledWith(teamA, { localFirst: true });
     expect(page.host.textContent).not.toContain('正在进入工作台');
     expect(document.querySelector('[data-testid="space-gate"]')).toBeNull();
+    page.controller.workspace = teamA;
+    page.controller.gate = null;
+    page.controller.changed();
     opening.resolve();
     await settle();
+    expect(page.controller.snapshot).toBeNull();
+    expect(page.host.dataset['section']).toBe('entities');
+    expect(page.host.classList.contains('page-host')).toBe(false);
   });
 
   it('已登录且还没有本机库和云端目录时不显示启动提示', async () => {
-    const page = setup(controller => { controller.user = alice; });
+    const page = setup(controller => {
+      controller.user = alice;
+    });
     await settle();
     expect(page.host.textContent).not.toContain('正在进入工作台');
     expect(page.controller.selectWorkspace).not.toHaveBeenCalled();

@@ -78,7 +78,6 @@ export type SpaceSection =
   | 'invite'
   | 'invitations'
   | 'protection'
-  | 'backup'
   | 'usage';
 
 /** 侧栏里的分组（改动清单「信息架构」）：顶层（我的修改）、协作、设置。 */
@@ -173,14 +172,6 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
     menu: { key: 'space-audit', label: '审计', icon: 'scroll-text', group: 'collaboration' },
     feature: 'browse',
     // ADMIN-US-259：页面已交付
-    page: true
-  },
-  {
-    path: 'backup',
-    section: 'backup',
-    // ADMIN-US-268：工作台的备份页（导出未推送修改的清单与云端重建的说明）；此前 /backup 重定向到本机数据的备份页
-    menu: { key: 'space-backup', label: '备份', icon: 'download', group: 'collaboration' },
-    feature: 'backup',
     page: true
   },
   {
@@ -287,7 +278,7 @@ const retiredLocalRoot = '/local';
 /**
  * 旧地址的去向：`/collaboration`、`/s` 与 `/s/:空间` 到站点根，`/s/:空间/<段>` 到工作台的同名段（空间标识不再解析，ADMIN-US-237
  * AC#6）；已下线的本机数据子树 `/local` 到站点根，`/local/<段>` 到工作台的同名页面（`/local/dashboard` → `/dashboard`、
- * `/local/entities/…` → `/entities/…`、`/local/search` → `/search`、`/local/backup` → `/backup`，ADMIN-US-267 AC#3）。调用方保留
+ * `/local/entities/…` → `/entities/…`、`/local/search` → `/search`，ADMIN-US-267 AC#3）。调用方保留
  * 查询参数与邀请片段。
  *
  * @param pathname - 站内地址（不带查询与片段）
@@ -354,11 +345,25 @@ export interface SpaceTabs {
  * @param tabs - 外壳的页签栏
  */
 export function closeSpaceTabs(tabs: SpaceTabs): void {
-  const workbench = (url: string) => {
+  closeMatchingTabs(tabs, url => {
     const pathname = new URL(url, 'https://tabs.invalid').pathname;
     return isWorkbenchPath(pathname) || legacyWorkbenchPath(pathname) !== null;
-  };
-  for (const tab of tabs.value.tabs.filter(item => workbench(item.url))) {
+  });
+}
+
+/**
+ * 清理升级前存下来的备份页签，包括原本机库和工作区的旧地址。
+ * @param tabs - 外壳的页签栏
+ */
+export function closeRemovedBackupTabs(tabs: SpaceTabs): void {
+  closeMatchingTabs(tabs, url => {
+    const pathname = url.split(/[?#]/, 1)[0].replace(/\/+$/, '');
+    return (legacyWorkbenchPath(pathname) ?? pathname) === '/backup';
+  });
+}
+
+function closeMatchingTabs(tabs: SpaceTabs, matches: (url: string) => boolean): void {
+  for (const tab of tabs.value.tabs.filter(item => matches(item.url))) {
     if (tab.pinned) tabs.togglePin(tab.key);
     tabs.close(tab.key);
   }

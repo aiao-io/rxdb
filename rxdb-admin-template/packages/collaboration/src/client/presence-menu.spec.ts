@@ -2,12 +2,13 @@ import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Presence, WorkspaceSummary } from '../model.js';
 import type { CollaborationController } from './controller.js';
-import { onlineMembers, presenceAvatarLimit, presenceMenu } from './presence-menu.js';
+import { mountPresence, onlineMembers, presenceAvatarLimit, presenceMenu } from './presence-menu.js';
 import { useTranslation } from './translate.js';
 
 beforeEach(() => {
   const window = new Window();
   vi.stubGlobal('document', window.document);
+  vi.stubGlobal('KeyboardEvent', window.KeyboardEvent);
 });
 afterEach(() => {
   useTranslation(undefined);
@@ -44,7 +45,7 @@ const rows = (node: HTMLElement) => [
   ...node.querySelectorAll<HTMLElement>('[data-testid="presence"] li[data-user-id]')
 ];
 
-describe('变更请求页页眉的在线成员（ADMIN-US-265 AC#5）', () => {
+describe('顶栏的在线成员（ADMIN-US-265 AC#5）', () => {
   it('同一成员开多页只计一次，取位置最具体的会话；我自己排第一，其余按名称排序', () => {
     const name = (id: string) => `${id}@example.test`;
     const people = onlineMembers(
@@ -93,7 +94,7 @@ describe('变更请求页页眉的在线成员（ADMIN-US-265 AC#5）', () => {
     expect(node.dataset['count']).toBe('8');
     expect(rows(node)).toHaveLength(8);
   });
-  it('外壳移动端判定下页眉只写人数、不放头像与「+N」（AC#5，760 像素）；展开的名单照常列出全部在线成员', () => {
+  it('外壳移动端判定下顶栏只写人数，展开的名单照常列出全部在线成员', () => {
     const others = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map(id => session(id));
     const node = presenceMenu(controllerOf([session('me'), ...others]), { compact: true });
     const summary = node.querySelector('summary')!;
@@ -125,5 +126,88 @@ describe('变更请求页页眉的在线成员（ADMIN-US-265 AC#5）', () => {
     const node = presenceMenu(controllerOf([session('me'), session('jia', { branchId: 'task-p' })]));
     expect(node.textContent).toContain('分支P');
     expect(node.textContent).toContain('<在分支「{v0}」上>');
+  });
+});
+
+describe('顶栏在线入口的挂载', () => {
+  function setup() {
+    const controller = Object.assign(new EventTarget(), controllerOf([], { snapshot: null }));
+    const host = document.createElement('div');
+    document.body.append(host);
+    const update = (state: Partial<CollaborationController>) => {
+      Object.assign(controller, state);
+      controller.dispatchEvent(new Event('change'));
+    };
+    const menu = () => host.querySelector('details')!;
+    const summary = () => menu().querySelector('summary')!;
+    return { controller, host, update, menu, summary };
+  }
+
+  it('快照就绪后显示人数，成员变化时保留展开与焦点，撤权清空快照后隐藏', () => {
+    const { controller, host, update, menu, summary } = setup();
+    const dispose = mountPresence(host, { controller });
+    expect(host.childElementCount).toBe(0);
+    update(controllerOf([session('me')]));
+    expect(summary().textContent).toContain('1 人在线');
+    menu().open = true;
+    const focused = summary();
+    focused.focus();
+    update({});
+    expect(summary()).toBe(focused);
+    update(controllerOf([session('me'), session('a'), session('a', { sessionId: 'another-tab' })]));
+    expect(summary().textContent).toContain('2 人在线');
+    expect(menu().open).toBe(true);
+    expect(document.activeElement).toBe(summary());
+    update({ feedLive: false });
+    expect(menu().dataset['state']).toBe('offline');
+    expect(rows(menu())).toHaveLength(0);
+    update({ snapshot: null });
+    expect(host.childElementCount).toBe(0);
+    dispose();
+    update(controllerOf([session('me')]));
+    expect(host.childElementCount).toBe(0);
+  });
+
+  it('跟随移动端判定与语言，Escape 或点击外部时收起', () => {
+    const { controller, host, update, menu, summary } = setup();
+    let mobileChanged: () => void = () => undefined;
+    let languageChanged: () => void = () => undefined;
+    const unsubMobile = vi.fn();
+    const unsubLanguage = vi.fn();
+    const mobile = {
+      value: false,
+      subscribe: (listener: () => void) => {
+        mobileChanged = listener;
+        return unsubMobile;
+      }
+    };
+    let compactLabel = '1 人在线';
+    const dispose = mountPresence(host, {
+      controller,
+      mobile,
+      translate: key => (key === 'collaboration.{v0} 人在线' ? compactLabel : key),
+      subscribeLanguage: listener => {
+        languageChanged = listener;
+        return unsubLanguage;
+      }
+    });
+    update(controllerOf([session('me')]));
+    mobile.value = true;
+    mobileChanged();
+    expect(summary().textContent).toBe(compactLabel);
+    expect(menu().dataset['compact']).toBe('true');
+    compactLabel = '1 online';
+    languageChanged();
+    expect(summary().textContent).toBe('1 online');
+    menu().open = true;
+    summary().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(menu().open).toBe(false);
+    expect(document.activeElement).toBe(summary());
+    menu().open = true;
+    document.body.click();
+    expect(menu().open).toBe(false);
+    dispose();
+    expect(unsubMobile).toHaveBeenCalledOnce();
+    expect(unsubLanguage).toHaveBeenCalledOnce();
   });
 });

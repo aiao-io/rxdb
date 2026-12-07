@@ -16,7 +16,7 @@ import {
 /**
  * 工作台国际化的既有用例，由 `apps/react-e2e/src/i18n.spec.ts` 搬来（ADMIN-US-267 步骤一）：改跑全栈基座、以工作台为数据面，断言不变，
  * 只换地址与定位——`/local/…` 换成站点根下的工作台地址，`/local` 首页换成站点根落到的概览（ADMIN-US-247），侧栏换成工作台菜单
- * （`space-search`、`space-backup`），搜索页是协作包的原生 DOM 页（文案、实体与字段标签取协作界面的词条），第二个标签页直接共用
+ * （`space-search`、`space-dashboard`），搜索页是协作包的原生 DOM 页（文案、实体与字段标签取协作界面的词条），第二个标签页直接共用
  * 同一浏览器上下文里的工作台副本。
  *
  * @remarks 按 ADMIN-US-267 AC#9 删去（不在工作台上改写）：首页入口的断言（`/local` 首页不再存在）与备份恢复的步骤（D-29 之后工作台没有
@@ -124,7 +124,7 @@ test.describe('工作台完整国际化', () => {
     );
     await expect(page.getByRole('link', { name: 'Workbench', exact: true })).toBeVisible();
     await expect(page.getByTestId('admin-menu').getByRole('link', { name: 'Asset categories' })).toBeVisible();
-    await expect(page.getByTestId('space-backup').first()).toContainText('Backup');
+    await expect(page.getByTestId('space-dashboard').first()).toContainText('Overview');
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
 
     const drawer = await openPreferences(page);
@@ -199,14 +199,14 @@ test.describe('工作台完整国际化', () => {
   test('搜索与既有页签即时翻译，刷新后保留语言', async ({ page, workbench }) => {
     await openApp(page, workbench, '/search');
     await expect(page.getByTestId('admin-tabbar')).toContainText('搜索');
-    await page.getByTestId('space-backup').first().click();
-    await expect(page.getByTestId('admin-tabbar')).toContainText('备份');
+    await page.getByTestId('space-dashboard').first().click();
+    await expect(page.getByTestId('admin-tabbar')).toContainText('概览');
     await setLocale(page, 'en');
     await expect(page.getByTestId('admin-tabbar')).toContainText('Search');
-    await expect(page.getByTestId('admin-tabbar')).toContainText('Backup');
-    await expect(page.getByTestId('admin-tabbar')).not.toContainText('备份');
+    await expect(page.getByTestId('admin-tabbar')).toContainText('Overview');
+    await expect(page.getByTestId('admin-tabbar')).not.toContainText('概览');
     await expect(
-      page.getByTestId('workbench-backup').getByRole('heading', { name: 'Backup', exact: true })
+      page.getByTestId('dashboard-page').getByRole('heading', { name: 'Overview', exact: true })
     ).toBeVisible();
 
     await openSearch(page);
@@ -219,7 +219,7 @@ test.describe('工作台完整国际化', () => {
     await expect(page.getByTestId('search-input')).toHaveAttribute('placeholder', 'Type a keyword to search records');
     await setLocale(page, 'zh-Hans');
     await expect(page.getByTestId('admin-tabbar')).toContainText('搜索');
-    await expect(page.getByTestId('admin-tabbar')).toContainText('备份');
+    await expect(page.getByTestId('admin-tabbar')).toContainText('概览');
     await expect(page).toHaveTitle('搜索 · 工作台');
     await gotoWorkbench(page, '/entities/assets/Unknown');
     await setLocale(page, 'en');

@@ -3,7 +3,7 @@ import { normalizeSearchPageSize, SEARCH_PAGE_SIZE_KEY, workbenchShell } from '.
 
 /**
  * 工作台概览快捷操作里本应用自己的入口（ADMIN-US-247、ADMIN-US-267）：文案键在应用的消息表里，地址是站点根下的工作台页面。
- * 「搜索记录」与「备份」由协作包给出。
+ * 「搜索记录」由协作包给出。
  */
 export const DASHBOARD_LINKS: readonly { readonly labelKey: string; readonly path: string }[] = [
   { labelKey: 'dashboard.quick.assets', path: '/entities/assets/Asset' }

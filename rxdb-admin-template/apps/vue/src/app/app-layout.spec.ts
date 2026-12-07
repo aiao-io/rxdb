@@ -68,7 +68,6 @@ vi.mock('./shell/workbench-shell', async () => {
   return {
     workbenchShell: {
       tabs: { value: { tabs: [] }, close: vi.fn(), togglePin: vi.fn() },
-      ui: { setPreferencesOpen: vi.fn() },
       layout: { value: reactive({ showSidebar: true }) }
     }
   };
@@ -194,11 +193,11 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
       expect(navigationGroups()).toEqual(['space-data', 'space-dashboard', 'space-my-changes', 'space-collaboration']);
     });
 
-    it('设置按钮切到设置子菜单：返回按钮回到主菜单，偏好按钮顶替设置按钮；偏好部件移出顶栏（D-26）', async () => {
+    it('设置按钮切到子菜单，返回按钮回到主菜单，偏好入口保留在顶栏', async () => {
       await mountAt('/entities/assets/Asset');
       enterWorkbench(['read', 'edit', 'manage']);
       await nextTick();
-      expect(layout()?.dataset['hiddenWidgets']).toBe('preferences');
+      expect(layout()?.dataset['hiddenWidgets']?.split(',')).not.toContain('preferences');
       // 账号块在侧栏底部，未打开设置时没有返回按钮的插槽
       expect(layout()?.dataset['slots']).toContain('sidebar-end');
       expect(layout()?.dataset['slots']).not.toContain('sidebar-start');
@@ -210,12 +209,12 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
 
       settingsButton.click();
       await nextTick();
-      // 子菜单是设置组的子项，返回按钮出现在侧栏顶部，偏好按钮顶替设置按钮
+      // 子菜单是设置组的子项，返回按钮出现在侧栏顶部
       expect(navigationGroups()).toEqual(settingsChildren());
       expect(navigationGroups()).toContain('space-members');
       expect(layout()?.dataset['slots']).toContain('sidebar-start');
       expect(container.querySelector('[data-testid="workbench-settings-back"]')?.textContent).toContain('返回主菜单');
-      expect(container.querySelector('[data-testid="workbench-preferences"]')).not.toBeNull();
+      expect(container.querySelector('[data-testid="workbench-preferences"]')).toBeNull();
       expect(container.querySelector('[data-testid="workbench-settings"]')).toBeNull();
 
       (container.querySelector('[data-testid="workbench-settings-back"]') as HTMLButtonElement).click();

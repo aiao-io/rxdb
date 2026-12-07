@@ -118,6 +118,7 @@ export function bindTabbarDrag(list: HTMLUListElement, tabs: TabsStore, preferen
   };
 
   list.addEventListener('dragstart', start);
+  list.addEventListener('dragenter', over);
   list.addEventListener('dragover', over);
   list.addEventListener('drop', drop);
   list.addEventListener('dragend', cancel);
@@ -132,6 +133,7 @@ export function bindTabbarDrag(list: HTMLUListElement, tabs: TabsStore, preferen
     unsubscribeTabs();
     unsubscribePreferences();
     list.removeEventListener('dragstart', start);
+    list.removeEventListener('dragenter', over);
     list.removeEventListener('dragover', over);
     list.removeEventListener('drop', drop);
     list.removeEventListener('dragend', cancel);

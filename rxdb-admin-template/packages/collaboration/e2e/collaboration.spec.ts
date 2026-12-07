@@ -1078,8 +1078,7 @@ test('Presence 显示在线成员与查看位置，离开后消失，不写数�
   const other = await context.newPage();
   await login(other, fixture.reviewer);
   await accept(other, fixture, baseURL);
-  // 在线成员在变更请求页的页头里（D-28：实体页上方没有页头）
-  await openView(page, '变更请求');
+  await expect(page.getByTestId('admin-header').getByTestId('presence')).toHaveCount(1);
   await expect(presence(page)).toContainText(fixture.reviewer.email);
   await openPr(other, 'seen · 待审核');
   // 在线成员面板里，这个成员的那一项显示他正在查看的 PR（显示 PR 标题）

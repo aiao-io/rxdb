@@ -155,17 +155,11 @@ describe('协作界面里的概览与搜索页接线（ADMIN-US-247）', () => {
     expect(cards.every(card => card.dataset['count'] === '7')).toBe(true);
   });
 
-  it('ADMIN-US-267 既有用例：宿主设置——快捷操作带上宿主的入口，有备份权限才给「备份」；搜索每页条数取宿主的偏好，变了按新条数重查', () => {
+  it('ADMIN-US-267 既有用例：宿主设置——快捷操作带上宿主的入口，搜索每页条数随宿主偏好更新', () => {
     const h = harness();
     h.open();
-    const labels = () =>
-      [...h.pages.dashboard().querySelectorAll('[data-testid="dashboard-quick-actions"] a')].map(
-        link => link.textContent
-      );
-    expect(labels()).toEqual(['管理资产', '搜索记录', '备份']);
-    h.controllerState.grants = { status: 'known', permissions: [] };
-    h.kernel();
-    expect(labels()).toEqual(['管理资产', '搜索记录']);
+    const links = h.pages.dashboard().querySelectorAll('[data-testid="dashboard-quick-actions"] a');
+    expect([...links].map(link => link.textContent)).toEqual(['管理资产', '搜索记录']);
     h.pages.search();
     expect(h.rxdb.search).toHaveBeenLastCalledWith('', expect.objectContaining({ pageSize: 20 }));
     h.settings.pageSize = 5;

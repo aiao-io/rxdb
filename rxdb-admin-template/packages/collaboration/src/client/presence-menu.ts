@@ -1,11 +1,64 @@
 import type { Presence } from '../model.js';
 import type { CollaborationController } from './controller.js';
-import { avatar, dropdown, element } from './elements.js';
+import { avatar, dropdown, element, replaceChanged } from './elements.js';
 import { personName } from './format.js';
-import { tx } from './translate.js';
+import type { MobileSignal } from './sync-group.js';
+import { tx, useTranslation, type Translate } from './translate.js';
 
-/** 页眉上至多显示的头像数（ADMIN-US-265 技术笔记「人多时」）：其余合成「+N」，人数照常写全数。 */
+/** 顶栏上至多显示的头像数（ADMIN-US-265）：其余合成「+N」，人数照常写全数。 */
 export const presenceAvatarLimit = 5;
+
+/** 顶栏在线成员的挂载选项。 */
+export interface PresenceOptions {
+  readonly controller: CollaborationController;
+  readonly mobile?: MobileSignal;
+  readonly translate?: Translate;
+  readonly subscribeLanguage?: (listener: () => void) => () => void;
+}
+
+/**
+ * 在同步按钮右侧挂载在线成员，随实时频道与外壳变化更新。
+ *
+ * @param host - 顶栏容器
+ * @param options - 控制器、移动端判定与翻译
+ * @returns 卸载函数
+ */
+export function mountPresence(host: HTMLElement, options: PresenceOptions): () => void {
+  const { controller, mobile, translate, subscribeLanguage } = options;
+  const doc = host.ownerDocument;
+  let menu: HTMLDetailsElement | undefined;
+  const render = () => {
+    useTranslation(translate);
+    const focused = menu?.querySelector('summary') === doc.activeElement;
+    const next = controller.snapshot ? presenceMenu(controller, { compact: mobile?.value }) : undefined;
+    if (next && menu?.open) next.open = true;
+    if (!replaceChanged(host, next ? [next] : [])) return;
+    menu = next;
+    if (focused) menu?.querySelector('summary')?.focus();
+  };
+  const outside = (event: Event) => {
+    if (menu?.open && !host.contains(event.target as Node | null)) menu.open = false;
+  };
+  const escape = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !menu?.open) return;
+    menu.open = false;
+    menu.querySelector('summary')?.focus();
+  };
+  controller.addEventListener('change', render);
+  doc.addEventListener('click', outside);
+  host.addEventListener('keydown', escape);
+  const unsubscribeMobile = mobile?.subscribe(render);
+  const unsubscribeLanguage = subscribeLanguage?.(render);
+  render();
+  return () => {
+    controller.removeEventListener('change', render);
+    doc.removeEventListener('click', outside);
+    host.removeEventListener('keydown', escape);
+    unsubscribeMobile?.();
+    unsubscribeLanguage?.();
+    host.replaceChildren();
+  };
+}
 
 /** 一个会话上报的位置有多具体：变更请求或记录 > 所在分支 > 只是在线。同一成员开了多个页面时取最具体的那个。 */
 const detail = (session: Presence): number =>
@@ -57,11 +110,10 @@ function location(controller: CollaborationController, person: Presence): { text
 }
 
 /**
- * 变更请求页页眉的在线成员（ADMIN-US-265 AC#5，D-26：不进顶栏）：叠放的头像（至多 {@link presenceAvatarLimit} 个，其余合成「+N」）与
+ * 顶栏的在线成员（ADMIN-US-265 AC#5）：叠放的头像（至多 {@link presenceAvatarLimit} 个，其余合成「+N」）与
  * 全数的人数；展开后列出全部在线成员与各自的位置，我自己排第一并带文字标记，名单超过面板高度时在面板内滚动。实时连接不在已订阅状态时
- * 名单不可信（AC#7）：写明离线时无法显示，不显示成 0 人在线。`details` 下拉，展开状态经 `data-disclosure-key` 在整块重绘之间保留。
- * 位置由成员自报，只作协作提示，不据此做任何授权（ADMIN-US-215 AC#5）。外壳移动端判定下（`compact`，技术笔记「没有折叠级别」）页眉只写
- * 人数，不放头像与「+N」（`data-compact`），展开的名单照常；仍在变更请求页页眉，不挪进别处（D-26）。
+ * 名单不可用时写明离线原因（AC#7）。位置由成员自报，只作协作提示（ADMIN-US-215 AC#5）。外壳移动端判定下，
+ * 顶栏只写人数（`data-compact`），展开的名单照常。
  *
  * @param controller - 控制器（读团队页快照、当前用户与频道状态）
  * @param options - `compact`：外壳的移动端判定（`workbenchShell.isMobile`），缺省为否
@@ -70,13 +122,13 @@ function location(controller: CollaborationController, person: Presence): { text
 export function presenceMenu(
   controller: CollaborationController,
   options: { readonly compact?: boolean } = {}
-): HTMLElement {
+): HTMLDetailsElement {
   const data = controller.snapshot!;
   const nameOf = (id: string) => personName(data.members, id, controller.user);
   const { details, summary, panel } = dropdown(
     'btn btn-ghost btn-sm gap-2 text-sm font-medium',
     'div',
-    'z-30 w-80 space-y-2 rounded-box border border-base-300 bg-base-100 p-3 shadow-lg',
+    'z-40 w-80 max-w-[calc(100vw-1rem)] space-y-2 rounded-box border border-base-300 bg-base-100 p-3 shadow-lg max-sm:fixed max-sm:end-2 max-sm:top-[var(--admin-header-height)]',
     'end'
   );
   details.dataset['disclosureKey'] = 'presence';
@@ -84,7 +136,9 @@ export function presenceMenu(
   panel.append(element('p', '在线成员', 'px-1 text-xs font-semibold text-base-content/70'));
   if (!controller.online || !controller.feedLive) {
     details.dataset['state'] = 'offline';
-    summary.append(element('span', '离线时无法显示在线成员', 'text-base-content/70'));
+    const unavailable = element('span', '离线时无法显示在线成员', 'text-base-content/70 max-sm:max-w-32 max-sm:truncate');
+    unavailable.title = unavailable.textContent ?? '';
+    summary.append(unavailable);
     panel.append(element('p', '离线时无法显示在线成员', 'px-1 text-sm text-base-content/70'));
     return details;
   }

@@ -3,8 +3,8 @@
  * 动态导入协作包主入口、挂上部件；位置变回本机数据或变为载入中时卸载。三端的薄宿主都调它，内核、芯片与同步组的代码因此不进首屏。
  *
  * @remarks
- * 三个槽位各挂一处（D-26：顶栏只留全局入口，分支与状态进底部状态栏）：
- * - {@link mountSyncSlot}：顶栏 `headerEnd`、账号菜单之前，挂同步组（唯一的同步按钮）；
+ * 外壳槽位（D-26）：
+ * - {@link mountSyncSlot}：顶栏 `headerEnd`，挂同步组及其右侧的在线人数；
  * - {@link mountBranchSlot}：底部状态栏左侧扩展位，挂数据库连接点与分支芯片（ADMIN-US-249）；
  * - {@link mountStatusSlot}：底部状态栏右侧扩展位，挂状态标识与上次检查时间；
  * - {@link mountNotificationsSlot}：顶栏 `headerEnd`、同步组之后与账号菜单之前，挂通知铃铛（ADMIN-US-265）。
@@ -16,6 +16,7 @@ import type { Translate } from './translate.js';
 /** 动态导入后用到的主入口成员。 */
 export interface SyncSlotModule {
   mountSyncGroup: typeof import('./sync-group.js').mountSyncGroup;
+  mountPresence: typeof import('./presence-menu.js').mountPresence;
   mountBranchChip: typeof import('./branch-chip.js').mountBranchChip;
   mountSyncStatus: typeof import('./sync-status.js').mountSyncStatus;
   mountNotifications: typeof import('./notification-bell.js').mountNotifications;
@@ -26,7 +27,7 @@ export interface SyncSlotModule {
 export interface SyncSlotOptions {
   readonly translate?: Translate;
   readonly subscribeLanguage?: (listener: () => void) => () => void;
-  /** 外壳的移动端判定（`workbenchShell.isMobile`）；同步组在移动端只显示图标与徽标 */
+  /** 外壳的移动端判定（`workbenchShell.isMobile`）；移动端同步组只显示图标与徽标，在线入口只写人数 */
   readonly mobile?: MobileSignal;
   /** 应用的路由导航（拉取结果的「查看本次更新」、分支菜单里的主动作）；不给时不显示这些入口 */
   readonly navigate?: (path: string) => void;
@@ -40,22 +41,31 @@ export interface SyncSlotOptions {
 type MountPart = (module: SyncSlotModule, host: HTMLElement, options: SyncSlotOptions) => () => void;
 
 /**
- * 挂载顶栏的同步组槽位。
+ * 挂载顶栏的同步组与右侧在线成员。
  *
  * @param host - 容器元素（外壳顶栏 `headerEnd`，账号菜单之前）
  * @param options - 翻译、语言订阅、移动端判定与导航
  * @returns 卸载函数
  */
 export function mountSyncSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
-  return lazySlot(host, options, (module, target, { translate, subscribeLanguage, mobile, navigate }) =>
-    module.mountSyncGroup(target, {
-      workbench: module.defaultSyncWorkbench(),
+  return lazySlot(host, options, (module, target, { translate, subscribeLanguage, mobile, navigate }) => {
+    const workbench = module.defaultSyncWorkbench();
+    const sync = document.createElement('div');
+    const presence = document.createElement('div');
+    sync.className = presence.className = 'contents';
+    target.append(sync, presence);
+    const disposeSync = module.mountSyncGroup(sync, { workbench, translate, subscribeLanguage, mobile, navigate });
+    const disposePresence = module.mountPresence(presence, {
+      controller: workbench.controller(),
       translate,
       subscribeLanguage,
-      mobile,
-      navigate
-    })
-  );
+      mobile
+    });
+    return () => {
+      disposePresence();
+      disposeSync();
+    };
+  });
 }
 
 /**

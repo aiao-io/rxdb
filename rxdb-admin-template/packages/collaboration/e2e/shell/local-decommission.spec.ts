@@ -10,6 +10,7 @@ import {
   login,
   logout,
   offlineShellCached,
+  preferencesKey,
   pushBranch,
   whileOffline
 } from '../support/index.js';
@@ -188,7 +189,7 @@ test(
 );
 
 test(
-  'AC#3、AC#7、AC#8：在线与离线打开 /local/… 旧地址都落到工作台的同名页面并可编辑；侧栏「备份」是工作台的导出页，没有从文件恢复的入口；全程不打开旧库',
+  'AC#3、AC#7：在线与离线从旧地址进入工作台并编辑，全程不打开旧库',
   bilingual,
   async ({ browser, baseURL, request }) => {
     const fixture = await roleFixture(request, 0, 'none');
@@ -201,7 +202,6 @@ test(
       ['/local/dashboard', '/dashboard', 'dashboard-page'],
       ['/local/entities/assets/AssetCategory', '/entities/assets/AssetCategory', 'entity-shell'],
       ['/local/search', '/search', 'search-page'],
-      ['/local/backup', '/backup', 'workbench-backup'],
       ['/local', '/dashboard', 'dashboard-page']
     ] as const;
     for (const [address, landed, root] of redirects) {
@@ -213,12 +213,6 @@ test(
     // 在实体页录入一条：在当前分支上、计入 ↑N
     await createRecord(page, '资产分类', { 分类名: '旧地址录入' });
     await expect(page.getByTestId('branch-chip-unpushed')).toBeVisible();
-    // 侧栏「备份」进入站点根下的 backup，是工作台的导出页；备份页没有从文件恢复的入口，也没有对旧备份文件的提示
-    await page.getByTestId('space-backup').first().click();
-    await expect(page).toHaveURL(/^[^?#]*\/backup$/);
-    await expect(page.getByTestId('workbench-backup')).toBeVisible();
-    await expect(page.locator('input[type="file"]')).toHaveCount(0);
-    await expect(page.getByTestId('restore-input')).toHaveCount(0);
     // 离线：此设备载入过工作台，旧地址同样落到工作台的页面，可以浏览与编辑
     await page.goto('/entities/assets/AssetCategory');
     await enterWorkbench(page);
@@ -237,6 +231,29 @@ test(
     await context.close();
   }
 );
+
+test('AC#8：备份旧地址转到概览，清理已保存的备份页签', bilingual, async ({ page }) => {
+  const fixture = await roleFixture(page.request, 0, 'none');
+  await login(page, fixture.accounts.editor);
+  await expect(page.getByTestId('dashboard-page')).toBeVisible();
+  await page.evaluate(key => {
+    const tabs = [
+      { key: '/backup', url: '/backup', title: '备份', pinned: true },
+      { key: '/search', url: '/search', title: '搜索', pinned: false }
+    ];
+    sessionStorage.setItem(key, JSON.stringify({ version: 1, tabs, activeKey: '/backup' }));
+  }, preferencesKey().replace(/\.preferences$/, '.tabs'));
+
+  for (const address of ['/backup', '/local/backup', '/s/old/backup']) {
+    await page.goto(address);
+    await expectPath(page, '/dashboard');
+    await expect(page.getByTestId('dashboard-page')).toBeVisible();
+    for (const testid of ['admin-menu', 'dashboard-quick-actions', 'admin-tabbar']) {
+      await expect(page.getByTestId(testid).locator('a[href="/backup"]')).toHaveCount(0);
+    }
+    await expect(page.getByTestId('admin-tabbar').locator('a[href="/search"]')).toBeVisible();
+  }
+});
 
 test(
   'AC#4：甲在工作台编辑、推送、退出、再登录并移除工作台副本：两个旧库都原样留在浏览器里；确认框写明的项数只计工作台副本里未推送的修改，不提旧库',

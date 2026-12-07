@@ -74,6 +74,7 @@ export {
 } from './client/notification-bell.js';
 // 顶栏分支芯片（ADMIN-US-249）：经同步组槽位挂载
 export { describe as describeBranch, mountBranchChip, type BranchChipOptions } from './client/branch-chip.js';
+export { mountPresence, type PresenceOptions } from './client/presence-menu.js';
 export {
   mountSyncGroup,
   showsSyncRoundResult,

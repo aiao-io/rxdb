@@ -5,10 +5,9 @@
  * 本机工作台库已下线（ADMIN-US-267）：外壳根上不再创建、打开或注入本机库，侧栏只有工作台的菜单，命令面板的数据记录来源由工作台布局
  * 登记（ADMIN-US-247），换号判定与本页持有的账号比对（`followSessionAccount()`），不再读本机库的身份。
  */
-import type { WidgetKey } from '@aiao/rxdb-admin';
 import { AdminLayout, useAdminStore } from '@aiao/rxdb-admin-vue';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
-import { ArrowLeft, Database, Settings, SlidersHorizontal } from '@lucide/vue';
+import { ArrowLeft, Database, Settings } from '@lucide/vue';
 import {
   authSession,
   closeSpaceTabs,
@@ -46,11 +45,9 @@ const navigationMenu = computed(() =>
 // 侧栏在布局里是否存在：没有侧栏时设置按钮与账号菜单补进顶栏
 const layout = useAdminStore(workbenchShell.layout);
 const showSidebar = computed(() => layout.value.showSidebar);
-// 偏好部件由侧栏账号块里的按钮接管，从顶栏移出（与 React 外壳一致）
-const HIDDEN_HEADER_WIDGETS: readonly WidgetKey[] = ['preferences'];
 // 交给外壳页签栏的地址不含片段：页签栏把地址存进本机存储，邀请链接的片段（`#join=…`）里是明文令牌（ADMIN-US-245）
 const layoutUrl = computed(() => route.fullPath.split('#')[0]);
-// 返回主菜单与设置/偏好按钮：侧栏账号块与无侧栏时的顶栏共用同一份渲染函数
+// 侧栏与顶栏共用设置导航按钮
 const backButton = computed(() =>
   h(
     'button',
@@ -68,36 +65,20 @@ const backButton = computed(() =>
   )
 );
 const settingsButton = computed(() =>
-  settingsOpen.value ?
-    h(
-      'button',
-      {
-        type: 'button',
-        class: 'workbench-sidebar-action btn btn-ghost btn-sm',
-        'aria-label': t('prefs.title'),
-        title: t('prefs.title'),
-        'data-testid': 'workbench-preferences',
-        onClick: () => workbenchShell.ui.setPreferencesOpen(true)
-      },
-      [
-        h(SlidersHorizontal, { size: 16, 'aria-hidden': 'true' }),
-        h('span', { class: 'admin-menu-label' }, t('prefs.title'))
-      ]
-    )
-  : h(
-      'button',
-      {
-        type: 'button',
-        class: 'workbench-sidebar-action btn btn-ghost btn-sm',
-        'aria-label': t('shell.settings'),
-        title: t('shell.settings'),
-        'data-testid': 'workbench-settings',
-        onClick: () => {
-          settingsOpen.value = true;
-        }
-      },
-      [h(Settings, { size: 16, 'aria-hidden': 'true' }), h('span', { class: 'admin-menu-label' }, t('shell.settings'))]
-    )
+  h(
+    'button',
+    {
+      type: 'button',
+      class: 'workbench-sidebar-action btn btn-ghost btn-sm',
+      'aria-label': t('shell.settings'),
+      title: t('shell.settings'),
+      'data-testid': 'workbench-settings',
+      onClick: () => {
+        settingsOpen.value = true;
+      }
+    },
+    [h(Settings, { size: 16, 'aria-hidden': 'true' }), h('span', { class: 'admin-menu-label' }, t('shell.settings'))]
+  )
 );
 // 退出账号或会话失效：带着当前地址回到登录页。会话换成了另一个账号（别的页面登录了别人）：本页的工作台副本还是原账号的，
 // 重新载入，换到那个账号自己的副本（ADMIN-US-222 AC#4）
@@ -113,7 +94,6 @@ onUnmounted(stopFollow);
   <AdminLayout
     :menu="menu"
     :navigation-menu="navigationMenu"
-    :hidden-header-widgets="HIDDEN_HEADER_WIDGETS"
     :url="layoutUrl"
     :navigating="navigating"
   >
@@ -128,8 +108,14 @@ onUnmounted(stopFollow);
       ><component :is="backButton"
     /></template>
     <template #sidebar-end
-      ><div class="workbench-sidebar-account"><AccountMenu sidebar /><component :is="settingsButton" /></div
-    ></template>
+      ><div class="workbench-sidebar-account">
+        <AccountMenu sidebar />
+        <component
+          v-if="!settingsOpen"
+          :is="settingsButton"
+        />
+      </div></template
+    >
     <!-- 工作台菜单（ADMIN-US-231）：「我的修改」入口与「数据」组各实体上的未推送条数 -->
     <template #menu-extra="{ node }"
       ><PushableBadge
@@ -141,7 +127,9 @@ onUnmounted(stopFollow);
       ><SyncSlot /><SyncSlot part="bell" /><template v-if="!showSidebar"
         ><component
           :is="backButton"
-          v-if="settingsOpen" /><component :is="settingsButton" /><AccountMenu /></template
+          v-if="settingsOpen" /><component
+          v-else
+          :is="settingsButton" /><AccountMenu /></template
     ></template>
     <!-- 底部状态栏（ADMIN-US-249 候选阶段 D）：左侧分支芯片，右侧状态标识与上次检查时间 -->
     <template #status-bar-start><SyncSlot part="branch" /></template>

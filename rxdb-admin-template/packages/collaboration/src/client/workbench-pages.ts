@@ -118,8 +118,6 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
     const engine = workbenchSearchEngine(database.rxdb);
     return engine ? { state: 'ready', engine, entities: entities() ?? [] } : { state: 'unavailable', reason: null };
   };
-  const allows = (key: Parameters<CollaborationController['feature']>[0]) =>
-    controller.feature(key).state === 'available';
   const data = (): WorkbenchDashboardData => {
     const state = workbench.state;
     const user = controller.user;
@@ -132,8 +130,7 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
       pullable: state.pullable,
       checkedAt: state.checkedAt,
       pendingReview: user && snapshot ? pendingReviewCount(controller.reviewInbox) : null,
-      reviewVisible: allows('browse-changes'),
-      backupVisible: allows('backup'),
+      reviewVisible: controller.feature('browse-changes').state === 'available',
       online: state.online
     };
   };

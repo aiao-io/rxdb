@@ -786,10 +786,6 @@ export class CollaborationController extends EventTarget {
     return this.grants().permissions.includes(permission);
   }
   /**
-   * 等全局会话建好认证客户端并恢复身份，再接上只读投影与实时频道、跟随会话的身份（见 {@link CollaborationController.adoptIdentity}）。
-   * 离线且没有可用的缓存授权时拒绝（`locked`）：团队草稿要先联网验证身份。
-   */
-  /**
    * 部署里唯一的工作区（契约 C12「一个工作台」）：账号可见的工作区里取一个；还没在线读到清单、或读到的清单里一个都没有时为 null。
    * 读到了而为 null 就是不是成员（或已被移出）。
    */
@@ -817,6 +813,7 @@ export class CollaborationController extends EventTarget {
         workspace
       : null;
   }
+  /** 恢复全局会话并跟随身份。离线且缓存授权不可用时拒绝打开工作台。 */
   async initialize(): Promise<void> {
     const epoch = ++this.authGeneration;
     await this.current(this.session.initialize(), this.generation, epoch);
@@ -843,6 +840,7 @@ export class CollaborationController extends EventTarget {
   /**
    * 切换到指定团队：读取团队页并加入它的私有频道，丢弃上一个团队的已加载内容与在线状态；关闭打开着的任务，
    * 换了团队或应用时关闭上一个团队库（编辑界面先卸载，之后才关库）。
+   * @param workspace 要进入的工作台。
    * @param options.localFirst 优先打开已验证的本机副本，在后台读取团队页与授权。
    */
   async selectWorkspace(workspace: WorkspaceEntry, options: { readonly localFirst?: boolean } = {}): Promise<void> {
@@ -874,24 +872,6 @@ export class CollaborationController extends EventTarget {
     this.startRevisionWatch();
     this.changed();
     await this.loadSpace(workspace, user, epoch);
-  }
-  private async openCachedWorkspace(workspace: WorkspaceEntry, user: Identity, epoch: number): Promise<void> {
-    await this.current(this.tasks.coldRestore(user.id, this.session.expiresAt, Date.now()), epoch);
-    this.workspace = workspace;
-    this.snapshot = null;
-    this.resetContents();
-    const scope = { userId: user.id, ...pick(workspace) };
-    this.showTask(await this.current(this.locateOrGate(scope, { verified: false, localFirst: true }), epoch));
-    await this.current(this.noteRepairing(scope), epoch);
-    if (this.online) void this.refresh().catch(error => this.cachedWorkspaceFailure(error, epoch));
-  }
-  private async cachedWorkspaceFailure(error: unknown, epoch: number): Promise<void> {
-    if (epoch !== this.generation || this.disposed) return;
-    if (error instanceof CollaborationError && lockingCodes.includes(error.code)) {
-      await this.lockTeam(true);
-      return;
-    }
-    await this.failure(error);
   }
   /**
    * 首次载入失败之后重试（ADMIN-US-237）：只由用户点「重试」发起，重连与回到前台不自动重试（C07 不允许由重连导入版本）。
@@ -1912,7 +1892,7 @@ export class CollaborationController extends EventTarget {
    */
   async lockTeam(revoked = false, directory?: WorkspaceEntry[]): Promise<void> {
     const user = this.user;
-    const left = this.workspace;
+    const left = this.workspace ?? (revoked ? this.cachedWorkbench() : null);
     this.feed?.stop();
     this.generation++;
     this.snapshot = null;
@@ -1922,7 +1902,7 @@ export class CollaborationController extends EventTarget {
     // 被移出空间：在重读空间清单之前先把它从可访问的清单里去掉，界面随即回到空间列表，不再按地址重新进入它
     if (revoked && left) {
       this.authGeneration++;
-      this.workspaces = this.workspaces.filter(entry => !sameSpace(entry, left));
+      this.workspaces = (directory ?? this.workspaces).filter(entry => !sameSpace(entry, left));
       this.directoryLoaded = true;
     }
     this.offlineDrafts = [];
@@ -3739,15 +3719,37 @@ export class CollaborationController extends EventTarget {
     await this.tasks.login(identity.id);
     if (epoch !== this.authGeneration) return;
     this.online = true;
-    if (this.cachedWorkbench()) this.changed();
+    const cached = this.cachedWorkbench();
+    if (cached) this.changed();
     const workspaces = await this.current(this.reader.workspaces(), null, epoch);
-    this.workspaces = workspaces;
-    this.directoryLoaded = true;
-    if (this.workspace && !workspaces.some(entry => sameSpace(entry, this.workspace!))) {
+    const opened = this.workspace ?? cached;
+    if (opened && !workspaces.some(entry => sameSpace(entry, opened))) {
       await this.lockTeam(true, workspaces);
       return;
     }
+    this.workspaces = workspaces;
+    this.directoryLoaded = true;
     this.changed();
+  }
+  private async openCachedWorkspace(workspace: WorkspaceEntry, user: Identity, epoch: number): Promise<void> {
+    await this.current(this.tasks.coldRestore(user.id, this.session.expiresAt, Date.now()), epoch);
+    const authorized = this.workbench();
+    if (this.directoryLoaded && (!authorized || !sameSpace(authorized, workspace))) return;
+    this.workspace = authorized ?? workspace;
+    this.snapshot = null;
+    this.resetContents();
+    const scope = { userId: user.id, ...pick(workspace) };
+    this.showTask(await this.current(this.locateOrGate(scope, { verified: false, localFirst: true }), epoch));
+    await this.current(this.noteRepairing(scope), epoch);
+    if (this.online) void this.refresh().catch(error => this.cachedWorkspaceFailure(error, epoch));
+  }
+  private async cachedWorkspaceFailure(error: unknown, epoch: number): Promise<void> {
+    if (epoch !== this.generation || this.disposed) return;
+    if (error instanceof CollaborationError && lockingCodes.includes(error.code)) {
+      await this.lockTeam(true);
+      return;
+    }
+    await this.failure(error);
   }
   /**
    * 进入空间即开库（ADMIN-US-237）：此设备首次进入时载入主干，期间 {@link CollaborationController.spaceLoading}；
@@ -4268,7 +4270,14 @@ export class CollaborationController extends EventTarget {
         'cancelled',
         '上下文已切换'
       );
-    return request.finally(assertCurrent);
+    try {
+      const value = await request;
+      assertCurrent();
+      return value;
+    } catch (error) {
+      assertCurrent();
+      throw error;
+    }
   }
   /**
    * 「带到新分支」，当前分支已推送（ADMIN-US-273）：编辑界面先卸载（期间团队库要切到本机主干镜像与新分支），判定与重放都在内核里。

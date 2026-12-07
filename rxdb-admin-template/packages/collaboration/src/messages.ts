@@ -535,24 +535,7 @@ export const collaborationEnglish: Record<string, string> = {
     'Local copy repair is unfinished: the exported changes are still on this device and editing is blocked until the repair completes; select Continue repair to finish with the same result as an uninterrupted repair',
   重新载入本机副本: 'Reload the local copy',
   继续修复: 'Continue repair',
-  // 工作台的备份页与移除确认的补写（ADMIN-US-268）
-  备份: 'Backup',
-  '云端只保存已推送的版本，不能替代未推送的修改':
-    'The cloud only keeps pushed versions; it cannot replace changes you have not pushed',
-  '未推送的修改只在此设备上，导出的清单包含它们。清单是给人看的，不能再导入；换设备或移除此设备上的副本之后，只能凭它人工补回':
-    'Unpushed changes exist only on this device, and the exported list contains them. The list is for people to read and cannot be imported; after switching devices or removing the copy on this device, you can only re-enter them by hand from it',
-  '清单没有加密，含这些修改的内容，请妥善保管；被移出工作台之后，手里的旧文件仍读得到当时的内容':
-    'The list is not encrypted and contains these changes, so keep it safe; after you are removed from the workbench, an old file still shows its contents',
-  怎样从云端重建: 'How to rebuild from the cloud',
-  先导出修改清单: 'Export the change list first',
-  '在账号菜单的「此设备上的数据」里移除工作台副本':
-    'Remove the workbench copy in "Data on this device" in the account menu',
-  '在说明页点「重新载入」，从云端取回已推送的内容':
-    'On the notice page, click "Reload" to get the pushed content back from the cloud',
-  '对照清单，人工补回未推送的修改': 'Re-enter the unpushed changes by hand using the list',
-  '重建只取回已推送的内容；未推送的修改只能凭导出的清单人工补回。':
-    'Rebuilding only brings back pushed content; unpushed changes can only be re-entered by hand from the exported list.',
-  打开此设备上的数据: 'Open data on this device',
+  // 移除工作台副本的确认（ADMIN-US-268）
   '从云端重建只取回已推送的内容；未推送的修改只能凭导出的清单人工补回':
     'Rebuilding from the cloud only brings back pushed content; unpushed changes can only be re-entered by hand from the exported list',
   // 重新载入本机副本（ADMIN-US-236 步骤二）：修复对话框、预检、核对清单与 repairing 遮罩
@@ -1506,7 +1489,6 @@ export const collaborationEnglish: Record<string, string> = {
     'Workbench copy "{v0}": {v1} unpushed changes will be lost permanently',
   '本机数据：未同步，移除后无法恢复': "Local data: not synced and can't be recovered after removal",
   此前版本留下的设备共用本机库不在移除范围: 'The shared local database left by earlier versions is not removed',
-  先去备份: 'Back up first',
   '可能还有标签页没有应答（例如被浏览器挂起的后台标签页），其中未保存的输入在退出后会丢失':
     'Some tabs may not have answered (for example background tabs the browser suspended); their unsaved input is lost when you sign out',
   工作台副本已移除: 'Workbench copy removed',

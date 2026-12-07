@@ -38,20 +38,12 @@ import {
   unsavedForm
 } from '../support/index.js';
 
-/**
- * 工作台的导出与云端重建（ADMIN-US-268，D-29 收窄）的浏览器用例：备份页 `/backup` 的说明与导出（与 ADMIN-US-234 同一份清单格式）、
- * 没有从备份文件恢复的入口、移除确认补写的云端重建范围与移除后从云端重新载入。按 D-30 只在 React（`react`、`react-en`）上验收。
- *
- * testid：备份页 `workbench-backup`、说明 `backup-cloud-note`、重建步骤 `backup-rebuild-guide`、打开此设备上的数据
- * `backup-open-device-data`、导出 `unpushed-export`；侧栏 `space-backup`；移除确认补写的那句话 `device-data-remove-rebuild`。
- */
-
+/** 工作台的导出与云端重建（ADMIN-US-268）通过「此设备上的数据」操作。 */
 const pushableBadge = (page: Page) => syncGroup(page).getByTestId('sync-pushable-count');
 /**
  * 「从备份恢复」在当前界面语言里的写法：D-29 之后没有这个入口，词条表里也已删去这句，英文界面按旧词条的英文写法断言它不出现。
  */
 const restoreText = () => (uiLanguage() === 'en' ? 'Restore from backup' : '从备份恢复');
-const backupPage = (page: Page) => page.getByTestId('workbench-backup');
 const deviceData = (page: Page) => page.getByTestId('device-data');
 const workbenchRow = (page: Page) =>
   deviceData(page).locator('[data-testid="device-data-row"][data-row-kind="workbench"]');
@@ -75,52 +67,21 @@ async function twoBranches(page: Page, protection: Protection = 'review', extra 
 }
 
 test(
-  '从侧栏「备份」打开 /backup：写明云端只保存已推送的版本、清单不能再导入、文件没有加密；导出一个 UTF-8 的 CSV，覆盖两条分支共 3 条记录，「分支」列区分它们；离线同样可以导出（AC#1）',
+  '从移除确认框导出 UTF-8 CSV，清单覆盖两个分支的 3 条记录，离线也可下载（AC#1）',
   bilingual,
   async ({ page }) => {
     await twoBranches(page);
-    await openView(page, '备份');
-    await expect(backupPage(page)).toBeVisible();
-    const note = backupPage(page).getByTestId('backup-cloud-note');
-    await expect(note).toContainText(t('云端只保存已推送的版本，不能替代未推送的修改'));
-    await expect(note).toContainText(
-      t('清单没有加密，含这些修改的内容，请妥善保管；被移出工作台之后，手里的旧文件仍读得到当时的内容')
-    );
-    const downloading = page.waitForEvent('download');
-    await backupPage(page).getByTestId('unpushed-export').click();
-    const file = await readFile((await (await downloading).path())!, 'utf8');
-    const lines = file
-      .replace(new RegExp(String.raw`^\uFEFF`), '')
-      .trim()
-      .split('\r\n');
+    const lines = await exportChanges(page);
     expect(lines[0]).toBe([t('分支'), t('实体'), t('记录'), t('操作'), t('字段'), t('改前'), t('改后')].join(','));
-    expect(lines.filter(line => line.startsWith('已推,'))).not.toHaveLength(0);
-    expect(lines.filter(line => line.startsWith('本机,'))).not.toHaveLength(0);
-    for (const name of ['已推上的修改', '本机一', '本机二']) expect(file).toContain(name);
+    const records = new Set(lines.slice(1).map(line => line.split(',').slice(0, 3).join(',')));
+    expect(records.size).toBe(3);
+    for (const name of ['已推上的修改', '本机一', '本机二']) expect(lines.join('\n')).toContain(name);
+    expect(lines.some(line => line.startsWith('已推,'))).toBe(true);
+    expect(lines.some(line => line.startsWith('本机,'))).toBe(true);
     await expect(pushableBadge(page)).toHaveText('2');
     await page.context().setOffline(true);
-    const offline = page.waitForEvent('download');
-    await backupPage(page).getByTestId('unpushed-export').click();
-    expect((await offline).suggestedFilename()).toMatch(/\.csv$/);
+    expect(await exportChanges(page)).toEqual(lines);
     await page.context().setOffline(false);
-  }
-);
-
-test(
-  '没有从备份文件恢复的入口：/backup 与「此设备上的数据」里都没有恢复按钮、文件选择、恢复结果与清理区，也没有「从备份恢复」的文案（AC#2）',
-  bilingual,
-  async ({ page }) => {
-    await twoBranches(page);
-    await openView(page, '备份');
-    await expect(backupPage(page)).toBeVisible();
-    const forbidden = ['device-data-restore', 'restore-input', 'restore-result', 'restore-cleanup', 'backup-start'];
-    for (const testid of forbidden) await expect(page.getByTestId(testid)).toHaveCount(0);
-    await expect(backupPage(page).locator('input[type="file"]')).toHaveCount(0);
-    await expect(backupPage(page)).not.toContainText(restoreText());
-    await backupPage(page).getByTestId('backup-open-device-data').click();
-    await expect(deviceData(page)).toBeVisible();
-    for (const testid of forbidden) await expect(deviceData(page).getByTestId(testid)).toHaveCount(0);
-    await expect(deviceData(page).locator('input[type="file"]')).toHaveCount(0);
   }
 );
 
@@ -128,10 +89,7 @@ test('移除工作台副本：确认框写明将丢失 3 项、云端重建只�
   page
 }) => {
   await twoBranches(page);
-  await accountMenu(page).click();
-  await page.getByTestId('account-device-data').click();
-  await workbenchRow(page).getByTestId('device-data-remove').click();
-  const confirm = page.getByTestId('device-data-remove-confirm');
+  const confirm = await openRemoveConfirmation(page);
   await expect(confirm.getByTestId('device-data-remove-loss')).toHaveAttribute('data-unpushed', '3');
   await expect(confirm.getByTestId('device-data-remove-rebuild')).toHaveText(
     t('从云端重建只取回已推送的内容；未推送的修改只能凭导出的清单人工补回')
@@ -193,12 +151,16 @@ async function holdableSwitch(context: BrowserContext) {
   }, testPointsKey);
 }
 
-/** 在「此设备上的数据」移除工作台副本并确认，停在说明页（不自动重新载入）。 */
-async function removeCopy(page: Page, unpushed: number) {
+async function openRemoveConfirmation(page: Page) {
   await accountMenu(page).click();
   await page.getByTestId('account-device-data').click();
   await workbenchRow(page).getByTestId('device-data-remove').click();
-  const confirm = page.getByTestId('device-data-remove-confirm');
+  return page.getByTestId('device-data-remove-confirm');
+}
+
+/** 在「此设备上的数据」移除工作台副本并确认，停在说明页（不自动重新载入）。 */
+async function removeCopy(page: Page, unpushed: number) {
+  const confirm = await openRemoveConfirmation(page);
   const loss = confirm.getByTestId('device-data-remove-loss');
   if (unpushed) await expect(loss).toHaveAttribute('data-unpushed', String(unpushed));
   else await expect(loss).toHaveCount(0);
@@ -208,11 +170,14 @@ async function removeCopy(page: Page, unpushed: number) {
   await expect(page.locator('[data-testid="space-unavailable"][data-reason="removed"]')).toBeVisible();
 }
 
-/** 从备份页导出，交回下载的文件内容（去掉 BOM、按行切开）。 */
-async function exportFromBackup(page: Page): Promise<string[]> {
+/** 从移除确认框导出，下载后关闭对话框并按行读取清单。 */
+async function exportChanges(page: Page): Promise<string[]> {
+  const confirm = await openRemoveConfirmation(page);
   const downloading = page.waitForEvent('download');
-  await backupPage(page).getByTestId('unpushed-export').click();
+  await confirm.getByTestId('unpushed-export').click();
   const file = await readFile((await (await downloading).path())!, 'utf8');
+  await confirm.getByTestId('device-data-cancel').click();
+  await deviceData(page).getByTestId('device-data-close').click();
   return file
     .replace(new RegExp(String.raw`^\uFEFF`), '')
     .trim()
@@ -229,14 +194,14 @@ test(
     await other.goto(page.url());
     await enterWorkbench(other);
     await unsavedForm(other, '乙标签页的输入');
-    await openView(page, '备份');
+    const confirm = await openRemoveConfirmation(page);
     const commands = commandRequests(page.context());
     await page.evaluate(() => Object.assign(globalThis, { __holdSwitch: true }));
     const downloading = page.waitForEvent('download');
-    await backupPage(page).getByTestId('unpushed-export').click();
+    await confirm.getByTestId('unpushed-export').click();
     await expect(page.locator('html')).toHaveAttribute('data-test-point', 'switch-branch', { timeout: 20_000 });
     // 导出处理中：不能再点导出；另一个标签页显示进行中、保存被挡住
-    await expect(backupPage(page).getByTestId('unpushed-export')).toBeDisabled();
+    await expect(confirm.getByTestId('unpushed-export')).toBeDisabled();
     await expect(gate(other)).toHaveAttribute('data-reason', 'busy', { timeout: 20_000 });
     await blocked(other.getByRole('button', { name: t('保存'), exact: true }));
     await page.evaluate(() => (Reflect.get(globalThis, '__releaseSwitch') as () => void)());
@@ -288,8 +253,7 @@ test(
   async ({ page, browser, baseURL }) => {
     const fixture = await twoBranches(page, 'none', 1);
     const commands = commandRequests(page.context());
-    await openView(page, '备份');
-    const lines = await exportFromBackup(page);
+    const lines = await exportChanges(page);
     const records = new Set(lines.slice(1).map(line => line.split(',').slice(0, 3).join(',')));
     expect(records.size).toBe(3);
     expect(commands).toHaveLength(0);
@@ -478,7 +442,7 @@ test('重新载入被中断：断网时原页面停在已暂停、写明原因�
   await expect(again.getByTestId('restore-cleanup')).toHaveCount(0);
 });
 
-test('导出与重建的前置场景：已有副本时导出照常、移除确认写明丢失 2 项、取消前后 ↑N 不变；离线导出不发网络请求；被移出工作台之后「此设备上的数据」里工作台一行没有导出入口、只能移除，直达 /backup 是无权访问页（AC#6）', async ({
+test('导出与重建的前置场景：已有副本时导出照常、移除确认写明丢失 2 项、取消前后 ↑N 不变；离线导出不发网络请求；被移出工作台之后「此设备上的数据」里工作台一行没有导出入口、只能移除，概览显示无权访问（AC#6）', async ({
   page,
   browser,
   baseURL
@@ -490,14 +454,10 @@ test('导出与重建的前置场景：已有副本时导出照常、移除确�
   await createRecord(page, '资产分类', { 分类名: '两项一' });
   await createRecord(page, '资产分类', { 分类名: '两项二' });
   await expect(pushableBadge(page)).toHaveText('2');
-  await openView(page, '备份');
-  const lines = await exportFromBackup(page);
+  const lines = await exportChanges(page);
   for (const name of ['两项一', '两项二']) expect(lines.join('\n')).toContain(name);
   // 移除的确认框写明将丢失 2 项；取消之前与之后副本与 ↑N 不变
-  await accountMenu(page).click();
-  await page.getByTestId('account-device-data').click();
-  await workbenchRow(page).getByTestId('device-data-remove').click();
-  const confirm = page.getByTestId('device-data-remove-confirm');
+  const confirm = await openRemoveConfirmation(page);
   await expect(confirm.getByTestId('device-data-remove-loss')).toHaveAttribute('data-unpushed', '2');
   await expect(pushableBadge(page)).toHaveText('2');
   await confirm.getByRole('button', { name: t('取消'), exact: true }).click();
@@ -509,7 +469,7 @@ test('导出与重建的前置场景：已有副本时导出照常、移除确�
   await offlineShellCached(page);
   await page.context().setOffline(true);
   const sent = cloudRequests(page);
-  const offline = await exportFromBackup(page);
+  const offline = await exportChanges(page);
   expect(offline.join('\n')).toContain('两项一');
   expect(sent).toEqual([]);
   await page.context().setOffline(false);
@@ -528,11 +488,10 @@ test('导出与重建的前置场景：已有副本时导出照常、移除确�
     expectedGeneration: membership!.generation
   });
   await admin.context.close();
-  await page.goto('/backup');
+  await page.goto('/dashboard');
   await expect(page.locator('[data-testid="space-unavailable"][data-reason="no-access"]')).toBeVisible({
     timeout: 30_000
   });
-  await expect(backupPage(page)).toHaveCount(0);
   await accountMenu(page).click();
   await page.getByTestId('account-device-data').click();
   await expect(workbenchRow(page)).toBeVisible();
@@ -541,7 +500,7 @@ test('导出与重建的前置场景：已有副本时导出照常、移除确�
 });
 
 test(
-  'planning 的项目与里程碑：导出成功并下载，清单按界面标签与显示名列出项目与里程碑的未推送修改；切换语言后备份页说明与清单列标题随语言切换、业务值不翻译；云端重建之后仍可继续新建项目与里程碑，已推送的项目与里程碑仍在（AC#8）',
+  'planning 的项目与里程碑：导出成功并下载，清单按界面标签与显示名列出项目与里程碑的未推送修改；清单列标题随语言切换、业务值不翻译；云端重建之后仍可继续新建项目与里程碑，已推送的项目与里程碑仍在（AC#8）',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
@@ -554,19 +513,15 @@ test(
     await createRecord(page, '项目', { 项目名: '极光迁移' });
     await createRecord(page, '里程碑', { 名称: '数据割接' }, { 项目: '极光迁移' });
     await expect(pushableBadge(page)).toHaveText('2');
-    await openView(page, '备份');
-    const lines = await exportFromBackup(page);
+    const lines = await exportChanges(page);
     expect(lines[0]).toBe([t('分支'), t('实体'), t('记录'), t('操作'), t('字段'), t('改前'), t('改后')].join(','));
     const body = lines.slice(1).join('\n');
     for (const value of ['规划', t('项目'), t('里程碑'), t('项目名'), '极光迁移', '数据割接'])
       expect(body).toContain(value);
-    // 切换语言：页面说明与清单的列标题随语言切换，业务值不翻译
+    // 切换语言后检查列标题与业务值
     const english = t('分支') === '分支';
     await chooseLocale(page, english ? 'en' : 'zh-Hans');
-    await expect(backupPage(page).getByTestId('backup-cloud-note')).not.toContainText(
-      t('云端只保存已推送的版本，不能替代未推送的修改')
-    );
-    const switched = await exportFromBackup(page);
+    const switched = await exportChanges(page);
     expect(switched[0]!.startsWith(english ? 'Branch,' : '分支,')).toBe(true);
     expect(switched.slice(1).join('\n')).toContain('极光迁移');
     expect(switched.slice(1).join('\n')).toContain('规划');

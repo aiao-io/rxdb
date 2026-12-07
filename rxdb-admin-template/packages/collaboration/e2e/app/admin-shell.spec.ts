@@ -20,12 +20,12 @@ import {
  * @remarks
  * 由 `apps/react-e2e/src/admin-shell.spec.ts` 移来（ADMIN-US-267 步骤一）：不再经模拟认证服务登录、不再跑本机库子树 `/local/…`，
  * 改以角色夹具里的编辑者经全局登录页登录、在站点根下的工作台上跑（{@link openApp}）。断言不变，只换地址与定位：宿主页 `/local/search`
- * 换成工作台的 `/search`，侧栏是工作台菜单（「数据」组、顶层的「概览」、「协作」组里的「备份」；搜索只在顶栏），偏好种子与顶栏部件的
+ * 换成工作台的 `/search`，侧栏是工作台菜单（「数据」组、顶层的「概览」；搜索只在顶栏），偏好种子与顶栏部件的
  * 初始化脚本都在登录之前登记。要录入记录的用例先经分支芯片新建一条只在本机的分支（有编辑权但停在主干上时实体页停用）。
  * 按 AC#9 删去的断言：品牌回到首页之后「首页没有页签、关闭快捷键之后仍停在首页」（首页下线，站点根落到概览，概览有自己的页签）。
  */
 test.describe('后台外壳：偏好抽屉', () => {
-  test('从设置打开偏好抽屉，五个页签，Esc 关闭', async ({ page, workbench }) => {
+  test('从顶栏打开偏好抽屉，显示五个页签并支持 Esc 关闭', async ({ page, workbench }) => {
     await openApp(page, workbench, '/search');
     const sidebar = page.getByTestId('admin-sidebar');
     const account = sidebar.getByTestId('account-menu');
@@ -45,14 +45,17 @@ test.describe('后台外壳：偏好抽屉', () => {
         { message: '设置与账号同一行，位于账号右侧' }
       )
       .toBe(true);
-    await settings.click();
-    await expect(sidebar.getByTestId('space-dashboard')).toHaveCount(0);
-    await sidebar.getByTestId('workbench-preferences').click();
+    const preferences = page.getByRole('banner').getByTestId('admin-widget-preferences');
+    await preferences.click();
     const drawer = page.getByTestId('admin-preferences');
     await expect(drawer).toBeVisible();
     await expect(drawer.getByRole('tab')).toHaveText(['外观', '布局', '快捷键', '通用', '拓展']);
     await page.keyboard.press('Escape');
     await expect(drawer).toBeHidden();
+    await settings.click();
+    await expect(sidebar.getByTestId('space-dashboard')).toHaveCount(0);
+    await expect(sidebar.getByTestId('workbench-preferences')).toHaveCount(0);
+    await expect(preferences).toBeVisible();
     await page.getByTestId('workbench-settings-back').click();
     await expect(page.getByTestId('space-dashboard')).toBeVisible();
   });
@@ -669,9 +672,9 @@ test.describe('后台外壳：页签栏', () => {
     const menu = page.getByTestId('admin-menu');
     await menu.getByRole('link', { name: '资产分类' }).click();
     await page.waitForURL('**/entities/assets/AssetCategory');
-    await menu.getByRole('link', { name: '备份' }).click();
-    await page.waitForURL('**/backup');
-    await expect(tabs).toHaveText(['搜索', '资产分类', '备份']);
+    await menu.getByRole('link', { name: '概览' }).click();
+    await page.waitForURL('**/dashboard');
+    await expect(tabs).toHaveText(['搜索', '资产分类', '概览']);
     await expect(tabs.nth(2).getByRole('link')).toHaveAttribute('aria-current', 'page');
 
     await tabs.first().getByRole('link').click();
@@ -679,7 +682,7 @@ test.describe('后台外壳：页签栏', () => {
     await expect(tabs.first().getByRole('link')).toHaveAttribute('aria-current', 'page');
 
     await page.getByRole('button', { name: '移除页签：资产分类' }).click();
-    await expect(tabs).toHaveText(['搜索', '备份']);
+    await expect(tabs).toHaveText(['搜索', '概览']);
 
     await tabs.first().click({ button: 'right' });
     await page.getByTestId('admin-tab-menu-closeOthers').click();
@@ -688,16 +691,16 @@ test.describe('后台外壳：页签栏', () => {
 
   test('同一会话刷新后页签保留', async ({ page, workbench }) => {
     await openApp(page, workbench, '/search');
-    await page.getByTestId('admin-menu').getByRole('link', { name: '备份' }).click();
+    await page.getByTestId('admin-menu').getByRole('link', { name: '概览' }).click();
     const tabs = page.getByTestId('admin-tab');
-    await expect(tabs).toHaveText(['搜索', '备份']);
+    await expect(tabs).toHaveText(['搜索', '概览']);
     await page.reload();
-    await expect(tabs).toHaveText(['搜索', '备份']);
+    await expect(tabs).toHaveText(['搜索', '概览']);
   });
 
   test('固定页签没有关闭按钮，且不被「关闭其他」带走', async ({ page, workbench }) => {
     await openApp(page, workbench, '/search');
-    await page.getByTestId('admin-menu').getByRole('link', { name: '备份' }).click();
+    await page.getByTestId('admin-menu').getByRole('link', { name: '概览' }).click();
     const tabs = page.getByTestId('admin-tab');
     await expect(tabs).toHaveCount(2);
 
@@ -707,8 +710,8 @@ test.describe('后台外壳：页签栏', () => {
     await expect(search).toHaveAttribute('data-pinned', 'true');
     await expect(search.getByTestId('admin-tab-close')).toHaveCount(0);
 
-    const backup = tabs.filter({ hasText: '备份' });
-    await backup.click({ button: 'right' });
+    const overview = tabs.filter({ hasText: '概览' });
+    await overview.click({ button: 'right' });
     await page.getByTestId('admin-tab-menu-closeAll').click();
     await expect(tabs).toHaveText(['搜索']);
   });
@@ -729,10 +732,10 @@ test.describe('后台外壳：命令面板', () => {
     await page.keyboard.press('ControlOrMeta+K');
     const palette = page.getByTestId('admin-palette');
     await expect(palette).toBeVisible();
-    await page.getByTestId('admin-palette-input').fill('备份');
-    await expect(page.getByTestId('admin-palette-option').first()).toContainText('备份');
+    await page.getByTestId('admin-palette-input').fill('概览');
+    await expect(page.getByTestId('admin-palette-option').first()).toContainText('概览');
     await page.keyboard.press('Enter');
-    await page.waitForURL('**/backup');
+    await page.waitForURL('**/dashboard');
     await expect(palette).toBeHidden();
   });
 
@@ -769,8 +772,8 @@ test.describe('后台外壳：命令面板', () => {
     // 有编辑权但停在主干上时实体页停用：先新建一条只在本机的分支；命令面板的记录来源只给当前分支的记录
     await createTask(page, '面板检索');
     await createRecord(page, '资产分类', { 分类名: '面板检索样本' });
-    await page.getByTestId('space-backup').first().click();
-    await page.waitForURL('**/backup');
+    await page.getByTestId('space-dashboard').first().click();
+    await page.waitForURL('**/dashboard');
 
     await page.getByTestId('admin-widget-search').click();
     await page.getByTestId('admin-palette-input').fill('面板检索样本');

@@ -29,6 +29,7 @@ export {
   type ShellLocation
 } from './client/shell-location.js';
 export {
+  closeRemovedBackupTabs,
   closeSpaceTabs,
   decodeSpaceId,
   deliveredSpaceRoutes,

@@ -17,7 +17,7 @@ import {
  * @remarks
  * 由 `apps/react-e2e/src/admin-shell.a11y.spec.ts` 移来（ADMIN-US-267 步骤一）：不再经模拟认证服务登录、不再跑本机库子树 `/local/…`，
  * 改以角色夹具里的编辑者经全局登录页登录、在站点根下的工作台上走查（{@link openApp}）。断言不变，只换地址与定位：宿主页换成工作台的
- * `/search`，第二个页签经工作台菜单「协作」组的「备份」打开；偏好种子与顶栏部件的初始化脚本都在登录之前登记。没有按 AC#9 删去的断言。
+ * `/search`，第二个页签经工作台菜单的「概览」打开；偏好种子与顶栏部件的初始化脚本都在登录之前登记。没有按 AC#9 删去的断言。
  */
 
 /** 在首次文档加载前写入偏好，直接以指定偏好启动（不经抽屉）。 */
@@ -96,7 +96,7 @@ test.describe('后台外壳 a11y 走查', () => {
   test('开启水印、页脚、多页签：axe 零违规', async ({ page, workbench }) => {
     await seedPreferences(page, { app: { watermark: true, watermarkContent: '内部资料' }, footer: { enable: true } });
     await openApp(page, workbench, '/search');
-    await page.getByTestId('space-backup').first().click();
+    await page.getByTestId('space-dashboard').first().click();
     await expect(page.getByTestId('admin-tab')).toHaveCount(2);
     expect(await scan(page, '#layout-main'), '水印 / 页脚 / 页签').toEqual([]);
   });

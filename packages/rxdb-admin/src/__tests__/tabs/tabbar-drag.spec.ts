@@ -52,6 +52,7 @@ describe('bindTabbarDrag', () => {
     dispatch(d, 'dragstart', 350);
     expect(dataTransfer.effectAllowed).toBe('move');
     expect(dataTransfer.getData('text/plain')).toBe('/d');
+    expect(dispatch(a, 'dragenter', 55)).toBe(false);
     expect(dispatch(a, 'dragover', 55)).toBe(false);
     expect(dataTransfer.dropEffect).toBe('move');
     expect(offsets()).toEqual(['0px', '65px', '65px', '-215px']);

@@ -37,8 +37,6 @@ export interface WorkbenchDashboardData {
   readonly pendingReview: number | null;
   /** 「待我审核」一项随功能权限表的「浏览变更请求」行显隐 */
   readonly reviewVisible: boolean;
-  /** 快捷操作里的「备份」随功能权限表的「备份」行显隐（ADMIN-US-268 的导出页） */
-  readonly backupVisible: boolean;
   readonly online: boolean;
 }
 
@@ -105,7 +103,7 @@ export function mountWorkbenchDashboard(host: HTMLElement, options: WorkbenchDas
     const focused = host.querySelector<HTMLElement>(':focus')?.dataset['focusKey'];
     const page = element('div', '', 'flex flex-col gap-6');
     page.dataset['testid'] = 'dashboard-page';
-    page.append(element('h1', '概览', 'text-xl font-semibold'), metrics(data), statusSection(data), quickActions(data));
+    page.append(element('h1', '概览', 'text-xl font-semibold'), metrics(data), statusSection(data), quickActions());
     host.replaceChildren(page);
     if (focused) host.querySelector<HTMLElement>(`[data-focus-key="${focused}"]`)?.focus();
   }
@@ -125,15 +123,13 @@ export function mountWorkbenchDashboard(host: HTMLElement, options: WorkbenchDas
     );
     return [line, empty];
   }
-  /** 快捷操作：宿主给出的入口、「搜索记录」与「备份」（有备份权限时，ADMIN-US-268 的导出页）。 */
-  function quickActions(data: WorkbenchDashboardData): HTMLElement {
+  function quickActions(): HTMLElement {
     const node = element('section', '', 'flex flex-col gap-3');
     node.dataset['testid'] = 'dashboard-quick-actions';
     const row = element('div', '', 'flex flex-wrap gap-2');
     const entries = [
       ...(options.links?.() ?? []).map(link => ({ ...link, literal: true })),
-      { label: '搜索记录', path: workbenchPath('search'), literal: false },
-      ...(data.backupVisible ? [{ label: '备份', path: workbenchPath('backup'), literal: false }] : [])
+      { label: '搜索记录', path: workbenchPath('search'), literal: false }
     ];
     row.append(...entries.map(entry => quickLink(entry.label, entry.path, entry.literal)));
     node.append(element('h2', '快捷操作', 'text-base font-semibold'), row);

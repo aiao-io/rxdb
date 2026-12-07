@@ -322,7 +322,7 @@ test(
 );
 
 test(
-  '本机数据已下线（ADMIN-US-267）：账号菜单没有「本机数据（未同步）」，侧栏没有指向 /local 的链接；/local 与 /local 下的概览、实体页、搜索、备份落到工作台的同名页面，地址变为工作台地址，有同步组、没有本机数据横幅；/dashboard、/search、/backup 不再转到 /local（原 AC#12、AC#10 的在线部分）',
+  '本机数据已下线（ADMIN-US-267）：账号菜单没有「本机数据（未同步）」，侧栏没有指向 /local 的链接；/local 与 /local 下的概览、实体页和搜索落到工作台的同名页面，地址变为工作台地址，有同步组、没有本机数据横幅；/dashboard 与 /search 不再转到 /local（原 AC#12、AC#10 的在线部分）',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
@@ -338,8 +338,7 @@ test(
       ['/local', workbenchHome],
       ['/local/dashboard', '/dashboard'],
       ['/local/entities/assets/Asset', '/entities/assets/Asset'],
-      ['/local/search', '/search'],
-      ['/local/backup', '/backup']
+      ['/local/search', '/search']
     ];
     for (const [retired, landing] of landings) {
       await page.goto(`${retired}?q=1`);
@@ -347,8 +346,8 @@ test(
       await enterWorkbench(page);
       await expect(page.getByTestId('local-data-banner')).toHaveCount(0);
     }
-    // 原来的过渡重定向已撤：工作台的概览、搜索与备份就在原地址
-    for (const path of ['/dashboard', '/search', '/backup']) {
+    // 原来的过渡重定向已撤：工作台的概览与搜索就在原地址
+    for (const path of ['/dashboard', '/search']) {
       await page.goto(`${path}?q=1`);
       await expect(page).toHaveURL(new RegExp(`${path}\\?q=1$`));
     }

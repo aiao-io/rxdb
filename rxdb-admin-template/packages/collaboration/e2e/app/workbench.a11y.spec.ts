@@ -7,7 +7,7 @@ import { createCategory, expect, openApp, settleAnimations, test } from './app-s
  * 外壳自身的弹层（偏好抽屉、命令面板、锁屏）与主题 / 布局变体见 admin-shell.a11y.spec.ts。
  *
  * @remarks 由 `apps/react-e2e/src/workbench.a11y.spec.ts` 移来（ADMIN-US-267 步骤一）：改跑全栈基座，以夹具编辑者登录、扫描共享工作台的
- * 站点根地址（概览、搜索是工作台的页面，`/backup` 是工作台的备份页）。按 AC#9 删去两条：「首页 axe 零违规」（首页下线）与
+ * 站点根下的工作台页面。按 AC#9 删去两条：「首页 axe 零违规」（首页下线）与
  * 「Dashboard 最近活动有数据时 axe 零违规」（工作台概览不提供最近活动）。
  */
 test.describe('工作台 a11y 走查', () => {
@@ -29,14 +29,6 @@ test.describe('工作台 a11y 走查', () => {
     const results = await new AxeBuilder({ page })
       .include('[data-testid="admin-sidebar"], #layout-container')
       .analyze();
-    expect(results.violations).toEqual([]);
-  });
-
-  test('备份恢复页 axe 零违规', async ({ page, workbench }) => {
-    await openApp(page, workbench, '/backup');
-    await expect(page.getByTestId('workbench-backup')).toBeVisible();
-    await settleAnimations(page);
-    const results = await new AxeBuilder({ page }).include('#layout-container').analyze();
     expect(results.violations).toEqual([]);
   });
 

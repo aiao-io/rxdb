@@ -6,7 +6,7 @@ import {
   followSessionAccount,
   shellLocation
 } from '@rxdb-admin-template/collaboration/auth';
-import { ArrowLeft, Database, Settings, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, Database, Settings } from 'lucide-react';
 import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom';
 import { AccountMenu } from './shell/account-menu';
@@ -50,30 +50,19 @@ function AppLayout() {
       <span className='admin-menu-label'>{t('shell.backToMenu')}</span>
     </button>
   );
-  const settingsAction =
-    settingsOpen ?
-      <button
-        type='button'
-        className='workbench-sidebar-action btn btn-ghost btn-sm'
-        aria-label={t('prefs.title')}
-        title={t('prefs.title')}
-        data-testid='workbench-preferences'
-        onClick={() => workbenchShell.ui.setPreferencesOpen(true)}
-      >
-        <SlidersHorizontal size={16} aria-hidden='true' />
-        <span className='admin-menu-label'>{t('prefs.title')}</span>
-      </button>
-    : <button
-        type='button'
-        className='workbench-sidebar-action btn btn-ghost btn-sm'
-        aria-label={t('shell.settings')}
-        title={t('shell.settings')}
-        data-testid='workbench-settings'
-        onClick={() => setSettingsOpen(true)}
-      >
-        <Settings size={16} aria-hidden='true' />
-        <span className='admin-menu-label'>{t('shell.settings')}</span>
-      </button>;
+  const settingsAction = !settingsOpen && (
+    <button
+      type='button'
+      className='workbench-sidebar-action btn btn-ghost btn-sm'
+      aria-label={t('shell.settings')}
+      title={t('shell.settings')}
+      data-testid='workbench-settings'
+      onClick={() => setSettingsOpen(true)}
+    >
+      <Settings size={16} aria-hidden='true' />
+      <span className='admin-menu-label'>{t('shell.settings')}</span>
+    </button>
+  );
 
   // 退出账号或会话失效：带着当前地址回到登录页。会话换成了另一个账号（别的页面登录了别人）：本页的工作台副本还是原账号的，
   // 重新载入，换到那个账号自己的副本（ADMIN-US-222 AC#4）
@@ -92,7 +81,6 @@ function AppLayout() {
     <AdminLayout
       menu={menu}
       navigationMenu={navigationMenu}
-      hiddenHeaderWidgets={['preferences']}
       sidebarStart={settingsOpen ? back : undefined}
       sidebarEnd={
         <div className='workbench-sidebar-account'>

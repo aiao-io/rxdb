@@ -554,6 +554,7 @@
   }
 
   .admin-tabbar-scroll[data-reordering] > .admin-tab {
+    pointer-events: none;
     translate: var(--admin-tab-offset, 0px);
     transition:
       background var(--admin-motion) ease,
@@ -1529,9 +1530,8 @@
 }
 
 /*
- * 侧栏底部账号/设置区（三端应用外壳共用）：账号块是单列网格，操作按钮左对齐、留 0.5rem 边距；
- * 折叠成图标轨时按钮居中、去横向内边距，账号名视觉隐藏；带账号块时侧栏允许溢出，
- * 让向上弹出的账号面板不被 overflow 裁掉。
+ * 侧栏底部账号/设置区（三端应用外壳共用）：展开时账号与操作按钮同排，折叠成图标轨时单列、按钮居中、账号名视觉隐藏。
+ * 带账号块时侧栏允许溢出，让向上弹出的账号面板不被 overflow 裁掉。
  */
 .workbench-sidebar-account {
   display: grid;
@@ -1548,6 +1548,21 @@
 
 .admin-sidebar > .workbench-sidebar-action {
   margin: 0.5rem;
+}
+
+.admin-sidebar:is([data-collapsed='false'], [data-hover-expanded='true']) .workbench-sidebar-account {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+
+  > .workbench-sidebar-action {
+    aspect-ratio: 1;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  > .workbench-sidebar-action > .admin-menu-label {
+    display: none;
+  }
 }
 
 .admin-sidebar[data-collapsed='true']:not([data-hover-expanded='true'])

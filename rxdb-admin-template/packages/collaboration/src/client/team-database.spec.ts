@@ -519,6 +519,33 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
       await rm(directory, { recursive: true, force: true });
     }
   });
+  it('在线重开本机副本先读本机记录和缓存权限，随后刷新授权', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'team-local-first-'));
+    try {
+      const create = pgliteTeamFactory(assetEntities, directory);
+      const grants = grantsSession(scope);
+      const online = await open(create, scope, grants);
+      opened.push(online);
+      await insertRecords(online, category(), ['AssetCategory']);
+      await online.close();
+      opened.pop();
+      grants.requests.length = 0;
+      grants.set(['read']);
+
+      const cached = await openTeamDatabase(create, scope, identity, grants.session, { localFirst: true });
+      opened.push(cached);
+      expect(grants.requests).toEqual([]);
+      expect(cached.permits('edit')).toBe(true);
+      expect(await cached.tree.status()).toMatchObject({ entryCount: 1 });
+      await cached.refreshGrants();
+      expect(grants.requests).toEqual(['rpc:rxdb_caller_grants']);
+      expect(cached.permits('edit')).toBe(false);
+      expect(cached.permits('read')).toBe(true);
+    } finally {
+      for (const database of opened.splice(0)) await database.close();
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
   it('AC#2 任务打开期间被降为只读：刷新授权之后不重开库，permits 与快照流都换成只读，写入被拒', async () => {
     const grants = grantsSession(scope);
     const database = await open(undefined, scope, grants);

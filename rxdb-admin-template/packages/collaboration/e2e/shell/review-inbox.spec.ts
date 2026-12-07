@@ -49,7 +49,7 @@ import {
  * 按 D-30 本轮只在 React 的中文与英文两个项目上验收（`@bilingual`），用例本身不分端。testid 同 `notification-bell.spec.ts`：铃铛
  * `shell-notifications`（`data-unread`）、面板 `notification-panel`、行 `notification-row`（`data-notice-kind`、`data-unread`）、详情
  * `notification-detail`、筛选 `notification-filter`（`data-filter`）、待我审核的行 `notification-review-row`（`data-pr-id`）；变更请求列表的
- * 分组 `change-request-group`（`data-group`、`data-count`）；在线成员 `presence`（页眉下拉 `details[data-disclosure-key="presence"]`，
+ * 分组 `change-request-group`（`data-group`、`data-count`）；在线成员 `presence`（顶栏下拉 `details[data-disclosure-key="presence"]`，
  * 移动端判定下带 `data-compact`）。别人的命令经命令入口发出（与界面上的同一条命令）。本机库页面（`/local/…`）随 ADMIN-US-267 下线，
  * AC#4、AC#8 里与它有关的部分按改写后的 AC 不再断言。
  */
@@ -856,7 +856,7 @@ test(
 );
 
 test(
-  '在线成员：仅在此设备的分支上的同事不显示分支名、只写在线；位置只是提示，名单行上没有任何操作入口，我的分支里也没有同事的分支；视口 1280 与 760 像素时顶栏都没有在线成员、铃铛都在顶栏，760 像素时变更请求页页眉只写人数、展开仍是同一份名单（ADMIN-US-254 AC#2，ADMIN-US-265 AC#5，按 D-30 只在 React 上验收）',
+  '在线人数在同步按钮右侧，窄屏只写人数，名单保留在线位置且隐藏仅在同事设备上的分支名（ADMIN-US-254 AC#2，ADMIN-US-265 AC#5，按 D-30 只在 React 上验收）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     test.slow();
@@ -877,7 +877,8 @@ test(
     const geng = await accountContext(browser, baseURL, reviewer);
     await enterWorkbench(geng.page);
     await openView(page, '变更请求');
-    const header = page.locator('details[data-disclosure-key="presence"]');
+    const topbar = page.getByTestId('admin-header');
+    const header = topbar.locator('details[data-disclosure-key="presence"]');
     await expect(header).toHaveAttribute('data-count', '4', live);
     await header.locator('summary').click();
     await expect(presenceOf(page, editor.id)).toHaveAttribute('data-branch-id', p.taskId, live);
@@ -890,12 +891,13 @@ test(
     // 位置只是提示：名单行上没有操作入口，我的分支里没有甲的分支
     await expect(presence(page).locator('a, button, input, select')).toHaveCount(0);
     expect(await branchMenuNames(page)).not.toContain('甲的已推送分支');
-    // 1280 像素：顶栏没有在线成员，铃铛在顶栏；页眉有头像
-    await expect(page.locator('.collaboration details[data-disclosure-key="presence"]')).toHaveCount(1);
+    await expect(page.locator('.collaboration').getByRole('heading', { name: t('工作台'), exact: true })).toHaveCount(0);
     await expect(page.locator('details[data-disclosure-key="presence"]')).toHaveCount(1);
     await expect(notificationBell(page)).toBeVisible();
     await expect(header).not.toHaveAttribute('data-compact', 'true');
-    // 760 像素（外壳移动端判定）：页眉只写人数，展开仍是同一份名单；铃铛仍在顶栏
+    const syncBox = (await topbar.getByTestId('sync-action').boundingBox())!;
+    const countBox = (await header.locator('summary').boundingBox())!;
+    expect(countBox.x).toBeGreaterThanOrEqual(syncBox.x + syncBox.width);
     await page.setViewportSize({ width: 760, height: 900 });
     await expect(header).toHaveAttribute('data-compact', 'true', live);
     await expect(header.locator('summary')).toHaveText(t('{v0} 人在线', { v0: 4 }));
@@ -904,6 +906,13 @@ test(
     if (!(await presence(page).isVisible())) await header.locator('summary').click();
     await expect(presence(page).locator('li[data-user-id]')).toHaveCount(4);
     await expect(presenceOf(page, editor.id)).toHaveAttribute('data-branch-id', p.taskId);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect(presence(page)).toBeVisible();
+    const panel = (await presence(page).boundingBox())!;
+    expect(panel.x).toBeGreaterThanOrEqual(0);
+    expect(panel.x + panel.width).toBeLessThanOrEqual(375);
+    await header.locator('summary').press('Escape');
+    await expect(presence(page)).toBeHidden();
     for (const side of [jia, bing, geng]) await side.context.close();
   }
 );

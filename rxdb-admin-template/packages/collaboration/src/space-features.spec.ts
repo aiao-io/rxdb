@@ -168,7 +168,7 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
 
   it('五个预设与一名自定义成员（查看、评论、合并权）可用的功能逐项与表相符（AC#2）', () => {
     // 退出工作台（ADMIN-US-272）只要求是有效成员：每个角色都有
-    expect(availableFor(preset('viewer'))).toEqual(['browse', 'browse-changes', 'leave-workbench', 'backup']);
+    expect(availableFor(preset('viewer'))).toEqual(['browse', 'browse-changes', 'leave-workbench']);
     expect(availableFor(preset('reviewer'))).toEqual([
       'browse',
       'browse-changes',
@@ -177,8 +177,7 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
       'mark-required',
       'resolve-thread',
       'review',
-      'leave-workbench',
-      'backup'
+      'leave-workbench'
     ]);
     expect(availableFor(preset('editor'))).toEqual([
       'browse',
@@ -200,8 +199,7 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
       'restore-version',
       'comment',
       'resolve-thread',
-      'leave-workbench',
-      'backup'
+      'leave-workbench'
     ]);
     const merger = availableFor(preset('merger'));
     expect(merger).toEqual(
@@ -236,8 +234,8 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
   });
 
   it('授权未知时写入口全部关闭、原因码 grants-unknown，浏览不受影响（AC#4）', () => {
-    // 退出工作台（ADMIN-US-272）、备份页（ADMIN-US-268）与浏览同属「有效成员即可」的行：授权未知时不关，能否退出由服务端按成员关系裁决
-    expect(availableFor(unknown)).toEqual(['browse', 'browse-changes', 'leave-workbench', 'backup']);
+    // 退出工作台（ADMIN-US-272）与浏览同属「有效成员即可」的行：授权未知时不关，能否退出由服务端按成员关系裁决
+    expect(availableFor(unknown)).toEqual(['browse', 'browse-changes', 'leave-workbench']);
     expect(spaceFeatureState('push', unknown)).toEqual({ state: 'disabled', reason: 'grants-unknown' });
     expect(spaceFeatureState('write', unknown)).toEqual({ state: 'disabled', reason: 'grants-unknown' });
     expect(spaceFeatureState('members', unknown)).toEqual({ state: 'hidden', reason: 'grants-unknown' });

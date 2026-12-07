@@ -23,9 +23,11 @@ export async function login(page: Page, account: Account, target = '/') {
  * 登录页已经在眼前，只差这一步。
  */
 export async function submitLogin(page: Page, account: Account) {
-  await page.context().addInitScript(key => {
+  const initializeTestPoints = (key: string) => {
     if (!Reflect.has(globalThis, key)) Reflect.set(globalThis, key, {});
-  }, testPointsKey);
+  };
+  await page.context().addInitScript(initializeTestPoints, testPointsKey);
+  await page.evaluate(initializeTestPoints, testPointsKey);
   await page.getByLabel(t('邮箱'), { exact: true }).fill(account.email);
   await page.getByLabel(t('验证码'), { exact: true }).fill(account.otp);
   await page.getByRole('button', { name: t('登录'), exact: true }).click();

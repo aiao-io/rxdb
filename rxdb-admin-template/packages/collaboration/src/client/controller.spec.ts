@@ -1,4 +1,3 @@
-import type { WorkspaceEntry } from '../reader.js';
 import { renewEntityWriteExpectations } from '@aiao/rxdb-model';
 import { computeCommitExchangeRecordFingerprint } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { createClient, type Session } from '@supabase/supabase-js';
@@ -17,7 +16,7 @@ import {
   type Records,
   type WorkspaceSummary
 } from '../model.js';
-import { CollaborationReader } from '../reader.js';
+import { CollaborationReader, type WorkspaceEntry } from '../reader.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
 import { legacyMerge } from '../server/legacy-merge.testing.js';
 import { MemoryWorkspace } from '../server/memory.testing.js';
@@ -432,12 +431,14 @@ describe('session verification and access recovery', () => {
     controller.dispose();
     const local = new CollaborationController('/test', databases.open, new TaskLedger(storage));
     controllers.push(local);
+    vi.spyOn(local.api, 'config').mockImplementation(() => controller.api.config());
     const directory = Promise.withResolvers<WorkspaceEntry[]>();
     const team = Promise.withResolvers<ReturnType<typeof teamPageOf>>();
     vi.spyOn(local.reader, 'workspaces').mockReturnValue(directory.promise);
     vi.spyOn(local.reader, 'team').mockReturnValue(team.promise);
     const exchange = vi.spyOn(local.reader, 'exchange');
     const opening = local.initialize();
+    void opening.catch(() => undefined);
     await vi.waitFor(() => expect(local.cachedWorkbench()).toEqual(workspace));
     await local.selectWorkspace(workspace, { localFirst: true });
     expect(local.directoryLoaded).toBe(false);
@@ -453,6 +454,34 @@ describe('session verification and access recovery', () => {
     expect(local.teamDatabase()).toBe(database);
     expect(local.task?.branchId).toBe(branch);
     expect(exchange).not.toHaveBeenCalled();
+  });
+
+  it('后台目录确认权限被撤销时清除已打开的副本，忽略迟到的团队页', async () => {
+    const { controller, storage, space, databases, database, ledger } = await initialized();
+    const workspace = { teamId: 'team', appId: 'assets', name: 'Team' };
+    ledger.markSpaceLoaded({ userId: alice.id, teamId: 'team', appId: 'assets' });
+    ledger.rememberWorkbench(alice.id, workspace);
+    controller.dispose();
+    const local = new CollaborationController('/test', databases.open, new TaskLedger(storage));
+    controllers.push(local);
+    vi.spyOn(local.api, 'config').mockImplementation(() => controller.api.config());
+    const directory = Promise.withResolvers<WorkspaceEntry[]>();
+    const team = Promise.withResolvers<ReturnType<typeof teamPageOf>>();
+    vi.spyOn(local.reader, 'workspaces').mockReturnValue(directory.promise);
+    vi.spyOn(local.reader, 'team').mockReturnValue(team.promise);
+    const opening = local.initialize();
+    void opening.catch(() => undefined);
+    await vi.waitFor(() => expect(local.cachedWorkbench()).toEqual(workspace));
+    await local.selectWorkspace(workspace, { localFirst: true });
+    expect(local.teamDatabase()).toBe(database);
+    directory.resolve([]);
+    await opening;
+    team.resolve(teamPageOf(teamSummary(space.state, alice)));
+    await vi.waitFor(() => expect(database.closed).toBe(true));
+    expect(ledger.list(alice.id)[0].locked).toBe(true);
+    expect(local.cachedWorkbench()).toBeNull();
+    expect(local.teamDatabase()).toBeUndefined();
+    expect(local.snapshot).toBeNull();
   });
 
   it('离线进入载入过的工作台：不发请求打开团队库、回到库里当前的分支，工作台名取在线进入时记下的；没载入过的要求联网（ADMIN-US-237 AC#5）', async () => {

@@ -101,10 +101,9 @@ import {
   openTeamDatabase,
   type TeamDatabase,
   type TeamDatabaseFactory,
-  type TeamScope,
   type TreeStatus
 } from './team-database.js';
-import type { TaskView } from './team-tasks.js';
+import type { TaskView, TeamOpener } from './team-tasks.js';
 import { tx } from './translate.js';
 import { downloadUnpushed, type ExportBranch } from './unpushed-export.js';
 import { registerUnpushedExporter } from './unpushed-exporter.js';
@@ -404,7 +403,7 @@ export interface SpaceAccessState {
 export interface SyncWorkbenchDependencies {
   readonly session: AuthSession;
   /** 用团队库打开函数建控制器 */
-  readonly createController: (open: (scope: TeamScope) => Promise<TeamDatabase>) => CollaborationController;
+  readonly createController: (open: TeamOpener) => CollaborationController;
   /** 需要处理条目的存储（浏览器里是 `localStorage`） */
   readonly storage: AttentionStorage;
   /** `online` / `offline` / `storage` 事件的来源（浏览器里是 `window`） */

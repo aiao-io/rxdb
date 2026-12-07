@@ -47,7 +47,6 @@ function mount(patch: Partial<WorkbenchDashboardData> = {}) {
       checkedAt: Date.UTC(2026, 0, 2, 3, 4),
       pendingReview: 1,
       reviewVisible: true,
-      backupVisible: true,
       online: true,
       ...patch
     } as WorkbenchDashboardData,
@@ -104,23 +103,15 @@ describe('工作台的概览 /dashboard（ADMIN-US-247）', () => {
     expect(page.host.querySelector('[data-testid="dashboard-empty"]')?.textContent).toContain('当前分支还没有记录');
   });
 
-  it('快捷操作：宿主的入口、「搜索记录」与「备份」（ADMIN-US-268 的导出页）都是站点根下的链接，点开经导航进入；没有备份权限时不给「备份」', () => {
+  it('快捷操作提供宿主入口与「搜索记录」，点击后进入对应页面', () => {
     const page = mount();
-    const links = () =>
-      [...page.host.querySelectorAll<HTMLAnchorElement>('[data-testid="dashboard-quick-actions"] a')].map(link => [
-        link.textContent,
-        link.getAttribute('href')
-      ]);
-    expect(links()).toEqual([
+    const links = [...page.host.querySelectorAll<HTMLAnchorElement>('[data-testid="dashboard-quick-actions"] a')];
+    expect(links.map(link => [link.textContent, link.getAttribute('href')])).toEqual([
       ['管理资产', '/entities/assets/Asset'],
-      ['搜索记录', '/search'],
-      ['备份', '/backup']
+      ['搜索记录', '/search']
     ]);
-    page.host.querySelector<HTMLAnchorElement>('[data-testid="dashboard-quick-actions"] a[href="/backup"]')!.click();
-    expect(page.navigate).toHaveBeenCalledWith('/backup');
-    page.state.data = { ...page.state.data, backupVisible: false };
-    page.changed();
-    expect(links().map(([label]) => label)).toEqual(['管理资产', '搜索记录']);
+    links[1].click();
+    expect(page.navigate).toHaveBeenCalledWith('/search');
   });
 
   it('AC#3 每张统计卡是当前分支该实体的记录数（条），卡片区写明「当前分支」；点卡进入该实体在站点根下的页面', () => {

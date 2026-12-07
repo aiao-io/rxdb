@@ -60,16 +60,16 @@ const concretePath = (path: string): string =>
   workbenchPath(path.replace(':namespace', 'assets').replace(':name', 'Asset').replace(':id', 'p1'));
 
 describe('工作台的路由（ADMIN-US-237，D-25：占用站点根下的业务路由）', () => {
-  it('只收录已交付的段：清单里登记了、页面还没交付的段不在路由表里，只有兜底', () => {
+  it('工作台布局只收录已交付的段和明确重定向，未知地址由外壳处理', () => {
     const paths = workbench.flatMap(route => (route.index ? [''] : [route.path!]));
     expect(paths).toEqual([
       '',
       'entities',
       ...deliveredSpaceRoutes.filter(route => route.section !== 'entities').map(route => route.path),
       // 下线的段（ADMIN-US-265）：重定向
-      ...retiredSpaceRoutes.map(route => route.path),
-      '*'
+      ...retiredSpaceRoutes.map(route => route.path)
     ]);
+    expect(shell.at(-1)?.path).toBe('*');
     const undelivered = spaceRoutes.filter(route => !route.page);
     // 分支页（ADMIN-US-253）交付之后，清单里登记的段都已交付
     expect(undelivered).toEqual([]);
@@ -89,7 +89,7 @@ describe('工作台的路由（ADMIN-US-237，D-25：占用站点根下的业务
       expect(await visit(`/${route.path}?tab=1#frag`), route.path).toBe(`${workbenchHome}?tab=1#frag`);
       cleanup();
     }
-    expect(await visit('/unknown/page')).toBe(workbenchHome);
+    expect(await visit('/unknown/page?tab=1#frag')).toBe(`${workbenchHome}?tab=1#frag`);
   });
 
   it('AC#10 站点根落到工作台的概览 /dashboard（ADMIN-US-247），保留查询与片段：邀请链接 /#join=… 要带到「还不是成员」页', async () => {
@@ -118,17 +118,14 @@ describe('本机工作台库下线（ADMIN-US-267 AC#3）：/local 子树删去�
     ['/local/', '/dashboard'],
     ['/local/dashboard', '/dashboard'],
     ['/local/entities/assets/Asset', '/entities/assets/Asset'],
-    ['/local/search?q=1', '/search?q=1'],
-    ['/local/backup#top', '/backup#top']
+    ['/local/search?q=1', '/search?q=1']
   ])('%s 到 %s', async (legacy, expected) => {
     expect(await visit(legacy)).toBe(expected);
   });
 });
 
-describe('过渡重定向已全部下线：概览、搜索（ADMIN-US-247）与备份（ADMIN-US-268）都是工作台的页面', () => {
-  it('/backup 是工作台的备份页（ADMIN-US-268）：不再重定向到本机数据', async () => {
-    expect(await visit('/backup')).toBe('/backup');
-  });
+it.each(['/backup', '/local/backup', '/s/a~app/backup'])('已下线的备份页 %s 落到概览', async url => {
+  expect(await visit(url)).toBe('/dashboard');
 });
 
 describe('通知并进顶栏铃铛（ADMIN-US-265）：旧的通知地址转到变更请求页', () => {

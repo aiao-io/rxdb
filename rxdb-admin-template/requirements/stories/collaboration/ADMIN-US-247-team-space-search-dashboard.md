@@ -79,7 +79,7 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 
 验收证据（待评审：十条 AC 都已 ✅；停在待评审是因为硬依赖 ADMIN-US-231、ADMIN-US-242、ADMIN-US-250、ADMIN-US-256、ADMIN-US-265 尚未 Done。本故事的验证层级是浏览器用例，单测只作支撑；按 D-30 浏览器层只在 React 的中英文项目上验收。浏览器用例 `e2e/shell/search-dashboard.spec.ts`（全部带 `@bilingual`）在 CI 的「Admin React e2e」工作流定向运行 47675265215 的 `react`、`react-en` 两个项目上全部通过（同一分支的全量运行 47677265380 里其余用例同样通过）；本机工作台库随 ADMIN-US-267 下线之后，各 AC 里「本机库子树（下线之前）」的部分改为断言原地址落到工作台的同名页面，旧库含同一关键词的内容不出现由 ADMIN-US-267 的 `e2e/shell/local-decommission.spec.ts` 断言）：
 
-- 实现与技术笔记的出入：概览与搜索页按用户的指示做成协作包里的一份原生 DOM（`client/workbench-dashboard.ts`、`client/workbench-search.ts`，由 `client/workbench-pages.ts` 接到内核、控制器与工作台副本），与 `/my-changes`、`/branches` 一样由工作台宿主按路由清单的 `dashboard`、`search` 段挂载；三端原来的 `pages/search-page.*`、`pages/dashboard-page.*` 随 ADMIN-US-267 删去。概览另有连接状态、记录总数、空态与快捷操作（宿主的入口、「搜索记录」与有备份权限时的「备份」，备份即 Out of Scope 里由后交付一方接上的快捷入口，指向 ADMIN-US-268 的导出页 `/backup`）；搜索每页条数取外壳的「搜索每页条数」偏好（三端 `shell/workbench-page-settings.ts` 经 `mountCollaboration()` 的 `pageSettings` 交给协作界面），这几项随 ADMIN-US-267 步骤一把三端应用的既有用例搬到工作台时补上。testid 已登记进 ADMIN-US-227 的契约表与协作包 README「概览与搜索页的标识」。
+- 实现与技术笔记的出入：概览与搜索页按用户的指示做成协作包里的一份原生 DOM（`client/workbench-dashboard.ts`、`client/workbench-search.ts`，由 `client/workbench-pages.ts` 接到内核、控制器与工作台副本），与 `/my-changes`、`/branches` 一样由工作台宿主按路由清单的 `dashboard`、`search` 段挂载；三端原来的 `pages/search-page.*`、`pages/dashboard-page.*` 随 ADMIN-US-267 删去。概览另有连接状态、记录总数、空态与快捷操作（宿主的入口与「搜索记录」）；搜索每页条数取外壳的「搜索每页条数」偏好（三端 `shell/workbench-page-settings.ts` 经 `mountCollaboration()` 的 `pageSettings` 交给协作界面），这几项随 ADMIN-US-267 步骤一把三端应用的既有用例搬到工作台时补上。testid 已登记进 ADMIN-US-227 的契约表与协作包 README「概览与搜索页的标识」。
 - 待我审核的来源：概览的「待我审核」已改读 ADMIN-US-265 的待我审核收件箱（控制器的 `reviewInbox`，`client/workbench-overview.ts` 的 `pendingReviewCount()`，与铃铛的「待我审核」筛选同一口径）；点开进入 `/changes?group=review`：变更请求页按地址的 `group` 参数停在 ADMIN-US-265 交付的「待我审核」分组（`client/change-request-path.ts` 的 `changeRequestsPath()`、`changeRequestGroupOf()`，`client/mount.ts` 按地址取分组；不写分组的地址不改动列表当前的分组），刷新后仍停在这一组。
 - 搜索暂不可用时的「重试」重新载入页面，带搜索插件重开工作台副本（不另加不刷新的重开入口）。
 - 路由与侧栏：`client/space-directory.ts` 加 `dashboard`、`search` 两段（顶层菜单 `space-dashboard`、`space-search`，功能键 `browse`），`workbenchHome` 为 `/dashboard`；`space-features.ts` 的 `browse` 行登记这两个入口。React `router.tsx` 的站点根与未知地址落到 `/dashboard`；Angular、Vue 的路由表同步改了站点根（D-30 第 2 项）。
@@ -125,7 +125,7 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 
 - 复用三端 `pages/dashboard-page.*` 的统计卡，改四处：
   1. 计数今天直接导入原实体类（`Asset`、`Project` 等）。工作台副本里是克隆类，改为按（命名空间, 实体名）从 `rxdb.config.entities` 查类；外壳的计数徽标已经这样做（React `app.tsx` 的 `CountValue` 用 `findWorkbenchEntity()`）。
-  2. `DASHBOARD_METRICS` 的 `route` 与快捷入口写死 `/entities/...`、`/search`、`/backup`，改为由当前路由前缀拼出（工作台在站点根，本机库子树是 `/local`）；工作台概览的备份入口只在 ADMIN-US-268 交付之后给出，见 Out of Scope。
+  2. `DASHBOARD_METRICS` 的 `route` 与快捷入口写死 `/entities/...`、`/search`，改为由当前路由前缀拼出（工作台在站点根，本机库子树是 `/local`）。
   3. 工作台概览只列工作台副本注册的实体：今天五张卡含 planning 两张，planning 在 ADMIN-US-246 接入工作台之前不显示。
   4. 「最近活动」一栏在工作台的概览不渲染，`observeDashboardActivities()` 不订阅；本机库子树下不变。
 - 同步状态四项不自己发请求、不另算口径：当前分支、未推送、待拉取与上次检查时间取 `useSyncWorkbench()` 的 `branch`、`pushable`、`pullable`、`checkedAt`；待我审核数取 [ADMIN-US-265](ADMIN-US-265-review-inbox-notifications-presence-in-shell.md) 变更请求收件箱里「待我审核」的同一来源（在线读取并缓存）。

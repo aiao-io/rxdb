@@ -210,7 +210,7 @@ test(
 );
 
 test(
-  '在线成员：变更请求页页眉写人数与头像；同事停在实体页也显示所在分支的名称，切换与改名后不刷新跟上，在看变更请求的显示它的标题，我自己有文字标记；关闭页面后从名单消失；断网时写明无法显示（ADMIN-US-265 AC#5、AC#7，ADMIN-US-254 AC#2，按 D-30 只在 React 上验收）',
+  '在线成员在顶栏显示人数与头像，位置实时更新，关闭页面后人数减少，断网时提示无法显示（ADMIN-US-265 AC#5、AC#7，ADMIN-US-254 AC#2，按 D-30 只在 React 上验收）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     test.slow();
@@ -234,7 +234,7 @@ test(
     await createTask(bing.page, '丙的本机分支');
 
     await openView(page, '变更请求');
-    const header = page.locator('details[data-disclosure-key="presence"]');
+    const header = page.getByTestId('admin-header').locator('details[data-disclosure-key="presence"]');
     await expect(header).toHaveAttribute('data-count', '4', live);
     await header.locator('summary').click();
     await expect(presenceOf(page, editor.id)).toHaveAttribute('data-branch-id', p.taskId, live);

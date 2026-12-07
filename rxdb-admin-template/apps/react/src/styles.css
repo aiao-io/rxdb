@@ -28,18 +28,3 @@ body,
 #root {
   height: 100%;
 }
-
-.admin-sidebar:is([data-collapsed='false'], [data-hover-expanded='true']) .workbench-sidebar-account {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-
-  > .workbench-sidebar-action {
-    aspect-ratio: 1;
-    justify-content: center;
-    padding-inline: 0;
-  }
-
-  > .workbench-sidebar-action > .admin-menu-label {
-    display: none;
-  }
-}

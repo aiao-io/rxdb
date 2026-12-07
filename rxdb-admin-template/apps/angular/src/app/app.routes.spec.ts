@@ -93,9 +93,9 @@ describe('应用路由表（ADMIN-US-237：站点根是工作台；本机工作�
     expect(await componentName(local[0])).toBe('LegacyRedirect');
   });
 
-  it('过渡重定向已全部下线（概览、搜索与备份都是工作台的页面，ADMIN-US-247、ADMIN-US-268）；/s、/s/…、/collaboration 到旧地址重定向页；原来的空间子树与空间列表页没有了', async () => {
+  it('过渡重定向已全部下线（概览与搜索是工作台的页面，ADMIN-US-247）；/s、/s/…、/collaboration 到旧地址重定向页；原来的空间子树与空间列表页没有了', async () => {
     const children = shellRoute().children ?? [];
-    expect(children.some(route => ['dashboard', 'search', 'backup'].includes(route.path ?? ''))).toBe(false);
+    expect(children.some(route => ['dashboard', 'search'].includes(route.path ?? ''))).toBe(false);
     expect(await componentName(childOf('collaboration'))).toBe('LegacyRedirect');
     expect(await componentName(children.find(route => route.matcher === legacySpaceMatcher))).toBe('LegacyRedirect');
     expect(children.some(route => route.path === 's' || route.path?.startsWith('s/'))).toBe(false);
@@ -229,9 +229,10 @@ describe('真实路由表的匹配（页面换成占位，重定向页保持真�
     ['/local/dashboard', '/dashboard', ['', '', 'dashboard']],
     ['/local/entities/assets/Asset', '/entities/assets/Asset', ['', '', 'entities', ':namespace/:name']],
     ['/local/search?q=1', '/search?q=1', ['', '', 'search']],
-    ['/local/backup#top', '/backup#top', ['', '', 'backup']],
-    // 概览、搜索（ADMIN-US-247）与备份（ADMIN-US-268）都是工作台的页面
-    ['/backup', '/backup', ['', '', 'backup']],
+    // 已下线的备份页落到概览
+    ['/backup', '/dashboard', ['', '', 'dashboard']],
+    ['/local/backup#top', '/dashboard#top', ['', '', 'dashboard']],
+    ['/s/a~app/backup', '/dashboard', ['', '', 'dashboard']],
     // 旧地址：到站点根或工作台的同名页面，保留查询与邀请片段
     ['/s', '/dashboard', ['', '', 'dashboard']],
     ['/s/', '/dashboard', ['', '', 'dashboard']],

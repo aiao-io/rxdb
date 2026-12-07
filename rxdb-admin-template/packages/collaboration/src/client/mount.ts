@@ -5,9 +5,7 @@ import { noSpaceAccess } from '../space-features.js';
 import { auditView } from './audit-view.js';
 import { mountBranches } from './branches-view.js';
 import { changeRequestGroupOf } from './change-request-path.js';
-import { pageHeader, type CollaborationView } from './chrome.js';
 import type { SpaceGate } from './controller.js';
-import { deviceDataOpener } from './device-data-entry.js';
 import type { Disclosures } from './disclosure.js';
 import { alert, button, closeModals, element, emptyState, modalActions, userElement } from './elements.js';
 import { entityPageNotes } from './entity-notes.js';
@@ -46,7 +44,6 @@ import { invitationEntry } from './team-picker.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 import { UnsavedInput } from './unsaved-input.js';
 import { usagePage, type UsageInput } from './usage-view.js';
-import { workbenchBackupPage } from './workbench-backup.js';
 import type { WorkbenchEntityVisibility } from './workbench-overview.js';
 import { workbenchPages, type WorkbenchPageSettings } from './workbench-pages.js';
 /** 挂载协作界面时的选项；三端应用传入的内容对称。 */
@@ -95,7 +92,7 @@ export interface CollaborationOptions {
   entityVisibility?: WorkbenchEntityVisibility;
   /**
    * 概览与搜索页读的宿主设置（ADMIN-US-247、ADMIN-US-267）：搜索每页条数取外壳偏好，概览快捷操作里宿主自己的入口。不给时每页 20 条、
-   * 快捷操作只有「搜索记录」与「备份」。
+   * 快捷操作只提供「搜索记录」。
    */
   pageSettings?: WorkbenchPageSettings;
 }
@@ -133,6 +130,21 @@ const gateOperations: Readonly<Record<SpaceOperation | 'push', string>> = {
   push: '推送'
 };
 
+type CollaborationView =
+  | 'workspace'
+  | 'dashboard'
+  | 'search'
+  | 'my-changes'
+  | 'branches'
+  | 'prs'
+  | 'history'
+  | 'audit'
+  | 'members'
+  | 'invite'
+  | 'invitations'
+  | 'protection'
+  | 'usage';
+
 /** 已交付页面的分区与界面内视图的对应；清单里登记、页面尚未交付的分区由路由桥改去第一段（ADMIN-US-237）。 */
 const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> = {
   // 实体页：协作界面只渲染实体页上方的上下文区（ADMIN-US-238）
@@ -150,8 +162,6 @@ const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> =
   invite: 'invite',
   invitations: 'invitations',
   protection: 'protection',
-  // ADMIN-US-268：工作台的备份页
-  backup: 'backup',
   // ADMIN-US-248：「用量与配额」页
   usage: 'usage'
 };
@@ -390,8 +400,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   /** 正在进入的工作台（工作区标识）：同一个工作台的进入不重复发起。 */
   let entering: string | null = null;
   /**
-   * 让控制器进入部署里唯一的工作台（C12「一个工作台」）：在线时取账号可见的那一个；读到的清单里没有（不是成员、已被移出）时
-   * 离开已进入的工作台，页面显示「还不是成员」或无权访问。清单还没读到（初始化中）时什么都不做，读到之后的变化会再走到这里。
+   * 进入部署里唯一的工作台。云端目录还没返回时可先打开此身份已验证的本机副本。
+   * 读到的清单里没有工作台时，页面显示「还不是成员」或无权访问。
    */
   const enterRoute = () => {
     // 工作台副本在本页开着时被移除（ADMIN-US-234）：停在说明页，不按地址重新进入
@@ -401,7 +411,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       enterOffline();
       return;
     }
-    const target = controller.workbench();
+    const cached = controller.cachedWorkbench();
+    const target = controller.directoryLoaded ? controller.workbench() : cached;
     if (!target) {
       if (controller.workspace && controller.directoryLoaded && !accepting)
         void perform(() => controller.leaveWorkspace());
@@ -413,7 +424,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (entering === key) return;
     entering = key;
     // 换了上下文的那次重绘按地址取分区与选中态（见 renderPage）
-    void perform(() => controller.selectWorkspace(target)).finally(() => {
+    void perform(() =>
+      cached && sameSpace(cached, target) ?
+        controller.selectWorkspace(target, { localFirst: true })
+      : controller.selectWorkspace(target)
+    ).finally(() => {
       if (entering === key) entering = null;
     });
   };
@@ -700,8 +715,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const kept = typed ? null : keptFocus(active);
     const layout = regions();
     // 实体页上方的上下文区只占它需要的高度，下面是应用的实体页（ADMIN-US-238）；其余分区占满页面
-    const inSpace = !!controller.workspace;
-    const contextArea = inSpace && view === 'workspace' && (!!controller.snapshot || !controller.online);
+    const contextArea = !!layout.context;
     host.className =
       contextArea ?
         'collaboration group max-h-[45vh] shrink-0 overflow-auto'
@@ -767,36 +781,34 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   }
   /** 按登录状态与地址决定各区域的内容。 */
   function regions(): Regions {
-    const top = [pageHeader(controller, !!options.mobile?.value)];
-    const empty = { aside: [] };
+    const empty = { aside: [], top: [] };
     if (!controller.user) {
       // 离线打开工作台地址、身份已过期：说明需要联网重新登录，登录入口离线时停用（ADMIN-US-237 AC#5）
-      if (!controller.online) return { ...empty, top: [], main: [unavailablePage('locked')] };
-      return { ...empty, top, main: [signedOut()] };
+      return { ...empty, main: [controller.online ? signedOut() : unavailablePage('locked')] };
     }
     // 工作台副本在本页开着时被移除（ADMIN-US-234 AC#5、AC#6）：停在说明页，点「重新载入」才走首次载入
-    if (controller.removedCopy) return { ...empty, top: [], main: [unavailablePage('removed')] };
+    if (controller.removedCopy) return { ...empty, main: [unavailablePage('removed')] };
     // 在线读不到部署的工作区：此设备留有该身份的副本为无权访问（曾是成员），否则为「还不是成员」（C12「一个工作台」）
     if (unreachable())
-      return { ...empty, top: [], main: [unavailablePage(controller.hasDeviceCopy() ? 'no-access' : 'not-member')] };
+      return { ...empty, main: [unavailablePage(controller.hasDeviceCopy() ? 'no-access' : 'not-member')] };
     // 浏览器不支持工作台级协调（Web Locks、BroadcastChannel）：不进入工作台（ADMIN-US-250）
-    if (controller.spaceLocksMissing) return { ...empty, top: [], main: [unavailablePage('locks-unavailable')] };
+    if (controller.spaceLocksMissing) return { ...empty, main: [unavailablePage('locks-unavailable')] };
     const here = !!controller.snapshot && !!controller.workspace;
-    if (!here && !controller.online) return offlineRegions(top);
+    if (!here && !controller.online) return offlineRegions();
     dropUnavailable();
     // 首次载入（ADMIN-US-239）：进度页写明已载入与总数；暂停与失败停在同一页写明原因、给出重试。载完之前不显示任何记录、不放行到页面
     const load = here ? controller.spaceLoad : null;
     if (load) {
       loadingPage.show(load);
-      return { ...empty, top, main: [loadingPage.node] };
+      return { ...empty, main: [loadingPage.node] };
     }
-    if (!here) return { ...empty, top, main: [emptyState('refresh-cw', '正在进入工作台…')] };
-    if (gated()) return { ...empty, top: [], main: [] };
-    if (view === 'workspace') return entityContext();
-    if (view === 'my-changes') return myChangesRegions();
-    if (view === 'branches') return branchesRegions();
-    if (view === 'dashboard' || view === 'search') return overviewRegions(view);
-    top.push(...offlineWarnings());
+    const pending = { ...empty, main: [] };
+    if (gated()) return pending;
+    if (here || controller.teamDatabase()) {
+      const local = localRegions();
+      if (local) return local;
+    }
+    if (!here) return pending;
     const content = {
       prs: () => prs.view(),
       history: () =>
@@ -821,18 +833,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
           search: route.search
         }),
       protection: () => protectionView(controller, perform, { navigate: path => options.route.navigate(path) }),
-      usage: () => usagePage(usageInput()),
-      // 备份页（ADMIN-US-268）：导出修改清单与云端重建的说明；导出失败的原因进提示条
-      backup: () =>
-        workbenchBackupPage({
-          openDeviceData: deviceDataOpener(),
-          failed: message => {
-            controller.notify(message, 'error');
-            controller.changed();
-          }
-        })
+      usage: () => usagePage(usageInput())
     }[view as Exclude<CollaborationView, 'workspace' | 'my-changes' | 'branches' | 'dashboard' | 'search'>]();
-    return { ...empty, top, main: [...landed(), content] };
+    return { ...empty, top: offlineWarnings(), main: [...landed(), content] };
   }
   /**
    * 「用量与配额」页的数据（ADMIN-US-248）：团队页里的用量与配额覆盖值，加上命令入口公开配置里的部署级默认值；两样都读到之前为 null。
@@ -870,7 +873,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   function entityContext(): Regions {
     return { top: [], aside: [], main: [...landed(), ...entityPageNotes(controller)], context: true };
   }
-  /** 「我的修改」页自带页头，缓存失败警告在页头之上。在线成员留在变更请求页（D-26）。 */
+  /** 「我的修改」页自带页头，缓存失败警告在页头之上。 */
   function myChangesRegions(): Regions {
     return { aside: [], top: [], main: [...offlineWarnings(), ...landed(), myChangesPage()] };
   }
@@ -886,26 +889,25 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
    * 离线时（ADMIN-US-237 AC#5）：此设备上这个身份载入过的工作台不联网进入；没载入过（或首次载入没有完成）时说明首次进入需要联网。
    * 进入之后实体页、自定义页面与「我的修改」页与在线时同一个布局；依赖云端的页面写明需要联网。
    */
-  function offlineRegions(top: HTMLElement[]): Regions {
+  function offlineRegions(): Regions {
+    const empty = { aside: [], top: [] };
     const remembered = controller.rememberedWorkbench();
     if (!remembered || !controller.spaceLoadedOnDevice(remembered))
-      return { aside: [], top: [], main: [unavailablePage('offline-first-entry')] };
+      return { ...empty, main: [unavailablePage('offline-first-entry')] };
     dropUnavailable();
-    if (gated()) return { aside: [], top: [], main: [] };
+    if (gated()) return { ...empty, main: [] };
     // 成员与权限需要联网：页面自己写明原因、不显示名单，恢复联网后不刷新即载入（ADMIN-US-241 AC#1）
-    if (view === 'members') return { aside: [], top, main: [membersView(controller, perform)] };
+    if (view === 'members') return { ...empty, main: [membersView(controller, perform)] };
     // 主干保护离线只读：显示此设备上次在线读到的配置，从未读到过时写明需要联网（ADMIN-US-243 AC#8）
     if (view === 'protection')
       return {
-        aside: [],
-        top,
+        ...empty,
         main: [protectionView(controller, perform, { navigate: path => options.route.navigate(path) })]
       };
     // 审计页离线冷启动（ADMIN-US-259 AC#7）：审计页自己写明查看审计需要联网，不显示空列表、不发请求
     if (view === 'audit')
       return {
-        aside: [],
-        top,
+        ...empty,
         main: [
           auditView(controller, perform, disclosures, {
             navigate: path => options.route.navigate(path),
@@ -915,15 +917,16 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       };
     // 依赖云端的页面（变更请求、历史、通知，以及读云端工作区快照的邀请成员、邀请记录）离线且没有已加载的内容：统一的
     // 「需要联网」说明，不发请求（ADMIN-US-239、ADMIN-US-245）
-    if (cloudViews.has(view)) return { aside: [], top, main: [onlineRequired()] };
+    if (cloudViews.has(view)) return { ...empty, main: [onlineRequired()] };
     const entered = !!controller.workspace && sameSpace(controller.workspace, remembered);
-    if (entered && view === 'workspace') return entityContext();
-    if (entered && view === 'my-changes') return myChangesRegions();
-    // 分支页离线照常打开（AC#13）：仅在此设备的分支照常管理，云端入口写明需要联网
-    if (entered && view === 'branches') return branchesRegions();
-    // 概览与搜索离线照常（ADMIN-US-247 AC#7）：只读本机，不发云端请求
-    if (entered && (view === 'dashboard' || view === 'search')) return overviewRegions(view);
-    return { aside: [], top, main: [emptyState('refresh-cw', '正在进入工作台…')] };
+    return (entered ? localRegions() : null) ?? { aside: [], top: [], main: [] };
+  }
+  function localRegions(): Regions | null {
+    if (view === 'workspace') return entityContext();
+    if (view === 'my-changes') return myChangesRegions();
+    if (view === 'branches') return branchesRegions();
+    if (view === 'dashboard' || view === 'search') return overviewRegions(view);
+    return null;
   }
   /** 依赖云端的页面在离线时的说明（`space-online-required`，ADMIN-US-239）：这几个页面同一份，恢复联网后照常进入。 */
   function onlineRequired(): HTMLElement {
@@ -1040,7 +1043,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
    * `busy` 写明哪个动作、由谁发起、已进行多久，结束后自动消失；`moved` 给出切回与放弃输入并跟随两个出路。
    */
   function renderGate(): void {
-    const gate = controller.gate;
+    const current = controller.gate;
+    const gate = current?.reason === 'busy' && current.operation === 'enter' && !current.remote ? null : current;
     // 「搬到新分支」停用与否（ADMIN-US-236）也写在遮罩上：它变了要重绘
     const base =
       gate ?
@@ -1377,8 +1381,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   reportViewing();
   render();
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
-  // 外壳的移动端判定变化时重绘：变更请求页页眉的在线成员在移动端只写人数（ADMIN-US-265 AC#5）
-  const unsubscribeMobile = options.mobile?.subscribe(render);
   const unsubscribeRoute = options.route.subscribe(applyRoute);
   // 离开工作台（去本机数据、后退）之前：编辑界面还有未保存的输入就拦下，提示先保存或取消并把焦点放回表单
   const unregisterLeave = registerSpaceLeaveGuard(pathname => {
@@ -1396,7 +1398,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     landing.dispose();
     closeGate();
     unsubscribeLanguage?.();
-    unsubscribeMobile?.();
     unsubscribeRoute();
     unregisterLeave();
     dropUnavailable();

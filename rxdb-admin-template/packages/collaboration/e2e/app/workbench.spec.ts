@@ -36,7 +36,7 @@ test.describe('模型驱动数据工作台', () => {
   });
 
   test('移动端导航是抽屉：打开后选择菜单项跳转并自动收起，刷新后入口仍可用', async ({ page, workbench }) => {
-    await openApp(page, workbench, '/backup');
+    await openApp(page, workbench, '/dashboard');
     await page.setViewportSize({ width: 375, height: 812 });
     const menuToggle = page.getByTestId('admin-menu-toggle');
     const sidebar = page.getByTestId('admin-sidebar');
@@ -55,7 +55,7 @@ test.describe('模型驱动数据工作台', () => {
   });
 
   test('移动端点击遮罩收起导航抽屉', async ({ page, workbench }) => {
-    await openApp(page, workbench, '/backup');
+    await openApp(page, workbench, '/dashboard');
     await page.setViewportSize({ width: 375, height: 812 });
     const menuToggle = page.getByTestId('admin-menu-toggle');
     await menuToggle.click();

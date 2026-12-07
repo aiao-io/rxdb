@@ -1,4 +1,3 @@
-import type { WidgetKey } from '@aiao/rxdb-admin';
 import { AdminLayoutComponent, AdminPageDirective, injectAdminStore } from '@aiao/rxdb-admin-angular';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { NgTemplateOutlet } from '@angular/common';
@@ -16,8 +15,7 @@ import {
   LucideArrowLeft as ArrowLeft,
   LucideDatabase as Database,
   LucideDynamicIcon,
-  LucideSettings as Settings,
-  LucideSlidersHorizontal as SlidersHorizontal
+  LucideSettings as Settings
 } from '@lucide/angular';
 import {
   authSession,
@@ -70,21 +68,8 @@ import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell'
           <span class="admin-menu-label">{{ t('shell.backToMenu') }}</span>
         </button>
       </ng-template>
-      <!-- 设置 / 偏好按钮：侧栏底部与（无侧栏时的）顶栏共用同一份 -->
       <ng-template #settingsAction>
-        @if (settingsOpen()) {
-          <button
-            class="workbench-sidebar-action btn btn-ghost btn-sm"
-            [attr.aria-label]="t('prefs.title')"
-            [attr.title]="t('prefs.title')"
-            (click)="workbenchShell.ui.setPreferencesOpen(true)"
-            data-testid="workbench-preferences"
-            type="button"
-          >
-            <svg [lucideIcon]="SlidersHorizontal" [size]="16" aria-hidden="true"></svg>
-            <span class="admin-menu-label">{{ t('prefs.title') }}</span>
-          </button>
-        } @else {
+        @if (!settingsOpen()) {
           <button
             class="workbench-sidebar-action btn btn-ghost btn-sm"
             [attr.aria-label]="t('shell.settings')"
@@ -98,7 +83,6 @@ import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell'
           </button>
         }
       </ng-template>
-      <!-- 侧栏底部的账号块：账号菜单 + 设置 / 偏好按钮；传入后折叠开关移到顶栏 -->
       <ng-template #sidebarEnd>
         <div class="workbench-sidebar-account">
           <app-account-menu [sidebar]="true" />
@@ -106,7 +90,6 @@ import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell'
         </div>
       </ng-template>
       <rxdb-admin-layout
-        [hiddenHeaderWidgets]="hiddenHeaderWidgets"
         [menu]="menu()"
         [menuExtra]="menuExtra"
         [navigating]="navigating()"
@@ -125,7 +108,7 @@ import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell'
         <app-sync-slot headerEnd />
         <!-- 通知铃铛（ADMIN-US-265）：槽位按位置信号只在工作台的页面上挂 -->
         <app-sync-slot headerEnd part="bell" />
-        <!-- 侧栏收起时，返回按钮、设置 / 偏好按钮与账号菜单移到顶栏 -->
+        <!-- 布局没有侧栏时，顶栏承载设置导航与账号菜单 -->
         <ng-container headerEnd>
           @if (!showSidebar()) {
             @if (settingsOpen()) {
@@ -162,14 +145,10 @@ export class App {
   readonly Database = Database;
   readonly ArrowLeft = ArrowLeft;
   readonly Settings = Settings;
-  readonly SlidersHorizontal = SlidersHorizontal;
-  readonly workbenchShell = workbenchShell;
   readonly t = this.i18n.t;
   readonly pushableBadgeOf = pushableBadgeOf;
   /** 侧栏设置子菜单是否展开（ADMIN-US-237）：打开时侧栏只显示设置组子项，顶部是返回按钮。 */
   readonly settingsOpen = signal(false);
-  /** 已移到其他区域的顶栏部件：偏好按钮在侧栏底部，不再在顶栏部件区。 */
-  readonly hiddenHeaderWidgets: readonly WidgetKey[] = ['preferences'];
   /** 侧栏是否显示：收起时返回按钮、设置按钮与账号菜单移到顶栏。 */
   readonly showSidebar = computed(() => this.layout().showSidebar);
   /** 当前地址信号。初值直接取浏览器地址（`Router.url` 在初始导航完成前是 `/`）：登录页与外壳分支从第一次渲染就选对，不先渲染再切换。 */

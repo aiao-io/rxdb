@@ -74,9 +74,9 @@ test.describe('资产工作台 Dashboard', () => {
     await expectListHasRows(page, { name: '页面扩展保留分类' });
   });
 
-  test('移动菜单进入 Dashboard 自动收起，深链刷新后仍可进入实体和备份页', async ({ page, workbench }) => {
+  test('移动菜单进入 Dashboard 自动收起，深链刷新后仍可进入实体页', async ({ page, workbench }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await openApp(page, workbench, '/backup');
+    await openApp(page, workbench, '/search');
     const toggle = page.getByTestId('admin-menu-toggle');
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');

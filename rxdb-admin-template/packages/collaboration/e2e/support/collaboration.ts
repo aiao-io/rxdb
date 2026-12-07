@@ -65,7 +65,7 @@ export async function switchByKeyboard(page: Page, name: string | null) {
   await page.keyboard.press('Enter');
 }
 /** 任务视图里「有未保存的输入」那一行：编辑界面的对话框里有还没保存的表单输入时才出现（ADMIN-US-205 AC#5）。 */
-export const unsavedInput = (page: Page) => page.locator('.collaboration [data-unsaved-input]');
+export const unsavedInput = (page: Page) => page.locator('.collaboration p[data-unsaved-input]');
 /**
  * 打开顶栏分支芯片的下拉（已打开时不动）并返回它。D-28 撤下实体页上方的旧「工作台」面板之后，上下文条（`branch-context`）与落后说明
  * （`branch-behind`）在这里；用完调 {@link closeBranchMenu}。
@@ -183,8 +183,6 @@ const sections = {
   // 历史页只剩版本历史（ADMIN-US-258）；审计是单独一页（ADMIN-US-259）
   历史: { testid: 'space-history', segment: 'history' },
   审计: { testid: 'space-audit', segment: 'audit' },
-  // 工作台的备份页（ADMIN-US-268）
-  备份: { testid: 'space-backup', segment: 'backup' },
   // 侧栏「设置」组的四页（只对持有 manage 的成员显示）
   成员与权限: { testid: 'space-members', segment: 'members' },
   邀请成员: { testid: 'space-invite', segment: 'invite' },

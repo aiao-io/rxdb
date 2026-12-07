@@ -459,7 +459,7 @@ test(
 );
 
 test(
-  '编辑表单有未保存的输入：离开前浏览器提示；点侧栏另一个菜单与后退都被拦下、焦点回到表单并提示；有未保存的标记；取消后可以离开（AC#4）',
+  '编辑表单有未保存的输入：离开前浏览器提示；点侧栏另一个菜单与后退都被拦下、焦点回到表单并提示，取消后可以离开（AC#4）',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
@@ -471,7 +471,8 @@ test(
     await addButton(page).click();
     await fillField(page, '分类名', '还没保存');
     const marker = page.locator('[data-testid="space-entities"] [data-unsaved-input]');
-    await expect(marker).toBeVisible();
+    await expect(marker).toHaveCount(1);
+    await expect(page.locator('p[data-unsaved-input]')).toHaveCount(0);
     // 刷新或关页：离开提示由 beforeunload 的默认行为被取消触发
     expect(
       await page.evaluate(() => {
@@ -489,7 +490,7 @@ test(
     expect(await inDialog()).toBe(true);
     await page.goBack();
     await expect(page).toHaveURL(here);
-    await expect(marker).toBeVisible();
+    await expect(marker).toHaveCount(1);
     await page.getByRole('button', { name: t('取消'), exact: true }).click();
     await expect(marker).toHaveCount(0);
     await changesLink(page).click();
@@ -498,7 +499,7 @@ test(
 );
 
 test(
-  '未保存的输入：后退被拦下并提示、焦点回到表单；保存之后标记消失，可以离开，再后退不再被拦（AC#4）',
+  '未保存的输入：后退被拦下并提示、焦点回到表单，保存之后可以离开，再后退不再被拦（AC#4）',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
@@ -509,7 +510,8 @@ test(
     await addButton(page).click();
     await fillField(page, '分类名', '保存了再走');
     const marker = page.locator('[data-testid="space-entities"] [data-unsaved-input]');
-    await expect(marker).toBeVisible();
+    await expect(marker).toHaveCount(1);
+    await expect(page.locator('p[data-unsaved-input]')).toHaveCount(0);
     const prompt = page.getByText(t('先在编辑界面里保存或取消未保存的输入'), { exact: true });
     await expect(prompt).toHaveCount(0);
     const here = page.url();
@@ -518,8 +520,8 @@ test(
     await expect(prompt.first()).toBeVisible();
     await expect(page).toHaveURL(here);
     expect(await page.evaluate(() => !!document.activeElement?.closest('dialog[open], [role="dialog"]'))).toBe(true);
-    await expect(marker).toBeVisible();
-    // 保存：标记消失，侧栏的另一个菜单可以进入
+    await expect(marker).toHaveCount(1);
+    // 保存后可以进入侧栏的另一个菜单
     await page.getByRole('button', { name: t('保存'), exact: true }).click();
     await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
     await expect(marker).toHaveCount(0);
@@ -574,7 +576,7 @@ test(
     await expect(workbench.getByTestId('branch-context')).toHaveCount(0);
     await expect(workbench.getByTestId('branch-actions')).toHaveCount(0);
     const menu = await openBranchMenu(page);
-    await expect(menu.getByTestId('branch-context')).toBeVisible();
+    await expect(menu.getByTestId('branch-context')).toHaveCount(0);
     // 创建或查看变更请求的主动作由分支菜单承接（ADMIN-US-262）
     await expect(menu.getByTestId('branch-main-action')).toBeVisible();
     await closeBranchMenu(page);
@@ -665,15 +667,12 @@ test(
     const restoring = page.getByText(t('修改来自历史版本的恢复，推送后形成新的版本'), { exact: true });
     await expect(restoring).toBeVisible();
     await expectAboveList(page, restoring);
-    // 有未保存的输入：同样在列表之上，读屏可读
     await entityTab(page, '资产分类');
     await addButton(page).click();
     await fillField(page, '分类名', '还没保存');
-    const unsaved = page.locator('p[data-unsaved-input]');
-    await expect(unsaved).toHaveText(t('有未保存的输入：先在编辑界面里保存或取消，才能推送或切换分支'));
-    await expect(unsaved).toHaveAttribute('role', 'status');
-    await expectAboveList(page, unsaved);
-    await expect(page.locator('[data-unsaved-input]')).toHaveCount(2);
+    await expect(page.locator('[data-unsaved-input]')).toHaveCount(1);
+    await expect(page.locator('p[data-unsaved-input]')).toHaveCount(0);
+    await expect(restoring).toBeVisible();
     await page.getByRole('button', { name: t('取消'), exact: true }).click();
     await expect(page.locator('[data-unsaved-input]')).toHaveCount(0);
   }

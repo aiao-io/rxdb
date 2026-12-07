@@ -113,10 +113,8 @@ test('已推送过的分支另有 2 项未推送修改：芯片显示「未推�
   await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
   // 上下文条在分支菜单里（D-28）
   const context = async () => (await openBranchMenu(page)).getByTestId('branch-context');
-  await expect(notice(await context())).toHaveAttribute('data-unpushed', '2');
-  await expect(notice(await context())).toHaveText(
-    t('未推送 {v0} 项，只存在于此设备，其他设备与成员看不到', { v0: 2 })
-  );
+  await expect(notice(await context())).toHaveCount(0);
+  await expect(notice(await context())).toHaveCount(0);
   await closeBranchMenu(page);
   await openMyChanges(page);
   await expect(notice(myChanges(page))).toHaveAttribute('data-unpushed', '2');
@@ -127,7 +125,7 @@ test('已推送过的分支另有 2 项未推送修改：芯片显示「未推�
   await closeBranchMenu(page);
   await expect(branchChip(page)).not.toContainText(t('未推送'));
   await createRecord(page, '资产分类', { 分类名: '丙' });
-  await expect(notice(await context())).toHaveAttribute('data-unpushed', '1');
+  await expect(notice(await context())).toHaveCount(0);
   await closeBranchMenu(page);
   await openMyChanges(page);
   await expect(notice(myChanges(page))).toHaveText(

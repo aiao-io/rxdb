@@ -115,9 +115,7 @@ test(
       'aria-label',
       branchText(name, t('仅在此设备'), t('未推送 {v0} 条记录', { v0: 1 }))
     );
-    await expect(await context(page)).toContainText(
-      t('修改保存在此设备；推送后工作台有查看权的成员可以看到，合并后才进入主干')
-    );
+    await expect(await context(page)).toHaveCount(0);
     await closeBranchMenu(page);
     expect(sent).toEqual([]);
     await page.reload();

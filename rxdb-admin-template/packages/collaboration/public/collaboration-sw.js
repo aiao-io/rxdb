@@ -1,6 +1,6 @@
 /**
  * 离线外壳（ADMIN-US-237，D-25 改写）：站点根范围，应答三类导航——工作台路由（站点根与路由清单里的段，含
- * `/dashboard`、`/search`、`/backup` 这几个工作台页面的地址）、本机数据子树 `/local/…`，以及旧地址 `/s`、`/s/…`、
+ * `/dashboard`、`/search`）、本机数据子树 `/local/…`，以及旧地址 `/s`、`/s/…`、
  * `/collaboration`（由客户端重定向），共用一份外壳文档、一个固定的缓存键；登录页与其他地址不应答。
  * 资源只缓存同源、不带查询参数的静态资源，协作接口与其他业务请求不经缓存。
  *
@@ -35,7 +35,6 @@ const workbenchSegments = [
   'protection',
   'dashboard',
   'search',
-  'backup',
   'usage'
 ];
 const under = (pathname, root) => pathname === root || pathname.startsWith(`${root}/`);

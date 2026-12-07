@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Permission } from '../model.js';
 import { roleOf, rolePresets } from '../roles.js';
 import { noSpaceAccess, spaceFeature, type SpaceGrants } from '../space-features.js';
 import {
+  closeRemovedBackupTabs,
   closeSpaceTabs,
   decodeSpaceId,
   deliveredSpaceRoutes,
@@ -67,7 +68,6 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'branches',
       'history',
       'audit',
-      'backup',
       'members',
       'invite',
       'invitations',
@@ -86,7 +86,6 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'branches',
       'history',
       'audit',
-      'backup',
       'members',
       'invite',
       'invitations',
@@ -118,7 +117,6 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'space-branches': 'collaboration',
       'space-history': 'collaboration',
       'space-audit': 'collaboration',
-      'space-backup': 'collaboration',
       'space-members': 'settings',
       'space-invite': 'settings',
       'space-invitations': 'settings',
@@ -137,7 +135,6 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       branches: 'browse',
       history: 'browse',
       audit: 'browse',
-      backup: 'backup',
       members: 'members',
       invite: 'invite',
       invitations: 'invitations',
@@ -190,7 +187,6 @@ describe('旧地址的重定向（ADMIN-US-237 AC#6）', () => {
     expect(legacyWorkbenchPath('/local/dashboard')).toBe('/dashboard');
     expect(legacyWorkbenchPath('/local/entities/assets/Asset')).toBe('/entities/assets/Asset');
     expect(legacyWorkbenchPath('/local/search')).toBe('/search');
-    expect(legacyWorkbenchPath('/local/backup')).toBe('/backup');
   });
 
   it('不是旧地址时为 null', () => {
@@ -254,6 +250,25 @@ describe('换账号时关掉工作台页签（ADMIN-US-237 AC#9）', () => {
     expect(closed).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
     expect(unpinned).toEqual(['c']);
   });
+});
+
+it('启动时清理已保存的备份页签，包括固定页签与旧地址', () => {
+  const close = vi.fn();
+  const togglePin = vi.fn();
+  closeRemovedBackupTabs({
+    value: {
+      tabs: [
+        { key: 'backup', url: '/backup?from=old', pinned: true },
+        { key: 'local', url: '/local/backup/#guide', pinned: false },
+        { key: 'space', url: '/s/a~app/backup', pinned: false },
+        { key: 'search', url: '/search', pinned: true }
+      ]
+    },
+    close,
+    togglePin
+  });
+  expect(togglePin.mock.calls).toEqual([['backup']]);
+  expect(close.mock.calls).toEqual([['backup'], ['local'], ['space']]);
 });
 
 describe('侧栏按功能权限表过滤（ADMIN-US-242 AC#1、AC#2、AC#9）', () => {

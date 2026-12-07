@@ -11,6 +11,7 @@ import {
 } from '@aiao/rxdb-admin';
 import type { AdminIcon } from '@aiao/rxdb-admin-angular';
 import { resolveUiLocale } from '@aiao/rxdb-i18n';
+import { closeRemovedBackupTabs } from '@rxdb-admin-template/collaboration/auth';
 import { appConfig, type AppConfig } from '../app-config';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
 
@@ -109,6 +110,7 @@ export function createWorkbenchShell(
     extensions: EXTENSIONS,
     migrateLegacy: readLegacyPreferences
   });
+  closeRemovedBackupTabs(shell.tabs);
   const updateLocale = (): void => {
     const preference = shell.preferences.value.app.locale;
     const locale = preference === '' ? deviceLocale : resolveUiLocale(preference);
