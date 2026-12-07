@@ -43,7 +43,7 @@ type WorkspaceApi = {
   };
 };
 
-type WorkspaceRxDB = rxio & {
+type WorkspaceRxDB = RxDB & {
   workspace: WorkspaceApi;
 };
 

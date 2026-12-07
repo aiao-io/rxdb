@@ -462,7 +462,7 @@ describe('RxDBAdapterSqliteBase', () => {
       expect(executedSqls(client).some(sql => sql.includes('INSERT INTO "public$todo"'))).toBe(true);
     });
 
-    it('引导期事务跳过就绪门，不等 rxio.connect() 自己', async () => {
+    it('引导期事务跳过就绪门，不等 RxDB.connect() 自己', async () => {
       const rxdb = createRxdbMock();
       // RxDB.connect() 尚未 settle —— 引导期调用若也去等它，就是等自己
       vi.mocked(rxdb.connect).mockReturnValue(new Promise<never>(() => undefined) as never);
@@ -474,7 +474,7 @@ describe('RxDBAdapterSqliteBase', () => {
       await expect(adapter.bootstrapTransaction(async tx => tx.execute('SELECT 1'), false)).resolves.toBeDefined();
     });
 
-    it('connect 未完成时 rawQuery 不得再等 rxio.connect()（插件 install 窗口）', async () => {
+    it('connect 未完成时 rawQuery 不得再等 RxDB.connect()（插件 install 窗口）', async () => {
       const rxdb = createRxdbMock();
       vi.mocked(rxdb.connect).mockReturnValue(new Promise<never>(() => undefined) as never);
       const client = createClient();

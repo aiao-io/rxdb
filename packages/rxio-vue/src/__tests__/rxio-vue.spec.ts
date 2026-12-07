@@ -296,7 +296,7 @@ describe('生命周期所有权', () => {
 
   it('leaves a caller-supplied ref alone', () => {
     const { database, destroy } = createOwnableRxDB('caller-ref');
-    const mounted = mountWithProvider(shallowRef<rxio | undefined>(database), () => RxDBVue.injectRxDB());
+    const mounted = mountWithProvider(shallowRef<RxDB | undefined>(database), () => RxDBVue.injectRxDB());
 
     mounted.wrapper.unmount();
 

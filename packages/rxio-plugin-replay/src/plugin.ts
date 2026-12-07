@@ -118,7 +118,7 @@ export const rxDBPluginReplay: Plugin<RxDBReplayOptions> = (db, options) => {
 };
 
 declare module '@aiao/rxio' {
-  interface rxio {
+  interface RxDB {
     /**
      * 录制回放入口；由 `rxdb.use(rxDBPluginReplay, …)` 挂上。
      *

@@ -34,7 +34,7 @@ const cursorOptions = (
 });
 
 // `_mockGetRepository` 单独暴露：RAN-004 需要让仓库查找本身同步抛出
-type MockRxDB = rxio & {
+type MockRxDB = RxDB & {
   _mockFindByCursor: ReturnType<typeof vi.fn>;
   _mockGetRepository: ReturnType<typeof vi.fn>;
 };

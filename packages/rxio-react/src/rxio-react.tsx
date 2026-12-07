@@ -25,7 +25,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type J
  * （`useRxDBOptional()` 为 `undefined`）。工厂每次调用都必须新建数据库，交回一个已被
  * Provider 销毁过的实例同样按错误处理；要共享同一个库，直接传实例。
  */
-export type RxDBSource<T extends rxio = RxDB> = T | Promise<T> | (() => T | Promise<T>);
+export type RxDBSource<T extends RxDB = RxDB> = T | Promise<T> | (() => T | Promise<T>);
 
 /**
  * {@link RxDBProvider} 的 props。

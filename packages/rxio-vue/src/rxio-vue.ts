@@ -16,7 +16,7 @@ import { inject, isRef, onScopeDispose, provide, shallowRef, type InjectionKey, 
  *
  * Vue 侧在此之上还接受 `Ref`，见 {@link RxDBInput}。
  */
-export type RxDBSource<T extends rxio = RxDB> = T | Promise<T> | (() => T | Promise<T>);
+export type RxDBSource<T extends RxDB = RxDB> = T | Promise<T> | (() => T | Promise<T>);
 
 /**
  * `provideRxDB` 接受的数据库形态（Vue 超集）。

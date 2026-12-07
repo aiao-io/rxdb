@@ -86,7 +86,7 @@ export const rxDBPluginStorage: Plugin<RxDBStoragePluginOptions> = (db: RxDB, op
 export const rxdbStorage = rxDBPluginStorage;
 
 declare module '@aiao/rxio' {
-  interface rxio {
+  interface RxDB {
     /**
      * 安装 storage 插件后、**连接期间**可用的 OPFS 文件服务。
      *

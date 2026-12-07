@@ -9,7 +9,7 @@ const env = vi.hoisted(() => ({
 vi.mock('@aiao/utils', () => ({ checkOPFSAvailable: async () => env.opfsAvailable }));
 vi.mock('@aiao/rxio-test/entities', () => ({ Todo: class Todo {} }));
 vi.mock('@aiao/rxio', () => {
-  class rxio {
+  class RxDB {
     readonly #factories = new Map<string, (db: unknown) => Promise<unknown>>();
     readonly disconnectAll = vi.fn(async () => void env.log.push('disconnect'));
     adapter(name: string, factory: (db: unknown) => Promise<unknown>): void {

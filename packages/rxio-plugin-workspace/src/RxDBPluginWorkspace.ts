@@ -1161,7 +1161,7 @@ export const rxDBPluginWorkspace = ((db: RxDB, options?: RxDBPluginWorkspaceOpti
 }) satisfies Plugin<RxDBPluginWorkspaceOptions>;
 
 declare module '@aiao/rxio' {
-  interface rxio {
+  interface RxDB {
     /** 已安装的 workspace 插件实例。 */
     workspace: RxDBPluginWorkspace;
   }

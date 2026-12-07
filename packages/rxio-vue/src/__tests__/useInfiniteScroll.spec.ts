@@ -362,7 +362,7 @@ describe('useInfiniteScroll', () => {
     const firstPage = new BehaviorSubject([new ScrollEntity('first-db')]);
     firstDatabase.findByCursor.mockReturnValue(firstPage);
     secondDatabase.findByCursor.mockReturnValue(of([new ScrollEntity('second-db')]));
-    const databaseRef = shallowRef<rxio | undefined>(firstDatabase.database);
+    const databaseRef = shallowRef<RxDB | undefined>(firstDatabase.database);
 
     const { resource } = mountResource(databaseRef, createOptions('switch', 2));
     databaseRef.value = secondDatabase.database;

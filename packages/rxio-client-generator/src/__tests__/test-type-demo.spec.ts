@@ -444,7 +444,7 @@ describe('RxDBClientGenerator', () => {
         /**
          * RxDB
          */
-        interface rxio {
+        interface RxDB {
           /**
            * TypeDemo
            */

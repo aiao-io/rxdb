@@ -21,7 +21,7 @@ import {
  * 允许 Promise 是为了「候选走动态 `import()`」这类场景（US-207 E11）：
  * 桌面分支不应被静态 import 打进 web bundle，而 `await import()` 只能给出 Promise。
  */
-export type RxDBSource<T extends rxio = RxDB> = T | Promise<T> | (() => T | Promise<T>);
+export type RxDBSource<T extends RxDB = RxDB> = T | Promise<T> | (() => T | Promise<T>);
 
 /** 结构化的 thenable 判定；`await import()` 的返回值未必是原生 `Promise` 实例。 */
 const isThenable = <T>(value: T | PromiseLike<T>): value is PromiseLike<T> =>
@@ -39,7 +39,7 @@ interface RxDBHolder {
   /** 取已就绪实例；未就绪或创建失败时抛错。 */
   readonly require: () => RxDB;
   /** 取已就绪实例；未就绪或创建失败时返回 `undefined`。 */
-  readonly optional: () => rxio | undefined;
+  readonly optional: () => RxDB | undefined;
 }
 
 const RXIO_HOLDER = new InjectionToken<RxDBHolder>('RXIO_HOLDER');

@@ -160,7 +160,7 @@ function coalesceRefresh(refresh: () => Promise<void>): () => void {
 }
 
 declare module '@aiao/rxio' {
-  interface rxio {
+  interface RxDB {
     /**
      * 推拉同步子系统。
      *

@@ -104,7 +104,7 @@ export type { IRepositoryConfig } from './rxio.types.js';
  * 全局只能创建一个 RxDB 实例，所有 entity 都通过这个实例进行管理
  * 所有 Entity 的 Class 也只能被注册一次
  */
-export class rxio {
+export class RxDB {
   #local_adapter_sub = new BehaviorSubject<string>('');
   /** 本实例挂的那一套业务表（US-314），见 {@link RxDB.mountWorktreeTableSet} */
   #worktree_table_set: WorktreeTableSet = WorktreeTableSet.MAIN;

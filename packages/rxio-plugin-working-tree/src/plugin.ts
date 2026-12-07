@@ -369,7 +369,7 @@ export const rxDBPluginWorkingTree: Plugin<RxDBPluginWorkingTreeOptions> = (db, 
   new RxDBPluginWorkingTree(db, options);
 
 declare module '@aiao/rxio' {
-  interface rxio {
+  interface RxDB {
     /**
      * 工作树与提交历史的入口；装了本插件即**恒存在**。
      *

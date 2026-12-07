@@ -122,7 +122,7 @@ describe('makeRxDBProvider', () => {
   });
 });
 
-// 三框架统一异步契约：provider 收 `RxDB | Promise<RxDB> | (() => rxio | Promise<RxDB>)`，
+// 三框架统一异步契约：provider 收 `RxDB | Promise<RxDB> | (() => RxDB | Promise<RxDB>)`，
 // 读取分 useRxDB（未就绪抛错）与 useRxDBOptional（未就绪返回 undefined）两条。
 describe('异步 source', () => {
   it('exposes a ready instance synchronously on the first render', () => {

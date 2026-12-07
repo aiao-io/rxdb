@@ -32,7 +32,7 @@ test('第二个 transaction 重载缺反例不能被第一个掩盖', () => {
 });
 
 test('缺失入口或 executor/save 交叉提示都明确失败', () => {
-  assert.ok(auditEntryDocs('declare class rxio {}', 'empty.d.ts').length >= 4);
+  assert.ok(auditEntryDocs('declare class RxDB {}', 'empty.d.ts').length >= 4);
   assert.ok(
     auditEntryDocs(source.replace('TransactionExecutor.getRepository', '仓储'), 'fixture/index.d.ts').some(error =>
       error.includes('EntityBase.save')
@@ -42,7 +42,7 @@ test('缺失入口或 executor/save 交叉提示都明确失败', () => {
 
 test('实际声明按文件拆分时，入口 re-export 仍能关联各声明的说明', () => {
   const markers = [
-    'declare class rxio {',
+    'declare class RxDB {',
     'declare class RxDBAdapterLocalBase {',
     'interface TransactionExecutor {',
     'declare class EntityBase {'

@@ -66,7 +66,7 @@ export class RxDBPluginTree extends RxDBPluginBase implements IRxDBPlugin {
 }
 
 declare module '@aiao/rxio' {
-  interface rxio {
+  interface RxDB {
     tree: RxDBPluginTree;
   }
   /**

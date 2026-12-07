@@ -878,7 +878,7 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
  * 并用 `declare module` 在类型层告知消费方。
  */
 declare module '@aiao/rxio' {
-  interface rxio {
+  interface RxDB {
     /** 已安装的搜索插件实例；用其 `ready` 等待 FTS 初始化。 */
     readonly searchPlugin: RxDBPluginSearch;
     /** 跨 collection 聚合搜索（由 `@aiao/rxio-plugin-search` 挂载） */
@@ -910,7 +910,7 @@ export const rxDBPluginSearch: Plugin<SearchPluginOptions> = (db, options) => {
     throw new Error('search plugin is already installed with an incompatible instance');
   }
   const plugin = new RxDBPluginSearch(db, options);
-  type PatchedRxDB = rxio & {
+  type PatchedRxDB = RxDB & {
     readonly searchPlugin: RxDBPluginSearch;
     search: RxDBPluginSearch['search'];
     searchCollection: RxDBPluginSearch['searchCollection'];

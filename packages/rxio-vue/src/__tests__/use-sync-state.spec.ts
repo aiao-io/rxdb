@@ -138,7 +138,7 @@ describe('useSyncState', () => {
     const second = createFixture();
     first.hub.reportOutboxCount(1);
     second.hub.reportOutboxCount(20);
-    const databaseRef = shallowRef<rxio | undefined>(first.rxdb);
+    const databaseRef = shallowRef<RxDB | undefined>(first.rxdb);
     const { state, wrapper } = mountWithProvider(databaseRef);
     expect(state().pendingCount.value).toBe(1);
 
@@ -158,7 +158,7 @@ describe('useSyncState', () => {
     const first = createFixture();
     const second = createFixture();
     second.hub.reportOutboxCount(3);
-    const databaseRef = shallowRef<rxio | undefined>(first.rxdb);
+    const databaseRef = shallowRef<RxDB | undefined>(first.rxdb);
     const { state } = mountWithProvider(databaseRef);
 
     databaseRef.value = undefined;

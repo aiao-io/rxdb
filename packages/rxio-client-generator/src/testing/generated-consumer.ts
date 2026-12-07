@@ -85,7 +85,7 @@ const renderRxDBStub = (sourceFiles: readonly SourceFile[], coreReexports: Reado
   // 插件基类 `extends EntityBase`：插件桩包要 import 得到它，核心桩包就必须导出它。
   const missing = [...coreReexports].filter(name => !imports.includes(name)).sort();
   const declarations = [...missing, ...imports].map(renderRxDBDeclaration);
-  return ["import type { Observable } from 'rxjs';", 'export interface rxio {}', ...declarations].join('\n');
+  return ["import type { Observable } from 'rxjs';", 'export interface RxDB {}', ...declarations].join('\n');
 };
 
 const renderPluginStub = (sourceFiles: readonly SourceFile[], stub: GeneratedConsumerPluginStub): string => {
