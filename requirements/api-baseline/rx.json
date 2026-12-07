@@ -1890,10 +1890,6 @@
         "kind": "value"
       },
       {
-        "name": "AiaoRX",
-        "kind": "both"
-      },
-      {
         "name": "RX_ANONYMOUS_SUBJECT",
         "kind": "value"
       },
@@ -1952,6 +1948,10 @@
       {
         "name": "RX_SYSTEM_SCHEMA_WATERMARK_PREFIX",
         "kind": "value"
+      },
+      {
+        "name": "RxDB",
+        "kind": "both"
       },
       {
         "name": "RxDBAdapterBase",

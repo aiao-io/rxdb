@@ -357,7 +357,7 @@ describe('PGlite system schema migration', () => {
     await expect(current.checkEntityConstraints([BootstrapVersionA])).resolves.toBeUndefined();
   });
 
-  it('AiaoRX.connect 自动升级磁盘旧库，旧 change 可切换分支并撤销', async () => {
+  it('RxDB.connect 自动升级磁盘旧库，旧 change 可切换分支并撤销', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'aiao-pglite-legacy-'));
     temporaryDirectories.add(dataDir);
     const dbName = `pglite-connect-migration-${++databaseIndex}`;

@@ -45,7 +45,7 @@ test('英文入门文档和核心与首批适配器包 README 的示例符合工
     declare function TodoList(): import('react').ReactElement;
   `
   );
-  write('database.ts', "export declare const database: import('@aiao/rx').AiaoRX;");
+  write('database.ts', "export declare const database: import('@aiao/rx').RxDB;");
   const complete = [
     ['README.md', 'root'],
     ['packages/rx/README.md', 'core'],

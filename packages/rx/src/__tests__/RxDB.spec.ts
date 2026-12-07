@@ -119,7 +119,7 @@ class ConnectInitBrokenEntity extends EntityBase {
 
 const { trackRxDB, trackSharedRxDB } = registerRxDBTeardown();
 
-describe('AiaoRX', () => {
+describe('RxDB', () => {
   let rxdbOptions: RxDBOptions;
   let rxdb: RxDB;
 
@@ -240,7 +240,7 @@ describe('AiaoRX', () => {
 
       expect(() => first.init()).not.toThrow();
       expect(() => second.init()).not.toThrow();
-      expect(() => new TestUser()).toThrow(/multiple RxDB instances/);
+      expect(() => new TestUser()).toThrow(/multiple AiaoRX instances/);
       first.entityManager.destroy();
       second.entityManager.destroy();
     });
@@ -292,8 +292,10 @@ describe('AiaoRX', () => {
       expect(first.repository.create).toHaveBeenNthCalledWith(1, entity);
       expect(first.repository.create).toHaveBeenNthCalledWith(2, freshEntity);
       expect(second.repository.create).not.toHaveBeenCalled();
-      expect(() => new RebindUser()).toThrow(/multiple RxDB instances/);
-      expect(() => RebindUser.findAll({ where: { combinator: 'and', rules: [] } })).toThrow(/multiple RxDB instances/);
+      expect(() => new RebindUser()).toThrow(/multiple AiaoRX instances/);
+      expect(() => RebindUser.findAll({ where: { combinator: 'and', rules: [] } })).toThrow(
+        /multiple AiaoRX instances/
+      );
       first.instance.entityManager.destroy();
       second.instance.entityManager.destroy();
     });
