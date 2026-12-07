@@ -20,7 +20,7 @@
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
 
   /* System colours */
-  --blue: #0a7cff;
+  --blue: #007aff;
   --blue-press: #0064d8;
   --red: #ff453a;
   --green: #30d158;
@@ -911,7 +911,7 @@ svg {
   border-radius: 9px;
   box-shadow: var(--shadow-pop);
   color: var(--txt);
-  font-size: 13.5px;
+  font-size: 13px;
   transform-origin: top left;
   animation: popIn 0.13s var(--e-out) both;
   overflow: hidden;
@@ -941,7 +941,7 @@ svg {
   border-radius: 9px;
   box-shadow: var(--shadow-pop);
   color: var(--txt);
-  font-size: 13.5px;
+  font-size: 13px;
   transform-origin: top left;
   animation: popIn 0.1s var(--e-out) both;
 }
@@ -1045,11 +1045,24 @@ svg {
 .mi:not(.dis):focus-visible .subarr {
   color: #fff;
 }
+/* 勾选标记：macOS 风格 —— 强调蓝、圆帽、平切 apex，悬停时变白；形状取自系统 NSMenuCheckmark。 */
 .mi .ck {
   width: 13px;
   margin-left: -2px;
   opacity: 0;
   flex: none;
+  color: var(--blue);
+}
+.mi .ck svg {
+  width: 11px;
+  height: 11px;
+}
+.mi.dis .ck {
+  color: var(--txt-3);
+}
+.mi:not(.dis):hover .ck,
+.mi:not(.dis):focus-visible .ck {
+  color: #fff;
 }
 .mi.on .ck {
   opacity: 1;
@@ -2173,33 +2186,34 @@ button.sw {
 /* ==========================================================================
    9. SHARED CHROME BITS
    ========================================================================== */
+/* Toast 与通知横幅同款材质：菜单栏下方右侧滑入；层级低于横幅栈（980），真通知来时横幅在上。 */
 #toast {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--dock-size) + 44px + var(--safe-area-bottom));
-  z-index: 1200;
-  transform: translate(-50%, 10px) scale(0.96);
+  position: fixed;
+  top: calc(var(--mb-bottom) + 10px);
+  right: 10px;
+  z-index: 970;
   opacity: 0;
+  transform: translateX(28px);
   pointer-events: none;
-  padding: 9px 17px;
-  border-radius: 12px;
-  font-size: 13px;
-  font-weight: 500;
+  max-width: min(344px, calc(100vw - 20px));
+  padding: 10px 12px;
+  border-radius: 16px;
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--txt);
-  background: var(--menu);
-  -webkit-backdrop-filter: blur(40px) var(--vib);
-  backdrop-filter: blur(40px) var(--vib);
-  border: 0.5px solid var(--menu-border);
-  box-shadow: var(--shadow-pop);
+  background: color-mix(in srgb, var(--win-2) 92%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+  border: 0.5px solid var(--glass-dock-edge);
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.35);
   transition:
-    opacity 0.22s var(--e-out),
-    transform 0.28s var(--e-spring);
-  max-width: 70vw;
-  text-align: center;
+    opacity 0.2s var(--e-out),
+    transform 0.24s var(--e-out);
+  text-align: left;
 }
 #toast.on {
   opacity: 1;
-  transform: translate(-50%, 0) scale(1);
+  transform: none;
 }
 
 #sleeper {
@@ -5822,7 +5836,7 @@ button.sw {
 .btn {
   height: 24px;
   padding: 0 13px;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 12.5px;
   font-weight: 500;
   display: inline-flex;
