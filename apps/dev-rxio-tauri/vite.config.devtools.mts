@@ -9,7 +9,7 @@ import { defineConfig } from 'vite';
  * @remarks
  * 主 app 走 `@angular/build:application`（单入口），而 `rxio-devtools` 窗口要加载第二份
  * Angular 入口（共享 panel）。这份配置用 `@analogjs/vite-plugin-angular` 单独把 `devtools.html`
- * 打成一份产物，与 `apps/rxdb-devtools-extension` 的 vite build 同构——只是没有 crx，
+ * 打成一份产物，与 `apps/rxio-devtools-extension` 的 vite build 同构——只是没有 crx，
  * 也没有 Chrome 的 `chrome.devtools.panels.create`（Tauri 没有这个 API，`devtools.html` 直接
  * 引导面板）。
  */

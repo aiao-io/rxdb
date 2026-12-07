@@ -138,9 +138,9 @@
         "{workspaceRoot}/modules/demo-i18n/*.ts",
         "{workspaceRoot}/packages/rxio-admin/src/i18n/**/*",
         "{workspaceRoot}/packages/rxio-model/src/messages.ts",
-        "{workspaceRoot}/apps/rxdb-admin-template-*/src/app/i18n/**/*",
+        "{workspaceRoot}/apps/rxio-admin-template-*/src/app/i18n/**/*",
         "{workspaceRoot}/benchmarks/src/i18n/messages.ts",
-        "{workspaceRoot}/modules/rxdb-devtools-panel/src/i18n/messages.ts",
+        "{workspaceRoot}/modules/rxio-devtools-panel/src/i18n/messages.ts",
         "{workspaceRoot}/packages/rxio-plugin-board/src/i18n/messages.ts"
       ],
       "options": {

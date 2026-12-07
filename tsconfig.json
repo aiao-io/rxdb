@@ -100,7 +100,7 @@
       "path": "./packages/rxio-plugin-storage"
     },
     {
-      "path": "./apps/rxdb-devtools-extension"
+      "path": "./apps/rxio-devtools-extension"
     },
     {
       "path": "./packages/rxio-adapter-sqlite-core"
@@ -175,10 +175,10 @@
       "path": "./packages/rxio-adapter-http"
     },
     {
-      "path": "./modules/rxdb-devtools-panel"
+      "path": "./modules/rxio-devtools-panel"
     },
     {
-      "path": "./apps/rxdb-devtools-extension-e2e"
+      "path": "./apps/rxio-devtools-extension-e2e"
     },
     {
       "path": "./modules/recipes-domain"
@@ -259,10 +259,10 @@
       "path": "./apps/dev-rxio-board"
     },
     {
-      "path": "./apps/rxdb-admin-template-react-e2e"
+      "path": "./apps/rxio-admin-template-react-e2e"
     },
     {
-      "path": "./apps/rxdb-admin-template-react"
+      "path": "./apps/rxio-admin-template-react"
     },
     {
       "path": "./packages/rxio-i18n"
@@ -298,16 +298,16 @@
       "path": "./apps/dev-rxio-p2p"
     },
     {
-      "path": "./apps/rxdb-admin-template-vue"
+      "path": "./apps/rxio-admin-template-vue"
     },
     {
-      "path": "./apps/rxdb-admin-template-angular"
+      "path": "./apps/rxio-admin-template-angular"
     },
     {
-      "path": "./apps/rxdb-admin-template-angular-e2e"
+      "path": "./apps/rxio-admin-template-angular-e2e"
     },
     {
-      "path": "./apps/rxdb-admin-template-vue-e2e"
+      "path": "./apps/rxio-admin-template-vue-e2e"
     }
   ]
 }

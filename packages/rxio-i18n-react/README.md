@@ -3,7 +3,7 @@
 Use an application-owned `I18n` runtime in React. If `runtime` uses database persistence, await `runtime.init()` before rendering the component tree. This workspace includes a runnable React example.
 
 ```sh
-pnpm nx serve rxdb-admin-template-react
+pnpm nx serve rxio-admin-template-react
 ```
 
 ```tsx

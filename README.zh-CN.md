@@ -240,14 +240,14 @@ pnpm nx serve dev-rxio-vue
 | 示例               | 启动方式                                                                                      |
 | ------------------ | --------------------------------------------------------------------------------------------- |
 | 单人任务看板       | `pnpm nx serve dev-rxio-board`                                                                |
-| Angular 后台模板   | `pnpm nx serve rxdb-admin-template-angular`                                                   |
-| React 后台模板     | `pnpm nx serve rxdb-admin-template-react`                                                     |
-| Vue 后台模板       | `pnpm nx serve rxdb-admin-template-vue`                                                       |
+| Angular 后台模板   | `pnpm nx serve rxio-admin-template-angular`                                                   |
+| React 后台模板     | `pnpm nx serve rxio-admin-template-react`                                                     |
+| Vue 后台模板       | `pnpm nx serve rxio-admin-template-vue`                                                       |
 | P2P 会话与文件共享 | `pnpm nx serve dev-rxio-p2p`，认证与本地服务配置见[应用说明](apps/dev-rxio-p2p/README.md)     |
 | HTTP 同步          | 分别运行 `pnpm nx serve dev-rxio-http-server` 与 `pnpm nx serve dev-rxio-http`                |
 | Supabase 同步      | `pnpm nx serve dev-rxio-supabase`，服务配置见[应用说明](apps/dev-rxio-supabase/README.md)     |
 | Electron / Tauri   | `pnpm nx serve dev-rxio-electron` / `pnpm nx serve dev-rxio-tauri`，宿主要求见对应应用 README |
-| 浏览器调试扩展     | `pnpm nx serve rxdb-devtools-extension`                                                       |
+| 浏览器调试扩展     | `pnpm nx serve rxio-devtools-extension`                                                       |
 | 文档站             | `pnpm nx serve website`                                                                       |
 
 ### 提交前检查

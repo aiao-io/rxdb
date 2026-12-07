@@ -29,7 +29,7 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 - **读授权按分区裁决。** 数据按授权边界分区（公开区、每个租户或团队一个区，需要时每人一个区）。区由服务端算（业务表的生成列），谁能读哪些区由 RLS 裁决。owner 确认权限是租户、团队、项目这类分区式的，且登录用户需要离线可用、可写的完整同步。
 - **授权与筛选分开。** 实体同步规则（`remote.filter()`）只在能读的区里挑行，客户端改规则扩大不了授权。
 - **正文由业务表裁决。** 分区日志只记哪个区的哪一行变了，不存行内容；正文在拉取时按调用者身份从业务表读，业务表的 RLS 与列权限照常生效。依据见 [US-033 的试验记录](../stories/core/US-033-bucket-log-spike.md)。
-- **权限沿用成员现有的六项权限。** 六项是 admin-template 协作模型的 `read / edit / comment / review / merge / manage`（`git show origin/admin-template:rxdb-admin-template/packages/collaboration/src/model.ts`）。行级策略直接读成员权限：read 对应 SELECT，edit 对应增删改。不引入 GitHub 式 read / write / maintain / admin 四级角色。
+- **权限沿用成员现有的六项权限。** 六项是 admin-template 协作模型的 `read / edit / comment / review / merge / manage`（`git show origin/admin-template:rxio-admin-template/packages/collaboration/src/model.ts`）。行级策略直接读成员权限：read 对应 SELECT，edit 对应增删改。不引入 GitHub 式 read / write / maintain / admin 四级角色。
 - **租户内分管理员与员工。** 管理员 = `read + edit + manage`，员工 = `read`，是权限集合的两个预设，不是固定角色。权限存在成员表，不放 JWT；写策略、远端变更历史的可见性与 `rxdb_caller_grants()` 出自同一个成员权限函数。员工看不到远端变更历史；员工能看到成本价，因为列权限按数据库角色授予，分不出员工与管理员（[US-234](../stories/adapter/US-234-supabase-tenant-member-permissions.md)）。
 - **本地按作用域判定只是快速失败。** 实体声明行的作用域与增删改所需的权限，越权在本地公开写入口当场拒绝，三端界面按行显隐；安全边界仍只在 RLS（[US-029](../stories/core/US-029-rbac-owner-role-permission.md)）。
 - **公开数据给 anon，不靠匿名账号。** 公开区对 anon 可读，未登录用户直接以 anon 身份同步；匿名登录只留给演示推送一类场景。
@@ -51,7 +51,7 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 ### 范围边界
 
 - **不做分支远程删除保护。** 平台和产品都没有远程删除分支的功能，有了再谈。
-- **Admin 现有协作链路不动。** 团队共享数据保持 `SyncType.None` + 提交交换 + 仅经 PR 合并（admin-template 分支 `rxdb-admin-template/requirements/decisions.md` 的 D-06、协作契约 C06）。
+- **Admin 现有协作链路不动。** 团队共享数据保持 `SyncType.None` + 提交交换 + 仅经 PR 合并（admin-template 分支 `rxio-admin-template/requirements/decisions.md` 的 D-06、协作契约 C06）。
 
 ## 目标
 

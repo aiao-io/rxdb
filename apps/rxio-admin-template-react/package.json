@@ -1,0 +1,28 @@
+{
+  "name": "@aiao/rxio-admin-template-react",
+  "version": "0.0.1",
+  "type": "module",
+  "dependencies": {
+    "@aiao/rxio": "workspace:*",
+    "@aiao/rxio-adapter-sqlite-wasm": "workspace:*",
+    "@aiao/rxio-admin": "workspace:*",
+    "@aiao/rxio-admin-react": "workspace:*",
+    "@aiao/rxio-devtools": "workspace:*",
+    "@aiao/rxio-i18n": "workspace:*",
+    "@aiao/rxio-i18n-react": "workspace:*",
+    "@aiao/rxio-model": "workspace:*",
+    "@aiao/rxio-model-react": "workspace:*",
+    "@aiao/rxio-plugin-history": "workspace:*",
+    "@aiao/rxio-plugin-search": "workspace:*",
+    "@aiao/rxio-plugin-search-react": "workspace:*",
+    "@aiao/rxio-react": "workspace:*",
+    "@aiao/rxio-test": "workspace:*",
+    "lucide-react": "^1.82.0",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "daisyui": "^5.8.3",
+    "tailwindcss": "^4.3.5"
+  }
+}

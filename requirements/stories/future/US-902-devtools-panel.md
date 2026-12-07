@@ -29,14 +29,14 @@ tags: [tooling, devtools]
 ## 技术笔记
 
 - 核心包 `@aiao/rxio-devtools`（版本见 `packages/rxio-devtools/package.json`）在本仓库 `packages/rxio-devtools/`，提供 `connector` / `sequence` / `serializer` 等运行时基础设施
-- 浏览器扩展工程在 `apps/rxdb-devtools-extension/`，技术栈：Chrome Extensions API（MV3）+ Angular + Tailwind / daisyUI；面板本体在私有源码库 `modules/rxdb-devtools-panel/`（见 [US-904](./US-904-devtools-native-storage-contract.md)）
+- 浏览器扩展工程在 `apps/rxio-devtools-extension/`，技术栈：Chrome Extensions API（MV3）+ Angular + Tailwind / daisyUI；面板本体在私有源码库 `modules/rxio-devtools-panel/`（见 [US-904](./US-904-devtools-native-storage-contract.md)）
 - 集成方式：宿主应用在建库后调用 `getDevToolsConnector().init(rxdb, getEntityMetadata)`（参考 `apps/dev-rxio-react/src/app/rxio/setup_rxio_sqlite-wasm.ts`）
 
 ## 实现文件
 
 - `packages/rxio-devtools/` — DevTools 运行时连接器与序列化层
-- `apps/rxdb-devtools-extension/` — Chrome DevTools 扩展工程
-- `modules/rxdb-devtools-panel/` — 共享面板（Angular，源码嵌入）
+- `apps/rxio-devtools-extension/` — Chrome DevTools 扩展工程
+- `modules/rxio-devtools-panel/` — 共享面板（Angular，源码嵌入）
 - `apps/dev-rxio-react/src/app/rxio/setup_rxio_sqlite-wasm.ts` — React 应用集成示例
 
 ## 参考

@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import type { DevToolsHostAccess, DevToolsHostAccessState } from '@modules/rxdb-devtools-panel';
+import type { DevToolsHostAccess, DevToolsHostAccessState } from '@modules/rxio-devtools-panel';
 
 /**
  * {@link DevToolsHostAccess} 的 Tauri 实现。

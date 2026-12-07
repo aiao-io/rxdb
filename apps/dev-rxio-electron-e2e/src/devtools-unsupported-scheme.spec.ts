@@ -30,7 +30,7 @@ import {
  * 带上权限再失败，才把原因唯一地钉在 scheme 上。
  *
  * ⚠️ 依赖 `electron-package-dir` 的产物。跑之前：
- *   pnpm nx run rxdb-devtools-extension:build-desktop-dev
+ *   pnpm nx run rxio-devtools-extension:build-desktop-dev
  *   pnpm nx run dev-rxio-electron:electron-package-dir
  */
 

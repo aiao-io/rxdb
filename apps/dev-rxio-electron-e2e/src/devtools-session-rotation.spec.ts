@@ -56,7 +56,7 @@ import {
  * 一起重建，恰好把三条全盖住。本文件第一条用例走的正是那条被盖住的路径。
  *
  * ⚠️ 依赖打包产物。跑之前：
- *   pnpm nx run rxdb-devtools-extension:build-desktop-dev
+ *   pnpm nx run rxio-devtools-extension:build-desktop-dev
  *   pnpm nx run dev-rxio-electron:electron-package-dir
  */
 

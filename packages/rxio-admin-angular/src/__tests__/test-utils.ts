@@ -28,7 +28,7 @@ export const menu: MenuNode<AdminIcon>[] = [
 
 // ───────────────────────── 宿主与挂载 ─────────────────────────
 
-/** {@link mount} 默认挂载的宿主：`AdminLayout` + `*rxdbAdminPage` 页面内容（刷新时重建）。 */
+/** {@link mount} 默认挂载的宿主：`AdminLayout` + `*rxioAdminPage` 页面内容（刷新时重建）。 */
 @Component({
   selector: 'rxio-admin-test-host',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,7 +43,7 @@ export const menu: MenuNode<AdminIcon>[] = [
       [navigating]="navigating()"
       [url]="url()"
     >
-      <p *rxdbAdminPage data-testid="page">页面内容</p>
+      <p *rxioAdminPage data-testid="page">页面内容</p>
     </rxio-admin-layout>
   `
 })

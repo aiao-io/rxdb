@@ -90,7 +90,7 @@ US-513 联产品、US-510 热路径优化、US-519 可选索引与 US-030 D 保�
 
 ### 批次 5：模型驱动后台首版（epic-010 已解锁）
 
-当前在 `apps/rxdb-admin-template-react` 孵化应用配置与扩展路径，范围见 [ADMIN 应用路线图](../apps/rxdb-admin-template-react/requirements/roadmap.md)。
+当前在 `apps/rxio-admin-template-react` 孵化应用配置与扩展路径，范围见 [ADMIN 应用路线图](../apps/rxio-admin-template-react/requirements/roadmap.md)。
 US-528 保留 Backlog；待明确发布产物、具体业务任务与试用者后，再验证仓外安装、样式 / WASM、CRUD 和重开闭环及真实接入增量。
 本轮不实施独立复制，workspace 模板代码量不能推导独立接入收益。
 

@@ -13,7 +13,7 @@
 | `@aiao/rxdb-client-generator`                       | `@aiao/rxio-client-generator`                       |
 | `@aiao/rxdb-test`                                   | `@aiao/rxio-test`                                   |
 
-旧包名不再发布新版本；`rxdb-devtools-panel`、`rxdb-devtools-extension`、`rxdb-admin-template-*` 保持原名。
+旧包名不再发布新版本。
 
 ## 哪些不变
 
@@ -30,6 +30,5 @@
    grep -rl "@aiao/rxdb" src | xargs sed -i '' 's/@aiao\/rxdb/@aiao\/rxio/g'
    ```
 
-   注意保留 `@aiao/rxdb-devtools-panel`、`@aiao/rxdb-devtools-extension` 与 `@aiao/rxdb-admin-template-*`（这三个包未改名）。
 
 3. 重新安装依赖并跑一次类型检查；API 名未变，业务代码无需其他改动。

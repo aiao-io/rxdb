@@ -30,7 +30,7 @@
           <span class="loading loading-spinner loading-lg" [attr.aria-label]="t('layout.loading')"></span>
         </div>
       }
-      <div class="admin-page" #page *rxdbAdminRemount="refreshKey()" data-testid="admin-page">
+      <div class="admin-page" #page *rxioAdminRemount="refreshKey()" data-testid="admin-page">
         <ng-content />
         @if (pageTemplate(); as pageContent) {
           <ng-container [ngTemplateOutlet]="pageContent.template" />

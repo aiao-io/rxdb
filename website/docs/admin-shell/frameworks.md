@@ -105,7 +105,7 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
 ```html
 <rxio-admin-layout [menu]="menu" [menuExtra]="extra" [navigating]="navigating()" [url]="url()">
   <svg [lucideIcon]="Database" [size]="16" brandIcon></svg>
-  <router-outlet *rxdbAdminPage />
+  <router-outlet *rxioAdminPage />
 </rxio-admin-layout>
 <ng-template #extra let-node><span class="badge badge-ghost badge-xs">0</span></ng-template>
 ```
@@ -122,14 +122,14 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
 | 外壳文案       | `useAdminText()`             | `useAdminText()`                    | `injectAdminText()`                           |
 | 布局           | `<AdminLayout>`              | `<AdminLayout>`                     | `<rxio-admin-layout>`                         |
 | 菜单图标类型   | `ReactNode`                  | `Component`                         | `AdminIcon`                                   |
-| 路由出口       | `children`                   | 默认插槽                            | 默认投影；刷新重建需 `*rxdbAdminPage`         |
+| 路由出口       | `children`                   | 默认插槽                            | 默认投影；刷新重建需 `*rxioAdminPage`         |
 | 品牌图标       | `brandIcon`                  | 插槽 `brand-icon`                   | 投影 `[brandIcon]`                            |
 | 菜单项附加内容 | `renderMenuExtra(node)`      | 插槽 `menu-extra`（`{ node }`）     | 输入 `menuExtra`（`TemplateRef`，`let-node`） |
 | 顶栏扩展       | `headerStart` / `headerEnd`  | 插槽 `header-start` / `header-end`  | 投影 `[headerStart]` / `[headerEnd]`          |
 
 ### 刷新 = 重挂载
 
-顶栏与页签右键的「刷新」要重新创建页面内容。React 与 Vue 在页面容器上用 `key`，路由出口随之重建。Angular 的 `<ng-content>` 投影内容归父视图所有，布局无法重建，所以要把页面内容放进 `*rxdbAdminPage`，由布局以模板方式实例化；不用该指令、直接投影内容时，刷新只重建 `.admin-page` 容器，投影内容本身不会被重建。
+顶栏与页签右键的「刷新」要重新创建页面内容。React 与 Vue 在页面容器上用 `key`，路由出口随之重建。Angular 的 `<ng-content>` 投影内容归父视图所有，布局无法重建，所以要把页面内容放进 `*rxioAdminPage`，由布局以模板方式实例化；不用该指令、直接投影内容时，刷新只重建 `.admin-page` 容器，投影内容本身不会被重建。
 
 ## 测试
 

@@ -35,7 +35,7 @@ import {
  * 拿到的拒绝就与「未声明 / 不支持」无关了——那样的绿证明不了这条 AC。
  *
  * ⚠️ 依赖打包产物。跑之前：
- *   pnpm nx run rxdb-devtools-extension:build-desktop-dev
+ *   pnpm nx run rxio-devtools-extension:build-desktop-dev
  *   pnpm nx run dev-rxio-electron:electron-package-dir
  */
 

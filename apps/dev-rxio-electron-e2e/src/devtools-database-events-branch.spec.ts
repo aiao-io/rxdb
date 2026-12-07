@@ -34,7 +34,7 @@ import {
  * **一个文件都不该有**——桌面后端下 OPFS/IndexedDB fallback 不该被创建，也不该被查询。
  *
  * ⚠️ 依赖打包产物。跑之前：
- *   pnpm nx run rxdb-devtools-extension:build-desktop-dev
+ *   pnpm nx run rxio-devtools-extension:build-desktop-dev
  *   pnpm nx run dev-rxio-electron:electron-package-dir
  */
 

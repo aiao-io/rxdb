@@ -1,4 +1,4 @@
-import { RXIO_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
+import { RXIO_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxio-devtools-panel/wire';
 import { invoke } from '@tauri-apps/api/core';
 import type { UnlistenFn } from '@tauri-apps/api/event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

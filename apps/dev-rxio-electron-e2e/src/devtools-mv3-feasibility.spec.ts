@@ -20,14 +20,14 @@ import { assertSandboxUsable, launchEnv } from './packaged-app';
  * 执行脚本 —— 两套调试通道并存只会互相干扰。这里只负责拉起进程、读结果、逐条判定。
  *
  * 与本目录其余套件的关系：其余套件测 `electron-builder --dir` 的打包产物，本套件不需要打包，
- * 只需要 `rxdb-devtools-extension:build` 的 `dist/`（已写进 `project.json` 的 `dependsOn`）。
+ * 只需要 `rxio-devtools-extension:build` 的 `dist/`（已写进 `project.json` 的 `dependsOn`）。
  */
 
 /** 探针脚本。删掉它与本文件，生产主进程一行都不用改 —— 阶段 A 要求 fixture 可整体删除。 */
 const PROBE = join(__dirname, '../../dev-rxio-electron/tools/devtools-mv3-probe.mjs');
 
-/** 扩展构建产物目录，与 `apps/rxdb-devtools-extension/vite.config.ts` 的 `outDir` 一致。 */
-const EXTENSION_DIST = join(__dirname, '../../rxdb-devtools-extension/dist');
+/** 扩展构建产物目录，与 `apps/rxio-devtools-extension/vite.config.ts` 的 `outDir` 一致。 */
+const EXTENSION_DIST = join(__dirname, '../../rxio-devtools-extension/dist');
 
 /** 单条 finding 的形状，与探针的 `record()` 一致。 */
 interface Finding {
@@ -101,7 +101,7 @@ test.describe('Electron 43 MV3 扩展可行性（US-904 阶段 A）', () => {
     // 缺产物必须是红：skip 会让门禁"报绿但什么都没验"。
     expect(
       existsSync(EXTENSION_DIST),
-      `找不到扩展构建产物：${EXTENSION_DIST}\n请先执行：pnpm nx build rxdb-devtools-extension`
+      `找不到扩展构建产物：${EXTENSION_DIST}\n请先执行：pnpm nx build rxio-devtools-extension`
     ).toBe(true);
 
     outputDir = mkdtempSync(join(tmpdir(), 'us904-phase-a-'));

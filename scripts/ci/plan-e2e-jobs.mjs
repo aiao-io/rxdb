@@ -34,7 +34,7 @@ export const DESKTOP_E2E_PROJECT = 'dev-rxio-electron-e2e';
  *
  * 分组依据是 main run 47043026314 的 `Run E2E` 实测耗时（秒）：
  *   light   http 150、board 102、supabase 83、devtools-extension 78、p2p 35，合计约 450s
- *   admin   rxdb-admin-template-angular 209、-react 231、-vue 202，合计约 640s
+ *   admin   rxio-admin-template-angular 209、-react 231、-vue 202，合计约 640s
  *   remote  supabase remote 548、p2p remote 226，合计约 770s，且只需拉起一次 Supabase 栈
  * angular 660、react 682、vue 582 与 electron 各自已接近 10 分钟，合并会拉长关键路径，保持独占。
  *
@@ -48,14 +48,14 @@ export const E2E_GROUPS = [
       'dev-rxio-http-e2e',
       'dev-rxio-board-e2e',
       'dev-rxio-supabase-e2e',
-      'rxdb-devtools-extension-e2e',
+      'rxio-devtools-extension-e2e',
       'dev-rxio-p2p-e2e'
     ]
   },
   {
     key: 'admin',
     target: 'e2e',
-    projects: ['rxdb-admin-template-angular-e2e', 'rxdb-admin-template-react-e2e', 'rxdb-admin-template-vue-e2e']
+    projects: ['rxio-admin-template-angular-e2e', 'rxio-admin-template-react-e2e', 'rxio-admin-template-vue-e2e']
   },
   {
     key: 'remote',
@@ -71,7 +71,7 @@ const shortName = project => project.replace(/^dev-rxio-/, '').replace(/-e2e$/, 
 
 /**
  * 组内各短名再剥掉共有的 `xxx-` 前缀：admin 组显示成 `angular, react, vue`，
- * 而不是三遍 `rxdb-admin-template-`。没有共有前缀时原样返回。
+ * 而不是三遍 `rxio-admin-template-`。没有共有前缀时原样返回。
  * @param {string[]} names
  * @returns {string[]}
  */

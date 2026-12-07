@@ -218,7 +218,7 @@ NX_DAEMON=false pnpm nx affected -t lint typecheck test test-memory test-browser
 - `packages/rxio-model-{angular,react,vue}/` — 组件文案改用核心目录
 - `apps/dev-rxio-{angular,react,vue}/` + 对应 e2e — 语言切换器与验收
 - 阶段 D：`apps/dev-rxio-http*`（目录分发演示）、`packages/rxio-devtools/`（检视协议与结构端口）、
-  `modules/rxdb-devtools-panel/`（i18n 面板）、
+  `modules/rxio-devtools-panel/`（i18n 面板）、
   `packages/rxio/` 的 `RxDBTabsGateway` 仅消费不修改
 
 ## References

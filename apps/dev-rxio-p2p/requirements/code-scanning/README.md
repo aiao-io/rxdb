@@ -121,7 +121,7 @@
 | CS-031 | `js/file-system-race`     | `apps/dev-rxio-electron-e2e/src/devtools-native-files-mutation.spec.ts:310` | Dismissed | 同 CS-029，见下方处置要点                    |
 | CS-030 | `js/file-system-race`     | `apps/dev-rxio-electron-e2e/src/devtools-restart-persistence.spec.ts:288`   | Dismissed | 同 CS-029                                    |
 | CS-029 | `js/file-system-race`     | `apps/dev-rxio-electron-e2e/src/devtools-native-files-mutation.spec.ts:291` | Dismissed | 写方 rename 原子提交，检查与读之间无竞争窗口 |
-| CS-028 | `js/missing-origin-check` | `apps/rxdb-devtools-extension-e2e/src/relay.spec.ts:39`                     | Dismissed | 中继用例自建的 postMessage 桩，非产品代码    |
+| CS-028 | `js/missing-origin-check` | `apps/rxio-devtools-extension-e2e/src/relay.spec.ts:39`                     | Dismissed | 中继用例自建的 postMessage 桩，非产品代码    |
 
 > 编号空缺（CS-001～002、CS-024～027、CS-032～038）不是编号滚动：用 `gh api repos/aiao-io/rxio/code-scanning/alerts/<n>/instances` 核对，
 > 它们只出现在 PR merge ref 上（如 PR #10 / #31 / #47 / #55 / #58 / #62 / #71），在 PR 内就被修掉，从未进入 `main`，所以没有归档条目。

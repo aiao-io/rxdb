@@ -13,9 +13,9 @@ import { DestroyRef, Directive, effect, ElementRef, inject, input, output, signa
  *   被折叠成没有变化，输入不会更新。每次原生 `cancel` / `close` 都让同步 effect 重新对账一次，
  *   于是原生已经关闭、而模型想要打开的对话框会被重新 `showModal()`。
  *
- * 用法：`<dialog [rxdbAdminModal]="open()" (closed)="close()">`。
+ * 用法：`<dialog [rxioAdminModal]="open()" (closed)="close()">`。
  */
-@Directive({ selector: 'dialog[rxdbAdminModal]' })
+@Directive({ selector: 'dialog[rxioAdminModal]' })
 export class AdminModalDirective {
   readonly #dialog = inject<ElementRef<HTMLDialogElement>>(ElementRef).nativeElement;
   /** 原生 `cancel` / `close` 的次数：同步 effect 依赖它，每次原生状态变化后都按最新的 `open` 重新对账。 */
@@ -24,7 +24,7 @@ export class AdminModalDirective {
   #cancel: Event | undefined;
 
   /** 是否以模态方式打开。 */
-  readonly open = input.required<boolean>({ alias: 'rxdbAdminModal' });
+  readonly open = input.required<boolean>({ alias: 'rxioAdminModal' });
 
   /** 对话框被原生关闭（Esc 或 `dialog.close()`）时触发。 */
   readonly closed = output<void>();

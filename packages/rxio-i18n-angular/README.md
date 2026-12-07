@@ -3,7 +3,7 @@
 Use an application-owned `I18n` runtime in Angular. If `runtime` uses database persistence, await `runtime.init()` before rendering the component tree. This workspace includes a runnable Angular example.
 
 ```sh
-pnpm nx serve rxdb-admin-template-angular
+pnpm nx serve rxio-admin-template-angular
 ```
 
 ```ts

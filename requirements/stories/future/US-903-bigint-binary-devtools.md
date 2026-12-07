@@ -83,7 +83,7 @@ type DevToolsBinaryValue = { $rxdb: 1; type: 'binary'; encoding: 'base64url'; va
 - `packages/rxio-devtools/src/serializer.ts` — 版本化 DevTools 值表示
 - `packages/rxio-devtools/src/connector.ts` — 文档、事件与冲突统一入口
 - `packages/rxio-devtools/src/__tests__/` — wire、脱敏与回归测试
-- `apps/rxdb-devtools-extension/` — 类型标签和 unsupported 状态展示
+- `apps/rxio-devtools-extension/` — 类型标签和 unsupported 状态展示
 
 ## References
 

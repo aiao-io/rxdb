@@ -105,7 +105,7 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
 ```html
 <rxio-admin-layout [menu]="menu" [menuExtra]="extra" [navigating]="navigating()" [url]="url()">
   <svg [lucideIcon]="Database" [size]="16" brandIcon></svg>
-  <router-outlet *rxdbAdminPage />
+  <router-outlet *rxioAdminPage />
 </rxio-admin-layout>
 <ng-template #extra let-node><span class="badge badge-ghost badge-xs">0</span></ng-template>
 ```
@@ -122,14 +122,14 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
 | Shell text          | `useAdminText()`               | `useAdminText()`                        | `injectAdminText()`                                         |
 | Layout              | `<AdminLayout>`                | `<AdminLayout>`                         | `<rxio-admin-layout>`                                       |
 | Menu icon type      | `ReactNode`                    | `Component`                             | `AdminIcon`                                                 |
-| Router outlet       | `children`                     | default slot                            | default projection; refresh/recreate needs `*rxdbAdminPage` |
+| Router outlet       | `children`                     | default slot                            | default projection; refresh/recreate needs `*rxioAdminPage` |
 | Brand icon          | `brandIcon`                    | `brand-icon` slot                       | `[brandIcon]` projection                                    |
 | Menu item extra     | `renderMenuExtra(node)`        | `menu-extra` slot (`{ node }`)          | `menuExtra` input (`TemplateRef`, `let-node`)               |
 | Top bar extensions  | `headerStart` / `headerEnd`    | `header-start` / `header-end` slots     | `[headerStart]` / `[headerEnd]` projections                 |
 
 ### Refresh = remount
 
-"Refresh" in the top bar and tab context menu must recreate the page content. React and Vue put a `key` on the page container, and the router outlet rebuilds with it. Angular's `<ng-content>` projection belongs to the parent view, so the layout cannot rebuild it — put the page content in `*rxdbAdminPage` so the layout instantiates it as a template; without that directive, refresh only rebuilds the `.admin-page` container and the projected content itself is not rebuilt.
+"Refresh" in the top bar and tab context menu must recreate the page content. React and Vue put a `key` on the page container, and the router outlet rebuilds with it. Angular's `<ng-content>` projection belongs to the parent view, so the layout cannot rebuild it — put the page content in `*rxioAdminPage` so the layout instantiates it as a template; without that directive, refresh only rebuilds the `.admin-page` container and the projected content itself is not rebuilt.
 
 ## Testing
 

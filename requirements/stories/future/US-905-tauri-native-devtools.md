@@ -31,7 +31,7 @@ INVEST 检查清单:
 ## 作为/我想要/以便
 
 **作为** 使用 Aiao 构建 Tauri 桌面应用的开发者
-**我想要** 在开发态打开与 `rxdb-devtools-extension` 同源的 rxio 调试面板，检查 Tauri SQLite、实时事件、
+**我想要** 在开发态打开与 `rxio-devtools-extension` 同源的 rxio 调试面板，检查 Tauri SQLite、实时事件、
 storage metadata 与应用作用域内的原生文件
 **以便** 在不依赖 Chrome 扩展的前提下，使用一致的界面和诊断语义定位数据库记录、文件索引与文件本体之间的问题
 
@@ -224,7 +224,7 @@ release 产物静态不含；`devtools-release-isolation.spec.ts` 已钉住三�
 - 主 WebView 是唯一 rxio connector 与 provider owner；调试窗口不持有数据库连接与文件根句柄
   或业务 service 实例。provider 只通过 US-210 / US-505 的窄 host 接缝工作，不暴露通用 SQL/filesystem command。
 - session 只做关联，不做授权；capability、descriptor 和 mutation policy 在 connector 与 Rust/host 两侧重复校验。
-- 共享面板固定消费 US-904 阶段 C 的 `modules/rxdb-devtools-panel/`：同 `modules/` 其余成员，经 tsconfig paths
+- 共享面板固定消费 US-904 阶段 C 的 `modules/rxio-devtools-panel/`：同 `modules/` 其余成员，经 tsconfig paths
   以源码嵌入接入（该 library 不进 pnpm workspace），依赖关系由 Nx 项目图记录，**不复制源码**。
 - v2 的 ID、在途/总预算、transfer 时限、session 轮换、base64、safe integer、分页上限、snapshot deadline
   与穷举错误全部继承 US-904 阶段 B；Tauri 不放宽限制，也不在本文件复述这些数值。

@@ -193,13 +193,13 @@ adapter.changeFeedEnabled; // 开关的**意图**位，不是「此刻通没通�
 ## 用 DevTools 扩展看本地那一侧
 
 「协议流量」页签上的两张表只讲得清**网线**上的事。行缓存里最后存下了什么、事件流按什么顺序发出来，
-得换一件工具：[`apps/rxdb-devtools-extension`](../rxdb-devtools-extension/README.md)。
+得换一件工具：[`apps/rxio-devtools-extension`](../rxio-devtools-extension/README.md)。
 
 本 app 已装好 `@aiao/rxio-devtools` 连接器（`setup_rxio_http.ts`），**无需任何查询串开关**，
 `nx serve` 与 e2e 跑的构建产物两种形态下都在。
 
 ```bash
-pnpm nx build rxdb-devtools-extension    # 产物在 apps/rxdb-devtools-extension/dist/
+pnpm nx build rxio-devtools-extension    # 产物在 apps/rxio-devtools-extension/dist/
 ```
 
 Chrome 打开 `chrome://extensions` → 开发者模式 → 「加载已解压的扩展程序」选上面那个 `dist/`，

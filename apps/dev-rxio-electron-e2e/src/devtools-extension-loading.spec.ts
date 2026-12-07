@@ -18,7 +18,7 @@ import { EXTENSION_DIST, launchEnv, resolveExecutable } from './packaged-app';
  *
  * ⚠️ 待联网验证：本套件依赖 `electron-package-dir` 的产物（electron-builder 需下载依赖），
  * 无网环境跑不到。跑之前先执行：
- *   pnpm nx build rxdb-devtools-extension
+ *   pnpm nx build rxio-devtools-extension
  *   pnpm nx run dev-rxio-electron:electron-package-dir
  */
 
@@ -45,7 +45,7 @@ test.describe('devtools 扩展开发态加载（US-904 阶段 D AC#45）', () =>
   test.beforeAll(() => {
     expect(
       existsSync(EXTENSION_DIST),
-      `缺扩展构建产物：${EXTENSION_DIST}。先 pnpm nx build rxdb-devtools-extension`
+      `缺扩展构建产物：${EXTENSION_DIST}。先 pnpm nx build rxio-devtools-extension`
     ).toBe(true);
     expect(existsSync(resolveExecutable()), '缺打包产物。先 pnpm nx run dev-rxio-electron:electron-package-dir').toBe(
       true

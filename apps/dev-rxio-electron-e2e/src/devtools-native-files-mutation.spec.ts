@@ -32,7 +32,7 @@ import {
  * 的实现下同样会绿。
  *
  * ⚠️ 依赖打包产物。跑之前：
- *   pnpm nx run rxdb-devtools-extension:build-desktop-dev
+ *   pnpm nx run rxio-devtools-extension:build-desktop-dev
  *   pnpm nx run dev-rxio-electron:electron-package-dir
  */
 

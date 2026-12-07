@@ -309,7 +309,7 @@ const selectRxdbTab = async devTools => {
 const relayScript = tabId => `(() => {
   window.__relay = { msgs: [], error: null };
   try {
-    const port = chrome.runtime.connect({ name: 'rxdb-devtools-panel' });
+    const port = chrome.runtime.connect({ name: 'rxio-devtools-panel' });
     window.__relayPort = port;
     port.onMessage.addListener(message => window.__relay.msgs.push({ type: message && message.type }));
     port.postMessage({ source: '@aiao/rxio-devtools', direction: 'devtools-to-page', type: 'INIT',

@@ -7,7 +7,7 @@ The package owns state and contracts. Framework packages render the shell and co
 ## Run a template from the workspace
 
 ```bash
-pnpm nx serve rxdb-admin-template-react
+pnpm nx serve rxio-admin-template-react
 ```
 
 ## Create the shared runtime

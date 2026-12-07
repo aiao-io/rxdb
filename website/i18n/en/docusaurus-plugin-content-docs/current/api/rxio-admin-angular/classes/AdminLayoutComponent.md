@@ -12,7 +12,7 @@ Defined in: [rxio-admin-angular/src/layout/admin-layout.component.ts:73](https:/
 模板上下文是菜单节点（`let-node`）。
 
 **刷新 = 重挂载**：React 以 `key={refreshKey}` 重建内容区；Angular 无法重建 `<ng-content>` 投影的内容，
-所以把页面内容放进 `*rxdbAdminPage`（[AdminPageDirective](/api/rxio-admin-angular/classes/AdminPageDirective.md)）后，`shell.ui.refresh()` 会销毁并重建该模板实例。
+所以把页面内容放进 `*rxioAdminPage`（[AdminPageDirective](/api/rxio-admin-angular/classes/AdminPageDirective.md)）后，`shell.ui.refresh()` 会销毁并重建该模板实例。
 直接投影内容（不用该指令）时，刷新只重建 `.admin-page` 容器，**投影内容本身不会被重建**。
 
 ## Example
@@ -20,7 +20,7 @@ Defined in: [rxio-admin-angular/src/layout/admin-layout.component.ts:73](https:/
 ```html
 <rxio-admin-layout [menu]="menu" [navigating]="navigating()" [url]="url()">
   <svg [lucideIcon]="Database" brandIcon></svg>
-  <router-outlet *rxdbAdminPage />
+  <router-outlet *rxioAdminPage />
 </rxio-admin-layout>
 ```
 
@@ -136,7 +136,7 @@ protected readonly refreshKey: Signal<number>;
 
 Defined in: [rxio-admin-angular/src/layout/admin-layout.component.ts:92](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/admin-layout.component.ts#L92)
 
-刷新计数：变化时重建页面容器与 `*rxdbAdminPage` 模板实例。
+刷新计数：变化时重建页面容器与 `*rxioAdminPage` 模板实例。
 
 ---
 

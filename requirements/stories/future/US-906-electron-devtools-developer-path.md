@@ -32,7 +32,7 @@ INVEST 检查清单:
 | 开发者的做法                                                         | inspected page          | 结果                                                           |
 | -------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------- |
 | 跑打包产物（`electron-package-dir` 的 `--dir` 产物）                 | `app://-/index.html`    | 面板恒停在「当前页面不支持扩展注入」                           |
-| 跑 `nx serve dev-rxio-electron` + `nx dev dev-rxio-electron --serve` | `http://localhost:4120` | 协议对了，但 `nx build rxdb-devtools-extension` 的产物注不进去 |
+| 跑 `nx serve dev-rxio-electron` + `nx dev dev-rxio-electron --serve` | `http://localhost:4120` | 协议对了，但 `nx build rxio-devtools-extension` 的产物注不进去 |
 
 两条路的原因各不相同，都已在 US-904 阶段 D 实测确认：
 
@@ -66,7 +66,7 @@ INVEST 检查清单:
 | 2   | AC#1 的变体已构建；`nx serve dev-rxio-electron` 已起在 4120 | 按文档启动 `nx dev dev-rxio-electron`，打开 DevTools 的 rxio 面板 | 面板进入 `granted`、四段 relay 握手完成，Database 页读到真实实体行；证据全程经过真实 extension/renderer/preload/main/host，无 mock 替代（人按文档手跑一遍的确认已移出承诺范围，见下方证据链） | ✅   |
 | 3   | AC#1 的变体已存在                                           | 跑 `nx e2e dev-rxio-electron-e2e`                                 | `devtools-restart-persistence.spec.ts` 不再在测试内改写 manifest（`devtoolsExtensionCopy()` 收敛为指向 dev 变体或删除），全套 e2e 仍全绿                                                      | ✅   |
 | 4   | 跑打包产物（`app://` 入口），DevTools 打开 rxio 面板        | 观察面板                                                          | 面板说明**原因**（当前页面协议不在扩展可注入的 scheme 集内），而非只给结论；状态仍为 `unsupported`，`permissionPatternForUrl('app://…')` 仍返回 `null`                                        | ✅   |
-| 5   | 仓库文档                                                    | 读 `apps/rxdb-devtools-extension/README.md`                       | 写明桌面端调试的唯一成立形态、四个 env 开关的含义，以及打包态为什么不行（上面两条实测约束）                                                                                                   | ✅   |
+| 5   | 仓库文档                                                    | 读 `apps/rxio-devtools-extension/README.md`                       | 写明桌面端调试的唯一成立形态、四个 env 开关的含义，以及打包态为什么不行（上面两条实测约束）                                                                                                   | ✅   |
 | 6   | production 模式（不设 `DEV_RXIO_DEVTOOLS*` 任何 env）       | 启动打包产物                                                      | 一个扩展都不加载，产物内无扩展源码与加载路径（`devtools-extension-loading.spec.ts` 现有断言不得回退）                                                                                         | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
@@ -82,7 +82,7 @@ INVEST 检查清单:
 | 1   | `manifest.config.ts` 抽出 `createManifest(variant)`，默认导出改为按 vite mode 分支的 `ManifestV3Fn`；`build-desktop-dev` 出 `dist-desktop-dev/`（不打 zip——那份产物带着只对本机 localhost 成立的权限，落进 `release/` 会长得像可分发物）。**产物实测对照**：两份 `manifest.json` 的 `diff` 恰好只多 `host_permissions: ["http://localhost/*"]` 三行，发布产物的 `web_accessible_resources` 仍是 crxjs 默认的 `http://*/*` + `https://*/*` |
 | 3   | `devtoolsExtensionCopy()` 整个删除，`resolveDesktopDevExtension()` 指向同一份 `dist-desktop-dev/`；`attachPanel`/`readPanel` 抽到 `devtools-panel-driver.ts` 供多 spec 复用。复跑 `nx e2e dev-rxio-electron-e2e` 覆盖全部 `devtools-*` spec                                                                                                                                                                                               |
 | 4   | `devtools-unsupported-scheme.spec.ts`：打包产物**不带** `--serve`（renderer 走 `app://-/index.html`），故意加载**带** host permission 的 dev 变体——带上权限再失败，才把原因唯一地钉在 scheme 上。三半断言：状态仍 `unsupported`、正文列出 http/https/file/ftp、正文不含 `Electron`/`Tauri`                                                                                                                                                |
-| 5   | `apps/rxdb-devtools-extension/README.md` 重写：架构一节改到现状（`content/` 只剩 bridge、v2 宽外层严内层协商），新增「桌面端（Electron）调试」一节                                                                                                                                                                                                                                                                                        |
+| 5   | `apps/rxio-devtools-extension/README.md` 重写：架构一节改到现状（`content/` 只剩 bridge、v2 宽外层严内层协商），新增「桌面端（Electron）调试」一节                                                                                                                                                                                                                                                                                        |
 | 6   | `devtools-extension-loading.spec.ts` 两条断言未改动、仍绿                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ### 判别力实测（负对照）
@@ -151,11 +151,11 @@ AC#2 判据里的每一项都在这条链上得证。
 
 ## 实现文件
 
-- `apps/rxdb-devtools-extension/manifest.config.ts` — dev 变体分支（生产分支不动）
-- `apps/rxdb-devtools-extension/project.json` — dev 变体构建目标
-- `apps/rxdb-devtools-extension/src/manifest.config.spec.ts` — 正负契约（现有两条负断言保留，新增变体正断言）
-- `apps/rxdb-devtools-extension/README.md` — 桌面端调试流程
-- `modules/rxdb-devtools-panel/src/components/connection-guard.component.ts` — `unsupported` 分支文案
+- `apps/rxio-devtools-extension/manifest.config.ts` — dev 变体分支（生产分支不动）
+- `apps/rxio-devtools-extension/project.json` — dev 变体构建目标
+- `apps/rxio-devtools-extension/src/manifest.config.spec.ts` — 正负契约（现有两条负断言保留，新增变体正断言）
+- `apps/rxio-devtools-extension/README.md` — 桌面端调试流程
+- `modules/rxio-devtools-panel/src/components/connection-guard.component.ts` — `unsupported` 分支文案
 - `apps/dev-rxio-electron-e2e/src/devtools-restart-persistence.spec.ts` — `devtoolsExtensionCopy()` 收敛
 
 ## References

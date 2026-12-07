@@ -1,0 +1,25 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "implicitDependencies": ["rxio-admin-template-vue", "rxio-admin-template-react-e2e"],
+  "name": "rxio-admin-template-vue-e2e",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "e2e": {
+      "dependsOn": ["rxio-admin-template-vue:build"],
+      "inputs": ["default", "^production", "{workspaceRoot}/apps/rxio-admin-template-react-e2e/src/**/*"],
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/rxio-admin-template-vue-e2e",
+        "command": "playwright test --config e2e.config.ts"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/rxio-admin-template-vue-e2e",
+        "command": "eslint . --max-warnings=0"
+      }
+    }
+  }
+}

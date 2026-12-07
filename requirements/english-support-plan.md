@@ -57,7 +57,7 @@ Storage、OPFS 和 History 共用文件与历史文案目录。文件列表在�
 可重复执行的验收命令如下。
 
 ```bash
-pnpm nx run-many -t e2e -p rxdb-admin-template-angular-e2e,rxdb-admin-template-react-e2e,rxdb-admin-template-vue-e2e --parallel=1 -- --grep=英文浏览器 --workers=1
+pnpm nx run-many -t e2e -p rxio-admin-template-angular-e2e,rxio-admin-template-react-e2e,rxio-admin-template-vue-e2e --parallel=1 -- --grep=英文浏览器 --workers=1
 pnpm nx run-many -t e2e -p dev-rxio-angular-e2e,dev-rxio-react-e2e,dev-rxio-vue-e2e --parallel=1 -- --grep=英文浏览器 --workers=1
 pnpm nx run-many -t e2e -p dev-rxio-angular-e2e,dev-rxio-react-e2e,dev-rxio-vue-e2e --parallel=1 --grep='Workspace 草稿恢复|/workspace 能打开' --workers=1
 pnpm nx run-many -t e2e -p dev-rxio-angular-e2e,dev-rxio-react-e2e,dev-rxio-vue-e2e --parallel=1 --grep='英文浏览器|Storage Page|OPFS Page|/workspace 能打开|storage 行内重命名' --workers=1
@@ -103,8 +103,8 @@ pnpm test-all
 
 | 缺口                         | 当前证据                                                                                                                                        | 影响                                        |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Admin 模板默认语言固定中文   | `apps/rxdb-admin-template-{react,angular,vue}/src/app/i18n/workbench-i18n.ts` 中 `defaultLocale`、`deviceLocale` 和 `locale` 均固定为 `zh-Hans` | 英文浏览器首次打开仍可能看到中文            |
-| 工作台跟随系统时固定回退中文 | `apps/rxdb-admin-template-{react,angular,vue}/src/app/shell/workbench-shell.ts`                                                                 | 系统语言无法影响工作台                      |
+| Admin 模板默认语言固定中文   | `apps/rxio-admin-template-{react,angular,vue}/src/app/i18n/workbench-i18n.ts` 中 `defaultLocale`、`deviceLocale` 和 `locale` 均固定为 `zh-Hans` | 英文浏览器首次打开仍可能看到中文            |
+| 工作台跟随系统时固定回退中文 | `apps/rxio-admin-template-{react,angular,vue}/src/app/shell/workbench-shell.ts`                                                                 | 系统语言无法影响工作台                      |
 | Admin 公共 runtime 固定中文  | `packages/rxio-admin/src/i18n/index.ts` 的 `createAdminI18n()` 固定使用 `zh-Hans`                                                               | 下游应用复用 Admin 包时无法自然跟随英文环境 |
 | GitHub 公共入口主要使用中文  | `README.md`、`CONTRIBUTING.md`、`.github/ISSUE_TEMPLATE/`、`.github/PULL_REQUEST_TEMPLATE.md`                                                   | 英文作者在进入项目和贡献前遇到语言门槛      |
 | 官网只配置 `zh-Hans`         | `website/docusaurus.config.ts` 的 `i18n.locales` 只有 `zh-Hans`                                                                                 | 英文作者无法获得完整的官方文档入口          |
@@ -113,7 +113,7 @@ pnpm test-all
 
 | 缺口                                   | 重点范围                                                                                                                                   | 影响                                   |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
-| 日期时间格式固定 `zh-CN`               | `packages/utils/src/file/index.ts`、`apps/dev-rxio-{react,vue,angular}`、`modules/rxdb-devtools-panel`                                     | 英文文案与中文日期混排                 |
+| 日期时间格式固定 `zh-CN`               | `packages/utils/src/file/index.ts`、`apps/dev-rxio-{react,vue,angular}`、`modules/rxio-devtools-panel`                                     | 英文文案与中文日期混排                 |
 | 数字、排序和组件 locale 仍有中文固定值 | 开发演示中的 file sorter、AG Grid 和相关页面                                                                                               | 英文环境下排序和格式化不一致           |
 | 公共 TSDoc 大量中文                    | `packages/*` 公共导出和 API 注释                                                                                                           | 自动生成的 API 文档无法服务英文作者    |
 | 核心错误信息大量中文                   | `packages/rxio/src/RxDB.ts`、`packages/rxio/src/entity/entity-value.utils.ts`、`packages/rxio/src/repository/QueryManager.ts` 及部分适配器 | 英文作者排查问题时缺少稳定英文诊断信息 |
@@ -228,12 +228,12 @@ Issue 和 PR 模板改为英文，表单字段保持现有信息密度。模板�
 
 #### 文件范围
 
-- `apps/rxdb-admin-template-react/src/app/i18n/workbench-i18n.ts`
-- `apps/rxdb-admin-template-react/src/app/shell/workbench-shell.ts`
-- `apps/rxdb-admin-template-angular/src/app/i18n/workbench-i18n.ts`
-- `apps/rxdb-admin-template-angular/src/app/shell/workbench-shell.ts`
-- `apps/rxdb-admin-template-vue/src/app/i18n/workbench-i18n.ts`
-- `apps/rxdb-admin-template-vue/src/app/shell/workbench-shell.ts`
+- `apps/rxio-admin-template-react/src/app/i18n/workbench-i18n.ts`
+- `apps/rxio-admin-template-react/src/app/shell/workbench-shell.ts`
+- `apps/rxio-admin-template-angular/src/app/i18n/workbench-i18n.ts`
+- `apps/rxio-admin-template-angular/src/app/shell/workbench-shell.ts`
+- `apps/rxio-admin-template-vue/src/app/i18n/workbench-i18n.ts`
+- `apps/rxio-admin-template-vue/src/app/shell/workbench-shell.ts`
 - `packages/rxio-admin/src/i18n/index.ts`
 - 三端 Admin 模板对应的 i18n、页面标题、meta 和语言偏好测试
 
@@ -273,7 +273,7 @@ Issue 和 PR 模板改为英文，表单字段保持现有信息密度。模板�
 - `apps/dev-rxio-angular/src/app/pages/storage/components/storage-file-list.component.ts`
 - `apps/dev-rxio-angular/src/app/pages/workspace/workspace.page.ts`
 - `apps/dev-rxio-angular/src/app/pages/opfs/components/opfs-file-list.component.ts`
-- `modules/rxdb-devtools-panel/src/pages/opfs-page.utils.ts`
+- `modules/rxio-devtools-panel/src/pages/opfs-page.utils.ts`
 - 三端开发应用中的 file sorter、AG Grid 和其他固定组件 locale
 
 #### 实施内容

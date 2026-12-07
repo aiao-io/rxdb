@@ -7,25 +7,25 @@ description: Source baseline, dependencies, style entry points, and the pending 
 
 # Integration cost log: React Admin app template
 
-The integration vehicle is [rxdb-admin-template-react](https://github.com/aiao-io/rxio/tree/main/apps/rxdb-admin-template-react).
+The integration vehicle is [rxio-admin-template-react](https://github.com/aiao-io/rxio/tree/main/apps/rxio-admin-template-react).
 The template is currently incubating inside the Nx workspace and provides a default asset scenario, model-driven pages, search, the admin shell, and backup/restore.
-See its [README](https://github.com/aiao-io/rxio/blob/main/apps/rxdb-admin-template-react/README.md) for the app scope and acceptance entry points.
+See its [README](https://github.com/aiao-io/rxio/blob/main/apps/rxio-admin-template-react/README.md) for the app scope and acceptance entry points.
 
 This document records the code and engineering baseline of the existing template. The actual new business code, developer integration time, out-of-repo install of the published artifacts, and independent re-assembly by a trier are still to be validated,
 corresponding to AC#1–#3 of [US-528](https://github.com/aiao-io/rxio/blob/main/requirements/stories/domain/US-528-admin-consumer-example.md).
 
 ## Closed-loop scope and evidence
 
-[`ENTITIES`](https://github.com/aiao-io/rxio/blob/main/apps/rxdb-admin-template-react/src/app/entities/asset-entities.ts)
+[`ENTITIES`](https://github.com/aiao-io/rxio/blob/main/apps/rxio-admin-template-react/src/app/entities/asset-entities.ts)
 registers asset categories, assets, and maintenance records. The model UI provides lists, details, forms, validation, and query filters; the app additionally wires navigation, full-text search, and backup/restore.
-[`createWorkbenchDatabase`](https://github.com/aiao-io/rxio/blob/main/apps/rxdb-admin-template-react/src/app/rxio/setup_rxio.ts)
+[`createWorkbenchDatabase`](https://github.com/aiao-io/rxio/blob/main/apps/rxio-admin-template-react/src/app/rxio/setup_rxio.ts)
 uses sqlite-wasm on the main thread with IndexedDB to satisfy the current search and backup combination.
 
-The in-repo browser closed loop is covered by `rxdb-admin-template-react-e2e`:
+The in-repo browser closed loop is covered by `rxio-admin-template-react-e2e`:
 
 ```bash
-pnpm nx run rxdb-admin-template-react:build
-pnpm nx run rxdb-admin-template-react-e2e:e2e --workers=2
+pnpm nx run rxio-admin-template-react:build
+pnpm nx run rxio-admin-template-react-e2e:e2e --workers=2
 ```
 
 These commands validate the template wiring through workspace sources and in-repo dependencies; they do not prove the published tarballs install and run outside the repo.
@@ -33,7 +33,7 @@ The current app batch does not implement independent replication, nor does it su
 
 ## Current dependency entry points
 
-The direct dependencies are as listed in the template [package.json](https://github.com/aiao-io/rxio/blob/main/apps/rxdb-admin-template-react/package.json):
+The direct dependencies are as listed in the template [package.json](https://github.com/aiao-io/rxio/blob/main/apps/rxio-admin-template-react/package.json):
 
 | Package                                                       | Role in the template                                          |
 | ------------------------------------------------------------- | ------------------------------------------------------------- |
@@ -83,7 +83,7 @@ Re-verify the current source count at the repository root:
 python3 - <<'PY'
 from pathlib import Path
 
-root = Path('apps/rxdb-admin-template-react')
+root = Path('apps/rxio-admin-template-react')
 total = 0
 for source in sorted((root / 'src').rglob('*')):
     if not source.is_file() or '.spec.' in source.name or '.test.' in source.name:
@@ -100,7 +100,7 @@ The actual business integration cost still requires recording changed files, inc
 
 ## Style entry points
 
-The template [styles.css](https://github.com/aiao-io/rxio/blob/main/apps/rxdb-admin-template-react/src/styles.css)
+The template [styles.css](https://github.com/aiao-io/rxio/blob/main/apps/rxio-admin-template-react/src/styles.css)
 uses the following entries and then declares the available themes through the daisyUI plugin:
 
 ```css

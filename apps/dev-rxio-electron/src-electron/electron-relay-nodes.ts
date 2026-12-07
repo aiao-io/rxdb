@@ -6,7 +6,7 @@ import type { FakeRelayNode, JsonDriverNodeFactory, JsonDriverNodes } from '@aia
  * @remarks
  * Electron 的四段中继与 Chrome 是**同一份** unpacked MV3 扩展（panel → background → content →
  * connector），那个扩展的 background/content 真实逻辑（`createBackgroundController` +
- * `bridge-core`）已经由 `apps/rxdb-devtools-extension/src/testing/chrome-conformance.spec.ts`
+ * `bridge-core`）已经由 `apps/rxio-devtools-extension/src/testing/chrome-conformance.spec.ts`
  * 在同一份 suite 上关闭。Electron 特有的 `renderer connector → preload → main/host` 是
  * **请求/应答信道**（connector 的 `files` provider 往主进程发 `file.*` 请求），不是帧中继——
  * 它由 AC#50 的主进程 host 单测与 AC#52 的真实 E2E 关闭，不进这份 conformance 的射程。

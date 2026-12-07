@@ -1161,7 +1161,7 @@ importers:
 
   apps/dev-rxio-vue-e2e: {}
 
-  apps/rxdb-admin-template-angular:
+  apps/rxio-admin-template-angular:
     dependencies:
       '@aiao/rxio':
         specifier: workspace:*
@@ -1237,9 +1237,9 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
 
-  apps/rxdb-admin-template-angular-e2e: {}
+  apps/rxio-admin-template-angular-e2e: {}
 
-  apps/rxdb-admin-template-react:
+  apps/rxio-admin-template-react:
     dependencies:
       '@aiao/rxio':
         specifier: workspace:*
@@ -1300,9 +1300,9 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
 
-  apps/rxdb-admin-template-react-e2e: {}
+  apps/rxio-admin-template-react-e2e: {}
 
-  apps/rxdb-admin-template-vue:
+  apps/rxio-admin-template-vue:
     dependencies:
       '@aiao/rxio':
         specifier: workspace:*
@@ -1372,9 +1372,9 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
 
-  apps/rxdb-admin-template-vue-e2e: {}
+  apps/rxio-admin-template-vue-e2e: {}
 
-  apps/rxdb-devtools-extension:
+  apps/rxio-devtools-extension:
     dependencies:
       '@aiao/rxio-devtools':
         specifier: workspace:*
@@ -1435,7 +1435,7 @@ importers:
         specifier: ^1.2.4
         version: 1.2.4(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  apps/rxdb-devtools-extension-e2e: {}
+  apps/rxio-devtools-extension-e2e: {}
 
   benchmarks:
     dependencies:

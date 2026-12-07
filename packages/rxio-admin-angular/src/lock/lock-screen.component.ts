@@ -108,7 +108,7 @@ export class AdminLockFormComponent {
     <dialog
       class="admin-lock"
       [attr.aria-label]="t('lock.title')"
-      [rxdbAdminModal]="locked()"
+      [rxioAdminModal]="locked()"
       (cancel)="$event.preventDefault()"
       data-testid="admin-lock"
     >

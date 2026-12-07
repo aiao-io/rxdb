@@ -1,12 +1,12 @@
 import { Injectable, OnDestroy, signal } from '@angular/core';
-import type { DevToolsTransport } from '@modules/rxdb-devtools-panel';
+import type { DevToolsTransport } from '@modules/rxio-devtools-panel';
 import {
   isDevToolsMessage,
   logger,
   RXIO_DEVTOOLS_MESSAGE,
   type DevToolsMessage,
   type ExtensionMessageType
-} from '@modules/rxdb-devtools-panel/wire';
+} from '@modules/rxio-devtools-panel/wire';
 import { invoke } from '@tauri-apps/api/core';
 import type { UnlistenFn } from '@tauri-apps/api/event';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';

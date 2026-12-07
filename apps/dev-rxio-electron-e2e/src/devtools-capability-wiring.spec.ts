@@ -33,7 +33,7 @@ import {
  * （见 connector 的 `#subscribeToEvents` 首行），面板因此永远拿不到实体与事件。
  *
  * ⚠️ 依赖打包产物。跑之前：
- *   pnpm nx run rxdb-devtools-extension:build-desktop-dev
+ *   pnpm nx run rxio-devtools-extension:build-desktop-dev
  *   pnpm nx run dev-rxio-electron:electron-package-dir
  */
 

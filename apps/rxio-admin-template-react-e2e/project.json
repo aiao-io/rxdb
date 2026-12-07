@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "// targets": "to see all targets run: nx show project rxio-admin-template-react-e2e --web",
+  "implicitDependencies": ["rxio-admin-template-react"],
+  "name": "rxio-admin-template-react-e2e",
+  "projectType": "application",
+  "sourceRoot": "apps/rxio-admin-template-react-e2e/src",
+  "tags": [],
+  "targets": {
+    "e2e": {
+      "dependsOn": ["rxio-admin-template-react:build"]
+    }
+  }
+}

@@ -44,9 +44,9 @@ import {
  *
  * 所以本套件把 renderer 换成应用自己的 `--serve` 路径（main / preload / host 一律不动，只换
  * inspected page 的 origin），并用**桌面端调试变体**（US-906 AC#1，`build-desktop-dev`）提供那条
- * 静态 host permission。这与阶段 A 对 `apps/rxdb-devtools-extension-e2e` 记录的 variance 同源、
+ * 静态 host permission。这与阶段 A 对 `apps/rxio-devtools-extension-e2e` 记录的 variance 同源、
  * 同形态：补的是**宿主**，不是被测物。发布 manifest 保持 `optional_host_permissions`，由
- * `apps/rxdb-devtools-extension/src/manifest.config.spec.ts` 守住。
+ * `apps/rxio-devtools-extension/src/manifest.config.spec.ts` 守住。
  *
  * 第二条约束同样来自实测：**Electron 没有 `chrome.permissions` 命名空间**，`optional_host_permissions`
  * 的授权集恒为空，所以 Electron 上必须是**静态** host permission，运行时请求那条路走不通。
@@ -56,7 +56,7 @@ import {
  * 于是没有任何信号指向真正的缺口。现在两边加载的是同一个 `dist-desktop-dev/`。
  *
  * ⚠️ 依赖 `electron-package-dir` 的产物（electron-builder 需联网下载 Electron 发行包）。跑之前：
- *   pnpm nx run rxdb-devtools-extension:build-desktop-dev
+ *   pnpm nx run rxio-devtools-extension:build-desktop-dev
  *   pnpm nx run dev-rxio-electron:electron-package-dir
  */
 

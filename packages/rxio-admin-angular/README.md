@@ -44,7 +44,7 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
   template: `
     <rxio-admin-layout [menu]="menu" [menuExtra]="extra" [navigating]="navigating()" [url]="url()">
       <svg [lucideIcon]="Database" [size]="16" brandIcon></svg>
-      <router-outlet *rxdbAdminPage />
+      <router-outlet *rxioAdminPage />
     </rxio-admin-layout>
     <ng-template #extra let-node><span class="badge badge-ghost badge-xs">0</span></ng-template>
   `
@@ -69,7 +69,7 @@ export class App {
 | `[brandIcon]`                 | 没有 Logo 图片时的品牌图标                                |
 | `[headerStart]`/`[headerEnd]` | 顶栏部件区之前 / 之后的扩展内容                           |
 
-**刷新 = 重挂载。** 顶栏与页签右键的「刷新」要重新创建页面内容，但 Angular 的 `<ng-content>` 投影内容归父视图所有，布局无法重建它。把页面内容放进 `*rxdbAdminPage`（如上例的 `<router-outlet *rxdbAdminPage />`）后，布局以模板方式实例化它，刷新时旧实例销毁、新实例创建。直接投影内容（不用该指令）时，刷新只重建 `.admin-page` 容器，投影内容本身不会被重建。
+**刷新 = 重挂载。** 顶栏与页签右键的「刷新」要重新创建页面内容，但 Angular 的 `<ng-content>` 投影内容归父视图所有，布局无法重建它。把页面内容放进 `*rxioAdminPage`（如上例的 `<router-outlet *rxioAdminPage />`）后，布局以模板方式实例化它，刷新时旧实例销毁、新实例创建。直接投影内容（不用该指令）时，刷新只重建 `.admin-page` 容器，投影内容本身不会被重建。
 
 「跳到主要内容」链接会聚焦内容区而不是跟随 `href="#layout-content"`：Angular 应用的 `<base href>` 会把纯锚点解析成「根路径 + 锚点」，造成整页跳转。
 

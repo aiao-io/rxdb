@@ -12,8 +12,8 @@ export const RELEASE_DIR = join(__dirname, '../../../dist/apps/dev-rxio-electron
 /** `productName`，与 electron-builder.json / package.json 一致。 */
 const PRODUCT_NAME = 'DevRxDBElectron';
 
-/** 发布形态的扩展构建产物，与 `apps/rxdb-devtools-extension/vite.config.ts` 的默认 `outDir` 一致。 */
-export const EXTENSION_DIST = join(__dirname, '../../rxdb-devtools-extension/dist');
+/** 发布形态的扩展构建产物，与 `apps/rxio-devtools-extension/vite.config.ts` 的默认 `outDir` 一致。 */
+export const EXTENSION_DIST = join(__dirname, '../../rxio-devtools-extension/dist');
 
 /**
  * 桌面端调试专用的扩展构建产物（US-906 AC#1），与 vite.config 的 `DESKTOP_DEV_OUT_DIR` 一致。
@@ -26,7 +26,7 @@ export const EXTENSION_DIST = join(__dirname, '../../rxdb-devtools-extension/dis
  * 本套件曾在测试内 `cpSync` 一份 dist 副本再改写 manifest；US-906 AC#3 把那条路收敛掉了——
  * 开发者手上要有和 e2e **同一份**产物，否则「e2e 跑得通、我跑不通」永远解释不清。
  */
-export const DESKTOP_DEV_EXTENSION_DIST = join(__dirname, '../../rxdb-devtools-extension/dist-desktop-dev');
+export const DESKTOP_DEV_EXTENSION_DIST = join(__dirname, '../../rxio-devtools-extension/dist-desktop-dev');
 
 /**
  * 解析桌面端调试用的扩展产物目录。
@@ -40,7 +40,7 @@ export function resolveDesktopDevExtension(): string {
   throw new Error(
     [
       `找不到桌面端调试用的扩展产物：${DESKTOP_DEV_EXTENSION_DIST}`,
-      '请先执行：pnpm nx run rxdb-devtools-extension:build-desktop-dev'
+      '请先执行：pnpm nx run rxio-devtools-extension:build-desktop-dev'
     ].join('\n')
   );
 }

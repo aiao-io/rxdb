@@ -26,10 +26,10 @@
       "lines": 100
     },
     "rxio": {
-      "statements": 92,
-      "branches": 90,
-      "functions": 92,
-      "lines": 93
+      "statements": 96,
+      "branches": 93,
+      "functions": 96,
+      "lines": 97
     },
     "rxio-adapter-electron": {
       "statements": 93,

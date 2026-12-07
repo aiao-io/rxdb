@@ -335,11 +335,11 @@ jobs:
           DESKTOP_PATHS=(
             'apps/dev-rxio-tauri/' 'apps/dev-rxio-tauri-e2e/'
             'apps/dev-rxio-electron/' 'apps/dev-rxio-electron-e2e/'
-            'apps/rxdb-devtools-extension/' 'apps/rxdb-devtools-extension-e2e/'
+            'apps/rxio-devtools-extension/' 'apps/rxio-devtools-extension-e2e/'
             'packages/rxio-adapter-tauri/'
             'packages/rxio-adapter-electron/' 'packages/rxio-adapter-sqlite-core/'
             'packages/rxio-adapter-encrypted/' 'packages/rxio-devtools/'
-            'packages/rxio-plugin-storage/' 'modules/rxdb-devtools-panel/'
+            'packages/rxio-plugin-storage/' 'modules/rxio-devtools-panel/'
           )
           DESKTOP_CHANGED=false
           if [ "${{ inputs.run_mode }}" = "run-many" ]; then
@@ -934,7 +934,7 @@ jobs:
         if: matrix.projects == 'dev-rxio-electron-e2e'
         run: |
           set -e
-          pnpm exec nx run-many -t build build-desktop-dev -p rxdb-devtools-extension --output-style=stream
+          pnpm exec nx run-many -t build build-desktop-dev -p rxio-devtools-extension --output-style=stream
           pnpm exec nx run dev-rxio-electron:electron-package-dir --output-style=stream
 
       - name: Configure Electron SUID sandbox

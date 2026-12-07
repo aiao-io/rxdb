@@ -52,5 +52,5 @@ tags: [p2p, devtools, debugging]
 
 ## 技术笔记
 
-- **线格式不变**：DevTools v2 线格式的信封自带 `protocol: 2` 与 `sessionId`（[`v2/wire.ts`](../../../packages/rxio-devtools/src/v2/wire.ts)），中继只做宽外层判定，见 [`wire/relay.ts`](../../../modules/rxdb-devtools-panel/wire/relay.ts) 的 `@fileoverview`。经 P2P 会话承载时，它作为会话上的一个命名协议，线格式本身不改。
+- **线格式不变**：DevTools v2 线格式的信封自带 `protocol: 2` 与 `sessionId`（[`v2/wire.ts`](../../../packages/rxio-devtools/src/v2/wire.ts)），中继只做宽外层判定，见 [`wire/relay.ts`](../../../modules/rxio-devtools-panel/wire/relay.ts) 的 `@fileoverview`。经 P2P 会话承载时，它作为会话上的一个命名协议，线格式本身不改。
 - **依赖**：US-708 会话层；US-704 选定的认证宿主，用于判定同一认证主体。

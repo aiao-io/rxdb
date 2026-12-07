@@ -124,9 +124,9 @@ pnpm nx serve dev-rxio-vue
 Other useful examples include the Admin templates, the Board demo, the P2P demo, the HTTP and Supabase demos, the Electron and Tauri hosts, and the DevTools extension.
 
 ```sh
-pnpm nx serve rxdb-admin-template-angular
-pnpm nx serve rxdb-admin-template-react
-pnpm nx serve rxdb-admin-template-vue
+pnpm nx serve rxio-admin-template-angular
+pnpm nx serve rxio-admin-template-react
+pnpm nx serve rxio-admin-template-vue
 pnpm nx serve website
 ```
 

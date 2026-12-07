@@ -23,8 +23,8 @@ const checks = [
   {
     name: 'devtools-panel',
     entries: [
-      ['modules/rxdb-devtools-panel/src/i18n/messages.ts', 'panelZhMessages'],
-      ['modules/rxdb-devtools-panel/src/i18n/messages.ts', 'panelEnMessages']
+      ['modules/rxio-devtools-panel/src/i18n/messages.ts', 'panelZhMessages'],
+      ['modules/rxio-devtools-panel/src/i18n/messages.ts', 'panelEnMessages']
     ]
   },
   {
@@ -143,22 +143,22 @@ const checks = [
     {
       name: `admin-template-${framework}/application`,
       entries: [
-        [`apps/rxdb-admin-template-${framework}/src/app/i18n/page-messages.ts`, 'pageZhMessages'],
-        [`apps/rxdb-admin-template-${framework}/src/app/i18n/page-messages.ts`, 'pageEnMessages']
+        [`apps/rxio-admin-template-${framework}/src/app/i18n/page-messages.ts`, 'pageZhMessages'],
+        [`apps/rxio-admin-template-${framework}/src/app/i18n/page-messages.ts`, 'pageEnMessages']
       ]
     },
     {
       name: `admin-template-${framework}/domain`,
       entries: [
-        [`apps/rxdb-admin-template-${framework}/src/app/i18n/domain-messages.ts`, 'domainZhMessages'],
-        [`apps/rxdb-admin-template-${framework}/src/app/i18n/domain-messages.ts`, 'domainEnMessages']
+        [`apps/rxio-admin-template-${framework}/src/app/i18n/domain-messages.ts`, 'domainZhMessages'],
+        [`apps/rxio-admin-template-${framework}/src/app/i18n/domain-messages.ts`, 'domainEnMessages']
       ]
     },
     {
       name: `admin-template-${framework}/model`,
       entries: [
-        [`apps/rxdb-admin-template-${framework}/src/app/i18n/domain-messages.ts`, 'domainModelZhMessages'],
-        [`apps/rxdb-admin-template-${framework}/src/app/i18n/domain-messages.ts`, 'domainModelEnMessages']
+        [`apps/rxio-admin-template-${framework}/src/app/i18n/domain-messages.ts`, 'domainModelZhMessages'],
+        [`apps/rxio-admin-template-${framework}/src/app/i18n/domain-messages.ts`, 'domainModelEnMessages']
       ]
     }
   ])

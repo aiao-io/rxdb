@@ -169,10 +169,10 @@ US-210 → US-505
   兼容形态在阶段 C 的 plan 阶段二选一并写明理由：**完整 facade**（旧 connector 继续可用，但要长期维护
   两套语义映射，且必须写明维护到哪个版本）或**版本闸门**（只回一条「connector 版本过低，请升级到 ≥ X」
   并停止会话，维护成本低但直接打断旧应用的调试）。
-- **私有面板 library。** `modules/rxdb-devtools-panel/` 住在 `modules/` 而非 `packages/`，沿用本仓
+- **私有面板 library。** `modules/rxio-devtools-panel/` 住在 `modules/` 而非 `packages/`，沿用本仓
   `modules/angular`、`modules/angular-todo` 的既有范式：**不进 pnpm workspace，只经 tsconfig paths
   以源码嵌入被消费**（见 `pnpm-workspace.yaml` 的注释）。依赖关系由 Nx 项目图承担——`nx graph` 会记录
-  `rxdb-devtools-extension → rxdb-devtools-panel` 的 static 边，与 `dev-rxio-angular → angular` 同理，
+  `rxio-devtools-extension → rxio-devtools-panel` 的 static 边，与 `dev-rxio-angular → angular` 同理，
   因此「源码别名让依赖不可见」这一风险不成立。它落在 `packages/*` 之外，天然不增加公开 npm 包数量、
   不进 API baseline、不进 fixed release group，无需任何否定匹配或 `private` 豁免；package manifest 仍设
   `private: true` 作为本地 `npm publish` 的兜底闸。
@@ -206,7 +206,7 @@ US-210 → US-505
 
 ### In Scope
 
-- 用当前 `rxdb-devtools-extension` 构建产物和最小 Electron 页面执行 `loadExtension`
+- 用当前 `rxio-devtools-extension` 构建产物和最小 Electron 页面执行 `loadExtension`
 - 验证 MV3 service worker 启动、`chrome.devtools.panels` 创建面板、`chrome.scripting` 注入、按需
   host permission 与 runtime Port 双向消息
 - 固定 Electron、Chromium、扩展 manifest 与构建版本，保存逐项 supported / unsupported 结果和失败日志
@@ -233,7 +233,7 @@ US-210 → US-505
 
 ### Out of Scope（阶段 A）
 
-- 抽取 `modules/rxdb-devtools-panel/`、修改正式 wire 或新增 provider
+- 抽取 `modules/rxio-devtools-panel/`、修改正式 wire 或新增 provider
 - 接入 US-207 SQLite、US-504 原生文件或任何业务数据
 - 用 Chrome 成功、mock API 或渲染进程单测替代 Electron 43 证据
 - unsupported 时直接实现独立 DevTools window；该分支必须先修改本文件的共享契约再另行排期。替代承载
@@ -477,10 +477,10 @@ transport 不得临时发明平台私有码。
 
 **C1 — 共享面板 library**
 
-- 用 generator 创建 `modules/rxdb-devtools-panel/` 私有 Angular library
+- 用 generator 创建 `modules/rxio-devtools-panel/` 私有 Angular library
 - 迁入面板组件、状态服务与视图模型；迁移前后用户可见行为、路由和文案保持一致
 - 定义平台无关 transport token（消息收发 + 连接生命周期），Chrome runtime/PortService 只作为该 token
-  的一个 adapter 在 `apps/rxdb-devtools-extension/` 侧注入
+  的一个 adapter 在 `apps/rxio-devtools-extension/` 侧注入
 - 共享 UI 不读取 `chrome.*`、PortService、`ipcRenderer`、Tauri global 或桌面 host global
 - 私有 library 的 workspace、Nx release、包数量和 API baseline 隔离
 - 抽取后重跑既有浏览器回归（Database、Events、branch、Storage metadata、OPFS、Settings 清理）——人工回归半边移出承诺范围（AC#34）
@@ -511,7 +511,7 @@ transport 不得临时发明平台私有码。
 - library 落在 `modules/` 而非 `packages/`，因此不被 `nx.json.release.projects` 的 `packages/*`、
   `scripts/audit/api-surface.mjs` 与包数量统计扫到——隔离是**结构性**的，不靠否定匹配或 `private` 豁免。
   `release.projects` 必须保持朴素的 `["packages/*"]`，不得为它增设否定项；publish dry-run 不得出现该 project
-- `modules/rxdb-devtools-panel/package.json` 仍设 `private: true`（本地 `npm publish` 的兜底闸），
+- `modules/rxio-devtools-panel/package.json` 仍设 `private: true`（本地 `npm publish` 的兜底闸），
   不得声明 `npm:public` tag 或 publish target
 - Chrome/Electron/Tauri 经 tsconfig paths 以**源码嵌入**消费，同 `modules/` 其余成员；依赖关系由 Nx 项目图
   记录（`nx graph` 须存在 app → panel 的 static 边），不得复制源码
@@ -680,7 +680,7 @@ shared panel → chrome.runtime.Port → MV3 background service worker → conte
 | 32  | Chrome surface 构建                | 扫描共享 library import graph                                     | UI/状态服务只依赖 transport token；不引用 chrome runtime、PortService 或任何桌面 global                                            | ✅       |
 | 33  | 抽取完成                           | 只用内存 fake transport 在单测中启动面板并渲染各页                | 面板可在无任何 `chrome.*` 的环境下装配；token 是唯一接缝                                                                           | ✅       |
 | 34  | 抽取前的浏览器回归基线已记录       | 抽取后重跑 Database、Events、branch、Storage、OPFS、Settings 清理 | 用户可见行为、wire 消息与错误展示与基线一致；**C1 不引入任何协议或行为差异**                                                       | ⚠️ 移出¹ |
-| 35  | 公开包统计与 API baseline 已有基线 | 运行 API surface 审计与包数量统计                                 | 公开包数量与 baseline 条目不变；`modules/rxdb-devtools-panel/` 不产生任何公开子路径入口                                            | ✅       |
+| 35  | 公开包统计与 API baseline 已有基线 | 运行 API surface 审计与包数量统计                                 | 公开包数量与 baseline 条目不变；`modules/rxio-devtools-panel/` 不产生任何公开子路径入口                                            | ✅       |
 
 ### 阶段 C2 — Chrome v2 迁移（AC#36～44）
 
@@ -702,12 +702,12 @@ C2 的第一、二个增量已合入，两者都不触碰组件搬迁（C1 的�
 
 1. **两代协议共用一条 Chrome 链路。** `background-core` 与 `bridge-core` 原先以 v1 专用的
    `isDevToolsMessage` 及其两值方向枚举作闸，v2 帧在 Chrome 上**一条都过不去**——阶段 B 冻结的协议
-   在这个宿主上是死的。现由 `modules/rxdb-devtools-panel/wire/relay.ts` 的
+   在这个宿主上是死的。现由 `modules/rxio-devtools-panel/wire/relay.ts` 的
    `relayDirectionOf` / `isRelayFrameTowards` / `DevToolsRelayFrame` 统一判定：**宽外层**（认两代信封）
    ＋ **方向必判**。宽而不是按 payload 严校验，是因为 service worker 与页面 connector 的升级时机
    本就不同（扩展更新 vs 页面刷新），payload 严校验会让先升级的一侧静默吞掉另一侧的合法帧。
 2. **conformance 在真实中继逻辑上复跑。** `FakeRelay.attachNode()` 开出中间两段的接缝，
-   `apps/rxdb-devtools-extension/src/testing/chrome-relay-nodes.ts` 把真实的
+   `apps/rxio-devtools-extension/src/testing/chrome-relay-nodes.ts` 把真实的
    `createBackgroundController` 与 `bridge-core` 装进去，`chrome-conformance.spec.ts` 与内存对照组
    **只差一个 `createNodes`**：80 条控制面 / 数据面断言、fixture、错误码表一行都没有复制。
 
@@ -715,7 +715,7 @@ C2 的第一、二个增量已合入，两者都不触碰组件搬迁（C1 的�
 
 | AC  | fake 验收到的程度                                                                                                                                                                                                                                              | 谁最终关闭            |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| 36  | **Port 为真实 `chrome.runtime.connect`**（`apps/rxdb-devtools-extension-e2e`）：真实 `chrome.runtime.connect` / `chrome.scripting` 注入 / `window.postMessage` 四段全通，页面侧录到唯一一条 v2 `HANDSHAKE_ACK`（`protocol: 2`），端口车道上没有任何 legacy ACK | ✅ 已关闭             |
+| 36  | **Port 为真实 `chrome.runtime.connect`**（`apps/rxio-devtools-extension-e2e`）：真实 `chrome.runtime.connect` / `chrome.scripting` 注入 / `window.postMessage` 四段全通，页面侧录到唯一一条 v2 `HANDSHAKE_ACK`（`protocol: 2`），端口车道上没有任何 legacy ACK | ✅ 已关闭             |
 | 41  | **页面消息来自真实页面**（扩展 e2e）：`?capabilities=none&emitOnInit=1` 的页面在 init 同一 tick 发事件（确定性的「握手之前」），握手后再发一次，四条车道上 EVENT / DB_INFO / BRANCHES 均为 0                                                                   | ✅ 已关闭             |
 | 44  | Chrome driver 与内存 driver 跑同一套件、同一 fixture、同一错误断言，结构上无处写平台副本。Electron 薄 driver 已随阶段 D AC#53 跑完 80 条，Tauri 薄 driver 已随 US-905 阶段 2 跑完                                                                              | 阶段 D AC#53 / US-905 |
 
@@ -727,7 +727,7 @@ C2 的第一、二个增量已合入，两者都不触碰组件搬迁（C1 的�
   与一份旧面板产物）、真实断连实证（#39，需 service worker 重启与 Port 重连）——不是再写一条断言能得到的。
 - **AC#19 的真实断连半边**：fake relay 已断言计时器与资源释放、迟到响应不进新状态；service worker 重启、
   Port 重连与页面刷新的真实语义半边移出承诺范围。
-- **AC#40 的 OPFS conformance 半边**：私有 OPFS 状态机已随 `apps/rxdb-devtools-extension/src/content/opfs*.ts`
+- **AC#40 的 OPFS conformance 半边**：私有 OPFS 状态机已随 `apps/rxio-devtools-extension/src/content/opfs*.ts`
   整体删除（`content/` 下现在只剩 bridge），OPFS provider 的 descriptor、限额、transfer 绑定、穷举错误都有单测，
   该半边已由这些单测关闭；「让阶段 B 的 data-plane conformance 直接跑在真实 OPFS provider 上」半边移出承诺范围
   ——suite 现在跑的是 JSON fake driver，而 vitest 里没有真实 OPFS host。
@@ -760,7 +760,7 @@ AC#43 的保留半边是 connector 侧：v2 `settings.export` 需要真实 setti
 3. **浏览器 `opfs` 的 `files.download` 字节不过 wire。** 浏览器 `opfs` kind 由页面自己的下载路径
    保存文件（AC#42 的可见行为不变，终态为 `delivered-at-source`）；connector→panel 的字节通道
    由阶段 D 的 `native-files` 使用（connector 侧 `endpoint.ts` 的 `#pump`，面板侧
-   `modules/rxdb-devtools-panel/src/transport/v2-file-channel.ts`），见阶段 D 关闭说明。
+   `modules/rxio-devtools-panel/src/transport/v2-file-channel.ts`），见阶段 D 关闭说明。
 4. **`settings` — 恒定拒绝的 `export`**（`src/browser/settings-provider.ts`），补齐 AC#43 的
    connector 侧：绕过面板 UI 直接发命令的调用在对端同样拿到 `export_unsupported`，且该拒绝在
    任何 host 动作**之前**返回。`clear` 不宣告——面板仍走 v1 脚本注入，宣告一个服务不了的操作
@@ -777,7 +777,7 @@ AC#43 的保留半边是 connector 侧：v2 `settings.export` 需要真实 setti
 
 #### 本轮落地：扩展 e2e，以及它当场抓到的信道分流缺陷
 
-1. **`apps/rxdb-devtools-extension-e2e` 立项。** Playwright 以持久化上下文加载 unpacked 扩展，
+1. **`apps/rxio-devtools-extension-e2e` 立项。** Playwright 以持久化上下文加载 unpacked 扩展，
    跑通 panel → background → content script → 页面的**真实**四段中继，承接 AC#36 / #41。
    页面侧用的是 `packages/rxio-devtools/dist` 的**发布产物**，不是测试里 new 的源码类。
 2. **它立刻抓到一个两侧单测都看不见的缺陷：v2 帧被私有端口吞掉。** `bridge-core` 的
@@ -872,7 +872,7 @@ AC#45～#53 全部关闭，判据落在以下 spec：
   档同样的落盘预算再判「没有」——没有这一条，「写入开关恒为 allow」的实现同样能让前几条全绿。
 
 - **AC#47 的剩余三项与面板侧下载** — `devtools-native-files-mutation.spec.ts` 增至 3 例：`runtime: electron` 只读徽章
-  （`modules/rxdb-devtools-panel/src/pages/opfs.page.ts` 的 `filesRuntime`，配套单测钉住「换 runtime 之后除该显示值外
+  （`modules/rxio-devtools-panel/src/pages/opfs.page.ts` 的 `filesRuntime`，配套单测钉住「换 runtime 之后除该显示值外
   逐项不变」，与 Tauri 侧 `tauri-vfs-providers.spec.ts` 同口径；这一处同时是 US-905 AC#6/#10 的 UI 半边）；
   边界大小（经 wire 声明一个 `size = maxTransferBytes + 1` 的上传，拿回 `transfer_size_exceeded`，判据取**声明值就被拒**——
   真传 1 GiB 只会把用例变成带宽测试）；失败无半写（被拒之后存储根下的条目清单逐项不变，且没有 `.rxdb-tmp` 孤儿）。
@@ -909,7 +909,7 @@ AC#45～#53 全部关闭，判据落在以下 spec：
 - **AC#51** — `apps/dev-rxio-electron-e2e/src/devtools-session-rotation.spec.ts`（2 例，对应 AC 操作栏的
   「关闭/刷新」两条路径）。「只关闭、不刷新页面」路径要求三处互相关联的实现缺一不可，任一缺失的表征完全相同且
   极具误导性：面板静默退回 v1 车道，连接守卫照样显示「已连接」，但 v2 数据面已经不属于它了。
-  1. background 在 port 断开时补发 v2 `DISCONNECT`（`apps/rxdb-devtools-extension/src/background/background-core.ts`）：
+  1. background 在 port 断开时补发 v2 `DISCONNECT`（`apps/rxio-devtools-extension/src/background/background-core.ts`）：
      `port.onDisconnect` 不只做 `ports.delete(tabId)`——background 顺路记下每个 tab 协商出的 session
      （`HANDSHAKE` 本就经过它），port 一死就用那个身份补发 `DISCONNECT`。这是 background 能自造的第二条、也是最后
      一条消息；它与「`HANDSHAKE_ACK` 归面板独有」不冲突：ACK 是协议决定（哪一版赢），`DISCONNECT` 是传输事实
@@ -928,13 +928,13 @@ AC#45～#53 全部关闭，判据落在以下 spec：
   `chrome.permissions` 命名空间，`optional_host_permissions` 的授权集恒为空，必须有一条**静态** `host_permissions`
   才注得进去。因此 Electron E2E 用应用自己的 `--serve` 路径把 inspected page 换成 `http://localhost:<port>`
   （main / preload / host 不动，只换 renderer 的 origin），并用扩展 dist 的**临时副本**写入
-  `host_permissions: ['http://localhost/*']`（与阶段 C2 对 `apps/rxdb-devtools-extension-e2e` 的 variance 同源同形态：
+  `host_permissions: ['http://localhost/*']`（与阶段 C2 对 `apps/rxio-devtools-extension-e2e` 的 variance 同源同形态：
   补的是**宿主**，不是被测物）。生产 manifest 保持 optional-only，由 `manifest.config.spec.ts` 的两条否定契约守住
   （不加 `host_permissions`、不为 `app://` 显式声明 `web_accessible_resources`——加了也不工作，只多一份安装警告与权限面）。
 - 注入失败在生产构建里**完全无声**（SW 的 `configureLogger(import.meta.env.DEV)` 关掉了生产日志，Chromium 的安装
   警告在 release 构建里不落 stderr）；唯一能看见真因的通道是在 `panel.html` 帧里直接
   `chrome.scripting.executeScript`（经 `devToolsWebContents.mainFrame.framesInSubtree` 找到该帧再
-  `executeJavaScript`）。「Playwright 打不开 DevTools 宿主」只对**浏览器**侧成立（`apps/rxdb-devtools-extension-e2e`
+  `executeJavaScript`）。「Playwright 打不开 DevTools 宿主」只对**浏览器**侧成立（`apps/rxio-devtools-extension-e2e`
   的 variance）；**Electron 侧可以**——不走 page 级 CDP，走主进程的 `app.evaluate()` +
   `openDevTools({mode:'bottom'})`。另有两个必踩的坑：DevTools `TabbedPane` 会把放不下的 tab **移出 DOM**，读 tab 条
   前必须 `win.setSize(1600, 1000)`；`chrome.scripting` 在**隔离世界**执行，用主世界的
@@ -953,9 +953,9 @@ AC#45～#53 全部关闭，判据落在以下 spec：
 ### 面板样式生成
 
 面板的 Tailwind utility class 由各 app 的样式入口经 `@source` 指向面板源码生成：扩展侧
-`apps/rxdb-devtools-extension/src/style.css`，Tauri 侧 `src/devtools/devtools.css`（另装 `@tailwindcss/vite`
+`apps/rxio-devtools-extension/src/style.css`，Tauri 侧 `src/devtools/devtools.css`（另装 `@tailwindcss/vite`
 并在 `devtools/main.ts` import）。Tailwind v4 已取消 `content` 配置、从**样式入口所在的项目**自动探测来源，
-探测不到 `modules/rxdb-devtools-panel/`（那是另一个项目）——不写 `@source` 时面板的 utility class 一条都不会
+探测不到 `modules/rxio-devtools-panel/`（那是另一个项目）——不写 `@source` 时面板的 utility class 一条都不会
 生成，失败形态极具误导性：面板渲染得出来、文字读得到、既有 e2e 断言（全都基于 `innerText`）也照常绿，
 只有版面是错的。另有两处组件宿主必须补 `:host` 块级高度：`ConnectionGuardComponent`（宿主 `display:inline`，
 而每个页面都把内容套在它里面）与 `OpfsPage`。注意 Angular 的 JIT 内联样式会被包进模板字面量，CSS 注释里
@@ -968,8 +968,8 @@ AC#45～#53 全部关闭，判据落在以下 spec：
 | `packages/rxio-devtools/src/`          | B          | v2 envelope、协商、session、授权、ID 预算、错误和生命周期                                                                      |
 | `packages/rxio-devtools/src/provider/` | B          | descriptor、授权、transfer、snapshot、错误和规范化 helper                                                                      |
 | `packages/rxio-devtools/src/testing/`  | B          | fake 四段 relay、fake providers、JSON driver 与完整 conformance suite                                                          |
-| `modules/rxdb-devtools-panel/`         | C          | 源码嵌入式 Angular library、共享面板、状态服务与 transport token（不在 `packages/*`，故不触碰 release/audit 配置）             |
-| `apps/rxdb-devtools-extension/`        | A / C      | A ✅ 只用现有构建产物，源码零改动；C 拥有 Chrome adapter、四段 relay、v2 迁移与禁用不安全下载                                  |
+| `modules/rxio-devtools-panel/`         | C          | 源码嵌入式 Angular library、共享面板、状态服务与 transport token（不在 `packages/*`，故不触碰 release/audit 配置）             |
+| `apps/rxio-devtools-extension/`        | A / C      | A ✅ 只用现有构建产物，源码零改动；C 拥有 Chrome adapter、四段 relay、v2 迁移与禁用不安全下载                                  |
 | `apps/dev-rxio-electron/`              | A / D      | A ✅ `tools/devtools-mv3-probe.mjs`；D 做开发态加载、preload/main 接线与生产隔离                                               |
 | `apps/dev-rxio-electron-e2e/`          | A / D      | A ✅ `src/devtools-mv3-feasibility.spec.ts`；D 提供持久化、重启与安全边界 E2E                                                  |
 | `apps/dev-rxio-tauri/`                 | US-905     | DevTools bootstrap、Tauri transport adapter、受限窗口与 dev-only capability                                                    |

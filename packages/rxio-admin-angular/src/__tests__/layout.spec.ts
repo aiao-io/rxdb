@@ -453,7 +453,7 @@ class ProbeComponent {
   imports: [AdminLayoutComponent, AdminPageDirective, ProbeComponent],
   template: `
     <rxio-admin-layout [menu]="menu" url="/entities/assets/Asset">
-      <rxio-admin-probe *rxdbAdminPage data-testid="probe" />
+      <rxio-admin-probe *rxioAdminPage data-testid="probe" />
     </rxio-admin-layout>
   `
 })
@@ -517,7 +517,7 @@ describe('AdminLayout：Angular 内容投影', () => {
     expect(document.activeElement).toBe(document.getElementById('layout-content'));
   });
 
-  it('使用 *rxdbAdminPage 时，刷新计数变化会重新创建页面内的组件', async () => {
+  it('使用 *rxioAdminPage 时，刷新计数变化会重新创建页面内的组件', async () => {
     constructed = 0;
     const { shell } = await mountComponent(StructuralPageHost);
     const before = screen.getByTestId('probe');
@@ -538,7 +538,7 @@ describe('AdminLayout：Angular 内容投影', () => {
     expect(fixture.nativeElement.querySelectorAll('.admin-page')).toHaveLength(1);
   });
 
-  it('不使用 *rxdbAdminPage、直接投影内容时，刷新不会重建内容（只重建 .admin-page 容器）', async () => {
+  it('不使用 *rxioAdminPage、直接投影内容时，刷新不会重建内容（只重建 .admin-page 容器）', async () => {
     constructed = 0;
     const { shell } = await mountComponent(ProjectedPageHost);
     const before = screen.getByTestId('probe');

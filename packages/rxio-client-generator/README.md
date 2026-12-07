@@ -5,7 +5,7 @@ rxio 客户端代码生成器，从实体定义生成 JavaScript 实体入口和
 ## 功能
 
 - 生成单文件或按实体拆分的客户端代码
-- 生成 rxio、Repository、关系和查询规则类型
+- 生成 RxDB、Repository、关系和查询规则类型
 - 提供 CLI 与 Vite 插件
 - 使用 manifest 只清理由生成器拥有的陈旧输出，不删除输出目录中的其他文件
 

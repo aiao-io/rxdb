@@ -30,10 +30,10 @@
 pnpm nx e2e dev-rxio-electron-e2e --grep "US-904 阶段 A"
 
 # 只跑探针、拿原始 findings（路径不写死版本，避免升级后失效）
-pnpm nx build rxdb-devtools-extension
+pnpm nx build rxio-devtools-extension
 ELECTRON_RUN_AS_NODE= "$(node -p 'require("electron")')" \
   apps/dev-rxio-electron/tools/devtools-mv3-probe.mjs \
-  "$PWD/apps/rxdb-devtools-extension/dist" /tmp/us904.json
+  "$PWD/apps/rxio-devtools-extension/dist" /tmp/us904.json
 ```
 
 > `ELECTRON_RUN_AS_NODE` 必须清掉。任何 Electron 宿主（VS Code 集成终端最常见）都会给子进程设它，
@@ -132,7 +132,7 @@ manifest 改用静态窄 host permission，绕过运行时授权 UI。
 | 构建产物改动前         | `permissions: ["scripting"]`，`optional_host_permissions: ["<all_urls>"]`，无 `host_permissions`                                                                                                                     |
 | fixture 副本改动后     | `permissions: ["scripting"]`，`host_permissions: ["http://127.0.0.1/*"]`                                                                                                                                             |
 | 改动范围               | 只改 `mkdtemp` 出来的临时目录副本                                                                                                                                                                                    |
-| **生产 manifest 核对** | `apps/rxdb-devtools-extension/manifest.config.ts` 与 `dist/manifest.json` **未改动**，仍为 `optional_host_permissions: ['<all_urls>']`；由 spec 的「可容忍差异已记录，且 Chrome 生产 manifest 未被改动」一条持续核对 |
+| **生产 manifest 核对** | `apps/rxio-devtools-extension/manifest.config.ts` 与 `dist/manifest.json` **未改动**，仍为 `optional_host_permissions: ['<all_urls>']`；由 spec 的「可容忍差异已记录，且 Chrome 生产 manifest 未被改动」一条持续核对 |
 
 差异范围严格限定：未使用 `<all_urls>`，未对非 fixture origin 注入，未 mock `chrome.scripting`。
 

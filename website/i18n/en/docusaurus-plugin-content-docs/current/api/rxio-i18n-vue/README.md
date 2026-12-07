@@ -3,7 +3,7 @@
 Use an application-owned `I18n` runtime in Vue. If `runtime` uses database persistence, await `runtime.init()` before rendering the component tree. This workspace includes a runnable Vue example.
 
 ```sh
-pnpm nx serve rxdb-admin-template-vue
+pnpm nx serve rxio-admin-template-vue
 ```
 
 Provide the runtime in an ancestor component’s setup function.
