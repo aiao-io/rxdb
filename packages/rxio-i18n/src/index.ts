@@ -1,6 +1,6 @@
 /**
  * @packageDocumentation
- * Aiao RxDB 客户端的响应式国际化运行时。
+ * Aiao rxio 客户端的响应式国际化运行时。
  */
 export {
   catalogMessages,

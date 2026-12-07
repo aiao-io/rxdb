@@ -1,6 +1,6 @@
 /**
  * @packageDocumentation
- * Aiao RxDB 的实体模型工具，供各框架共用。
+ * Aiao rxio 的实体模型工具，供各框架共用。
  * @module @aiao/rxio-model
  */
 export * from './entity-field.utils.js';

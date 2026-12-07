@@ -392,7 +392,7 @@ const activatePanel = async devTools => {
  * （见 `InspectedPageAccessService` @remarks），整条链路 —— INIT → 注入 → PING →
  * HANDSHAKE → 面板协商机 ACK —— 全部走生产代码。页面在私有端口上收到
  * `HANDSHAKE_ACK` 是往返完成的判据；面板侧的 HANDSHAKE 收据由连接守卫 UI
- * 离开「Waiting for RxDB connection」传递性证明 —— 协商机只在暂存了 legacy
+ * 离开「Waiting for rxio connection」传递性证明 —— 协商机只在暂存了 legacy
  * HANDSHAKE 之后才发 ACK。
  *
  * 每次都从 `devTools` 重新解析 panel 帧：`WebFrameMain` 句柄会随导航失效，

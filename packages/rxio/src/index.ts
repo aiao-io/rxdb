@@ -1,6 +1,6 @@
 /**
  * @packageDocumentation
- * Aiao RxDB 数据库核心。
+ * Aiao rxio 数据库核心。
  * 提供实体管理、仓储、响应式查询、事务、迁移和适配器契约。
  */
 // 备份 / 恢复的 adapter 无关契约（US-217）：错误分类、manifest、流式归档编解码、实体结构指纹。

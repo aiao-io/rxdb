@@ -75,14 +75,14 @@ describe('catalog validation and locale chains', () => {
     expect(runtime.availableLocales).toEqual(['fr']);
     await expect(runtime.setLocale('invalid_locale')).rejects.toThrow();
     await expect(runtime.setMessages({ locale: 'en', namespace: 'app', messages: { text: 'value' } })).rejects.toThrow(
-      /RxDB/
+      /rxio/
     );
     await expect(
       runtime.setRemoteMessages({ locale: 'en', namespace: 'app', messages: { text: 'value' } })
-    ).rejects.toThrow(/RxDB/);
-    await expect(runtime.removeMessages('en', 'app', ['hello'])).rejects.toThrow(/RxDB/);
-    await expect(runtime.removeRemoteMessages('en', 'app', ['hello'])).rejects.toThrow(/RxDB/);
-    await expect(runtime.clearMissingMessages()).rejects.toThrow(/RxDB/);
+    ).rejects.toThrow(/rxio/);
+    await expect(runtime.removeMessages('en', 'app', ['hello'])).rejects.toThrow(/rxio/);
+    await expect(runtime.removeRemoteMessages('en', 'app', ['hello'])).rejects.toThrow(/rxio/);
+    await expect(runtime.clearMissingMessages()).rejects.toThrow(/rxio/);
     await runtime.flushDiagnostics();
     runtime.destroy();
     runtime.destroy();

@@ -1,6 +1,6 @@
 /**
  * @packageDocumentation
- * Aiao RxDB 的 Angular 绑定。
+ * Aiao rxio 的 Angular 绑定。
  * 提供 Signals、依赖注入和变更检测集成。
  */
 export type { GraphPath, GraphQueryResult, NeighborResult } from '@aiao/rxio-plugin-graph';

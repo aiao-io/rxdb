@@ -21,7 +21,7 @@ export type InspectedPageAccessState = 'checking' | 'required' | 'requesting' | 
  * `app:` scheme **不在**其中：US-904 阶段 D 实测三种 `host_permissions` 写法
  *（`app://-/*`、`<all_urls>`、两者并列）全部无法让 `chrome.scripting` 注入成功。
  * 因此这里返回 `null`、状态落到 `unsupported`、面板明说「当前页面不支持扩展注入」，
- * 而不是伪装成 `granted` 后永远停在「Waiting for RxDB connection...」。
+ * 而不是伪装成 `granted` 后永远停在「Waiting for rxio connection...」。
  */
 export function permissionPatternForUrl(value: string): string | null {
   try {

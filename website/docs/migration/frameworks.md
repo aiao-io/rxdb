@@ -73,7 +73,7 @@ const { value: todos, isLoading } = useFind(Todo, {
 某个组件首次注入（例如想等某个运行时配置就位），把那段等待搬进工厂本身。
 
 另外 app initializer 只在**根**环境注入器生效。把 `provideRxDB` 挂在路由级 `providers` 上且传异步
-source 时没有人替你等，`inject(RxDB)` 会抛 `RxDB is not ready yet`；这种场景改用
+source 时没有人替你等，`inject(RxDB)` 会抛 `rxio is not ready yet`；这种场景改用
 `useRxDBOptional()` 自行渲染 loading 态。
 
 **React：「有 Provider 但 `db` 为空」的报错文案变了。**

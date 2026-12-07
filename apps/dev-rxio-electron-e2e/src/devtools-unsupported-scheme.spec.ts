@@ -21,7 +21,7 @@ import {
  * 判据有三半，缺一条都不算：
  * 1. 状态仍是 `unsupported` —— **不许**为了「能连上」去放宽 `permissionPatternForUrl`。
  *    放宽会让状态伪装成 `granted`，面板从诚实的「不支持」变成永远转圈的
- *    「Waiting for RxDB connection...」，那正是仓库禁止的兜底。
+ *    「Waiting for rxio connection...」，那正是仓库禁止的兜底。
  * 2. 文案点出**合法 scheme 集**（http / https / file / ftp），开发者据此判断自己这一页属不属于其中。
  * 3. 文案**不写死宿主**：同一个分支在浏览器的 `chrome://` 内部页上也会出现。
  *

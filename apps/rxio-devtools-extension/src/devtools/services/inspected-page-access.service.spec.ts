@@ -45,7 +45,7 @@ describe('permissionPatternForUrl', () => {
   //（三种写法的对照见 manifest.config.spec.ts）。
   //
   // 放行它的净效果是**把失败挪到看不见的地方**：状态变成 `granted`、面板不再显示
-  // 「当前页面不支持扩展注入」，改成永远停在「Waiting for RxDB connection...」——
+  // 「当前页面不支持扩展注入」，改成永远停在「Waiting for rxio connection...」——
   // 用户看到的是一个像在连接的界面，而链路其实一步都走不了。这正是本仓库禁止的兜底。
   // 桌面端要跑通，得让 inspected page 本身是 http（应用的 `--serve` 路径）。
   it.each(['chrome://extensions', 'about:blank', 'not a url', 'app://-/index.html#/home'])(

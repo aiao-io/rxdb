@@ -1,6 +1,6 @@
 /**
  * @packageDocumentation
- * Aiao RxDB 的 React 绑定。
+ * Aiao rxio 的 React 绑定。
  * 提供数据库 Provider 和响应式 React Hooks。
  *
  * @module @aiao/rxio-react

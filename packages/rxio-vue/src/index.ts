@@ -1,6 +1,6 @@
 /**
  * @packageDocumentation
- * Aiao RxDB 的 Vue 3 绑定。
+ * Aiao rxio 的 Vue 3 绑定。
  * 提供依赖注入和响应式 Vue 组合式函数。
  *
  * @module @aiao/rxio-vue

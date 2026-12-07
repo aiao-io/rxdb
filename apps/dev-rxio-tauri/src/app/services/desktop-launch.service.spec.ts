@@ -12,7 +12,7 @@ describe('DesktopLaunchService', () => {
    * 而它注册的 `provideAppInitializer` 与 `app.config.ts` 里那个「建库→连接→记一次启动→上报」
    * 的 initializer 是**并发**跑的。后者在工厂体里同步 `inject(DesktopLaunchService)` ——
    * 服务只要在字段上写 `inject(RxDB)`，构造那一刻 holder 还没就绪，
-   * `provideRxDB` 就会抛「RxDB is not ready yet」。
+   * `provideRxDB` 就会抛「rxio is not ready yet」。
    *
    * 于是整条 initializer 连第一行都没跑到：库不建、启动记录不写、**自检结论也不上报**，
    * 宿主侧只剩 60s 看门狗超时，报告里写着「renderer 从没上报」，

@@ -1,6 +1,6 @@
 /**
  * @packageDocumentation
- * Aiao RxDB 管理后台的共享外壳状态。
+ * Aiao rxio 管理后台的共享外壳状态。
  */
 export * from './bootstrap.js';
 export * from './i18n/index.js';
