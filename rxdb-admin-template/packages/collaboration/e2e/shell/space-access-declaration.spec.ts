@@ -6,10 +6,11 @@ import { accountMenu, bilingual, editor, enterWorkbench, freshOtp, login, t } fr
 
 /**
  * 二次开发者声明的所需权限（ADMIN-US-242 AC#6）的浏览器用例。默认模板没有登记自定义页面、也不声明 `spaceAccess`；全栈用例服务的
- * React 产物是用例构建（`rxdb-admin-template-react:build-e2e`，`vite build --mode e2e`），它带一份夹具：本键在 localStorage 里时，
- * 工作台登记一个自定义页面（段名 `fixture-report`、菜单标识 `space-fixture-report`），并为实体菜单「里程碑」（`planning/Milestone`）
- * 与这个页面各声明 `requires: ["merge"]`（见 `apps/react/src/e2e-fixture/`）。键不在时用例构建与正式产物的行为相同，别的用例不受影响；
- * 正式构建里没有这份夹具。按 D-30 只在 React（`react`、`react-en`）上验收。
+ * 三端产物都是用例构建（`build-e2e`，`vite build --mode e2e`，阶段 1 补齐 Angular/Vue 的 e2e 夹具基座），各带一份夹具：本键在
+ * localStorage 里时，工作台登记一个自定义页面（段名 `fixture-report`、菜单标识 `space-fixture-report`），并为实体菜单「里程碑」
+ * （`planning/Milestone`）与这个页面各声明 `requires: ["merge"]`（见三端各自的 `apps/<端>/src/e2e-fixture/`）。键不在时用例构建与正式产物
+ * 的行为相同，别的用例不受影响；正式构建里没有这份夹具。三端都读这份夹具；D-30 的 CI 验收口径不变：本轮仍只以 React（`react`、
+ * `react-en`）的结果放行。
  */
 const fixtureKey = 'admin-e2e.space-access-fixture';
 /** 夹具的三种配置：正确的声明；声明指向不存在的实体；声明里有六项之外的权限名。 */

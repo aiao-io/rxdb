@@ -1,10 +1,11 @@
 import config from '../../app.config.json' with { type: 'json' };
-// 只做类型导入：`fileReplacements` 会把 `../app/app-config` 解析到本文件，运行期再引入它就是自引用环
-import type { AppConfig, SpaceAccessConfig } from '../app/app-config';
+import type { AppConfig, SpaceAccessConfig } from '../app/app-config.types';
 import { E2E_FIXTURE_MODE, e2eStaleDays, type E2EFixtureMode } from './fixture-mode';
 import fixtureAccess from './space-access.json' with { type: 'json' };
 
-export type { AppConfig, AppLocaleConfig, SpaceAccessConfig } from '../app/app-config';
+// 类型都从 `../app/app-config.types` 再导出：`fileReplacements` 会把 `../app/app-config` 解析到本文件，
+// 从这里再导出类型就是自引用环（TS2303）。
+export type { AppConfig, AppLocaleConfig, SpaceAccessConfig } from '../app/app-config.types';
 
 /**
  * 夹具的三种所需权限声明（与正式配置一样写在 JSON 里，`space-access.json`）：为实体菜单「里程碑」与登记的自定义页面各声明合并权；声明指向不存在的实体；声明里有六项之外的权限名

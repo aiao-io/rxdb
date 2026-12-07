@@ -106,10 +106,9 @@ test(
     const walked = ['走查', '走查的记录'];
     await login(page, fixture.accounts.editor);
     await enterWorkbench(page);
-    // 新工作台的实体页是空态
+    // 新工作台的实体页是空态（编辑者：列表内置的实体空态，三端一致）
     await openView(page, '分支');
-    const emptyId = test.info().project.name.startsWith('react') ? 'entity-empty-state' : 'space-empty-state';
-    await expect(page.getByTestId(emptyId).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('entity-empty-state').first()).toBeVisible({ timeout: 20_000 });
     await audit(page, walked);
     await createTask(page, '走查');
     await createRecord(page, '资产分类', { 分类名: '走查的记录' });

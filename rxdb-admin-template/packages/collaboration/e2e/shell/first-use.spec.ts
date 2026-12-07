@@ -115,22 +115,13 @@ test(
     await login(page, fixture.accounts.editor);
     await enterWorkbench(page);
     await entityTab(page, '资产分类');
-    const empty = emptyState(page);
-    if (test.info().project.name.startsWith('react')) {
-      await expect(empty).toHaveCount(0);
-      await expect(page.getByTestId('entity-empty-state')).toBeVisible();
-    } else {
-      await expect(empty).toContainText(t('这个实体还没有记录'));
-      await expect(empty).toContainText(t('可以用列表的「+ 新增」录入第一条'));
-      await expect(empty).toHaveAttribute('role', 'status');
-      await expect(empty.getByTestId('space-empty-import')).toHaveCount(0);
-      await expect(empty.getByRole('button')).toHaveCount(0);
-    }
+    // 编辑者：零记录的实体在列表里给内置空态（三端一致），页面级空态不出现
+    await expect(emptyState(page)).toHaveCount(0);
+    await expect(page.getByTestId('entity-empty-state')).toBeVisible();
     await createRecord(page, '资产分类', { 分类名: '办公' });
     await expect(emptyState(page)).toHaveCount(0);
     await entityTab(page, '项目');
-    if (test.info().project.name.startsWith('react')) await expect(emptyState(page)).toHaveCount(0);
-    else await expect(emptyState(page)).toContainText(t('这个实体还没有记录'));
+    await expect(emptyState(page)).toHaveCount(0);
     // 筛选到没有结果：不是该实体没有记录，不出现
     await page.goto(`/entities/assets/AssetCategory${recordListSearch(['missing-record'])}`);
     await expect(page.getByTestId('space-entities')).toBeVisible();
@@ -140,6 +131,8 @@ test(
     await login(page, fixture.accounts.viewer);
     await enterWorkbench(page);
     await entityTab(page, '项目');
+    await expect(emptyState(page)).toBeVisible();
+    await expect(emptyState(page)).toHaveAttribute('role', 'status');
     await expect(emptyState(page)).toContainText(t('有编辑权的成员可以添加记录'));
     await expect(emptyState(page).getByRole('button')).toHaveCount(0);
   }

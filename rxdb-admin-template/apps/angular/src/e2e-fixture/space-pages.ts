@@ -1,7 +1,8 @@
-import type { WorkbenchPage } from '../app/space-pages';
+import type { WorkbenchPage } from '../app/space-pages.types';
 import { E2E_FIXTURE_MODE } from './fixture-mode';
 
-export type { WorkbenchPage } from '../app/space-pages';
+// 类型从 `../app/space-pages.types` 再导出：`fileReplacements` 会把 `../app/space-pages` 解析到本文件，自引用环（TS2303）。
+export type { WorkbenchPage } from '../app/space-pages.types';
 
 /**
  * 用例构建里替换 `app/space-pages.ts` 的夹具（ADMIN-US-242 AC#6）：夹具开关打开时登记一个自定义页面——段名 `fixture-report`、

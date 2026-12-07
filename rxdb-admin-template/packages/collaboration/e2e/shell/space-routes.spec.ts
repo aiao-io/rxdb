@@ -51,14 +51,10 @@ function sidebarKeys(page: Page) {
 }
 
 /**
- * 等侧栏的工作台菜单与 `keys` 逐项相同（菜单随授权快照出现成员页：等工作台库打开、权限读到）。React 模板的侧栏分两层：主菜单
+ * 等侧栏的工作台菜单与 `keys` 逐项相同（菜单随授权快照出现成员页：等工作台库打开、权限读到）。三端模板的侧栏都分两层：主菜单
  * 不含搜索（搜索经顶栏的搜索入口与命令面板）与设置组，设置组在侧栏底部「设置」打开的设置导航里；两层按顺序拼起来比对，比完回到主菜单。
  */
 async function expectSidebarKeys(page: Page, keys: readonly string[]) {
-  if (!test.info().project.name.startsWith('react')) {
-    await expect.poll(() => sidebarKeys(page)).toEqual(keys);
-    return;
-  }
   const main = keys.filter(key => key !== 'space-search' && !settingsKeys.includes(key));
   await expect.poll(() => sidebarKeys(page)).toEqual(main);
   await expect(page.getByTestId('admin-sidebar').getByTestId('admin-widget-search')).toHaveCount(0);
@@ -198,6 +194,32 @@ test(
     await expect(link).toHaveValue(/^https?:\/\/[^/]+\/#join=/);
     expect(await link.inputValue()).not.toContain(old);
     await admin.close();
+  }
+);
+
+test(
+  '旧地址 /s/… 重定向替换历史（AC#6）：从 /dashboard 出发访问 /s/〈原空间标识〉/changes/〈标识〉 落定 /changes/〈标识〉，goBack() 回到 /dashboard 而不是旧地址',
+  bilingual,
+  async ({ page }) => {
+    const fixture = await roleFixture(page.request);
+    const old = encodeSpaceId(fixture.workbench);
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await createTask(page, '重定向历史');
+    await createRecord(page, '资产分类', { 分类名: '重定向历史的' });
+    await pushBranch(page);
+    await createPr(page);
+    const change = new URL(page.url()).pathname;
+    expect(change).toMatch(/^\/changes\/[^/]+$/);
+    // 从概览出发访问旧地址，落定到工作台的变更请求页
+    await page.goto(workbenchHome);
+    await expect(page).toHaveURL(homePage);
+    await page.goto(`/s/${old}${change}`);
+    await expect(page).toHaveURL(new RegExp(`${change}$`));
+    await expect(page.getByRole('heading', { name: '重定向历史', exact: true })).toBeVisible();
+    // 重定向替换而不是压栈：goBack 回到出发的概览，不是旧地址
+    await page.goBack();
+    await expect(page).toHaveURL(homePage);
   }
 );
 

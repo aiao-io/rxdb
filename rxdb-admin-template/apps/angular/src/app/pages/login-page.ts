@@ -42,11 +42,12 @@ export default class LoginPage {
       mount();
       destroy.onDestroy(() => dispose?.());
     });
-    // 订阅时立即发射一次当前值：首帧之前那次跳过（上面的 afterNextRender 已按当时的快照挂载）
-    destroy.onDestroy(
-      route.queryParamMap.subscribe(() => {
-        if (mounted) mount();
-      }).unsubscribe
-    );
+    // 订阅时立即发射一次当前值：首帧之前那次跳过（上面的 afterNextRender 已按当时的快照挂载）。
+    // 退订要包成闭包交给 DestroyRef：裸传 `Subscriber.unsubscribe` 方法引用时 Angular 以 `this === undefined` 调用，
+    // 读 `this.closed` 抛 TypeError，整棵视图的销毁中断（登录页再也渲染不出来）
+    const followTarget = route.queryParamMap.subscribe(() => {
+      if (mounted) mount();
+    });
+    destroy.onDestroy(() => followTarget.unsubscribe());
   }
 }

@@ -150,9 +150,8 @@ test('字段配置、排序和空值分组在真实表格中可操作，分组�
   await expectSnapshot(page, value => expect(value.groups).toEqual([]));
   await page.getByText('分组', { exact: true }).click();
 
-  await page
-    .getByTestId(test.info().project.name.startsWith('react') ? 'admin-menu-toggle' : 'admin-sidebar-toggle')
-    .click();
+  // 侧栏底部是账号块（折叠开关移到顶栏）：折叠开关是顶栏的 admin-menu-toggle
+  await page.getByTestId('admin-menu-toggle').click();
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByText('字段配置', { exact: true }).click();
   const checkbox = page.getByLabel('显示说明', { exact: true });
@@ -164,9 +163,8 @@ test('字段配置、排序和空值分组在真实表格中可操作，分组�
 test('字段开关和排序分组弹层在桌面及窄屏完整可见，支持 Escape 关闭', async ({ page, workbench }) => {
   await openApp(page, workbench, '/entities/assets/AssetCategory');
   await createCategory(page, '弹层定位');
-  await page
-    .getByTestId(test.info().project.name.startsWith('react') ? 'admin-menu-toggle' : 'admin-sidebar-toggle')
-    .click();
+  // 侧栏底部是账号块（折叠开关移到顶栏）：折叠开关是顶栏的 admin-menu-toggle
+  await page.getByTestId('admin-menu-toggle').click();
   await page.getByRole('button', { name: '字段配置', exact: true }).click();
   await expect(page.getByRole('switch', { name: '显示分类名', exact: true })).toBeChecked();
   await page.keyboard.press('Escape');

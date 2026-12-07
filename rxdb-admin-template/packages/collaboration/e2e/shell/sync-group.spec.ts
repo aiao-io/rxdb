@@ -41,8 +41,8 @@ const action = (page: Page) => part(page, 'sync-action');
 /** 底部状态栏（根 US-545）里的状态标识（ADMIN-US-249 候选阶段 D 同批改挂）。 */
 const status = (page: Page) => page.getByTestId('admin-status-bar').getByTestId('sync-status');
 
-/** D-26 在模板默认偏好里收起的六个平台部件。 */
-const hiddenWidgets = ['language', 'timezone', 'theme', 'fullscreen', 'refresh', 'lock'];
+/** D-26 在模板默认偏好里收起的平台部件（偏好部件由侧栏底部的设置入口接管，也不在顶栏）。 */
+const hiddenWidgets = ['language', 'timezone', 'theme', 'fullscreen', 'refresh', 'lock', 'preferences'];
 
 /** 记下页面发出的上传与下载版本命令（只看命令入口的 POST）。 */
 function commandLog(page: Page) {
@@ -87,18 +87,16 @@ async function editorWithOneEdit(page: Page) {
 }
 
 test(
-  '顶栏只留全局入口：六个平台部件收起、账号只显示头像；同步组里只有一个同步按钮，每页都在、轮次跨页保持；在线状态不刷新即跟随；推送一轮后轮次加一并写明结果（ADMIN-US-227 AC#1、AC#7、AC#11）',
+  '顶栏只留全局入口：平台部件收起、账号在侧栏底部；同步组里只有一个同步按钮，每页都在、轮次跨页保持；在线状态不刷新即跟随；推送一轮后轮次加一并写明结果（ADMIN-US-227 AC#1、AC#7、AC#11）',
   bilingual,
   async ({ page }) => {
     const commands = commandLog(page);
     const { fixture } = await editorWithOneEdit(page);
     for (const widget of hiddenWidgets) await expect(page.getByTestId(`admin-widget-${widget}`)).toHaveCount(0);
     await expect(page.getByTestId('admin-widget-search')).toBeVisible();
-    await expect(
-      page.getByTestId(test.info().project.name.startsWith('react') ? 'workbench-settings' : 'admin-widget-preferences')
-    ).toBeVisible();
-    // 账号部件：顶栏只显示头像，可见文字只有首字母，可访问名称带邮箱；React 模板把账号放在侧栏底部，显示头像与邮箱
-    const sidebarAccount = test.info().project.name.startsWith('react');
+    // 偏好入口是侧栏底部的「设置」（D-26 第 1 项），不在顶栏部件区
+    await expect(page.getByTestId('workbench-settings')).toBeVisible();
+    // 账号部件：账号在侧栏底部，显示头像与邮箱；顶栏没有账号菜单
     const account = page.getByTestId('account-menu').locator('summary');
     await expect(account).toHaveAccessibleName(
       new RegExp(fixture.accounts.editor.email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
@@ -113,10 +111,8 @@ test(
       }
       return parts.join('').trim();
     });
-    if (sidebarAccount) {
-      await expect(page.getByTestId('admin-sidebar').getByTestId('account-menu')).toBeVisible();
-      expect(visibleText).toBe(`${fixture.accounts.editor.email[0]!.toUpperCase()}${fixture.accounts.editor.email}`);
-    } else expect(visibleText).toHaveLength(1);
+    await expect(page.getByTestId('admin-sidebar').getByTestId('account-menu')).toBeVisible();
+    expect(visibleText).toBe(`${fixture.accounts.editor.email[0]!.toUpperCase()}${fixture.accounts.editor.email}`);
 
     const header = group(page);
     await expect(header).toHaveAttribute('role', 'group');
@@ -131,13 +127,13 @@ test(
     await expect(page.getByRole('banner').getByTestId('sync-status')).toHaveCount(0);
     await expect(page.getByRole('banner').getByTestId('branch-chip')).toHaveCount(0);
     await expect(page.getByTestId('admin-status-bar').getByTestId('branch-chip')).toBeVisible();
-    // 同步组排在账号菜单之前（账号在顶栏时）
+    // 账号菜单在侧栏底部（文档序在同步组之前）；账号在顶栏时它排在同步组之后
     const accountAfterGroup = await page.evaluate(() => {
       const syncGroup = document.querySelector('[data-testid="workbench-sync-group"]');
       const menu = document.querySelector('[data-testid="account-menu"]');
       return !!syncGroup && !!menu && !!(syncGroup.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING);
     });
-    expect(accountAfterGroup).toBe(!sidebarAccount);
+    expect(accountAfterGroup).toBe(false);
 
     // 换页前后轮次号相同
     const round = await header.getAttribute('data-sync-round');
@@ -393,19 +389,16 @@ test(
 );
 
 test(
-  '顶栏右侧每个页面都有搜索、偏好、同步组与账号头像，同步组排在账号之前；在偏好里打开「语言」后它出现在顶栏；顶栏没有同步中心开关、位置标识与送审、请求合并、合并到主干（ADMIN-US-227 AC#1）',
+  '顶栏右侧每个页面都有搜索与同步组，账号在侧栏底部；偏好经快捷键打开，「语言」打开后出现在顶栏；顶栏没有偏好部件、账号菜单、同步中心开关、位置标识与送审、请求合并、合并到主干（ADMIN-US-227 AC#1）',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
     await login(page, fixture.accounts.editor);
     await enterWorkbench(page);
     const header = page.getByRole('banner');
-    const sidebarAccount = test.info().project.name.startsWith('react');
-    const ends =
-      sidebarAccount ?
-        ['admin-widget-search', 'workbench-sync-group']
-      : ['admin-widget-search', 'admin-widget-preferences', 'workbench-sync-group', 'account-menu'];
-    if (sidebarAccount) await expect(page.getByTestId('admin-sidebar').getByTestId('account-menu')).toBeVisible();
+    // 账号在侧栏底部（D-26 第 2 项），偏好部件由侧栏的「设置」接管（D-26 第 1 项）：顶栏只剩搜索与同步组
+    await expect(page.getByTestId('admin-sidebar').getByTestId('account-menu')).toBeVisible();
+    const ends = ['admin-widget-search', 'workbench-sync-group'];
     for (const view of ['分支', '我的修改', '历史', '变更请求'] as const) {
       await openView(page, view);
       for (const testid of ends) await expect(header.getByTestId(testid)).toBeVisible();
@@ -414,18 +407,25 @@ test(
         .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['testid']));
       expect(order, `${view}页顶栏右侧的部件与顺序`).toEqual(ends);
     }
-    // 顶栏没有同步中心开关、位置标识与主动作（它们在分支菜单与「我的修改」页）
-    const retired = ['sync-center-toggle', 'sync-pull', 'sync-push', 'sync-collapsed', 'shell-location'];
+    // 顶栏没有账号菜单与偏好部件（账号在侧栏底部、偏好经侧栏的「设置」打开）、同步中心开关、位置标识与主动作（它们在分支菜单与「我的修改」页）
+    const retired = [
+      'account-menu',
+      'admin-widget-preferences',
+      'sync-center-toggle',
+      'sync-pull',
+      'sync-push',
+      'sync-collapsed',
+      'shell-location'
+    ];
     for (const testid of [...retired, 'branch-main-action', 'my-changes-main-action'])
       await expect(header.getByTestId(testid)).toHaveCount(0);
     await expect(
       header.getByRole('button', { name: /送审|请求合并|合并到主干|submit for review|request merge|merge into main/i })
     ).toHaveCount(0);
 
-    // 语言部件默认收起，在偏好「布局」页签的部件列表里打开后出现在顶栏，同步组仍排在账号之前
+    // 语言部件默认收起，在偏好「布局」页签的部件列表里打开后出现在顶栏
     await expect(header.getByTestId('admin-widget-language')).toHaveCount(0);
-    if (sidebarAccount) await page.keyboard.press('ControlOrMeta+,');
-    else await page.getByTestId('admin-widget-preferences').click();
+    await page.keyboard.press('ControlOrMeta+,');
     const drawer = page.getByTestId('admin-preferences');
     await expect(drawer).toBeVisible();
     await drawer.getByRole('tab').nth(1).click();
@@ -438,7 +438,7 @@ test(
     const order = await header
       .locator([...ends, 'admin-widget-language'].map(testid => `[data-testid="${testid}"]`).join(','))
       .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['testid']));
-    if (!sidebarAccount) expect(order.indexOf('workbench-sync-group')).toBeLessThan(order.indexOf('account-menu'));
+    expect(order).toEqual([...ends, 'admin-widget-language']);
   }
 );
 

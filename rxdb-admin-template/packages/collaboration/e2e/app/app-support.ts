@@ -226,7 +226,7 @@ export async function showAllHeaderWidgets(page: Page): Promise<void> {
   }, preferencesStorageKey());
 }
 
-/** 经顶栏齿轮打开偏好抽屉（不依赖平台修饰键）并等它出现。 */
+/** 经偏好快捷键打开偏好抽屉并等它出现（三端一致；偏好部件默认不在顶栏，D-26 第 1 项）。 */
 export async function openPreferences(page: Page): Promise<Locator> {
   await showPreferences(page);
   const drawer = page.getByTestId('admin-preferences');

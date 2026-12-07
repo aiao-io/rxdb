@@ -1,10 +1,6 @@
-import type { Type } from '@angular/core';
-import type { WorkbenchPageEntry } from '@rxdb-admin-template/collaboration/auth';
+import type { WorkbenchPage } from './space-pages.types';
 
-/** 登记进工作台的一个自定义页面：段名与侧栏菜单项（协作包的描述），加懒加载的页面模块。 */
-export interface WorkbenchPage extends WorkbenchPageEntry {
-  readonly load: () => Promise<{ default: Type<unknown> }>;
-}
+export type { WorkbenchPage } from './space-pages.types';
 
 /**
  * 登记进工作台的自定义页面（ADMIN-US-242 AC#6，默认模板为空）：每一项在站点根下占 `/<段名>`，侧栏按 `menu.group` 放进「协作」或

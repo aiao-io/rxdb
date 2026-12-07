@@ -34,13 +34,9 @@ export async function freshOtp<T extends Account>(request: APIRequestContext, ac
   const { otp } = (await response.json()) as { otp: string };
   return { ...account, otp };
 }
-/** 经当前模板的偏好入口打开抽屉。 */
+/** 经偏好快捷键打开偏好抽屉（三端共享壳都支持，D-26 第 1 项：偏好部件默认不在顶栏）。 */
 export async function showPreferences(page: Page): Promise<void> {
-  if (test.info().project.name.startsWith('react')) {
-    await page.keyboard.press('ControlOrMeta+,');
-    return;
-  }
-  await page.getByTestId('admin-widget-preferences').click();
+  await page.keyboard.press('ControlOrMeta+,');
 }
 
 /**

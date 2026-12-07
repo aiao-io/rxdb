@@ -1302,7 +1302,7 @@ test(
       editor: await accountContext(browser, baseURL, fixture.accounts.editor)
     };
     for (const side of Object.values(sides)) await enterWorkbench(side.page);
-    // 管理员：侧栏（React 模板在侧栏的设置导航里）有两项；「成员与权限」页只有成员表，没有邀请表单与邀请记录
+    // 管理员：侧栏（三端模板都在侧栏的设置导航里）有两项；「成员与权限」页只有成员表，没有邀请表单与邀请记录
     for (const side of Object.values(sides)) await showSettings(side.page);
     await expect(sides.admin.page.getByTestId('space-invite')).toBeVisible();
     await expect(sides.admin.page.getByTestId('space-invitations')).toBeVisible();

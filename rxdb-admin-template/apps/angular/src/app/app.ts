@@ -172,12 +172,13 @@ export class App {
   readonly hiddenHeaderWidgets: readonly WidgetKey[] = ['preferences'];
   /** 侧栏是否显示：收起时返回按钮、设置按钮与账号菜单移到顶栏。 */
   readonly showSidebar = computed(() => this.layout().showSidebar);
+  /** 当前地址信号。初值直接取浏览器地址（`Router.url` 在初始导航完成前是 `/`）：登录页与外壳分支从第一次渲染就选对，不先渲染再切换。 */
   readonly url = toSignal(
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       map(event => event.urlAfterRedirects)
     ),
-    { initialValue: this.router.url }
+    { initialValue: `${window.location.pathname}${window.location.search}${window.location.hash}` }
   );
   /** 侧栏（ADMIN-US-237）：工作台的菜单按位置信号里的授权快照查功能权限表（ADMIN-US-242），命令面板读同一份菜单。 */
   readonly menu = computed(() => buildSpaceMenu(locationGrants(this.here()), this.i18n.t));

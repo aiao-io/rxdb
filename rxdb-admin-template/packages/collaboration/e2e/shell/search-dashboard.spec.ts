@@ -148,11 +148,9 @@ test(
       await enterWorkbench(page);
       await expect(page).toHaveURL(new RegExp(`${address}$`));
       await expect(page.getByTestId(root)).toBeVisible();
-      if (test.info().project.name.startsWith('react') && menu === 'space-search') {
-        await expect(page.getByTestId('space-search')).toHaveCount(0);
-      } else {
-        await expect(page.getByTestId(menu).first()).toHaveAttribute('aria-current', 'page');
-      }
+      // 搜索只在顶栏，侧栏没有它的菜单项；其余菜单项按当前地址高亮
+      if (menu === 'space-search') await expect(page.getByTestId('space-search')).toHaveCount(0);
+      else await expect(page.getByTestId(menu).first()).toHaveAttribute('aria-current', 'page');
     }
     await page.getByTestId('space-dashboard').first().click();
     await expect(page).toHaveURL(/\/dashboard$/);

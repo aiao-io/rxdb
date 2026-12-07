@@ -18,7 +18,7 @@ export async function fillSettled(target: Locator, value: string) {
 export const editor = (page: Page) => page.getByTestId('space-entities');
 /** 按显示名开头匹配的正则：菜单项有未推送的修改时可访问名称后面跟着「未推送 N 条记录」（ADMIN-US-231）。 */
 const leading = (label: string) => new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`);
-/** React 模板的侧栏停在设置导航时（侧栏底部「设置」打开），点「返回主菜单」回到工作台的主菜单；其他情形不动。 */
+/** 三端模板的侧栏停在设置导航时（侧栏底部「设置」打开），点「返回主菜单」回到工作台的主菜单；其他情形不动。 */
 export async function showMainMenu(page: Page): Promise<void> {
   const back = page.getByTestId('workbench-settings-back');
   if (await back.count()) await back.click();

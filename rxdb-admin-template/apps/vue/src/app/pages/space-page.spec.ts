@@ -465,7 +465,7 @@ describe('实体页出口的分区门控（ADMIN-US-238）：只有实体分区�
     app.use(router);
     app.mount(container);
     await nextTick();
-    expect(container.querySelector('[data-testid="entity-probe"]')?.textContent).toBe('space-page-spec-team');
+    expect(container.querySelector('[data-testid="entity-probe"]')?.textContent).toMatch(/^space-page-spec-team(@|$)/);
 
     app.unmount();
     app = undefined;

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { fillSettled, showMainMenu } from './editor.js';
 import { t } from './i18n.js';
 import { firstOpenOnNewDevice } from './session.js';
@@ -205,9 +205,8 @@ export async function openNotifications(page: Page) {
   if (!(await notificationPanel(page).isVisible())) await notificationBell(page).click();
   await expect(notificationPanel(page)).toBeVisible();
 }
-/** React 模板从侧栏底部切换到设置导航。 */
+/** 从侧栏底部切换到设置导航（三端模板一致，D-26 第 1 项）：设置入口在时点它。 */
 export async function showSettings(page: Page): Promise<void> {
-  if (!test.info().project.name.startsWith('react')) return;
   const trigger = page.getByTestId('workbench-settings');
   if (await trigger.count()) await trigger.click();
 }
@@ -221,14 +220,9 @@ export async function closeMobileDrawer(page: Page): Promise<void> {
   await expect(page.getByTestId('admin-sidebar')).toHaveAttribute('data-open', 'false');
 }
 
-/** 经模板的搜索入口打开完整搜索页。 */
+/** 经顶栏的搜索入口打开完整搜索页（三端模板一致：搜索只在顶栏，侧栏没有搜索入口）。 */
 export async function openSearch(page: Page): Promise<void> {
-  const searchMenu = page.getByTestId('space-search').first();
-  if (!test.info().project.name.startsWith('react')) {
-    await searchMenu.click();
-    return;
-  }
-  // 移动端抽屉开着时盖住顶栏（含切换按钮）：点抽屉右侧的遮罩收起
+  // 移动端抽屉开着时盖住顶栏（含搜索按钮）：点抽屉右侧的遮罩收起
   const sidebar = page.getByTestId('admin-sidebar');
   if ((await sidebar.getAttribute('data-open')) === 'true') await closeMobileDrawer(page);
   const lang = await page.locator('html').getAttribute('lang');
