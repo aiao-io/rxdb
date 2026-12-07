@@ -318,3 +318,5 @@ D-29 修订：备份文件恢复的取舍已定（不提供，见 D-29 第 3 项
 2026-12-07 产品负责人确认产品尚未上线。首发按当前格式创建工作台与本机记录。预演版本的任务账本、全局待确认请求与原位置迁移退出交付范围，旧记录的自动转换代码随之移除。原方案见 [ADMIN-US-251](archive/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md) 与 [ADMIN-US-274](archive/collaboration/ADMIN-US-274-upgrade-convert-local-ledger-pending.md)。
 
 当前版本的离线重开、分支与未推送修改恢复、待确认请求、首次载入续传依照 ADMIN-US-249、252、232、239 验收。
+
+压缩合并和审计日志的首发验收以当前工作台生成的单父压缩合并版本和新审计事件为准。ADMIN-US-275 AC#6 中依赖预演双父合并版本的部分，以及 ADMIN-US-259 AC#1、AC#4、AC#9 中依赖预演旧审计行的部分，连同对应验收记录仅作为历史证据。

@@ -67,6 +67,8 @@ ADMIN-US-264 的最终回归通过 3,015 项协作单测、15 项 PostgreSQL 集
 
 2026-12-07，提交 `75824a38a` 在 CI 的自托管 Supabase 预演栈完成发布验收。干净栈上连续执行全部 27 个迁移，两次结构导出及目录快照一致。静态产物与命令入口发布、失败注入、OTP、RLS、监控、回滚及规模验证全部通过。[发布预演记录](https://github.com/aiao-io/rxdb/actions/runs/47767824560)。
 
+提交 `1c8a72f3d` 再次通过发布预演。迁移报告的 9 项检查全通过，CI 制品中的产品结构 SQL 与仓库基线逐字节一致，27 个迁移的文件名、顺序和 SHA-256 也一致。部署方可用 `migration-schema-check` 核对托管 staging 的两次结构导出。[CI 制品记录](https://github.com/aiao-io/rxdb/actions/runs/47780057158) · [基线与比对命令](../deploy/README.md#10-上线前在真实环境要做的事)
+
 ## 尚未证明
 
 - 独立复制、仓外安装、正式部署或发行；当前继续在本仓库孵化。
