@@ -2,7 +2,7 @@ import { createAdminI18n } from '@aiao/rxdb-admin';
 import { createTestShell } from '@aiao/rxdb-admin/testing';
 import { Package } from '@lucide/vue';
 import { afterEach, describe, expect, it } from 'vitest';
-import { h, nextTick, type Component } from 'vue';
+import { defineComponent, h, nextTick, type Component } from 'vue';
 import StatusBar from '../layout/status-bar.vue';
 import { act, fireEvent, screen, within } from './queries.js';
 import { cleanup, menu, mount, renderWithShell } from './test-utils.js';
@@ -426,6 +426,21 @@ describe('AdminLayout', () => {
       const before = screen.getByTestId('page');
       await act(() => shell.ui.refresh());
       expect(screen.getByTestId('page')).not.toBe(before);
+    });
+
+    it('刷新后默认插槽的内容一并重挂载（页签右键「刷新」重新挂载页面内容）', async () => {
+      let mounts = 0;
+      const Slotted = defineComponent({
+        setup: () => {
+          mounts += 1;
+          const index = mounts;
+          return () => h('p', { 'data-testid': 'slotted-content' }, `挂载 #${index}`);
+        }
+      });
+      const { shell } = mount({}, { slots: { default: () => h(Slotted) } });
+      expect(screen.getByTestId('slotted-content').textContent).toBe('挂载 #1');
+      await act(() => shell.ui.refresh());
+      expect(screen.getByTestId('slotted-content').textContent).toBe('挂载 #2');
     });
 
     it('路径变化重播进入动画，查询串变化不重播，首次渲染不播放', async () => {

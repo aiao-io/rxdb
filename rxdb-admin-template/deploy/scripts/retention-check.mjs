@@ -16,7 +16,9 @@
  * 5. 审计按策略归档（`admin-collaboration:audit-archive`，早于 `RETENTION_ARCHIVE_DAYS`（默认 90）天或每工作区超出最近
  *    `RETENTION_KEEP_LATEST`（默认 20000）条），归档前后审计分页（全部翻完）、最近一窗与按 PR 筛选的结果逐条相同，审计总数不变；
  *    归档之后再测一次普通命令与团队页。
- * 结果写到 `.state/acceptance/retention-<时刻>.json`；默认结束时删除这个工作区（`--keep` 保留）。
+ * 本地结果写到 `.state/acceptance/retention-<时刻>.json`，默认结束时删除本次夹具（`--keep` 保留）。
+ * `--staging <project-ref>`（ADMIN-US-270 AC#8）：只在获准的空 staging 项目中创建一个夹具，复用造数、计时和读取。
+ * 等待运维启用的 pg_cron 作业完成一批，验证归档前后分页。脚本保留夹具，结果单独写到 `.state/acceptance/staging/`。
  */
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -24,33 +26,57 @@ import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import pg from 'pg';
 import { workspaceTables } from '../../packages/collaboration/scripts/e2e-fixtures.mjs';
-import { command, countingFetch, readerFor, signIn, stats, taskCommit } from './lib/clients.mjs';
+import {
+  CollaborationReader,
+  command,
+  countingFetch,
+  createClient,
+  readerFor,
+  signIn,
+  stats,
+  supabaseReadSource,
+  taskCommit
+} from './lib/clients.mjs';
 import { loadEnv, ownerDatabaseUrl } from './lib/env.mjs';
 import { ownerEmail, schemaFile, siteRoot, stackFile, stateRoot } from './lib/paths.mjs';
-import { nx } from './lib/process.mjs';
+import { nx, waitFor } from './lib/process.mjs';
 import { linkedRelease } from './lib/releases.mjs';
+import {
+  archiveMovedEvents,
+  archiveState,
+  auditSnapshot,
+  fixtureScale,
+  requireFixtureProject,
+  RetentionCheckError,
+  scheduledArchiveCommand,
+  scheduledArchiveJob,
+  scheduledArchiveRun,
+  stagingPolicy,
+  stagingTarget,
+  verifyStagingRelease
+} from './retention-staging.mjs';
 
 const setting = (name, value) => Number(process.env[name] ?? value);
-const scale = {
-  receipts: setting('RETENTION_RECEIPTS', 20000),
-  expired: setting('RETENTION_EXPIRED', 5000),
-  audit: setting('RETENTION_AUDIT', 50000),
-  notices: setting('RETENTION_NOTICES', 10000)
+const localScale = {
+  receipts: setting('RETENTION_RECEIPTS', fixtureScale.receipts),
+  expired: setting('RETENTION_EXPIRED', fixtureScale.expired),
+  audit: setting('RETENTION_AUDIT', fixtureScale.audit),
+  notices: setting('RETENTION_NOTICES', fixtureScale.notices)
 };
-const policy = {
-  afterDays: setting('RETENTION_ARCHIVE_DAYS', 90),
-  keepLatest: setting('RETENTION_KEEP_LATEST', 20000)
+const localPolicy = {
+  afterDays: setting('RETENTION_ARCHIVE_DAYS', stagingPolicy.afterDays),
+  keepLatest: setting('RETENTION_KEEP_LATEST', stagingPolicy.keepLatest)
 };
 const budgets = { commandMs: 50, teamPageBytes: 50 * 1024 };
 /** 每种普通命令执行的次数：100 次时 p95 不会被个别 worker 回收后的冷启动左右（最大值另列）。 */
 const rounds = 100;
 const day = 86_400_000;
 
-async function seed(owner, workspace, userId, prId) {
+async function seed(owner, workspace, userId, prId, scale) {
   const now = Date.now();
   // 参数一律显式标注类型：INSERT … SELECT 的选择列表与 jsonb_build_object 的参数推不出类型
   // 回执：保留期内的分布在 0～29 天前，过期的在 31～60 天前；结果只是占位（这些操作 ID 不会被重试）
-  await owner.query(
+  const receipts = await owner.query(
     `INSERT INTO admin_private.operations(team_id, app_id, operation_id, actor_id, fingerprint, result, at)
      SELECT $1::text, $2::text, 'seed-receipt-' || i, $3::text, md5(i::text), '{"seed":true}'::jsonb,
        $4::bigint - (CASE WHEN i <= $5::int THEN (i % 29) ELSE 31 + (i % 29) END) * ${day}::bigint - (i % 1000)
@@ -58,7 +84,7 @@ async function seed(owner, workspace, userId, prId) {
     [workspace.teamId, workspace.appId, userId, now, scale.receipts, scale.expired]
   );
   // 审计：时间均匀分布在最近 180 天，三成带 PR 归属
-  await owner.query(
+  const audit = await owner.query(
     `INSERT INTO public.admin_audit(team_id, app_id, id, actor_id, action, details, created_at, pr_id)
      SELECT $1::text, $2::text, 'seed-audit-' || i, $3::text, 'reply',
        jsonb_build_object('id', 'seed-audit-' || i, 'actorId', $3::text, 'action', 'reply', 'operationId', 'seed-op-' || i,
@@ -68,24 +94,30 @@ async function seed(owner, workspace, userId, prId) {
        LATERAL (SELECT now() - make_interval(secs => 180.0 * 86400 * ($5::int - i) / $5::int)) AS t(ts)`,
     [workspace.teamId, workspace.appId, userId, prId, scale.audit]
   );
-  await owner.query(
+  const count = await owner.query(
     'UPDATE public.admin_workspace_versions SET audit_count = audit_count + $3::int WHERE team_id = $1 AND app_id = $2',
     [workspace.teamId, workspace.appId, scale.audit]
   );
-  await owner.query(
+  const notices = await owner.query(
     `INSERT INTO admin_private.notifications(team_id, app_id, id, user_id, pr_id, thread_id, candidate_id, read, at)
      SELECT $1::text, $2::text, 'seed-notice-' || i, $3::text, $4::text, NULL, NULL, i % 2 = 0, $5::bigint - i * 1000
      FROM generate_series(1, $6::int) AS i`,
     [workspace.teamId, workspace.appId, userId, prId, now, scale.notices]
   );
-  await owner.query('ANALYZE admin_private.operations, public.admin_audit, admin_private.notifications');
+  if (
+    receipts.rowCount !== scale.receipts + scale.expired ||
+    audit.rowCount !== scale.audit ||
+    count.rowCount !== 1 ||
+    notices.rowCount !== scale.notices
+  )
+    throw new RetentionCheckError('未写入完整的保留期夹具规模');
 }
 
 /**
  * 普通命令各执行 `rounds` 次（先各热身一次，worker 与连接都已建好），返回每种命令的耗时统计。
  * `offset` 让归档前后标记不同的未读通知（种子里奇数号的通知未读）。
  */
-async function ordinaryCommands(token, workspace, prId, label, offset) {
+async function ordinaryCommands(sendCommand, prId, label, offset) {
   const kinds = {
     thread: index => ({
       type: 'thread',
@@ -103,14 +135,15 @@ async function ordinaryCommands(token, workspace, prId, label, offset) {
   };
   const result = {};
   for (const [kind, build] of Object.entries(kinds)) {
-    const warm = await command(token, workspace, { ...build(offset + rounds), operationId: randomUUID() });
+    const warm = await sendCommand({ ...build(offset + rounds), operationId: randomUUID() });
     if (warm.status !== 200) throw new Error(`${kind} 热身失败：${warm.status} ${JSON.stringify(warm.body)}`);
     const times = [];
     const server = [];
     for (let index = 0; index < rounds; index += 1) {
-      const response = await command(token, workspace, { ...build(offset + index), operationId: randomUUID() });
+      const response = await sendCommand({ ...build(offset + index), operationId: randomUUID() });
       if (response.status !== 200) throw new Error(`${kind} 失败：${response.status} ${JSON.stringify(response.body)}`);
-      if (response.serverMs === null) throw new Error(`${kind} 的响应没有 Server-Timing`);
+      if (!Number.isFinite(response.serverMs) || response.serverMs < 0)
+        throw new RetentionCheckError(`${kind} 的响应缺少有效的 Server-Timing`);
       times.push(response.ms);
       server.push(response.serverMs);
     }
@@ -118,9 +151,9 @@ async function ordinaryCommands(token, workspace, prId, label, offset) {
   }
   return result;
 }
-async function teamPage(secrets, token, workspace, userId) {
+async function teamPage(createReader, workspace, userId) {
   const { fetch, stats: counted } = countingFetch();
-  const reader = readerFor(secrets, token, fetch);
+  const reader = createReader(fetch);
   const started = performance.now();
   const page = await reader.team(workspace, userId, { prs: 50, tasks: 50, notices: 50, taskIds: [], prIds: [] });
   return {
@@ -132,87 +165,109 @@ async function teamPage(secrets, token, workspace, userId) {
     auditCount: page.auditCount
   };
 }
-/** 把全部审计从新到旧翻完（每页 100 条），返回事件 ID 序列；另取最近一窗与按 PR 筛选的第一页。 */
-async function auditSnapshot(reader, workspace, prId) {
-  const ids = [];
-  const started = performance.now();
-  let before;
-  for (;;) {
-    const page = await reader.audit(workspace, { limit: 100, ...(before ? { before } : {}) });
-    ids.push(...page.events.map(event => event.id));
-    if (!page.nextBefore) break;
-    before = page.nextBefore;
-  }
-  const walkMs = Math.round(performance.now() - started);
-  const recent = (await reader.recentAudit(workspace)).map(event => event.id);
-  const byPr = (await reader.audit(workspace, { limit: 100, prId })).events.map(event => event.id);
-  return { ids, recent, byPr, walkMs };
+async function prepare(owner, sendCommand, reader, workspace, userId, scale) {
+  const act = async body => {
+    const response = await sendCommand({ operationId: randomUUID(), ...body });
+    if (response.status !== 200)
+      throw new Error(`${body.type} 失败：${response.status} ${JSON.stringify(response.body)}`);
+    return response.body;
+  };
+  const root = (await reader.team(workspace, userId, { prs: 1, tasks: 1, notices: 1, taskIds: [], prIds: [] })).head;
+  await act({ type: 'task', id: 'retention-task', name: '保留期预演', expectedHead: root });
+  const commit = taskCommit({
+    id: 'retention-commit',
+    parent: root,
+    authorId: userId,
+    message: 'seed',
+    before: {},
+    after: { 'retention-category': { entity: 'AssetCategory', fields: { name: '保留期' } } }
+  });
+  await act({ type: 'upload', register: null, taskId: 'retention-task', expectedHead: root, commits: [commit] });
+  await act({
+    type: 'pr',
+    id: 'retention-pr',
+    taskId: 'retention-task',
+    title: '保留期预演',
+    description: '',
+    target: 'shared'
+  });
+  console.info('写入预设规模的回执、审计与通知');
+  const seedStarted = performance.now();
+  await transaction(owner, client => seed(client, workspace, userId, 'retention-pr', scale));
+  return { root, seedMs: Math.round(performance.now() - seedStarted) };
 }
 
-async function main() {
-  const keep = process.argv.includes('--keep');
-  const secrets = await loadEnv();
-  const release = await linkedRelease(siteRoot, 'current');
-  const owner = new pg.Pool({ connectionString: ownerDatabaseUrl(secrets), max: 2 });
-  const stack = JSON.parse(await readFile(stackFile, 'utf8'));
-  const workspace = { teamId: `retention-${Date.now()}`, appId: 'assets', name: '保留期预演' };
+async function initialize(owner, workspace, admin) {
   const { CollaborationRepository } = await import('../../packages/collaboration/dist/server/server/repository.js');
   const { parseSchemaManifest } = await import('../../packages/collaboration/dist/server/schema.js');
   const schema = parseSchemaManifest(JSON.parse(await readFile(schemaFile, 'utf8')));
-  const result = { kind: 'retention', at: new Date().toISOString(), release, scale, policy, budgets, rounds };
+  await new CollaborationRepository(owner).initialize({ ...workspace, bootstrapKey: randomUUID(), admin, schema });
+}
+
+const newFixture = () => ({ teamId: `retention-${randomUUID()}`, appId: 'assets', name: '保留期预演' });
+
+async function transaction(owner, work) {
+  const client = await owner.connect();
   try {
-    await new CollaborationRepository(owner).initialize({
-      ...workspace,
-      bootstrapKey: randomUUID(),
-      admin: { id: stack.ownerId, email: ownerEmail, verified: true },
-      schema
-    });
+    await client.query('BEGIN');
+    const result = await work(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+async function removeLocalFixture(owner, workspace) {
+  const scope = [workspace.teamId, workspace.appId];
+  await transaction(owner, async client => {
+    for (const table of workspaceTables)
+      await client.query(`DELETE FROM ${table} WHERE team_id = $1 AND app_id = $2`, scope);
+    await client.query("DELETE FROM realtime.messages WHERE topic = 'collab:' || $1 || ':' || $2", scope);
+  });
+}
+
+async function localCheck(keep) {
+  const secrets = await loadEnv();
+  const release = await linkedRelease(siteRoot, 'current');
+  const stack = JSON.parse(await readFile(stackFile, 'utf8'));
+  const workspace = newFixture();
+  const owner = new pg.Pool({ connectionString: ownerDatabaseUrl(secrets), max: 2 });
+  const scale = localScale;
+  const policy = localPolicy;
+  const result = { kind: 'retention', at: new Date().toISOString(), release, scale, policy, budgets, rounds };
+  let initialized = false;
+  try {
+    await initialize(owner, workspace, { id: stack.ownerId, email: ownerEmail, verified: true });
+    initialized = true;
     const { token, userId } = await signIn(secrets, ownerEmail);
-    const act = async body => {
-      const response = await command(token, workspace, { operationId: randomUUID(), ...body });
-      if (response.status !== 200)
-        throw new Error(`${body.type} 失败：${response.status} ${JSON.stringify(response.body)}`);
-      return response.body;
-    };
-    // 一个 PR（通知与审计的归属）与一条讨论线程
-    const reader = readerFor(secrets, token);
-    const root = (await reader.team(workspace, userId, { prs: 1, tasks: 1, notices: 1, taskIds: [], prIds: [] })).head;
-    await act({ type: 'task', id: 'retention-task', name: '保留期预演', expectedHead: root });
-    const commit = taskCommit({
-      id: 'retention-commit',
-      parent: root,
-      authorId: userId,
-      message: 'seed',
-      before: {},
-      after: { 'retention-category': { entity: 'AssetCategory', fields: { name: '保留期' } } }
-    });
-    await act({ type: 'upload', register: null, taskId: 'retention-task', expectedHead: root, commits: [commit] });
-    await act({
-      type: 'pr',
-      id: 'retention-pr',
-      taskId: 'retention-task',
-      title: '保留期预演',
-      description: '',
-      target: 'shared'
-    });
-    console.info('写入预设规模的回执、审计与通知');
-    const seedStarted = performance.now();
-    await seed(owner, workspace, userId, 'retention-pr');
-    result.seedMs = Math.round(performance.now() - seedStarted);
-    const count = async sql => Number((await owner.query(sql, [workspace.teamId])).rows[0].count);
-    const expiredReceipts = () =>
-      count(
-        `SELECT count(*) FROM admin_private.operations WHERE team_id = $1 AND at <= (extract(epoch FROM now()) * 1000)::bigint - ${30 * day}`
+    const sendCommand = body => command(token, workspace, body);
+    const createReader = fetcher => readerFor(secrets, token, fetcher);
+    const reader = createReader();
+    const { root, seedMs } = await prepare(owner, sendCommand, reader, workspace, userId, scale);
+    result.seedMs = seedMs;
+    await owner.query('ANALYZE admin_private.operations, public.admin_audit, admin_private.notifications');
+    const scope = [workspace.teamId, workspace.appId];
+    const expiredReceipts = async () => {
+      const { rows } = await owner.query(
+        `SELECT count(*)::int AS count FROM admin_private.operations WHERE team_id = $1 AND app_id = $2
+           AND at <= (extract(epoch FROM now()) * 1000)::bigint - ${30 * day}`,
+        scope
       );
+      return rows[0].count;
+    };
     result.expiredBefore = await expiredReceipts();
 
     console.info('普通命令与团队页（归档前）');
-    result.commandsBefore = await ordinaryCommands(token, workspace, 'retention-pr', 'before', 0);
-    result.teamPageBefore = await teamPage(secrets, token, workspace, userId);
+    result.commandsBefore = await ordinaryCommands(sendCommand, 'retention-pr', 'before', 0);
+    result.teamPageBefore = await teamPage(createReader, workspace, userId);
 
     console.info('保留期内的幂等重试');
     const operationId = randomUUID();
-    const original = await command(token, workspace, {
+    const original = await sendCommand({
       operationId,
       type: 'task',
       id: 'retry-task',
@@ -222,11 +277,11 @@ async function main() {
     const tasksOf = () => count("SELECT count(*) FROM admin_private.tasks WHERE team_id = $1 AND id = 'retry-task'");
     const age = days =>
       owner.query(
-        'UPDATE admin_private.operations SET at = (extract(epoch FROM now()) * 1000)::bigint - $3::bigint WHERE team_id = $1 AND operation_id = $2',
-        [workspace.teamId, operationId, days * day]
+        'UPDATE admin_private.operations SET at = (extract(epoch FROM now()) * 1000)::bigint - $4::bigint WHERE team_id = $1 AND app_id = $2 AND operation_id = $3',
+        [...scope, operationId, days * day]
       );
     await age(29);
-    const within = await command(token, workspace, {
+    const within = await sendCommand({
       operationId,
       type: 'task',
       id: 'retry-task',
@@ -235,7 +290,7 @@ async function main() {
     });
     const tasksAfterRetry = await tasksOf();
     await age(31);
-    const beyond = await command(token, workspace, {
+    const beyond = await sendCommand({
       operationId,
       type: 'task',
       id: 'retry-task',
@@ -256,8 +311,8 @@ async function main() {
     result.expiredAfter = await expiredReceipts();
 
     console.info('审计归档：归档前快照');
-    const before = await auditSnapshot(reader, workspace, 'retention-pr');
-    const hotBefore = await count('SELECT count(*) FROM public.admin_audit WHERE team_id = $1');
+    const baseline = await archiveState(owner, workspace);
+    const before = await auditSnapshot(reader, workspace, 'retention-pr', baseline.auditCount);
     const archiveStarted = performance.now();
     await nx(['run', 'admin-collaboration:audit-archive'], {
       ADMIN_OWNER_DATABASE_URL: ownerDatabaseUrl(secrets),
@@ -265,68 +320,74 @@ async function main() {
       ADMIN_AUDIT_KEEP_LATEST: String(policy.keepLatest)
     });
     const archiveMs = Math.round(performance.now() - archiveStarted);
-    const after = await auditSnapshot(reader, workspace, 'retention-pr');
-    const hotAfter = await count('SELECT count(*) FROM public.admin_audit WHERE team_id = $1');
-    const archived = await count('SELECT count(*) FROM admin_private.audit_archive WHERE team_id = $1');
+    const archivedState = await archiveState(owner, workspace);
+    const after = await auditSnapshot(reader, workspace, 'retention-pr', archivedState.auditCount);
     const oldestHot = (
-      await owner.query('SELECT min(created_at) AS oldest FROM public.admin_audit WHERE team_id = $1', [
-        workspace.teamId
-      ])
+      await owner.query(
+        'SELECT min(created_at) AS oldest FROM public.admin_audit WHERE team_id = $1 AND app_id = $2',
+        scope
+      )
     ).rows[0].oldest;
     result.archive = {
-      hotBefore,
-      hotAfter,
-      archived,
+      ...auditComparison(baseline, archivedState, before, after),
       archiveCommandMs: archiveMs,
-      oldestHotEvent: oldestHot,
-      pagesIdentical: JSON.stringify(before.ids) === JSON.stringify(after.ids),
-      recentIdentical: JSON.stringify(before.recent) === JSON.stringify(after.recent),
-      byPrIdentical: JSON.stringify(before.byPr) === JSON.stringify(after.byPr),
-      events: after.ids.length,
-      walkMsBefore: before.walkMs,
-      walkMsAfter: after.walkMs
+      oldestHotEvent: oldestHot
     };
     console.info('普通命令与团队页（归档后）');
-    result.commandsAfter = await ordinaryCommands(token, workspace, 'retention-pr', 'after', rounds + 1);
-    result.teamPageAfter = await teamPage(secrets, token, workspace, userId);
-    result.auditCountUnchanged = result.teamPageAfter.auditCount >= result.teamPageBefore.auditCount;
-
-    // 预算按服务端耗时（命令入口自报的 Server-Timing，与计划里的口径一致）；端到端耗时另列，含网关、冷启动与本机负载
-    const worst = [result.commandsBefore, result.commandsAfter].flatMap(group =>
-      Object.values(group).map(item => item.server.p95)
-    );
+    result.commandsAfter = await ordinaryCommands(sendCommand, 'retention-pr', 'after', rounds + 1);
+    result.teamPageAfter = await teamPage(createReader, workspace, userId);
+    result.auditCountUnchanged = baseline.auditCount === archivedState.auditCount;
     result.checks = {
-      commandsWithinBudget: Math.max(...worst) <= budgets.commandMs,
-      teamPageWithinBudget:
-        Math.max(result.teamPageBefore.responseBytes, result.teamPageAfter.responseBytes) <= budgets.teamPageBytes,
+      ...budgetChecks([result.commandsBefore, result.commandsAfter], [result.teamPageBefore, result.teamPageAfter]),
       retryReturnsOriginal:
-        within.status === 200 && result.idempotency.within29Days.sameResult && tasksAfterRetry === 1,
-      expiredRetryIsNewRequest: beyond.status !== 200 || !isDeepStrictEqual(beyond.body, original.body),
+        original.status === 200 &&
+        within.status === 200 &&
+        result.idempotency.within29Days.sameResult &&
+        tasksAfterRetry === 1,
+      expiredRetryIsNewRequest: beyond.status === 409 && beyond.body.error === 'exists',
       expiredReceiptsCleaned: result.expiredAfter < result.expiredBefore,
-      archiveMovedEvents: archived > 0 && hotAfter + archived === hotBefore,
-      archivedStillQueryable:
-        result.archive.pagesIdentical && result.archive.recentIdentical && result.archive.byPrIdentical,
+      archiveMovedEvents: archiveMovedEvents(baseline, archivedState, 1),
+      archivedStillQueryable: sameAudit(result.archive),
       auditCountUnchanged: result.auditCountUnchanged
     };
   } finally {
-    if (!keep) {
-      const client = await owner.connect();
-      try {
-        await client.query('BEGIN');
-        for (const table of workspaceTables)
-          await client.query(`DELETE FROM ${table} WHERE team_id = $1`, [workspace.teamId]);
-        await client.query("DELETE FROM realtime.messages WHERE topic = 'collab:' || $1 || ':assets'", [
-          workspace.teamId
-        ]);
-        await client.query('COMMIT');
-      } finally {
-        client.release();
-      }
+    try {
+      if (initialized && !keep) await removeLocalFixture(owner, workspace);
+    } finally {
+      await owner.end();
     }
-    await owner.end();
   }
-  await mkdir(path.join(stateRoot, 'acceptance'), { recursive: true });
-  const file = path.join(stateRoot, 'acceptance', `retention-${result.at.replace(/[-:.]/g, '').slice(0, 15)}.json`);
+  const file = `retention-${result.at.replace(/[-:.]/g, '').slice(0, 15)}.json`;
+  await report(result, path.join(stateRoot, 'acceptance', file));
+}
+
+function auditComparison(baseline, archivedState, before, after) {
+  return {
+    hotBefore: baseline.hot,
+    hotAfter: archivedState.hot,
+    archived: archivedState.archived,
+    pagesIdentical: isDeepStrictEqual(before.ids, after.ids),
+    recentIdentical: isDeepStrictEqual(before.recent, after.recent),
+    byPrIdentical: isDeepStrictEqual(before.byPr, after.byPr),
+    events: after.ids.length,
+    walkMsBefore: before.walkMs,
+    walkMsAfter: after.walkMs
+  };
+}
+
+const sameAudit = archive => archive.pagesIdentical && archive.recentIdentical && archive.byPrIdentical;
+
+function budgetChecks(commandGroups, pages) {
+  return {
+    commandsWithinBudget: commandGroups.every(group =>
+      Object.values(group).every(({ server }) => server.count === rounds && server.p95 <= budgets.commandMs)
+    ),
+    teamPageWithinBudget: pages.every(page => page.responseBytes > 0 && page.responseBytes <= budgets.teamPageBytes)
+  };
+}
+
+async function report(result, file) {
+  await mkdir(path.dirname(file), { recursive: true });
   // 验收报告只写入本机私有状态目录，内容用于离线取证。
   // codeql[js/http-to-file-access]
   await writeFile(file, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600 });
@@ -342,4 +403,129 @@ async function main() {
   if (!Object.values(result.checks).every(Boolean)) process.exitCode = 1;
 }
 
-await main();
+function hostedClients(target, workspace) {
+  const request = (runFetch, input, init) =>
+    runFetch(input, { ...init, redirect: 'error', signal: AbortSignal.timeout(30_000) });
+  const client = (fetcher = fetch) =>
+    createClient(target.origin, target.key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: (input, init) => request(fetcher, input, init),
+        headers: { Authorization: `Bearer ${target.token}` }
+      }
+    });
+  const createReader = fetcher => {
+    const supabase = client(fetcher);
+    return new CollaborationReader(() => supabaseReadSource(supabase));
+  };
+  const endpoint = `${target.origin}/functions/v1/admin-collaboration/workspaces/${workspace.teamId}/${workspace.appId}/commands`;
+  const sendCommand = async cmd => {
+    const started = performance.now();
+    const response = await request(fetch, endpoint, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${target.token}`,
+        apikey: target.key,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify(cmd)
+    });
+    const body = await response.json();
+    const duration = /(?:^|,)\s*app;dur=(\d+(?:\.\d+)?)(?=\s*(?:[,;]|$))/.exec(
+      response.headers.get('server-timing') ?? ''
+    );
+    return { status: response.status, body, ms: performance.now() - started, serverMs: Number(duration?.[1]) };
+  };
+  return { client: client(), createReader, sendCommand };
+}
+
+async function stagingCheck(target) {
+  await verifyStagingRelease(target);
+  const workspace = newFixture();
+  const owner = new pg.Pool({ ...target.database, max: 2, connectionTimeoutMillis: 10_000, query_timeout: 30_000 });
+  const result = {
+    kind: 'retention-staging',
+    at: new Date().toISOString(),
+    projectRef: target.projectRef,
+    release: target.release,
+    workspace,
+    scale: fixtureScale,
+    policy: stagingPolicy,
+    budgets,
+    rounds
+  };
+  try {
+    await requireFixtureProject(owner);
+    await owner.query('SELECT 1 FROM cron.job, cron.job_run_details LIMIT 0');
+    const { client, createReader, sendCommand } = hostedClients(target, workspace);
+    const { data, error } = await client.auth.getUser(target.token);
+    if (error || !data.user?.email || !data.user.email_confirmed_at)
+      throw new RetentionCheckError('需要此 staging 项目中已验证邮箱的夹具账号 access token');
+    const { id: userId, email } = data.user;
+    await initialize(owner, workspace, { id: userId, email, verified: true });
+    await requireFixtureProject(owner, workspace);
+    console.info(`staging ${target.projectRef} · ${workspace.teamId}/${workspace.appId}`);
+    const reader = createReader();
+    const { seedMs } = await prepare(owner, sendCommand, reader, workspace, userId, fixtureScale);
+    result.seedMs = seedMs;
+    result.commandsBefore = await ordinaryCommands(sendCommand, 'retention-pr', 'before', 0);
+    result.teamPageBefore = await teamPage(createReader, workspace, userId);
+
+    console.info('读取归档前的全部审计分页');
+    const before = await auditSnapshot(reader, workspace, 'retention-pr', result.teamPageBefore.auditCount);
+    await requireFixtureProject(owner, workspace);
+    const baseline = await archiveState(owner, workspace);
+    if (
+      baseline.archived !== 0 ||
+      baseline.hot !== baseline.auditCount ||
+      baseline.auditCount !== before.ids.length ||
+      baseline.hot < fixtureScale.audit
+    )
+      throw new RetentionCheckError('归档基线须含全部审计且尚未归档，请在基线完成后才启用作业');
+    console.info(`基线已记录，在专用项目中启用定时作业 ${scheduledArchiveJob}，命令为 ${scheduledArchiveCommand}`);
+    const run = await waitFor('定时审计归档', () => scheduledArchiveRun(owner, workspace, baseline.observedAt), {
+      timeoutMs: 180_000,
+      intervalMs: 2_000
+    }).catch(() => {
+      throw new RetentionCheckError('180 秒内未发现基线之后成功执行对应策略的 pg_cron 记录');
+    });
+    await requireFixtureProject(owner, workspace);
+    const archived = await archiveState(owner, workspace);
+    const after = await auditSnapshot(reader, workspace, 'retention-pr', archived.auditCount);
+    await verifyStagingRelease(target);
+    result.archive = {
+      ...auditComparison(baseline, archived, before, after),
+      baselineAt: baseline.observedAt,
+      auditCountBefore: baseline.auditCount,
+      auditCountAfter: archived.auditCount,
+      run
+    };
+    result.checks = {
+      ...budgetChecks([result.commandsBefore], [result.teamPageBefore]),
+      archiveMovedEvents:
+        run.moved === stagingPolicy.batch && archiveMovedEvents(baseline, archived, stagingPolicy.batch),
+      archivedStillQueryable: sameAudit(result.archive)
+    };
+  } finally {
+    await owner.end();
+  }
+  await report(result, path.join(stateRoot, 'acceptance', 'staging', `${workspace.teamId}.json`));
+}
+
+const args = process.argv.slice(2);
+if (args.length === 2 && args[0] === '--staging') {
+  try {
+    await stagingCheck(stagingTarget(args[1], process.env));
+  } catch (error) {
+    console.error(
+      error instanceof RetentionCheckError ?
+        error.message
+      : 'staging 复验未完成，请检查数据库、Auth、部署函数与 PostgREST。'
+    );
+    process.exitCode = 1;
+  }
+} else if (args.length === 0 || (args.length === 1 && args[0] === '--keep')) {
+  await localCheck(args.length === 1);
+} else {
+  throw new Error('用法：retention-check.mjs [--keep | --staging <project-ref>]');
+}

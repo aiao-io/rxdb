@@ -338,6 +338,21 @@ pnpm nx run rxdb-admin-template:migration-check
    ```
 
    脚本在运行前后核对三端在线首页、公开配置中的 Supabase 项目及健康检查中的发布 ID。证据 JSON 记录发布 ID、首页摘要和每个项目的结果。三端同一组用例和 RLS 均通过时才算通过。`@local-fixture` 标记的预演数据或专用前端用例继续在本机隔离栈运行。归档该 JSON 到这次发布的 CI 制品，再按 `benchmark-edge` 的规模复测托管函数的冷启动和 CPU 计量（AC#7）。
-7. 在 staging 上按 ADMIN-US-217 AC#6 的规模和预算验收，配置 pg_cron 的审计归档。
+7. 在获准的专用 staging 项目复验 ADMIN-US-270 AC#8。运行前完成产品迁移、部署函数并启用 `pg_cron` 的运行日志。归档作业作用于数据库里的全部工作台。复验开始前，项目的工作台列表须为空，运行期间只保留本次夹具。
+
+   在发布环境中设定 `RETENTION_STAGING_DATABASE_URL`（同项目的迁移所有者连接）、`RETENTION_STAGING_PUBLIC_KEY`、`RETENTION_STAGING_ACCESS_TOKEN`（已验证邮箱的测试账号，令牌有效期覆盖全程）及 `RETENTION_STAGING_RELEASE`（函数健康检查报告的发布 ID）。
+
+   ```bash
+   pnpm nx run rxdb-admin-template:retention-check -- --staging "$RETENTION_STAGING_PROJECT_REF"
+   ```
+
+   脚本提示「基线已记录」后，在该专用项目里由迁移所有者启用每分钟执行的验收作业。
+
+   ```sql
+   SELECT cron.schedule('admin-audit-archive', '* * * * *',
+     $$SELECT admin_private.archive_audit(interval '90 days', 20000, 5000)$$);
+   ```
+
+   核对预算、归档运行记录和完整分页，归档 `deploy/local/.state/acceptance/staging/` 生成的本次夹具 JSON。完成后在该项目停用验收作业，并按第 7 节配置正式频率。脚本保留夹具供复核。
 8. 接入真正的错误监控（`ADMIN_ERROR_REPORT_URL` 或日志平台），人为触发一次未处理错误核对脱敏；健康检查接入告警。
 9. 在 staging 上实际演练一次「发布新版 → 回滚」，并确认备份与恢复流程。
