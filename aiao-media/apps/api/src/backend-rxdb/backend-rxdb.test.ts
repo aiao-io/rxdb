@@ -1,5 +1,6 @@
-import type { RxDB, SyncResult } from '@aiao/rxdb';
+import { RxDBPartialSyncError, type RxDB, type SyncResult } from '@aiao/rxdb';
 import { SupabaseDataError } from '@aiao/rxdb-adapter-supabase';
+import { RemoteBackendMismatchError } from '@aiao/rxdb-plugin-sync';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -33,7 +34,8 @@ const emptySync: SyncResult = {
 
 function fakeSession(
   step: () => Promise<void>,
-  result = emptySync
+  result = emptySync,
+  syncError?: unknown
 ): {
   session: BackendRxdbSession;
   calls: { close: number };
@@ -48,6 +50,7 @@ function fakeSession(
         },
         sync: async () => {
           await step();
+          if (syncError !== undefined) throw syncError;
           return result;
         }
       }
@@ -204,6 +207,25 @@ test('推送的部分失败可观察，权限错误会暂停，临时网络故�
       await assert.rejects(lifecycle.start(), error);
       assert.equal(lifecycle.state, expectedState);
       assert.deepEqual(observed, [error]);
+    } finally {
+      await lifecycle.close();
+    }
+  }
+});
+
+test('部分同步包装的权限或远端身份错误按需要人工干预暂停', async () => {
+  for (const cause of [
+    new SupabaseDataError('permission denied', { code: '42501' }),
+    new RemoteBackendMismatchError('remote-now', ['bound-before'])
+  ]) {
+    const partial = new RxDBPartialSyncError(structuredClone(emptySync), cause);
+    const { session } = fakeSession(async () => undefined, emptySync, partial);
+    const observed: unknown[] = [];
+    const lifecycle = new BackendRxdbLifecycle(session, { onError: failure => observed.push(failure) });
+    try {
+      await assert.rejects(lifecycle.start(), partial);
+      assert.equal(lifecycle.state, 'paused');
+      assert.deepEqual(observed, [partial]);
     } finally {
       await lifecycle.close();
     }

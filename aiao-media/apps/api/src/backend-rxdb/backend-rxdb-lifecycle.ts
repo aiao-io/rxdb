@@ -1,4 +1,4 @@
-import { RxDBIdentityMismatchError, type RxDB, type SyncResult } from '@aiao/rxdb';
+import { RxDBIdentityMismatchError, RxDBPartialSyncError, type RxDB, type SyncResult } from '@aiao/rxdb';
 import { SupabaseDataError } from '@aiao/rxdb-adapter-supabase';
 import { RemoteBackendMismatchError } from '@aiao/rxdb-plugin-sync';
 import { BackendRxdbAccessError } from './backend-rxdb-auth.ts';
@@ -25,6 +25,7 @@ const DEFAULT_MAX_RETRY_DELAY_MS = 60_000;
 
 function needsIntervention(error: unknown): boolean {
   if (error instanceof AggregateError) return error.errors.some(needsIntervention);
+  if (error instanceof RxDBPartialSyncError) return needsIntervention(error.cause);
   if (error instanceof SupabaseDataError)
     return ['42501', 'PT401', 'PT403', 'PT409', 'PGRST301', 'PGRST303'].includes(error.code ?? '');
   return (
