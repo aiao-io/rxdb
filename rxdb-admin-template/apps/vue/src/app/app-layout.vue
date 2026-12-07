@@ -111,8 +111,8 @@ onUnmounted(stopFollow);
       ><div class="workbench-sidebar-account">
         <AccountMenu sidebar />
         <component
-          v-if="!settingsOpen"
           :is="settingsButton"
+          v-if="!settingsOpen"
         />
       </div></template
     >
@@ -128,8 +128,8 @@ onUnmounted(stopFollow);
         ><component
           :is="backButton"
           v-if="settingsOpen" /><component
-          v-else
-          :is="settingsButton" /><AccountMenu /></template
+          :is="settingsButton"
+          v-else /><AccountMenu /></template
     ></template>
     <!-- 底部状态栏（ADMIN-US-249 候选阶段 D）：左侧分支芯片，右侧状态标识与上次检查时间 -->
     <template #status-bar-start><SyncSlot part="branch" /></template>
