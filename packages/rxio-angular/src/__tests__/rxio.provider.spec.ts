@@ -263,7 +263,7 @@ describe('rxio.provider', () => {
       const pending = new Promise<RxDB>(resolve => (settle = resolve));
       const injector = createEnvironmentInjector([provideRxDB(() => pending)], TestBed.inject(EnvironmentInjector));
       // 这次读取只为把 holder 建出来（子注入器没有 app initializer 替它等），必然抛「未就绪」。
-      expect(() => injector.get(RxDB)).toThrow(/RxDB is not ready yet/);
+      expect(() => injector.get(RxDB)).toThrow(/rxio is not ready yet/);
 
       injector.destroy();
       settle(mockRxDB);
