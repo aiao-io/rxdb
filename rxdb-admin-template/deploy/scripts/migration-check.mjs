@@ -21,6 +21,7 @@ import { deployedWorkspace, local, migrationsRoot, schemaFile, siteRoot, stackFi
 import { compose, nx } from './lib/process.mjs';
 import { linkedRelease } from './lib/releases.mjs';
 import { migrationManifest } from './lib/stack.mjs';
+import { productSchemaFromDumps } from './migration-schema-check.mjs';
 
 /** pg_dump 17.6 起每次随机生成 `\restrict` 密钥；固定它，两次导出才能逐字节比较。 */
 const restrictKey = 'admintemplatemigrationcheck';
@@ -95,11 +96,7 @@ const fullDump = (secrets, release) => dump(secrets, release, ['--exclude-table=
 async function productDump(secrets, release) {
   const schemas = await dump(secrets, release, ['--schema=public', '--schema=admin_private']);
   const messages = await dump(secrets, release, ['--table=realtime.messages']);
-  const policies = messages
-    .split(/\n(?=--)/)
-    .filter(block => /CREATE POLICY/.test(block))
-    .join('\n');
-  return `${schemas}\n-- realtime.messages 上的策略\n${policies}\n`;
+  return productSchemaFromDumps(schemas, messages);
 }
 
 async function main() {

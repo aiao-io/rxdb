@@ -69,7 +69,7 @@ capabilities: []
 
 ## 技术笔记
 
-- AC#3 的结构比对基线与迁移清单登记在部署手册第 10 节第 3 步。[部署手册](../../../deploy/README.md#10-上线前在真实环境要做的事)
+- AC#3 使用 `rxdb-admin-template:migration-schema-check` 验证仓库基线和 staging 两次迁移的结构导出。基线与操作命令登记在部署手册第 10 节第 3 步。[部署手册](../../../deploy/README.md#10-上线前在真实环境要做的事)
 - 复验清单以部署手册第 10 节为准，两边的差异看第 9 节。手册增删条目时同步本故事的 AC，AC 编号只追加不重排。
 - 预演栈上的命令是这里的蓝本：`migration-check`、`env-check`、`secrets-check`、`e2e-local`、`retention-check`、`monitor-drill`、`rollback-drill`（产品根 `project.json`）；托管环境没有对应命令的，写出等价的操作步骤并进手册。
 - 托管函数部署即在线、没有预览（手册第 9 节）：AC#2 的失败演练里，函数之后到原子切换之前注入的失败要确认旧前端仍能用新函数，迁移与命令契约向后兼容。

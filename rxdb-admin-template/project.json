@@ -163,6 +163,11 @@
         "command": "node deploy/scripts/migration-check.mjs"
       }
     },
+    "migration-schema-check": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": { "command": "node rxdb-admin-template/deploy/scripts/migration-schema-check.mjs" }
+    },
     "failure-drill": {
       "executor": "nx:run-commands",
       "cache": false,
