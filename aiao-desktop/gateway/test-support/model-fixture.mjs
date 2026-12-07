@@ -6,12 +6,13 @@ import { join } from 'node:path';
 import { startGateway } from '../loopback.mjs';
 
 /** 模型替身：接受 SDK 的真实请求，只发送固定的 Messages API 响应。 */
-export async function modelFixture(t, reply) {
+export async function modelFixture(t, reply, { prefix = '' } = {}) {
   const cwd = await mkdtemp(join(tmpdir(), 'adesk-model-'));
   t.after(() => rm(cwd, { recursive: true, force: true, maxRetries: 4 }));
   const requests = [];
+  const authHeaders = [];
   const server = createServer(async (req, res) => {
-    if (req.method !== 'POST' || new URL(req.url, 'http://localhost').pathname !== '/v1/messages') {
+    if (req.method !== 'POST' || new URL(req.url, 'http://localhost').pathname !== `${prefix}/v1/messages`) {
       res.writeHead(404).end();
       return;
     }
@@ -19,6 +20,7 @@ export async function modelFixture(t, reply) {
     for await (const chunk of req) chunks.push(chunk);
     const body = JSON.parse(Buffer.concat(chunks).toString());
     requests.push(body);
+    authHeaders.push({ authorization: req.headers.authorization, 'x-api-key': req.headers['x-api-key'] });
     reply(body, res);
   });
   server.listen(0, '127.0.0.1');
@@ -36,12 +38,12 @@ export async function modelFixture(t, reply) {
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
     CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1',
     ANTHROPIC_API_KEY: 'fixture-not-a-credential',
-    ANTHROPIC_BASE_URL: `http://127.0.0.1:${server.address().port}`,
+    ANTHROPIC_BASE_URL: `http://127.0.0.1:${server.address().port}${prefix}`,
     NO_PROXY: '127.0.0.1,localhost',
     HTTPS_PROXY: 'http://127.0.0.1:1',
     HTTP_PROXY: 'http://127.0.0.1:1'
   };
-  return { cwd, env, requests };
+  return { cwd, env, requests, authHeaders };
 }
 
 /** 先关闭使用临时目录的网关，再清理模型替身的目录。 */

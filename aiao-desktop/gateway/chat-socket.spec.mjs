@@ -4,7 +4,8 @@ import { on, once } from 'node:events';
 import { test } from 'node:test';
 import WebSocket from 'ws';
 import { startLoopback } from './loopback.mjs';
-import { modelGateway, questionReply, textReply } from './test-support/model-fixture.mjs';
+import { operatorGateway } from './operator.mjs';
+import { modelFixture, modelGateway, questionReply, textReply } from './test-support/model-fixture.mjs';
 
 const origin = 'http://127.0.0.1:4411';
 
@@ -35,6 +36,40 @@ async function accept(t, gateway) {
   client.send({ kind: 'auth', token: await pair(gateway) });
   assert.deepEqual(await client.read(), { kind: 'ready' });
   return client;
+}
+
+for (const header of ['x-api-key', 'authorization']) {
+  test(`操作者网关用 ${header} 连接自定义模型端点并向桌面转发真实 SDK 流`, async t => {
+    const credential = 'fixture-not-a-credential';
+    const { env, requests, authHeaders } = await modelFixture(t, textReply, { prefix: '/anthropic' });
+    const usesKey = header === 'x-api-key';
+    const gateway = await operatorGateway(origin, usesKey ? credential : undefined, {
+      baseUrl: env.ANTHROPIC_BASE_URL + '/',
+      authToken: usesKey ? undefined : credential
+    });
+    t.after(() => gateway.close());
+    const client = await accept(t, gateway);
+    assert.equal(requests.length, 0);
+    client.send({ kind: 'prompt', text: 'Reply with the fixture text.' });
+    const events = [];
+    for (;;) {
+      const event = await client.read();
+      assert.notEqual(event.kind, 'failed');
+      assert.notEqual(event.kind, 'error');
+      events.push(event);
+      if (event.kind === 'complete') break;
+    }
+    assert.equal(events[0].kind, 'started');
+    const text = events.filter(event => event.kind === 'text').map(event => event.text).join('');
+    assert.equal(text, '桌面');
+    assert.deepEqual(events.at(-1).usage, { input: 17, output: 2 });
+    assert.ok(!JSON.stringify(events).includes(credential));
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].stream, true);
+    assert.deepEqual(authHeaders, [
+      { authorization: usesKey ? undefined : `Bearer ${credential}`, 'x-api-key': usesKey ? credential : undefined }
+    ]);
+  });
 }
 
 test('编辑器延迟只在网关向已授权宿主页发送非空变更时取时间戳', async t => {

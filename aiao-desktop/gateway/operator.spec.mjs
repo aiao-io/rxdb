@@ -23,6 +23,28 @@ test('operator startup requires a local API key; pairing does not trigger infere
   await assert.rejects(access(gateway.directory), { code: 'ENOENT' });
 });
 
+test('操作者配置拒绝非安全模型地址、地址中的凭据及双重鉴权', async t => {
+  const open = async options => {
+    const gateway = await operatorGateway(origin, 'fixture-key', options);
+    t.after(() => gateway.close());
+    return gateway;
+  };
+  for (const baseUrl of [
+    'inference.example.com',
+    'http://inference.example.com',
+    'https://user:secret@inference.example.com',
+    'https://inference.example.com/?key=secret',
+    'https://inference.example.com/#secret'
+  ]) {
+    await assert.rejects(open({ baseUrl }), {
+      message: 'Set ANTHROPIC_BASE_URL to an HTTPS base URL or an HTTP loopback base URL without credentials, query or fragment.'
+    });
+  }
+  await assert.rejects(open({ authToken: 'fixture-token' }), {
+    message: 'Set only one of ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN.'
+  });
+});
+
 test('operator refuses redirected output without printing a code', () => {
   const file = fileURLToPath(new URL('./operator-cli.mjs', import.meta.url));
   const result = spawnSync(process.execPath, [file], { env: {}, encoding: 'utf8', timeout: 10_000 });

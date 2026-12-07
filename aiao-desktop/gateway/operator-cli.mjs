@@ -14,6 +14,8 @@ async function main() {
   const imageId = process.env.AIAO_SHELL_IMAGE_ID;
   const shell = socketPath || imageId ? { socketPath, imageId } : undefined;
   const gateway = await operatorGateway(origin, process.env.ANTHROPIC_API_KEY, {
+    baseUrl: process.env.ANTHROPIC_BASE_URL,
+    authToken: process.env.ANTHROPIC_AUTH_TOKEN,
     historyRoot,
     tls,
     overlayRoot: process.env.AIAO_OVERLAY_WORKTREE,

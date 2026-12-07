@@ -5,11 +5,26 @@ import { operatorWorkspace } from './operator-workspace.mjs';
 import { overlayCapture } from './overlay-capture.mjs';
 import { readOverlayRepository } from './overlay-repository.mjs';
 
-/** API key 仅在操作者进程设置。不转发用户 HOME、凭据配置、CLI 钩子或代理配置。 */
-export async function operatorGateway(origin, apiKey, { historyRoot, tls, overlayRoot, shell } = {}) {
-  if (!apiKey && !shell) throw new Error('Set ANTHROPIC_API_KEY in the operator terminal.');
+function modelBase(value) {
+  if (!value) return undefined;
+  const url = URL.parse(value);
+  const loopback = url?.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+  if (!url || (url.protocol !== 'https:' && !loopback) || url.username || url.password || /[?#]/u.test(url.href)) {
+    throw new Error(
+      'Set ANTHROPIC_BASE_URL to an HTTPS base URL or an HTTP loopback base URL without credentials, query or fragment.'
+    );
+  }
+  return url.href.replace(/\/+$/u, '');
+}
+
+/** 模型凭据只传给隔离的 SDK 进程。用户主目录和代理配置不随网关启动传入。 */
+export async function operatorGateway(origin, apiKey, { baseUrl, authToken, historyRoot, tls, overlayRoot, shell } = {}) {
+  if (apiKey && authToken) throw new Error('Set only one of ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN.');
+  const coding = Boolean(apiKey || authToken);
+  if (!coding && !shell) throw new Error('Set ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN in the operator terminal.');
+  const endpoint = coding ? modelBase(baseUrl) : undefined;
   const shellRuntime = shell && (await connectDockerShell(shell));
-  if (!apiKey) return startGateway(origin, { shellRuntime, codingDisabled: true }, tls);
+  if (!coding) return startGateway(origin, { shellRuntime, codingDisabled: true }, tls);
   const workspace = await operatorWorkspace(origin, historyRoot);
   const { directory } = workspace;
   try {
@@ -20,7 +35,8 @@ export async function operatorGateway(origin, apiKey, { historyRoot, tls, overla
       CLAUDE_CONFIG_DIR: join(directory, '.claude'),
       ...(process.platform === 'win32' && { SystemRoot: process.env.SystemRoot, TEMP: directory, TMP: directory }),
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
-      ANTHROPIC_API_KEY: apiKey
+      ...(apiKey ? { ANTHROPIC_API_KEY: apiKey } : { ANTHROPIC_AUTH_TOKEN: authToken }),
+      ...(endpoint && { ANTHROPIC_BASE_URL: endpoint })
     };
     const readRepository = overlayRoot ? () => readOverlayRepository(overlayRoot) : undefined;
     const capture = overlayRoot ? overlayCapture(overlayRoot) : undefined;

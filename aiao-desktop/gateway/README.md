@@ -9,6 +9,23 @@
 3. 在启动台打开「远程编码」，输入终端显示的回环端口和一次性配对码。配对码 60 秒有效，只能兑换一次。连接后发送消息，按提示作答或拒绝，可取消正在执行的请求。提问等待 60 秒后会自动拒绝。工具卡显示原问题和交给模型的结果摘要。
 4. 在操作者终端按回车换新配对码，输入 `revoke` 立即断开已有会话并签发新码，输入 `quit` 停止网关并删除本次临时目录。换码本身不撤销当前连接；新码成功兑换会替换旧会话。关闭窗口主动断连，刷新页面清空对话视图。在同一网关重新配对后，可从会话历史选择旧对话并继续。默认使用临时目录，网关正常退出时清理。
 
+#### 使用自定义模型 Base URL
+
+在 macOS 的 zsh 终端中，从仓库根运行下面的命令。输入供应商给出的 Anthropic Base URL 和 API Key。Base URL 保留供应商指定的路径前缀，网关会将它交给 Claude Code，由 SDK 发起 `/v1/messages` 流式请求。远程地址使用 HTTPS，本机回环地址可用 HTTP。
+
+```zsh
+(
+  unset ANTHROPIC_AUTH_TOKEN
+  read -r 'ANTHROPIC_BASE_URL?Anthropic Base URL: ' &&
+    read -rs 'ANTHROPIC_API_KEY?API Key: ' &&
+    printf '\n' &&
+    export ANTHROPIC_BASE_URL ANTHROPIC_API_KEY &&
+    node aiao-desktop/gateway/operator-cli.mjs
+)
+```
+
+按供应商要求选择鉴权方式。`ANTHROPIC_API_KEY` 对应 `x-api-key`，`ANTHROPIC_AUTH_TOKEN` 对应 `Authorization: Bearer`，每次启动设置其中一个。上游须支持 Anthropic Messages 流式协议及 SDK 请求的模型。留空 Base URL 时使用 SDK 默认端点。配对后发送一条短消息，看到流式回复和 token 用量即可确认实际模型链路。
+
 文件确认卡显示文件名与完整内容。可修改后允许创建，也可填写原因并拒绝。网关只在自身 `workspace/` 子目录新建单层文件，单文件上限 8192 字节，已存在的文件保留原样。「记住」仅对当前连接、当前对话和该文件名生效。断开后需要重新批准。临时网关正常退出时一并清理文件。检查脚本时可修改目标文件名，网关通过 `node --check` 对私有目录里的 `.js`、`.mjs` 或 `.cjs` 文件做语法检查。创建和检查各自记忆许可。
 
 需要跨重启保留会话时，操作者在启动前将 `AIAO_CODING_HISTORY_ROOT` 设为本机账户的私有绝对目录。网关按桌面来源建立子目录，启动时显示路径。下次以相同来源和历史目录启动，重新配对后可从「会话历史」打开并继续对话。每个来源的历史目录同时只允许一个网关使用。要删除保留的记录，先退出网关，再删除终端显示的对应子目录。
@@ -35,7 +52,7 @@
 
 ### 远程终端
 
-在目标机器设置 `AIAO_SHELL_DOCKER_SOCKET` 为本机 Docker Unix 套接字的绝对路径，并将 `AIAO_SHELL_IMAGE_ID` 设为已安装的 Linux 镜像完整 `sha256:` ID。镜像需要提供 `/bin/sh`，且不能声明数据卷。只使用远程终端时可以省略 `ANTHROPIC_API_KEY`。需要编码与终端共用网关时同时配置模型凭据。
+在目标机器设置 `AIAO_SHELL_DOCKER_SOCKET` 为本机 Docker Unix 套接字的绝对路径，并将 `AIAO_SHELL_IMAGE_ID` 设为已安装的 Linux 镜像完整 `sha256:` ID。镜像需要提供 `/bin/sh`，且不能声明数据卷。只使用远程终端时可以省略模型凭据。需要编码与终端共用网关时同时配置模型凭据。
 
 在「设置 → 网络」登记网关来源并授权终端能力。本机回环来源为 `http://127.0.0.1:<终端显示的网关端口>`，局域网使用目标机器显示的 HTTPS 地址。打开桌面 Terminal 的「远程 Shell…」，选择目标并输入一次性配对码。同一桌面已配对到该网关时，可直接开启相应通道。
 
