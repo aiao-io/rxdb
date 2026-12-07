@@ -1,0 +1,165 @@
+<div class="branch-page" [attr.data-branch-id]="source().id" data-testid="branch-changes-panel">
+  <h2 class="branch-title">{{ source().name }}</h2>
+
+  <div class="branch-columns">
+    <section
+      class="branch-pane"
+      [class.show-on-mobile]="pane() === 'commits'"
+      aria-labelledby="branch-commit-list-title"
+    >
+      <header class="pane-header">
+        <h3 class="pane-title" id="branch-commit-list-title" #commitsHeading tabindex="-1">{{ t('提交列表') }}</h3>
+      </header>
+      <ol class="pane-list" #commitList data-testid="branch-changes-commits">
+        @for (commit of commits(); track commit.id) {
+          <li>
+            <a
+              class="pane-item"
+              [attr.aria-current]="active()?.id === commit.id ? 'true' : null"
+              [attr.data-version-id]="commit.id"
+              [href]="path(commit.id)"
+              (click)="pickCommit($event, commit.id)"
+              data-testid="branch-changes-version"
+            >
+              <span class="item-title">{{ commit.message }}</span>
+              <span class="item-facts">
+                <span class="min-w-0 truncate" [title]="source().author(commit)">{{ source().author(commit) }}</span>
+                <time [attr.datetime]="commit.createdAt">{{ commit.createdAt | date: 'MM-dd HH:mm' }}</time>
+              </span>
+            </a>
+          </li>
+        }
+      </ol>
+      @if (listPending()) {
+        <p class="pane-message" role="status">{{ t('正在读取提交') }}</p>
+      } @else if (listError()) {
+        <div class="pane-message flex items-center justify-between gap-2" role="alert">
+          <span>{{ t('读取提交失败') }}</span>
+          <button class="btn btn-sm" (click)="loadMore()" type="button">{{ t('重试') }}</button>
+        </div>
+      } @else if (nextBefore()) {
+        <button class="btn btn-ghost btn-sm m-3" (click)="loadMore()" data-testid="branch-changes-more" type="button">
+          {{ t('加载更早的版本') }}
+        </button>
+      } @else if (!commits().length) {
+        <p class="pane-message">{{ t('这条分支还没有版本') }}</p>
+      }
+    </section>
+
+    <section
+      class="branch-pane"
+      [class.show-on-mobile]="pane() === 'records'"
+      aria-labelledby="branch-record-list-title"
+    >
+      <header class="pane-header">
+        <button class="pane-back btn btn-ghost btn-sm" (click)="showCommits()" type="button">
+          {{ t('返回提交列表') }}
+        </button>
+        <h3 class="pane-title" id="branch-record-list-title" #recordsHeading tabindex="-1">{{ t('实体列表') }}</h3>
+        <select
+          class="select select-sm mt-3 w-full"
+          #typeFilter
+          [attr.aria-label]="t('实体类型')"
+          [disabled]="!categories().length"
+          [value]="category()"
+          (change)="category.set(typeFilter.value)"
+          data-testid="branch-record-filter"
+        >
+          <option value="">{{ t('全部实体') }}</option>
+          @for (category of categories(); track category[0]) {
+            <option [value]="category[0]">{{ category[1] }}</option>
+          }
+        </select>
+      </header>
+      <div [attr.aria-busy]="detail.isLoading()">
+        @if (detail.isLoading()) {
+          <p class="pane-message" role="status">{{ t('正在读取分支改动') }}</p>
+        } @else if (detail.error()) {
+          <div class="pane-message flex items-center justify-between gap-2" role="alert">
+            <span>{{ detailError() }}</span>
+            <button class="btn btn-sm" (click)="detail.reload()" type="button">{{ t('重试') }}</button>
+          </div>
+        } @else if (notFound()) {
+          <p class="pane-message">{{ t('版本不存在') }}</p>
+        } @else if (detail.hasValue() && !visibleRecords().length) {
+          <p class="pane-message">{{ t('没有数据变化') }}</p>
+        }
+        <ol class="pane-list" #recordList data-testid="branch-record-list">
+          @for (entry of visibleRecords(); track entry.id) {
+            <li>
+              <button
+                class="pane-item"
+                [attr.aria-current]="record()?.id === entry.id ? 'true' : null"
+                [attr.data-entity]="entry.entity"
+                [attr.data-record-id]="entry.id"
+                (click)="pickRecord(entry.id)"
+                data-testid="branch-record-row"
+                type="button"
+              >
+                <span class="item-title">{{ entry.title }}</span>
+                <span class="item-facts">
+                  <span class="min-w-0 truncate">{{ entry.entityLabel }}</span>
+                  <span class="operation" [attr.data-kind]="entry.kind">{{ t(operations[entry.kind]) }}</span>
+                </span>
+              </button>
+            </li>
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section
+      class="branch-pane"
+      [class.show-on-mobile]="pane() === 'detail'"
+      aria-labelledby="branch-record-detail-title"
+      data-testid="branch-record-detail"
+    >
+      <header class="pane-header">
+        <button class="pane-back btn btn-ghost btn-sm" (click)="showRecords()" type="button">
+          {{ t('返回实体列表') }}
+        </button>
+        <h3 class="pane-title" id="branch-record-detail-title" #detailHeading tabindex="-1">{{ t('实体详情') }}</h3>
+      </header>
+      @if (record(); as entry) {
+        @if (form(); as snapshot) {
+          <div class="detail-body">
+            <h4 class="detail-name">{{ entry.title }}</h4>
+            <p class="item-facts mb-4">
+              {{ entry.entityLabel }}
+              <span class="operation" [attr.data-kind]="entry.kind">{{ t(operations[entry.kind]) }}</span>
+            </p>
+            @if (entry.kind === 'update') {
+              <div class="field-changes" data-testid="branch-record-diff">
+                <h5 class="pane-title">{{ t('字段改动') }}</h5>
+                <dl>
+                  @for (change of snapshot.changes; track change.name) {
+                    <div class="field-change">
+                      <dt>{{ change.label }}</dt>
+                      <dd>
+                        <span class="sr-only">{{ t('改前') }}</span>
+                        <del>{{ change.before }}</del>
+                        <span aria-hidden="true">→</span>
+                        <span class="sr-only">{{ t('改后') }}</span>
+                        <ins>{{ change.after }}</ins>
+                      </dd>
+                    </div>
+                  }
+                </dl>
+              </div>
+            }
+            <rxdb-entity-form
+              [data]="snapshot.data"
+              [fields]="snapshot.fields"
+              [relatedEntityProvider]="snapshot.provider"
+              [showActions]="false"
+              data-testid="branch-record-snapshot"
+              mode="view"
+            />
+          </div>
+        }
+      } @else {
+        <p class="pane-message">{{ t('选择一条记录查看详情') }}</p>
+      }
+    </section>
+  </div>
+</div>

@@ -983,8 +983,7 @@ export class EntityListComponent implements OnDestroy {
       ...entityDialogContainer,
       width: 'min(720px, calc(100vw - 1rem))',
       minWidth: 'min(400px, calc(100vw - 1rem))',
-      height: '80vh',
-      minHeight: '300px',
+      maxHeight: 'calc(100dvh - 1rem)',
       panelClass: 'entity-detail-dialog',
       data: {
         metadata: meta,

@@ -7,7 +7,8 @@ export const collaborationEnglish: Record<string, string> = {
   '批准所针对的预览 {v0}': 'Approved preview {v0}',
   '工作台已开启保留批准，主干前进后本次批准可能继续有效': 'This workbench keeps eligible approvals when main advances',
   '{v0} 的批准沿用自预览 {v1}': '{v0}’s approval carried forward from preview {v1}',
-  '沿用预览 {v1} 上的批准，以预览 {v2} 合并变更请求 {v0}': 'Merged change request {v0} using preview {v2}, with approvals carried from {v1}',
+  '沿用预览 {v1} 上的批准，以预览 {v2} 合并变更请求 {v0}':
+    'Merged change request {v0} using preview {v2}, with approvals carried from {v1}',
   '批准并合并了变更请求 {v0}。沿用预览 {v1} 上的批准，合并采用预览 {v2}':
     'Approved and merged change request {v0} using preview {v2}, with approvals carried from {v1}',
   '变更请求 {v0} 已按 {v3} 开启的设置自动合并。沿用预览 {v1} 上的批准，合并采用预览 {v2}':
@@ -2183,6 +2184,20 @@ export const collaborationEnglish: Record<string, string> = {
   这条分支还没有版本: 'This branch has no versions yet',
   '分支「{v0}」，所有者 {v1}': 'Branch “{v0}”, owned by {v1}',
   正在读取这条分支的改动: 'Loading the changes on this branch',
+  提交列表: 'Commits',
+  实体列表: 'Entities',
+  实体类型: 'Entity type',
+  全部实体: 'All entities',
+  实体详情: 'Entity details',
+  返回实体列表: 'Back to entities',
+  字段改动: 'Changed fields',
+  选择一条记录查看详情: 'Select a record to view its details',
+  返回提交列表: 'Back to commits',
+  正在读取提交: 'Loading commits',
+  读取提交失败: 'Could not load commits',
+  正在读取分支改动: 'Loading branch changes',
+  读取分支改动失败: 'Could not load branch changes',
+  这条分支当前无法查看: 'This branch is unavailable',
   '更新了分支 {v0}，变更请求 {v1} 随之改指到更新后的这条分支':
     'Updated branch {v0}; change request {v1} now points to the updated branch',
   '覆盖了主干的更新 {v0} 处，与更新前不一致 {v1} 处':

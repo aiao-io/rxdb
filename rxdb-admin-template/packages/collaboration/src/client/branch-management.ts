@@ -11,7 +11,7 @@ import { CollaborationError, demand, type Member, type Notice, type Task } from 
 import type { BranchOverview } from '../reader.js';
 import { isTransferNotice, transferRecipients } from '../transfer.js';
 import { attentionActions, type AttentionItem } from './attention.js';
-import type { BranchChangesSource } from './branch-changes.js';
+import { branchChangesSource, type BranchChangesSource } from './branch-changes.js';
 import {
   branchRows,
   type BranchListFacts,
@@ -238,33 +238,9 @@ export class BranchManagement implements BranchesSource {
   }
 
   changes(row: BranchRow): BranchChangesSource {
-    const controller = this.#controller;
     const task = this.#team?.find(item => item.id === row.id);
     demand(task, 'stale', '版本已变化，请刷新后重试');
-    // 读取都在打开面板之后发出：离线时拒绝（需要联网），读的是此刻的工作台与主干头
-    const reading = () => {
-      const workspace = controller.workspace;
-      const snapshot = controller.snapshot;
-      demand(controller.online, 'offline', '当前离线：联网后再试，离线时不会发出请求');
-      demand(workspace && snapshot, 'stale', '版本已变化，请刷新后重试');
-      return { workspace, snapshot };
-    };
-    return {
-      id: task.id,
-      name: task.name,
-      owner: this.personName(task.ownerId),
-      members: controller.snapshot?.members ?? [],
-      user: controller.user,
-      schema: () => controller.schema(),
-      loadChanges: () => {
-        const { workspace, snapshot } = reading();
-        return controller.reader.branchChanges(workspace, { head: snapshot.head, root: snapshot.root }, task);
-      },
-      loadVersions: before => {
-        const { workspace } = reading();
-        return controller.reader.history(workspace, { head: task.head, until: task.base }, before ? { before } : {});
-      }
-    };
+    return branchChangesSource(this.#controller, task);
   }
 
   requestPath(row: BranchRow): string | null {

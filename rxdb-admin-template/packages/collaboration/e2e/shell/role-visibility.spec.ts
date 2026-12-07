@@ -147,6 +147,32 @@ async function rowActions(page: Page, row: number): Promise<string[]> {
     }, row);
 }
 
+/** 双击分类名所在的画布单元格，确认只读提示出现在 UI SDK 的顶部居中区域。 */
+async function expectReadonlyEditToast(page: Page, row: number) {
+  const canvas = editor(page).locator('canvas').first();
+  const position = await canvas.evaluate(async (element, row) => {
+    const table = (element as unknown as TableCanvas).__vtable__!;
+    const col = Array.from({ length: table.colCount }, (_, i) => i).find(c => table.getHeaderField(c, 0) === 'name');
+    if (col === undefined) throw new Error('找不到分类名所在的列');
+    table.scrollToCell({ col, row });
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const { x1, x2, y1, y2 } = table.scenegraph.getCell(col, row).globalAABBBounds;
+    return { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+  }, row);
+  await canvas.dblclick({ position });
+  const toast = page
+    .locator('[data-slot="toast-region"][data-side="top"][data-align="center"]')
+    .getByTestId('readonly-edit-toast');
+  await expect(toast).toHaveText(t('此记录仅可查看，无法编辑。'));
+  await expect(toast).toBeVisible();
+  const placement = await toast.evaluate(element => {
+    const { left, top, width } = element.getBoundingClientRect();
+    return { top, centerOffset: Math.abs(left + width / 2 - window.innerWidth / 2) };
+  });
+  expect(placement.top).toBeLessThan(40);
+  expect(placement.centerOffset).toBeLessThan(4);
+}
+
 /**
  * 断言实体页的写入口（新增、编辑、删除）与功能权限表「写数据」一行相符：有编辑权时有「+ 新增」、行上有删除、详情以编辑方式打开（字段可改、有保存）；
  * 没有时没有新增、行上只有查看、详情以查看方式打开（字段只读、没有保存），列表上方常驻写明角色的只读说明。`name` 是主干上一条分类的名称。
@@ -160,6 +186,7 @@ async function expectWriteEntries(page: Page, held: readonly Permission[], role:
   if (write) await expect(readonly).toHaveCount(0);
   else await expect(readonly).toContainText(t(roleLabel(role)));
   await expect.poll(() => rowActions(page, row)).toEqual(write ? ['delete-action', 'view-action'] : ['view-action']);
+  if (!write) await expectReadonlyEditToast(page, row);
   // 编辑：打开详情，有编辑权时是编辑方式（字段可改、有保存），否则是查看方式
   const view = await actionIcon(page, 'view-action', row);
   await page.mouse.click(view.x, view.y);

@@ -660,8 +660,8 @@ defineExpose({
           v-for="tab in tabs"
           :key="tab.key"
           :value="tab.key"
-          class="border-base-300 bg-base-100 flex min-h-0 w-full flex-1 flex-col border-t"
-          :class="tab.type === 'form' ? 'overflow-auto p-4' : 'overflow-hidden'"
+          class="border-base-300 bg-base-100 flex min-h-0 w-full flex-col border-t"
+          :class="tab.type === 'form' ? 'flex-1 overflow-auto p-4' : 'h-[70dvh] flex-auto overflow-hidden'"
           keep-mounted
         >
           <EntityForm

@@ -49,6 +49,7 @@ import {
   untracked,
   viewChild
 } from '@angular/core';
+import { createToaster, Toast, ToastRegion, ToastTitle } from '@ui-sdk/angular/toast';
 import type { ListTableConstructorOptions } from '@visactor/vtable';
 import * as VTable from '@visactor/vtable';
 import { useModelI18n } from '../../i18n';
@@ -68,7 +69,7 @@ import { ENTITY_TABLE_CONFIG } from '../config';
  */
 @Component({
   selector: 'rxdb-entity-table',
-  imports: [],
+  imports: [Toast, ToastRegion, ToastTitle],
   templateUrl: './entity-table.component.html',
   styleUrl: './entity-table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -101,6 +102,7 @@ export class EntityTableComponent implements OnDestroy, EntityTableHandle {
   #stopObservingTheme: (() => void) | null = null;
   #container: HTMLElement | null = null;
   #rowNavigator: EntityRowNavigator | null = null;
+  protected readonly readonlyEditToast = createToaster({ duration: 3000 });
 
   readonly tableContainer = viewChild<ElementRef<HTMLDivElement>>('tableContainer');
   /** 行级键盘入口的宿主：在画布挂载容器之外，键盘事件不进画布的 keydown 处理（US-546）。 */
@@ -246,6 +248,7 @@ export class EntityTableComponent implements OnDestroy, EntityTableHandle {
 
   ngOnDestroy(): void {
     this.#destroyed = true;
+    this.readonlyEditToast.dismiss();
     this.#tooltip.cleanup();
     this.#stopObservingTheme?.();
     this.#stopObservingTheme = null;
@@ -274,7 +277,8 @@ export class EntityTableComponent implements OnDestroy, EntityTableHandle {
       this.columns(),
       this.#resolvedDarkMode(),
       this.tableOptions(),
-      this.modelI18n
+      this.modelI18n,
+      message => this.readonlyEditToast.info(message, { id: 'readonly-edit' })
     );
     this.#tableInstance = table;
     this.#prevRecords = records;

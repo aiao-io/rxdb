@@ -6,12 +6,30 @@
  * testid：面板 `branch-changes-panel`（`data-branch-id`），净改动 `branch-changes-diff`（`data-state` 取 `loading`、`loaded`、`error`），
  * 版本列表 `branch-changes-versions`，每个版本 `branch-changes-version`（`data-version-id`），加载更早 `branch-changes-more`。
  */
+import { revertChanges } from '../changes.js';
 import type { VersionDiff } from '../derive.js';
-import type { CommitPage, CommitSummary, Member, SchemaManifest } from '../model.js';
-import { diffTable } from './diff-table.js';
+import {
+  demand,
+  type ChangeSet,
+  type CommitContent,
+  type CommitPage,
+  type CommitSummary,
+  type Member,
+  type Records,
+  type SchemaManifest,
+  type Task,
+  type Value
+} from '../model.js';
+import { schemaModel } from '../schema.js';
+import type { CollaborationController } from './controller.js';
+import { diffTable, listRecordDiffs } from './diff-table.js';
 import { alert, button, element, modal, modalActions, userElement, withUserContent } from './elements.js';
 import { readableError } from './error-text.js';
-import { timeElement, versionLabel, versionTitle } from './format.js';
+import { personName, shortId, timeElement, versionLabel, versionTitle } from './format.js';
+import { entityText, fieldText } from './labels.js';
+import { cellText, type RecordLookup } from './records-view.js';
+import { workbenchPath } from './space-directory.js';
+import { tx } from './translate.js';
 
 /** 面板要的读取与名称。 */
 export interface BranchChangesSource {
@@ -31,6 +49,172 @@ export interface BranchChangesSource {
   loadChanges(): Promise<VersionDiff>;
   /** 版本的一页（从新到旧）；`before` 为上一页的游标，第一页为 null */
   loadVersions(before: string | null): Promise<CommitPage>;
+}
+
+type BranchReader = Pick<CollaborationController, 'workspace' | 'snapshot' | 'online' | 'user' | 'schema' | 'reader'>;
+
+function readBranch(controller: BranchReader) {
+  const { workspace, snapshot } = controller;
+  demand(controller.online, 'offline', '当前离线：联网后再试，离线时不会发出请求');
+  demand(workspace && snapshot, 'stale', '版本已变化，请刷新后重试');
+  return { workspace, shared: { head: snapshot.head, root: snapshot.root } };
+}
+
+/** 从已登记分支读取云端版本与净改动。 */
+export function branchChangesSource(controller: BranchReader, task: Task): BranchChangesSource {
+  const members = controller.snapshot?.members ?? [];
+  const user = controller.user;
+  const owner =
+    members.some(member => member.id === task.ownerId) || user?.id === task.ownerId ?
+      personName(members, task.ownerId, user)
+    : tx('已离开的成员 {v0}', { v0: shortId(task.ownerId) });
+  return {
+    id: task.id,
+    name: task.name,
+    owner,
+    members,
+    user,
+    schema: () => controller.schema(),
+    loadChanges: async () => {
+      const { workspace, shared } = readBranch(controller);
+      return controller.reader.branchChanges(workspace, shared, task);
+    },
+    loadVersions: async before => {
+      const { workspace } = readBranch(controller);
+      return controller.reader.history(workspace, { head: task.head, until: task.base }, before ? { before } : {});
+    }
+  };
+}
+
+/** 分支改动页地址，选中内容随地址可定位。 */
+export function branchChangesPath(branch: string, selection?: string | null): string {
+  const query = new URLSearchParams({ branch, view: 'changes' });
+  if (selection) query.set('version', selection);
+  return `${workbenchPath('history')}?${query}`;
+}
+
+/** 一个提交中有业务字段变化的记录。 */
+export interface BranchChangedRecord {
+  readonly id: string;
+  readonly entity: string;
+  readonly entityLabel: string;
+  readonly title: string;
+  readonly kind: ChangeSet['operation'];
+}
+
+/** 从历史快照读取的实体字段和改动。 */
+export interface BranchRecordDetail {
+  readonly fields: readonly {
+    readonly name: string;
+    readonly label: string;
+    readonly value: Value;
+    readonly text: string;
+    readonly relation?: string;
+  }[];
+  readonly changes: readonly {
+    readonly name: string;
+    readonly label: string;
+    readonly before: string;
+    readonly after: string;
+  }[];
+}
+
+/** 提交中的记录列表，按需格式化单条记录的详情。 */
+export interface BranchCommitChanges {
+  readonly records: readonly BranchChangedRecord[];
+  readonly detail: (id: string) => BranchRecordDetail | undefined;
+}
+
+/** 提交列表的分页与只读实体数据源。 */
+export interface BranchChangesBrowser extends Pick<BranchChangesSource, 'id' | 'name' | 'loadVersions'> {
+  readonly loadDetail: (version: string) => Promise<BranchCommitChanges>;
+  readonly author: (version: CommitSummary) => string;
+  readonly translate: (text: string) => string;
+}
+
+/** 挂载分支改动页，地址变化由宿主更新，离开页面时释放。 */
+export type MountBranchChanges = (
+  host: HTMLElement,
+  source: BranchChangesBrowser,
+  navigate: (selection: string | null) => void
+) => { select(selection: string | null): void; dispose(): void };
+
+/** 对一笔提交求两个时刻的记录，只遍历改到的记录；关联从各自时刻的快照取值。 */
+export function commitChangesRecords(commit: CommitContent, schema: SchemaManifest): BranchCommitChanges {
+  const ids = new Set(commit.changes.map(change => change.entityId));
+  const after: Records = Object.fromEntries(
+    [...ids].filter(id => Object.hasOwn(commit.records, id)).map(id => [id, commit.records[id]])
+  );
+  const before = revertChanges(structuredClone(after), commit.changes);
+  const afterLookup: RecordLookup = id => (Object.hasOwn(commit.records, id) ? commit.records[id] : undefined);
+  const beforeLookup: RecordLookup = id => (ids.has(id) ? undefined : afterLookup(id));
+  const model = schemaModel(schema);
+  const diffs = listRecordDiffs(before, after, schema);
+  const byId = new Map(diffs.map(record => [record.id, record]));
+  return {
+    records: diffs.flatMap(({ id, entity, title, kind }) =>
+      kind === 'unchanged' ? [] : [{ id, entity, title, kind, entityLabel: entityText(entity) }]
+    ),
+    detail: id => {
+      const record = byId.get(id);
+      if (!record) return undefined;
+      const { entity } = record;
+      const entityModel = model.entity(entity);
+      const source = record.after === null ? before : after;
+      const lookup = record.after === null ? beforeLookup : afterLookup;
+      const values = source[id].fields;
+      const declared = entityModel?.fields.map(field => field.name) ?? [];
+      const names = new Set([...declared, ...Object.keys(values)]);
+      const label = (field: string) => tx(fieldText(schema, entity, field));
+      const fields = [...names]
+        .filter(name => Object.hasOwn(values, name) && !entityModel?.system.includes(name))
+        .map(name => ({
+          name,
+          label: label(name),
+          value: values[name],
+          text: cellText(schema, source, entity, name, values[name], lookup),
+          relation: entityModel?.field(name)?.target
+        }));
+      const changes = record.fields.map(name => ({
+        name,
+        label: label(name),
+        before:
+          record.before === null ?
+            tx('（不存在）')
+          : cellText(schema, before, entity, name, record.before[name], beforeLookup),
+        after:
+          record.after === null ?
+            tx('（不存在）')
+          : cellText(schema, after, entity, name, record.after[name], afterLookup)
+      }));
+      return { fields, changes };
+    }
+  };
+}
+
+/** 为已登记的分支准备提交浏览器。 */
+export function branchChangesBrowser(
+  controller: BranchReader,
+  task: Task,
+  schema: SchemaManifest
+): BranchChangesBrowser {
+  const source = branchChangesSource(controller, task);
+  return {
+    id: source.id,
+    name: source.name,
+    loadVersions: source.loadVersions,
+    author: commit => versionLabel(commit, source.members, source.user).person,
+    translate: tx,
+    loadDetail: async version => {
+      try {
+        const { workspace, shared } = readBranch(controller);
+        const commit = await controller.reader.commit(workspace, shared, version);
+        return commitChangesRecords(commit, schema);
+      } catch (error) {
+        throw new Error(readableError(error).message, { cause: error });
+      }
+    }
+  };
 }
 
 /** 一个版本：说明（合并版本写作「合并：〈标题〉」）、作者与时间。 */

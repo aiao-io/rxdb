@@ -4,6 +4,7 @@ import {
   createAsset,
   createCategory,
   expect,
+  expectActionIcon,
   expectListHasRows,
   gotoWorkbench,
   openApp,
@@ -273,4 +274,40 @@ test('资产新增弹窗随内容定高，字段就地报错，小窗口只滚�
     )
     .toBeGreaterThan(0);
   await expect(save).toBeInViewport({ ratio: 1 });
+});
+
+test('资产查看弹窗随内容定高，小窗口内可滚动查看表单和操作', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1100 });
+  await createAsset(page, '详情布局测试资产', '布局测试分类');
+  const view = await expectActionIcon(page, 'view-action');
+  await page.mouse.click(view.x, view.y);
+
+  const dialog = page.locator('.entity-detail-dialog');
+  const dialogHeight = () => dialog.evaluate(element => element.getBoundingClientRect().height);
+  await expect(dialog.getByRole('group', { name: '名称' }).getByRole('textbox')).toHaveValue('详情布局测试资产');
+  const initialHeight = await dialogHeight();
+  expect(initialHeight).toBeLessThan(880);
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await expect.poll(async () => Math.abs((await dialogHeight()) - initialHeight)).toBeLessThanOrEqual(1);
+
+  await dialog.getByRole('tab', { name: '维护记录' }).click();
+  await expect(dialog.getByTestId('entity-empty-state')).toBeInViewport({ ratio: 1 });
+  await dialog.getByRole('tab', { name: '基本信息' }).click();
+  await expect.poll(async () => Math.abs((await dialogHeight()) - initialHeight)).toBeLessThanOrEqual(1);
+
+  await page.setViewportSize({ width: 390, height: 400 });
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  const close = dialog.getByRole('button', { name: '关闭' });
+  await expect(close).toBeInViewport({ ratio: 1 });
+  const formPanel = dialog.getByRole('tabpanel').filter({ has: page.locator('form') });
+  await expect
+    .poll(() =>
+      formPanel.evaluate(element => {
+        element.scrollTop = element.scrollHeight;
+        return element.scrollTop;
+      })
+    )
+    .toBeGreaterThan(0);
+  await expect(dialog.getByRole('button', { name: '保存', exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(close).toBeInViewport({ ratio: 1 });
 });

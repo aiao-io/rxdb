@@ -1,7 +1,8 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ChangeSet, Records } from '../model.js';
+import type { ChangeSet, CommitContent, Records } from '../model.js';
 import { assetLabels, assetSchema } from '../schema.testing.js';
+import { commitChangesRecords } from './branch-changes.js';
 import { changeTable, diffTable } from './diff-table.js';
 import { fieldText, useLabels } from './labels.js';
 
@@ -365,5 +366,61 @@ describe('差异表与提交变更表：记录标识是原型成员名', () => {
       ['delete', '旧分类'],
       ['insert', '新分类']
     ]);
+  });
+});
+
+describe('分支提交的实体快照', () => {
+  it('关联取各自版本的记录名，详情保留未变的业务字段', () => {
+    const commit: CommitContent = {
+      id: 'c2',
+      parentIds: ['c1'],
+      message: '修改分类名称和资产归属',
+      authorId: null,
+      kind: 'normal',
+      createdAt: '2026-12-07T06:10:00.000Z',
+      records: {
+        office: category('新办公名称'),
+        lab: category('实验室'),
+        pc: asset('工作站', { categoryId: 'lab', description: '未改的说明' })
+      },
+      changes: [
+        {
+          entityId: 'office',
+          entity: 'AssetCategory',
+          namespace: 'assets',
+          operation: 'update',
+          inversePatch: { name: '旧办公名称' },
+          patch: { name: '新办公名称' },
+          unitId: 'u1',
+          transactionId: null,
+          origin: 'local'
+        },
+        {
+          entityId: 'pc',
+          entity: 'Asset',
+          namespace: 'assets',
+          operation: 'update',
+          inversePatch: { categoryId: 'office' },
+          patch: { categoryId: 'lab' },
+          unitId: 'u2',
+          transactionId: null,
+          origin: 'local'
+        }
+      ]
+    };
+    const projected = commitChangesRecords(commit, assetSchema);
+    expect(projected.records).toMatchObject([
+      { id: 'office', entityLabel: '分类', kind: 'update' },
+      { id: 'pc', entityLabel: '资产', kind: 'update' }
+    ]);
+    expect(projected.detail('pc')).toMatchObject({
+      fields: expect.arrayContaining([
+        expect.objectContaining({ name: 'description', value: '未改的说明', text: '未改的说明' }),
+        { name: 'categoryId', label: '分类', value: 'lab', text: '实验室', relation: 'AssetCategory' }
+      ]),
+      changes: [{ name: 'categoryId', label: '分类', before: '旧办公名称', after: '实验室' }]
+    });
+    expect(projected.detail('unknown')).toBeUndefined();
+    expect(commit.records['office'].fields['name']).toBe('新办公名称');
   });
 });

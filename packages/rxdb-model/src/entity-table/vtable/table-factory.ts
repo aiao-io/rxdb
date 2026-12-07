@@ -1,7 +1,8 @@
 import type { ListTableConstructorOptions } from '@visactor/vtable';
 import * as VTable from '@visactor/vtable';
 import { InputEditor, TextAreaEditor } from '@visactor/vtable-editors';
-import { setTableI18n, type ModelI18n } from '../../i18n.js';
+import { modelText, setTableI18n, type ModelI18n } from '../../i18n.js';
+import { isColumnWritable } from '../columns/column-writable.js';
 import { ColorEditor } from '../editors/color-editor.js';
 import { DateEditor } from '../editors/date-editor.js';
 import { EnumEditor } from '../editors/enum-editor.js';
@@ -101,6 +102,8 @@ export function buildTableOptions(
  * @param columns 列定义
  * @param isDarkMode 是否暗色主题
  * @param options 额外选项（可选），覆盖默认配置
+ * @param i18n 翻译运行时
+ * @param onReadonlyEdit 接收只读行的双击编辑提示
  * @returns 已注册基础编辑器的 ListTable 实例；接键盘焦点的隐藏输入框已补上可读名
  */
 export function createListTable(
@@ -109,7 +112,8 @@ export function createListTable(
   columns: ListTableConstructorOptions['columns'],
   isDarkMode: boolean,
   options?: Partial<ListTableConstructorOptions>,
-  i18n?: ModelI18n
+  i18n?: ModelI18n,
+  onReadonlyEdit?: (message: string) => void
 ): VTable.ListTable {
   ensureBaseEditorRegistered();
   const option = buildTableOptions(records, columns, isDarkMode, options);
@@ -123,6 +127,15 @@ export function createListTable(
     clearFocusLabel();
     return release();
   };
+  if (onReadonlyEdit) {
+    table.on('dblclick_cell', ({ col, row, field, cellLocation, originData }) => {
+      const record = originData as EntityTableRecord | undefined;
+      if (cellLocation !== 'body' || record?._readonly !== true || record['vtableMerge'] === true || record._isAddRow)
+        return;
+      if (typeof field !== 'string' || !isColumnWritable(field, table.getBodyColumnDefine(col, row))) return;
+      onReadonlyEdit(modelText('list.row.readonlyEdit', undefined, i18n));
+    });
+  }
   return table;
 }
 

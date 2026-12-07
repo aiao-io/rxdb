@@ -44,6 +44,7 @@ import {
   updateTableRecords,
   changeCellValue as vtChangeCellValue
 } from '@aiao/rxdb-model';
+import { createToaster, Toast, ToastRegion, ToastTitle } from '@ui-sdk/vue/toast';
 import type { ListTable, ListTableConstructorOptions } from '@visactor/vtable';
 import * as VTable from '@visactor/vtable';
 import { inject, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
@@ -134,6 +135,7 @@ let stopObservingTheme: (() => void) | null = null;
 const detectedDarkMode = ref(false);
 const clipboard = new TableClipboardManager();
 const tooltip = new CellTooltipManager();
+const readonlyEditToast = createToaster({ duration: 3000 });
 
 const resolvedDarkMode = (): boolean => props.isDarkMode ?? detectedDarkMode.value;
 
@@ -156,7 +158,8 @@ const initTable = (container: HTMLElement): void => {
     props.columns,
     resolvedDarkMode(),
     props.tableOptions,
-    modelI18n
+    modelI18n,
+    message => readonlyEditToast.info(message, { id: 'readonly-edit' })
   );
   tableInstance.value = table;
   prevRecords = props.records;
@@ -394,6 +397,7 @@ watch([() => props.isDarkMode, detectedDarkMode], () => {
 });
 
 onBeforeUnmount(() => {
+  readonlyEditToast.dismiss();
   tooltip.cleanup();
   stopObservingTheme?.();
   stopObservingTheme = null;
@@ -436,6 +440,20 @@ defineExpose({
       ref="rowNavHost"
       class="rxdb-row-nav-host"
     />
+    <ToastRegion
+      :toaster="readonlyEditToast"
+      side="top"
+      align="center"
+      :shortcut="null"
+      class="px-3 pt-3"
+    >
+      <Toast
+        class="alert alert-info px-4 py-2 text-sm shadow-lg"
+        data-testid="readonly-edit-toast"
+      >
+        <ToastTitle />
+      </Toast>
+    </ToastRegion>
     <div
       v-if="records.length === 0 && !loading"
       class="text-base-content/40 absolute inset-x-0 bottom-0 flex items-center justify-center text-sm"

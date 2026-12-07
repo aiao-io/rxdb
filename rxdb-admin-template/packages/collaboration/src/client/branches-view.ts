@@ -38,6 +38,8 @@ export interface BranchesViewOptions {
   readonly perform?: (work: () => Promise<unknown>) => Promise<void>;
   /** 站内导航（查看改动、打开变更请求） */
   readonly navigate: (path: string) => void;
+  /** 宿主提供的分支改动页入口。 */
+  readonly openChanges?: (branchId: string) => void;
   readonly translate?: Translate;
   readonly subscribeLanguage?: (listener: () => void) => () => void;
 }
@@ -218,6 +220,7 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
   function run(row: BranchRow, action: BranchRowAction): Promise<void> | void {
     if (action === 'rename') return renameDialog(row);
     if (action === 'delete') return deleteDialog(row);
+    if (action === 'changes' && options.openChanges) return options.openChanges(row.id);
     // 查看改动：同事的分支在面板里只读查看（ADMIN-US-254 AC#1），我的分支去历史页（ADMIN-US-253）
     if (action === 'changes' && (row.partition === 'team' || row.partition === 'team-archived'))
       return perform(async () => branchChangesPanel(source.changes(row)));

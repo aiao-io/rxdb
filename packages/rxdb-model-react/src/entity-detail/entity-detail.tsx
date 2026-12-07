@@ -685,8 +685,8 @@ export function EntityDetail({
               value={tab.key}
               keepMounted
               className={cn(
-                'border-base-300 bg-base-100 flex min-h-0 w-full flex-1 flex-col border-t',
-                tab.type === 'form' ? 'overflow-auto p-4' : 'overflow-hidden'
+                'border-base-300 bg-base-100 flex min-h-0 w-full flex-col border-t',
+                tab.type === 'form' ? 'flex-1 overflow-auto p-4' : 'h-[70dvh] flex-auto overflow-hidden'
               )}
             >
               {/* 关系列表要读库：库未到或没有 Provider 时不装配（Vue 侧 v-if 同语义），换库按代次重建 */}

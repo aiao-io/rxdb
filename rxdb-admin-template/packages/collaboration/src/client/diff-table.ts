@@ -403,22 +403,13 @@ function located(
   };
 }
 
-/**
- * 两份记录的差异表（变更请求的改动、合并预览相对主干）：新增、删除与修改各自标出，只列有变化的业务字段。
- * 记录按自有属性取（{@link rowAt}）：`toString` 之类的记录标识不会取到原型上的成员。
- *
- * @param before - 改前的整份记录
- * @param after - 改后的整份记录
- * @param schema - 数据模式清单
- * @param options - 分页键、关联查找、行级标注、检查定位与表头
- * @returns 差异表，或「没有数据变化」
- */
-export function diffTable(
+/** 从两份快照派生排序后的记录差异，供历史列表和差异表使用。 */
+export function listRecordDiffs(
   before: Records,
   after: Records,
   schema: SchemaManifest,
   options: DiffOptions = {}
-): HTMLElement {
+): DiffRecord[] {
   const model = schemaModel(schema);
   const titles = new Map<string, string>();
   const records: Omit<DiffRecord, 'title'>[] = [];
@@ -442,7 +433,26 @@ export function diffTable(
     titles.set(context.id, context.title);
     records.push(context);
   }
-  return diffView(schema, { before, after }, ordered(model, records, titles), options);
+  return ordered(model, records, titles);
+}
+
+/**
+ * 两份记录的差异表（变更请求的改动、合并预览相对主干）：新增、删除与修改各自标出，只列有变化的业务字段。
+ * 记录按自有属性取（{@link rowAt}）：`toString` 之类的记录标识不会取到原型上的成员。
+ *
+ * @param before - 改前的整份记录
+ * @param after - 改后的整份记录
+ * @param schema - 数据模式清单
+ * @param options - 分页键、关联查找、行级标注、检查定位与表头
+ * @returns 差异表，或「没有数据变化」
+ */
+export function diffTable(
+  before: Records,
+  after: Records,
+  schema: SchemaManifest,
+  options: DiffOptions = {}
+): HTMLElement {
+  return diffView(schema, { before, after }, listRecordDiffs(before, after, schema, options), options);
 }
 
 /** 一条记录在一个版本里的全部单元合成一组：改前取第一次出现的前像，改后取最后的补丁；先插入后删除的不列。 */

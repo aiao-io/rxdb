@@ -47,6 +47,7 @@ import {
   updateTableRecords,
   changeCellValue as vtChangeCellValue
 } from '@aiao/rxdb-model';
+import { createToaster, Toast, ToastRegion, ToastTitle } from '@ui-sdk/react/toast';
 import type { ListTable, ListTableConstructorOptions } from '@visactor/vtable';
 import { forwardRef, useContext, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
 import { ENTITY_TABLE_CONFIG } from './config';
@@ -155,6 +156,7 @@ export const EntityTable = forwardRef<EntityTableHandle, EntityTableProps>(funct
   const configRef = useRef(config);
 
   const [tableReady, setTableReady] = useState(false);
+  const [readonlyEditToast] = useState(() => createToaster({ duration: 3000 }));
   const [cellTooltip, setCellTooltip] = useState<CellTooltipState | null>(null);
   const [headerHeight, setHeaderHeight] = useState(40);
   const [detectedDarkMode, setDetectedDarkMode] = useState(false);
@@ -280,7 +282,8 @@ export const EntityTable = forwardRef<EntityTableHandle, EntityTableProps>(funct
       columnDefs,
       resolvedDarkModeRef.current,
       current.tableOptions,
-      modelI18n
+      modelI18n,
+      message => readonlyEditToast.info(message, { id: 'readonly-edit' })
     );
     tableRef.current = table;
     prevRecordsRef.current = current.records;
@@ -488,6 +491,7 @@ export const EntityTable = forwardRef<EntityTableHandle, EntityTableProps>(funct
   useEffect(() => {
     const container = containerRef.current;
     return () => {
+      readonlyEditToast.dismiss();
       tooltipRef.current?.cleanup();
       if (containerKeydownHandlerRef.current) {
         container?.removeEventListener('keydown', containerKeydownHandlerRef.current);
@@ -504,12 +508,19 @@ export const EntityTable = forwardRef<EntityTableHandle, EntityTableProps>(funct
       // 时初始化 effect 读到的是最新一帧，不复位则守卫恒为 false、表格永不重建
       setTableReady(false);
     };
-  }, []);
+  }, [readonlyEditToast]);
 
   return (
     <div className='rxdb-entity-table relative h-full w-full overflow-hidden'>
       <div className='absolute inset-0' ref={containerRef} />
       <div className='rxdb-row-nav-host' ref={rowNavHostRef} />
+      <ToastRegion toaster={readonlyEditToast} side='top' align='center' shortcut={null} className='px-3 pt-3'>
+        {() => (
+          <Toast className='alert alert-info px-4 py-2 text-sm shadow-lg' data-testid='readonly-edit-toast'>
+            <ToastTitle />
+          </Toast>
+        )}
+      </ToastRegion>
       {records.length === 0 && !loading && (
         <div
           className='text-base-content/40 absolute inset-x-0 bottom-0 flex items-center justify-center text-sm'
