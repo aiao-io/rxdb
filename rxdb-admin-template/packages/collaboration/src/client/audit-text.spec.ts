@@ -506,6 +506,22 @@ describe('各事件的句子（ADMIN-US-259 AC#1、AC#2）', () => {
     expect(textOf('merge_branch')).toBe('一键把分支 三季度报价 合并到主干');
   });
 
+  it('沿用批准的审计保留合并动作与原预览（ADMIN-US-264）', () => {
+    const merge = samples['merge'];
+    const result = {
+      ...(merge['result'] as Record<string, unknown>),
+      candidateId: 'preview-new',
+      mergedBy: 'u-yi',
+      approvalPreviews: [{ reviewId: 'review-1', originalCandidateId: 'preview-old', mergedCandidateId: 'preview-new' }]
+    };
+    const automatic = textOf('merge', { ...merge, result: { ...result, trigger: 'auto_merge' } });
+    expect(automatic).toContain('按 yi@example.test 开启的设置自动合并');
+    expect(automatic).toContain('沿用预览');
+    const combined = textOf('merge', { ...merge, result: { ...result, trigger: 'approve_merge' } });
+    expect(combined).toContain('批准并合并');
+    expect(combined).toContain('沿用预览');
+  });
+
   it('批准并合并与自动合并（ADMIN-US-263 步骤三）：合并读作批准并合并或按开启者的自动合并；开关、失效与随推送、撤回、关闭的关闭各一句', () => {
     const merge = samples['merge'];
     const mergeResult = merge['result'] as Record<string, unknown>;

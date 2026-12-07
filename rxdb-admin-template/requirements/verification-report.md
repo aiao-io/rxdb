@@ -59,6 +59,10 @@
 
 旧版本升级证据随故事归档。撤下转换代码后，React、Angular、Vue 的全栈回归共通过 36 项，覆盖当前版本的分支与未推送修改恢复、离线重开、待确认请求与首次载入续传。入口在 `e2e/shell/working-branch.spec.ts`、`offline-start.spec.ts`、`needs-attention.spec.ts` 与 `first-load.spec.ts`。见 [D-31](decisions.md#d-31首发无需旧版本升级)。
 
+## 保留批准
+
+ADMIN-US-264 的最终回归通过 3,015 项协作单测、15 项 PostgreSQL 集成测试与 27 项三端浏览器测试。默认关闭时沿用原审批规则。打开后由服务端重新核对批准、检查和权限，合并审计记录批准与合并所用的预览。安全复核和验收入口见 [ADMIN-US-264](stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md#验收标准)。
+
 ## 尚未证明
 
 - 独立复制、仓外安装、正式部署或发行；当前继续在本仓库孵化。

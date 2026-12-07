@@ -344,12 +344,22 @@ function mergeSentence(event: Audit, context: AuditContext): AuditRendered {
     const original = textOf(preview, 'originalCandidateId');
     return original && original !== merged ? [original] : [];
   }) : [];
-  if (merged && carried.length) return said('沿用预览 {v1} 上的批准，以预览 {v2} 合并变更请求 {v0}', {
-    ...values,
-    v1: { text: [...new Set(carried)].map(shortId).join(tx('、')), user: false },
-    v2: { text: shortId(merged), user: false }
-  });
   const trigger = textOf(result, 'trigger');
+  if (merged && carried.length) {
+    const previews = {
+      ...values,
+      v1: { text: [...new Set(carried)].map(shortId).join(tx('、')), user: false },
+      v2: { text: shortId(merged), user: false }
+    };
+    if (trigger === 'approve_merge')
+      return said('批准并合并了变更请求 {v0}。沿用预览 {v1} 上的批准，合并采用预览 {v2}', previews);
+    if (trigger === 'auto_merge')
+      return said('变更请求 {v0} 已按 {v3} 开启的设置自动合并。沿用预览 {v1} 上的批准，合并采用预览 {v2}', {
+        ...previews,
+        v3: personValue(context, textOf(result, 'mergedBy'), null)
+      });
+    return said('沿用预览 {v1} 上的批准，以预览 {v2} 合并变更请求 {v0}', previews);
+  }
   if (trigger === 'approve_merge') return said('批准并合并了变更请求 {v0}', values);
   if (trigger !== 'auto_merge') return said('把变更请求 {v0} 合并到主干', values);
   const by = personValue(context, textOf(resultOf(event), 'mergedBy'), null);

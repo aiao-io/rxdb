@@ -8,6 +8,10 @@ export const collaborationEnglish: Record<string, string> = {
   '工作台已开启保留批准，主干前进后本次批准可能继续有效': 'This workbench keeps eligible approvals when main advances',
   '{v0} 的批准沿用自预览 {v1}': '{v0}’s approval carried forward from preview {v1}',
   '沿用预览 {v1} 上的批准，以预览 {v2} 合并变更请求 {v0}': 'Merged change request {v0} using preview {v2}, with approvals carried from {v1}',
+  '批准并合并了变更请求 {v0}。沿用预览 {v1} 上的批准，合并采用预览 {v2}':
+    'Approved and merged change request {v0} using preview {v2}, with approvals carried from {v1}',
+  '变更请求 {v0} 已按 {v3} 开启的设置自动合并。沿用预览 {v1} 上的批准，合并采用预览 {v2}':
+    'Automatically merged change request {v0} as configured by {v3}, using preview {v2} with approvals carried from {v1}',
   '修改了主干保护，并开启保留批准': 'Changed main protection and enabled approval retention',
   '修改了主干保护，并关闭保留批准': 'Changed main protection and disabled approval retention',
   主干前进但没有冲突时保留已有批准: 'Keep approvals when main advances without conflicts',

@@ -202,7 +202,6 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 - **离线**：工作台库、本机版本与授权快照都在 IndexedDB 里，刷新后仍在；退出账号锁定账本里该用户的全部分支（工作台库保留），离线冷启动只解锁联网验证过、未锁定的分支，打开时不连授权来源（离线冷启动沿用的会话令牌可能已过期，核对出来的是匿名身份）。打开分支（工作台库懒加载 sqlite-wasm）之后，离线外壳把新加载的资源再缓存一次。
   - **离线开工**（ADMIN-US-252）：离线时保存即有分支、新建分支（起点是此设备上次拉取到的主干）与在此设备已有的分支之间切换都只在本机，不发云端请求；离线新建、从没联网的分支在本机记录里与其他分支一样解锁与锁定。芯片下拉写明当前离线、各分支的状态是上次联网时的值：每次在线读到工作台快照时，我名下云端分支的标识、名称与状态记进本机记录（`admin-collaboration-remote-branches-v1:[用户,团队,应用]`），离线时照此列出，此设备没有取回的保留、停用并写明需要联网。推送、拉取与其他云端入口按 `offline` 停用，不存版本、不排队。
   - **恢复联网**：以云端确认为准——浏览器报告在线只触发一次重连，会话层刷新成功、工作台快照读到之后状态标识才写在线；连着局域网却不通外网时仍是离线，内核每隔 2 秒起、逐次翻倍、至多 15 秒再试一次。从离线回来、当前分支有未推送的修改且有编辑权时，顶栏推送与拉取按钮下方出一条联网提示（`sync-reconnect`）：写明当前分支有几项待推送、有几个新版本待拉取，「拉取」（有待拉取的版本时）排在「推送」之前，推送打开确认条；不自动推送、不自动拉取、不计一轮。又断网时提示不显示，没关闭的那一条在下次联网时回来、只更新数字；关闭按工作台记在本机（`admin-collaboration-reconnect-v1:[用户,团队,应用]`），同一工作台的其他标签页经 `storage` 事件一并收起，下一次离线到在线才再出；↑N 归零即结束。
-- 当前版本的首次载入与断网重开沿用工作台、分支和待确认请求的本机记录。
   - **不支持降回旧版本**：升级之后写下的本机记录旧版本不认识，降回去时旧版本看不到升级之后的位置与分支。
 
 ## 数据模式清单
@@ -334,6 +333,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 排除名单是同一文件的 `reviewExclusion()`（第一类作者、第四类在当前合并预览上手动填写过取值的人）。
 
 - `pr-stage`：审核区里每个审批阶段一行，带 `data-stage-id` 与 `data-complete`（`true`、`false`）；文字为「{阶段}：已满足（已有 n 人）」或「{阶段}：已有 n 人，还差 m 人」，有人计入时另起一行「计入此阶段：…」。
+- `approval-retention-note` 显示批准前的规则。阶段有沿用批准时 `pr-stage` 带 `data-carried="true"`。`approval-carried` 带 `data-approval-preview`，记录原先批准的预览（ADMIN-US-264）。
 - `pr-stage-hint`：阶段行上的说明，`data-kind` 取 `full`（此阶段已满，批准已接受、暂不计入）、`waiting`（批准已接受，等前置阶段完成后计入此阶段）、`counted-elsewhere`（名单指定的人的批准已计入别的阶段；按 `approval.ts` 的 `reassignment()` 三选一：再批准一次即改计入这一阶段、那个阶段另有一名合格成员批准之后再批准一次即改计入、只写已计入哪个阶段）。还没有合并预览时没有说明。
 - 批准停用的原因码 `stage-waiting`（见上节 `pr-approve-reason`）写明在等哪几个阶段完成。
 - `pr-review-ineligible`（有审核权但不合格时的说明，`role="note"`）带 `data-reason`：`author`、`not-assigned`，以及 `manual-value`（在当前合并预览上手动填写过取值：没有批准，退回修改照常）。
@@ -418,6 +418,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 | `settings-section`                                                    | 一个分区                                                                 | 带 `data-section`（本故事是 `protection`）                                                                                                                                                                                   |
 | `protection-level`、`protection-level-option`                         | 三档单选组与其中一档                                                     | 一档带 `data-level`：`none`（无需审核）、`review`（需要审核）、`staged`（多级审批）；单选的说明经 `aria-describedby` 读出                                                                                                    |
 | `protection-revision`                                                 | 主干保护的修订号                                                         | 文字为「修订 N」                                                                                                                                                                                                             |
+| `keep-approvals-toggle` | 保留批准开关（ADMIN-US-264） | 随审批阶段一并保存。无需审核时停用，原因经 `aria-describedby` 读出。 |
 | `stage-card`、`stage-add`、`stage-remove`                             | 阶段卡片、添加与删除阶段                                                 | 卡片带 `data-stage-id`；离线只读时阶段清单的每一项也是 `stage-card`；最后一个阶段的删除用 `aria-disabled` 保留焦点                                                                                                           |
 | `stage-reviewer`                                                      | 指定审核人的勾选框                                                       | 带 `data-member-id`；不合格时带 `data-ineligible`：`no-review`（没有审核权）、`left`（已离开的成员）                                                                                                                         |
 | `stage-field-error`                                                   | 阶段名与所需人数的行内错误                                               | 人数须为 1～100 的整数、阶段名不能为空                                                                                                                                                                                       |

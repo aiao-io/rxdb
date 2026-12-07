@@ -4,7 +4,7 @@ import { promisify } from 'node:util';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { taskCommit } from '../commit.testing.js';
-import { CollaborationError, type ChangeSet, type Command, type Identity, type Permission } from '../model.js';
+import { CollaborationError, type ChangeSet, type Command, type Identity, type Permission, type Resolution } from '../model.js';
 import { rolePresets } from '../roles.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
 import { parseCommand } from './input.js';
@@ -176,9 +176,9 @@ async function conclusion(bench: Bench, who: Identity, prId: string, merge = fal
 const approve = async (bench: Bench, reviewer: Identity, prId: string, expectedRevision = 0) =>
   bench.op(reviewer, { ...(await conclusion(bench, reviewer, prId)), expectedRevision });
 
-async function refreshPreview(bench: Bench, actor: Identity, prId: string) {
+async function refreshPreview(bench: Bench, actor: Identity, prId: string, resolutions: Resolution[] = []) {
   const previous = await prRow(bench.space, prId);
-  await bench.op(actor, { type: 'candidate', prId, expectedRevision: previous.revision, resolutions: [] });
+  await bench.op(actor, { type: 'candidate', prId, expectedRevision: previous.revision, resolutions });
   const current = await prRow(bench.space, prId);
   return one<{ id: string; approval_base_id: string | null }>(
     'SELECT id, approval_base_id FROM admin_private.candidates WHERE team_id = $1 AND app_id = $2 AND id = $3',
@@ -757,4 +757,143 @@ it('分支移交给审核者后，已沿用的批准失效（ADMIN-US-264 AC#4�
   const main = await mainHead(bench.space);
   expect((await rejection(mergePreview(bench, admin, pending))).code).toBe('approval');
   expect(await mainHead(bench.space)).toBe(main);
+});
+
+
+it('主干改动讨论所指的字段后，批准沿用且必须重新处理讨论（ADMIN-US-264 AC#4）', async () => {
+  const admin = person('admin');
+  const author = person('editor');
+  const reviewer = person('reviewer');
+  const bench = await workbench(admin, [[author, rolePresets.editor], [reviewer, rolePresets.reviewer]]);
+  await bench.op(admin, { type: 'policy', stages: [requiredStage], keepApprovals: true, expectedVersion: 1 });
+  const recordId = randomUUID();
+  const category = (name: string) => ({ [recordId]: { entity: 'AssetCategory', fields: { name } } });
+  const seed = await submitted(bench, author, '建立待讨论记录', diffAssets({}, category('原名称')));
+  await approve(bench, reviewer, seed.id);
+  await mergePreview(bench, admin, seed);
+  const pending = await submitted(bench, author, '待审的独立修改');
+  const original = await prRow(bench.space, pending.id);
+  await approve(bench, reviewer, pending.id);
+  const threadId = randomUUID();
+  await bench.op(reviewer, {
+    type: 'thread', id: threadId, prId: pending.id, candidateId: original.candidate_id,
+    recordId, field: 'name', body: '确认工作台上的名称', required: true, mentions: []
+  });
+  await bench.op(reviewer, { type: 'resolve_thread', threadId, resolved: true, expectedRevision: 0 });
+  const other = await submitted(bench, author, '重命名讨论中的记录', diffAssets(category('原名称'), category('新名称')));
+  await approve(bench, reviewer, other.id);
+  await mergePreview(bench, admin, other);
+
+  expect((await refreshPreview(bench, admin, pending.id)).approval_base_id).toBe(original.candidate_id);
+  const thread = await one<{ resolved: boolean; revision: number }>(
+    'SELECT resolved, revision FROM admin_private.threads WHERE team_id = $1 AND app_id = $2 AND id = $3',
+    [...scoped(bench.space), threadId]
+  );
+  expect(thread).toEqual({ resolved: false, revision: 2 });
+  expect((await rejection(mergePreview(bench, admin, pending))).code).toBe('thread');
+  await bench.op(reviewer, { type: 'resolve_thread', threadId, resolved: true, expectedRevision: thread.revision });
+  await mergePreview(bench, admin, pending);
+  expect(await reviews(bench.space, pending.id)).toHaveLength(1);
+});
+
+it('无冲突时沿用第一阶段批准，同字段冲突后两阶段都须重审（ADMIN-US-264 AC#5）', async () => {
+  const admin = person('admin');
+  const author = person('editor');
+  const reviewer = person('first-reviewer');
+  const finalReviewer = person('second-reviewer');
+  const bench = await workbench(admin, [
+    [author, rolePresets.editor], [reviewer, rolePresets.reviewer], [finalReviewer, rolePresets.reviewer]
+  ]);
+  const stages = [
+    { ...requiredStage, reviewers: [reviewer.id] },
+    { id: 'final', name: '复核', minimum: 1, reviewers: [finalReviewer.id], after: [requiredStage.id] }
+  ];
+  await bench.op(admin, { type: 'policy', stages, keepApprovals: true, expectedVersion: 1 });
+  const recordId = randomUUID();
+  const category = (name: string) => ({ [recordId]: { entity: 'AssetCategory', fields: { name } } });
+  const consent = async (title: string, changes?: ChangeSet[]) => {
+    const request = await submitted(bench, author, title, changes);
+    await approve(bench, reviewer, request.id);
+    await approve(bench, finalReviewer, request.id);
+    await mergePreview(bench, admin, request);
+  };
+  await consent('建立记录', diffAssets({}, category('最初名称')));
+  const pending = await submitted(bench, author, '分支修改名称', diffAssets(category('最初名称'), category('分支名称')));
+  const original = await prRow(bench.space, pending.id);
+  await consent('主干上的第一次无关修改');
+  expect((await refreshPreview(bench, admin, pending.id)).approval_base_id).toBe(original.candidate_id);
+  await approve(bench, reviewer, pending.id);
+  await consent('主干上的第二次无关修改');
+  expect((await refreshPreview(bench, admin, pending.id)).approval_base_id).toBe(original.candidate_id);
+  expect((await rejection(mergePreview(bench, admin, pending))).code).toBe('approval');
+  await approve(bench, finalReviewer, pending.id);
+
+  await consent('主干修改同一个字段', diffAssets(category('最初名称'), category('主干名称')));
+  const refreshed = await refreshPreview(bench, admin, pending.id, [{ key: `${recordId}/name`, choice: 'source' }]);
+  expect(refreshed.approval_base_id).toBeNull();
+  expect((await rejection(approve(bench, finalReviewer, pending.id, 1))).code).toBe('stage');
+  await approve(bench, reviewer, pending.id, 1);
+  expect((await rejection(mergePreview(bench, admin, pending))).code).toBe('approval');
+  await approve(bench, finalReviewer, pending.id, 1);
+  await mergePreview(bench, admin, pending);
+});
+
+it('关闭保留批准与合并并发时按治理锁顺序裁决（ADMIN-US-264 AC#8）', async () => {
+  const admin = person('admin');
+  const author = person('editor');
+  const reviewer = person('reviewer');
+  const bench = await workbench(admin, [[author, rolePresets.editor], [reviewer, rolePresets.reviewer]]);
+  await bench.op(admin, { type: 'policy', stages: [requiredStage], keepApprovals: true, expectedVersion: 1 });
+  const pending = await submitted(bench, author, '待审修改');
+  const original = await prRow(bench.space, pending.id);
+  await approve(bench, reviewer, pending.id);
+  const other = await submitted(bench, author, '主干推进');
+  await approve(bench, reviewer, other.id);
+  await mergePreview(bench, admin, other);
+  expect((await refreshPreview(bench, admin, pending.id)).approval_base_id).toBe(original.candidate_id);
+  const head = await mainHead(bench.space);
+  const source = await branchHead(bench.space, pending.taskId);
+  const candidateId = (await prRow(bench.space, pending.id)).candidate_id;
+  const [change, merge] = await Promise.allSettled([
+    bench.op(admin, { type: 'policy', stages: [requiredStage], keepApprovals: false, expectedVersion: 2 }),
+    bench.op(admin, { type: 'merge', prId: pending.id, candidateId, expectedSource: source, expectedTarget: head })
+  ]);
+  expect(change.status).toBe('fulfilled');
+  if (merge.status === 'rejected') {
+    expect(merge.reason).toMatchObject({ code: 'stale' });
+    expect(await mainHead(bench.space)).toBe(head);
+    expect((await prRow(bench.space, pending.id)).status).toBe('review');
+    return;
+  }
+  const audit = await pool.query<{ action: string }>(
+    `SELECT action FROM public.admin_audit WHERE team_id = $1 AND app_id = $2
+     AND (action = 'policy' OR (action = 'merge' AND pr_id = $3)) ORDER BY seq`, [...scoped(bench.space), pending.id]
+  );
+  expect(audit.rows.map(row => row.action)).toEqual(['policy', 'merge', 'policy']);
+  expect((await prRow(bench.space, pending.id)).status).toBe('merged');
+});
+
+it('主干引入唯一约束冲突后，已沿用的批准无法跳过最终检查（ADMIN-US-264 AC#4）', async () => {
+  const admin = person('admin');
+  const author = person('editor');
+  const reviewer = person('reviewer');
+  const bench = await workbench(admin, [[author, rolePresets.editor], [reviewer, rolePresets.reviewer]]);
+  await bench.op(admin, { type: 'policy', stages: [requiredStage], keepApprovals: true, expectedVersion: 1 });
+  const name = '唯一的分类名';
+  const pending = await submitted(bench, author, '待审新增分类', changeCategory(name));
+  await approve(bench, reviewer, pending.id);
+  const original = await prRow(bench.space, pending.id);
+  const unrelated = await submitted(bench, author, '无关变动');
+  await approve(bench, reviewer, unrelated.id);
+  await mergePreview(bench, admin, unrelated);
+  expect((await refreshPreview(bench, admin, pending.id)).approval_base_id).toBe(original.candidate_id);
+
+  const duplicate = await submitted(bench, author, '分支外新增同名分类', changeCategory(name));
+  await approve(bench, reviewer, duplicate.id);
+  await mergePreview(bench, admin, duplicate);
+  const head = await mainHead(bench.space);
+  const refreshed = await refreshPreview(bench, admin, pending.id);
+  expect(refreshed.approval_base_id).toBeNull();
+  expect((await rejection(mergePreview(bench, admin, pending))).code).toBe('checks');
+  expect(await mainHead(bench.space)).toBe(head);
 });

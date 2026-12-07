@@ -180,7 +180,7 @@ export function progress(state: Workspace, pr: PullRequest, candidate: StoredCan
     pr,
     candidate,
     taskFor(state, pr.taskId),
-    state.candidates
+    state.approvalBases ?? state.candidates
   );
 }
 /**

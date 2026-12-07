@@ -251,6 +251,24 @@ describe('authoritative collaboration transactions', () => {
     await act(state, merge);
     expect(state.audit.some(event => event.action === 'dismiss')).toBe(true);
   });
+  it('从事务的历史基准核对批准，历史预览正文未载入时也能完成前置阶段（ADMIN-US-264）', async () => {
+    const state = create();
+    await invite(state);
+    const original = await ready(state);
+    await approve(state, 'pr1', original.id);
+    const current = { ...original, id: 'third-preview', approvalBaseId: original.id };
+    const loaded: Workspace = {
+      ...state,
+      policy: { ...state.policy, keepApprovals: true },
+      candidates: { [current.id]: current },
+      approvalBases: { 'second-preview': { approvalBaseId: original.id } },
+      reviews: state.reviews.map(review => ({ ...review, candidateId: 'second-preview' }))
+    };
+    expect(progress(loaded, state.prs.pr1, current)).toMatchObject([
+      { approved: 1, approverIds: [reviewer.id], complete: true }
+    ]);
+  });
+
   it('does not revive an approval when review permission is revoked and regranted', async () => {
     const state = create();
     await invite(state);
