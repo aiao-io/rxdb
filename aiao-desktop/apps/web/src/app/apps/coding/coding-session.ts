@@ -122,6 +122,44 @@ const failureReasons = new Set([
   'error_max_structured_output_retries'
 ]);
 
+const EFFORT_LEVELS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
+const MODEL_ID = /^[a-z\d][a-z\d.-]{1,63}$/u;
+
+export interface CodingChoiceSettings {
+  readonly models: readonly string[];
+  readonly efforts: readonly string[];
+  readonly model: string | null;
+  readonly effort: string | null;
+}
+
+function codingChoices(value: unknown): CodingChoiceSettings | null {
+  if (!record(value)) return null;
+  const models = value['models'];
+  const efforts = value['efforts'];
+  if (
+    !Array.isArray(models) ||
+    models.length > 20 ||
+    !models.every(model => typeof model === 'string' && MODEL_ID.test(model)) ||
+    new Set(models).size !== models.length ||
+    !Array.isArray(efforts) ||
+    efforts.length > EFFORT_LEVELS.size ||
+    !efforts.every(level => typeof level === 'string' && EFFORT_LEVELS.has(level)) ||
+    new Set(efforts).size !== efforts.length
+  )
+    return null;
+  const model = value['model'];
+  const effort = value['effort'];
+  if (model !== null && !(typeof model === 'string' && models.includes(model))) return null;
+  if (effort !== null && !(typeof effort === 'string' && efforts.includes(effort))) return null;
+  return { models, efforts, model, effort };
+}
+
+function worktreePathOf(value: unknown): string | null {
+  return typeof value === 'string' && value.length > 0 && value.length <= 4096 && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value) ?
+      value
+    : null;
+}
+
 function readUsage(value: unknown): CodingReply['usage'] {
   if (!record(value) || typeof value['input'] !== 'number' || typeof value['output'] !== 'number') return;
   return { input: value['input'], output: value['output'] };
@@ -197,6 +235,8 @@ export class CodingSession {
   readonly canRenameSession = signal(false);
   readonly renaming = signal(false);
   readonly renamedTitles = signal<ReadonlyMap<string, string>>(new Map());
+  readonly settings = signal<CodingChoiceSettings | null>(null);
+  readonly worktreePath = signal<string | null>(null);
   readonly canReviewWorktree = signal(false);
   readonly canSyncWorktree = signal(false);
   readonly syncingWorktree = signal(false);
@@ -245,7 +285,12 @@ export class CodingSession {
   readonly moreSessions = signal(false);
   readonly moreMessages = signal(false);
   readonly canSwitchSession = computed(
-    () => !this.busy() && !this.syncingWorktree() && !this.loadingHistory() && !this.renaming() && this.environmentSwitch() !== 'connecting'
+    () =>
+      !this.busy() &&
+      !this.syncingWorktree() &&
+      !this.loadingHistory() &&
+      !this.renaming() &&
+      this.environmentSwitch() !== 'connecting'
   );
 
   readonly canNavigateBack = computed(
@@ -443,6 +488,24 @@ export class CodingSession {
     return true;
   }
 
+  /** 选择下一个回合使用的模型；null 表示网关默认。只发白名单内网关接受的值。 */
+  selectModel(model: string | null): void {
+    const choices = this.settings();
+    if (!this.ready() || !choices) return;
+    if (model !== null && !choices.models.includes(model)) return;
+    if (model === choices.model) return;
+    this.send({ kind: 'settings', model });
+  }
+
+  /** 选择下一个回合的思考强度；null 表示网关默认。 */
+  selectEffort(effort: string | null): void {
+    const choices = this.settings();
+    if (!this.ready() || !choices) return;
+    if (effort !== null && !choices.efforts.includes(effort)) return;
+    if (effort === choices.effort) return;
+    this.send({ kind: 'settings', effort });
+  }
+
   navigateSession(direction: -1 | 1): boolean {
     if (!this.ready() || !this.canSwitchSession()) return false;
     const { pages, position } = this.sessionNavigation();
@@ -573,7 +636,15 @@ export class CodingSession {
   }
 
   submit(text: string): void {
-    if (!this.ready() || this.busy() || this.syncingWorktree() || this.renaming() || !text.trim() || text.length > CODING_PROMPT_LIMIT) return;
+    if (
+      !this.ready() ||
+      this.busy() ||
+      this.syncingWorktree() ||
+      this.renaming() ||
+      !text.trim() ||
+      text.length > CODING_PROMPT_LIMIT
+    )
+      return;
     if (this.environmentSwitch() === 'connecting') return;
     if (this.selected() && (this.loadingHistory() || !this.selectedCanResume())) return;
     const resume = this.resumeTarget();
@@ -645,6 +716,8 @@ export class CodingSession {
     clearTimeout(this.searchRequest?.timeout);
     this.searchRequest = undefined;
     this.canSearchSessions.set(false);
+    this.settings.set(null);
+    this.worktreePath.set(null);
     this.renameRequest?.response.resolve(false);
     this.renameRequest = undefined;
     this.renaming.set(false);
@@ -887,6 +960,8 @@ export class CodingSession {
     }
     if (kind === 'ready') {
       if (frame['codingDisabled'] === true) return this.disconnect('targetDenied');
+      this.settings.set(codingChoices(frame['settings']));
+      this.worktreePath.set(worktreePathOf(frame['worktreePath']));
       this.canRenameSession.set(frame['sessionRename'] === true);
       this.canSearchSessions.set(frame['sessionSearch'] === true);
       this.canSyncOverlay.set(this.overlayAuthorized && frame['overlaySync'] === true);
@@ -904,6 +979,11 @@ export class CodingSession {
       this.ready.set(true);
       this.status.set('connected');
       if (recovering) this.listSessions();
+      return;
+    }
+    if (kind === 'settings_changed') {
+      const choices = codingChoices(frame);
+      if (choices) this.settings.set(choices);
       return;
     }
     if (kind === 'sessions' || kind === 'messages' || kind === 'history_error') return this.receiveHistory(frame);

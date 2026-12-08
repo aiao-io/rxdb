@@ -218,15 +218,18 @@ export async function codingWorktree(directory) {
     if (syncing) throw new Error('busy');
     syncing = true;
     try {
-      return await fastForwardWorktree({
-        identity,
-        git: worktreeGit(root, false, { signal }),
-        fetchBranch: worktreeGit(root, false, { signal, fetch: true })
-      }, frame);
+      return await fastForwardWorktree(
+        {
+          identity,
+          git: worktreeGit(root, false, { signal }),
+          fetchBranch: worktreeGit(root, false, { signal, fetch: true })
+        },
+        frame
+      );
     } finally {
       syncing = false;
     }
   }
 
-  return { selected, identity, list, read, review, write, changes, change, files, file, sync };
+  return { path: root, selected, identity, list, read, review, write, changes, change, files, file, sync };
 }

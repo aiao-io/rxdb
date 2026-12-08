@@ -713,35 +713,35 @@
 }
 
 .gh-repository-dialog {
-  top: max(82px, 17%);
-  bottom: auto;
-  left: 50%;
-  width: min(540px, calc(100% - 24px));
-  max-height: calc(100% - max(82px, 17%) - 12px);
-  transform: translateX(-50%);
-  border: 1px solid var(--gd-border);
-  border-radius: 8px;
+  width: min(520px, 100%);
+  font-size: 13px;
 }
 
 .gh-repository-dialog-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--gd-border);
+  padding: 12px 16px 10px;
 }
 
 .gh-repository-dialog-header h2 {
   margin: 0;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 650;
+}
+
+.gh-repository-dialog-header .gd-btn-ghost {
+  margin-right: -4px;
+  padding-inline: 7px;
+  font-size: 16px;
+  line-height: 1;
 }
 
 .gh-modal-layer {
   --mac-dialog-layer: 80;
 }
 
-:is(.gh-local-repository-dialog, .gh-settings-dialog) {
+:is(.gh-local-repository-dialog, .gh-repository-dialog, .gh-settings-dialog) {
   overflow: auto;
   border-color: var(--gd-border);
   background: var(--gd-panel);
@@ -760,6 +760,7 @@
 .gh-settings-dialog .gh-repository-dialog-header {
   min-height: 50px;
   padding-inline: 16px;
+  border-bottom: 1px solid var(--gd-border);
 }
 
 .gh-settings-body {
@@ -1060,6 +1061,10 @@
   --gd-accent-hover: #1158c7;
 }
 
+.gh-app[data-github-theme='dark'] .gh-repository-dialog .mac-dialog-button--primary:not(:disabled) {
+  background: #1f6feb;
+}
+
 .gh-local-path-row input {
   flex-basis: 140px;
 }
@@ -1078,7 +1083,8 @@
 }
 
 .gh-local-import-destination,
-.gh-local-repository-error {
+.gh-local-repository-error,
+.gh-repository-error {
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -1087,8 +1093,233 @@
   color: var(--gd-muted);
 }
 
-.gh-local-repository-error {
+.gh-local-repository-error,
+.gh-repository-error {
   color: var(--gd-del-fg);
+}
+
+.gh-repository-error {
+  padding-inline: 16px;
+}
+
+/* 克隆/新建仓库对话框：macOS 风格表单（标签在输入框上方，输入框圆角 8px）。 */
+.gh-repository-form {
+  padding: 12px 16px 16px;
+}
+
+.gh-repository-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.gh-field {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.gh-field > label {
+  color: var(--gd-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gh-field-row {
+  display: flex;
+  min-width: 0;
+  gap: 8px;
+}
+
+.gh-field-input {
+  min-width: 0;
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid var(--gd-input-border);
+  border-radius: 8px;
+  background: var(--gd-input-bg);
+  color: var(--gd-fg);
+  font-size: 13px;
+}
+
+.gh-field-input:focus-visible,
+.gh-search-box:focus-within,
+.gh-branch-select-trigger:focus-visible {
+  border-color: var(--gd-accent);
+  outline: 2px solid var(--gd-accent);
+  outline-offset: -1px;
+}
+
+.gh-field-action,
+.gh-search-action {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 1px solid var(--gd-input-border);
+  border-radius: 8px;
+  background: var(--gd-input-bg);
+  color: var(--gd-fg);
+  font-size: 12px;
+}
+
+.gh-field-action:hover {
+  background: var(--gd-hover);
+}
+
+/* 搜索 GitHub 仓库：圆角搜索框 + 下方结果列表。 */
+.gh-clone-search {
+  padding: 12px 16px 0;
+}
+
+.gh-search-box {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border: 1px solid var(--gd-input-border);
+  border-radius: 8px;
+  background: var(--gd-input-bg);
+  color: var(--gd-muted);
+}
+
+.gh-search-box input {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--gd-fg);
+  font-size: 13px;
+}
+
+.gh-search-action {
+  padding: 3px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--gd-accent);
+  font-weight: 600;
+}
+
+.gh-search-action:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+
+.gh-clone-results {
+  display: grid;
+  max-height: 168px;
+  gap: 2px;
+  margin-top: 8px;
+  padding: 3px;
+  overflow: auto;
+  border: 1px solid var(--gd-border);
+  border-radius: 8px;
+  background: var(--gd-files-bg);
+}
+
+.gh-clone-result {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  text-align: start;
+}
+
+.gh-clone-result:hover,
+.gh-clone-result:focus-visible {
+  background: var(--gd-hover);
+  outline: 0;
+}
+
+.gh-clone-result img {
+  width: 16px;
+  height: 16px;
+}
+
+.gh-clone-result-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 1px;
+}
+
+.gh-clone-result-copy strong {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gh-clone-result-copy small {
+  color: var(--gd-muted);
+  font-size: 11px;
+}
+
+/* ui-sdk Select 的 macOS 下拉样式（克隆对话框里的远端分支下拉）。 */
+.gh-branch-select {
+  flex: 0 0 auto;
+}
+
+.gh-branch-select-trigger {
+  display: flex;
+  max-width: 200px;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--gd-input-border);
+  border-radius: 8px;
+  background: var(--gd-input-bg);
+  color: var(--gd-fg);
+  font-size: 13px;
+}
+
+.gh-branch-select-menu {
+  z-index: 2;
+  min-width: 150px;
+  max-height: 220px;
+  padding: 4px;
+  overflow: auto;
+  border: 1px solid var(--gd-border);
+  border-radius: 8px;
+  background: var(--gd-panel);
+  box-shadow: var(--gd-shadow);
+}
+
+.gh-branch-select-option {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 5px;
+  color: var(--gd-fg);
+  font-size: 13px;
+  cursor: default;
+}
+
+.gh-branch-select-option:hover,
+.gh-branch-select-option[data-highlighted] {
+  background: var(--gd-accent);
+  color: #fff;
+}
+
+/* 创建仓库对话框：左下角的创建路径提示 + 底部按钮行。 */
+.gh-create-path {
+  margin: 0 auto 0 0;
+  color: var(--gd-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.gh-repository-actions {
+  margin-top: 14px;
+}
+
+.gh-repository-form .gh-menu-section {
+  margin-top: 12px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--gd-border);
 }
 
 .gh-foldout-filter {
@@ -1129,14 +1360,36 @@
 .gh-add-repository-menu {
   position: absolute;
   z-index: 1;
-  top: 100%;
+  top: calc(100% + 4px);
   right: 8px;
-  min-width: 190px;
-  padding-block: 3px;
+  min-width: 208px;
+  padding: 4px;
   border: 1px solid var(--gd-border);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--gd-panel);
   box-shadow: var(--gd-shadow);
+}
+
+/* macOS 原生菜单的选中高亮：整行吸色，文字反白。 */
+.gh-add-repository-row {
+  display: flex;
+  width: 100%;
+  min-height: 26px;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  color: var(--gd-fg);
+  font-size: 13px;
+  text-align: start;
+}
+
+.gh-add-repository-row:hover,
+.gh-add-repository-row:focus-visible,
+.gh-add-repository-row[data-highlighted] {
+  background: var(--gd-accent);
+  color: #fff;
+  outline: 0;
 }
 
 .gh-toolbar :is(.gh-repository-menu, .gh-worktree-menu, .gh-branch-menu) .gd-menu-row {

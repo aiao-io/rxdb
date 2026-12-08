@@ -25,7 +25,7 @@ import { Icon } from '../shared/icon';
       uiAlertDialog
     >
       <div class="mac-dialog mac-alert" [initialFocus]="cancel" inline uiAlertDialogContent>
-        <svg class="mac-alert-icon" appIcon="app-finder"></svg>
+        <svg class="mac-alert-icon" appIcon="app-trash-full"></svg>
         <h2 class="mac-dialog-title" uiAlertDialogTitle>{{ i18n.t('shell.dock.emptyTrashTitle') }}</h2>
         <p class="mac-dialog-message" uiAlertDialogDescription>
           {{ i18n.t('shell.dock.emptyTrashBody') }}
@@ -35,7 +35,7 @@ import { Icon } from '../shared/icon';
             {{ i18n.t('shell.dataProblem.cancel') }}
           </button>
           <button
-            class="mac-dialog-button mac-dialog-button--primary"
+            class="mac-dialog-button mac-dialog-button--destructive"
             tabindex="0"
             type="button"
             uiAlertDialogClose

@@ -22,10 +22,12 @@ import {
   LucideCheck as Check,
   LucideChevronDown as ChevronDown,
   LucideChevronsUpDown as ChevronsUpDown,
+  LucideCloudDownload as CloudDownload,
   LucideCopy as Copy,
   LucideFileDiff as FileDiff,
   LucideFilter as Filter,
   LucideFolder as Folder,
+  LucideFolderPlus as FolderPlus,
   LucideGitCommitHorizontal as GitCommitHorizontal,
   LucideDynamicIcon,
   LucideMonitor as Monitor,
@@ -43,6 +45,9 @@ import {
   LucideUserPlus as UserPlus,
   LucideUsersRound as UsersRound
 } from '@lucide/angular';
+import { Dialog, DialogBackdrop, DialogContent, DialogTitle } from '@ui-sdk/angular/dialog';
+import { Menu, MenuItem } from '@ui-sdk/angular/menu';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui-sdk/angular/select';
 
 import { Preferences } from '../../data/preferences';
 import { finderPathOf, HOME, isWithin, resolveVmPath, samePath, toVmPath } from '../../disk/disk-path';
@@ -221,7 +226,25 @@ function errorCodeOf(error: unknown): string | null {
 
 @Component({
   selector: 'app-github',
-  imports: [ContextMenuTrigger, FocusTrap, GithubSettings, Icon, TrafficLights, LucideDynamicIcon],
+  imports: [
+    ContextMenuTrigger,
+    Dialog,
+    DialogBackdrop,
+    DialogContent,
+    DialogTitle,
+    FocusTrap,
+    GithubSettings,
+    Icon,
+    LucideDynamicIcon,
+    Menu,
+    MenuItem,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+    TrafficLights
+  ],
   templateUrl: './github.html',
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -356,13 +379,27 @@ export class GithubApp {
   protected readonly localRepositoryOpen = computed(
     () => this.repositoryMenuOpen() && this.repositoryPanel() === 'local'
   );
+  protected readonly cloneOrNewOpen = computed(
+    () => this.repositoryMenuOpen() && (this.repositoryPanel() === 'clone' || this.repositoryPanel() === 'new')
+  );
+  protected readonly branchItems = computed(() => this.remoteBranches().map(branch => branch.name));
+  protected readonly createPathPreview = computed(
+    () => `~/Documents/GitHub/${this.newRepoValue().trim() || 'Untitled Repository'}`
+  );
+  protected readonly githubSearchId = `github-app-search-${this.win.id}`;
+  protected readonly githubRepositoryId = `github-app-repository-${this.win.id}`;
+  protected readonly newRepositoryId = `github-app-new-repository-${this.win.id}`;
   protected readonly repositorySettings = signal<{ readonly projectId: string; readonly origin: string | null } | null>(
     null
   );
   protected readonly remoteDraft = signal<string | null>('');
   protected readonly repositoryModalOpen = computed(
     () =>
-      !!this.settingsDraft() || this.localRepositoryOpen() || !!this.repositorySettings() || this.removeMissingOpen()
+      !!this.settingsDraft() ||
+      this.localRepositoryOpen() ||
+      this.cloneOrNewOpen() ||
+      !!this.repositorySettings() ||
+      this.removeMissingOpen()
   );
   protected readonly repositorySettingsTitleId = `github-settings-title-${this.win.id}`;
   protected readonly remoteUrlId = `github-settings-remote-${this.win.id}`;
@@ -498,10 +535,12 @@ export class GithubApp {
   protected readonly Check = Check;
   protected readonly ChevronDown = ChevronDown;
   protected readonly ChevronsUpDown = ChevronsUpDown;
+  protected readonly CloudDownload = CloudDownload;
   protected readonly Copy = Copy;
   protected readonly FileDiff = FileDiff;
   protected readonly Filter = Filter;
   protected readonly Folder = Folder;
+  protected readonly FolderPlus = FolderPlus;
   protected readonly GitBranch = BranchIcon;
   protected readonly GitCommitHorizontal = GitCommitHorizontal;
   protected readonly Monitor = Monitor;
@@ -1155,9 +1194,8 @@ export class GithubApp {
     await this.loadRemoteBranches();
   }
 
-  protected selectRemoteBranch(event: Event): void {
-    const element = event.target;
-    if (element instanceof HTMLSelectElement) this.branchValue.set(element.value);
+  protected selectBranch(value: string): void {
+    this.branchValue.set(value);
   }
 
   protected async loadRemoteBranches(): Promise<void> {
@@ -1283,6 +1321,16 @@ export class GithubApp {
       await this.refresh();
       this.repositoryMenuOpen.set(false);
     });
+  }
+
+  protected async submitRemoteRepository(event: Event): Promise<void> {
+    event.preventDefault();
+    await this.openRemoteRepository();
+  }
+
+  protected async submitCreateRepository(event: Event): Promise<void> {
+    event.preventDefault();
+    await this.createRepository();
   }
 
   protected async openRemoteRepository(): Promise<void> {

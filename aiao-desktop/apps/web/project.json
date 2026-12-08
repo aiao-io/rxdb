@@ -1,6 +1,6 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["orbit"],
+  "implicitDependencies": ["orbit-protocol"],
   "name": "aiao-desktop-web",
   "prefix": "app",
   "projectType": "application",

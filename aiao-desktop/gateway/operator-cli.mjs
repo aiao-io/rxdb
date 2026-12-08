@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 import { createInterface } from 'node:readline';
-import { modelOptions } from './operator-config.mjs';
+import { codingChoices, modelOptions } from './operator-config.mjs';
 import { operatorGateway } from './operator.mjs';
 import { tlsListenerOptions } from './tls-listener.mjs';
 
@@ -15,6 +15,7 @@ async function main() {
   const imageId = process.env.AIAO_SHELL_IMAGE_ID;
   const shell = socketPath || imageId ? { socketPath, imageId } : undefined;
   const model = await modelOptions(process.env);
+  const choices = model.apiKey || model.authToken ? codingChoices(process.env) : { models: [], efforts: [] };
   if ((model.apiKey || model.authToken) && !model.pairingCode)
     throw new Error('Set AIAO_GATEWAY_PAIRING_CODE in the operator environment or model environment file.');
   const gateway = await operatorGateway(origin, model.apiKey, {
@@ -25,6 +26,8 @@ async function main() {
     pairingCode: model.pairingCode,
     codingRoot: process.env.AIAO_CODING_WORKTREE,
     overlayRoot: process.env.AIAO_OVERLAY_WORKTREE,
+    models: choices.models,
+    efforts: choices.efforts,
     shell
   });
   const address = tls ? `Gateway address: ${gateway.url}` : `Gateway port: ${new URL(gateway.url).port}`;

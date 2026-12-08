@@ -1,6 +1,6 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["aiao-desktop-web", "aiao-desktop-tauri", "orbit", "aiao-vscode"],
+  "implicitDependencies": ["aiao-desktop-web", "aiao-desktop-tauri", "orbit-protocol", "aiao-vscode"],
   "name": "aiao-desktop-e2e",
   "projectType": "application",
   "sourceRoot": "aiao-desktop/apps/e2e/src",

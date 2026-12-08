@@ -4,8 +4,10 @@ import { PassThrough } from 'node:stream';
 import { test } from 'node:test';
 import WebSocket from 'ws';
 import { startLoopback } from './loopback.mjs';
+import { CODING_EFFORT_LEVELS, DEFAULT_CODING_MODELS } from './operator-config.mjs';
 
 const origin = 'http://127.0.0.1:4411';
+const settings = { models: DEFAULT_CODING_MODELS, efforts: CODING_EFFORT_LEVELS, model: null, effort: null };
 
 async function start(t, shellRuntime) {
   const gateway = await startLoopback(origin, { cwd: '.', env: {}, shellRuntime });
@@ -89,7 +91,8 @@ test('shell 命令必须先配对，且隔离运行时未启用时拒绝打开',
     kind: 'ready',
     sessionRename: true,
     sessionSearch: true,
-    sessionHistoryTail: true
+    sessionHistoryTail: true,
+    settings
   });
   client.send({ kind: 'shell_open', rows: 24, columns: 80 });
   assert.deepEqual(await client.read(), { kind: 'shell_error', reason: 'disabled' });
@@ -104,7 +107,8 @@ test('已配对的同一连接按序交互，延迟到达的输入无效，撤�
     sessionRename: true,
     sessionSearch: true,
     sessionHistoryTail: true,
-    isolatedShell: true
+    isolatedShell: true,
+    settings
   });
   client.send({ kind: 'shell_open', rows: 0, columns: 80 });
   assert.deepEqual(await client.read(), { kind: 'shell_error', reason: 'invalid_size' });

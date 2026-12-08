@@ -24,7 +24,19 @@ export function modelBase(value) {
 export async function operatorGateway(
   origin,
   apiKey,
-  { baseUrl, authToken, historyRoot, tls, overlayRoot, codingRoot, pairingCode, loopbackPort, shell } = {}
+  {
+    baseUrl,
+    authToken,
+    historyRoot,
+    tls,
+    overlayRoot,
+    codingRoot,
+    pairingCode,
+    loopbackPort,
+    shell,
+    models,
+    efforts
+  } = {}
 ) {
   if (apiKey && authToken) throw new Error('Set only one of ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN.');
   const coding = Boolean(apiKey || authToken);
@@ -56,12 +68,15 @@ export async function operatorGateway(
         cwd: directory,
         env,
         worktree,
+        ...(worktree && { worktreePath: worktree.path }),
         readRepository,
         capture,
         shellRuntime,
         pairingCode,
         loopbackPort,
-        historyRetained: historyRoot !== undefined
+        historyRetained: historyRoot !== undefined,
+        ...(models && { models }),
+        ...(efforts && { efforts })
       },
       tls
     );

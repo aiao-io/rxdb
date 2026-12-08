@@ -138,7 +138,9 @@ function connect(socket, authorize, config, writer, terminal) {
         ...(config.readRepository && { repositoryInspection: true }),
         ...(config.historyRetained && { historyRetained: true }),
         ...(config.shellRuntime && { isolatedShell: true }),
-        ...(config.codingDisabled && { codingDisabled: true })
+        ...(config.codingDisabled && { codingDisabled: true }),
+        ...(channel && { settings: channel.settings() }),
+        ...(config.worktreePath && { worktreePath: config.worktreePath })
       })
     );
   });

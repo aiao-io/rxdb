@@ -77,7 +77,7 @@
 
 [ADESK-US-210 远程目标登记、能力声明与连接会话](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md) 已开始目标登记开发，归入 [ADESK-EPIC-006](epics/ADESK-EPIC-006.md)。US-210 只负责目标登记、能力与连接；Finder、网络应用和通用调度留待后续阶段。该故事是产品未来扩大使用范围的立项入口，当前浏览器版和 PWA 不提供远程执行能力。
 
-同一 Epic 下新立项 [ADESK-US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)（连接远程目标上的 agent 网关，聊天式界面与实时状态）、[ADESK-US-214 工作区未提交变更回显与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)（git 同步之外的未提交 overlay 同步）与 [ADESK-US-215 远程终端](stories/application/ADESK-US-215-remote-terminal.md)（Terminal 连接远程目标执行命令）。三者都先经阶段 A 在本机端到端验证，再接入远程目标；排序上 213 先于 214/215，214 的阶段 C 依赖 Aiao Code 侧 [US-413](../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的回显注入。低延迟按各故事 AC 的测量口径验收（见 US-213 AC#13～#16、US-214 AC#11/#12、US-215 AC#6/#7 与 US-413 的延迟行）。可行性研究见 [远程编码客户端可行性研究](plans/remote-coding-client-feasibility.md)。
+同一 Epic 下新立项 [ADESK-US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)（连接远程目标上的 agent 网关，聊天式界面与实时状态）、[ADESK-US-214 工作区未提交变更回显与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)（git 同步之外的未提交 overlay 同步）与 [ADESK-US-215 远程终端](stories/application/ADESK-US-215-remote-terminal.md)（Terminal 连接远程目标执行命令）。三者都先经阶段 A 在本机端到端验证，再接入远程目标；排序上 213 先于 214/215，214 的阶段 C 依赖 Aiao Code 侧 [US-413](../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的回显注入。低延迟按各故事 AC 的测量口径验收（见 US-213 AC#13～#16、US-214 AC#11/#12、US-215 AC#6/#7 与 US-413 的延迟行）。可行性研究见 [远程编码客户端可行性研究](plans/remote-coding-client-feasibility.md)。后续 [ADESK-US-217 cladue 设置与退出](stories/application/ADESK-US-217-cladue-settings-and-quit.md) 把本地 / 远程项目配置收进设置弹窗并提供退出入口，依赖 US-213 的客户端界面，不影响 213/214/215 的验收顺序。
 
 ## 扩大使用范围的条件
 

@@ -1166,7 +1166,10 @@ export const githubApp = {
     result.repositorySearch = (await remoteGithub.locator('[data-github-search-result]').count()) >= 2;
     await remoteGithub.locator(`[data-github-search-result="${PUBLIC_OWNER}/${PUBLIC_REPO}"]`).click();
     await remoteGithub.locator('[data-github-remote-branch]').waitFor();
-    result.remoteBranchSelection = (await remoteGithub.locator('[data-github-remote-branch] option').count()) === 2;
+    await remoteGithub.locator('[data-github-remote-branch]').click();
+    await expect(remoteGithub.locator('.gh-branch-select-menu [role="option"]')).toHaveCount(2);
+    result.remoteBranchSelection = true;
+    await page.keyboard.press('Escape');
     await openRepositoryMenu(remoteGithub, 'clone');
     await remoteGithub.locator('[data-github-repository]').fill(`${PUBLIC_OWNER}/${PUBLIC_REPO}`);
     await remoteGithub.locator('[data-github-open-remote]').click();
@@ -1353,7 +1356,9 @@ export const githubApp = {
     await expectSync('fetch', 'Fetch origin');
     expect(await readRemoteFiles(session.page, `${PUBLIC_OWNER}/${PUBLIC_REPO}`, 'toolbar-topic')).toEqual(pushed);
     const publishedRepo = repositories.get(`${PUBLIC_OWNER}/${PUBLIC_REPO}`);
-    expect(publishedRepo.commits.get(publishedRepo.branches.get('toolbar-topic'))?.parents).toEqual([publishedRepo.head]);
+    expect(publishedRepo.commits.get(publishedRepo.branches.get('toolbar-topic'))?.parents).toEqual([
+      publishedRepo.head
+    ]);
     await branchSelect.selectOption(MAIN_BRANCH);
     await expect(remoteGithub.locator('[data-github-notice]')).toHaveText(`Switched to ${MAIN_BRANCH}`);
     await expectSync('fetch', 'Fetch origin');

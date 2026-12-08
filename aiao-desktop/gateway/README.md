@@ -38,6 +38,20 @@
 
 按供应商要求选择鉴权方式。`ANTHROPIC_API_KEY` 对应 `x-api-key`，`ANTHROPIC_AUTH_TOKEN` 对应 `Authorization: Bearer`，每次启动设置其中一个。上游须支持 Anthropic Messages 流式协议及 SDK 请求的模型。留空 Base URL 时使用 SDK 默认端点。配对后发送一条短消息，看到流式回复和 token 用量即可确认实际模型链路。
 
+#### 选择模型与思考强度
+
+cladue 的「设置 → 模型」可以选择本连接后续回合使用的模型和思考强度（effort），「默认」沿用 SDK 默认。配对后网关在 `ready` 帧报告 `settings`（模型与强度白名单连同当前选择）和 `worktreePath`（配置了任务工作树时的规范路径，设置页的工作区卡片显示它）；桌面端只从白名单中选择，网关逐字段校验，`settings_changed` 帧回显生效后的快照。选择只作用于下一回合，断开或重新配对后回到默认。
+
+不设置环境变量时，白名单是默认 Claude 模型家族（`claude-fable-5-2`、`claude-opus-5-5`、`claude-sonnet-5-5`、`claude-haiku-5-5`）与五档强度（`low`、`medium`、`high`、`xhigh`、`max`）。操作者可用逗号分隔的环境变量收紧白名单（空值关闭对应选择；模型最多 20 个，条目须为模型编号）：
+
+```zsh
+AIAO_CODING_MODELS="claude-opus-5-5,claude-haiku-5-5" \
+AIAO_CODING_EFFORTS="low,medium,high" \
+node aiao-desktop/gateway/operator-cli.mjs
+```
+
+自定义模型端点支持的模型与默认家族不同时，务必用 `AIAO_CODING_MODELS` 指定。任务工作树本身仍由操作者通过 `AIAO_CODING_WORKTREE` 选定，桌面端不能传入路径。
+
 文件确认卡显示文件名与完整内容。可修改后允许创建，也可填写原因并拒绝。网关只在自身 `workspace/` 子目录新建单层文件，单文件上限 8192 字节，已存在的文件保留原样。「记住」仅对当前连接、当前对话和该文件名生效。断开后需要重新批准。临时网关正常退出时一并清理文件。检查脚本时可修改目标文件名，网关通过 `node --check` 对私有目录里的 `.js`、`.mjs` 或 `.cjs` 文件做语法检查。创建和检查各自记忆许可。
 
 需要跨重启保留会话时，操作者在启动前将 `AIAO_CODING_HISTORY_ROOT` 设为本机账户的私有绝对目录。网关按桌面来源建立子目录，启动时显示路径。下次以相同来源和历史目录启动，重新配对后可从「会话历史」打开并继续对话。每个来源的历史目录同时只允许一个网关使用。要删除保留的记录，先退出网关，再删除终端显示的对应子目录。
@@ -69,14 +83,14 @@
 
 在目标机器的交互终端设置下列环境变量，再运行 `node aiao-desktop/gateway/operator-cli.mjs`。默认启动方式仍使用回环 HTTP。
 
-| 环境变量              | 内容                                                                     |
-| --------------------- | ------------------------------------------------------------------------ |
-| `AIAO_DESKTOP_ORIGIN` | 打开桌面的精确 HTTPS 来源                                                |
-| `AIAO_GATEWAY_PAIRING_CODE` | 编码网关的固定配对码，也可通过私有 `.env` 配置 |
-| `AIAO_GATEWAY_BIND`   | 目标网卡上的私有 IPv4 地址                                               |
-| `AIAO_GATEWAY_PORT`   | 目标监听端口，默认 `8443`                                                |
-| `AIAO_GATEWAY_CERT`   | PEM 证书链文件路径。叶证书的 IP SAN 包含所选地址，桌面浏览器信任签发机构 |
-| `AIAO_GATEWAY_KEY`    | 对应的 PEM 私钥文件路径                                                  |
+| 环境变量                    | 内容                                                                     |
+| --------------------------- | ------------------------------------------------------------------------ |
+| `AIAO_DESKTOP_ORIGIN`       | 打开桌面的精确 HTTPS 来源                                                |
+| `AIAO_GATEWAY_PAIRING_CODE` | 编码网关的固定配对码，也可通过私有 `.env` 配置                           |
+| `AIAO_GATEWAY_BIND`         | 目标网卡上的私有 IPv4 地址                                               |
+| `AIAO_GATEWAY_PORT`         | 目标监听端口，默认 `8443`                                                |
+| `AIAO_GATEWAY_CERT`         | PEM 证书链文件路径。叶证书的 IP SAN 包含所选地址，桌面浏览器信任签发机构 |
+| `AIAO_GATEWAY_KEY`          | 对应的 PEM 私钥文件路径                                                  |
 
 启动后，在 cladue 点「管理远程目标」，进入「设置 → 网络」，登记终端显示的 HTTPS 地址并授权编码能力。回到 cladue 选择目标并输入配对码。已连接时，可从输入区下方的环境名称打开「切换运行环境」。所选网关认证并报告就绪后，cladue 才切换并开始新任务。配对被拒或取消时，可回到原会话继续编辑草稿。切换成功时，原编码连接的回显票据和宿主页连接会终止。输入 `revoke` 可撤销当前连接。需要恢复历史时，按上节配置目标机器的历史目录。
 

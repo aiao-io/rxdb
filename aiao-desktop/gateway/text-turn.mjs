@@ -64,7 +64,19 @@ function* toolEvents(message, pending) {
 }
 
 /** 在网关指定的环境中执行单轮纯文本请求。complete.text 是最终快照，不是增量。 */
-export async function* runTextTurn({ cwd, env, prompt, controller, ask, rules, conversation, promptId, worktree }) {
+export async function* runTextTurn({
+  cwd,
+  env,
+  prompt,
+  controller,
+  ask,
+  rules,
+  conversation,
+  promptId,
+  worktree,
+  model,
+  effort
+}) {
   if (controller.signal.aborted) {
     yield { kind: 'cancelled' };
     return;
@@ -98,6 +110,8 @@ export async function* runTextTurn({ cwd, env, prompt, controller, ask, rules, c
         ...(conversation?.resume && { resume: conversation.resume }),
         includePartialMessages: true,
         thinking: { type: 'adaptive', display: 'summarized' },
+        ...(model && { model }),
+        ...(effort && { effort }),
         systemPrompt:
           worktree ?
             'Use the workspace tools to work in the selected task repository. Treat @path references in user messages as repository-relative paths and use read_file to access them. Read existing files before editing. Report the changes for the operator to review in Git.'
