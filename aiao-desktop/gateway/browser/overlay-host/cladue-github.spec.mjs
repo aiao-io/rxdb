@@ -146,7 +146,6 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   await publish();
   const github = win('github');
   const cloneTaskBranch = async () => {
-    await coding.getByText('No matching local checkout.').waitFor();
     await coding.getByRole('button', { name: 'Open clone dialog' }).click();
     await expect(github.locator('[data-github-repository]')).toHaveValue('example/notebook');
     await expect(github.getByRole('textbox', { name: 'GitHub branch' })).toHaveValue(taskBranch);
@@ -164,6 +163,13 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   await workspacePanel.getByRole('button', { name: 'Check repository pairing' }).click();
   const checkoutStatus = workspacePanel.getByRole('group', { name: 'Local checkout version' });
   await expect(checkoutStatus.getByText('Remote commit integrated')).toBeVisible();
+  await expect(workspacePanel.getByRole('combobox', { name: 'Web desktop Git directory' })).not.toHaveValue('');
+  const chooseHost = workspacePanel.getByRole('button', { name: 'Choose host project', exact: true });
+  await chooseHost.click();
+  const target = coding.getByRole('combobox', { name: 'Target', exact: true });
+  await expect(target).toBeFocused();
+  await target.press('Escape');
+  await expect(chooseHost).toBeFocused();
   await expect(checkoutStatus.locator('code').first()).toHaveAttribute('title', localBase);
   await expect(checkoutStatus.locator('code').last()).toHaveAttribute('title', remoteBase);
   await coding.getByRole('button', { name: 'Open local checkout' }).click();
@@ -172,6 +178,10 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   await github.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(github).toHaveCount(0);
   await launch('cladue');
+  await expect(workspacePanel.getByText('Choose a host project with the same GitHub repository and branch.')).toBeVisible();
+  await expect(
+    workspacePanel.getByRole('button', { name: 'Pull host commit into this desktop project', exact: true })
+  ).toHaveCount(0);
   await cloneTaskBranch();
   await launch('cladue');
   await expect(checkoutStatus.getByText('Remote commit integrated')).toBeVisible();

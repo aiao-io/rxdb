@@ -5,7 +5,7 @@ export async function fastForwardWorktree({ identity, git, fetchBranch = git }, 
   const { origin, branch, baseCommit } = await identity();
   if (frame.origin !== origin || frame.branch !== branch || frame.baseCommit !== baseCommit)
     throw new Error('workspace_changed');
-  if (!commit.test(frame.head ?? '')) throw new Error('workspace_changed');
+  if (typeof frame.head !== 'string' || !commit.test(frame.head)) throw new Error('workspace_changed');
   if (frame.head === baseCommit) return { head: baseCommit };
   const dirty = () => git('status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none');
   if ((await dirty()) !== '') throw new Error('dirty');

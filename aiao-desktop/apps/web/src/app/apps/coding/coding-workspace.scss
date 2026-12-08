@@ -172,6 +172,17 @@ button.send-button:hover:not(:disabled),
   user-select: text;
 }
 
+.checkout-project-choice {
+  display: grid;
+  gap: 4px;
+  margin-block: 8px;
+}
+
+.checkout-project-choice select {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .repo-heading {
   display: flex;
   align-items: center;

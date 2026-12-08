@@ -34,7 +34,8 @@ test('dirty, diverged, moved and unrelated worktrees reject the update', async (
     [{ dirty: true }, request, 'dirty'],
     [{ ancestor: false }, request, 'diverged'],
     [{ fetched: before }, request, 'upstream_changed'],
-    [{}, { ...request, origin: 'https://github.com/other/project' }, 'workspace_changed']
+    [{}, { ...request, origin: 'https://github.com/other/project' }, 'workspace_changed'],
+    [{}, { ...request, head: 'main' }, 'workspace_changed']
   ]) {
     const { sync, calls } = fixture(options);
     await assert.rejects(sync(frame), { message: reason });
@@ -63,7 +64,7 @@ test('sync advances actual Git HEAD and updates the checked-out file', async t =
   git('branch', 'published', head);
   git('reset', '--hard', baseCommit);
   const current = () => ({ ...identity, baseCommit: git('rev-parse', 'HEAD') });
-  const fetchBranch = async () => git('fetch', '--no-tags', '.', 'refs/heads/published');
+  const fetchBranch = async (...args) => git(...args.slice(0, -2), '.', 'refs/heads/published');
   const run = async (...args) => {
     try {
       return git(...args);

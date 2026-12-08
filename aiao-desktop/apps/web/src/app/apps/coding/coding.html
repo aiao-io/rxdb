@@ -795,7 +795,16 @@
           </section>
         }
         @if (chat.canInspect()) {
-          <button [disabled]="chat.repositoryStatus() === 'loading' || chat.syncingWorktree()" (click)="chat.inspectRepository()" type="button">
+          @if (chat.taskWorktree()) {
+            <button #hostProjectButton [disabled]="!chat.canSwitchSession()" (click)="changeEnvironment('workspace')" type="button">
+              {{ i18n.t('apps.coding.chooseHostProject') }}
+            </button>
+          }
+          <button
+            [disabled]="chat.repositoryStatus() === 'loading' || chat.syncingWorktree()"
+            (click)="chat.inspectRepository()"
+            type="button"
+          >
             {{ i18n.t('apps.coding.inspectRepository') }}
           </button>
           <div class="repo-body" aria-live="polite">
@@ -808,8 +817,25 @@
               @if (chat.taskWorktree()) {
                 <p class="quiet">{{ i18n.t('apps.coding.gitHandoff') }}</p>
               }
+              @if (desktopProjects().length) {
+                <label class="checkout-project-choice">
+                  {{ i18n.t('apps.coding.chooseDesktopProject') }}
+                  <select
+                    #desktopProject
+                    [disabled]="chat.syncingWorktree() || desktopImport() === 'running'"
+                    (change)="selectedDesktopProject.set(desktopProject.value)"
+                  >
+                    <option [selected]="!selectedDesktopProject()" value="">{{ i18n.t('apps.coding.selectDesktopProject') }}</option>
+                    @for (project of desktopProjects(); track project.projectId) {
+                      <option [value]="project.projectId" [selected]="project.projectId === selectedDesktopProject()">
+                        {{ project.rootPath?.join('/') ?? project.name }}
+                      </option>
+                    }
+                  </select>
+                </label>
+              }
               <ul>
-                @for (project of matchingProjects(); track project.projectId) {
+                @for (project of visibleDesktopProjects(); track project.projectId) {
                   <li>
                     {{ project.name }} · {{ project.rootPath?.join('/') ?? project.projectId }}
                     @if (chat.taskWorktree()) {
@@ -860,7 +886,16 @@
                     }
                   </li>
                 } @empty {
-                  <li>{{ i18n.t('apps.coding.noLocalRepository') }}</li>
+                  @if (unmatchedDesktopProject(); as project) {
+                    <li>
+                      <p>{{ i18n.t('apps.coding.desktopProjectMismatch') }}</p>
+                      <button (click)="openCheckout(project.projectId)" type="button">
+                        {{ i18n.t('apps.coding.openCheckout') }}
+                      </button>
+                    </li>
+                  } @else if (!matchingProjects().length) {
+                    <li>{{ i18n.t('apps.coding.noLocalRepository') }}</li>
+                  }
                 }
               </ul>
               @if (chat.syncingWorktree()) {

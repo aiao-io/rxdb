@@ -63,6 +63,8 @@
 
 [本机 Chrome 实测](../requirements/evidence/2026-12-05/production-web-loopback.json)在默认权限下完成配对、收发和撤销，无需手动授权。这不代表其他浏览器或局域网目标不需要浏览器授权。
 
+在 cladue 的「工作区」可选择已登记的网页 Git 目录或切换到另一个已登记的真机项目。两向交接以相同 GitHub 仓库和分支为准。网页项目在 GitHub Desktop 提交并推送后，点「同步网页项目已推送的提交到真机」。真机通过 HTTPS 读取已配置的 GitHub 远端，工作树干净且可快进时更新。真机提交推送后，点「把真机提交拉取到此网页项目」。尚无网页副本时从该面板打开克隆窗口。
+
 ### 已授权局域网目标
 
 在目标机器的交互终端设置下列环境变量，再运行 `node aiao-desktop/gateway/operator-cli.mjs`。默认启动方式仍使用回环 HTTP。

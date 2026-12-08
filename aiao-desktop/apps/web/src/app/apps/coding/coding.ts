@@ -80,8 +80,9 @@ export class RemoteCodingApp {
   private readonly pairingForm = viewChild<ElementRef<HTMLFormElement>>('pairingForm');
   private readonly environmentInfo = viewChild<ElementRef<HTMLDetailsElement>>('environmentInfo');
   private readonly environmentChoice = viewChild<ElementRef<HTMLButtonElement>>('environmentChoice');
+  private readonly hostProjectButton = viewChild<ElementRef<HTMLButtonElement>>('hostProjectButton');
   private readonly environmentShortcuts = viewChildren<ElementRef<HTMLButtonElement>>('environmentShortcut');
-  private readonly environmentPicker = signal<{ from: 'start' | 'composer'; shortcut?: string } | null>(null);
+  private readonly environmentPicker = signal<{ from: 'start' | 'composer' | 'workspace'; shortcut?: string } | null>(null);
   private following = true;
   private renderedSession: string | null = null;
   private historyPrepend: { height: number; count: number } | null = null;
@@ -224,6 +225,31 @@ export class RemoteCodingApp {
             `https://github.com/${row.owner.toLowerCase()}/${row.repo.toLowerCase()}` === identity.origin
         ) ?? []
     );
+  });
+
+  protected readonly desktopProjects = computed(() => this.repositories()?.records() ?? []);
+  protected readonly selectedDesktopProject = linkedSignal({
+    source: () => ({
+      connection: this.chat.connectionId(),
+      projects: this.desktopProjects(),
+      matching: this.matchingProjects()
+    }),
+    computation: (current, previous) => {
+      const selected = previous?.value;
+      if (
+        previous?.source.connection === current.connection &&
+        selected && current.projects.some(project => project.projectId === selected)
+      ) return selected;
+      return current.matching[0]?.projectId ?? '';
+    }
+  });
+  protected readonly visibleDesktopProjects = computed(() =>
+    this.matchingProjects().filter(project => project.projectId === this.selectedDesktopProject())
+  );
+  protected readonly unmatchedDesktopProject = computed(() => {
+    const selected = this.selectedDesktopProject();
+    if (!selected || this.visibleDesktopProjects().length) return null;
+    return this.desktopProjects().find(project => project.projectId === selected) ?? null;
   });
 
   protected readonly localFileCheckout = computed(() => {
@@ -657,7 +683,7 @@ export class RemoteCodingApp {
     this.message()?.nativeElement.focus();
   }
 
-  protected changeEnvironment(from: 'start' | 'composer', shortcut?: string): void {
+  protected changeEnvironment(from: 'start' | 'composer' | 'workspace', shortcut?: string): void {
     if (!this.chat.ready() || !this.chat.canSwitchSession()) return;
     const environment = this.environmentInfo()?.nativeElement;
     if (environment) environment.open = false;
@@ -747,6 +773,10 @@ export class RemoteCodingApp {
     if (picker?.from === 'start') {
       const shortcut = this.environmentShortcuts().find(button => button.nativeElement.value === picker.shortcut);
       (shortcut ?? this.environmentChoice())?.nativeElement.focus();
+      return;
+    }
+    if (picker?.from === 'workspace') {
+      this.hostProjectButton()?.nativeElement.focus();
       return;
     }
     this.environmentInfo()?.nativeElement.querySelector('summary')?.focus();

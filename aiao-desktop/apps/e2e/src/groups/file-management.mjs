@@ -106,16 +106,26 @@ export const fileManagement = {
     await session.openDesktop();
     await helpers.closeAll();
     const desktop = page.locator('#desktop');
-    const dragDesktopIcon = async (sourceName, target) => {
-      const source = desktop.locator(`[data-id="file:${sourceName}"]`);
+    const expectMultiDragPreview = async () => {
+      const preview = page.locator('app-file-drag-preview:visible');
+      await expect(preview).toHaveText('2');
+      await expect(preview.locator('svg')).toHaveCount(2);
+    };
+    const dragBetween = async (source, target, inspectPreview) => {
       const sourceBox = await source.boundingBox();
       const targetBox = await target.boundingBox();
-      if (!sourceBox || !targetBox) throw new Error(`Cannot measure desktop drag ${sourceName}`);
+      if (!sourceBox || !targetBox) throw new Error('Cannot measure drag source or target');
       await page.mouse.move(sourceBox.x + sourceBox.width / 2, sourceBox.y + sourceBox.height / 2);
       await page.mouse.down();
       await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height / 2, { steps: 12 });
-      await page.mouse.up();
+      try {
+        await inspectPreview?.();
+      } finally {
+        await page.mouse.up();
+      }
     };
+    const desktopFileNamed = name => desktop.locator(`[data-id="file:${name}"]`);
+    const dragDesktopIcon = (name, target) => dragBetween(desktopFileNamed(name), target);
     const watchDesktopDrag = async id => {
       await page.evaluate(id => {
         const desktopSurface = document.querySelector('#desktop');
@@ -287,22 +297,22 @@ export const fileManagement = {
         `.win.front[data-app="finder"]:not(.closing) [role="option"][data-name=${JSON.stringify(sourceFolder)}]`
       )
     ).toBeVisible();
-    await watchDesktopDrag('file:desktop-to-finder.txt');
-    await dragDesktopIcon(
-      'desktop-to-finder.txt',
-      page.locator(
-        `.win.front[data-app="finder"]:not(.closing) [role="option"][data-name=${JSON.stringify(sourceFolder)}]`
-      )
+    const desktopPair = ['desktop-to-finder.txt', 'desktop-to-finder-pair.txt'];
+    await desktop.drop({ files: payload(desktopPair[1], Buffer.from(text)) });
+    await desktopFileNamed(desktopPair[0]).click();
+    await desktopFileNamed(desktopPair[1]).click({ modifiers: ['Meta'] });
+    const finderTarget = page.locator(
+      `.win.front[data-app="finder"]:not(.closing) [role="option"][data-name=${JSON.stringify(sourceFolder)}]`
     );
-    await expect(desktop.locator('[data-id="file:desktop-to-finder.txt"]')).toHaveCount(0);
+    await watchDesktopDrag(`file:${desktopPair[0]}`);
+    await dragBetween(desktopFileNamed(desktopPair[0]), finderTarget, expectMultiDragPreview);
+    for (const name of desktopPair) await expect(desktopFileNamed(name)).toHaveCount(0);
     assertNoDesktopFlash(await readDesktopDrag());
-    await page
-      .locator(`.win.front[data-app="finder"]:not(.closing) [role="option"][data-name=${JSON.stringify(sourceFolder)}]`)
-      .dblclick();
+    await finderTarget.dblclick();
     await expect(page.locator('.win.front[data-app="finder"]:not(.closing) [data-title]')).toHaveText(sourceFolder);
-    await expect(
-      page.locator('.win.front[data-app="finder"]:not(.closing) [data-name="desktop-to-finder.txt"]')
-    ).toBeVisible();
+    for (const name of desktopPair) {
+      await expect(page.locator(`.win.front[data-app="finder"]:not(.closing) [data-name="${name}"]`)).toBeVisible();
+    }
     result.desktopFileDragToFinderFolder = true;
     /* 双击桌面文件夹会新开 Finder 窗口；等开窗动画与首屏内容落定再点它自己的侧栏，避免点到动画中的坐标。 */
     await page.waitForTimeout(1_200);
@@ -1020,11 +1030,15 @@ export const fileManagement = {
     result.dragCopy = (await diskText(session, 'drag-copy.txt')) === text;
 
     await expect(item('drag-move.txt')).toBeVisible();
-    await item('drag-move.txt').dragTo(item('nested'));
-    await expect(item('drag-move.txt')).toHaveCount(0);
+    await finder().locator('[data-body]').drop({ files: payload('drag-move-pair.txt', Buffer.from(text)) });
+    const finderPair = ['drag-move.txt', 'drag-move-pair.txt'];
+    await item(finderPair[0]).dispatchEvent('click');
+    await item(finderPair[1]).dispatchEvent('click', { metaKey: true });
+    await dragBetween(item(finderPair[0]), item('nested'), expectMultiDragPreview);
+    for (const name of finderPair) await expect(item(name)).toHaveCount(0);
     await openItem('nested');
     await expect(finder().locator('[data-title]')).toHaveText('nested');
-    await expect(item('drag-move.txt')).toBeVisible();
+    for (const name of finderPair) await expect(item(name)).toBeVisible();
     await place('Desktop');
     result.dragMove = true;
 
