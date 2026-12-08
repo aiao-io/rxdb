@@ -1,5 +1,9 @@
 name: Website (Cloudflare Pages)
 
+# 只发布：产物由同一轮 run 里的 website-build.yml 构建并以 artifact `website-build` 传过来。
+# 调用方必须 `needs` 那个构建 job（main.yml / pr.yml）。部署凭据只在这个 job 里出现，
+# 构建那一步跑的是仓库代码，拿不到它们。
+
 on:
   workflow_call:
     inputs:
@@ -26,7 +30,7 @@ permissions:
 jobs:
   website:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     concurrency:
       group: website-pages-${{ inputs.deployment-branch }}
       cancel-in-progress: false
@@ -35,11 +39,6 @@ jobs:
       deployment-url: ${{ steps.deploy.outputs.deployment-url }}
     env:
       NX_NO_CLOUD: 'true'
-      NODE_OPTIONS: --max-old-space-size=4096
-      DOCUSAURUS_SSR_CONCURRENCY: '1'
-      DOCUSAURUS_SSG_WORKER_THREAD_COUNT: '1'
-      DOCUSAURUS_NO_PERSISTENT_CACHE: 'true'
-      RAYON_NUM_THREADS: '2'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,17 +56,17 @@ jobs:
             test "$GITHUB_REF" = refs/heads/main
           fi
 
+      # 后面几步 Pages / PR 状态脚本都经 nx 调用，仍需要依赖安装。
       - uses: ./.github/actions/setup-workspace
+
+      - name: Download website build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          free-disk: 'true'
+          name: website-build
+          path: ${{ runner.temp }}
 
-      - uses: ./.github/actions/nx-cache-restore
-
-      - name: Build website
-        run: pnpm exec nx run website:build --output-style=stream
-
-      - name: Check Pages asset limits
-        run: pnpm exec nx run website:pages-check --output-style=stream
+      - name: Unpack website build
+        run: tar -xzf "$RUNNER_TEMP/website-build.tar.gz" -C website
 
       - name: Check current PR before deployment
         id: current-pr

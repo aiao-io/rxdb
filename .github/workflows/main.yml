@@ -32,8 +32,16 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
       NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
 
+  # 构建不等 ci：两者并行，ci 绿了再发布（拆开前构建排在 ci 之后串行，main 一轮 47 分钟里有 19 分钟是它）。
+  # 构建 job 不拿部署凭据；ci 红了发布 job 不启动，构建产物 1 天后过期。
+  website-build:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/website-build.yml
+    permissions:
+      contents: read
+
   deploy-website:
-    needs: ci
+    needs: [ci, website-build]
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/website.yml
     permissions:

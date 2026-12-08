@@ -171,3 +171,9 @@ aiao-model-design/infra/trigger/.env
 aiao-model-design/infra/trigger/registry/auth.htpasswd
 !aiao-model-design/infra/trigger/.env.example
 aiao-media/prod_test/*
+
+# Aiao Media 本地 Wrangler 数据、桌面构建产物和前端生成文件
+/aiao-media/apps/api/.wrangler/
+/aiao-media/apps/desktop/desktop-dist/
+/aiao-media/apps/web/public/app-config.js
+/aiao-media/apps/web/public/prompt-runtime/

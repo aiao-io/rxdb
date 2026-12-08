@@ -21,6 +21,13 @@ const plan = (projects, options = {}) =>
 const flags = command => command.filter(arg => arg.startsWith('--coverage'));
 const projects = command => command[command.indexOf('-p') + 1].split(',');
 
+test('分片 lane 将分片传给测试执行器，普通 lane 不带分片参数', () => {
+  const shards = shard => plan(['vitest'], { shard })[0].filter(arg => arg.startsWith('--shard'));
+  assert.deepEqual(shards('2/3'), ['--shard=2/3']);
+  assert.deepEqual(shards(''), []);
+  assert.deepEqual(shards(undefined), []);
+});
+
 test('Vitest 项目保留现有覆盖率参数与串行调度', () => {
   const [command] = plan(['vitest', 'commands']);
   assert.deepEqual(flags(command), [
