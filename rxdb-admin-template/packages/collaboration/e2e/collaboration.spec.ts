@@ -488,7 +488,9 @@ test('语言切换保留未保存输入，产品文案与用户数据分离', as
   await openView(page, '邀请成员');
   await fillSettled(page.getByLabel('邀请邮箱', { exact: true }), 'keep@example.test');
   await chooseLocale(page, 'en');
-  await expect(page.locator('.collaboration').getByRole('heading', { name: 'Invite a member', exact: true })).toBeVisible();
+  await expect(
+    page.locator('.collaboration').getByRole('heading', { name: 'Invite a member', exact: true })
+  ).toBeVisible();
   await expect(page.getByLabel('Invitation email', { exact: true })).toHaveValue('keep@example.test');
   await expect(page.getByTestId('branch-chip-unpushed')).toHaveText(' · Unpushed 1');
   // 编辑界面的实体与字段标签来自实体元数据，随应用语言切换
