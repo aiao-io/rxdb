@@ -2,7 +2,7 @@
 import { join } from 'node:path';
 import { startAdmin } from './admin.mjs';
 import { adminToken, loadConfig, saveConfig, stateDirectory, type Config } from './config.mjs';
-import { codingChoices, modelOptions } from './core/operator-config.mjs';
+import { codingChoices, codingHistoryOptions, modelOptions } from './core/operator-config.mjs';
 import { modelBase, operatorGateway, type Gateway } from './core/operator.mjs';
 import { tlsListenerOptions } from './core/tls-listener.mjs';
 
@@ -97,7 +97,7 @@ async function serve(env: NodeJS.ProcessEnv): Promise<void> {
           authToken: model.authToken,
           pairingCode: model.pairingCode,
           tls,
-          historyRoot: config.historyRoot || undefined,
+          ...codingHistoryOptions(env, config.historyRoot, directory),
           codingRoot: config.codingRoot || undefined,
           projectsRoot: config.projectsRoot,
           ...choices,
@@ -112,6 +112,7 @@ async function serve(env: NodeJS.ProcessEnv): Promise<void> {
     }
     if (problem) console.error(`Gateway unavailable: ${problem}`);
     if (gateway) console.log(`Gateway endpoint: ${gateway.url}`);
+    if (gateway?.transcriptDirectory) console.log(`Session history: ${gateway.transcriptDirectory}`);
     console.log(`Gateway admin: ${admin.url}`);
     console.log(`Admin token file: ${join(directory, 'admin-token')}`);
     await stopped;

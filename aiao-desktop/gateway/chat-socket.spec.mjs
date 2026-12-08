@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { channel } from 'node:diagnostics_channel';
 import { on, once } from 'node:events';
+import { mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import WebSocket from 'ws';
 import { beginDelivery } from './delivery-journal.mjs';
@@ -46,6 +48,62 @@ async function accept(t, gateway) {
   });
   return client;
 }
+
+test('Claude Code 默认目录中的独立转录可在重启后列出、改名和续聊', { timeout: 20000 }, async t => {
+  const { cwd, env, requests } = await modelFixture(t, textReply);
+  const transcriptRoot = join(cwd, '.claude', 'projects');
+  const historyRoot = join(cwd, '.aiao-gateway', 'history');
+  const unrelated = join(transcriptRoot, 'other-project');
+  await mkdir(unrelated, { recursive: true });
+  const unrelatedFile = join(unrelated, `${randomUUID()}.jsonl`);
+  await writeFile(unrelatedFile, 'unrelated fixture');
+  const start = async () => {
+    const gateway = await operatorGateway(origin, env.ANTHROPIC_API_KEY, {
+      baseUrl: env.ANTHROPIC_BASE_URL,
+      historyRoot,
+      transcriptRoot
+    });
+    t.after(() => gateway.close());
+    const client = await open(t, gateway);
+    client.send({ kind: 'auth', token: await pair(gateway) });
+    const ready = await client.read();
+    assert.equal(ready.historyRetained, true);
+    return { gateway, client };
+  };
+  async function complete(client, frame) {
+    client.send({ kind: 'prompt', ...frame });
+    for (;;) {
+      const event = await client.read();
+      assert.ok(!['error', 'failed'].includes(event.kind), JSON.stringify(event));
+      if (event.kind === 'complete') return event.sessionId;
+    }
+  }
+  const first = await start();
+  assert.equal(dirname(first.gateway.transcriptDirectory), transcriptRoot);
+  const configProjects = join(first.gateway.directory, '.claude', 'projects');
+  const [project] = await readdir(configProjects);
+  assert.equal(await realpath(join(configProjects, project)), await realpath(first.gateway.transcriptDirectory));
+  const id = await complete(first.client, { text: 'First message from cladue' });
+  const file = join(first.gateway.transcriptDirectory, `${id}.jsonl`);
+  assert.match(await readFile(file, 'utf8'), /First message from cladue/u);
+  await first.gateway.close();
+
+  const second = await start();
+  assert.equal(second.gateway.transcriptDirectory, first.gateway.transcriptDirectory);
+  second.client.send({ kind: 'sessions' });
+  assert.deepEqual(
+    (await second.client.read()).rows.map(row => row.id),
+    [id]
+  );
+  second.client.send({ kind: 'session_rename', id, requestId: 'rename', title: 'Cladue fixture' });
+  assert.equal((await second.client.read()).title, 'Cladue fixture');
+  second.client.send({ kind: 'messages', id, before: 'latest' });
+  assert.ok((await second.client.read()).rows.some(row => row.text === 'First message from cladue'));
+  assert.equal(await complete(second.client, { resume: id, text: 'Second message from cladue' }), id);
+  assert.match(JSON.stringify(requests.at(-1).messages), /First message from cladue/u);
+  assert.match(await readFile(file, 'utf8'), /Second message from cladue/u);
+  assert.equal(await readFile(unrelatedFile, 'utf8'), 'unrelated fixture');
+});
 
 test('配对后可从会话末尾向前分页，旧请求仍从开头读取', async t => {
   const config = await modelFixture(t, textReply);

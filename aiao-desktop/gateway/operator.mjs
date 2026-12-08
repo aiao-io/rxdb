@@ -29,6 +29,7 @@ export async function operatorGateway(
     baseUrl,
     authToken,
     historyRoot,
+    transcriptRoot,
     tls,
     overlayRoot,
     codingRoot,
@@ -52,13 +53,14 @@ export async function operatorGateway(
   if (!coding) return startGateway(origin, { shellRuntime, codingDisabled: true, pairingCode }, tls);
   const options = { shellRuntime, pairingCode, loopbackPort, historyRetained: historyRoot !== undefined };
   async function openWorkspace(worktree, overlayRoot, projectId) {
-    const workspace = await operatorWorkspace(origin, historyRoot, worktree?.selected, projectId);
-    const { directory } = workspace;
+    const workspace = await operatorWorkspace(origin, historyRoot, worktree?.selected, projectId, transcriptRoot);
+    const { directory, projectName, transcriptDirectory } = workspace;
     const env = {
       PATH: process.env.PATH,
       HOME: directory,
       USERPROFILE: directory,
       CLAUDE_CONFIG_DIR: join(directory, '.claude'),
+      ...(projectName && { CLAUDE_CODE_PROJECT_DIR_NAME: projectName }),
       ...(process.platform === 'win32' && { SystemRoot: process.env.SystemRoot, TEMP: directory, TMP: directory }),
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
       ...(apiKey ? { ANTHROPIC_API_KEY: apiKey } : { ANTHROPIC_AUTH_TOKEN: authToken }),
@@ -67,6 +69,7 @@ export async function operatorGateway(
     const readRepository = overlayRoot ? (worktree?.identity ?? (() => readOverlayRepository(overlayRoot))) : undefined;
     return {
       cwd: directory,
+      transcriptDirectory,
       env,
       worktree,
       ...(worktree && !projectId && { worktreePath: worktree.path }),
@@ -116,7 +119,12 @@ export async function operatorGateway(
     const { close, ...context } = workspace;
     const gateway = await startGateway(origin, { ...options, ...context }, tls);
     let closing;
-    return { ...gateway, directory: workspace.cwd, close: () => (closing ??= gateway.close().finally(close)) };
+    return {
+      ...gateway,
+      directory: workspace.cwd,
+      transcriptDirectory: workspace.transcriptDirectory,
+      close: () => (closing ??= gateway.close().finally(close))
+    };
   } catch (error) {
     await workspace.close();
     throw error;

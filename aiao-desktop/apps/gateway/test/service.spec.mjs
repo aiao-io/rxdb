@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmod, readFile, stat, writeFile } from 'node:fs/promises';
+import { chmod, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -76,6 +76,11 @@ test('显式配置的固定码启动即生效，可重复配对且可撤销', te
   const status = await (await api('status')).json();
   assert.equal(status.phase, 'ready');
   assert.ok(!JSON.stringify(status).includes(fixedCode));
+  const projects = join(env.HOME, '.claude', 'projects');
+  const projectNames = await readdir(projects);
+  assert.equal(projectNames.length, 1);
+  assert.match(projectNames[0], /^aiao-coding-/u);
+  assert.equal((await stat(join(projects, projectNames[0]))).mode & 0o077, 0);
   assert.equal((await gatewayApi(status.endpoint, '/pair', 'POST', fixedCode)).status, 200);
   assert.deepEqual(await (await api('pairing', 'POST')).json(), { code: fixedCode, expiresIn: null });
   assert.equal((await gatewayApi(status.endpoint, '/pair', 'POST', fixedCode)).status, 200);

@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { parseEnv } from 'node:util';
 
 export const CODING_EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'];
@@ -60,4 +62,14 @@ export async function modelOptions(env) {
   const { BASE_URL, KEY, AIAO_GATEWAY_PAIRING_CODE } = parseEnv(await readFile(file, 'utf8'));
   if (!BASE_URL || !KEY) throw new Error('The model environment file must contain BASE_URL and KEY.');
   return { apiKey: KEY, baseUrl: BASE_URL, pairingCode: pairingCode ?? AIAO_GATEWAY_PAIRING_CODE };
+}
+
+export function codingHistoryOptions(
+  env,
+  historyRoot = env.AIAO_CODING_HISTORY_ROOT,
+  stateDirectory = env.AIAO_GATEWAY_STATE_DIR ?? join(homedir(), '.aiao-gateway')
+) {
+  if (env.AIAO_CODING_TEMPORARY_HISTORY === '1') return {};
+  if (historyRoot) return { historyRoot };
+  return { historyRoot: join(stateDirectory, 'history'), transcriptRoot: join(homedir(), '.claude', 'projects') };
 }

@@ -9,3 +9,9 @@ export function modelOptions(env: NodeJS.ProcessEnv): Promise<{
   baseUrl?: string;
   pairingCode?: string;
 }>;
+
+export function codingHistoryOptions(
+  env: NodeJS.ProcessEnv,
+  historyRoot?: string,
+  stateDirectory?: string
+): { historyRoot?: string; transcriptRoot?: string };

@@ -2,6 +2,7 @@ import type { TlsOptions } from './tls-listener.mjs';
 
 export interface Gateway {
   url: string;
+  transcriptDirectory?: string;
   issue(): string;
   revoke(): void;
   close(): Promise<void>;
@@ -16,6 +17,7 @@ export function operatorGateway(
     baseUrl?: string;
     pairingCode?: string;
     historyRoot?: string;
+    transcriptRoot?: string;
     codingRoot?: string;
     projectsRoot?: string;
     models?: readonly string[];
