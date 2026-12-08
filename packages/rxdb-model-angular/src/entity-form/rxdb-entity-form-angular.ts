@@ -91,7 +91,9 @@ let nextFormId = 0;
                 [attr.aria-invalid]="errorId ? true : null"
                 [attr.aria-label]="field.displayName"
                 [type]="dateInputType(field)"
-                [value]="formData()[field.field] ? ($any(formData()[field.field]) | date: datePipeFormat(field)) : ''"
+                [value]="
+                  (formData()[field.field] ? ($any(formData()[field.field]) | date: datePipeFormat(field)) : '') ?? ''
+                "
                 (change)="onFieldChange(field, $any($event.target).value)"
                 uiInput
               />
@@ -107,7 +109,7 @@ let nextFormId = 0;
                   [attr.min]="numericBounds(field).min"
                   [attr.step]="numericBounds(field).step ?? 'any'"
                   [placeholder]="field.placeholder ?? ''"
-                  [value]="formData()[field.field] ?? ''"
+                  [value]="textValue(field)"
                   (change)="onFieldChange(field, $any($event.target).value)"
                   type="number"
                   uiInput
@@ -128,7 +130,7 @@ let nextFormId = 0;
                   [attr.min]="numericBounds(field).min"
                   [attr.step]="numericBounds(field).step ?? '1'"
                   [placeholder]="field.placeholder ?? ''"
-                  [value]="formData()[field.field] ?? ''"
+                  [value]="textValue(field)"
                   (change)="onFieldChange(field, $any($event.target).value)"
                   type="number"
                   uiInput
@@ -145,7 +147,7 @@ let nextFormId = 0;
                 [attr.aria-invalid]="errorId ? true : null"
                 [attr.aria-label]="field.displayName"
                 [placeholder]="field.placeholder ?? ''"
-                [value]="formData()[field.field] ?? ''"
+                [value]="textValue(field)"
                 (change)="onFieldChange(field, $any($event.target).value)"
                 inputmode="numeric"
                 type="text"
@@ -175,7 +177,7 @@ let nextFormId = 0;
                         [attr.aria-invalid]="errorId ? true : null"
                         [checked]="multiSelected(field, val)"
                         [disabled]="enumOptionDisabled(field, val)"
-                        (checkedChange)="onMultiSelectChange(field, val, $event)"
+                        (checkedChange)="onMultiSelectChange(field, val, $event === true)"
                         uiCheckbox
                       >
                         <span class="flex h-full w-full items-center justify-center" uiCheckboxIndicator>
@@ -282,7 +284,7 @@ let nextFormId = 0;
                     [attr.aria-invalid]="errorId ? true : null"
                     [attr.aria-label]="field.displayName"
                     [placeholder]="field.placeholder ?? '#rrggbb'"
-                    [value]="formData()[field.field] ?? ''"
+                    [value]="textValue(field)"
                     (input)="onFieldChange(field, $any($event.target).value)"
                     type="text"
                     uiInput
@@ -295,7 +297,7 @@ let nextFormId = 0;
                   [attr.aria-invalid]="errorId ? true : null"
                   [attr.aria-label]="field.displayName"
                   [placeholder]="field.placeholder ?? ''"
-                  [value]="formData()[field.field] ?? ''"
+                  [value]="textValue(field)"
                   (input)="onFieldChange(field, $any($event.target).value)"
                   uiTextarea
                 ></textarea>
@@ -307,7 +309,7 @@ let nextFormId = 0;
                   [attr.aria-label]="field.displayName"
                   [placeholder]="field.placeholder ?? ''"
                   [type]="textInputType(field)"
-                  [value]="formData()[field.field] ?? ''"
+                  [value]="textValue(field)"
                   (input)="onFieldChange(field, $any($event.target).value)"
                   uiInput
                 />
@@ -587,6 +589,11 @@ export class EntityFormComponent {
       value: id,
       label: displayName
     }));
+  }
+
+  /** 文本类输入的回显值：uiInput / uiTextarea 的 value 只收字符串，空值回显空串，数字与 bigint 按字符串回显 */
+  protected textValue(field: FormFieldConfig): string {
+    return String(this.formData()[field.field] ?? '');
   }
 
   protected selectedRelatedId(field: FormFieldConfig): string {
