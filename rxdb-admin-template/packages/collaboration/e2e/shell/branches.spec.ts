@@ -43,9 +43,10 @@ import {
  * `branch-row-archive`、`branch-row-restore`、`branch-row-delete`、`branch-row-changes`；改名对话框 `branch-row-dialog`，删除确认框
  * `branch-delete-confirm`（每行 `branch-delete-line`，按钮 `data-action="cancel"`、`data-action="delete"`）；侧栏入口 `space-branches`，分支菜单
  * 底部 `branch-manage`；遮罩 `space-gate` 的 `data-reason="archived"`，动作 `space-gate-action` 的 `restore`、`continue`；需要处理
- * `attention-item` 的 `data-kind="branch-deleted"`。分支页照 GitHub 的 branches 页（2026-12-08）另有：页签 `branches-tab`（`data-tab` 取
- * `overview`、`mine`、`team`、`archived`、`all`，概览默认、各分区照旧全部列出）、搜索框 `branches-search`、主干一行 `branches-trunk`
- * （`branches-trunk-row`、`branches-trunk-switch`）、「新建分支」`branches-new`、名称胶囊里的复制按钮 `branch-row-copy`；变更请求一列的「新建变更请求」
+ * `attention-item` 的 `data-kind="branch-deleted"`。分支页照 GitHub 的 branches 页（2026-12-08）另有：页头顶栏里的搜索框
+ * `branches-search` 与「新建分支」`branches-new`、页签 `branches-tab`（`data-tab` 取 `overview`、`mine`、`team`、`archived`、`all`，
+ * 概览默认、各分区照旧全部列出；大屏时页签是左侧竖排菜单且吸顶）、主干一行 `branches-trunk`
+ * （`branches-trunk-row`、`branches-trunk-switch`）、名称胶囊里的复制按钮 `branch-row-copy`；变更请求一列的「新建变更请求」
  * `branch-row-new-request`（`data-mode` 取 `submit`、`request-merge`，D-33）。
  * 查看改动：Angular 宿主走分支改动页（地址带 `branch`），React 与 Vue 在分支页上打开只读面板 `branch-changes-panel`（地址不变）。
  */

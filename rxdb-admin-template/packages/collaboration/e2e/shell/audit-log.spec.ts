@@ -70,10 +70,10 @@ function auditPath(filter: { category?: string | null; actor?: string | null }):
  * 入口是侧栏「协作」组的「审计」（`space-audit`），地址 `/audit`。页面 `audit-page`；条目 `audit-entry` 带 `data-action`、`data-category`、
  * `data-registered` 与 `data-event-id`，操作者 `audit-entry-actor` 带 `data-state`，改前与改后 `audit-entry-change`，技术详情
  * `audit-entry-details`（默认收起）；末尾 `audit-load-more` 或 `audit-end`；离线说明 `audit-offline`（`data-reason` 为 `offline` 或
- * `never-loaded`）；筛选条 `audit-filter-category`、`audit-filter-actor`（离线时停用，原因 `audit-filter-reason`），地址里认不出的筛选
- * `audit-filter-unknown` 带清除链接 `audit-filter-reset`。呈现照 GitHub 拉取请求的列表与对话时间线：页面是一个 Box `audit-box`，表头行
- * `audit-filters` 里除了两个下拉还有类别的快捷切换 `audit-category-tab`（`data-category`，当前的带 `aria-current`）；条目按天分组
- * （组头 `audit-day`），左边是按动作着色的徽章 `audit-entry-badge`（`data-tone`、`data-icon`），第二行有类别名 `audit-entry-category`。步骤三（审计详情的白名单、写入时的对象名称与脱敏邮箱、合并追溯）：已离开的
+ * `never-loaded`）；页头顶栏里的两个下拉 `audit-filter-category`、`audit-filter-actor`（离线时停用，原因 `audit-filter-reason`），地址里认不出的
+ * 筛选 `audit-filter-unknown` 带清除链接 `audit-filter-reset`。呈现照 GitHub 拉取请求的列表与对话时间线：页面是一个 Box `audit-box`，表头行
+ * `audit-filters` 里是类别的快捷切换 `audit-category-tab`（`data-category`，当前的带 `aria-current`；大屏时是左侧吸顶的竖排菜单）；条目按天
+ * 分组（组头 `audit-day`），左边是按动作着色的徽章 `audit-entry-badge`（`data-tone`、`data-icon`），第二行有类别名 `audit-entry-category`。步骤三（审计详情的白名单、写入时的对象名称与脱敏邮箱、合并追溯）：已离开的
  * 操作者显示写入时记下的脱敏邮箱（`data-state="departed"`）并带「已离开」；合并与一键合并的条目带收起的 `audit-entry-trace`，展开后
  * 各项是 `audit-trace-*`（`data-state` 为 `pending` 或 `loaded`）。
  */

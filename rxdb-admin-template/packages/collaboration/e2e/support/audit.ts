@@ -132,8 +132,8 @@ export function auditFilters(page: Page): { category: Locator; actor: Locator } 
 }
 
 /**
- * 表头行里类别的快捷切换（照 GitHub 列表表头的 Open / Closed）：`data-category` 是类别键，空串是「全部」；当前的带 `aria-current`，
- * 点了与在类别下拉里选它是同一个跳转。
+ * 类别的快捷切换（照 GitHub 列表表头的 Open / Closed；窄屏在表头行里横向滚动，大屏是左侧吸顶的竖排菜单）：`data-category` 是类别键，
+ * 空串是「全部」；当前的带 `aria-current`，点了与在类别下拉里选它是同一个跳转。
  */
 export const auditTab = (page: Page, category: string): Locator =>
   page.locator(`[data-testid="audit-category-tab"][data-category="${category}"]`);

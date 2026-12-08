@@ -981,7 +981,7 @@ describe('页签与搜索（照 GitHub 的 branches 页）', () => {
     expect(tab(node, 'mine').getAttribute('aria-selected')).toBe('true');
   });
 
-  it('大屏：页签是左侧竖排菜单（aria-orientation=vertical），与搜索框同在左栏，分区内容在右侧；窄屏：单列排布、页签横排', () => {
+  it('大屏：页签是左侧竖排菜单（aria-orientation=vertical），左栏吸顶、分区内容在右侧，搜索框在页头顶栏；窄屏：单列排布、页签横排、左栏不吸顶', () => {
     const { source } = sample();
     const node = host();
     const listeners = new Set<() => void>();
@@ -990,26 +990,31 @@ describe('页签与搜索（照 GitHub 的 branches 页）', () => {
       subscribe: (listener: () => void) => (listeners.add(listener), () => listeners.delete(listener))
     };
     mountBranches(node, { source, navigate: () => undefined, mobile });
-    const columns = node.querySelector<HTMLElement>('[data-testid="branches-page"] > div:last-child')!;
+    const pageNode = node.querySelector<HTMLElement>('[data-testid="branches-page"]')!;
+    const header = pageNode.querySelector<HTMLElement>(':scope > header')!;
+    expect(header.querySelector('h1')!.textContent).toBe('分支');
+    const searchInput = node.querySelector<HTMLInputElement>('[data-testid="branches-search"]')!;
+    expect(header.contains(searchInput)).toBe(true);
+    const columns = pageNode.querySelector<HTMLElement>(':scope > div:last-child')!;
     expect(columns.className).toContain('grid');
     expect(columns.className).toContain('md:grid-cols-[13rem_minmax(0,1fr)]');
     const tablist = node.querySelector<HTMLElement>('[role="tablist"]')!;
     expect(tablist.getAttribute('aria-orientation')).toBe('vertical');
-    // 页签组在 tabsHost 里，tabsHost 与搜索框同在 aside 左栏
+    // 页签组在 tabsHost 里，tabsHost 是左栏 aside 的唯一内容，左栏吸顶不随右栏滚动
     const aside = tablist.parentElement!.parentElement!;
     expect(aside.tagName).toBe('ASIDE');
-    const searchInput = node.querySelector<HTMLInputElement>('[data-testid="branches-search"]')!;
-    expect(aside.contains(searchInput)).toBe(true);
     expect(aside.children[0]).toBe(tablist.parentElement);
-    expect(aside.children[1]!.contains(searchInput)).toBe(true);
+    expect(aside.contains(searchInput)).toBe(false);
+    expect(aside.className).toContain('md:sticky');
     // 右栏是分区内容面板，列在 aside 之后
     expect(columns.children[0]).toBe(aside);
     expect(columns.children[1]).toBe(node.querySelector('[role="tabpanel"]'));
-    // 窄屏：单列、页签横排（没有 aria-orientation）
+    // 窄屏：单列、页签横排（没有 aria-orientation），左栏不吸顶
     mobile.value = true;
     for (const listener of [...listeners]) listener();
     expect(columns.className).toContain('flex');
     expect(columns.className).not.toContain('grid');
+    expect(aside.className).not.toContain('md:sticky');
     expect(node.querySelector<HTMLElement>('[role="tablist"]')!.getAttribute('aria-orientation')).toBeNull();
   });
 

@@ -2940,19 +2940,19 @@ describe('变更请求列表页（D-33，照 GitHub 的 /pulls）', () => {
     return value;
   };
 
-  it('页头是标题与「新建变更请求」（有新建变更请求的权限才有），下面是搜索框与带表头的框：左边状态切换、右边三组', () => {
+  it('顶栏是标题、「新建变更请求」（有新建变更请求的权限才有）、搜索框、状态切换（左边打开/已关闭）与三组；下面是列出各行的框', () => {
     const root = list().draw();
-    expect(root.querySelector('h1')!.textContent).toBe('变更请求');
+    const header = root.querySelector('header')!;
+    expect(header.querySelector('h1')!.textContent).toBe('变更请求');
     expect(testid(root, 'pulls-new')!.textContent).toBe('新建变更请求');
     expect(testid(root, 'pulls-search')!.getAttribute('aria-label')).toBe('搜索变更请求');
-    const header = root.querySelector('section > header')!;
     expect(
       [...header.querySelectorAll<HTMLElement>('[data-testid="pulls-state"]')].map(node => node.textContent)
     ).toEqual(['打开1', '已关闭0']);
     expect(
       [...header.querySelectorAll<HTMLElement>('[data-testid="change-request-group"]')].map(n => n.dataset['group'])
     ).toEqual(['review', 'mine', 'all']);
-    // 一行：状态图标、标题链接、待审核 · 谁发起 · 哪条分支合并进主干
+    // 框里一行：状态图标、标题链接、待审核 · 谁发起 · 哪条分支合并进主干
     const row = testid(root, 'pull-row')!;
     expect(row.dataset['status']).toBe('review');
     expect(row.textContent).toContain('待审核·u1@example.test 发起·Task主干');

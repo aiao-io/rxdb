@@ -3,12 +3,12 @@
  * 三端由同一个工作台宿主挂它（路由清单的 `branches` 段），不各写一份。版式照 GitHub 的 branches 页（`branch-cells.ts` 画一行里的各列）。
  *
  * @remarks
- * 页头是标题「分支」与右侧绿色的「新建分支」（`branches-new`，同分支菜单里「新建分支…」的同一个对话框与判定，没有这项权限时不出现）；
- * 下面一条页签（`branches-tab`，`data-tab` 取 `overview`、`mine`、`team`、`archived`、`all`，页面内状态、不进地址）与一个搜索框
- * （`branches-search`，按名称过滤各分区，大小写不敏感）。大屏时页签是左侧竖排菜单（`aria-orientation="vertical"`），与搜索框同在左栏、
- * 分区内容在右侧；窄屏时单列排布，页签是横排页签条。概览依次是四个 Box：主干（`branches-trunk`）、我的分支（`branches-mine`）、
- * 团队分支（`branches-team`）与已归档（`branches-archived`），照旧全部列出、不截断；其余页签只显示对应的那一个，「全部」是我的、团队
- * 与全部成员的已归档。每个 Box 顶部是浅灰底的表头行，下面是表格行。
+ * 页头是一条顶栏（照实体页的工具条，2026-12-08 用户拍板）：左边标题「分支」，右边搜索框（`branches-search`，按名称过滤各分区，大小写
+ * 不敏感）与绿色的「新建分支」（`branches-new`，同分支菜单里「新建分支…」的同一个对话框与判定，没有这项权限时不出现）。下面大屏是两栏：
+ * 左侧页签竖排菜单（`branches-tab`，`data-tab` 取 `overview`、`mine`、`team`、`archived`、`all`，页面内状态、不进地址，
+ * `aria-orientation="vertical"`，吸顶不随右栏滚动），右侧是分区内容；窄屏单列排布，页签是横排页签条、分区内容在下。概览依次是四个 Box：
+ * 主干（`branches-trunk`）、我的分支（`branches-mine`）、团队分支（`branches-team`）与已归档（`branches-archived`），照旧全部列出、
+ * 不截断；其余页签只显示对应的那一个，「全部」是我的、团队与全部成员的已归档。每个 Box 顶部是浅灰底的表头行，下面是表格行。
  *
  * 每行 `branch-row` 带 `data-branch-id`、`data-branch-state` 与 `data-current`，列为名称（胶囊、当前所在、状态、未推送）、更新（最近推送）、
  * 落后与领先（双向细条）、关联的变更请求与行内动作；数字的可访问名称带单位，超过 100 写「100+」。行内动作 `branch-row-<动作>` 是图标按钮
@@ -165,24 +165,36 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
   /** 搜索词（去掉首尾空白、转小写）：不空时每个分区只列名称含它的分支。 */
   let query = '';
 
-  // 外壳只建一次：重绘只换标题行、页签与分区，搜索框留在原处（输入法组字与光标不被打断）
-  const page = element('div', '', '@container flex min-w-0 flex-col gap-4 pt-4');
+  // 外壳只建一次：重绘只换页头文字与按钮、页签与分区，搜索框留在原处（输入法组字与光标不被打断）
+  const page = element('div', '', '@container flex min-w-0 flex-col gap-4');
   page.dataset['testid'] = 'branches-page';
-  const heading = element('div', '', 'flex flex-wrap items-center justify-between gap-3');
-  const tabsHost = element('div', '', 'border-b border-base-300');
+  // 顶栏（照实体页的工具条）：左边标题，右边搜索框与「新建分支」
+  const header = element(
+    'header',
+    '',
+    'border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1'
+  );
+  const titleHost = element('div', '', 'flex items-center gap-2 text-sm');
+  const controls = element('div', '', 'flex flex-wrap items-center gap-2');
   const search = searchBox(text => {
     query = text.trim().toLowerCase();
     paintPanel();
   });
+  const searchHost = element('div', '', 'w-72 max-w-full');
+  searchHost.append(search.node);
+  const createHost = element('div', '', 'flex items-center gap-2');
+  controls.append(searchHost, createHost);
+  header.append(titleHost, controls);
+  const tabsHost = element('div', '', 'border-b border-base-300');
   const panel = element('div', '', 'flex flex-col gap-4');
   panel.id = 'branches-panel';
   panel.setAttribute('role', 'tabpanel');
-  // 大屏：页签（竖排菜单）与搜索框在左侧栏，分区内容在右侧；窄屏：单列排布，页签、搜索框、内容依次往下
+  // 大屏：页签（竖排菜单，吸顶）在左侧栏，分区内容在右侧；窄屏：单列排布，页签、内容依次往下
   const aside = element('aside', '', 'flex min-w-0 flex-col gap-3');
-  aside.append(tabsHost, search.node);
+  aside.append(tabsHost);
   const columns = element('div', '', 'flex min-w-0 flex-col gap-4');
   columns.append(aside, panel);
-  page.append(heading, columns);
+  page.append(header, columns);
   host.replaceChildren(page);
 
   const matches = (name: string) => !query || name.toLowerCase().includes(query);
@@ -192,6 +204,7 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
     const wide = !options.mobile?.value;
     columns.className =
       wide ? 'grid min-w-0 items-start gap-4 md:grid-cols-[13rem_minmax(0,1fr)]' : 'flex min-w-0 flex-col gap-4';
+    aside.className = wide ? 'md:sticky md:top-4 flex min-w-0 flex-col gap-3' : 'flex min-w-0 flex-col gap-3';
     tabsHost.className = wide ? '' : 'border-b border-base-300';
     search.retitle();
     paintHeading();
@@ -210,7 +223,8 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
   }
   /** 页头：标题与「新建分支」（功能权限表放行时才有）。 */
   function paintHeading(): void {
-    const nodes: HTMLElement[] = [element('h1', '分支', 'text-xl font-semibold')];
+    titleHost.replaceChildren(element('h1', '分支', 'font-medium'));
+    const nodes: HTMLElement[] = [];
     if (source.newBranch()) {
       const create = button('新建分支', () => void newBranch(), false, {
         tone: 'success',
@@ -220,7 +234,7 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
       create.dataset['focusKey'] = 'new';
       nodes.push(create);
     }
-    heading.replaceChildren(...nodes);
+    createHost.replaceChildren(...nodes);
   }
   /** 页签：大屏是左侧竖排菜单，窄屏是横排页签条；键盘移动之后把焦点放到新选中的页签上。 */
   function paintTabs(wide: boolean): void {

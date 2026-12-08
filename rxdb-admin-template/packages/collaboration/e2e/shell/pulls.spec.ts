@@ -25,8 +25,8 @@ import {
  * 变更请求照 GitHub 的拉取请求（ADMIN-US-277，D-33）的浏览器用例：列表 `/pulls`（状态切换、分组、搜索、新建变更请求）、详情 `/pull/:id`
  * 的三个页签（对话、版本、改动，页签写在地址的查询里）、旧地址与窄屏。三个 Playwright 项目跑同一份文件，中文与英文各一遍（`@bilingual`）。
  *
- * testid：列表页 `pulls-page`、`pulls-new`、`pulls-search`、`pulls-state`（`data-state`、`data-count`、`aria-pressed`）、分组
- * `change-request-group`，行 `pull-row`（`data-pr-id`、`data-status`）与标题链接 `pull-row-title`（可访问名称「标题 · 状态」）；选分支对话框
+ * testid：列表页 `pulls-page`（顶栏里是 `pulls-new`、`pulls-search`、`pulls-state`（`data-state`、`data-count`、`aria-pressed`）与分组
+ * `change-request-group`），行 `pull-row`（`data-pr-id`、`data-status`）与标题链接 `pull-row-title`（可访问名称「标题 · 状态」）；选分支对话框
  * `new-request-dialog` 与其中的 `new-request-branch`；详情 `pr-detail`（`data-tab`）、页签 `pr-tab`（`data-tab`）、页头 `pr-header`、
  * 状态胶囊 `pr-state`、`pr-state-line`、说明 `pr-description`、右侧栏 `pr-sidebar`。外壳的页签栏是 `admin-tab`。
  */

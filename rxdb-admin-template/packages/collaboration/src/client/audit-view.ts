@@ -160,9 +160,10 @@ const feedFilterOf = (filter: AuditFilter): AuditFeedFilter => ({
  * 联网；这组条件本次没读到过任何条目（含离线冷启动）时写明查看审计需要联网，不显示空列表。合并与一键合并的条目另有收起的「合并追溯」
  * （AC#5，见 {@link mergeTrace}），展开才读，读到之前各部分显示占位，不挡列表。
  *
- * 呈现照 GitHub 拉取请求的列表与对话时间线（2026-12-08）：页头是标题与一行说明；主体是一个圆角描边的 Box——表头行（左边类别的快捷切换，
- * 右边类别与操作者两个无边框下拉）、按天分组的条目（组头「今天」「昨天」或日期，组内新的在上）与底部的分页区（加载更早 / 没有更早）。大屏时
- * 类别的快捷切换是左侧栏的竖排菜单，下拉条与条目列表在右侧（`audit-columns`）。每条
+ * 呈现照 GitHub 拉取请求的列表与对话时间线（2026-12-08）：页头是一条顶栏（照实体页的工具条）——左边标题与一行说明，右边类别
+ * （`audit-filter-category`，「全部」加六个类别）与操作者（`audit-filter-actor`，「全部成员」加工作台的有效成员）两个无边框的下拉；主体是
+ * 一个圆角描边的 Box——表头行（类别的快捷切换）、按天分组的条目（组头「今天」「昨天」或日期，组内新的在上）与底部的分页区（加载更早 /
+ * 没有更早）。大屏时类别的快捷切换是左侧栏的竖排菜单（吸顶，不随列表滚动），条目列表在右侧（`audit-columns`）。每条
  * 左边是按动作着色的圆形图标徽章（{@link auditBadgeOf}），同一天里相邻的条用竖线串起来；右边第一行是头像、操作者与句子，第二行是相对时间、
  * 类别名与收起的技术详情。进入主干的条目整行紫色强调，合并追溯展开成 GitHub 详情页头式的卡片。
  *
@@ -180,20 +181,19 @@ export function auditView(
 ): HTMLElement {
   const page = element('div', '', 'flex flex-col gap-4');
   page.dataset['testid'] = 'audit-page';
-  page.append(pageHeader());
   const wide = !options.mobile?.value;
   const snapshot = controller.snapshot;
   // 离线冷启动没有工作台页：成员名单未知，操作者不判断，下面按这组条件没读到过写明需要联网
   const { filter, unknown } = auditFilterOf(options.search, snapshot?.members);
-  /** 内容区的外框：窄屏是原来的 Box（筛选条在列表之上）；大屏左侧栏是类别快捷切换（竖排菜单），右侧 Box 是下拉条与列表。 */
+  page.append(pageHeader(controller, filter, options));
+  /** 内容区的外框：窄屏是原来的 Box（类别快捷切换的表头行在列表之上）；大屏左侧栏是类别快捷切换（竖排菜单，吸顶），右侧 Box 是列表。 */
   const frame = (...parts: HTMLElement[]): HTMLElement => {
     if (!wide) return box(filterBar(controller, filter, options), ...parts);
     const columns = element('div', '', 'grid min-w-0 items-start gap-4 md:grid-cols-[13rem_minmax(0,1fr)]');
     columns.dataset['testid'] = 'audit-columns';
-    columns.append(
-      categoryTabs(filter, options, controller.online, true),
-      box(filterFields(controller, filter, options, controller.online), ...parts)
-    );
+    const aside = element('aside', '', 'md:sticky md:top-4');
+    aside.append(categoryTabs(filter, options, controller.online, true));
+    columns.append(aside, box(...parts));
     return columns;
   };
   if (unknown.length) {
@@ -232,17 +232,25 @@ interface EntryView {
   readonly context: AuditContext;
 }
 
-/** 页头：标题与一行说明（照 GitHub 列表页的页标题）。 */
-function pageHeader(): HTMLElement {
-  const header = element('header', '', 'space-y-1');
-  header.append(
-    element('h1', '审计', 'text-xl font-semibold'),
+/**
+ * 页头（照实体页的工具条）：左边标题与一行说明，右边类别与操作者两个无边框的下拉（{@link filterFields}）。
+ */
+function pageHeader(controller: AuditViewSource, filter: AuditFilter, options: AuditViewOptions): HTMLElement {
+  const header = element(
+    'header',
+    '',
+    'border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1'
+  );
+  const title = element('div', '', 'flex min-w-0 flex-col gap-0.5');
+  title.append(
+    element('h1', '审计', 'text-sm font-medium'),
     element(
       'p',
       '工作台里谁在何时对什么做了什么，新的在上；展开「技术详情」查看事件、操作与对象的标识',
-      'text-sm text-base-content/70'
+      'text-xs text-base-content/70'
     )
   );
+  header.append(title, filterFields(controller, filter, options, controller.online));
   return header;
 }
 
@@ -272,24 +280,18 @@ const categoryIcons: Readonly<Record<AuditCategory, IconName>> = Object.freeze({
 });
 
 /**
- * 表头行（ADMIN-US-259 AC#4，照 GitHub 列表的表头）：左边是类别的快捷切换（{@link categoryTabs}），右边是类别（`audit-filter-category`，
- * 「全部」加六个类别）与操作者（`audit-filter-actor`，「全部成员」加工作台的有效成员）两个无边框的原生下拉。取值只来自地址，不进表单草稿；
- * 选了就把新条件写进地址，页面按新地址重读，重绘后焦点留在同一个下拉上（`data-route-control`，由挂载方接回）。离线时下拉与快捷切换都
+ * Box 的表头行（ADMIN-US-259 AC#4，窄屏）：类别的快捷切换（{@link categoryTabs}），在表头里横向滚动；两个下拉在页头顶栏里。离线时切换
  * 停用并写明需要联网。
  */
 function filterBar(controller: AuditViewSource, filter: AuditFilter, options: AuditViewOptions): HTMLElement {
   const online = controller.online;
-  const bar = element(
-    'div',
-    '',
-    'flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-base-300 bg-base-200/60 px-4 py-2'
-  );
+  const bar = element('div', '', 'border-b border-base-300 bg-base-200/60 px-4 py-2');
   bar.dataset['testid'] = 'audit-filters';
-  bar.append(categoryTabs(filter, options, online), filterFields(controller, filter, options, online));
+  bar.append(categoryTabs(filter, options, online));
   return bar;
 }
 
-/** 表头行的筛选下拉（大屏时单独成一条在列表之上）：类别与操作者，离线时停用并写明需要联网。 */
+/** 页头顶栏的筛选下拉：类别与操作者，离线时停用并写明需要联网。 */
 function filterFields(
   controller: AuditViewSource,
   filter: AuditFilter,
@@ -317,7 +319,7 @@ function filterFields(
     go({ ...filter, category: (category.control.value || null) as AuditCategory | null })
   );
   actor.control.addEventListener('change', () => go({ ...filter, actor: actor.control.value || null }));
-  const fields = element('div', '', 'ml-auto flex flex-wrap items-center gap-x-2');
+  const fields = element('div', '', 'flex flex-wrap items-center gap-x-2');
   fields.dataset['testid'] = 'audit-filter-fields';
   for (const [field, testid] of [
     [category, 'audit-filter-category'],
@@ -361,7 +363,7 @@ interface CategoryChoice {
 /**
  * 类别的快捷切换（`audit-category-tab`，照 GitHub 列表表头里的 Open / Closed）：「全部」加六个类别，带图标，当前的加粗并带
  * `aria-current`；是真的链接，点了与在类别下拉里选它是同一个跳转（`auditPath()`，操作者的筛选保留）。窄屏时在表头里横向滚动，
- * 大屏时是左侧栏的竖排菜单（`vertical`，`audit-category-menu`）。
+ * 大屏时是左侧栏的竖排菜单（`vertical`，`audit-category-menu`，吸顶不随列表滚动）。
  */
 function categoryTabs(filter: AuditFilter, options: AuditViewOptions, online: boolean, vertical = false): HTMLElement {
   const nav = element(

@@ -473,17 +473,19 @@ describe('审计页的呈现：照 GitHub 拉取请求的列表与对话时间�
       'audit-category-tab:main',
       'audit-category-tab:discussion'
     ]);
-    // 两个下拉在表头行右边，是无边框的文字下拉，可访问名称不变
-    const bar = part(root, 'audit-filters')!;
+    // 两个下拉在页头顶栏里，是无边框的文字下拉，可访问名称不变
+    const header = root.querySelector<HTMLElement>(':scope > header')!;
     for (const [testid, name] of [
       ['audit-filter-category', '类别'],
       ['audit-filter-actor', '操作者']
     ] as const) {
-      const control = part(bar, testid)!;
+      const control = header.querySelector<HTMLSelectElement>(`[data-testid="${testid}"]`)!;
       expect(control.tagName).toBe('SELECT');
       expect(control.classList.contains('select-ghost')).toBe(true);
       expect(control.getAttribute('aria-label')).toBe(name);
     }
+    // 窄屏：类别快捷切换仍在表头行里
+    expect(part(root, 'audit-filters')!.querySelector('nav')).not.toBeNull();
   });
 
   it('不筛类别时「全部」是当前的切换项；整页只有这一个页头与一个 Box，列表与分页区都在 Box 里', () => {
@@ -500,22 +502,26 @@ describe('审计页的呈现：照 GitHub 拉取请求的列表与对话时间�
     expect(box.contains(part(root, 'audit-end'))).toBe(true);
   });
 
-  it('大屏：类别快捷切换是左侧栏竖排菜单（audit-category-menu），下拉条与列表在右侧 Box（audit-columns）；窄屏：回到 Box 表头行的横排菜单', () => {
+  it('大屏：类别快捷切换是左侧栏竖排菜单（audit-category-menu，吸顶），列表在右侧 Box（audit-columns），两个下拉在页头顶栏；窄屏：回到 Box 表头行的横排菜单', () => {
     const { draw, part, mobile, mobileListeners } = setup({ mobile: false });
     const root = draw();
     const columns = part(root, 'audit-columns')!;
     expect(columns.className).toContain('grid');
     expect(columns.className).toContain('md:grid-cols-[13rem_minmax(0,1fr)]');
+    const aside = columns.children[0] as HTMLElement;
+    expect(aside.tagName).toBe('ASIDE');
+    expect(aside.className).toContain('md:sticky');
     const menu = part(root, 'audit-category-menu')!;
     expect(menu.getAttribute('aria-label')).toBe('按类别查看');
     expect(menu.classList.contains('flex-col')).toBe(true);
-    expect(columns.children[0]).toBe(menu);
+    expect(aside.contains(menu)).toBe(true);
     const box = part(root, 'audit-box')!;
     expect(columns.children[1]).toBe(box);
-    expect(box.contains(part(root, 'audit-filter-fields'))).toBe(true);
+    expect(box.contains(part(root, 'audit-filter-fields'))).toBe(false);
+    expect(root.querySelector<HTMLElement>(':scope > header')!.contains(part(root, 'audit-filter-fields'))).toBe(true);
     expect(box.contains(root.querySelector('ol'))).toBe(true);
     expect(box.contains(part(root, 'audit-end'))).toBe(true);
-    // 窄屏：没有左侧栏，横排菜单与下拉在同一个表头行里，仍在 Box 内
+    // 窄屏：没有左侧栏，横排菜单在表头行里，仍在 Box 内；下拉在页头顶栏
     mobile.value = true;
     for (const listener of [...mobileListeners]) listener();
     const narrow = draw();
@@ -523,6 +529,7 @@ describe('审计页的呈现：照 GitHub 拉取请求的列表与对话时间�
     expect(part(narrow, 'audit-category-menu')).toBeNull();
     const bar = part(narrow, 'audit-filters')!;
     expect(bar.querySelector('nav')!.classList.contains('overflow-x-auto')).toBe(true);
+    expect(bar.querySelector('[data-testid="audit-filter-fields"]')).toBeNull();
     const narrowBox = part(narrow, 'audit-box')!;
     expect(narrowBox.contains(bar)).toBe(true);
     expect(narrowBox.contains(narrow.querySelector('ol'))).toBe(true);

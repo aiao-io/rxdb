@@ -286,8 +286,9 @@ const resolutionOutlet = '分支所有者或有合并权的成员重新处理这
  * 「变更请求」分区（D-33，照 GitHub 的拉取请求）：没有选中时是列表页（`/pulls`），选中一条时是它的详情页（`/pull/:id`）。
  *
  * @remarks
- * 列表页：标题与「新建变更请求」、搜索框，以及一个带表头的框——表头左边是状态切换（打开的 / 已关闭的，GitHub 的 Open / Closed），右边是三组
- * （全部、我发起的、待我审核，ADMIN-US-265）；每一行是状态图标、标题（链到详情）与一行说明。状态与分组写在地址的查询里（`change-request-path.ts`）。
+ * 列表页：顶栏（照实体页的工具条，2026-12-08 用户拍板）——左边标题「变更请求」，右边依次是搜索框（按标题筛选）、状态切换（打开的 /
+ * 已关闭的，GitHub 的 Open / Closed）、三组（全部、我发起的、待我审核，ADMIN-US-265）与「新建变更请求」；下面是一个圆角 Box，每一行是
+ * 状态图标、标题（链到详情）与一行说明。状态与分组写在地址的查询里（`change-request-path.ts`）。
  *
  * 详情页：页头（标题与状态操作，状态胶囊与「谁请求把哪条分支合并进主干」，本机未推送与离线说明）下面是三个页签（GitHub 的 Conversation /
  * Commits / Files changed，页签写在地址的查询里）：对话——说明、讨论与审核结论的时间线、合并框（合并条件清单与结论动作，ADMIN-US-263）与整条
@@ -416,13 +417,15 @@ export class PullRequestView {
     this.render();
   }
   /**
-   * 列表页（D-33，照 GitHub 的 `/pulls`，`pulls-page`）：标题与「新建变更请求」、搜索框、带表头的框；分页读到的这一组还有更早的时，框下面是
-   * 「加载更早的变更请求」，多读的是这一组（ADMIN-US-265）。
+   * 列表页（D-33，照 GitHub 的 `/pulls`，`pulls-page`）：顶栏（标题、搜索、状态切换、分组与「新建变更请求」）与一个圆角 Box；分页读到的
+   * 这一组还有更早的时，框下面是「加载更早的变更请求」，多读的是这一组（ADMIN-US-265）。
    */
   private listPage(): HTMLElement {
-    const page = element('div', '', 'flex min-w-0 flex-col gap-4 pt-4');
+    const page = element('div', '', 'flex min-w-0 flex-col gap-4');
     page.dataset['testid'] = 'pulls-page';
-    page.append(this.listHeading(), this.listSearch(), this.listBox());
+    const groups = this.groups();
+    const rows = groups[this.group];
+    page.append(this.listHeader(rows, groups), this.listBox(rows));
     const group = this.group;
     if (group !== 'review' && this.controller.changeRequestList(group)?.earlier)
       page.append(
@@ -435,19 +438,42 @@ export class PullRequestView {
       );
     return page;
   }
-  /** 页头：标题与绿色的「新建变更请求」（`pulls-new`，GitHub 的 New pull request；功能权限表放行 `create-change-request` 时才有）。 */
-  private listHeading(): HTMLElement {
-    const heading = element('div', '', 'flex flex-wrap items-center justify-between gap-3');
-    heading.append(element('h1', '变更请求', 'text-xl font-semibold'));
+  /**
+   * 顶栏（照实体页的工具条，`pulls-page` 里的页头）：左边标题「变更请求」，右边依次是搜索框（`pulls-search`）、状态切换（`pulls-state`）、
+   * 三组（`change-request-group`）与绿色的「新建变更请求」（`pulls-new`，GitHub 的 New pull request；功能权限表放行 `create-change-request`
+   * 时才有）。
+   */
+  private listHeader(
+    rows: readonly PullRequest[] | null,
+    groups: Record<ChangeRequestGroup, readonly PullRequest[] | null>
+  ): HTMLElement {
+    const header = element(
+      'header',
+      '',
+      'border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1'
+    );
+    header.append(element('h1', '变更请求', 'font-medium'));
+    const controls = element('div', '', 'flex flex-wrap items-center gap-x-3 gap-y-2');
+    const searchHost = element('div', '', 'w-72 max-w-full');
+    searchHost.append(this.listSearch());
+    const filters = element('div', '', 'flex flex-wrap items-center gap-x-4 gap-y-2');
+    const join = element('div', '', 'join');
+    join.setAttribute('role', 'group');
+    join.setAttribute('aria-label', tx('变更请求分组'));
+    for (const key of changeRequestGroups) join.append(this.groupButton(key, groups[key]));
+    filters.append(this.stateSwitch(rows), join);
+    const actions = element('div', '', 'flex items-center gap-2');
     if (this.allows('create-change-request'))
-      heading.append(
+      actions.append(
         button('新建变更请求', () => this.perform(() => this.startRequest()), false, {
           tone: 'success',
           icon: 'git-pull-request-create',
           testid: 'pulls-new'
         })
       );
-    return heading;
+    controls.append(searchHost, filters, actions);
+    header.append(controls);
+    return header;
   }
   /**
    * 「新建变更请求」：先选一条能新建的分支（我名下已推送、没有进行中变更请求的，`new-request.ts`），再打开送审对话框（无需审核时是请求
@@ -463,8 +489,8 @@ export class PullRequestView {
     this.render();
   }
   /**
-   * 搜索框（`pulls-search`）：按标题在当前分组与状态里筛选，大小写不敏感。输入法组字期间不筛，组字结束再筛；重绘之后焦点与光标由协作界面按
-   * 可访问名称还回来。
+   * 顶栏里的搜索框（`pulls-search`）：按标题在当前分组与状态里筛选，大小写不敏感。输入法组字期间不筛，组字结束再筛；重绘之后焦点与光标由
+   * 协作界面按可访问名称还回来。
    */
   private listSearch(): HTMLElement {
     const label = element('label', '', 'input input-sm flex w-full items-center gap-2');
@@ -487,25 +513,12 @@ export class PullRequestView {
     return label;
   }
   /**
-   * 列表的框（GitHub 的 Box）：浅灰底的表头——左边是状态切换（打开的 / 已关闭的，各写这一组里的条数），右边是三组；下面是这一组里这个状态、
-   * 标题对得上搜索词的变更请求（新的在上）。某组还没读到时写明正在读取，离线时显示上次读到的结果。
+   * 列表的框（GitHub 的 Box）：这一组里这个状态、标题对得上搜索词的变更请求（新的在上）。某组还没读到时写明正在读取，离线时显示上次
+   * 读到的结果。
    */
-  private listBox(): HTMLElement {
-    const groups = this.groups();
-    const rows = groups[this.group];
+  private listBox(rows: readonly PullRequest[] | null): HTMLElement {
     const box = element('section', '', 'overflow-hidden rounded-box border border-base-300 bg-base-100');
     box.setAttribute('aria-label', tx('变更请求'));
-    const header = element(
-      'header',
-      '',
-      'flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-base-300 bg-base-200 px-4 py-2'
-    );
-    const filters = element('div', '', 'join ms-auto');
-    filters.setAttribute('role', 'group');
-    filters.setAttribute('aria-label', tx('变更请求分组'));
-    for (const key of changeRequestGroups) filters.append(this.groupButton(key, groups[key]));
-    header.append(this.stateSwitch(rows), filters);
-    box.append(header);
     if (rows === null) {
       box.append(element('p', changeRequestGroupLoading[this.group], 'px-4 py-6 text-sm text-base-content/70'));
       return box;
