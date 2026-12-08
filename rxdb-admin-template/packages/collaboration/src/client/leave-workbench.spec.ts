@@ -260,7 +260,7 @@ describe('退出之前的拦截与核对（ADMIN-US-272 AC#1、AC#4、AC#8）', 
       return confirm(operationId);
     });
     const channel = channelWith([
-      { from: pageId, workbench: true, unsaved: false, path: '/changes' },
+      { from: pageId, workbench: true, unsaved: false, path: '/pulls' },
       { from: 'other', workbench: true, unsaved: false, path: '/history' }
     ]);
     expect(await startLeave({ controller: typed, storage, channel: () => channel, askWait: 1 }, context)).toBeNull();
@@ -330,7 +330,7 @@ describe('退出之前的拦截与核对（ADMIN-US-272 AC#1、AC#4、AC#8）', 
     );
     const other = controllerOf();
     const channel = channelWith([
-      { from: pageId, workbench: true, unsaved: false, path: '/changes' },
+      { from: pageId, workbench: true, unsaved: false, path: '/pulls' },
       { from: 'other', workbench: true, unsaved: true, path: '/entities/AssetCategory' }
     ]);
     expect(

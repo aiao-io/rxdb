@@ -10,6 +10,7 @@ import {
   type BranchManageAction,
   type BranchRow
 } from './branch-list.js';
+import { newRequestBlocks, type NewRequestFacts } from './new-request.js';
 
 const me = 'user-me';
 const all: readonly BranchManageAction[] = ['rename', 'archive', 'restore', 'delete'];
@@ -54,6 +55,7 @@ const facts = (patch: Partial<BranchListFacts> = {}): BranchListFacts => ({
   local: [],
   tasks: [],
   prs: [],
+  newRequest: null,
   overview: new Map(),
   unpushed: new Map(),
   current: null,
@@ -364,6 +366,64 @@ describe('团队分支与移交（ADMIN-US-254）', () => {
     expect(actionsOf(offline.team[0])).toMatchObject({ 'transfer-accept': '需要联网：恢复联网后可用' });
     const hidden = branchRows(facts({ members, tasks: [task('free')] }));
     expect(actionsOf(hidden.mine[0])).not.toHaveProperty('transfer');
+  });
+});
+
+describe('新建变更请求的入口（D-33，照 GitHub 的 New pull request）', () => {
+  /** 判定现场：变更请求、联网与行上的同一份（生产里都取自团队页与控制器）；`request` 覆盖其中几样。 */
+  const withRequest = (patch: Partial<BranchListFacts>, request: Partial<NewRequestFacts> = {}): BranchListFacts =>
+    facts({
+      ...patch,
+      newRequest: {
+        protection: 'review',
+        allowed: true,
+        userId: me,
+        online: patch.online ?? true,
+        prs: patch.prs ?? [],
+        ...request
+      }
+    });
+  const flags = (rows: readonly BranchRow[]) => Object.fromEntries(rows.map(row => [row.id, row.newRequest !== null]));
+
+  it('我的已登记、已推送、没有进行中的变更请求的分支有入口：送审；主干保护为无需审核时是请求合并', () => {
+    const [b] = branchRows(withRequest({ tasks: [task('b')] })).mine;
+    expect(b?.state).toBe('pushed');
+    expect(b?.newRequest).toEqual({ mode: 'submit', draftId: null, blocked: null });
+    const [free] = branchRows(withRequest({ tasks: [task('b')] }, { protection: 'none' })).mine;
+    expect(free?.newRequest).toEqual({ mode: 'request-merge', draftId: null, blocked: null });
+  });
+
+  it('上一条已撤回的：状态仍是已推送，照样可以新建；升级前未送审的那一条：原地送审它，入口带它的标识', () => {
+    const [closed] = branchRows(withRequest({ tasks: [task('b')], prs: [pr('b', 'closed')] })).mine;
+    expect(closed?.state).toBe('pushed');
+    expect(closed?.newRequest).toEqual({ mode: 'submit', draftId: null, blocked: null });
+    const [draft] = branchRows(withRequest({ tasks: [task('b')], prs: [pr('b', 'draft')] })).mine;
+    expect(draft?.state).toBe('pushed');
+    expect(draft?.newRequest).toEqual({ mode: 'submit', draftId: 'pr-b', blocked: null });
+  });
+
+  it('其余的行都没有入口：仅在此设备的、同事的（团队分支）、审核中的、已合并的、已被接替的、已归档的；没有这项权限、没有团队页的现场时我的分支也没有', () => {
+    const scene: Partial<BranchListFacts> = {
+      local: [{ id: 'a', name: 'A', createdAt: 1, unpushed: 0, behind: 0, archivedAt: null }],
+      tasks: [task('b'), task('r'), task('m'), task('h', { archivedAt: 1 }), task('s', { succeededBy: 'b' })],
+      team: [task('p', { ownerId: 'jia' })],
+      prs: [pr('r', 'review'), pr('m', 'merged')]
+    };
+    const listed = (given: BranchListFacts) => {
+      const rows = branchRows(given);
+      return flags([...rows.mine, ...rows.archived, ...rows.team]);
+    };
+    expect(listed(withRequest(scene))).toEqual({ a: false, b: true, r: false, m: false, h: false, s: false, p: false });
+    expect(Object.values(listed(withRequest(scene, { allowed: false }))).some(Boolean)).toBe(false);
+    expect(Object.values(listed(facts(scene))).some(Boolean)).toBe(false);
+  });
+
+  it('没有推送过版本时入口保留、停用并写明先推送；离线时停用并写明需要联网', () => {
+    const [empty] = branchRows(withRequest({ tasks: [task('b', { head: 'm0' })] })).mine;
+    expect(empty?.newRequest).toEqual({ mode: 'submit', draftId: null, blocked: newRequestBlocks.empty });
+    const [offline] = branchRows(withRequest({ tasks: [task('b')], online: false })).mine;
+    expect(offline?.newRequest).toEqual({ mode: 'submit', draftId: null, blocked: newRequestBlocks.offline });
+    expect(newRequestBlocks.offline).toBe('需要联网：恢复联网后可用');
   });
 });
 

@@ -70,7 +70,7 @@ export type SpaceSection =
   | 'dashboard'
   | 'search'
   | 'my-changes'
-  | 'changes'
+  | 'pulls'
   | 'branches'
   | 'history'
   | 'audit'
@@ -91,7 +91,7 @@ export const spaceMenuGroupLabels: Readonly<Record<Exclude<SpaceMenuGroup, 'top'
 
 /** 工作台路由清单的一项。 */
 export interface SpaceRoute {
-  /** 地址段（相对站点根，不带前导斜杠）；带参数的段写成 `changes/:id` */
+  /** 地址段（相对站点根，不带前导斜杠）；带参数的段写成 `pull/:id` */
   readonly path: string;
   /** 挂载的分区 */
   readonly section: SpaceSection;
@@ -101,6 +101,11 @@ export interface SpaceRoute {
     readonly label: string;
     readonly icon: string;
     readonly group: SpaceMenuGroup;
+    /**
+     * 也归属这一项的其他段（相对站点根、不带前导斜杠）：地址落在它们下面时，侧栏高亮、面包屑与外壳页签的标题仍取这一项。变更请求列表
+     * `pulls` 的详情在 `pull/:id`（照 GitHub 的 `/pulls` 与 `/pull/267`，D-33），写 `['pull']`；三端交给外壳的菜单节点据此带上别名。
+     */
+    readonly aliases?: readonly string[];
   } | null;
   /**
    * 功能权限表里的功能键（ADMIN-US-242）：侧栏按它过滤、路由的门按它设门。「设置」组四页各对应一行（都要 manage），其余是浏览
@@ -143,13 +148,21 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
     page: true
   },
   {
-    path: 'changes',
-    section: 'changes',
-    menu: { key: 'space-changes', label: '变更请求', icon: 'git-pull-request', group: 'collaboration' },
+    // 照 GitHub 的拉取请求（D-33）：列表在 `/pulls`，一条变更请求在 `/pull/:id`；列表的状态、分组与详情的页签写在查询里
+    // （`change-request-path.ts`）。菜单标识沿用 `space-changes`
+    path: 'pulls',
+    section: 'pulls',
+    menu: {
+      key: 'space-changes',
+      label: '变更请求',
+      icon: 'git-pull-request',
+      group: 'collaboration',
+      aliases: ['pull']
+    },
     feature: 'browse-changes',
     page: true
   },
-  { path: 'changes/:id', section: 'changes', menu: null, feature: 'browse-changes', page: true },
+  { path: 'pull/:id', section: 'pulls', menu: null, feature: 'browse-changes', page: true },
   {
     path: 'branches',
     section: 'branches',
@@ -221,10 +234,11 @@ export interface RetiredSpaceRoute {
   readonly redirect: string;
 }
 /**
- * 下线的工作台段（ADMIN-US-265）：通知分区并进顶栏铃铛，旧地址 `/notifications` 转到变更请求页（侧栏随清单少一项）。
+ * 下线的工作台段（ADMIN-US-265）：通知分区并进顶栏铃铛，旧地址 `/notifications` 转到变更请求列表（侧栏随清单少一项）。改名之前的
+ * `/changes`（D-33 起是 `/pulls` 与 `/pull/:id`）不在这里：产品没上线，不留旧地址，同不认识的段一样回到第一段。
  */
 export const retiredSpaceRoutes: readonly RetiredSpaceRoute[] = Object.freeze([
-  { path: 'notifications', redirect: '/changes' }
+  { path: 'notifications', redirect: '/pulls' }
 ]);
 
 /** 已交付页面的段（三端路由表与侧栏的来源）。 */
@@ -234,7 +248,7 @@ export const deliveredSpaceRoutes: readonly SpaceRoute[] = Object.freeze(spaceRo
  * 工作台里某一段的地址。
  *
  * @param path - 段（不带前导斜杠）；缺省为第一段
- * @returns 站内地址，如 `/changes`
+ * @returns 站内地址，如 `/pulls`
  */
 export function workbenchPath(path: string = spaceRoutes[0].path): string {
   return `/${path}`;
@@ -314,7 +328,7 @@ export function movedHistoryPath(search: string): string | null {
   return `${workbenchPath('my-changes')}?${target}`;
 }
 
-/** 地址解析出的协作位置：分区与 `changes/:id` 里的变更请求。 */
+/** 地址解析出的协作位置：分区与 `pull/:id` 里的变更请求。 */
 export interface SpaceRouteLocation {
   readonly section: SpaceSection;
   readonly changeId: string | null;
@@ -345,7 +359,7 @@ export function spaceRouteOf(
   const route = routeOf(path);
   if (!route?.page) return { location: first, redirect: workbenchPath() };
   const id = path.split('/')[1];
-  const changeId = route.section === 'changes' ? (id ?? null) : null;
+  const changeId = route.section === 'pulls' ? (id ?? null) : null;
   return { location: { section: route.section, changeId }, redirect: null };
 }
 

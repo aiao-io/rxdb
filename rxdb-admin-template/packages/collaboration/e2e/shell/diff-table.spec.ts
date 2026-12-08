@@ -12,6 +12,7 @@ import {
   login,
   mergedElsewhere,
   openPr,
+  openPrTab,
   state,
   t
 } from '../support/index.js';
@@ -98,9 +99,10 @@ async function submitted(page: Page, fixture: RoleFixture, title: string, before
   return { title, checkCount: Number(result['checkCount']) };
 }
 
-/** 打开变更请求，等改动区块里的差异表出现（与清单同屏，ADMIN-US-263）。 */
+/** 打开变更请求的改动页签（D-33），等差异表出现。 */
 async function openChanges(page: Page, title: string) {
   await openPr(page, new RegExp(`^${title} · `));
+  await openPrTab(page, 'files');
   await expect(diff(page)).toBeVisible({ timeout: 20_000 });
 }
 
@@ -253,9 +255,12 @@ test(
       await expect(check).toContainText(t('出路：{v0}', { v0: t('分支所有者到实体页修改、推送后重新生成合并预览') }));
       for (const id of [kept, dup, printer, ev]) await expect(check).not.toContainText(id);
     }
+    // 「在改动里查看」切到改动页签并高亮那一处（D-33）；回到对话页签再点另一条
     await unique.getByTestId('diff-check').click();
+    await expect(page.getByTestId('pr-detail')).toHaveAttribute('data-tab', 'files');
     await expect(field(page, dup, 'name')).toHaveAttribute('data-highlighted', 'true');
     await expect(field(page, dup, 'name').getByTestId('diff-check-issue')).toHaveText(t('名称必须唯一'));
+    await openPrTab(page, 'conversation');
     await relation.getByTestId('diff-check').click();
     // 维护记录本身没改：照样列出、标未改动，关联字段被高亮，改后一侧写已删除的记录，原因就地写在它后面（ADMIN-US-263 AC#1）
     await expect(record(page, ev)).toHaveAttribute('data-change-kind', 'unchanged');

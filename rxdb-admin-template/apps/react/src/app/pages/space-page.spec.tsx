@@ -271,7 +271,7 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
       expect(view.getByTestId('entity-probe').closest('[inert]')).toBeNull();
       // 其他分区（变更请求）不渲染实体页出口
       cleanup();
-      expect(page('/changes').queryByTestId('entity-probe')).toBeNull();
+      expect(page('/pulls').queryByTestId('entity-probe')).toBeNull();
     } finally {
       mocks.workbench.spaceDatabase = undefined;
       await database.destroy();
@@ -362,9 +362,9 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
   });
 
   it('分区与变更请求来自站点根下的地址（工作台不进地址）；协作界面经路由桥导航后位置跟着变；段不在路由清单里或页面未交付时替换成第一段', async () => {
-    page('/changes/p1');
+    page('/pull/p1');
     const { route } = lastMount().options;
-    expect(route.current()).toEqual({ section: 'changes', changeId: 'p1', search: '' });
+    expect(route.current()).toEqual({ section: 'pulls', changeId: 'p1', search: '' });
     const listener = vi.fn();
     route.subscribe(listener);
     await act(async () => route.navigate('/audit'));

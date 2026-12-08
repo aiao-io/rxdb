@@ -147,7 +147,7 @@ test(
     await expect(bell).toHaveAttribute('data-unread', '3', live);
     // 点被提及：到达那条变更请求，地址带讨论标识，落在那条讨论上
     await notificationPanel(yi.page).locator('[data-notice-kind="mentioned"]').click();
-    await expect(yi.page).toHaveURL(new RegExp(`/changes/${first.id}\\?thread=${threadId}$`));
+    await expect(yi.page).toHaveURL(new RegExp(`/pull/${first.id}\\?thread=${threadId}$`));
     await expect(bell).toHaveAttribute('data-unread', '2', live);
     const landed = yi.page.locator(`#thread-${threadId}`);
     await expect(landed).toBeInViewport(live);
@@ -157,7 +157,7 @@ test(
     await expect(notificationBell(yi.page)).toHaveAttribute('data-unread', '2', live);
     // 旧的通知地址转到变更请求页
     await yi.page.goto('/notifications');
-    await expect(yi.page).toHaveURL(/\/changes$/);
+    await expect(yi.page).toHaveURL(/\/pulls$/);
     for (const side of [jia, yi]) await side.context.close();
   }
 );
@@ -200,7 +200,7 @@ test(
     await expect(pending).toHaveCount(1);
     await expect(pending).toHaveAttribute('data-pr-id', second.id);
     await pending.click();
-    await expect(page).toHaveURL(new RegExp(`/changes/${second.id}$`));
+    await expect(page).toHaveURL(new RegExp(`/pull/${second.id}$`));
     // 作者：「我发起的」两条，「待我审核」没有
     await openView(jia.page, '变更请求');
     await expect(group(jia.page, 'mine')).toHaveAttribute('data-count', '2', live);

@@ -42,7 +42,7 @@ function page(path: string) {
     [
       { path: '/s/:space/entities/:namespace/:name', element: <EntityListPage /> },
       { path: '/entities/:namespace/:name', element: <EntityListPage /> },
-      { path: '/changes', element: <div data-testid='elsewhere' /> }
+      { path: '/pulls', element: <div data-testid='elsewhere' /> }
     ],
     { initialEntries: [path] }
   );
@@ -137,7 +137,7 @@ describe('工作台路由里的实体页（ADMIN-US-237、ADMIN-US-238 AC#4）',
       expect(view.container.querySelector('[data-unsaved-input]')?.getAttribute('data-unsaved-input')).toBe('true');
 
       await act(async () => {
-        await router.navigate('/changes');
+        await router.navigate('/pulls');
       });
       expect(view.getByTestId('elsewhere')).toBeTruthy();
       expect(sink).toHaveBeenLastCalledWith(false);

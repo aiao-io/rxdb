@@ -128,9 +128,9 @@ it.each(['/backup', '/local/backup', '/s/a~app/backup'])('已下线的备份页 
   expect(await visit(url)).toBe('/dashboard');
 });
 
-describe('通知并进顶栏铃铛（ADMIN-US-265）：旧的通知地址转到变更请求页', () => {
-  it('/notifications 到 /changes', async () => {
-    expect(await visit('/notifications')).toBe('/changes');
+describe('通知并进顶栏铃铛（ADMIN-US-265）：旧的通知地址转到变更请求列表', () => {
+  it('/notifications 到 /pulls（D-33）', async () => {
+    expect(await visit('/notifications')).toBe('/pulls');
   });
 });
 
@@ -143,9 +143,9 @@ describe('旧地址（ADMIN-US-237 AC#6）：到站点根下的同名页面，�
     ['/collaboration/', '/dashboard'],
     ['/s#join=token', '/dashboard#join=token'],
     ['/collaboration#join=token', '/dashboard#join=token'],
-    ['/s/a~app/changes', '/changes'],
-    ['/s/a~app/changes/p1', '/changes/p1'],
-    ['/s/a~app/changes/p1?tab=files#diff', '/changes/p1?tab=files#diff'],
+    ['/s/a~app/pulls', '/pulls'],
+    ['/s/a~app/pull/p1', '/pull/p1'],
+    ['/s/a~app/pull/p1?tab=files#diff', '/pull/p1?tab=files#diff'],
     ['/s/a~app/history', '/history'],
     ['/s/a~app/entities/assets/Asset?filter=x', '/entities/assets/Asset?filter=x']
   ])('%s 到 %s', async (legacy, expected) => {
@@ -153,11 +153,11 @@ describe('旧地址（ADMIN-US-237 AC#6）：到站点根下的同名页面，�
   });
 
   it('替换当前历史记录：重定向之后后退，回不到旧地址', async () => {
-    const router = createMemoryRouter(routes, { initialEntries: ['/history', '/s/a~app/changes/p1'], initialIndex: 1 });
+    const router = createMemoryRouter(routes, { initialEntries: ['/history', '/s/a~app/pull/p1'], initialIndex: 1 });
     await act(async () => {
       render(<RouterProvider router={router} />);
     });
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/changes/p1'));
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/pull/p1'));
     await act(async () => router.navigate(-1));
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/history'));
   });

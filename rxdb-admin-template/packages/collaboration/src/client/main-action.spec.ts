@@ -62,7 +62,7 @@ describe('主动作入口（ADMIN-US-262）', () => {
     expect(button()?.dataset['action']).toBe('view-change-request');
     expect(button()?.textContent).toContain('查看变更请求');
     button()!.click();
-    expect(navigate).toHaveBeenCalledWith('/changes/cr-1');
+    expect(navigate).toHaveBeenCalledWith('/pull/cr-1');
     fake.set(null);
     expect(button()).toBeNull();
     unmount();
@@ -76,14 +76,14 @@ describe('主动作入口（ADMIN-US-262）', () => {
       return { done: runMainAction(main, () => fake.workbench.submit(), navigate), fake };
     };
     await run({ action: 'view-change-request', prId: 'cr-1', disabledReason: null }).done;
-    expect(navigate).toHaveBeenLastCalledWith('/changes/cr-1');
+    expect(navigate).toHaveBeenLastCalledWith('/pull/cr-1');
     await run(
       { action: 'submit', prId: null, disabledReason: null },
       { kind: 'submitted', prId: 'cr-2', conflictCount: 0, checkCount: 0 }
     ).done;
-    expect(navigate).toHaveBeenLastCalledWith('/changes/cr-2');
+    expect(navigate).toHaveBeenLastCalledWith('/pull/cr-2');
     await run({ action: 'request-merge', prId: null, disabledReason: null }, { kind: 'exists', prId: 'cr-3' }).done;
-    expect(navigate).toHaveBeenLastCalledWith('/changes/cr-3');
+    expect(navigate).toHaveBeenLastCalledWith('/pull/cr-3');
     navigate.mockClear();
     await run({ action: 'submit', prId: null, disabledReason: null }).done;
     const blocked = run({ action: 'submit', prId: null, disabledReason: offline });

@@ -1,6 +1,7 @@
 import type { Notice, NoticeKind } from '../model.js';
 import { roleLabel } from '../roles.js';
 import type { SpaceFeatureKey } from '../space-features.js';
+import { changeRequestPath } from './change-request-path.js';
 import type { CollaborationController } from './controller.js';
 import { element, userElement, type Perform } from './elements.js';
 import { dateTime, personName, shortId } from './format.js';
@@ -62,10 +63,8 @@ export function noticeDestination(
   controller: Pick<CollaborationController, 'feature'>,
   notice: Notice
 ): NoticeDestination {
-  if (notice.prId !== null) {
-    const query = notice.threadId ? `?thread=${encodeURIComponent(notice.threadId)}` : '';
-    return { kind: 'navigate', path: `/changes/${encodeURIComponent(notice.prId)}${query}` };
-  }
+  if (notice.prId !== null)
+    return { kind: 'navigate', path: changeRequestPath(notice.prId, 'conversation', notice.threadId) };
   const page = pageDestinations[notice.kind];
   if (page === 'stay') return { kind: 'stay' };
   if (page && controller.feature(page.feature).state === 'available') return { kind: 'navigate', path: page.path };
@@ -362,7 +361,7 @@ export function mountNotifications(host: HTMLElement, options: NotificationBellO
       );
       node.addEventListener('click', () => {
         open = false;
-        options.navigate?.(`/changes/${encodeURIComponent(id)}`);
+        options.navigate?.(changeRequestPath(id));
         render();
       });
       const item = element('li');

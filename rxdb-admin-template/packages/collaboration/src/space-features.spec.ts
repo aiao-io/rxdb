@@ -249,7 +249,13 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
       objects: ['branch-owner'],
       commands: ['submit'],
       layers: ['header', 'page'],
-      entries: ['my-changes-main-action', 'branch-main-action', 'change-request-submit']
+      entries: [
+        'my-changes-main-action',
+        'branch-main-action',
+        'change-request-submit',
+        'branch-row-new-request',
+        'pulls-new'
+      ]
     });
     expect(spaceFeature('refresh-preview')).toMatchObject({
       requires: [

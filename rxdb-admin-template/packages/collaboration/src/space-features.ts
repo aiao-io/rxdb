@@ -246,8 +246,9 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     entries: ['sync-action', 'my-changes-action']
   },
   {
-    // 送审与请求合并（ADMIN-US-262，一步完成）：「我的修改」页与分支菜单里的主动作，变更请求页上升级前未送审那一条的「送审」；
-    // 送审命令经 editTask()。分三步时的「创建变更请求…」已撤下，`pr` 命令只留给发布窗口内的上一版前端，不再有入口
+    // 送审与请求合并（ADMIN-US-262，一步完成）：「我的修改」页与分支菜单里的主动作，变更请求页上升级前未送审那一条的「送审」，
+    // 分支页变更请求一列与变更请求列表页头的「新建变更请求」（D-33）；送审命令经 editTask()。分三步时的「创建变更请求…」已撤下，`pr` 命令只留给发布窗口内的
+    // 上一版前端，不再有入口
     key: 'create-change-request',
     requires: [r('edit')],
     objects: ['branch-owner'],
@@ -255,7 +256,13 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     commands: ['submit'],
     reads: [],
     layers: ['header', 'page'],
-    entries: ['my-changes-main-action', 'branch-main-action', 'change-request-submit']
+    entries: [
+      'my-changes-main-action',
+      'branch-main-action',
+      'change-request-submit',
+      'branch-row-new-request',
+      'pulls-new'
+    ]
   },
   {
     // 更新分支（ADMIN-US-256，C08）：分支菜单里的「更新分支」；接替登记经 editTask() 核对编辑权与分支所有者

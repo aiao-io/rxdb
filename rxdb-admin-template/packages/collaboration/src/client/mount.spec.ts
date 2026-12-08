@@ -190,14 +190,16 @@ const h = vi.hoisted(() => {
     }
   }
   /**
-   * PR 分区替身：选中态与通知定位的字段同真实视图（一屏，没有页签，ADMIN-US-263）；讨论线程按 `state.threads` 渲染。记下每次 `show()`
-   * 与挂载方传入的站内导航。
+   * PR 分区替身：选中态、列表的状态与分组、详情的页签与通知定位的字段同真实视图（D-33：列表 `/pulls`、详情 `/pull/:id` 的三个页签）；讨论
+   * 线程按 `state.threads` 渲染。记下每次 `show()` 与挂载方传入的站内导航。
    */
   class FakePrs {
     selected: string | null = null;
     selectedRecord: string | null = null;
     filter = 'all';
     group = 'all';
+    state = 'open';
+    tab = 'conversation';
     focusThread: string | null = null;
     readonly shown: [string, string | null][] = [];
     readonly navigate: (path: string) => void;
@@ -210,6 +212,7 @@ const h = vi.hoisted(() => {
     show(id: string, reveal: string | null = null) {
       this.selected = id;
       this.selectedRecord = null;
+      this.tab = reveal === 'history' ? 'commits' : 'conversation';
       this.shown.push([id, reveal]);
     }
     view() {
@@ -493,7 +496,7 @@ function member(controller: FakeController) {
 }
 /** 已登录并进入工作台 A，按地址在变更请求分区里选中 p1。 */
 async function inPullRequest() {
-  const page = setup(member, '/changes/p1');
+  const page = setup(member, '/pull/p1');
   await settle();
   expect(page.controller.selectWorkspace).toHaveBeenCalledWith(teamA);
   expect(page.view()).toBe('prs');
@@ -502,7 +505,7 @@ async function inPullRequest() {
 }
 
 it.each([
-  ['/changes', 'prs'],
+  ['/pulls', 'prs'],
   // 旧的历史页地址落到「我的修改」页（2026-12-08 起历史并进它的历史页签）
   ['/history', 'my-changes'],
   ['/members', 'members']
@@ -534,7 +537,7 @@ describe('「我的修改」页（ADMIN-US-231）', () => {
     expect(myChangesMounts).toHaveLength(1);
     // 只换了查询的站内跳转（侧栏点「我的修改」回到修改页签、带版本的历史地址）由页面自己跟路由桥（D-32）
     expect((mounted.options as { address: unknown }).address).toBe(route);
-    route.go('/changes');
+    route.go('/pulls');
     await settle();
     expect(mounted.disposed).toBe(true);
     expect(host.contains(mounted.host)).toBe(false);
@@ -755,7 +758,17 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     prs.show('p2');
     controller.changed();
     await settle();
-    expect(route.navigate).toHaveBeenLastCalledWith('/changes/p2');
+    expect(route.navigate).toHaveBeenLastCalledWith('/pull/p2');
+    // 详情的页签写在查询里（D-33）：界面里换了页签，地址跟上；地址里的页签交给详情
+    prs.tab = 'files';
+    controller.changed();
+    await settle();
+    expect(route.navigate).toHaveBeenLastCalledWith('/pull/p2?tab=files');
+    route.go('/pull/p2?tab=commits');
+    expect(prs.tab).toBe('commits');
+    expect(prs.shown.at(-1)).toEqual(['p2', null]);
+    route.go('/pull/p2');
+    expect(prs.tab).toBe('conversation');
   });
   it('登记进工作台的自定义页面（ADMIN-US-242 AC#6）：协作界面只渲染实体页上方的上下文区，不把地址带回实体页', async () => {
     const page = setup(member, '/entities');
@@ -805,7 +818,7 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
   it('读不到部署的工作区：清单还没读到时不下结论；此设备没有副本是「还不是成员」页，留有副本是无权访问页，两页都带粘贴邀请链接的框与落地卡片（ADMIN-US-240、ADMIN-US-245）', async () => {
     const page = setup(controller => {
       controller.user = alice;
-    }, '/changes');
+    }, '/pulls');
     await settle();
     expect(page.host.querySelector('[data-testid="space-unavailable"]')).toBeNull();
     page.controller.directoryLoaded = true;
@@ -1252,7 +1265,7 @@ describe('离线打开工作台地址（ADMIN-US-237 AC#5）', () => {
     expect(page.route.navigate).not.toHaveBeenCalled();
   });
   // 邀请成员与邀请记录（ADMIN-US-245）读的是云端的工作区快照：离线冷启动时没有，同样写明需要联网，不停在载入中
-  it.each(['/changes', '/invite', '/invitations'])(
+  it.each(['/pulls', '/invite', '/invitations'])(
     '离线冷启动打开依赖云端的页面（%s）：显示统一的「需要联网」说明，不显示载入中、不发请求（ADMIN-US-239）',
     async path => {
       const page = setup(offline(true), path);
@@ -1633,31 +1646,44 @@ describe('打字期间的重绘', () => {
   });
 });
 
-describe('按地址上的分组打开变更请求列表（ADMIN-US-247 AC#3：概览的待我审核进入 /changes?group=review）', () => {
+describe('按地址上的状态与分组打开变更请求列表（D-33：照 GitHub 的 /pulls；ADMIN-US-247 AC#3：概览的待我审核进入 /pulls?group=review）', () => {
   it('挂载（含刷新后按同一地址重新挂载）时地址带 group=review：列表停在「待我审核」分组', async () => {
-    const page = setup(member, '/changes?group=review');
+    const page = setup(member, '/pulls?group=review');
     await settle();
     expect(page.view()).toBe('prs');
     expect(page.prs.group).toBe('review');
+    expect(page.prs.state).toBe('open');
   });
-  it('地址变到带分组的地址时换到那一组；不带分组的地址不改动列表当前的分组', async () => {
-    const page = setup(member, '/changes');
+  it('列表的状态与分组照地址：不写分组是全部、不写状态是打开的；打开一条变更请求不动列表的筛选', async () => {
+    const page = setup(member, '/pulls');
     await settle();
-    expect(page.prs.group).toBe('all');
+    expect([page.prs.group, page.prs.state]).toEqual(['all', 'open']);
     page.prs.group = 'mine';
-    page.route.go('/changes/p1');
+    page.route.go('/pull/p1');
     expect(page.prs.group).toBe('mine');
-    page.route.go('/changes?group=review');
-    expect(page.prs.group).toBe('review');
+    page.route.go('/pulls?state=closed&group=review');
+    expect([page.prs.group, page.prs.state]).toEqual(['review', 'closed']);
+    page.route.go('/pulls');
+    expect([page.prs.group, page.prs.state]).toEqual(['all', 'open']);
+  });
+  it('界面里换了状态或分组时把地址带过去（写进查询）；回到列表时地址带着当时的筛选', async () => {
+    const page = setup(member, '/pulls');
+    await settle();
+    page.prs.state = 'closed';
+    page.prs.group = 'mine';
+    page.controller.changed();
+    await settle();
+    expect(page.route.navigate).toHaveBeenLastCalledWith('/pulls?state=closed&group=mine');
+    expect([page.prs.group, page.prs.state]).toEqual(['mine', 'closed']);
   });
 });
 
-describe('按地址上的讨论标识定位讨论线程（ADMIN-US-265：通知的去向是 /changes/:id?thread=<讨论>）', () => {
+describe('按地址上的讨论标识定位讨论线程（ADMIN-US-265：通知的去向是 /pull/:id?thread=<讨论>）', () => {
   it('线程要等 PR 详情加载完才出现：出现之后的那次重绘再滚动过去，只滚一次', async () => {
     const { controller, prs, route } = await inPullRequest();
     const scroll = vi.fn();
     window.HTMLElement.prototype.scrollIntoView = scroll;
-    route.go('/changes/p1?thread=th1');
+    route.go('/pull/p1?thread=th1');
     controller.changed();
     await settle();
     expect(scroll).not.toHaveBeenCalled();
@@ -1671,7 +1697,7 @@ describe('按地址上的讨论标识定位讨论线程（ADMIN-US-265：通知�
   });
   it('线程还没出现就离开了这个 PR 的讨论：放弃定位', async () => {
     const { controller, prs, route } = await inPullRequest();
-    route.go('/changes/p1?thread=th1');
+    route.go('/pull/p1?thread=th1');
     controller.changed();
     await settle();
     route.go('/history');
@@ -1681,7 +1707,7 @@ describe('按地址上的讨论标识定位讨论线程（ADMIN-US-265：通知�
     h.state.threads = ['th1'];
     const scroll = vi.fn();
     window.HTMLElement.prototype.scrollIntoView = scroll;
-    const page = setup(member, '/changes/p1?thread=th1');
+    const page = setup(member, '/pull/p1?thread=th1');
     await settle();
     page.controller.changed();
     expect(scroll).toHaveBeenCalledTimes(1);
@@ -1704,7 +1730,7 @@ describe('在线位置按路由上报（ADMIN-US-265 AC#5）', () => {
     prs.viewingChanged();
     expect(controller.trackPresence).toHaveBeenLastCalledWith('p1', 'record-9');
     // 换一条变更请求（经地址）
-    route.go('/changes/p2');
+    route.go('/pull/p2');
     expect(controller.trackPresence).toHaveBeenLastCalledWith('p2', null);
     controller.trackPresence.mockClear();
     route.go('/entities');
@@ -1722,7 +1748,7 @@ describe('变更请求页一屏之后的打开与定位（ADMIN-US-263 步骤三
     const scroll = vi.fn();
     window.HTMLElement.prototype.scrollIntoView = scroll;
     h.state.threads = ['th1'];
-    route.go('/changes/p1?thread=th1');
+    route.go('/pull/p1?thread=th1');
     controller.changed();
     await settle();
     expect(document.activeElement?.id).toBe('thread-th1');
@@ -1731,16 +1757,19 @@ describe('变更请求页一屏之后的打开与定位（ADMIN-US-263 步骤三
     // 定位只做一次：之后的重绘不再滚动、不再抢焦点
     controller.changed();
     expect(scroll).toHaveBeenCalledTimes(1);
-    route.go('/changes/p2');
+    route.go('/pull/p2');
     expect(prs.shown.at(-1)).toEqual(['p2', null]);
     expect(prs.focusThread).toBeNull();
   });
-  it('「我的修改」页的历史页签从合并版本打开变更请求：选中它并展开版本与历史合并预览，切到变更请求分区', async () => {
+  it('「我的修改」页的历史页签从合并版本打开变更请求：选中它并落在版本页签，切到变更请求分区，地址是 /pull/:id?tab=commits（D-33）', async () => {
     const page = setup(member, '/my-changes?tab=history');
     await settle();
     (myChangesMounts.at(-1)!.options as { openChangeRequest: (prId: string) => void }).openChangeRequest('p9');
     expect(page.prs.shown.at(-1)).toEqual(['p9', 'history']);
     expect(page.view()).toBe('prs');
+    await settle();
+    expect(page.route.navigate).toHaveBeenLastCalledWith('/pull/p9?tab=commits');
+    expect(page.prs.tab).toBe('commits');
   });
   it('变更请求页拿到站内导航：清单上缺人时的出路经应用路由打开「邀请成员」「主干保护」（AC#3）', async () => {
     const { prs, route } = await inPullRequest();
@@ -1758,7 +1787,7 @@ describe('变更请求页一屏之后的打开与定位（ADMIN-US-263 步骤三
     expect(h.inviteOptions.map(options => options.focusRole)).toEqual([true]);
     controller.changed();
     expect(h.inviteOptions.at(-1)?.focusRole).toBe(false);
-    route.go('/changes/p1');
+    route.go('/pull/p1');
     route.go('/invite');
     expect(h.inviteOptions.at(-1)?.focusRole).toBe(false);
   });
@@ -1814,7 +1843,7 @@ describe('变更请求页一屏之后的打开与定位（ADMIN-US-263 步骤三
     expect(document.activeElement).toBe(document.body);
     // 键盘停在合并按钮上时打开一条定位到这里讨论的通知（地址带讨论标识）：这次重绘里定位已把焦点移到讨论，不再抢回合并按钮
     focusMerge(1);
-    route.go('/changes/p1?thread=th1');
+    route.go('/pull/p1?thread=th1');
     controller.changed();
     expect(document.activeElement?.id).toBe('thread-th1');
   });

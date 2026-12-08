@@ -20,10 +20,16 @@
  * `data-transfer-pending`（`outgoing` 我发起、`incoming` 待我接收）。移交对话框见 `branch-transfer.ts`。
  *
  * 查看改动：宿主给了 `openChanges`（Angular）时走它；否则已登记的分支（我的与同事的）打开同一个只读面板（`branch-changes.ts`）。
+ *
+ * 新建变更请求（D-33，照 GitHub 的 New pull request）：变更请求一列里，我的已推送分支（行带 `newRequest`）在已有的状态链接旁放文字按钮
+ * 「新建变更请求」（`branch-row-new-request`，`data-mode` 取 `submit` 或 `request-merge`，升级前未送审的那一条带 `data-draft-id`）：点了打开
+ * 送审对话框，送出去了（或另一个标签页先送审了）就打开那条变更请求（`/pull/<标识>`），取消与失败留在原处。没有推送过版本、离线时按钮保留、
+ * 停用并读出原因与出路；有审核中、已合并的变更请求的行没有这个按钮。
  */
 import { CollaborationError } from '../model.js';
 import {
   divergenceCell,
+  keepFocusDisabled,
   namePill,
   pillClass,
   requestCell,
@@ -38,6 +44,7 @@ import { openNewBranchDialog } from './branch-chip.js';
 import type { BranchRow, BranchRowAction, BranchRowEntry, BranchRows } from './branch-list.js';
 import type { BranchesSource } from './branch-management.js';
 import { transferDialog } from './branch-transfer.js';
+import { changeRequestPath } from './change-request-path.js';
 import {
   alert,
   button,
@@ -371,10 +378,22 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
       nameCell(row),
       updatedCell(row.pushedAt, source.personName(row.ownerId)),
       divergenceCell(row.ahead, row.behind),
-      requestCell(row, source.requestPath(row), path => options.navigate(path)),
+      requestCell(
+        row,
+        source.requestPath(row),
+        path => options.navigate(path),
+        () => newRequest(row)
+      ),
       actionsCell(row)
     );
     return node;
+  }
+  /** 「新建变更请求」：打开送审对话框并送出，送出去了（或另一个标签页先送审了）就打开那条变更请求；取消与失败不导航。 */
+  function newRequest(row: BranchRow): Promise<void> {
+    return perform(async () => {
+      const id = await source.newRequest(row);
+      if (id) options.navigate(changeRequestPath(id));
+    });
   }
   /** 「分支」一列：名称胶囊、当前所在、状态、未推送；下面一行小字是所有者（团队分支）、移交的标注。 */
   function nameCell(row: BranchRow): HTMLElement {
@@ -452,16 +471,8 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
     });
     node.dataset['action'] = entry.action;
     node.dataset['focusKey'] = `row:${row.id}:${entry.action}`;
-    if (!entry.blocked) return node;
-    // 停用但保留焦点：读屏读出原因与出路，点击不执行（ADMIN-US-227 的保留焦点的停用写法）；指针事件放开，鼠标悬停也能读到原因
-    const reason = tx(entry.blocked);
-    const blocked = node.cloneNode(true) as HTMLButtonElement;
-    blocked.setAttribute('aria-disabled', 'true');
-    blocked.setAttribute('aria-description', reason);
-    blocked.title = reason;
-    blocked.classList.remove('text-error');
-    blocked.classList.add('btn-disabled', 'pointer-events-auto', 'cursor-not-allowed');
-    return blocked;
+    // 停用但保留焦点：读屏读出原因与出路，点击不执行（ADMIN-US-227 的保留焦点的停用写法，同「新建变更请求」按钮）
+    return entry.blocked ? keepFocusDisabled(node, entry.blocked) : node;
   }
   function run(row: BranchRow, action: BranchRowAction): Promise<void> | void {
     if (action === 'rename') return renameDialog(row);

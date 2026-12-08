@@ -212,11 +212,11 @@ describe('真实路由表的匹配（页面换成占位，重定向页保持真�
   it.each<[string, string, (string | undefined)[]]>([
     // 工作台：站点根下的业务路由，一个无路径的父路由下
     ['/entities/assets/Asset?x=1', '/entities/assets/Asset?x=1', ['', '', 'entities', ':namespace/:name']],
-    ['/changes', '/changes', ['', '', 'changes']],
-    ['/changes/p1', '/changes/p1', ['', '', 'changes/:id']],
+    ['/pulls', '/pulls', ['', '', 'pulls']],
+    ['/pull/p1', '/pull/p1', ['', '', 'pull/:id']],
     ['/history', '/history', ['', '', 'history']],
-    // 通知并进顶栏铃铛（ADMIN-US-265）：旧地址转到变更请求页
-    ['/notifications', '/changes', ['', '', 'changes']],
+    // 通知并进顶栏铃铛（ADMIN-US-265）：旧地址转到变更请求列表（D-33 起是 /pulls）
+    ['/notifications', '/pulls', ['', '', 'pulls']],
     ['/members', '/members', ['', '', 'members']],
     // 站点根落到工作台的概览（ADMIN-US-247 AC#10），保留查询与片段；概览与搜索是工作台的页面
     ['/', '/dashboard', ['', '', 'dashboard']],
@@ -240,7 +240,7 @@ describe('真实路由表的匹配（页面换成占位，重定向页保持真�
     ['/s#join=token', '/dashboard#join=token', ['', '', 'dashboard']],
     ['/collaboration', '/dashboard', ['', '', 'dashboard']],
     ['/collaboration/', '/dashboard', ['', '', 'dashboard']],
-    ['/s/a~app/changes/p1?view=x#frag', '/changes/p1?view=x#frag', ['', '', 'changes/:id']],
+    ['/s/a~app/pull/p1?view=x#frag', '/pull/p1?view=x#frag', ['', '', 'pull/:id']],
     ['/collaboration#join=abc', '/dashboard#join=abc', ['', '', 'dashboard']],
     // 登录页在外壳之外，兜底不吞掉它
     ['/login', '/login', ['login']]

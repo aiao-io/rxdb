@@ -7,6 +7,7 @@ import {
   enterWorkbench,
   login,
   openPr,
+  openPrTab,
   prepareConflict,
   rpc,
   state,
@@ -54,7 +55,8 @@ test(
       })
     );
     // 三方合并预览列出这处冲突，选择之前批准与合并都不可用
-    // 冲突在「处理冲突」对话框里逐项处理（ADMIN-US-255 步骤二）
+    // 冲突在改动页签的「处理冲突」对话框里逐项处理（ADMIN-US-255 步骤二，D-33 起在改动页签）
+    await openPrTab(page, 'files');
     await page.getByTestId('conflict-open').click();
     const dialog = page.getByTestId('conflict-dialog');
     const item = dialog.locator(`[data-testid="conflict-item"][data-conflict-key="${baseline.recordId}/status"]`);
@@ -63,6 +65,8 @@ test(
     await expect(page.getByTestId('pr-merge')).toHaveCount(0);
     await item.getByTestId('conflict-use-source').check();
     await dialog.getByTestId('conflict-confirm').click();
+    await expect(dialog).toHaveCount(0);
+    await openPrTab(page, 'conversation');
     await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
     await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
     // 审核者打开同一 PR：没有改冲突取值的控件；批准当前候选
@@ -71,6 +75,7 @@ test(
     await expect(reviewerSide.page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
     await expect(reviewerSide.page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
     // 审核者只能查看冲突：对话框里没有可改的控件与确认按钮（ADMIN-US-255 AC#8）
+    await openPrTab(reviewerSide.page, 'files');
     const view = reviewerSide.page.getByTestId('conflict-open');
     await expect(view).toHaveText(t('查看冲突'));
     await view.click();
@@ -80,6 +85,7 @@ test(
     await expect(readonly.getByTestId('conflict-confirm')).toHaveCount(0);
     await reviewerSide.page.keyboard.press('Escape');
     await expect(readonly).toHaveCount(0);
+    await openPrTab(reviewerSide.page, 'conversation');
     await reviewerSide.page.getByRole('button', { name: t('批准当前合并预览'), exact: true }).click();
     await expect(reviewerSide.page.getByText(progress(1, true), { exact: true })).toBeVisible();
     // 合并者合并

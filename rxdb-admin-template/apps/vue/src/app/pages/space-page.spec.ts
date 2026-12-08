@@ -371,10 +371,10 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
   });
 
   it('分区与变更请求来自站点根下的地址（工作台不进地址）；协作界面经路由桥导航后位置跟着变；段不在路由清单里或页面未交付时替换成第一段', async () => {
-    await router.push('/changes/p1');
+    await router.push('/pull/p1');
     mountPage();
     const { route } = lastMount().options;
-    expect(route.current()).toEqual({ section: 'changes', changeId: 'p1', search: '' });
+    expect(route.current()).toEqual({ section: 'pulls', changeId: 'p1', search: '' });
     const listener = vi.fn();
     route.subscribe(listener);
     route.navigate('/audit');
@@ -444,7 +444,7 @@ describe('实体页出口的分区门控（ADMIN-US-238）：只有实体分区�
       history: createMemoryHistory(),
       routes: [
         { path: '/entities/assets/Asset', component: SpacePage, children: [{ path: '', component: EntityProbe }] },
-        { path: '/changes', component: SpacePage }
+        { path: '/pulls', component: SpacePage }
       ]
     });
   }
@@ -488,7 +488,7 @@ describe('实体页出口的分区门控（ADMIN-US-238）：只有实体分区�
 
     app.unmount();
     app = undefined;
-    await router.push('/changes');
+    await router.push('/pulls');
     app = createApp(defineComponent(() => () => h(RouterView)));
     app.use(router);
     app.mount(container);

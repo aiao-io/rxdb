@@ -43,7 +43,7 @@ vi.mock('@aiao/rxdb-model-vue', async () => {
   };
 });
 
-/** 离开实体页要去的页面：工作台里的 `/changes`。 */
+/** 离开实体页要去的页面：工作台里的 `/pulls`。 */
 const Elsewhere = defineComponent(() => () => h('p', { 'data-testid': 'elsewhere' }));
 
 /** 400 个记录标识：编码后超过放进地址的阈值。 */
@@ -72,7 +72,7 @@ describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）
       history: createMemoryHistory(),
       routes: [
         { path: '/entities/:namespace/:name', component: EntityListPage },
-        { path: '/changes', component: Elsewhere }
+        { path: '/pulls', component: Elsewhere }
       ]
     });
     await router.push(url);
@@ -154,7 +154,7 @@ describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）
         expect(sink).toHaveBeenLastCalledWith(true);
         expect(container.querySelector('[data-unsaved-input]')?.getAttribute('data-unsaved-input')).toBe('true');
 
-        await router.push('/changes');
+        await router.push('/pulls');
         await nextTick();
         expect(container.querySelector('[data-testid="elsewhere"]')).not.toBeNull();
         expect(sink).toHaveBeenLastCalledWith(false);

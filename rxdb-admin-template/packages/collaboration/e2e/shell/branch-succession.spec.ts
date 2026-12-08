@@ -18,6 +18,7 @@ import {
   mergedElsewhere,
   openBranch,
   openPr,
+  openPrTab,
   openView,
   pushBranch,
   pushedElsewhere,
@@ -211,6 +212,7 @@ test(
 
     await login(page, reviewer);
     await openPr(page, `${title} · ${t('待审核')}`);
+    await openPrTab(page, 'files');
     const changes = page.getByTestId('pr-changes');
     const override = changes.locator('[data-testid="diff-flag"][data-flag="overrides-main"]');
     await expect(override).toHaveCount(1, { timeout: 30_000 });
@@ -319,11 +321,12 @@ test(
     await login(page, reviewer);
     await openPr(page, `${title} · ${t('待审核')}`);
     // 第一次更新时保留的那处，在新的合并预览里仍标覆盖了主干的更新
+    await openPrTab(page, 'files');
     const override = page.getByTestId('pr-changes').locator('[data-testid="diff-flag"][data-flag="overrides-main"]');
     await expect(override).toHaveCount(1, { timeout: 30_000 });
     await expect(override).toContainText('主干的取值');
-    // 从变更请求打开「更新前的历史」：先是第一次更新出来的分支，「更早」翻到最初的分支
-    await page.getByTestId('pr-history').locator('summary').first().click();
+    // 从变更请求的版本页签打开「更新前的历史」：先是第一次更新出来的分支，「更早」翻到最初的分支
+    await openPrTab(page, 'commits');
     await page.getByTestId('pr-prior-history').click();
     const dialog = page.getByTestId('prior-history-dialog');
     await expect(dialog).toHaveAttribute('data-task-id', first.id);
@@ -899,6 +902,7 @@ test(
 
     await login(page, reviewer);
     await openPr(page, `${title} · ${t('待审核')}`);
+    await openPrTab(page, 'files');
     const changes = page.getByTestId('pr-changes');
     const summary = changes.getByTestId('update-compare-summary');
     await expect(summary).toHaveAttribute('data-state', 'differs', { timeout: 30_000 });

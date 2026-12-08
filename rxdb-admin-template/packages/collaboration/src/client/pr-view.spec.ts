@@ -121,6 +121,8 @@ function setup(
     local?: () => { id: string; unpushed: number } | null;
     /** 视图请求重绘（`render`）时拿到重画出的页面；缺省不重绘 */
     redraw?: (root: HTMLElement) => void;
+    /** 详情的页签（D-33）；缺省对话 */
+    tab?: 'conversation' | 'commits' | 'files';
   } = {}
 ) {
   const grants = { status: 'known' as const, permissions: options.permissions ?? ['read', 'edit', 'merge', 'comment'] };
@@ -224,7 +226,18 @@ function setup(
       members: [
         { id: 'u1', email: 'u1@example.test', permissions: ['read', 'edit', 'merge', 'comment'], generation: 1 }
       ],
-      tasks: [{ id: 't', name: 'Task', ownerId: options.author ?? 'u1', base, head: 'source', originTaskId: null }],
+      tasks: [
+        {
+          id: 't',
+          name: 'Task',
+          ownerId: options.author ?? 'u1',
+          base,
+          head: 'source',
+          originTaskId: null,
+          archivedAt: null,
+          deletedAt: null
+        }
+      ],
       prs: [
         {
           id: 'pr',
@@ -274,6 +287,7 @@ function setup(
     options.local
   );
   view.selected = 'pr';
+  view.tab = options.tab ?? 'conversation';
   const draw = () => view.view();
   const buttons = (root: Element, name: string) =>
     [...root.querySelectorAll('button')].filter(node => node.textContent === name);
@@ -348,7 +362,7 @@ describe('三方合并预览的冲突处理面板（ADMIN-US-255 步骤二）', 
     document.querySelector<T>(`[data-testid="conflict-dialog"] [data-testid="${testid}"]`);
   const dialogOpen = () => document.querySelector('[data-testid="conflict-dialog"]') !== null;
   function previewWithConflict(options: Parameters<typeof setup>[0] = {}) {
-    const value = setup({ candidate: true, ...options });
+    const value = setup({ candidate: true, tab: 'files', ...options });
     value.loadAll();
     const root = value.draw();
     const open = () => root.querySelector<HTMLButtonElement>('[data-testid="conflict-open"]')!.click();
@@ -438,7 +452,7 @@ describe('三方合并预览的冲突处理面板（ADMIN-US-255 步骤二）', 
       `admin-collaboration-form:conflicts:${JSON.stringify(['u1', 'team', 'app', 'pr:pr'])}`,
       '{"versions":"v","items":{}}'
     );
-    const clean = setup({ candidate: true });
+    const clean = setup({ candidate: true, tab: 'files' });
     clean.loadAll();
     // 主干没有改到同一字段：三方合并没有冲突
     clean.store.shared = records('Base');
@@ -509,7 +523,7 @@ describe('三方合并预览的冲突处理面板（ADMIN-US-255 步骤二）', 
 
 describe('合并预览等内容加载完成再显示', () => {
   it('起点、来源与共享数据都到齐之前只显示占位，三份内容在第一次绘制时就一起发起加载', () => {
-    const { draw, store, requested } = setup();
+    const { draw, store, requested } = setup({ tab: 'files' });
     let root = draw();
     expect(requested).toEqual(expect.arrayContaining(['commit:base', 'commit:source', 'shared']));
     expect(root.querySelector('[data-loading]')).not.toBeNull();
@@ -525,7 +539,7 @@ describe('合并预览等内容加载完成再显示', () => {
     expect(root.querySelector('[data-testid="conflict-count"]')?.textContent).toBe('有 1 处冲突');
   });
   it('尚无最终候选时，来源提交变化先显示占位，两个提交都加载后才画出差异表', () => {
-    const { draw, store } = setup();
+    const { draw, store } = setup({ tab: 'files' });
     expect(draw().querySelectorAll('table')).toHaveLength(0);
     store.commits['base'] = commit('base', 'root', 'Base');
     store.commits['source'] = commit('source', 'base', 'Source');
@@ -536,7 +550,7 @@ describe('合并预览等内容加载完成再显示', () => {
     expect(root.querySelector('table')?.textContent).toContain('Source');
   });
   it('起点是空分支（没有任何提交）时不请求起点内容，直接按空记录比较', () => {
-    const { draw, store, requested } = setup({ base: null });
+    const { draw, store, requested } = setup({ base: null, tab: 'files' });
     store.commits['source'] = commit('source', 'root', 'Source');
     const root = draw();
     expect([...new Set(requested.filter(entry => entry.startsWith('commit:')))]).toEqual(['commit:source']);
@@ -547,14 +561,13 @@ describe('合并预览等内容加载完成再显示', () => {
 
 describe('提交历史按展开按需渲染', () => {
   const key = 'source-commit:source';
-  /** 版本与历史合并预览展开着（ADMIN-US-263：原「版本」页签收进这个可展开区）。 */
+  /** 打开版本页签（D-33：照 GitHub 的 Commits，打开时才读取版本）。 */
   const expanded = (value: ReturnType<typeof setup>) => {
-    value.open.add('pr-history:pr');
+    value.view.tab = 'commits';
     return value;
   };
   /**
-   * 历史里列一个不是分支头的提交 older：同屏的「改动」区块（ADMIN-US-263 一屏）照常读分支头、共同起点与目标版本，
-   * 只看对 older 的读取才分得清是不是提交历史发起的。
+   * 历史里列一个不是分支头的提交 older：页签上的改动数照常读合并预览的内容，只看对 older 的读取才分得清是不是版本历史发起的。
    */
   const older = (value: ReturnType<typeof setup>) => {
     value.store.history = { commits: [metadata(commit('older', 'base', 'Older'))], hasEarlier: false };
@@ -662,9 +675,9 @@ describe('提交历史按展开按需渲染', () => {
 
 describe('最终候选与讨论的按需内容', () => {
   it('候选的摘要信息与合并按钮立即显示；差异表与记录导航等内容加载后才出现', () => {
-    const { draw, store, buttons, requested } = setup({ candidate: true });
+    const { draw, store, buttons, requested, view } = setup({ candidate: true });
     let root = draw();
-    // 合并条件清单（ADMIN-US-263）：预览、冲突与检查三项按摘要立即判定，「有改动」等内容读到
+    // 合并条件清单（ADMIN-US-263，对话页签的合并框）：预览、冲突与检查三项按摘要立即判定，「有改动」等内容读到
     const condition = (key: string) => root.querySelector<HTMLElement>(`#merge-condition-${key}`)!;
     expect(condition('preview').textContent).toContain('合并预览是最新的');
     expect(condition('conflicts').textContent).toContain('没有未解决的冲突');
@@ -672,6 +685,9 @@ describe('最终候选与讨论的按需内容', () => {
     expect(condition('changes').textContent).toContain('正在读取改动…');
     expect(buttons(root, '合并到主干')).toHaveLength(1);
     expect(requested).toEqual(expect.arrayContaining(['candidate:cand', 'commit:target']));
+    // 差异表与记录导航在改动页签
+    view.tab = 'files';
+    root = draw();
     expect(content(root).querySelector('[data-loading]')).not.toBeNull();
     expect(picker(root)).toBeNull();
     store.candidates['cand'] = { ...candidateSummary, records: records('Final') };
@@ -686,7 +702,7 @@ describe('最终候选与讨论的按需内容', () => {
     expect(diff.textContent).toContain('Final');
   });
   it('接替留痕（ADMIN-US-257 步骤三）：覆盖标注写明被覆盖的主干值与「合并：标题」、合并人；与更新前相比写明三类处数并列出消失的修改；「只看带标注的」只留带标注的改动', () => {
-    const { draw, store, loadAll } = setup({ candidate: true });
+    const { draw, store, loadAll } = setup({ candidate: true, tab: 'files' });
     loadAll();
     const detail = store.detail!;
     detail.candidates = {
@@ -749,7 +765,11 @@ describe('最终候选与讨论的按需内容', () => {
       )
     );
     try {
-      const { draw, store, loadAll } = setup({ candidate: true, permissions: ['read', 'comment', 'review'] });
+      const { draw, store, loadAll } = setup({
+        candidate: true,
+        permissions: ['read', 'comment', 'review'],
+        tab: 'files'
+      });
       loadAll();
       store.commits['base'] = commit('base', 'root', '起点的分类');
       store.commits['target'] = commit('target', 'base', '主干的分类');
@@ -804,19 +824,21 @@ describe('最终候选与讨论的按需内容', () => {
     }
   });
   it('清单上的检查结果先显示，再等内容加载出记录导航与改动数', () => {
-    const { draw, store } = setup({ candidate: true });
+    const { draw, store, view } = setup({ candidate: true });
     let root = draw();
     expect(root.querySelector('#merge-condition-checks')!.textContent).toContain('检查全部通过');
     expect(root.querySelector<HTMLElement>('#merge-condition-changes')!.dataset['state']).toBe('waiting');
-    expect(picker(root)).toBeNull();
+    view.tab = 'files';
+    expect(picker(draw())).toBeNull();
     store.candidates['cand'] = { ...candidateSummary, records: records('Final') };
     store.commits['target'] = commit('target', 'base', 'Target');
+    expect(picker(draw())).not.toBeNull();
+    view.tab = 'conversation';
     root = draw();
-    expect(picker(root)).not.toBeNull();
     expect(root.querySelector('#merge-condition-changes')!.textContent).toContain('合并预览有 1 处改动');
   });
   it('候选的目标是空分支时不请求目标提交，候选内容到齐即渲染', () => {
-    const { draw, store, requested, buttons } = setup({ candidate: true, target: null });
+    const { draw, store, requested, buttons, view } = setup({ candidate: true, target: null, tab: 'files' });
     let root = draw();
     expect(requested).toContain('candidate:cand');
     expect(requested).not.toContain('commit:target');
@@ -826,10 +848,11 @@ describe('最终候选与讨论的按需内容', () => {
     root = draw();
     expect(content(root).querySelector('[data-loading]')).toBeNull();
     expect(picker(root)).not.toBeNull();
-    expect(buttons(root, '合并到主干')).toHaveLength(1);
+    view.tab = 'conversation';
+    expect(buttons(draw(), '合并到主干')).toHaveLength(1);
   });
   it('「查看最终完整数据」只在展开后渲染记录表', () => {
-    const { draw, open, store, loadAll } = setup({ candidate: true });
+    const { draw, open, store, loadAll } = setup({ candidate: true, tab: 'files' });
     loadAll();
     const key = 'candidate-records:cand';
     expect(details(draw(), key).querySelector('table')).toBeNull();
@@ -883,6 +906,7 @@ describe('PR 详情按 PR 读取（ADMIN-US-219）', () => {
   });
   it('分页读到的这一组还有更早的变更请求时提供加载入口，多读的是这一组（ADMIN-US-265）', async () => {
     const { draw, buttons, calls, store, view } = setup();
+    view.selected = null;
     expect(buttons(draw(), '加载更早的变更请求')).toHaveLength(0);
     store.lists.all = { prs: [], earlier: true, readAt: 1 };
     const [load] = buttons(draw(), '加载更早的变更请求');
@@ -899,25 +923,29 @@ describe('PR 详情按 PR 读取（ADMIN-US-219）', () => {
 });
 
 describe('PR 列表、创建与审核区', () => {
-  it('列表里新的在上，每项的文字是「标题 · 状态」，选中的那项标为当前', () => {
-    const { draw, view } = setup();
-    const snapshot = (view as unknown as { controller: { snapshot: { prs: object[] } } }).controller.snapshot;
-    snapshot.prs.push({ ...(snapshot.prs[0] as object), id: 'later', title: 'Later', status: 'draft' });
-    const items = [...draw().querySelectorAll('ul.menu button')];
-    expect(items.map(node => node.textContent)).toEqual(['Later · 未送审', 'Rename · 待审核']);
-    expect(items.map(node => node.getAttribute('aria-current'))).toEqual([null, 'true']);
-  });
-  it('没有选中的 PR 时右侧提示先选一个', () => {
+  it('列表里新的在上，每行的标题链到它的详情（/pull/:id），可访问名称是「标题 · 状态」', () => {
     const { draw, view } = setup();
     view.selected = null;
-    expect(draw().textContent).toContain('选择一条变更请求查看详情');
+    const snapshot = (view as unknown as { controller: { snapshot: { prs: object[] } } }).controller.snapshot;
+    snapshot.prs.push({ ...(snapshot.prs[0] as object), id: 'later', title: 'Later', status: 'draft' });
+    const items = [...draw().querySelectorAll<HTMLAnchorElement>('[data-testid="pull-row-title"]')];
+    expect(items.map(node => node.textContent)).toEqual(['Later · 未送审', 'Rename · 待审核']);
+    expect(items.map(node => node.getAttribute('href'))).toEqual(['/pull/later', '/pull/pr']);
   });
-  it('没有变更请求时写明在「我的修改」页或分支菜单里送审，不再指向分三步时的「创建变更请求…」（ADMIN-US-262）', () => {
+  it('没有选中时是列表页（不是一侧列表一侧详情）', () => {
+    const { draw, view } = setup();
+    view.selected = null;
+    const root = draw();
+    expect(root.dataset['testid']).toBe('pulls-page');
+    expect(root.querySelector('[data-testid="pr-detail"]')).toBeNull();
+    expect(root.textContent).not.toContain('选择一条变更请求查看详情');
+  });
+  it('没有变更请求时写明怎样发起（新建变更请求、分支页或「我的修改」页），不再指向分三步时的「创建变更请求…」（ADMIN-US-262）', () => {
     const { draw, view, snapshot } = setup();
     snapshot.prs.splice(0);
     view.selected = null;
     const text = draw().textContent ?? '';
-    expect(text).toContain('分支推送之后，在「我的修改」页或分支菜单里送审');
+    expect(text).toContain('分支推送之后，用「新建变更请求」、分支页或「我的修改」页送审');
     expect(text).not.toContain('创建变更请求');
   });
   it('审核区的阻塞意见显示审核者的邮箱；阶段进度逐项列出', () => {
@@ -1272,7 +1300,7 @@ describe('预览待刷新、打开即重算与刷新合并预览（ADMIN-US-262 
     const flag = marker(root)!;
     expect(flag.textContent).toBe('预览待刷新');
     expect(flag.dataset['prId']).toBe('pr');
-    const item = flag.closest('li')!.querySelector('button')!;
+    const item = flag.closest('li')!.querySelector<HTMLElement>('[data-testid="pull-row-title"]')!;
     expect(item.getAttribute('aria-describedby')).toBe(flag.id);
     expect(item.textContent).not.toContain('预览待刷新');
     const current = setup({ candidate: true });
@@ -1289,7 +1317,8 @@ describe('预览待刷新、打开即重算与刷新合并预览（ADMIN-US-262 
     const root = owner.draw();
     expect(marker(root)?.textContent).toBe('预览待刷新');
     expect(note(root)?.dataset['reason']).toBe('refreshing');
-    root.querySelector<HTMLButtonElement>('[data-testid="conflict-open"]')!.click();
+    owner.view.tab = 'files';
+    owner.draw().querySelector<HTMLButtonElement>('[data-testid="conflict-open"]')!.click();
     const confirm = document.querySelector<HTMLButtonElement>('[data-testid="conflict-confirm"]')!;
     expect(confirm.getAttribute('aria-disabled')).toBe('true');
     expect(document.querySelector('[data-testid="conflict-confirm-reason"]')?.textContent).toBe(
@@ -1328,7 +1357,9 @@ describe('预览待刷新、打开即重算与刷新合并预览（ADMIN-US-262 
     const root = owner.draw();
     expect(marker(root)).not.toBeNull();
     expect(refreshButton(root)).not.toBeNull();
-    expect(root.querySelector('[data-candidate="cand"]')).not.toBeNull();
+    owner.view.tab = 'files';
+    expect(owner.draw().querySelector('[data-candidate="cand"]')).not.toBeNull();
+    owner.view.tab = 'conversation';
     await flush();
     expect(refreshes(owner.run)).toEqual([]);
     owner.view.selected = null;
@@ -1996,7 +2027,7 @@ describe('批准由服务端归入阶段：没有阶段选择、在等前置阶�
   });
 });
 
-describe('审核一屏完成：一屏布局、合并条件清单、离线、改动上评论与多名提及（ADMIN-US-263 步骤三）', () => {
+describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单、离线、改动上评论与多名提及（ADMIN-US-263 步骤三）', () => {
   const reviewer: Permission[] = ['read', 'comment', 'review'];
   const merger: Permission[] = ['read', 'edit', 'comment', 'review', 'merge'];
   const testid = (root: Element, id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -2027,53 +2058,172 @@ describe('审核一屏完成：一屏布局、合并条件清单、离线、改�
   };
   const conflict = { key: 'c/name', recordId: 'c', field: 'name', base: 'Base', source: 'Source', target: 'Target' };
 
-  it('一屏：标题与状态、合并条件清单、改动与讨论同时可见，没有页签与阶段选择（ADMIN-US-263 AC#1）', () => {
+  it('三个页签（D-33，GitHub 的 Conversation / Commits / Files changed，推翻 ADMIN-US-263 AC#1 的一屏）：页头三个页签共用；对话依次是说明、讨论、合并框与评论框，右侧栏在后；改动与版本各自一个页签；没有阶段选择', () => {
     const value = setup({ candidate: true, permissions: reviewer, author: 'u2', stages: stagesFor('review') });
     value.loadAll();
-    const root = value.draw();
-    expect(root.querySelector('[role="tablist"], [role="tab"], [role="tabpanel"]')).toBeNull();
+    let root = value.draw();
+    const tabs = all(root, 'pr-tab');
+    expect(tabs.map(tab => [tab.dataset['tab'], tab.getAttribute('role'), tab.getAttribute('aria-selected')])).toEqual([
+      ['conversation', 'tab', 'true'],
+      ['commits', 'tab', 'false'],
+      ['files', 'tab', 'false']
+    ]);
+    // 对话写讨论条数、改动写合并预览的改动数；版本要读来源分支的版本，不写
+    expect(tabs.map(tab => tab.textContent)).toEqual(['对话 1', '版本', '改动 1']);
+    expect(root.querySelector('[role="tabpanel"]')!.getAttribute('aria-labelledby')).toBe(tabs[0].id);
     expect(root.querySelector('select[aria-label="审批阶段"]')).toBeNull();
-    // 纵向区块的 DOM 顺序（也是 375 像素下的顺序）：标题、清单（含结论动作）、改动、讨论、收起的版本与历史合并预览
-    const blocks = ['pr-header', 'merge-checklist', 'pr-changes', 'pr-discussions', 'pr-history'].map(id =>
-      testid(root, id)!
-    );
-    expect(blocks.every(Boolean)).toBe(true);
-    for (const [index, block] of blocks.slice(1).entries())
-      expect(blocks[index].compareDocumentPosition(block) & 4, `${block.dataset['testid']} 在前一块之后`).toBe(4);
-    expect(testid(root, 'pr-header')!.textContent).toContain('Rename');
-    expect(testid(root, 'pr-header')!.textContent).toContain('待审核');
+    // 视图本身就是详情元素（尺寸容器，当前页签记在 data-tab 上）
+    expect(root.dataset['testid']).toBe('pr-detail');
+    expect(root.className.split(' ')).toContain('@container');
+    expect(root.dataset['tab']).toBe('conversation');
+    const blocks = [
+      'pr-header',
+      'pr-description',
+      'pr-discussions',
+      'merge-checklist',
+      'pr-comment-form',
+      'pr-sidebar'
+    ];
+    const nodes = blocks.map(id => testid(root, id)!);
+    expect(nodes.every(Boolean)).toBe(true);
+    for (const [index, block] of nodes.slice(1).entries())
+      expect(nodes[index].compareDocumentPosition(block) & 4, `${block.dataset['testid']} 在前一块之后`).toBe(4);
     expect(testid(testid(root, 'merge-checklist')!, 'pr-approve')).not.toBeNull();
-    expect(testid(testid(root, 'pr-changes')!, 'diff-table')).not.toBeNull();
     expect(testid(root, 'pr-discussions')!.querySelector('#thread-thread')).not.toBeNull();
-    // 宽屏：详情是一个尺寸容器，够宽时清单在右侧一栏、随滚动停留；窄屏仍按 DOM 顺序纵向排列
-    const detail = testid(root, 'pr-detail')!;
-    expect(detail.className.split(' ')).toContain('@container');
-    expect(testid(root, 'merge-checklist')!.className).toContain('@5xl:sticky');
-    expect(testid(root, 'merge-checklist')!.className).toContain('@5xl:col-start-2');
+    for (const id of ['pr-changes', 'pr-history']) expect(testid(root, id), id).toBeNull();
+    // 改动页签：差异表，没有合并框与讨论；页头照旧
+    value.view.tab = 'files';
+    root = value.draw();
+    expect(testid(testid(root, 'pr-changes')!, 'diff-table')).not.toBeNull();
+    for (const id of ['merge-checklist', 'pr-discussions', 'pr-history', 'pr-sidebar'])
+      expect(testid(root, id), id).toBeNull();
+    expect(testid(root, 'pr-header')!.textContent).toContain('Rename');
+    // 版本页签
+    value.view.tab = 'commits';
+    root = value.draw();
+    expect(testid(root, 'pr-history')).not.toBeNull();
+    expect(testid(root, 'pr-changes')).toBeNull();
   });
 
-  it('版本与历史合并预览收在可展开区里，默认收起，展开才读取', () => {
+  it('点页签切换并请求重绘；键盘左右键移动并把焦点放到新的页签上', () => {
+    const redrawn: HTMLElement[] = [];
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2', redraw: root => redrawn.push(root) });
+    value.loadAll();
+    const root = value.draw();
+    root.querySelector<HTMLElement>('[data-testid="pr-tab"][data-tab="files"]')!.click();
+    expect(value.view.tab).toBe('files');
+    expect(testid(redrawn.at(-1)!, 'pr-changes')).not.toBeNull();
+    document.body.replaceChildren(redrawn.at(-1)!);
+    const files = document.querySelector<HTMLElement>('[data-testid="pr-tab"][data-tab="files"]')!;
+    files.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }) as unknown as Event);
+    expect(value.view.tab).toBe('commits');
+    document.body.replaceChildren();
+  });
+
+  it('页头（GitHub 详情页的标题区）：标题、状态胶囊与「谁请求把哪条分支合并进主干 · 修订 N」；已合并的写已合并进主干', () => {
     const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
     value.loadAll();
-    let root = value.draw();
-    const history = testid(root, 'pr-history') as HTMLDetailsElement;
-    expect(history.tagName).toBe('DETAILS');
-    expect(history.open).toBe(false);
-    expect(history.dataset['disclosureKey']).toBe('pr-history:pr');
-    expect(history.textContent).toContain('版本与历史合并预览');
+    const header = testid(value.draw(), 'pr-header')!;
+    expect(header.querySelector('h1')!.textContent).toBe('Rename');
+    expect(testid(header, 'pr-state')!.dataset['status']).toBe('review');
+    expect(testid(header, 'pr-state')!.textContent).toBe('待审核');
+    expect(testid(header, 'pr-state-line')!.textContent).toBe('待审核u2 请求把 Task 合并进 主干修订 3');
+    const merged = setup({ candidate: true, permissions: reviewer, author: 'u2', status: 'merged' });
+    merged.loadAll();
+    expect(testid(testid(merged.draw(), 'pr-header')!, 'pr-state-line')!.textContent).toBe(
+      '已合并u2 的 Task 已合并进 主干修订 3'
+    );
+  });
+
+  it('对话页签的右侧栏：审核者（各阶段已有几人与计入的人、退回修改的人；没有阶段时无需审核）、分支、通知订阅与参与者', async () => {
+    const value = setup({ candidate: true, permissions: merger, author: 'u2', stages: stagesFor('review') });
+    value.loadAll();
+    members(value).push(person('u2', merger), person('r1', reviewer));
+    value.store.detail!.governance = {
+      ...value.store.detail!.governance,
+      blockers: [{ prId: 'pr', reviewerId: 'r1', reason: '再看看' }],
+      stages: [{ id: 'review', name: '审核', minimum: 2, approved: 1, approverIds: ['u1'], complete: false }]
+    } as never;
+    value.store.detail!.reviews = [
+      {
+        id: 'r',
+        prId: 'pr',
+        reviewerId: 'r1',
+        source: 'source',
+        candidateId: 'cand',
+        stageId: '',
+        decision: 'request_changes',
+        generation: 1,
+        revision: 1,
+        reason: '再看看',
+        at: 5
+      }
+    ];
+    const side = testid(value.draw(), 'pr-sidebar')!;
+    const stage = testid(side, 'pr-side-stage')!;
+    expect(stage.dataset['complete']).toBe('false');
+    expect(stage.textContent).toBe('审核：1/2u1@example.test');
+    expect(testid(side, 'pr-side-blocker')!.textContent).toBe('r1@example.test 退回修改');
+    expect(testid(side, 'pr-side-branch')!.textContent).toContain('Task主干');
+    expect(testid(side, 'pr-side-participants')!.querySelector('h2')!.textContent).toBe('3 位参与者');
+    const subscribe = [...side.querySelectorAll('button')].find(node => node.textContent === '订阅通知')!;
+    subscribe.click();
+    await flush();
+    expect(value.run).toHaveBeenLastCalledWith({ type: 'subscribe', prId: 'pr', subscribed: true });
+    const free = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    free.loadAll();
+    expect(testid(testid(free.draw(), 'pr-sidebar')!, 'pr-side-reviewers')!.textContent).toContain('无需审核');
+  });
+
+  it('时间线按时间穿插审核结论（批准、带理由的退回修改、撤销阻塞意见）；筛选不是全部时只列讨论', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.loadAll();
+    const review = (id: string, decision: 'approve' | 'request_changes' | 'dismiss', at: number, reason = '') => ({
+      id,
+      prId: 'pr',
+      reviewerId: 'u1',
+      source: 'source',
+      candidateId: 'cand',
+      stageId: '',
+      decision,
+      generation: 1,
+      revision: 1,
+      reason,
+      at,
+      ...(decision === 'dismiss' && { dismissedReviewerId: 'u1' })
+    });
+    value.store.detail!.reviews = [review('back', 'request_changes', 0, '名称不对'), review('ok', 'approve', 2)];
+    const root = value.draw();
+    const items = [
+      ...testid(root, 'pr-discussions')!.querySelectorAll<HTMLElement>('article, [data-testid="pr-timeline-review"]')
+    ];
+    expect(items.map(node => node.dataset['decision'] ?? node.id)).toEqual([
+      'request_changes',
+      'thread-thread',
+      'approve'
+    ]);
+    expect(items[0].textContent).toContain('u1@example.test 退回修改：名称不对');
+    expect(items[0].querySelector('[data-user-content]')!.textContent).toBe('名称不对');
+    expect(items[2].textContent).toContain('u1@example.test 批准了');
+    value.view.filter = 'open';
+    expect(all(value.draw(), 'pr-timeline-review')).toEqual([]);
+  });
+
+  it('版本页签：打开时才读取来源分支的版本与历史合并预览', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.loadAll();
+    value.draw();
     expect(value.branches).toEqual([]);
-    expect(root.querySelector('[data-disclosure-key="candidate-history:pr"]')).toBeNull();
-    value.open.add('pr-history:pr');
-    root = value.draw();
+    value.view.tab = 'commits';
+    const root = value.draw();
     expect(value.branches).toEqual([{ prId: 'pr' }]);
     expect(testid(root, 'pr-history')!.querySelector('[data-commit-id="source"]')).not.toBeNull();
     expect(root.querySelector('[data-disclosure-key="candidate-history:pr"]')).not.toBeNull();
   });
 
   it('来源分支是更新出来的：版本历史旁有「更新前的历史」，打开只读对话框列出被接替的那条（ADMIN-US-257 AC#3）；没有更新过时没有', () => {
-    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2', tab: 'commits' });
     value.loadAll();
-    value.open.add('pr-history:pr');
     expect(testid(value.draw(), 'pr-prior-history')).toBeNull();
     const snapshot = (value.view as unknown as { controller: CollaborationController }).controller.snapshot!;
     const source = snapshot.tasks[0];
@@ -2104,19 +2254,14 @@ describe('审核一屏完成：一屏布局、合并条件清单、离线、改�
     root.remove();
   });
 
-  it('从历史页打开变更请求（show 带 history）：版本与历史合并预览这一次展开显示', async () => {
+  it('从历史打开变更请求（show 带 history）：落在版本页签；不带时回到对话页签', () => {
     const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
     value.loadAll();
     value.view.show('pr', 'history');
-    const root = value.draw();
-    document.body.append(root);
-    await flush();
-    expect((testid(root, 'pr-history') as HTMLDetailsElement).open).toBe(true);
-    // 只展开这一次：之后的重绘按用户自己的展开状态
-    const again = value.draw();
-    document.body.append(again);
-    await flush();
-    expect((testid(again, 'pr-history') as HTMLDetailsElement).open).toBe(false);
+    expect(value.view.tab).toBe('commits');
+    expect(testid(value.draw(), 'pr-history')).not.toBeNull();
+    value.view.show('pr');
+    expect(value.view.tab).toBe('conversation');
   });
 
   it('离线：已读内容照常显示并写明离线；批准、退回修改、合并与评论保留但停用并读出离线原因，点击不发命令（AC#1）', async () => {
@@ -2128,9 +2273,8 @@ describe('审核一屏完成：一屏布局、合并条件清单、离线、改�
     expect(note.getAttribute('role')).toBe('status');
     expect(note.textContent).toBe('当前离线：联网后再试，离线时不会发出请求');
     // 已读到的内容照常可读
-    expect(testid(root, 'diff-table')).not.toBeNull();
     expect(root.querySelector('#thread-thread')).not.toBeNull();
-    const gated = ['pr-approve', 'pr-request-changes', 'pr-merge', 'pr-comment', 'pr-reply', 'change-comment'];
+    const gated = ['pr-approve', 'pr-request-changes', 'pr-merge', 'pr-comment', 'pr-reply'];
     for (const id of gated) {
       expect(reason(root, id), id).toMatchObject({
         disabled: 'true',
@@ -2139,9 +2283,17 @@ describe('审核一屏完成：一屏布局、合并条件清单、离线、改�
       });
       for (const node of all(root, id)) node.click();
     }
+    // 改动页签：差异表照常可读，行上的评论保留、停用；离线说明在页头，三个页签都有
+    value.view.tab = 'files';
+    const files = value.draw();
+    expect(testid(files, 'diff-table')).not.toBeNull();
+    expect(testid(files, 'pr-offline')).not.toBeNull();
+    expect(reason(files, 'change-comment')).toMatchObject({ disabled: 'true', code: 'offline' });
+    for (const node of all(files, 'change-comment')) node.click();
     await flush();
     expect(value.run).not.toHaveBeenCalled();
-    expect(testid(root, 'change-composer')).toBeNull();
+    expect(testid(value.draw(), 'change-composer')).toBeNull();
+    value.view.tab = 'conversation';
     // 不排队：联网之后不会自动发出
     (value.controller as unknown as { online: boolean }).online = true;
     const online = value.draw();
@@ -2221,8 +2373,9 @@ describe('审核一屏完成：一屏布局、合并条件清单、离线、改�
     expect(item(failing.root, 'checks').dataset['state']).toBe('unmet');
     expect(item(failing.root, 'checks').textContent).toContain('1 项检查未通过');
     expect(reason(failing.root, 'pr-merge')).toMatchObject({ code: 'checks', text: '最终结果检查未通过' });
-    // 检查未通过的那条在改动里就地标出
-    expect(testid(testid(failing.root, 'pr-changes')!, 'diff-check-issue')!.textContent).toBe('名称不能重复');
+    // 检查未通过的那条在改动页签里就地标出
+    failing.value.view.tab = 'files';
+    expect(testid(testid(failing.value.draw(), 'pr-changes')!, 'diff-check-issue')!.textContent).toBe('名称不能重复');
     // 状态三：1 条未解除的退回修改（写明是谁）与 1 条未解决的必须处理的讨论（写明条数，可跳到那条讨论）
     const blocked = draw(value => {
       value.store.detail!.threads = [{ ...thread, required: true }];
@@ -2309,7 +2462,7 @@ describe('审核一屏完成：一屏布局、合并条件清单、离线、改�
   });
 
   it('检查落在改动里不成行的字段上（新增时留空的必填名称）：写在那条记录的首行并带字段标签，不只写在清单里（AC#1）', () => {
-    const value = setup({ candidate: true, permissions: merger, author: 'u2' });
+    const value = setup({ candidate: true, permissions: merger, author: 'u2', tab: 'files' });
     value.loadAll();
     value.store.candidates['cand'] = {
       ...value.store.candidates['cand'],
@@ -2424,6 +2577,7 @@ describe('审核一屏完成：一屏布局、合并条件清单、离线、改�
       person('u3', merger),
       person('u4', ['read', 'edit', 'comment'])
     );
+    value.view.tab = 'files';
     let root = value.draw();
     expect(root.querySelector('input[aria-label="记录标识（留空为变更请求讨论）"]')).toBeNull();
     expect(root.querySelector('input[aria-label="字段名（可选）"]')).toBeNull();
@@ -2461,9 +2615,10 @@ describe('审核一屏完成：一屏布局、合并条件清单、离线、改�
     );
     // 发表成功后评论框收起
     expect(testid(value.draw(), 'change-composer')).toBeNull();
-    // 整条变更请求的评论：同一个多选，定位为空
+    // 整条变更请求的评论（对话页签合并框下面的评论框）：同一个多选，定位为空
+    value.view.tab = 'conversation';
     root = value.draw();
-    const general = testid(testid(root, 'pr-discussions')!, 'pr-comment-form')!;
+    const general = testid(root, 'pr-comment-form')!;
     general.querySelector<HTMLTextAreaElement>('textarea[aria-label="新评论"]')!.value = '整体看过了';
     general.querySelector<HTMLInputElement>('fieldset[data-testid="pr-mention"] input[data-member-id="u4"]')!.checked =
       true;
@@ -2683,11 +2838,20 @@ describe('变更请求列表分三组（ADMIN-US-265 AC#2）', () => {
       ])
     );
   const listed = (root: Element) =>
-    [...root.querySelectorAll<HTMLElement>('ul[data-group] > li > button')].map(
-      node => node.textContent?.split(' · ')[0]
+    [...root.querySelectorAll<HTMLElement>('ul[data-group] > [data-testid="pull-row"]')].map(
+      node => node.dataset['prId']
     );
-  it('待我审核取收件箱、我发起的按作者、全部按时间倒序；分组按钮写各组条数，点哪组列哪组', () => {
+  /** 状态切换上的条数（这一组已读到的，按状态）。 */
+  const states = (root: Element) =>
+    Object.fromEntries(
+      [...root.querySelectorAll<HTMLElement>('[data-testid="pulls-state"]')].map(node => [
+        node.dataset['state'],
+        node.dataset['count']
+      ])
+    );
+  it('待我审核取收件箱、我发起的按作者、全部按时间倒序；分组按钮写各组条数，点哪组列哪组；默认只列打开的（GitHub 的 is:open），已关闭的含已合并', () => {
     const { draw, controller, snapshot, view } = setup();
+    view.selected = null;
     snapshot.prs = [
       pr('a', 'u2', 'review'),
       pr('mine', 'u1', 'review'),
@@ -2697,14 +2861,29 @@ describe('变更请求列表分三组（ADMIN-US-265 AC#2）', () => {
     Object.assign(controller, { reviewInbox: { ids: ['a', 'b'], readAt: 1 } });
     let root = draw();
     expect(groups(root)).toEqual({ review: '2', mine: '2', all: '4' });
-    expect(listed(root)).toEqual(['b', 'merged-by-one-click', 'mine', 'a']);
+    expect(states(root)).toEqual({ open: '3', closed: '1' });
+    expect(listed(root)).toEqual(['b', 'mine', 'a']);
+    root.querySelector<HTMLButtonElement>('[data-testid="pulls-state"][data-state="closed"]')!.click();
+    expect(view.state).toBe('closed');
+    root = draw();
+    expect(root.querySelector('[data-state="closed"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(listed(root)).toEqual(['merged-by-one-click']);
+    view.state = 'open';
     root.querySelector<HTMLButtonElement>('[data-group="review"]')!.click();
     expect(view.group).toBe('review');
     root = draw();
     expect(root.querySelector('[data-group="review"]')!.getAttribute('aria-pressed')).toBe('true');
     expect(listed(root)).toEqual(['b', 'a']);
+    // 待我审核的那几条在「全部」里标出
+    view.group = 'all';
+    root = draw();
+    expect(
+      [...root.querySelectorAll<HTMLElement>('[data-testid="pull-row"]')]
+        .filter(row => row.querySelector('[data-testid="pull-row-review"]'))
+        .map(row => row.dataset['prId'])
+    ).toEqual(['b', 'a']);
     view.group = 'mine';
-    expect(listed(draw())).toEqual(['merged-by-one-click', 'mine']);
+    expect(listed(draw())).toEqual(['mine']);
   });
   it('「我发起的」「全部」取服务端分页读到的结果，不在团队页窗口里筛：窗口之外的照常列出，点开时先把它读进团队页（ADMIN-US-265 AC#2）', async () => {
     const { draw, controller, store, view, calls } = setup();
@@ -2715,19 +2894,22 @@ describe('变更请求列表分三组（ADMIN-US-265 AC#2）', () => {
       readAt: 1
     };
     Object.assign(controller, { reviewInbox: { ids: [], readAt: 1 } });
+    view.selected = null;
     const root = draw();
     expect(groups(root)).toEqual({ review: '0', mine: '1', all: '2' });
-    expect(listed(root)).toEqual(['far-other', 'far-mine']);
+    expect(listed(root)).toEqual(['far-other']);
     view.group = 'mine';
+    view.state = 'closed';
     const mine = draw();
     expect(listed(mine)).toEqual(['far-mine']);
-    mine.querySelector<HTMLButtonElement>('ul[data-group] > li > button')!.click();
+    mine.querySelector<HTMLAnchorElement>('[data-testid="pull-row-title"]')!.click();
     await flush();
     expect(calls).toContain('load-pr:far-mine');
     expect(view.selected).toBe('far-mine');
   });
   it('「我发起的」「全部」还没读到时不写数字、写明正在读取', () => {
-    const { draw, store } = setup();
+    const { draw, store, view } = setup();
+    view.selected = null;
     store.lists.all = null;
     const root = draw();
     expect(root.querySelector<HTMLElement>('[data-group="all"]')!.dataset['count']).toBe('');
@@ -2735,9 +2917,138 @@ describe('变更请求列表分三组（ADMIN-US-265 AC#2）', () => {
   });
   it('收件箱还没读到时「待我审核」不写数字、写明正在读取', () => {
     const { draw, view } = setup();
+    view.selected = null;
     view.group = 'review';
     const root = draw();
     expect(root.querySelector<HTMLElement>('[data-group="review"]')!.dataset['count']).toBe('');
     expect(root.textContent).toContain('正在读取待我审核的变更请求…');
+  });
+});
+
+describe('变更请求列表页（D-33，照 GitHub 的 /pulls）', () => {
+  const testid = (root: Element, id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+  const titles = (root: Element) =>
+    [...root.querySelectorAll<HTMLElement>('[data-testid="pull-row"]')].map(row => row.dataset['prId']);
+  /** 送审与选分支的对话框都挂在 document.body 上。 */
+  const part = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+  const list = (options: Parameters<typeof setup>[0] = {}) => {
+    const value = setup(options);
+    value.view.selected = null;
+    return value;
+  };
+
+  it('页头是标题与「新建变更请求」（有新建变更请求的权限才有），下面是搜索框与带表头的框：左边状态切换、右边三组', () => {
+    const root = list().draw();
+    expect(root.querySelector('h1')!.textContent).toBe('变更请求');
+    expect(testid(root, 'pulls-new')!.textContent).toBe('新建变更请求');
+    expect(testid(root, 'pulls-search')!.getAttribute('aria-label')).toBe('搜索变更请求');
+    const header = root.querySelector('section > header')!;
+    expect(
+      [...header.querySelectorAll<HTMLElement>('[data-testid="pulls-state"]')].map(node => node.textContent)
+    ).toEqual(['打开1', '已关闭0']);
+    expect(
+      [...header.querySelectorAll<HTMLElement>('[data-testid="change-request-group"]')].map(n => n.dataset['group'])
+    ).toEqual(['review', 'mine', 'all']);
+    // 一行：状态图标、标题链接、待审核 · 谁发起 · 哪条分支合并进主干
+    const row = testid(root, 'pull-row')!;
+    expect(row.dataset['status']).toBe('review');
+    expect(row.textContent).toContain('待审核·u1@example.test 发起·Task主干');
+    expect(testid(list({ permissions: ['read', 'comment'] }).draw(), 'pulls-new')).toBeNull();
+  });
+
+  it('搜索按标题筛选（大小写不敏感，在当前分组与状态里）；搜不到时写明；已关闭里没有时写明', () => {
+    const value = list();
+    value.snapshot.prs.push({ ...value.snapshot.prs[0], id: 'price', title: '调价 Price' });
+    value.view.query = 'price';
+    let root = value.draw();
+    expect(titles(root)).toEqual(['price']);
+    expect((testid(root, 'pulls-search') as HTMLInputElement).value).toBe('price');
+    value.view.query = '没有这条';
+    root = value.draw();
+    expect(titles(root)).toEqual([]);
+    expect(root.textContent).toContain('没有匹配的变更请求');
+    value.view.query = '';
+    value.view.state = 'closed';
+    expect(value.draw().textContent).toContain('没有已关闭的变更请求');
+  });
+
+  it('输入法组字期间不筛，组字结束再筛；每次输入都请求重绘', () => {
+    const redrawn: HTMLElement[] = [];
+    const value = setup({ redraw: root => redrawn.push(root) });
+    value.view.selected = null;
+    const control = testid(value.draw(), 'pulls-search') as HTMLInputElement;
+    control.value = 'ren';
+    control.dispatchEvent(Object.assign(new window.Event('input'), { isComposing: true }) as unknown as Event);
+    expect(value.view.query).toBe('');
+    control.dispatchEvent(new window.Event('compositionend') as unknown as Event);
+    expect(value.view.query).toBe('ren');
+    expect(titles(redrawn.at(-1)!)).toEqual(['pr']);
+  });
+
+  it('点标题打开详情（团队页窗口之外的先按标识读进来）；按着修饰键点时交给浏览器（新标签页打开），不在页面里切换', async () => {
+    const value = list();
+    const root = value.draw();
+    const link = testid(root, 'pull-row-title') as HTMLAnchorElement;
+    const modified = new window.MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true });
+    link.dispatchEvent(modified as unknown as Event);
+    expect(modified.defaultPrevented).toBe(false);
+    expect(value.view.selected).toBeNull();
+    const plain = new window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+    link.dispatchEvent(plain as unknown as Event);
+    expect(plain.defaultPrevented).toBe(true);
+    await flush();
+    expect(value.view.selected).toBe('pr');
+    expect(value.view.tab).toBe('conversation');
+    expect(value.calls).not.toContain('load-pr:pr');
+  });
+
+  it('「新建变更请求」：先选我名下能新建的分支，再打开送审对话框，送出去了打开新的那一条；没有可选的分支时写明并给出去分支页的入口', async () => {
+    const value = list({ status: 'closed', stages: stagesFor('review') });
+    testid(value.draw(), 'pulls-new')!.click();
+    await vi.waitFor(() => expect(part('new-request-dialog')).not.toBeNull());
+    const choice = part('new-request-branch')!;
+    expect(choice.dataset['branchId']).toBe('t');
+    expect(choice.dataset['mode']).toBe('submit');
+    expect(choice.textContent).toContain('Task');
+    choice.click();
+    await vi.waitFor(() => expect(part('submit-dialog')).not.toBeNull());
+    expect((part('submit-dialog-title') as HTMLInputElement).value).toBe('Task');
+    part('submit-dialog-confirm')!.click();
+    await vi.waitFor(() =>
+      expect(value.run).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'submit', taskId: 't', title: 'Task', expectedSource: 'source' }),
+        expect.any(String)
+      )
+    );
+    const created = (value.run.mock.calls[0]![0] as { id: string }).id;
+    await vi.waitFor(() => expect(value.view.selected).toBe(created));
+    // 分支上有审核中的变更请求：没有可选的分支，写明原因；「打开分支页」去分支页
+    const busy = list({ stages: stagesFor('review') });
+    testid(busy.draw(), 'pulls-new')!.click();
+    await vi.waitFor(() => expect(part('new-request-dialog')).not.toBeNull());
+    expect(part('new-request-branch')).toBeNull();
+    expect(part('new-request-dialog')!.textContent).toContain('你名下没有可以新建变更请求的分支');
+    [...part('new-request-dialog')!.querySelectorAll('button')]
+      .find(node => node.textContent === '打开分支页')!
+      .click();
+    await flush();
+    expect(busy.navigate).toHaveBeenCalledWith('/branches');
+    expect(part('new-request-dialog')).toBeNull();
+  });
+
+  it('地址指向团队页里没有的变更请求：按标识读一次，读到之前占位；读过仍然没有时写明找不到，给出回到列表的入口', async () => {
+    const value = setup();
+    value.view.selected = 'gone';
+    let root = value.draw();
+    expect(root.dataset['loading']).toBe('true');
+    await flush();
+    expect(value.calls).toEqual(['load-pr:gone']);
+    root = value.draw();
+    expect(root.dataset['testid']).toBe('pr-missing');
+    expect(root.textContent).toContain('找不到这条变更请求');
+    // 只读一次
+    expect(value.calls).toEqual(['load-pr:gone']);
+    testid(root, 'pr-missing-back')!.click();
+    expect(value.view.selected).toBeNull();
   });
 });

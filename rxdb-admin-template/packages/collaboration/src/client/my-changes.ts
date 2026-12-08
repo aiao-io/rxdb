@@ -21,6 +21,7 @@ import type { SyncActivity } from './activity-log.js';
 import { attentionCard } from './attention-card.js';
 import type { AttentionAction, AttentionItem } from './attention.js';
 import { unpushedDeviceOnly } from './branch-context.js';
+import { changeRequestPath, changeRequestsPath } from './change-request-path.js';
 import type { CollaborationController } from './controller.js';
 import {
   badge,
@@ -154,7 +155,7 @@ export interface MyChangesOptions {
   readonly mobile?: MobileSignal;
   /** 页底按钮旁条件主动作的挂载点（ADMIN-US-262 挂送审、请求合并与合并到主干）；不给时不渲染，返回卸载函数 */
   readonly mainActions?: (host: HTMLElement) => () => void;
-  /** 打开一条变更请求（历史页签里合并版本的「查看变更请求」）；不给时按地址导航到 `/changes/:id` */
+  /** 打开一条变更请求（历史页签里合并版本的「查看变更请求」）；不给时按地址导航到它的版本页签 `/pull/:id?tab=commits` */
   readonly openChangeRequest?: (prId: string) => void;
   /** 应用的翻译函数 */
   readonly translate?: Translate;
@@ -682,7 +683,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
       prId ? '查看该讨论' : '查看变更请求',
       () => {
         close();
-        options.navigate(workbenchPath(prId ? `changes/${prId}` : 'changes'));
+        options.navigate(prId ? changeRequestPath(prId) : changeRequestsPath());
       },
       false,
       { tone: 'ghost', icon: 'eye' }
@@ -1195,7 +1196,9 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     select: selectVersion,
     moreIncoming: () => void moreIncoming(),
     openChangeRequest: prId =>
-      options.openChangeRequest ? options.openChangeRequest(prId) : options.navigate(workbenchPath(`changes/${prId}`)),
+      options.openChangeRequest ?
+        options.openChangeRequest(prId)
+      : options.navigate(changeRequestPath(prId, 'commits')),
     unpushed: () => workbench.state.pushable,
     tail: [activityView(workbench.activity())]
   });

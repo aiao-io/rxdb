@@ -30,6 +30,7 @@ import {
   type AuditTone
 } from './audit-text.js';
 import type { AuditFeedFilter, AuditFeedView } from './audit-timeline.js';
+import { changeRequestPath } from './change-request-path.js';
 import type { CollaborationController } from './controller.js';
 import { lazyDetails, type Disclosures } from './disclosure.js';
 import {
@@ -974,7 +975,7 @@ function traceRow(row: TraceRow): HTMLElement {
   return line;
 }
 
-/** 卡片底部的两个链接：打开变更请求（`/changes/:id`）、在历史里查看这个主干版本；事件里没有记下的那个不给。 */
+/** 卡片底部的两个链接：打开变更请求（`/pull/:id`）、在历史里查看这个主干版本；事件里没有记下的那个不给。 */
 function traceLinks(facts: MergeFacts, view: EntryView): HTMLElement | null {
   const bar = element(
     'div',
@@ -983,7 +984,7 @@ function traceLinks(facts: MergeFacts, view: EntryView): HTMLElement | null {
   );
   bar.dataset['testid'] = 'audit-trace-links';
   if (facts.prId !== null) {
-    const request = link(tx('打开变更请求'), workbenchPath(`changes/${facts.prId}`), view);
+    const request = link(tx('打开变更请求'), changeRequestPath(facts.prId), view);
     request.dataset['testid'] = 'audit-trace-open-request';
     bar.append(request);
   }
@@ -999,7 +1000,7 @@ function traceLinks(facts: MergeFacts, view: EntryView): HTMLElement | null {
 function requestNode(facts: MergeFacts, view: EntryView): Node | null {
   if (facts.prId === null) return null;
   const title = requestTitleOf(facts, view);
-  return title === undefined ? null : link(userElement('span', title), workbenchPath(`changes/${facts.prId}`), view);
+  return title === undefined ? null : link(userElement('span', title), changeRequestPath(facts.prId), view);
 }
 /** 所依据的合并预览：谁在何时生成。 */
 function previewNode(summary: CandidateSummary, facts: MergeFacts, view: EntryView): Node {
@@ -1118,6 +1119,6 @@ function branchVersionsNode(facts: MergeFacts, view: EntryView): Node | null {
   }
   if (history.commits.length) node.append(list);
   if (history.hasEarlier)
-    node.append(link(tx('在变更请求里查看全部版本'), workbenchPath(`changes/${facts.prId}`), view));
+    node.append(link(tx('在变更请求里查看全部版本'), changeRequestPath(facts.prId, 'commits'), view));
   return node;
 }

@@ -2,7 +2,8 @@
  * 分支管理的数据来源与命令（ADMIN-US-253）：从控制器读本机记录、团队页与分支概览，合成分支页的行（`branch-list.ts`）；改名、归档、恢复与
  * 删除按行分两路——仅在此设备的分支只写本机记录（删除删平台分支），已登记的分支经控制器的命令队列发服务端命令（结果不确定时按
  * ADMIN-US-232 留待确认记录与「需要处理」条目，D-29 起不停用任何命令）。另交出「分支已在另一台设备删除」的需要处理条目与本机副本清理，
- * 以及分支页页头与主干一行要的几样：「新建分支」入口（同分支菜单）、「主干」一行此刻是不是当前所在、切到主干。
+ * 以及分支页页头与主干一行要的几样：「新建分支」入口（同分支菜单）、「主干」一行此刻是不是当前所在、切到主干；变更请求一列的「新建变更请求」
+ * （D-33）：判定现场随行交给 `branch-list.ts`，执行走 `new-request.ts` 的送审对话框与送审命令。
  *
  * @remarks
  * 只用控制器的公开入口，不改控制器的状态机：命令走 `run()`（串行队列、先查回执、幂等键），本机记录走 `tasks`，状态变化之后 `changed()`
@@ -21,9 +22,11 @@ import {
   type BranchRows,
   type LocalBranchFact
 } from './branch-list.js';
+import { changeRequestPath } from './change-request-path.js';
 import type { CollaborationController } from './controller.js';
 import { personName, shortId } from './format.js';
-import { sameSpace, workbenchPath } from './space-directory.js';
+import { newRequestFacts, newRequest as submitNewRequest } from './new-request.js';
+import { sameSpace } from './space-directory.js';
 import type { Context, TaskEntry } from './task-ledger.js';
 import { tx } from './translate.js';
 
@@ -79,6 +82,14 @@ export interface BranchesSource {
   changes(row: BranchRow): BranchChangesSource;
   /** 关联的变更请求页 */
   requestPath(row: BranchRow): string | null;
+  /**
+   * 新建变更请求（D-33，行上的 `newRequest` 不为 null 时）：打开送审对话框（无需审核时是请求合并）并送出，分支在确认之前有了新的版本时
+   * 重读之后再确认；此设备上这条分支还没推送的项数写进对话框，说明它们不纳入这次送审。
+   *
+   * @param row - 分支行
+   * @returns 送出去了、或另一个标签页先送审了（交回已有的那一条）时为变更请求标识；取消与失败（原因已提示）时为 null
+   */
+  newRequest(row: BranchRow): Promise<string | null>;
   /**
    * 团队分支（ADMIN-US-254 AC#3）：这一次会话里最近一次读到的时间（毫秒，不落盘）；从未读到过为 null。离线时分区据此写明读取时间
    */
@@ -167,6 +178,7 @@ export class BranchManagement implements BranchesSource {
       tasks: controller.snapshot?.tasks ?? registered.map(entry => rememberedTask(entry, user.id)),
       team: this.#team,
       prs: controller.snapshot?.prs ?? [],
+      newRequest: newRequestFacts(controller),
       overview: this.#overview,
       unpushed: new Map(registered.map(entry => [entry.context.taskId, entry.unpushed])),
       fetched: new Set(registered.map(entry => entry.context.taskId)),
@@ -297,7 +309,12 @@ export class BranchManagement implements BranchesSource {
   }
 
   requestPath(row: BranchRow): string | null {
-    return row.request ? workbenchPath(`changes/${row.request.id}`) : null;
+    return row.request ? changeRequestPath(row.request.id) : null;
+  }
+
+  async newRequest(row: BranchRow): Promise<string | null> {
+    const outcome = await submitNewRequest(this.#controller, row.id, { unpushed: row.unpushed });
+    return outcome.kind === 'submitted' || outcome.kind === 'exists' ? outcome.prId : null;
   }
 
   teamReadAt(): number | null {

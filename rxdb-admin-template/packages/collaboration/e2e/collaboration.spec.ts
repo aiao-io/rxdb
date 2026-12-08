@@ -45,6 +45,7 @@ import {
   notificationPanel,
   openBranch,
   openPr,
+  openPrTab,
   openVersion,
   openView,
   presence,
@@ -149,9 +150,9 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   // 退回修改不让预览过期：仍是送审时生成的那一份，不再手动生成（重新生成会换掉审核者看过的预览）
   await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
   await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
-  // 一屏（ADMIN-US-263）：没有页签，清单、改动与讨论同屏，版本与历史合并预览收在可展开区里
-  await expect(page.locator('.collaboration [role="tablist"]')).toHaveCount(0);
-  for (const testid of ['merge-checklist', 'pr-changes', 'pr-discussions', 'pr-history'])
+  // 三个页签（D-33，接替 ADMIN-US-263 的一屏）：对话里是合并条件清单与讨论，改动与版本各在自己的页签
+  await expect(page.getByTestId('pr-tab')).toHaveCount(3);
+  for (const testid of ['merge-checklist', 'pr-discussions'])
     await expect(page.getByTestId(testid), testid).toBeVisible();
 
   // 合并入口按未解除的退回修改停用、保留焦点并写明原因（ADMIN-US-262 AC#4），不再点了才由服务端拒绝
@@ -345,6 +346,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expect(page.getByTestId('preview-refresh')).toHaveCount(0);
   expect(candidateRequests).toHaveLength(2);
   expect(candidateRequests[1]).toBe(candidateRequests[0]);
+  await openPrTab(page, 'files');
   const changes = page.getByTestId('pr-changes');
   await expect(changes).toContainText('工作站');
   await expect(changes).toContainText('安装系统');
@@ -1193,7 +1195,7 @@ test('Realtime 断开期间页面照常可用，恢复后按修订号补齐变�
   await expect(
     page.locator('section').filter({ has: page.getByRole('heading', { name: '成员与权限', exact: true }) })
   ).toContainText(fixture.reviewer.email);
-  // 菜单打开的是变更请求列表（地址 /changes），再选中这条变更请求
+  // 菜单打开的是变更请求列表（地址 /pulls），再打开这条变更请求（/pull/:id）
   await openView(page, '变更请求');
   await openPr(page, 'gap · 待审核');
   // 断开：掉线时页面按修订号补齐一次（读一次工作区行），等这次读取结束再让别人发评论
@@ -1213,11 +1215,10 @@ test('Realtime 断开期间页面照常可用，恢复后按修订号补齐变�
     required: false,
     mentions: []
   });
-  // 断线期间没有通知可收：页面停在断开前的版本，界面照常可用（展开、收起版本与历史合并预览不报错）
+  // 断线期间没有通知可收：页面停在断开前的版本，界面照常可用（切到版本页签再切回对话不报错）
   const missed = page.getByText('断线期间的评论', { exact: true });
-  const history = page.getByTestId('pr-history').locator(':scope > summary');
-  await history.click();
-  await history.click();
+  await openPrTab(page, 'commits');
+  await openPrTab(page, 'conversation');
   await expect(missed).toHaveCount(0);
   blocked = false;
   // 频道重连成功后按修订号补齐：工作区行的修订号比手里的新，整页重读，漏掉的评论出现，不需要手动刷新

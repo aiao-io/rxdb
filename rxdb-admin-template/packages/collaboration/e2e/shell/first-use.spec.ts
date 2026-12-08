@@ -66,13 +66,13 @@ async function tabTo(page: Page, target: Locator, name: string, limit = 60) {
 }
 
 test(
-  '还不是成员（AC#1）：站点根、旧地址 /collaboration 与 /changes 到同一张「还不是成员」页，写明这里是成员共享的工作台、需要管理员邀请；不显示工作台数据；粘贴邀请链接、只用键盘加入后进入工作台，没有成为管理员',
+  '还不是成员（AC#1）：站点根、旧地址 /collaboration 与 /pulls 到同一张「还不是成员」页，写明这里是成员共享的工作台、需要管理员邀请；不显示工作台数据；粘贴邀请链接、只用键盘加入后进入工作台，没有成为管理员',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await roleFixture(page.request, 1);
     const [guest] = fixture.extra;
     await login(page, guest!);
-    for (const path of ['/', '/collaboration', '/changes']) {
+    for (const path of ['/', '/collaboration', '/pulls']) {
       await page.goto(path);
       await expect(page.getByTestId('space-unavailable')).toHaveAttribute(
         'data-reason',

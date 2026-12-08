@@ -7,9 +7,9 @@
  * 可聚焦，`aria-disabled` 并经 `aria-describedby` 读出原因与下一步（停用原因表的文案），原因码记在 `data-disabled-reason`。
  */
 import type { MainActionKind } from '../submission.js';
+import { changeRequestPath } from './change-request-path.js';
 import { element } from './elements.js';
 import { icon, type IconName } from './icons.js';
-import { workbenchPath } from './space-directory.js';
 import type { SubmitOutcome } from './submit-command.js';
 import type { SyncDisabledReason } from './sync-reasons.js';
 import type { SyncMainAction, SyncWorkbench } from './sync-workbench.js';
@@ -52,9 +52,6 @@ export interface MainActionOptions extends MainActionHost {
 
 let sequence = 0;
 
-/** 变更请求页的地址。 */
-const changePath = (prId: string) => workbenchPath(`changes/${prId}`);
-
 /**
  * 执行主动作：查看变更请求直接打开它；送审类与合并到主干打开送审对话框（内核的 {@link SyncWorkbench.submit}），送出去了或分支已有
  * 审核中的那一条时打开它；合并到主干成功（结果提示写明已合并，ADMIN-US-262 步骤四）与没有送出时停在原地。停用或没有主动作时什么都
@@ -71,11 +68,11 @@ export async function runMainAction(
 ): Promise<void> {
   if (!main || main.disabledReason) return;
   if (main.action === 'view-change-request') {
-    if (main.prId) navigate(changePath(main.prId));
+    if (main.prId) navigate(changeRequestPath(main.prId));
     return;
   }
   const outcome = await submit();
-  if (outcome.kind === 'submitted' || outcome.kind === 'exists') navigate(changePath(outcome.prId));
+  if (outcome.kind === 'submitted' || outcome.kind === 'exists') navigate(changeRequestPath(outcome.prId));
 }
 
 /**

@@ -10,10 +10,14 @@
  *
  * 团队分支（ADMIN-US-254）：同事名下已推送、审核中的分支进「团队分支」分区，只读，带所有者与待接收的移交；同事的已归档、已合并、已被接替的
  * 分支只在「已归档」分区切到「全部成员」时列出。待接收的移交在行上标出：我发起、待对方接收的为 `outgoing`，待我接收的为 `incoming`。
+ *
+ * 新建变更请求（D-33，照 GitHub 的 New pull request）：「我的分支」里已登记、已推送的行带 `newRequest`——模式（送审，无需审核时请求合并）、
+ * 升级前未送审的那一条与停用原因，判定与「我的修改」页、分支菜单的主动作同一张表（`new-request.ts` 的 `newRequestOf()`）；其余的行没有。
  */
 import type { Member, PullRequest, Task } from '../model.js';
 import type { BranchOverview } from '../reader.js';
 import { previousOwnerOf, transferState } from '../transfer.js';
+import { newRequestOf, type NewRequestEntry, type NewRequestFacts } from './new-request.js';
 import { tx } from './translate.js';
 
 /** 一行的状态（`branch-row` 的 `data-branch-state`）：沿用芯片的取值，新增 `archived`。 */
@@ -64,6 +68,12 @@ export interface BranchRow {
   readonly request: BranchOverview['request'];
   /** 名下有升级前遗留、未送审的变更请求（关联的变更请求一列写明「未送审」） */
   readonly unsubmitted: boolean;
+  /**
+   * 「新建变更请求」入口（D-33，照 GitHub 的 New pull request，放在变更请求一列）：只有「我的分支」里已登记、已推送的行按
+   * {@link newRequestOf} 现算；仅在此设备的分支、团队分支，以及已归档、已合并、已被接替的行没有（null），有审核中的变更请求时同样没有
+   * （那一列写它的状态）。没有推送过版本、离线时入口保留、停用，`blocked` 写明原因与出路
+   */
+  readonly newRequest: NewRequestEntry | null;
   /** 状态修订号（服务端命令的 `expectedRevision`）；仅在此设备的为 0 */
   readonly revision: number;
   /** 所有者（`data-owner-id`）：仅在此设备的是我 */
@@ -107,6 +117,8 @@ export interface BranchListFacts {
   readonly team: readonly Task[] | null;
   /** 团队页里的变更请求（判定审核中、已合并与进行中的变更请求） */
   readonly prs: readonly Pick<PullRequest, 'id' | 'taskId' | 'status'>[];
+  /** 「新建变更请求」要的现场（`newRequestFacts()`）；还没有团队页、没有登录时为 null，行上都没有这个入口 */
+  readonly newRequest: NewRequestFacts | null;
   /** 已登记分支的概览（`admin_branch_overview`） */
   readonly overview: ReadonlyMap<string, BranchOverview>;
   /** 已登记分支在此设备上的未推送项数（本机记录；离开时记下的数） */
@@ -215,6 +227,7 @@ function localRow(entry: LocalBranchFact, facts: BranchListFacts): BranchRow {
     pushedAt: null,
     request: null,
     unsubmitted: false,
+    newRequest: null,
     revision: 0,
     ownerId: facts.userId,
     transferPending: null,
@@ -251,6 +264,14 @@ function transferEntries(task: Task, state: BranchRowState, facts: BranchListFac
   return actions.map(action => ({ action, blocked: facts.online ? null : branchBlocks.offline }));
 }
 
+/**
+ * 「新建变更请求」入口（D-33）：只有「我的分支」里已推送的行（状态 `pushed`）才现算；审核中、已合并、已被接替与已归档的行没有，
+ * 仅在此设备的分支与团队分支不经这里。没有团队页或没有登录（`facts.newRequest` 为 null）时没有。
+ */
+function newRequestEntry(task: Task, state: BranchRowState, facts: BranchListFacts): NewRequestEntry | null {
+  return state === 'pushed' && facts.newRequest ? newRequestOf(task, facts.newRequest) : null;
+}
+
 function registeredRow(task: Task, facts: BranchListFacts): BranchRow {
   const state = registeredState(task, facts.prs);
   const own = facts.prs.filter(pr => pr.taskId === task.id);
@@ -271,6 +292,7 @@ function registeredRow(task: Task, facts: BranchListFacts): BranchRow {
     pushedAt: overview?.pushedAt ?? null,
     request: overview?.request ?? null,
     unsubmitted,
+    newRequest: newRequestEntry(task, state, facts),
     revision: task.stateRevision,
     ownerId: task.ownerId,
     transferPending: pendingOf(task, facts).pending,
@@ -306,6 +328,7 @@ function teamRow(task: Task, facts: BranchListFacts): BranchRow {
     pushedAt: overview?.pushedAt ?? null,
     request: overview?.request ?? null,
     unsubmitted: facts.prs.some(pr => pr.taskId === task.id && pr.status === 'draft'),
+    newRequest: null,
     revision: task.stateRevision,
     ownerId: task.ownerId,
     transferPending: pending,

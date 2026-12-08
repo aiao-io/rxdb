@@ -1082,9 +1082,9 @@ test(
     // 变更请求：标题链到变更请求页
     const request = traceRow(merged, 'request').getByRole('link');
     await expect(request).toHaveText(baseline.pr.title);
-    await expect(request).toHaveAttribute('href', `/changes/${prId}`);
+    await expect(request).toHaveAttribute('href', `/pull/${prId}`);
     // 卡片底部两个链接：打开变更请求、在历史里查看这个主干版本
-    await expect(traceOf(merged).getByTestId('audit-trace-open-request')).toHaveAttribute('href', `/changes/${prId}`);
+    await expect(traceOf(merged).getByTestId('audit-trace-open-request')).toHaveAttribute('href', `/pull/${prId}`);
     await expect(traceOf(merged).getByTestId('audit-trace-open-version')).toHaveAttribute(
       'href',
       new RegExp(`version=${after.head}$`)

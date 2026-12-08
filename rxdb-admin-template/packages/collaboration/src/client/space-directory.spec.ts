@@ -63,8 +63,8 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'dashboard',
       'search',
       'my-changes',
-      'changes',
-      'changes/:id',
+      'pulls',
+      'pull/:id',
       'branches',
       'history',
       'audit',
@@ -80,8 +80,8 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'dashboard',
       'search',
       'my-changes',
-      'changes',
-      'changes/:id',
+      'pulls',
+      'pull/:id',
       // 分支页（ADMIN-US-253）与备份页（ADMIN-US-268）已交付：清单里的段都已交付
       'branches',
       'history',
@@ -93,11 +93,19 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'usage'
     ]);
     expect(spaceRoutes.filter(route => route.path.includes(':')).every(route => route.menu === null)).toBe(true);
-    // 通知分区并进顶栏铃铛（ADMIN-US-265）：侧栏少一项，旧地址由三端路由按下线清单转到变更请求页
-    expect(retiredSpaceRoutes).toEqual([{ path: 'notifications', redirect: '/changes' }]);
+    // 通知分区并进顶栏铃铛（ADMIN-US-265）：侧栏少一项，旧地址由三端路由按下线清单转到变更请求列表（D-33 起是 /pulls）
+    expect(retiredSpaceRoutes).toEqual([{ path: 'notifications', redirect: '/pulls' }]);
     expect(spaceRouteOf('/notifications')).toEqual({
-      location: { section: 'changes', changeId: null },
-      redirect: '/changes'
+      location: { section: 'pulls', changeId: null },
+      redirect: '/pulls'
+    });
+    // 变更请求照 GitHub 的拉取请求（D-33）：列表 /pulls 的菜单项也认详情 /pull/:id，侧栏、面包屑与外壳页签在详情页上仍是「变更请求」
+    expect(spaceRoutes.find(route => route.path === 'pulls')?.menu).toEqual({
+      key: 'space-changes',
+      label: '变更请求',
+      icon: 'git-pull-request',
+      group: 'collaboration',
+      aliases: ['pull']
     });
     // 信息架构的「协作：变更请求、分支、审计」：历史并进「我的修改」页的历史页签（2026-12-08，照 GitHub Desktop），history 这一段
     // 没有菜单项，旧地址换到历史页签；审计是单独一页（ADMIN-US-259）
@@ -134,8 +142,8 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       dashboard: 'browse',
       search: 'browse',
       'my-changes': 'browse',
-      changes: 'browse-changes',
-      'changes/:id': 'browse-changes',
+      pulls: 'browse-changes',
+      'pull/:id': 'browse-changes',
       branches: 'browse',
       history: 'browse',
       audit: 'browse',
@@ -151,14 +159,15 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
 
   it('工作台地址在站点根下', () => {
     expect(workbenchPath()).toBe('/entities');
-    expect(workbenchPath('changes/pr-1')).toBe('/changes/pr-1');
+    expect(workbenchPath('pull/pr-1')).toBe('/pull/pr-1');
   });
 
   it('工作台地址：站点根与清单里的段（含未交付的段）；本机数据、登录页与旧地址不是', () => {
     for (const path of [
       '/',
       '/entities/assets/Asset',
-      '/changes/pr-1',
+      '/pulls',
+      '/pull/pr-1',
       '/history',
       '/members',
       '/my-changes',
@@ -179,8 +188,8 @@ describe('旧地址的重定向（ADMIN-US-237 AC#6）', () => {
     expect(legacyWorkbenchPath('/s')).toBe('/');
     expect(legacyWorkbenchPath('/s/')).toBe('/');
     expect(legacyWorkbenchPath(`/s/${encodeSpaceId(alpha)}`)).toBe('/');
-    expect(legacyWorkbenchPath(`/s/${encodeSpaceId(alpha)}/changes`)).toBe('/changes');
-    expect(legacyWorkbenchPath(`/s/${encodeSpaceId(alpha)}/changes/pr-1`)).toBe('/changes/pr-1');
+    expect(legacyWorkbenchPath(`/s/${encodeSpaceId(alpha)}/pulls`)).toBe('/pulls');
+    expect(legacyWorkbenchPath(`/s/${encodeSpaceId(alpha)}/pull/pr-1`)).toBe('/pull/pr-1');
     expect(legacyWorkbenchPath(`/s/${encodeSpaceId(alpha)}/entities/assets/Asset/`)).toBe('/entities/assets/Asset');
     expect(legacyWorkbenchPath('/s/not-a-space/history')).toBe('/history');
   });
@@ -194,15 +203,24 @@ describe('旧地址的重定向（ADMIN-US-237 AC#6）', () => {
   });
 
   it('不是旧地址时为 null', () => {
-    for (const path of ['/', '/changes', '/locale', '/localhost', '/search', '/session', '/collaboration-api/config'])
+    for (const path of ['/', '/pulls', '/locale', '/localhost', '/search', '/session', '/collaboration-api/config'])
       expect(legacyWorkbenchPath(path)).toBeNull();
   });
 });
 
 describe('三端共用的地址解析', () => {
   it('段对应分区与变更请求；站点根按第一段；不在清单里或页面未交付的段改去第一段', () => {
-    expect(spaceRouteOf('/changes/pr-1')).toEqual({
-      location: { section: 'changes', changeId: 'pr-1' },
+    expect(spaceRouteOf('/pull/pr-1')).toEqual({
+      location: { section: 'pulls', changeId: 'pr-1' },
+      redirect: null
+    });
+    // 列表与详情的查询（状态、分组、页签与讨论）不是位置：只交给读查询的页面
+    expect(spaceRouteOf('/pulls', [], '?state=closed&group=mine')).toEqual({
+      location: { section: 'pulls', changeId: null },
+      redirect: null
+    });
+    expect(spaceRouteOf('/pull/pr-1', [], '?tab=files')).toEqual({
+      location: { section: 'pulls', changeId: 'pr-1' },
       redirect: null
     });
     expect(spaceRouteOf('/members').location.section).toBe('members');
@@ -217,7 +235,10 @@ describe('三端共用的地址解析', () => {
     });
     expect(spaceRouteOf('/')).toEqual({ location: { section: 'entities', changeId: null }, redirect: null });
     expect(spaceRouteOf('/retired').redirect).toBe('/entities');
-    expect(spaceRouteOf('/changes/a/b').redirect).toBe('/entities');
+    expect(spaceRouteOf('/pull/a/b').redirect).toBe('/entities');
+    // 改名之前的 /changes 不在清单里（产品没上线，不留旧地址）：同不认识的段，改去第一段
+    expect(spaceRouteOf('/changes').redirect).toBe('/entities');
+    expect(spaceRouteOf('/changes/pr-1').redirect).toBe('/entities');
     // 分支页已交付（ADMIN-US-253）：不再改去第一段
     expect(spaceRouteOf('/branches')).toEqual({ location: { section: 'branches', changeId: null }, redirect: null });
     // 审计页已交付（ADMIN-US-259）：不再改去第一段
@@ -239,7 +260,7 @@ describe('换账号时关掉工作台页签（ADMIN-US-237 AC#9）', () => {
   it('关掉站点根、清单里的段与旧地址的页签（固定的先取消固定；已下线的本机数据子树也是旧地址，ADMIN-US-267），登录页的页签不动', () => {
     const state = {
       tabs: [
-        { key: 'a', url: '/changes/p1?tab=checks', pinned: false },
+        { key: 'a', url: '/pull/p1?tab=files', pinned: false },
         { key: 'b', url: '/local/entities/assets/Asset', pinned: false },
         { key: 'c', url: '/entities/assets/Asset?filter=x', pinned: true },
         { key: 'd', url: '/', pinned: false },
@@ -362,7 +383,7 @@ describe('路由的门（ADMIN-US-242 AC#3、AC#4）', () => {
       reason: 'grants-unknown',
       requiredRoles: []
     });
-    for (const path of ['/my-changes', '/changes', '/changes/pr-1', '/history'])
+    for (const path of ['/my-changes', '/pulls', '/pull/pr-1', '/history'])
       expect(spaceRouteGate(path, access(null), noSpaceAccess), path).toMatchObject({ open: true, notice: true });
     for (const path of ['/', '/entities', '/entities/assets/Thing'])
       expect(spaceRouteGate(path, access(null), noSpaceAccess), path).toMatchObject({ open: true, notice: false });

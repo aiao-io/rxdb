@@ -129,7 +129,7 @@ describe('类别登记表的去向（ADMIN-US-265 技术笔记「去向的规则
       if (target.kind !== 'navigate') return expect(['detail', 'stay']).toContain(target.kind);
       const segment = target.path.split(/[/?]/)[1];
       const keys: Record<string, SpaceFeatureKey> = {
-        changes: 'browse-changes',
+        pull: 'browse-changes',
         protection: 'protection',
         usage: 'usage',
         invitations: 'invitations'
@@ -150,7 +150,7 @@ describe('类别登记表的去向（ADMIN-US-265 技术笔记「去向的规则
     });
     expect(noticeDestination({ feature: featureOf(rolePresets.viewer) }, sample('mentioned'))).toEqual({
       kind: 'navigate',
-      path: '/changes/pr-1?thread=th-1'
+      path: '/pull/pr-1?thread=th-1'
     });
     expect(noticeDestination({ feature: featureOf(rolePresets.viewer) }, sample('branch-transfer-offered'))).toEqual({
       kind: 'stay'
@@ -207,7 +207,7 @@ describe('顶栏通知铃铛（ADMIN-US-265 AC#1、AC#7）', () => {
     view.q<HTMLButtonElement>('[data-notice-id="m"]')!.click();
     await settle();
     expect(controller.run).toHaveBeenCalledWith({ type: 'read_notice', id: 'm' });
-    expect(view.navigate).toHaveBeenCalledWith('/changes/pr-1?thread=th-1');
+    expect(view.navigate).toHaveBeenCalledWith('/pull/pr-1?thread=th-1');
     expect(view.q('[data-testid="notification-panel"]')).toBeNull();
     expect(view.q('[data-testid="notification-live"]')!.textContent).toBe('1 条未读通知');
   });
@@ -231,7 +231,7 @@ describe('顶栏通知铃铛（ADMIN-US-265 AC#1、AC#7）', () => {
     view.q<HTMLButtonElement>('[data-notice-id="m"]')!.click();
     await settle();
     expect(controller.run).not.toHaveBeenCalled();
-    expect(view.navigate).toHaveBeenCalledWith('/changes/pr-1?thread=th-1');
+    expect(view.navigate).toHaveBeenCalledWith('/pull/pr-1?thread=th-1');
   });
   it('离线冷启动（没有团队页）：铃铛不显示数字，面板写明联网后显示通知', () => {
     const view = mount(stub([], { snapshot: null }));
@@ -251,7 +251,7 @@ describe('顶栏通知铃铛（ADMIN-US-265 AC#1、AC#7）', () => {
     expect(rows[1].textContent).toContain('改价格');
     expect(view.q('[data-testid="notification-panel"]')!.textContent).toContain('读取于');
     rows[1].click();
-    expect(view.navigate).toHaveBeenCalledWith('/changes/pr-1');
+    expect(view.navigate).toHaveBeenCalledWith('/pull/pr-1');
   });
   it('卸载后不再随控制器重绘', () => {
     const controller = stub([sample('mentioned', 'm')]);

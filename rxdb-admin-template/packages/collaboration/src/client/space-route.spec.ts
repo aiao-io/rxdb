@@ -4,12 +4,17 @@ import { SpaceRouteBridge } from './space-route.js';
 describe('地址与协作界面之间的桥（ADMIN-US-237）', () => {
   it('按站点根下的地址给出位置；地址变了才通知，同一个位置不重复通知；导航交给应用的路由', () => {
     const go = vi.fn();
-    const bridge = new SpaceRouteBridge('/changes/p1', go);
-    expect(bridge.current()).toEqual({ section: 'changes', changeId: 'p1', search: '' });
+    const bridge = new SpaceRouteBridge('/pull/p1', go);
+    expect(bridge.current()).toEqual({ section: 'pulls', changeId: 'p1', search: '' });
     const listener = vi.fn();
     bridge.subscribe(listener);
-    bridge.follow('/changes/p1');
+    bridge.follow('/pull/p1');
     expect(listener).not.toHaveBeenCalled();
+    // 详情的页签写在查询里（D-33）：换页签也通知，变更请求不变
+    bridge.follow('/pull/p1?tab=files');
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(bridge.current()).toEqual({ section: 'pulls', changeId: 'p1', search: '?tab=files' });
+    listener.mockClear();
     bridge.follow('/branches');
     expect(listener).toHaveBeenCalledTimes(1);
     expect(bridge.current().section).toBe('branches');
@@ -19,7 +24,7 @@ describe('地址与协作界面之间的桥（ADMIN-US-237）', () => {
 
   it('旧的历史页地址（2026-12-08 并进「我的修改」页）：替换成历史页签并带上要定位的版本，不通知；分支改动页（view=changes）仍落在 history 这一段', () => {
     const go = vi.fn();
-    const bridge = new SpaceRouteBridge('/changes', go);
+    const bridge = new SpaceRouteBridge('/pulls', go);
     const listener = vi.fn();
     bridge.subscribe(listener);
     bridge.follow('/history');

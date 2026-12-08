@@ -15,6 +15,7 @@ import {
   logout,
   mergedElsewhere,
   openPr,
+  openPrTab,
   pushedElsewhere,
   state,
   t,
@@ -117,9 +118,10 @@ async function values(page: Page, id: string, name: string) {
   const cells = diffRecord(page, id).locator(`[data-testid="diff-field"][data-field="${name}"] td`);
   return [await cells.nth(1).textContent(), await cells.nth(2).textContent()];
 }
-/** 打开变更请求（改动区块与清单同屏，ADMIN-US-263）。 */
+/** 打开变更请求的改动页签（D-33：冲突处理与差异表在改动页签，合并条件清单在对话页签）。 */
 async function openChanges(page: Page, title: string) {
   await openPr(page, new RegExp(`^${title} · `));
+  await openPrTab(page, 'files');
 }
 /** 打开冲突处理（或只读的查看冲突），交回对话框。 */
 async function openConflicts(page: Page) {
@@ -138,6 +140,19 @@ const confirmIssues = (page: Page, conflicts: number, checks: number) =>
     .filter({ has: page.locator(`#merge-condition-checks[data-state="${checks ? 'unmet' : 'met'}"]`) })
     .filter({ hasText: conflicts ? t('还有 {v0} 处未解决的冲突', { v0: conflicts }) : t('没有未解决的冲突') })
     .filter({ hasText: checks ? t('{v0} 项检查未通过', { v0: checks }) : t('检查全部通过') });
+/**
+ * 到对话页签核对合并条件清单上冲突与检查两项，核对完回到改动页签（`stay` 为真时留在对话页签）。
+ */
+async function expectIssues(
+  page: Page,
+  conflicts: number,
+  checks: number,
+  options: { timeout?: number; stay?: boolean } = {}
+) {
+  await openPrTab(page, 'conversation');
+  await expect(confirmIssues(page, conflicts, checks)).toBeVisible({ timeout: options.timeout });
+  if (!options.stay) await openPrTab(page, 'files');
+}
 /** 英文界面里残留的中文：去掉用户录入的数据之后，文本里剩下的汉字片段。 */
 const untranslated = (text: string, data: readonly string[]) =>
   data.reduce((rest, value) => rest.split(value).join(' '), text).match(/[㐀-鿿]+/g) ?? [];
@@ -231,7 +246,7 @@ test(
     for (const hidden of [pc, 'purchasePrice', 'categoryId', '{', '"']) expect(text, hidden).not.toContain(hidden);
     await confirm.click();
     await expect(dialog).toHaveCount(0);
-    await expect(confirmIssues(page, 0, 0)).toBeVisible();
+    await expectIssues(page, 0, 0);
     await expect(diff(page)).toBeVisible({ timeout: 20_000 });
     expect(await values(page, pc, 'status')).toEqual(['闲置', '维修中']);
     expect(await values(page, pc, 'purchasePrice')).toEqual(['200', '180']);
@@ -282,7 +297,7 @@ test(
     await item(dialog, key(5)).getByTestId('conflict-use-source').check();
     await dialog.getByTestId('conflict-confirm').click();
     await expect(dialog).toHaveCount(0);
-    await expect(confirmIssues(page, 0, 0)).toBeVisible();
+    await expectIssues(page, 0, 0);
     await expect(diff(page)).toBeVisible({ timeout: 20_000 });
     // 与主干相比只有用了分支取值的 3 条不同
     await expect(diff(page).getByTestId('diff-record')).toHaveCount(3);
@@ -362,7 +377,7 @@ test(
     await created.getByTestId('conflict-use-source').check();
     await dialog.getByTestId('conflict-confirm').click();
     await expect(dialog).toHaveCount(0);
-    await expect(confirmIssues(page, 0, 0)).toBeVisible();
+    await expectIssues(page, 0, 0);
     await expect(diff(page)).toBeVisible({ timeout: 20_000 });
     await expect(diffRecord(page, printer)).toHaveAttribute('data-change-kind', 'insert');
     await expect(diffRecord(page, old)).toHaveCount(0);
@@ -610,7 +625,7 @@ test(
     await tabTo(page, dialog.getByTestId('conflict-confirm'));
     await page.keyboard.press('Enter');
     await expect(dialog).toHaveCount(0);
-    await expect(confirmIssues(page, 0, 0)).toBeVisible();
+    await expectIssues(page, 0, 0);
     await expect(diff(page)).toBeVisible({ timeout: 20_000 });
     expect(await values(page, pc, 'status')).toEqual(['闲置', '维修中']);
     expect(await values(page, pc, 'purchasePrice')).toEqual(['200', '120']);
@@ -652,7 +667,7 @@ test(
     await at.getByTestId('conflict-custom-input').fill('重名类');
     await dialog.getByTestId('conflict-confirm').click();
     await expect(dialog).toHaveCount(0);
-    await expect(confirmIssues(page, 0, 1)).toBeVisible({ timeout: 20_000 });
+    await expectIssues(page, 0, 1, { timeout: 20_000, stay: true });
 
     // 检查项落在这处冲突选择上：写明重名、出路是重新处理这处冲突，并有定位与重新处理两个动作
     const check = page
@@ -676,7 +691,7 @@ test(
     await at.getByTestId('conflict-custom-input').fill('不重名的新名称');
     await dialog.getByTestId('conflict-confirm').click();
     await expect(dialog).toHaveCount(0);
-    await expect(confirmIssues(page, 0, 0)).toBeVisible({ timeout: 20_000 });
+    await expectIssues(page, 0, 0, { timeout: 20_000 });
     expect(await values(page, renamed, 'name')).toEqual(['主干改名', '不重名的新名称']);
   }
 );

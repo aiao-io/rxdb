@@ -1,10 +1,18 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CollaborationError, type Notice, type PullRequest, type Task } from '../model.js';
+import { stagesFor } from '../protection.js';
 import type { BranchOverview } from '../reader.js';
 import { BranchManagement, deletedItems, transferredItems, transferredNotices } from './branch-management.js';
 import type { CollaborationController } from './controller.js';
+import { confirmSubmit } from './submit-dialog.js';
 import { TaskLedger, type TaskEntry } from './task-ledger.js';
 import { memoryStorage } from './team.testing.js';
+
+// 新建变更请求要打开送审对话框（原生 dialog）：换成替身，单测里直接给出确认的结果
+vi.mock('./submit-dialog.js', async importOriginal => ({
+  ...(await importOriginal<typeof import('./submit-dialog.js')>()),
+  confirmSubmit: vi.fn()
+}));
 
 const user = { id: 'user-me', email: 'me@example.test', verified: true };
 const workspace = { teamId: 'team', appId: 'app' };
@@ -62,12 +70,17 @@ function controllerWith(
     team?: Task[];
     /** 持有成员管理权、没有编辑权 */
     manager?: boolean;
+    /** 主干保护的阶段：缺省是需要审核（送审）；空表示无需审核（请求合并） */
+    stages?: ReturnType<typeof stagesFor>;
   } = {}
 ) {
   const ledger = new TaskLedger(memoryStorage());
   for (const item of options.entries ?? []) ledger.write(item.context, () => item);
   const events = new EventTarget();
-  const run = vi.fn(async (command: Record<string, unknown>) => ({ ok: true, type: command['type'] }));
+  const run = vi.fn(async (command: Record<string, unknown>): Promise<Record<string, unknown>> => ({
+    ok: true,
+    type: command['type']
+  }));
   const changed = vi.fn(() => void events.dispatchEvent(new Event('change')));
   const tasks = {
     ledger,
@@ -88,13 +101,26 @@ function controllerWith(
     user,
     workspace,
     online: options.online ?? true,
-    snapshot: options.tasks === null ? null : { head: 'm1', tasks: options.tasks ?? [], prs: options.prs ?? [] },
+    snapshot:
+      options.tasks === null ?
+        null
+      : {
+          head: 'm1',
+          tasks: options.tasks ?? [],
+          prs: options.prs ?? [],
+          policy: { stages: options.stages ?? stagesFor('review') }
+        },
     task: options.current ? { context: contextOf(options.current), nameSource: 'user', name: options.current } : null,
     tasks,
     reader: { branchOverview, branches: vi.fn(async () => ({ tasks: options.team ?? [], earlier: false })) },
     grants: () => ({ status: 'known' as const, permissions: options.manager ? ['read', 'manage'] : ['read', 'edit'] }),
     run,
     changed,
+    notify: vi.fn(),
+    schema: vi.fn(() => undefined),
+    refresh: vi.fn(async () => undefined),
+    failure: vi.fn(async () => undefined),
+    pendingRequests: () => [],
     feature: () => ({ state: options.granted === false ? 'hidden' : 'available' }),
     renameBranch: vi.fn(async () => undefined),
     refreshTask: vi.fn(async () => undefined),
@@ -268,7 +294,7 @@ describe('分支管理的数据来源（ADMIN-US-253）', () => {
     const b = management.rows().mine[0]!;
     await management.switchTo(b);
     expect(controller.switchBranch).toHaveBeenCalledWith('b', 7);
-    expect(management.requestPath(b)).toBe('/changes/pr-b');
+    expect(management.requestPath(b)).toBe('/pull/pr-b');
   });
 
   it('查看改动的只读面板：我自己的已登记分支取团队页里的分支，同事的分支取这一次会话读到的团队分支；两处都没有时抛出', async () => {
@@ -406,5 +432,73 @@ describe('分支管理的数据来源（ADMIN-US-253）', () => {
     expect(controller.switchBranch).toHaveBeenLastCalledWith(null);
     expect(controller.tasks.removeLocal).toHaveBeenCalledWith(contextOf('b'));
     await expect(management.attend('b', 'move')).rejects.toMatchObject({ code: 'invalid' });
+  });
+});
+
+describe('新建变更请求（D-33，分支页变更请求一列的入口）', () => {
+  const registered = { entries: [entry('b', { registered: true, unpushed: 2 })], tasks: [task('b')] };
+  const entryOf = (management: BranchManagement) => management.rows().mine[0]?.newRequest;
+  const confirm = vi.mocked(confirmSubmit);
+
+  beforeEach(() => confirm.mockReset());
+
+  it('行上的入口取自控制器的现场：已推送的分支送审，无需审核时请求合并；没有这项权限、还没有团队页时没有；离线时停用', () => {
+    expect(entryOf(controllerWith(registered).management)).toEqual({ mode: 'submit', draftId: null, blocked: null });
+    expect(entryOf(controllerWith({ ...registered, stages: [] }).management)?.mode).toBe('request-merge');
+    expect(entryOf(controllerWith({ ...registered, granted: false }).management)).toBeNull();
+    expect(entryOf(controllerWith({ ...registered, tasks: null, online: false }).management)).toBeNull();
+    expect(entryOf(controllerWith({ ...registered, online: false }).management)?.blocked).toBe(
+      '需要联网：恢复联网后可用'
+    );
+    expect(entryOf(controllerWith({ ...registered, tasks: [task('b', { head: 'm0' })] }).management)?.blocked).toBe(
+      '这条分支还没有推送过修改：先推送，再新建变更请求'
+    );
+  });
+
+  it('新建：送审对话框写明此设备上没推送的项数，确认后发 submit 命令（截至云端分支头），交回送出去的变更请求标识', async () => {
+    const { management, controller } = controllerWith(registered);
+    controller.run.mockResolvedValueOnce({ conflictCount: 0, checkCount: 0 });
+    confirm.mockResolvedValueOnce({ title: '调价送审', description: '说明' });
+    const id = await management.newRequest(management.rows().mine[0]!);
+    expect(confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ mode: 'submit', branchName: 'b', head: 'b-head', unpushed: 2, notice: null })
+    );
+    const [[command]] = controller.run.mock.calls;
+    expect(command).toMatchObject({
+      type: 'submit',
+      taskId: 'b',
+      title: '调价送审',
+      description: '说明',
+      expectedSource: 'b-head'
+    });
+    expect(id).toBe(command?.['id']);
+    expect(controller.notify).toHaveBeenCalledWith('已送审，变更请求进入审核中', 'success');
+  });
+
+  it('取消对话框、此刻不能新建（离线）、送审被拒：不新建，交回 null', async () => {
+    const cancelled = controllerWith(registered);
+    confirm.mockResolvedValueOnce(null);
+    expect(await cancelled.management.newRequest(cancelled.management.rows().mine[0]!)).toBeNull();
+    expect(cancelled.controller.run).not.toHaveBeenCalled();
+
+    const offline = controllerWith({ ...registered, online: false });
+    expect(await offline.management.newRequest(offline.management.rows().mine[0]!)).toBeNull();
+    expect(confirm).toHaveBeenCalledTimes(1);
+
+    const refused = controllerWith(registered);
+    confirm.mockResolvedValueOnce({ title: '调价', description: '' });
+    refused.controller.run.mockRejectedValueOnce(new CollaborationError('invalid', '标题不合法'));
+    expect(await refused.management.newRequest(refused.management.rows().mine[0]!)).toBeNull();
+    expect(refused.controller.notify).toHaveBeenCalledWith(expect.stringContaining('送审没有完成'), 'error');
+  });
+
+  it('另一个标签页先送审了（exists）：重读之后交回已有的那一条的标识', async () => {
+    const { management, controller } = controllerWith(registered);
+    confirm.mockResolvedValueOnce({ title: '调价', description: '' });
+    controller.run.mockRejectedValueOnce(new CollaborationError('exists', '已有审核中的变更请求'));
+    controller.refresh.mockImplementationOnce(async () => {
+      controller.snapshot?.prs.push({ id: 'live', taskId: 'b', status: 'review' });
+    });
+    expect(await management.newRequest(management.rows().mine[0]!)).toBe('live');
   });
 });

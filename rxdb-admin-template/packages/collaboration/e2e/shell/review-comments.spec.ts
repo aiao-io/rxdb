@@ -11,6 +11,7 @@ import {
   exchangeCommit,
   login,
   openPr,
+  openPrTab,
   openView,
   rows,
   scope,
@@ -156,6 +157,8 @@ test(
     // 乙在名称那一行点「评论」：发表时不需要填写任何标识，提及丙、丁
     await enterWorkbench(yi.page);
     await openPr(yi.page, reviewing(request.title));
+    // 改动行上的评论在改动页签（D-33）
+    await openPrTab(yi.page, 'files');
     const record = yi.page.locator(`[data-record-id="${recordId}"]`);
     await record.locator('[data-testid="change-comment"][data-field="name"]').click();
     let composer = yi.page.getByTestId('change-composer');
@@ -171,6 +174,8 @@ test(
     await composer.getByRole('textbox').fill('整条记录的意见');
     await composer.getByTestId('pr-comment').click();
     await expect(composer).toHaveCount(0, live);
+    // 整条变更请求的评论框在对话页签（合并框下面）
+    await openPrTab(yi.page, 'conversation');
     const general = yi.page.getByTestId('pr-comment-form');
     await general.getByRole('textbox').fill('整条变更请求的意见');
     await general.getByTestId('pr-comment').click();
@@ -185,12 +190,14 @@ test(
       live
     );
     await expect(thread(yi.page, '整条变更请求的意见').getByTestId('thread-locate')).toHaveCount(0);
+    const fieldThread = await threadIdOf(yi.page, '名称请再核对');
+    // 「定位到改动」切到改动页签并高亮那一处
     await thread(yi.page, '名称请再核对').getByTestId('thread-locate').click();
+    await expect(yi.page.getByTestId('pr-detail')).toHaveAttribute('data-tab', 'files');
     await expect(record.locator('[data-testid="diff-field"][data-field="name"]')).toHaveAttribute(
       'data-highlighted',
       'true'
     );
-    const fieldThread = await threadIdOf(yi.page, '名称请再核对');
 
     // 丙收到一条被提及，点开落在这条讨论上；回复并提及甲
     await enterWorkbench(bing.page);
@@ -254,9 +261,12 @@ test(
     // 没有评论权的成员（只读成员）看不到评论入口
     await enterWorkbench(viewerSide.page);
     await openPr(viewerSide.page, reviewing(request.title));
-    await expect(viewerSide.page.getByTestId('pr-changes')).toBeVisible(live);
-    for (const testid of ['change-comment', 'pr-comment', 'pr-reply', 'pr-mention'])
+    await expect(viewerSide.page.getByTestId('pr-discussions')).toBeVisible(live);
+    for (const testid of ['pr-comment', 'pr-reply', 'pr-mention'])
       await expect(viewerSide.page.getByTestId(testid), testid).toHaveCount(0);
+    await openPrTab(viewerSide.page, 'files');
+    await expect(viewerSide.page.getByTestId('pr-changes')).toBeVisible(live);
+    await expect(viewerSide.page.getByTestId('change-comment')).toHaveCount(0);
     for (const side of [jiaSide, yiSide, bingSide, viewerSide]) await side.context.close();
   }
 );

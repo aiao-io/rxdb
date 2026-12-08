@@ -101,7 +101,7 @@ async function submittedPr(author: Page, authorId: string, fixture: RoleFixture,
 
 /** 打开一条变更请求，等合并条件清单出现（入口的显隐在这之后才有意义；一屏，ADMIN-US-263）。 */
 async function openChangeRequest(page: Page, prId: string) {
-  await page.goto(`/changes/${prId}`);
+  await page.goto(`/pull/${prId}`);
   await expect(page.getByTestId('merge-checklist')).toBeVisible({ timeout: 20_000 });
 }
 

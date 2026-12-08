@@ -110,6 +110,8 @@ export function buildSpaceMenu(grants: SpaceGrants, translate?: I18n['t']): Menu
             label: label(route.menu.label),
             icon: SPACE_ICONS[route.menu.icon],
             route: workbenchPath(route.path),
+            // 详情在另一个段下（变更请求的 /pull/:id，D-33）：外壳据别名仍把它当作这一项
+            ...(route.menu.aliases && { aliases: route.menu.aliases.map(alias => workbenchPath(alias)) }),
             testId: route.menu.key
           }
         ]

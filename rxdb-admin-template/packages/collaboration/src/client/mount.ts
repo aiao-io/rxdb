@@ -5,7 +5,16 @@ import { noSpaceAccess } from '../space-features.js';
 import { auditView } from './audit-view.js';
 import { branchChangesBrowser, branchChangesPath, type MountBranchChanges } from './branch-changes.js';
 import { mountBranches } from './branches-view.js';
-import { changeRequestGroupOf } from './change-request-path.js';
+import {
+  changeRequestGroupOf,
+  changeRequestPath,
+  changeRequestsPath,
+  changeRequestStateOf,
+  changeRequestTabOf,
+  type ChangeRequestGroup,
+  type ChangeRequestState,
+  type ChangeRequestTab
+} from './change-request-path.js';
 import type { SpaceGate } from './controller.js';
 import type { Disclosures } from './disclosure.js';
 import { alert, button, closeModals, element, emptyState, loading, modalActions, userElement } from './elements.js';
@@ -103,7 +112,7 @@ export interface CollaborationOptions {
 export interface SpaceRouteState {
   /** 工作台路由里的分区 */
   readonly section: SpaceSection;
-  /** `changes/:id` 里的变更请求标识 */
+  /** `pull/:id` 里的变更请求标识 */
   readonly changeId: string | null;
   /**
    * 地址的查询（带 `?`，没有参数时为空串；片段不算）：不是位置，但读查询的页面按它重绘，例如审计页的筛选条件（ADMIN-US-259 AC#4）。
@@ -147,6 +156,19 @@ type CollaborationView =
   | 'protection'
   | 'usage';
 
+/**
+ * 变更请求分区的地址（D-33）：一条变更请求带页签（`/pull/:id?tab=…`），列表带状态与分组（`/pulls?state=…&group=…`）。界面里的选中态与地址
+ * 各算一次、比较之后决定要不要导航（{@link mountCollaboration} 里的 `reconcileRoute()`）。
+ */
+function prsAddress(
+  id: string | null,
+  tab: ChangeRequestTab,
+  group: ChangeRequestGroup,
+  state: ChangeRequestState
+): string {
+  return id ? changeRequestPath(id, tab) : changeRequestsPath(group, state);
+}
+
 /** 已交付页面的分区与界面内视图的对应；清单里登记、页面尚未交付的分区由路由桥改去第一段（ADMIN-US-237）。 */
 const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> = {
   // 实体页：协作界面只渲染实体页上方的上下文区（ADMIN-US-238）
@@ -155,7 +177,8 @@ const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> =
   dashboard: 'dashboard',
   search: 'search',
   'my-changes': 'my-changes',
-  changes: 'prs',
+  // 变更请求（D-33，照 GitHub 的拉取请求）：列表 `/pulls` 与详情 `/pull/:id`
+  pulls: 'prs',
   // ADMIN-US-253：分支页
   branches: 'branches',
   history: 'history',
@@ -308,7 +331,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
    * 选中记录；只在路由、选中记录或上下文变化时调用，与上次相同时不上报，不随每次重绘。所在分支由控制器在状态变化时补上（ADMIN-US-254 AC#2）。
    */
   const reportViewing = () => {
-    const prId = view === 'prs' && route.section === 'changes' ? route.changeId : null;
+    const prId = view === 'prs' && route.section === 'pulls' ? route.changeId : null;
     const recordId = prId ? prs.selectedRecord : null;
     const key = JSON.stringify([prId, recordId]);
     if (key === viewing) return;
@@ -449,26 +472,31 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       if (entering === key) entering = null;
     });
   };
-  /** 分区与变更请求的选中态按地址取：地址变了、或换了上下文之后。 */
+  /**
+   * 分区与变更请求的选中态按地址取：地址变了、或换了上下文之后。变更请求的列表与详情都由地址给出（D-33）：列表的状态与分组、详情的页签都写在
+   * 查询里，界面里换了它们由 {@link reconcileRoute} 把地址带过去。
+   */
   const fromRoute = () => {
     view = viewOf(route.section);
-    const id = route.section === 'changes' ? route.changeId : null;
-    // 通知的去向带讨论标识（ADMIN-US-265：`/changes/:id?thread=<讨论>`）：定位到那条讨论，刷新后按地址再定位一次
+    const id = route.section === 'pulls' ? route.changeId : null;
+    // 通知的去向带讨论标识（ADMIN-US-265：`/pull/:id?thread=<讨论>`）：定位到那条讨论，刷新后按地址再定位一次
     const thread = id ? new URLSearchParams(route.search).get('thread') : null;
     if (id && thread) {
       prs.focusThread = thread;
       focusPr = id;
       prs.filter = 'all';
     }
-    // 概览的待我审核进入 `/changes?group=review`（ADMIN-US-247 AC#3）：列表停在地址写明的分组；不写分组的地址不改动当前分组
-    const group = route.section === 'changes' ? changeRequestGroupOf(route.search) : null;
-    if (group) prs.group = group;
-    if (id === prs.selected) return;
-    if (id) prs.show(id);
-    else {
+    if (!id) {
       prs.selected = null;
       prs.selectedRecord = null;
+      if (route.section !== 'pulls') return;
+      // 列表（概览的待我审核进入 `/pulls?group=review`，ADMIN-US-247 AC#3）：状态与分组照地址，不写的是打开的、全部
+      prs.group = changeRequestGroupOf(route.search) ?? 'all';
+      prs.state = changeRequestStateOf(route.search);
+      return;
     }
+    if (id !== prs.selected) prs.show(id);
+    prs.tab = changeRequestTabOf(route.search);
   };
   /** 地址变了：按新地址换分区与选中的变更请求，再让控制器跟上工作台。 */
   const applyRoute = () => {
@@ -830,13 +858,17 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     // 登记进工作台的自定义页面（ADMIN-US-242 AC#6）：协作界面只渲染上方的上下文区，地址留在页面上
     if (route.section === 'page' && view === 'workspace') return;
     const desired =
-      view === 'prs' ?
-        prs.selected ?
-          `changes/${prs.selected}`
-        : 'changes'
-      : sectionOf(view);
-    const shown = route.section === 'changes' && route.changeId ? `changes/${route.changeId}` : route.section;
-    if (desired !== shown) queueMicrotask(() => options.route.navigate(workbenchPath(desired)));
+      view === 'prs' ? prsAddress(prs.selected, prs.tab, prs.group, prs.state) : workbenchPath(sectionOf(view));
+    const shown =
+      route.section === 'pulls' ?
+        prsAddress(
+          route.changeId,
+          changeRequestTabOf(route.search),
+          changeRequestGroupOf(route.search) ?? 'all',
+          changeRequestStateOf(route.search)
+        )
+      : workbenchPath(route.section);
+    if (desired !== shown) queueMicrotask(() => options.route.navigate(desired));
   }
   /** 按登录状态与地址决定各区域的内容。 */
   function regions(): Regions {
@@ -1014,8 +1046,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     }
   }
   /**
-   * 历史页从合并版本打开它的变更请求（ADMIN-US-275 AC#2）：切到变更请求分区并选中它，展开「版本与历史合并预览」（ADMIN-US-263：一屏，没有
-   * 页签）——分支上的版本与作者不在主干的祖先链里，在这里列出；地址随之跟上。
+   * 历史页签从合并版本打开它的变更请求（ADMIN-US-275 AC#2）：切到变更请求分区并选中它，落在版本页签（D-33）——分支上的版本与作者不在主干的
+   * 祖先链里，在这里列出；地址随之跟上（`/pull/:id?tab=commits`）。
    */
   function openChangeRequest(prId: string) {
     prs.show(prId, 'history');
@@ -1032,7 +1064,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       prs.focusThread = null;
       return;
     }
-    if (route.section !== 'changes' || route.changeId !== focusPr) return;
+    if (route.section !== 'pulls' || route.changeId !== focusPr) return;
     const thread = host.querySelector<HTMLElement>(`#thread-${CSS.escape(threadId)}`);
     if (!thread) return;
     thread.scrollIntoView({ block: 'center' });

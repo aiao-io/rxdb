@@ -15,6 +15,7 @@ import {
   issueInvitation,
   login,
   openPr,
+  openPrTab,
   rows,
   scope,
   spaceSnapshot,
@@ -210,7 +211,7 @@ async function expectNoHorizontalScroll(page: Page) {
 }
 
 test(
-  '一屏审核：不切页签看到标题、合并条件清单、改动与讨论，检查未通过的那条就地标出，版本与历史合并预览默认收起；1280 与 375 像素下没有横向滚动、375 下清单在改动之前；断网后入口保留并停用、读出离线原因，联网后不自动发出（ADMIN-US-263 AC#1）',
+  '审核分三个页签（D-33 起，接替一屏）：对话里是标题、说明、讨论、合并条件清单与右侧栏，改动页签就地标出检查未通过的那条，版本在版本页签；1280 与 375 像素下没有横向滚动、375 下右侧栏排在合并框之后；断网后入口保留并停用、读出离线原因，联网后不自动发出（ADMIN-US-263 AC#1，ADMIN-US-277 AC#2、AC#3）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     test.slow();
@@ -269,25 +270,32 @@ test(
     await page.setViewportSize({ width: 1280, height: 900 });
     await openPr(page, reviewing(request.title));
     const detail = page.getByTestId('pr-detail');
-    for (const testid of ['pr-header', 'merge-checklist', 'pr-changes', 'pr-discussions'])
+    // 三个页签（GitHub 的 Conversation / Commits / Files changed），停在对话：页头、说明、讨论、合并框与右侧栏；没有阶段选择
+    await expect(detail.getByTestId('pr-tab')).toHaveCount(3);
+    await expect(detail).toHaveAttribute('data-tab', 'conversation');
+    for (const testid of ['pr-header', 'pr-description', 'pr-discussions', 'merge-checklist', 'pr-sidebar'])
       await expect(detail.getByTestId(testid), testid).toBeVisible(live);
-    await expect(page.locator('.collaboration [role="tablist"]')).toHaveCount(0);
+    await expect(detail.getByTestId('pr-changes')).toHaveCount(0);
     await expect(page.getByLabel(t('审批阶段'), { exact: true })).toHaveCount(0);
     await expect(detail.getByTestId('merge-condition')).toHaveCount(9);
-    // 改动按记录与字段列出，检查未通过的那条就地标出原因；两条讨论都在
-    const issue = page.locator(`[data-record-id="${duplicate}"] [data-testid="diff-check-issue"]`);
-    await expect(issue).toHaveText(t('名称必须唯一'));
     await expect(detail.getByText('名称会重复', { exact: true })).toBeVisible();
     await expect(detail.getByText('整单再看一下', { exact: true })).toBeVisible();
-    // 版本与历史合并预览在可展开区里，默认收起
-    await expect(page.getByTestId('pr-history')).toHaveJSProperty('open', false);
     await expectNoHorizontalScroll(page);
+    // 改动页签：按记录与字段列出，检查未通过的那条就地标出原因
+    await openPrTab(page, 'files');
+    const issue = page.locator(`[data-record-id="${duplicate}"] [data-testid="diff-check-issue"]`);
+    await expect(issue).toHaveText(t('名称必须唯一'));
+    await expectNoHorizontalScroll(page);
+    // 版本页签：来源分支上的版本与历史合并预览
+    await openPrTab(page, 'commits');
+    await expect(page.getByTestId('pr-history')).toBeVisible();
 
-    // 375 像素：各区块纵向排列，清单在改动之前，没有横向滚动
+    // 375 像素：对话页签纵向排列，右侧栏排在合并框之后，没有横向滚动
+    await openPrTab(page, 'conversation');
     await page.setViewportSize({ width: 375, height: 812 });
     const top = async (testid: string) => (await page.getByTestId(testid).boundingBox())!.y;
-    expect(await top('merge-checklist')).toBeLessThan(await top('pr-changes'));
-    expect(await top('pr-changes')).toBeLessThan(await top('pr-discussions'));
+    expect(await top('pr-discussions')).toBeLessThan(await top('merge-checklist'));
+    expect(await top('merge-checklist')).toBeLessThan(await top('pr-sidebar'));
     await expectNoHorizontalScroll(page);
 
     // 断网：已读到的内容照常可读并写明离线；批准、退回修改、合并与评论保留但停用、读屏读出离线原因，点了不发请求
@@ -298,17 +306,21 @@ test(
       const note = page.getByTestId('pr-offline');
       await expect(note).toHaveText(t('当前离线：联网后再试，离线时不会发出请求'), live);
       const noteId = (await note.getAttribute('id'))!;
-      await expect(issue).toBeVisible();
-      for (const testid of ['pr-approve', 'pr-request-changes', 'pr-merge', 'pr-comment', 'change-comment']) {
+      // 停用的入口是 aria-disabled（保留、可聚焦），Playwright 的 click() 会一直等它可用：照样点下去（force），只把焦点移到离线说明，
+      // 不发命令（联网后核对一条都没有发出）。离线说明在页头，三个页签都有；改动行上的评论在改动页签
+      const offlineEntry = async (testid: string) => {
         const entry = page.getByTestId(testid).first();
         await expect(entry, testid).toHaveAttribute('aria-disabled', 'true');
         await expect(entry, testid).toHaveAttribute('data-disabled-reason', 'offline');
         await expect(entry, testid).toHaveAttribute('aria-describedby', noteId);
-        // 停用的入口是 aria-disabled（保留、可聚焦），Playwright 的 click() 会一直等它可用：照样点下去（force），只把焦点移到离线说明，
-        // 不发命令（联网后核对一条都没有发出）
         await entry.click({ force: true });
         await expect(note, testid).toBeFocused();
-      }
+      };
+      for (const testid of ['pr-approve', 'pr-request-changes', 'pr-merge', 'pr-comment']) await offlineEntry(testid);
+      await openPrTab(page, 'files');
+      await expect(issue).toBeVisible();
+      await offlineEntry('change-comment');
+      await openPrTab(page, 'conversation');
     });
     // 恢复联网：入口恢复可用，离线时点过的结论一条都没有发出
     await expect(page.getByTestId('pr-offline')).toHaveCount(0, live);

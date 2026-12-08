@@ -495,7 +495,7 @@ test(
     await page.getByRole('button', { name: t('取消'), exact: true }).click();
     await expect(marker).toHaveCount(0);
     await changesLink(page).click();
-    await expect(page).toHaveURL(/\/changes$/);
+    await expect(page).toHaveURL(/\/pulls$/);
   }
 );
 
@@ -527,7 +527,7 @@ test(
     await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
     await expect(marker).toHaveCount(0);
     await changesLink(page).click();
-    await expect(page).toHaveURL(/\/changes$/);
+    await expect(page).toHaveURL(/\/pulls$/);
     await page.goBack();
     await expect(page).toHaveURL(here);
   }

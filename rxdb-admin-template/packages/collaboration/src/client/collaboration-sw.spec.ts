@@ -122,7 +122,7 @@ describe('协作页面的离线 Service Worker', () => {
 
 describe('协作页面的离线 Service Worker：请求拦截', () => {
   const shell = `${origin}/`;
-  const spacePage = `${origin}/changes/pr-1`;
+  const spacePage = `${origin}/pull/pr-1`;
 
   it.each([
     ['工作台的变更请求', spacePage],
@@ -133,7 +133,8 @@ describe('协作页面的离线 Service Worker：请求拦截', () => {
     ['本机数据开始页', `${origin}/local`],
     ['本机数据的实体页', `${origin}/local/entities/assets/Asset`],
     ['旧的空间列表页', `${origin}/s`],
-    ['旧的空间地址', `${origin}/s/team~app/changes/pr-1`],
+    ['变更请求列表', `${origin}/pulls?state=closed`],
+    ['旧的空间地址', `${origin}/s/team~app/pull/pr-1`],
     ['旧地址 /collaboration', `${origin}/collaboration`]
   ])('对%s的导航网络优先，成功就以固定的键刷新缓存的外壳文档（ADMIN-US-237）', async (_name, url) => {
     const { handlers, cache, fetcher } = loadWorker();

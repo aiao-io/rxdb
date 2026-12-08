@@ -417,15 +417,15 @@ describe('粘贴框', () => {
 
 describe('地址里的邀请片段', () => {
   it('粘贴之后只换地址的片段，路径、查询与路由器的状态不动；离开时去掉片段', () => {
-    window.history.replaceState({ router: 'state' }, '', '/changes?view=x');
+    window.history.replaceState({ router: 'state' }, '', '/pulls?view=x');
     showInvitationInAddress(link);
-    expect(window.location.pathname).toBe('/changes');
+    expect(window.location.pathname).toBe('/pulls');
     expect(window.location.search).toBe('?view=x');
     expect(window.location.hash).toMatch(/^#join=/);
     expect(window.history.state).toEqual({ router: 'state' });
     leaveInvitationInAddress();
     expect(window.location.hash).toBe('');
-    expect(window.location.pathname + window.location.search).toBe('/changes?view=x');
+    expect(window.location.pathname + window.location.search).toBe('/pulls?view=x');
     expect(window.history.state).toEqual({ router: 'state' });
   });
 

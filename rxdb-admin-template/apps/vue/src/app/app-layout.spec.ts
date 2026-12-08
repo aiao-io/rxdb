@@ -144,8 +144,8 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
   });
 
   it('交给外壳页签栏的地址不含片段：邀请链接的片段里是明文令牌，页签栏会把地址存进本机存储（ADMIN-US-245）', async () => {
-    await mountAt('/changes?view=x#join=%7B%22token%22%3A%22secret-token%22%7D');
-    expect(layout()?.dataset['url']).toBe('/changes?view=x');
+    await mountAt('/pulls?view=x#join=%7B%22token%22%3A%22secret-token%22%7D');
+    expect(layout()?.dataset['url']).toBe('/pulls?view=x');
     expect(container.innerHTML).not.toContain('secret-token');
   });
 
@@ -161,11 +161,11 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
         'space-collaboration'
       ]);
       expect(routes().every(route => !route.startsWith('/local'))).toBe(true);
-      expect(routes()).toContain('/changes');
+      expect(routes()).toContain('/pulls');
       // 侧栏的导航菜单不含设置组与搜索页，两者只在完整菜单里
       expect(navigationGroups()).toEqual(['space-data', 'space-dashboard', 'space-my-changes', 'space-collaboration']);
       expect(navigationRoutes()).not.toContain('/search');
-      expect(navigationRoutes()).toContain('/changes');
+      expect(navigationRoutes()).toContain('/pulls');
 
       enterWorkbench(['read', 'edit', 'manage']);
       await nextTick();
@@ -259,7 +259,7 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
     it('退出账号：带着当前地址回到登录页；换成别的账号：整页重新载入；卸载时停止跟随', async () => {
       const reload = vi.spyOn(window.location, 'reload').mockImplementation(() => undefined);
       try {
-        await mountAt('/changes');
+        await mountAt('/pulls');
         mocks.session.user = { id: 'u2' };
         emitIdentity();
         expect(reload).toHaveBeenCalledTimes(1);

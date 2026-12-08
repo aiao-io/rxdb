@@ -44,7 +44,15 @@ import { schemaModel, systemFieldOf } from '../schema.js';
 import type { SpaceFeatureKey } from '../space-features.js';
 import { auditSentence, describeAudit } from './audit-text.js';
 import { priorHistoryDialog } from './branch-update-view.js';
-import { changeRequestGroups, type ChangeRequestGroup } from './change-request-path.js';
+import {
+  changeRequestGroups,
+  changeRequestPath,
+  changeRequestStates,
+  changeRequestTabs,
+  type ChangeRequestGroup,
+  type ChangeRequestState,
+  type ChangeRequestTab
+} from './change-request-path.js';
 import { draftKey, type DraftScope } from './conflict-plan.js';
 import { openConflictDialog, type ConflictDialog, type ConflictPanelInput } from './conflict-view.js';
 import type { CollaborationController } from './controller.js';
@@ -63,6 +71,8 @@ import {
   loading,
   section,
   select,
+  tabList,
+  tabPanel,
   textarea,
   userElement,
   valueText,
@@ -75,10 +85,9 @@ import {
 import { personName, shortId, timeElement } from './format.js';
 import { icon, type IconName } from './icons.js';
 import { fieldText } from './labels.js';
+import { newRequest, pickBranch } from './new-request.js';
 import { cellText, readOnlyRecords, titleOf } from './records-view.js';
 import { workbenchPath } from './space-directory.js';
-import { sendSubmit, submitStopped, type SubmitAgain, type SubmitOutcome } from './submit-command.js';
-import { confirmSubmit } from './submit-dialog.js';
 import type { SyncBranch } from './sync-workbench.js';
 import { tx } from './translate.js';
 import { compareSummaryNode, flagFilter, latestComparison, traceFlags } from './update-trace.js';
@@ -117,6 +126,89 @@ export const prStatus: Record<PullRequest['status'], { label: string; tone: Badg
   closed: { label: '已关闭', tone: 'neutral', icon: 'git-pull-request-closed' },
   merged: { label: '已合并', tone: 'success', icon: 'git-merge' }
 };
+
+/** 变更请求状态的图标颜色（同 GitHub 拉取请求的图标）：审核中绿、已合并紫、已关闭红、未送审灰。 */
+const statusColors: Readonly<Record<PullRequest['status'], string>> = {
+  draft: 'text-base-content/60',
+  review: 'text-success',
+  closed: 'text-error',
+  merged: 'text-[#8957e5]'
+};
+/** 详情页头的状态胶囊（GitHub 的 Open / Merged / Closed / Draft 胶囊）：实心底色配对应的前景色。 */
+const statePills: Readonly<Record<PullRequest['status'], string>> = {
+  draft: 'bg-base-content/60 text-base-100',
+  review: 'bg-success text-success-content',
+  closed: 'bg-error text-error-content',
+  merged: 'bg-[#8957e5] text-white'
+};
+/** 列表的两种状态的说法与图标（GitHub 的「Open」「Closed」）。 */
+const stateLooks: Readonly<Record<ChangeRequestState, { label: string; icon: IconName }>> = {
+  open: { label: '打开', icon: 'git-pull-request' },
+  closed: { label: '已关闭', icon: 'check' }
+};
+/** 这一组在这个状态下没有变更请求时的说明。 */
+const stateEmpty: Readonly<Record<ChangeRequestState, string>> = {
+  open: '没有打开的变更请求',
+  closed: '没有已关闭的变更请求'
+};
+/** 一条变更请求在列表里属于哪种状态：未送审与审核中是打开的，已关闭与已合并是已关闭的（GitHub 的 Closed 含已合并）。 */
+const stateOf = (pr: Pick<PullRequest, 'status'>): ChangeRequestState =>
+  pr.status === 'draft' || pr.status === 'review' ? 'open' : 'closed';
+/** 详情三个页签的名称与图标（GitHub 的 Conversation / Commits / Files changed）。 */
+const tabLooks: Readonly<Record<ChangeRequestTab, { label: string; icon: IconName }>> = {
+  conversation: { label: '对话', icon: 'messages-square' },
+  commits: { label: '版本', icon: 'git-commit-horizontal' },
+  files: { label: '改动', icon: 'file-diff' }
+};
+/** 分支名胶囊（GitHub 的分支名）：浅底、链接色、等宽字体；主干一样写成胶囊。 */
+const branchPillClass =
+  'inline-flex min-w-0 max-w-full items-center truncate rounded-full bg-primary/10 px-2 py-0.5 font-mono text-xs text-[color-mix(in_oklab,var(--color-primary),var(--color-base-content)_40%)]';
+/** 分支名胶囊：名称是用户内容，太长被截断时悬停读到全名。 */
+function branchPill(name: string): HTMLElement {
+  const pill = userElement('span', name, branchPillClass);
+  pill.title = name;
+  return pill;
+}
+/** 时间线上审核结论的徽章与说法（中文原文：`{v0}` 审核者、`{v1}` 被撤销阻塞意见的审核者、`{v2}` 理由）。 */
+const reviewLooks: Readonly<
+  Record<Review['decision'], { icon: IconName; badge: string; plain: string; reasoned: string }>
+> = {
+  approve: {
+    icon: 'check',
+    badge: 'bg-success text-success-content',
+    plain: '{v0} 批准了',
+    reasoned: '{v0} 批准了：{v2}'
+  },
+  request_changes: {
+    icon: 'circle-alert',
+    badge: 'bg-error text-error-content',
+    plain: '{v0} 退回修改',
+    reasoned: '{v0} 退回修改：{v2}'
+  },
+  dismiss: {
+    icon: 'x',
+    badge: 'bg-base-300 text-base-content',
+    plain: '{v0} 撤销了 {v1} 的阻塞意见',
+    reasoned: '{v0} 撤销了 {v1} 的阻塞意见：{v2}'
+  }
+};
+/**
+ * 链接上的普通点击（左键、没有按修饰键）：拦下浏览器的跳转，交给页面内导航；按着修饰键（新窗口、新标签页打开）时照浏览器的做法。
+ *
+ * @returns 是普通点击、已拦下
+ */
+function plainClick(event: MouseEvent): boolean {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
+  event.preventDefault();
+  return true;
+}
+/** 右侧栏的一块（GitHub 详情右栏的一节）：小标题（已翻译）与内容。 */
+function sideBlock(title: string, testid: string): HTMLElement {
+  const block = element('section', '', 'space-y-2 py-3 first:pt-0');
+  block.dataset['testid'] = testid;
+  block.append(element('h2', title, 'text-xs font-semibold text-base-content/70', true));
+  return block;
+}
 
 /** 检查清单一项的状态：通过、需要处理、等待中。 */
 type CheckState = 'ok' | 'bad' | 'pending';
@@ -208,9 +300,17 @@ const checkOutlet = '分支所有者到实体页修改、推送后重新生成�
 const resolutionOutlet = '分支所有者或有合并权的成员重新处理这处冲突，按所选重新生成合并预览';
 
 /**
- * 「数据 PR」分区：左侧是 PR 列表（新的在上，标题 + 状态），右侧是选中 PR 的详情，一屏完成审核（ADMIN-US-263 AC#1）：纵向依次是标题卡
- * （状态、作者、说明与状态操作）、合并条件清单与结论动作、改动（差异表，检查结果就地标出、行上可以评论）、讨论，以及收起的「版本与历史
- * 合并预览」。详情够宽时（容器查询）清单在右侧一栏、随滚动停留；窄屏按 DOM 顺序排列，清单在改动之前。没有页签，也没有阶段选择。
+ * 「变更请求」分区（D-33，照 GitHub 的拉取请求）：没有选中时是列表页（`/pulls`），选中一条时是它的详情页（`/pull/:id`）。
+ *
+ * @remarks
+ * 列表页：标题与「新建变更请求」、搜索框，以及一个带表头的框——表头左边是状态切换（打开的 / 已关闭的，GitHub 的 Open / Closed），右边是三组
+ * （全部、我发起的、待我审核，ADMIN-US-265）；每一行是状态图标、标题（链到详情）与一行说明。状态与分组写在地址的查询里（`change-request-path.ts`）。
+ *
+ * 详情页：页头（标题与状态操作，状态胶囊与「谁请求把哪条分支合并进主干」，本机未推送与离线说明）下面是三个页签（GitHub 的 Conversation /
+ * Commits / Files changed，页签写在地址的查询里）：对话——说明、讨论与审核结论的时间线、合并框（合并条件清单与结论动作，ADMIN-US-263）与整条
+ * 变更请求的评论框，右侧栏是审核者、分支、通知订阅与参与者；版本——来源分支上的版本与历史合并预览；改动——三方合并预览与冲突、差异表（检查
+ * 结果就地标出、行上可以评论）。版本与改动只在打开那个页签时生成与读取；合并框里的「在改动里查看」与讨论上的「定位到改动」切到改动页签并
+ * 高亮那一处。没有阶段选择（ADMIN-US-263）。
  */
 export class PullRequestView {
   private current: string | null = null;
@@ -231,16 +331,22 @@ export class PullRequestView {
   private readonly onlyFlagged = new Set<string>();
   /** 改动行上打开着的评论框（ADMIN-US-263 AC#8）：哪条变更请求的哪条记录、哪个字段（`null` 为整条记录）。 */
   private composer: { readonly prId: string; readonly recordId: string; readonly field: string | null } | null = null;
-  /** 下一次画出时要展开「版本与历史合并预览」的变更请求（从历史页打开，ADMIN-US-275 AC#2）；展开一次即清掉。 */
-  private historyFor: string | null = null;
   /** 合并预览的改动数，按预览标识（预览内容不可变）：「有改动」一项按读到的内容推导，不每次重绘都重算。 */
   private readonly changeCounts = new Map<string, number>();
   /** 打开着的冲突处理面板（ADMIN-US-255）：哪条变更请求的与对话框句柄；每次重绘把此刻的三方内容交给它。 */
   private conflictDialog: { readonly prId: string; readonly dialog: ConflictDialog } | null = null;
+  /** 地址指向、团队页里没有的变更请求按标识补读的进度（{@link PullRequestView.missing}）：读着的、读完的。 */
+  private readonly lookups = new Map<string, 'pending' | 'done'>();
   selectedRecord: string | null = null;
   filter = 'all';
-  /** 列表显示的分组（ADMIN-US-265）；缺省「全部」。 */
+  /** 列表的分组（ADMIN-US-265）；缺省「全部」。由地址给出（`?group=`）。 */
   group: ChangeRequestGroup = 'all';
+  /** 列表的状态（打开的 / 已关闭的）；缺省打开的（GitHub 的 is:open）。由地址给出（`?state=`）。 */
+  state: ChangeRequestState = 'open';
+  /** 列表的搜索词：按标题筛选（大小写不敏感），页面内状态，不进地址。 */
+  query = '';
+  /** 详情的页签；缺省对话。由地址给出（`?tab=`）。 */
+  tab: ChangeRequestTab = 'conversation';
   focusThread: string | null = null;
   /** 选中的变更请求。换成另一条（含从没有选中到选中）即「打开」，打开即重算随之为它武装一次。 */
   get selected(): string | null {
@@ -255,7 +361,8 @@ export class PullRequestView {
    * @param perform 统一的执行入口，负责忙碌状态与错误提示。
    * @param render 请求重绘整个页面。
    * @param disclosures 内容较大的 details 的展开状态：只在展开时生成并加载内容。
-   * @param navigate 站内导航：合并条件清单上缺人时的出路打开「邀请成员」与「主干保护」页（ADMIN-US-263 AC#3）。
+   * @param navigate 站内导航：合并条件清单上缺人时的出路打开「邀请成员」与「主干保护」页（ADMIN-US-263 AC#3），右侧栏打开分支页，「新建变更请求」
+   *   没有可选的分支时去分支页。
    * @param localBranch 本机打开着的分支与它的 ↑N（同步工作台内核的 `branch`）：变更请求页据此写明本机还有几项未推送（ADMIN-US-262
    *   AC#5）；本机没有打开分支时为 null。
    */
@@ -271,75 +378,217 @@ export class PullRequestView {
    * 选中记录变了（ADMIN-US-265 AC#5）：协作界面挂载时换成上报在线位置。在线位置只在路由与选中记录变化时上报，不随每次重绘。
    */
   viewingChanged: () => void = () => undefined;
-  view() {
-    const layout = element('div', '', 'grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]');
-    const pr = this.controller.snapshot!.prs.find(item => item.id === this.selected);
-    layout.append(
-      this.list(),
-      pr ?
-        this.detail(pr)
-      : emptyState(
-          'git-pull-request',
-          '选择一条变更请求查看详情',
-          '分支推送之后，在「我的修改」页或分支菜单里送审；审核通过并通过检查后合并进主干。'
-        )
-    );
-    return layout;
+  /** 没有选中时是列表页，选中一条时是它的详情页；选中的不在团队页里时先按标识读它（{@link PullRequestView.missing}）。 */
+  view(): HTMLElement {
+    const id = this.selected;
+    if (id === null) return this.listPage();
+    const pr = this.controller.snapshot!.prs.find(item => item.id === id);
+    return pr ? this.detail(pr) : this.missing(id);
   }
   /**
-   * 选中一个 PR（通知、新建 PR、地址变化之后调用）。`reveal` 为 `history` 时这一次展开「版本与历史合并预览」（历史页从合并版本打开它的
-   * 变更请求，ADMIN-US-275 AC#2：分支上的版本在这里列出）。
+   * 选中一条变更请求（通知、送审之后、地址变化时调用），回到对话页签；`reveal` 为 `history` 时打开版本页签（历史从合并版本打开它的变更
+   * 请求，ADMIN-US-275 AC#2：分支上的版本与作者在这里列出）。
    */
   show(prId: string, reveal: 'history' | null = null): void {
     this.selected = prId;
     this.selectedRecord = null;
     this.located = null;
     this.composer = null;
-    this.historyFor = reveal === 'history' ? prId : null;
+    this.tab = reveal === 'history' ? 'commits' : 'conversation';
   }
   /** 成员在界面上的名字（邮箱），不在成员列表里时显示短标识。 */
   private who(id: string | null | undefined): string {
     return personName(this.controller.snapshot?.members ?? [], id, this.controller.user);
   }
   /**
-   * 列表（ADMIN-US-265）：分三组——待我审核（服务端读取函数的结果，与铃铛的筛选、概览的数量同一份）、我发起的、全部，分组按钮上写各组的
-   * 条数（`change-request-group`，`data-group`、`data-count`、`aria-pressed`）。「我发起的」「全部」经读取函数按作者（「全部」不筛）、按写入
-   * 顺序分页读取（{@link CollaborationController.changeRequestList}），不在团队页窗口里筛：新的在上，窗口之外的照常列出，还有更早的时给
-   * 「加载更早的变更请求」多读这一组的一页；无需审核档一键合并产生的变更请求照常列在这两组里。某组还没读到时写明正在读取，离线时显示上次
-   * 读到的结果。
+   * 地址指向的变更请求不在团队页里（团队页窗口之外的较早的一条）：按标识读一次（{@link CollaborationController.loadPr}），读到之前占位；读过
+   * 仍然没有（已删除，或地址不完整）时写明找不到，给出回到列表的入口（`pr-missing`）。
    */
-  private list(): HTMLElement {
-    const data = this.controller.snapshot!;
-    const view = section('变更请求', { icon: 'git-pull-request', description: '分支推送后发起，审核并通过检查后合并' });
-    if (!data.prs.length)
-      view.append(
-        element('p', '还没有变更请求：分支推送之后，在「我的修改」页或分支菜单里送审', 'text-sm text-base-content/70')
-      );
-    const groups = this.groups();
-    const tabs = element('div', '', 'join w-full');
-    tabs.setAttribute('role', 'group');
-    tabs.setAttribute('aria-label', tx('变更请求分组'));
-    for (const key of changeRequestGroups) tabs.append(this.groupButton(key, groups[key]));
-    view.append(tabs);
-    const shown = groups[this.group];
-    if (shown === null) view.append(element('p', changeRequestGroupLoading[this.group], 'text-sm text-base-content/70'));
-    else if (!shown.length && data.prs.length)
-      view.append(element('p', changeRequestGroupEmpty[this.group], 'text-sm text-base-content/70'));
-    const list = element('ul', '', 'menu w-full gap-1 p-0');
-    list.dataset['group'] = this.group;
-    for (const pr of shown ?? []) list.append(this.listItem(pr));
-    view.append(list);
+  private missing(id: string): HTMLElement {
+    const lookup = this.lookups.get(id);
+    if (lookup === undefined) {
+      this.lookups.set(id, 'pending');
+      void this.perform(async () => {
+        try {
+          await this.controller.loadPr(id);
+        } finally {
+          this.lookups.set(id, 'done');
+          this.render();
+        }
+      });
+    }
+    if (lookup !== 'done') return loading();
+    const back = button('回到变更请求列表', () => this.leave(), false, {
+      icon: 'arrow-left',
+      testid: 'pr-missing-back'
+    });
+    const node = emptyState('git-pull-request', '找不到这条变更请求', '它可能已被删除，或地址不完整。', [back]);
+    node.dataset['testid'] = 'pr-missing';
+    return node;
+  }
+  /** 回到列表：地址随之回到 `/pulls`。 */
+  private leave(): void {
+    this.selected = null;
+    this.selectedRecord = null;
+    this.render();
+  }
+  /**
+   * 列表页（D-33，照 GitHub 的 `/pulls`，`pulls-page`）：标题与「新建变更请求」、搜索框、带表头的框；分页读到的这一组还有更早的时，框下面是
+   * 「加载更早的变更请求」，多读的是这一组（ADMIN-US-265）。
+   */
+  private listPage(): HTMLElement {
+    const page = element('div', '', 'flex min-w-0 flex-col gap-4 pt-4');
+    page.dataset['testid'] = 'pulls-page';
+    page.append(this.listHeading(), this.listSearch(), this.listBox());
     const group = this.group;
     if (group !== 'review' && this.controller.changeRequestList(group)?.earlier)
-      view.append(
+      page.append(
         button(
           '加载更早的变更请求',
           () => this.perform(() => this.controller.loadEarlierChangeRequests(group)),
           false,
-          { tone: 'ghost', size: 'xs' }
+          { tone: 'ghost', className: 'self-center', testid: 'pulls-earlier' }
         )
       );
-    return view;
+    return page;
+  }
+  /** 页头：标题与绿色的「新建变更请求」（`pulls-new`，GitHub 的 New pull request；功能权限表放行 `create-change-request` 时才有）。 */
+  private listHeading(): HTMLElement {
+    const heading = element('div', '', 'flex flex-wrap items-center justify-between gap-3');
+    heading.append(element('h1', '变更请求', 'text-xl font-semibold'));
+    if (this.allows('create-change-request'))
+      heading.append(
+        button('新建变更请求', () => this.perform(() => this.startRequest()), false, {
+          tone: 'success',
+          icon: 'git-pull-request-create',
+          testid: 'pulls-new'
+        })
+      );
+    return heading;
+  }
+  /**
+   * 「新建变更请求」：先选一条能新建的分支（我名下已推送、没有进行中变更请求的，`new-request.ts`），再打开送审对话框（无需审核时是请求
+   * 合并）；送出去了或这条分支已有审核中的那一条时打开它。没有可选的分支时对话框写明原因，给出去分支页的入口。
+   */
+  private async startRequest(): Promise<void> {
+    const taskId = await pickBranch(this.controller, this.navigate);
+    if (!taskId) return;
+    const local = this.localBranch();
+    const outcome = await newRequest(this.controller, taskId, { unpushed: local?.id === taskId ? local.unpushed : 0 });
+    if (outcome.kind !== 'submitted' && outcome.kind !== 'exists') return;
+    this.show(outcome.prId);
+    this.render();
+  }
+  /**
+   * 搜索框（`pulls-search`）：按标题在当前分组与状态里筛选，大小写不敏感。输入法组字期间不筛，组字结束再筛；重绘之后焦点与光标由协作界面按
+   * 可访问名称还回来。
+   */
+  private listSearch(): HTMLElement {
+    const label = element('label', '', 'input input-sm flex w-full items-center gap-2');
+    const control = element('input', '', 'grow');
+    control.type = 'search';
+    control.autocomplete = 'off';
+    control.value = this.query;
+    control.placeholder = tx('搜索变更请求…');
+    control.setAttribute('aria-label', tx('搜索变更请求'));
+    control.dataset['testid'] = 'pulls-search';
+    const update = () => {
+      this.query = control.value;
+      this.render();
+    };
+    control.addEventListener('input', event => {
+      if (!(event as InputEvent).isComposing) update();
+    });
+    control.addEventListener('compositionend', update);
+    label.append(icon('search', 'size-4 opacity-60'), control);
+    return label;
+  }
+  /**
+   * 列表的框（GitHub 的 Box）：浅灰底的表头——左边是状态切换（打开的 / 已关闭的，各写这一组里的条数），右边是三组；下面是这一组里这个状态、
+   * 标题对得上搜索词的变更请求（新的在上）。某组还没读到时写明正在读取，离线时显示上次读到的结果。
+   */
+  private listBox(): HTMLElement {
+    const groups = this.groups();
+    const rows = groups[this.group];
+    const box = element('section', '', 'overflow-hidden rounded-box border border-base-300 bg-base-100');
+    box.setAttribute('aria-label', tx('变更请求'));
+    const header = element(
+      'header',
+      '',
+      'flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-base-300 bg-base-200 px-4 py-2'
+    );
+    const filters = element('div', '', 'join ms-auto');
+    filters.setAttribute('role', 'group');
+    filters.setAttribute('aria-label', tx('变更请求分组'));
+    for (const key of changeRequestGroups) filters.append(this.groupButton(key, groups[key]));
+    header.append(this.stateSwitch(rows), filters);
+    box.append(header);
+    if (rows === null) {
+      box.append(element('p', changeRequestGroupLoading[this.group], 'px-4 py-6 text-sm text-base-content/70'));
+      return box;
+    }
+    const needle = this.query.trim().toLowerCase();
+    const shown = rows.filter(pr => stateOf(pr) === this.state && pr.title.toLowerCase().includes(needle));
+    if (!shown.length) {
+      box.append(this.listEmpty(rows, needle));
+      return box;
+    }
+    const list = element('ul', '', 'divide-y divide-base-300');
+    list.dataset['group'] = this.group;
+    list.dataset['state'] = this.state;
+    for (const pr of shown) list.append(this.listRow(pr));
+    box.append(list);
+    return box;
+  }
+  /**
+   * 状态切换（`pulls-state`，`data-state`、`data-count`、`aria-pressed`，GitHub 的「Open」「Closed」）：打开的是未送审与审核中，已关闭的是
+   * 已关闭与已合并；条数是这一组已读到的。换状态即换地址（`?state=closed`）。
+   */
+  private stateSwitch(rows: readonly PullRequest[] | null): HTMLElement {
+    const node = element('div', '', 'flex flex-wrap items-center gap-4');
+    node.setAttribute('role', 'group');
+    node.setAttribute('aria-label', tx('变更请求状态'));
+    for (const state of changeRequestStates) {
+      const count = rows === null ? null : rows.filter(pr => stateOf(pr) === state).length;
+      const current = this.state === state;
+      const toggle = element(
+        'button',
+        '',
+        current ?
+          'flex items-center gap-1.5 text-sm font-semibold text-base-content'
+        : 'flex items-center gap-1.5 text-sm text-base-content/70 hover:text-base-content'
+      );
+      toggle.type = 'button';
+      toggle.dataset['testid'] = 'pulls-state';
+      toggle.dataset['state'] = state;
+      toggle.dataset['count'] = count === null ? '' : String(count);
+      toggle.dataset['routeControl'] = `pulls-state:${state}`;
+      toggle.setAttribute('aria-pressed', String(current));
+      toggle.append(icon(stateLooks[state].icon, 'size-4'), element('span', stateLooks[state].label));
+      if (count !== null) toggle.append(element('span', String(count), 'tabular-nums', true));
+      toggle.addEventListener('click', () => {
+        this.state = state;
+        this.render();
+      });
+      node.append(toggle);
+    }
+    return node;
+  }
+  /** 框里没有行时的说明：搜索不到、这一组在这个状态下没有、或工作台里还没有变更请求（写明怎样发起）。 */
+  private listEmpty(rows: readonly PullRequest[], needle: string): HTMLElement {
+    if (needle) return element('p', '没有匹配的变更请求', 'px-4 py-6 text-sm text-base-content/70');
+    if (!this.controller.snapshot!.prs.length && !rows.length)
+      return emptyState(
+        'git-pull-request',
+        '还没有变更请求',
+        '分支推送之后，用「新建变更请求」、分支页或「我的修改」页送审；审核通过并通过检查后合并进主干。'
+      );
+    const text = rows.length ? stateEmpty[this.state] : changeRequestGroupEmpty[this.group];
+    return element(
+      'p',
+      this.group === 'review' ? changeRequestGroupEmpty.review : text,
+      'px-4 py-6 text-sm text-base-content/70'
+    );
   }
   /**
    * 三组各自的变更请求（新的在上）；某组还没读到时为 null。待我审核按收件箱的标识取团队页里的行（窗口之外的已由控制器按标识带进团队页）；
@@ -355,125 +604,135 @@ export class PullRequestView {
       all: this.controller.changeRequestList('all')?.prs ?? null
     };
   }
+  /**
+   * 一组的按钮（`change-request-group`，`data-group`、`data-count`（这一组已读到的条数，不分状态）、`aria-pressed`）：换组即换地址
+   * （`?group=`）。
+   */
   private groupButton(key: ChangeRequestGroup, items: readonly PullRequest[] | null): HTMLButtonElement {
-    const node = element('button', '', 'btn join-item btn-sm flex-1 gap-1.5');
+    const node = element('button', '', 'btn join-item btn-xs gap-1.5');
     node.type = 'button';
     node.dataset['testid'] = 'change-request-group';
     node.dataset['group'] = key;
     node.dataset['count'] = items === null ? '' : String(items.length);
+    node.dataset['routeControl'] = `pulls-group:${key}`;
     node.setAttribute('aria-pressed', String(this.group === key));
     if (this.group === key) node.classList.add('btn-active');
     node.append(element('span', changeRequestGroupLabels[key]));
-    if (items !== null) node.append(element('span', String(items.length), 'badge badge-sm tabular-nums', true));
+    if (items !== null) node.append(element('span', String(items.length), 'badge badge-xs tabular-nums', true));
     node.addEventListener('click', () => {
       this.group = key;
       this.render();
     });
     return node;
   }
-  private listItem(pr: PullRequest): HTMLElement {
+  /**
+   * 列表的一行（`pull-row`，`data-pr-id`、`data-status`，GitHub 列表的一行）：按状态着色的图标、标题（`pull-row-title`，链到详情，可访问名称是
+   * 「标题 · 状态」）与一行说明（状态、谁发起、哪条分支合并进主干）；待我审核的标出（`pull-row-review`），预览待刷新的标出（ADMIN-US-262，
+   * 读屏经 `aria-describedby` 读出）。分页读到的变更请求可能在团队页窗口之外：点开时先按标识读进团队页，再打开。
+   */
+  private listRow(pr: PullRequest): HTMLElement {
     const status = prStatus[pr.status];
-    const node = element('button', '', pr.id === this.selected ? 'menu-active items-start' : 'items-start');
-    node.type = 'button';
-    if (pr.id === this.selected) node.setAttribute('aria-current', 'true');
-    // 可访问名称是「标题 · 状态」：中间的分隔符只给读屏器
-    node.append(
-      icon(status.icon, 'mt-0.5 size-4'),
-      userElement('span', pr.title, 'min-w-0 flex-1 break-words'),
-      element('span', ' · ', 'sr-only', true),
-      badge(status.label, status.tone)
+    const item = element(
+      'li',
+      '',
+      'flex items-start gap-3 px-4 py-2.5 transition-colors hover:bg-base-200/50 focus-within:bg-base-200/50'
     );
-    // 分页读到的变更请求可能在团队页窗口之外：先按标识读进团队页（详情、合并条件与讨论都从团队页里取），再选中
-    node.addEventListener('click', () =>
-      this.perform(async () => {
-        if (!this.controller.snapshot!.prs.some(item => item.id === pr.id)) await this.controller.loadPr(pr.id);
-        this.selected = pr.id;
-        this.selectedRecord = null;
-        this.render();
-      })
-    );
-    const item = element('li');
-    item.append(node);
-    // 预览待刷新（ADMIN-US-262）：标记放在列表项按钮之外，名称仍是「标题 · 状态」，读屏经 aria-describedby 读出
+    item.dataset['testid'] = 'pull-row';
+    item.dataset['prId'] = pr.id;
+    item.dataset['status'] = pr.status;
+    item.append(icon(status.icon, `mt-0.5 size-4 ${statusColors[pr.status]}`));
+    const body = element('div', '', 'min-w-0 flex-1 space-y-1');
+    const titleLine = element('div', '', 'flex flex-wrap items-center gap-x-2 gap-y-1');
+    const link = element('a', '', 'min-w-0 break-words font-semibold text-base-content hover:text-primary');
+    link.href = changeRequestPath(pr.id);
+    link.dataset['testid'] = 'pull-row-title';
+    link.append(userElement('span', pr.title), element('span', ` · ${tx(status.label)}`, 'sr-only', true));
+    link.addEventListener('click', event => {
+      if (plainClick(event)) this.openFromList(pr.id);
+    });
+    titleLine.append(link);
+    if (this.controller.reviewInbox?.ids.includes(pr.id)) {
+      const review = badge('待我审核', 'primary');
+      review.dataset['testid'] = 'pull-row-review';
+      titleLine.append(review);
+    }
+    body.append(titleLine, this.rowMeta(pr));
     if (this.listStale(pr)) {
       const marker = staleMarker(pr, 'list');
-      marker.classList.add('ms-9', 'mb-1');
-      node.setAttribute('aria-describedby', marker.id);
-      item.append(marker);
+      link.setAttribute('aria-describedby', marker.id);
+      titleLine.append(marker);
     }
+    item.append(body);
     return item;
   }
+  /** 一行的说明（GitHub 的「#267 · Jimmysh opened …」）：状态、谁发起、来源分支合并进主干。 */
+  private rowMeta(pr: PullRequest): HTMLElement {
+    const task = this.controller.snapshot!.tasks.find(item => item.id === pr.taskId);
+    const meta = element('p', '', 'flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-base-content/70');
+    meta.append(
+      element('span', prStatus[pr.status].label),
+      element('span', '·', '', true),
+      element('span', tx('{v0} 发起', { v0: this.who(pr.authorId) }), 'break-all', true),
+      element('span', '·', '', true),
+      branchPill(task?.name ?? shortId(pr.taskId)),
+      icon('arrow-right', 'size-3 text-base-content/50'),
+      element('span', '主干', branchPillClass)
+    );
+    return meta;
+  }
+  /** 从列表打开一条：团队页窗口之外的先按标识读进来（详情、合并条件与讨论都从团队页里取），再选中；地址随之换到 `/pull/:id`。 */
+  private openFromList(prId: string): Promise<void> {
+    return this.perform(async () => {
+      if (!this.controller.snapshot!.prs.some(item => item.id === prId)) await this.controller.loadPr(prId);
+      this.show(prId);
+      this.render();
+    });
+  }
   /**
-   * 一屏的详情（ADMIN-US-263 AC#1）：详情元素是尺寸容器（`@container`），纵向区块的 DOM 顺序就是窄屏的顺序——标题卡、合并条件清单与结论
-   * 动作、改动、讨论、收起的版本与历史合并预览。详情够宽（`@5xl`）时清单放进右侧 22rem 的一栏、随滚动停留（sticky），其余在左栏；用容器
-   * 查询而不是视口断点，是因为 1280 像素的视口减去应用侧栏与 20rem 的变更请求列表后详情只剩约 650 像素。
+   * 详情页（`pr-detail`，`data-tab` 是当前页签；详情元素是尺寸容器 `@container`）：页头、三个页签与当前页签的内容。候选、审核与讨论是 PR
+   * 详情，打开时才读取；读到之前只有页头、页签与占位。
    */
   private detail(pr: PullRequest): HTMLElement {
-    const view = element('div', '', '@container min-w-0');
+    const view = element('div', '', '@container flex min-w-0 flex-col gap-4 pt-4');
     view.dataset['testid'] = 'pr-detail';
-    const grid = element('div', '', 'grid min-w-0 items-start gap-4 @5xl:grid-cols-[minmax(0,1fr)_22rem]');
-    view.append(grid);
-    grid.append(this.header(pr));
-    // 候选、审核与讨论是 PR 详情，打开 PR 时才读取；读到之前先显示占位
+    view.dataset['prId'] = pr.id;
+    view.dataset['tab'] = this.tab;
     const detail = this.controller.prDetail(pr.id);
+    view.append(this.header(pr), this.tabBar(pr, detail));
+    const panel = tabPanel('pr', this.tab, 'min-w-0');
+    view.append(panel);
     if (!detail) {
-      grid.append(loading());
+      panel.append(loading());
       return view;
     }
     this.openRefresh(pr, detail);
     this.syncConflicts(pr, detail);
-    grid.append(
-      this.checklist(pr, detail),
-      this.changes(pr, detail),
-      this.discussions(pr, detail),
-      this.history(pr, detail)
-    );
+    const content = {
+      conversation: () => this.conversation(pr, detail),
+      commits: () => this.versions(pr, detail),
+      files: () => this.changes(pr, detail)
+    }[this.tab]();
+    panel.append(content);
     return view;
   }
-  /** 标题卡：状态、标题、作者与修订、说明，以及状态操作与订阅；离线时写明离线（`pr-offline`，ADMIN-US-263 AC#1）。 */
+  /**
+   * 页头（`pr-header`，三个页签共用，GitHub 详情页的标题区）：标题与状态操作，下面一行是状态胶囊（`pr-state`）与「谁请求把哪条分支合并进
+   * 主干 · 修订 N」（`pr-state-line`）；本机还有未推送的修改时写明（ADMIN-US-262 AC#5），离线时写明离线（`pr-offline`，ADMIN-US-263 AC#1）。
+   */
   private header(pr: PullRequest): HTMLElement {
-    const data = this.controller.snapshot!;
     const user = this.controller.user!;
-    const status = prStatus[pr.status];
-    const card = element(
-      'section',
-      '',
-      'min-w-0 space-y-3 rounded-box border border-base-300 bg-base-100 p-4 sm:p-5 @5xl:col-start-1'
-    );
+    const task = this.controller.snapshot!.tasks.find(item => item.id === pr.taskId);
+    const card = element('header', '', 'min-w-0 space-y-2');
     card.dataset['testid'] = 'pr-header';
     const top = element('div', '', 'flex flex-wrap items-start justify-between gap-3');
-    const titles = element('div', '', 'min-w-0 space-y-1.5');
-    const line = element('div', '', 'flex flex-wrap items-center gap-2');
-    line.append(badge(status.label, status.tone), userElement('h3', pr.title, 'text-lg font-semibold break-words'));
-    const task = data.tasks.find(item => item.id === pr.taskId);
-    titles.append(
-      line,
-      element(
-        'p',
-        tx('{v0} 发起 · 修订 {v1} · 目标：{v2} · 来源分支：{v3}', {
-          v0: this.who(pr.authorId),
-          v1: pr.revision,
-          v2: tx('主干'),
-          v3: task?.name ?? shortId(pr.taskId)
-        }),
-        'text-sm text-base-content/70 break-words',
-        true
-      )
-    );
-    const actions = element('div', '', 'flex flex-wrap items-center gap-2');
-    actions.append(...this.stateActions(pr));
-    const subscribed = pr.subscribers.includes(user.id);
-    actions.append(
-      button(
-        subscribed ? '取消订阅' : '订阅通知',
-        () => this.run({ type: 'subscribe', prId: pr.id, subscribed: !subscribed }),
-        false,
-        { tone: 'ghost', icon: 'bell' }
-      )
-    );
-    top.append(titles, actions);
-    card.append(top);
-    if (pr.description) card.append(userElement('p', pr.description, 'whitespace-pre-wrap break-words text-sm'));
+    top.append(userElement('h1', pr.title, 'min-w-0 break-words text-2xl'));
+    const actions = this.stateActions(pr);
+    if (actions.length) {
+      const bar = element('div', '', 'flex flex-wrap items-center gap-2');
+      bar.append(...actions);
+      top.append(bar);
+    }
+    card.append(top, this.stateLine(pr, task));
     const unpushed = this.localUnpushed(pr, task?.ownerId === user.id);
     if (unpushed) {
       const note = element(
@@ -488,6 +747,208 @@ export class PullRequestView {
     }
     if (!this.controller.online) card.append(offlineNote(pr));
     return card;
+  }
+  /** 状态胶囊（按状态着色）与「谁请求把哪条分支合并进主干」（GitHub 的「… wants to merge into main from …」），后面是修订号。 */
+  private stateLine(pr: PullRequest, task: Task | undefined): HTMLElement {
+    const status = prStatus[pr.status];
+    const line = element('div', '', 'flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-base-content/70');
+    line.dataset['testid'] = 'pr-state-line';
+    const pill = element(
+      'span',
+      '',
+      `inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium ${statePills[pr.status]}`
+    );
+    pill.dataset['testid'] = 'pr-state';
+    pill.dataset['status'] = pr.status;
+    pill.append(icon(status.icon, 'size-4'), element('span', status.label));
+    const sentence = withParts(
+      pr.status === 'merged' ? '{v0} 的 {v1} 已合并进 {v2}' : '{v0} 请求把 {v1} 合并进 {v2}',
+      {},
+      {
+        v0: element('span', this.who(pr.authorId), 'font-medium text-base-content', true),
+        v1: branchPill(task?.name ?? shortId(pr.taskId)),
+        v2: element('span', '主干', branchPillClass)
+      },
+      'inline-flex flex-wrap items-center gap-x-1 gap-y-1'
+    );
+    line.append(pill, sentence, element('span', tx('修订 {v0}', { v0: pr.revision }), '', true));
+    return line;
+  }
+  /**
+   * 页签（`pr-tab`，`data-tab`；WAI-ARIA 页签组，左右方向键移动，GitHub 的 Conversation / Commits / Files changed）：对话写讨论条数，改动写合并
+   * 预览的改动数（读到之后）；版本的条数要读来源分支的版本，打开版本页签时才读，不写。换页签即换地址（`?tab=`）。
+   */
+  private tabBar(pr: PullRequest, detail: PullRequestDetail | undefined): HTMLElement {
+    const candidate = detail ? currentSummary(pr, detail) : null;
+    const counts: Readonly<Record<ChangeRequestTab, number | null>> = {
+      conversation: detail ? detail.threads.filter(thread => thread.prId === pr.id).length : null,
+      commits: null,
+      files: candidate ? this.changeCount(candidate) : null
+    };
+    const items = changeRequestTabs.map(id => ({ id, ...tabLooks[id], count: counts[id] ?? 0, quietCount: true }));
+    const list = tabList('变更请求页签', 'pr', items, this.tab, (id, focus) => {
+      this.tab = id;
+      this.render();
+      if (focus) document.getElementById(`pr-tab-${id}`)?.focus();
+    });
+    list.classList.add('border-b', 'border-base-300');
+    list.querySelectorAll<HTMLElement>('[role="tab"]').forEach((node, index) => {
+      node.dataset['testid'] = 'pr-tab';
+      node.dataset['tab'] = changeRequestTabs[index]!;
+      node.dataset['routeControl'] = `pr-tab:${changeRequestTabs[index]!}`;
+    });
+    return list;
+  }
+  /**
+   * 对话页签（GitHub 的 Conversation）：左边依次是说明（`pr-description`）、讨论与审核结论的时间线（`pr-discussions`）、合并框
+   * （`merge-checklist`）与整条变更请求的评论框（`pr-comment-form`）；右边一栏是审核者、分支、通知订阅与参与者（`pr-sidebar`）。详情够宽
+   * （容器查询 `@4xl`）时两栏并排，窄时侧栏排在最后。
+   */
+  private conversation(pr: PullRequest, detail: PullRequestDetail): HTMLElement {
+    const grid = element('div', '', 'grid min-w-0 items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_16rem]');
+    const main = element('div', '', 'flex min-w-0 flex-col gap-4');
+    main.append(this.description(pr), this.discussions(pr, detail), this.checklist(pr, detail));
+    const form = this.commentForm(pr);
+    if (form) main.append(form);
+    grid.append(main, this.sidebar(pr, detail));
+    return grid;
+  }
+  /** 说明（`pr-description`，GitHub 对话的第一条）：谁发起与说明；没有说明时写明。 */
+  private description(pr: PullRequest): HTMLElement {
+    const name = this.who(pr.authorId);
+    const card = element('article', '', 'overflow-hidden rounded-box border border-base-300 bg-base-100');
+    card.dataset['testid'] = 'pr-description';
+    const head = element(
+      'header',
+      '',
+      'flex flex-wrap items-center gap-2 border-b border-base-300 bg-base-200/60 px-4 py-2 text-sm'
+    );
+    head.append(avatar(name, 'xs'), element('span', tx('{v0} 发起了这条变更请求', { v0: name }), 'break-all', true));
+    const body = element('div', '', 'px-4 py-3 text-sm');
+    body.append(
+      pr.description ?
+        userElement('p', pr.description, 'whitespace-pre-wrap break-words')
+      : element('p', '没有说明', 'italic text-base-content/60')
+    );
+    card.append(head, body);
+    return card;
+  }
+  /** 右侧栏（`pr-sidebar`，GitHub 对话页签的右栏）：审核者、分支、通知订阅与参与者。 */
+  private sidebar(pr: PullRequest, detail: PullRequestDetail): HTMLElement {
+    const aside = element('aside', '', 'flex min-w-0 flex-col divide-y divide-base-300 text-sm');
+    aside.dataset['testid'] = 'pr-sidebar';
+    aside.setAttribute('aria-label', tx('变更请求信息'));
+    aside.append(
+      this.sideReviewers(pr, detail),
+      this.sideBranch(pr),
+      this.sideNotifications(pr),
+      this.sideParticipants(pr, detail)
+    );
+    return aside;
+  }
+  /**
+   * 审核者（`pr-side-reviewers`）：各审批阶段已有几人、要几人与计入的人（`pr-side-stage`，`data-complete`），退回修改的人（`pr-side-blocker`）；
+   * 没有审批阶段时写「无需审核」。详细的进度、出路与结论动作在合并框里。
+   */
+  private sideReviewers(pr: PullRequest, detail: PullRequestDetail): HTMLElement {
+    const block = sideBlock(tx('审核者'), 'pr-side-reviewers');
+    const list = element('ul', '', 'space-y-2');
+    for (const stage of detail.governance.stages) {
+      const state: CheckState = stage.complete ? 'ok' : 'pending';
+      const row = element('li', '', 'flex items-start gap-2');
+      row.dataset['testid'] = 'pr-side-stage';
+      row.dataset['complete'] = String(stage.complete);
+      const text = element('div', '', 'min-w-0 space-y-0.5');
+      text.append(
+        withUserContent(
+          '{v0}：{v1}/{v2}',
+          { v0: stage.name, v1: stage.approved, v2: stage.minimum },
+          'v0',
+          'break-words'
+        )
+      );
+      if (stage.approverIds.length)
+        text.append(
+          element(
+            'p',
+            stage.approverIds.map(id => this.who(id)).join(tx('、')),
+            'break-all text-xs text-base-content/70',
+            true
+          )
+        );
+      row.append(icon(checkIcons[state].name, `mt-0.5 size-4 ${checkIcons[state].color}`), text);
+      list.append(row);
+    }
+    for (const blocker of detail.governance.blockers.filter(item => item.prId === pr.id)) {
+      const row = element('li', '', 'flex items-start gap-2');
+      row.dataset['testid'] = 'pr-side-blocker';
+      row.append(
+        icon('circle-x', 'mt-0.5 size-4 text-error'),
+        element('span', tx('{v0} 退回修改', { v0: this.who(blocker.reviewerId) }), 'break-all', true)
+      );
+      list.append(row);
+    }
+    block.append(list.childElementCount ? list : element('p', '无需审核', 'text-base-content/70'));
+    return block;
+  }
+  /** 分支（`pr-side-branch`）：来源分支合并进主干，以及去分支页。 */
+  private sideBranch(pr: PullRequest): HTMLElement {
+    const block = sideBlock(tx('分支'), 'pr-side-branch');
+    const task = this.controller.snapshot!.tasks.find(item => item.id === pr.taskId);
+    const line = element('p', '', 'flex flex-wrap items-center gap-1.5');
+    line.append(
+      branchPill(task?.name ?? shortId(pr.taskId)),
+      icon('arrow-right', 'size-3.5 text-base-content/50'),
+      element('span', '主干', branchPillClass)
+    );
+    const link = element('a', '在分支页查看', 'link link-hover text-xs');
+    link.href = workbenchPath('branches');
+    link.addEventListener('click', event => {
+      if (plainClick(event)) this.navigate(workbenchPath('branches'));
+    });
+    block.append(line, link);
+    return block;
+  }
+  /** 通知（`pr-side-notifications`，GitHub 的 Notifications）：订阅与取消订阅，写明现在会不会收到这条变更请求的动态。 */
+  private sideNotifications(pr: PullRequest): HTMLElement {
+    const block = sideBlock(tx('通知'), 'pr-side-notifications');
+    const subscribed = pr.subscribers.includes(this.controller.user!.id);
+    block.append(
+      button(
+        subscribed ? '取消订阅' : '订阅通知',
+        () => this.run({ type: 'subscribe', prId: pr.id, subscribed: !subscribed }),
+        false,
+        { icon: 'bell', className: 'w-full' }
+      ),
+      element(
+        'p',
+        subscribed ? '你会收到这条变更请求的动态通知' : '订阅之后，这条变更请求的动态会通知你',
+        'text-xs text-base-content/70'
+      )
+    );
+    return block;
+  }
+  /** 参与者（`pr-side-participants`，GitHub 的 Participants）：发起人、讨论里发过言的人与给过结论的审核者，头像旁写名字。 */
+  private sideParticipants(pr: PullRequest, detail: PullRequestDetail): HTMLElement {
+    const ids = [
+      ...new Set([
+        pr.authorId,
+        ...detail.threads
+          .filter(thread => thread.prId === pr.id)
+          .flatMap(thread => thread.comments.map(c => c.authorId)),
+        ...detail.reviews.filter(review => review.prId === pr.id).map(review => review.reviewerId)
+      ])
+    ];
+    const block = sideBlock(tx('{v0} 位参与者', { v0: ids.length }), 'pr-side-participants');
+    const list = element('ul', '', 'space-y-1');
+    for (const id of ids) {
+      const name = this.who(id);
+      const item = element('li', '', 'flex min-w-0 items-center gap-2');
+      item.append(avatar(name, 'xs'), element('span', name, 'min-w-0 truncate', true));
+      list.append(item);
+    }
+    block.append(list);
+    return block;
   }
   /**
    * 本机还没推送的项数（ADMIN-US-262 AC#5「推送前页面写明本机还有 N 项未推送、审核的仍是已推送的版本」）：变更请求审核中、我是分支所有者、
@@ -535,61 +996,31 @@ export class PullRequestView {
   /** 升级前未送审的那一条的「送审」：送审对话框预填它原来的标题与说明，确认后同一条进入审核中（AC#8）。 */
   private submitDraftButton(pr: PullRequest): HTMLElement {
     const merge = protectionOf(this.controller.snapshot!.policy.stages) === 'none';
-    return button(merge ? '请求合并' : '送审', () => this.perform(() => this.submitDraft(pr.id)), false, {
+    return button(merge ? '请求合并' : '送审', () => this.perform(() => this.submitDraft(pr)), false, {
       tone: 'primary',
       icon: 'send',
       testid: 'change-request-submit'
     });
   }
   /**
-   * 送审未送审的那一条：确认之后发送审命令（带它的标识与云端分支头）；分支在确认之前有了新的版本时重读之后再确认，另一个标签页先送审了
-   * 时打开已有的那一条。
+   * 送审未送审的那一条（与「新建变更请求」同一段，`new-request.ts`）：确认之后发送审命令（带它的标识与云端分支头）；分支在确认之前有了新的
+   * 版本时重读之后再确认，另一个标签页先送审了时打开已有的那一条。这一条已不是未送审（别处送审或撤回了）时什么都不做。
    */
-  private async submitDraft(prId: string): Promise<void> {
-    let step = await this.submitDraftOnce(prId, null);
-    while (step.kind === 'again') step = await this.submitDraftOnce(prId, step.notice);
-    if (step.kind === 'stopped') return;
-    this.show(step.prId);
+  private async submitDraft(pr: PullRequest): Promise<void> {
+    const local = this.localBranch();
+    const outcome = await newRequest(this.controller, pr.taskId, {
+      unpushed: local?.id === pr.taskId ? local.unpushed : 0
+    });
+    if (outcome.kind !== 'submitted' && outcome.kind !== 'exists') return;
+    this.show(outcome.prId);
     this.render();
   }
-  /** 一次确认与发送；这一条已不是未送审（别处送审或撤回了）时什么都不做。 */
-  private async submitDraftOnce(prId: string, notice: string | null): Promise<SubmitOutcome | SubmitAgain> {
-    const data = this.controller.snapshot!;
-    const pr = data.prs.find(item => item.id === prId);
-    const task = pr && data.tasks.find(item => item.id === pr.taskId);
-    if (!pr || pr.status !== 'draft' || !task) return submitStopped;
-    const merge = protectionOf(data.policy.stages) === 'none';
-    const local = this.controller.task;
-    const answer = await confirmSubmit({
-      mode: merge ? 'request-merge' : 'submit',
-      branchName: task.name,
-      title: pr.title,
-      description: pr.description,
-      // 本机打开着的就是这条分支时写明已推送的版本数；别的分支本机不知道，只写截至的版本
-      versions: local?.context.taskId === task.id ? local.commits.filter(commit => commit.synced).length : null,
-      head: task.head,
-      rows: [],
-      unpushed: 0,
-      schema: this.controller.schema(),
-      notice
-    });
-    if (!answer) return submitStopped;
-    return sendSubmit(this.controller, {
-      id: pr.id,
-      taskId: task.id,
-      title: answer.title,
-      description: answer.description,
-      expectedSource: task.head,
-      merge
-    });
-  }
   /**
-   * 「改动」区块（ADMIN-US-263 AC#1，原「数据变更」页签）：三方合并预览与冲突（所有有查看权的成员都看得到，无权改值时只读，ADMIN-US-255）、
-   * 尚无候选时的来源变化，或最终候选相对目标版本的差异（检查结果就地标出，行上可以评论）。团队页里的变更请求已指向详情还没读到的新预览时
-   * 先显示占位。
+   * 改动页签（`pr-changes`，GitHub 的 Files changed）：三方合并预览与冲突（所有有查看权的成员都看得到，无权改值时只读，ADMIN-US-255）、尚无候选
+   * 时的来源变化，或最终候选相对目标版本的差异（检查结果就地标出，行上可以评论）。团队页里的变更请求已指向详情还没读到的新预览时先显示占位。
    */
   private changes(pr: PullRequest, detail: PullRequestDetail): HTMLElement {
-    const view = section('改动', { icon: 'file-diff', level: 3, className: 'min-w-0 @5xl:col-start-1' });
+    const view = section('改动', { icon: 'file-diff', level: 3, className: 'min-w-0' });
     view.dataset['testid'] = 'pr-changes';
     if (!['closed', 'merged'].includes(pr.status)) view.append(this.previewControls(pr, detail));
     if (!pr.candidateId) {
@@ -606,9 +1037,12 @@ export class PullRequestView {
     view.append(candidate ? this.candidateContent(pr, detail, candidate) : loading());
     return view;
   }
-  /** 定位到改动里的一处（检查、讨论）：差异表翻到并高亮那条记录的那个字段（ADMIN-US-255 AC#7），不切换任何区块（ADMIN-US-263）。 */
+  /**
+   * 定位到改动里的一处（合并框里的检查、讨论上的「定位到改动」）：切到改动页签，差异表翻到并高亮那条记录的那个字段（ADMIN-US-255 AC#7）。
+   */
   private locate(pr: PullRequest, recordId: string, field: string | null) {
     this.located = { prId: pr.id, recordId, field };
+    this.tab = 'files';
     this.render();
     globalThis.requestAnimationFrame?.(() =>
       document
@@ -744,34 +1178,14 @@ export class PullRequestView {
     return name === undefined ? element('span', '正在读取记录…') : userElement('span', name);
   }
   /**
-   * 「版本与历史合并预览」（ADMIN-US-263 AC#1，原「版本」页签）：一个默认收起的可展开区（`pr-history`），展开时才读取版本与历史合并预览，
-   * 首屏请求数不因去掉页签而增加。从历史页打开时（{@link PullRequestView.show} 带 `history`）展开一次：等这一次重绘与表单状态恢复做完
-   * 再打开，展开随之触发读取。
+   * 版本页签（`pr-history`，GitHub 的 Commits）：来源分支在起点之后的版本（新的在上，展开看记录）与历史合并预览和审核；打开这个页签时才读取。
+   * 从历史打开变更请求时（{@link PullRequestView.show} 带 `history`）落在这个页签上。
    */
-  private history(pr: PullRequest, detail: PullRequestDetail): HTMLElement {
-    const { details, open } = lazyDetails(`pr-history:${pr.id}`, this.disclosures);
-    details.dataset['testid'] = 'pr-history';
-    details.className = 'group/history min-w-0 rounded-box border border-base-300 bg-base-100 @5xl:col-start-1';
-    const summary = element(
-      'summary',
-      '',
-      'flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold hover:bg-base-200/60'
-    );
-    summary.append(
-      icon('chevron-down', 'size-4 -rotate-90 transition group-open/history:rotate-0'),
-      element('span', '版本与历史合并预览')
-    );
-    details.append(summary);
-    if (open) {
-      const body = element('div', '', 'px-4 pb-4');
-      body.append(this.commits(pr, detail));
-      details.append(body);
-    }
-    if (this.historyFor === pr.id) {
-      this.historyFor = null;
-      queueMicrotask(() => (details.open = true));
-    }
-    return details;
+  private versions(pr: PullRequest, detail: PullRequestDetail): HTMLElement {
+    const view = element('div', '', 'min-w-0');
+    view.dataset['testid'] = 'pr-history';
+    view.append(this.commits(pr, detail));
+    return view;
   }
   /**
    * 版本历史：按 PR 分页读取来源任务在起点之后的提交，从新到旧列出，末尾可加载更早的提交；之后是历史候选。来源分支是更新出来的（接替自另一条，
@@ -869,8 +1283,12 @@ export class PullRequestView {
         detail.reviews
           .filter(r => r.candidateId === c.id)
           .forEach(r => {
-            const line = element('p', `${this.who(r.reviewerId)} · ${tx(reviewLabel(r.decision))} · ${r.reason}`,
-              'text-xs text-base-content/70', true);
+            const line = element(
+              'p',
+              `${this.who(r.reviewerId)} · ${tx(reviewLabel(r.decision))} · ${r.reason}`,
+              'text-xs text-base-content/70',
+              true
+            );
             if (r.decision === 'approve' && this.controller.snapshot?.policy.keepApprovals) {
               line.append(` · ${tx('批准所针对的预览 {v0}', { v0: shortId(c.id) })}`);
               line.dataset['approvalPreview'] = c.id;
@@ -1365,11 +1783,7 @@ export class PullRequestView {
    */
   private checklist(pr: PullRequest, detail: PullRequestDetail): HTMLElement {
     const userId = this.controller.user!.id;
-    const view = section('合并条件', {
-      icon: 'list-checks',
-      level: 3,
-      className: 'min-w-0 @5xl:col-start-2 @5xl:row-[1/span_4] @5xl:sticky @5xl:top-4 @5xl:self-start'
-    });
+    const view = section('合并条件', { icon: 'list-checks', level: 3, className: 'min-w-0' });
     view.dataset['testid'] = 'merge-checklist';
     if (pr.status === 'merged') {
       view.append(mergedNote());
@@ -1984,15 +2398,22 @@ export class PullRequestView {
             true
           )
         );
-      const carried = this.controller.snapshot?.policy.keepApprovals && candidate?.approvalBaseId
-        ? carriedPreviews(detail, candidate, stage.approverIds)
+      const carried =
+        this.controller.snapshot?.policy.keepApprovals && candidate?.approvalBaseId ?
+          carriedPreviews(detail, candidate, stage.approverIds)
         : [];
       if (carried.length) {
         row.dataset['carried'] = 'true';
         for (const prev of carried) {
-          const note = element('p', tx('{v0} 的批准沿用自预览 {v1}', {
-            v0: this.who(prev.reviewerId), v1: shortId(prev.previewId)
-          }), 'text-xs text-base-content/70', true);
+          const note = element(
+            'p',
+            tx('{v0} 的批准沿用自预览 {v1}', {
+              v0: this.who(prev.reviewerId),
+              v1: shortId(prev.previewId)
+            }),
+            'text-xs text-base-content/70',
+            true
+          );
           note.dataset['testid'] = 'approval-carried';
           note.dataset['approvalPreview'] = prev.previewId;
           body.append(note);
@@ -2022,7 +2443,15 @@ export class PullRequestView {
     const data = this.controller.snapshot!;
     const members = Object.fromEntries(data.members.map(member => [member.id, member]));
     const excluded = reviewExclusion(pr, candidate, detail.governance.branch);
-    const assignment = stageAssignment(data.policy, members, detail.reviews, pr, candidate, excluded, detail.candidates);
+    const assignment = stageAssignment(
+      data.policy,
+      members,
+      detail.reviews,
+      pr,
+      candidate,
+      excluded,
+      detail.candidates
+    );
     return approvableBy(data.policy, members, assignment, excluded);
   }
   /**
@@ -2087,7 +2516,15 @@ export class PullRequestView {
     const data = this.controller.snapshot!;
     const members = Object.fromEntries(data.members.map(member => [member.id, member]));
     const excluded = reviewExclusion(pr, candidate, detail.governance.branch);
-    const { uncounted } = stageAssignment(data.policy, members, detail.reviews, pr, candidate, excluded, detail.candidates);
+    const { uncounted } = stageAssignment(
+      data.policy,
+      members,
+      detail.reviews,
+      pr,
+      candidate,
+      excluded,
+      detail.candidates
+    );
     const stages = detail.governance.stages;
     const hints: { stageId: string; node: HTMLElement }[] = [];
     const add = (stageId: string, kind: 'full' | 'waiting' | 'counted-elsewhere', text: string) => {
@@ -2116,7 +2553,17 @@ export class PullRequestView {
         })
       );
     for (const { stageId, id, elsewhere } of moved) {
-      const path = reassignment(data.policy, members, detail.reviews, pr, candidate, excluded, id, stageId, detail.candidates);
+      const path = reassignment(
+        data.policy,
+        members,
+        detail.reviews,
+        pr,
+        candidate,
+        excluded,
+        id,
+        stageId,
+        detail.candidates
+      );
       add(stageId, 'counted-elsewhere', tx(reassignmentTexts[path ?? 'none'], { v0: this.who(id), v1: elsewhere }));
     }
     return hints;
@@ -2460,11 +2907,12 @@ export class PullRequestView {
     this.render();
   }
   /**
-   * 「讨论」区块（ADMIN-US-263 AC#1，原「讨论」页签）：筛选、这一条上的讨论与整条变更请求的评论框（`pr-comment-form`）。对记录或字段的评论
-   * 从改动行上发起（{@link PullRequestView.commentEntry}），这里不再手填记录标识与字段名；提及改为多选。
+   * 讨论与审核结论的时间线（`pr-discussions`，GitHub 对话页签的时间线）：筛选、这一条上的讨论；筛选为「全部」时按时间穿插审核结论（批准、退回
+   * 修改、撤销阻塞意见，`pr-timeline-review`）。对记录或字段的评论从改动页签的行上发起（{@link PullRequestView.commentEntry}），对整条变更请求的
+   * 评论在合并框下面（{@link PullRequestView.commentForm}）。
    */
   private discussions(pr: PullRequest, detail: PullRequestDetail) {
-    const view = section('讨论', { icon: 'message-square', level: 3, className: 'min-w-0 @5xl:col-start-1' });
+    const view = section('讨论', { icon: 'message-square', level: 3, className: 'min-w-0' });
     view.dataset['testid'] = 'pr-discussions';
     const userId = this.controller.user!.id;
     const filter = select(
@@ -2493,9 +2941,40 @@ export class PullRequestView {
         (this.filter !== 'current' || t.candidateId === pr.candidateId)
     );
     if (!visible.length) view.append(element('p', '没有符合筛选的讨论', 'text-sm text-base-content/70'));
-    visible.forEach(thread => view.append(this.thread(pr, detail, thread)));
-    if (!this.allows('comment') || ['closed', 'merged'].includes(pr.status)) return view;
-    const form = element('div', '', 'space-y-3 rounded-box bg-base-200/40 p-3');
+    const reviews = this.filter === 'all' ? detail.reviews.filter(review => review.prId === pr.id) : [];
+    const events = [
+      ...visible.map(thread => ({ at: thread.comments[0]?.at ?? 0, draw: () => this.thread(pr, detail, thread) })),
+      ...reviews.map(review => ({ at: review.at, draw: () => this.reviewEvent(review) }))
+    ].sort((a, b) => a.at - b.at);
+    for (const event of events) view.append(event.draw());
+    return view;
+  }
+  /**
+   * 时间线上的一次审核结论（`pr-timeline-review`，`data-decision`，GitHub 时间线上的 approved / changes requested）：按结论着色的圆形徽章、谁、
+   * 做了什么（批准、退回修改、撤销谁的阻塞意见，带理由时写出理由）与何时。
+   */
+  private reviewEvent(review: Review): HTMLElement {
+    const look = reviewLooks[review.decision];
+    const row = element('div', '', 'flex items-start gap-3 text-sm');
+    row.dataset['testid'] = 'pr-timeline-review';
+    row.dataset['decision'] = review.decision;
+    const mark = element('span', '', `grid size-7 shrink-0 place-items-center rounded-full ${look.badge}`);
+    mark.append(icon(look.icon, 'size-4'));
+    const values = { v0: this.who(review.reviewerId), v1: this.who(review.dismissedReviewerId), v2: review.reason };
+    const said =
+      review.reason ? withUserContent(look.reasoned, values, 'v2') : element('span', tx(look.plain, values), '', true);
+    const body = element('p', '', 'flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 break-words pt-1');
+    body.append(said, wrap('span', timeElement(review.at), 'text-xs text-base-content/60'));
+    row.append(mark, body);
+    return row;
+  }
+  /**
+   * 整条变更请求的评论框（`pr-comment-form`，GitHub 对话页签底部的评论框）：有评论权、变更请求没有关闭或合并时才有；可以标为必须处理（有这项
+   * 功能时）、提及多名成员。对记录或字段的意见在改动页签那一行上评论。
+   */
+  private commentForm(pr: PullRequest): HTMLElement | null {
+    if (!this.allows('comment') || ['closed', 'merged'].includes(pr.status)) return null;
+    const form = element('div', '', 'space-y-3 rounded-box border border-base-300 bg-base-100 p-3');
     form.dataset['testid'] = 'pr-comment-form';
     form.append(element('h4', '评论整条变更请求', 'text-sm font-semibold'));
     const body = textarea('新评论', '', {
@@ -2527,8 +3006,7 @@ export class PullRequestView {
       )
     );
     form.append(body.wrapper, ...mention.nodes, actions);
-    view.append(form);
-    return view;
+    return form;
   }
 }
 

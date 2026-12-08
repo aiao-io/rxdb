@@ -2359,7 +2359,47 @@ export const collaborationEnglish: Record<string, string> = {
   没有匹配的分支: 'No matching branches',
   更新: 'Updated',
   '落后 | 领先': 'Behind | Ahead',
-  复制分支名称: 'Copy branch name'
+  复制分支名称: 'Copy branch name',
+  // 分支页新建变更请求（2026-12-08，D-33）
+  新建变更请求: 'New change request',
+  '这条分支还没有推送过修改：先推送，再新建变更请求':
+    'This branch has no pushed changes yet: push first, then create a change request',
+  // 变更请求照 GitHub 拉取请求：列表 /pulls 与三页签详情 /pull/:id（2026-12-08，D-33）
+  打开: 'Open',
+  变更请求状态: 'Change request state',
+  '搜索变更请求…': 'Search change requests…',
+  搜索变更请求: 'Search change requests',
+  没有匹配的变更请求: 'No matching change requests',
+  没有打开的变更请求: 'No open change requests',
+  没有已关闭的变更请求: 'No closed change requests',
+  '分支推送之后，用「新建变更请求」、分支页或「我的修改」页送审；审核通过并通过检查后合并进主干。':
+    'After you push a branch, submit it for review with “New change request”, the Branches page or My changes; once it is approved and the checks pass, it merges into main.',
+  '{v0} 发起': 'opened by {v0}',
+  '选一条分支：审核的是它已推送的版本，目标是主干':
+    'Pick a branch: reviewers see its pushed versions, and the target is main',
+  '你名下没有可以新建变更请求的分支：在分支上修改并推送之后再来。':
+    'You have no branch to create a change request from: change a branch and push it, then come back.',
+  回到变更请求列表: 'Back to change requests',
+  找不到这条变更请求: 'Change request not found',
+  '它可能已被删除，或地址不完整。': 'It may have been deleted, or the address is incomplete.',
+  '{v0} 请求把 {v1} 合并进 {v2}': '{v0} wants to merge {v1} into {v2}',
+  '{v0} 的 {v1} 已合并进 {v2}': '{v1} by {v0} was merged into {v2}',
+  变更请求页签: 'Change request tabs',
+  对话: 'Conversation',
+  '{v0} 发起了这条变更请求': '{v0} opened this change request',
+  没有说明: 'No description',
+  变更请求信息: 'Change request details',
+  '{v0}：{v1}/{v2}': '{v0}: {v1}/{v2}',
+  '{v0} 退回修改': '{v0} sent it back',
+  在分支页查看: 'View on the Branches page',
+  你会收到这条变更请求的动态通知: 'You will be notified of activity on this change request',
+  '订阅之后，这条变更请求的动态会通知你': 'Subscribe to be notified of activity on this change request',
+  '{v0} 位参与者': '{v0} participants',
+  '{v0} 批准了': '{v0} approved',
+  '{v0} 批准了：{v2}': '{v0} approved: {v2}',
+  '{v0} 退回修改：{v2}': '{v0} sent it back: {v2}',
+  '{v0} 撤销了 {v1} 的阻塞意见': "{v0} dismissed {v1}'s blocking review",
+  '{v0} 撤销了 {v1} 的阻塞意见：{v2}': "{v0} dismissed {v1}'s blocking review: {v2}"
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

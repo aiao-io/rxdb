@@ -211,11 +211,12 @@ test('需要审核：乙合并甲已获批准的 3 个版本，主干只多出 1
   await expect(item).toContainText('合并：调价', { timeout: 20_000 });
   await expect(item).toContainText(`合并人：${merger.email}`);
   await expect(item).not.toContainText('Merge');
-  // 追溯：从主干版本打开对应的变更请求，「版本与历史合并预览」展开着，列出分支上的 3 个版本与作者甲
+  // 追溯：从主干版本打开对应的变更请求，落在版本页签（D-33），列出分支上的 3 个版本与作者甲
   const detail = await openVersion(yi, after.head);
   await detail.getByRole('button', { name: '查看变更请求', exact: true }).click();
-  await expect(yi).toHaveURL(new RegExp(`/changes/${pr.id}(\\?|$)`));
-  await expect(yi.getByTestId('pr-history')).toHaveJSProperty('open', true);
+  await expect(yi).toHaveURL(new RegExp(`/pull/${pr.id}\\?tab=commits$`));
+  await expect(yi.getByTestId('pr-detail')).toHaveAttribute('data-tab', 'commits');
+  await expect(yi.getByTestId('pr-history')).toBeVisible();
   for (const id of branch) await expect(yi.locator(`details[data-commit-id="${id}"]`)).toContainText(editor.email);
   // 审计：合并人乙，详情记下来源分支、合并时的来源头与合并预览
   const audit = after.audit.filter(event => event.action === 'merge').at(-1)!;

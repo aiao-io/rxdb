@@ -215,7 +215,7 @@ test(
     await expect(onA).toContainText(t('在变更请求「{v0}」（{v1}）上', { v0: a.title, v1: t('已关闭') }));
     await expect(onA).toContainText(t('{v0} 条必须处理的讨论未解决', { v0: 1 }));
     await onA.getByTestId('pr-blocking-open').click();
-    await expect(bing).toHaveURL(new RegExp(`/changes/${a.id}$`));
+    await expect(bing).toHaveURL(new RegExp(`/pull/${a.id}$`));
     await expect(bing.getByRole('heading', { name: a.title, exact: true })).toBeVisible();
     await openPr(bing, listed(b.title, '待审核'));
     // 绕过界面直接合并 B：同样被拒，主干与变更请求都不变
@@ -371,7 +371,7 @@ test(
     );
     await expect(onA).toContainText(t('{v0} 条必须处理的讨论未解决', { v0: 1 }));
     await onA.getByTestId('pr-blocking-open').click();
-    await expect(bing).toHaveURL(new RegExp(`/changes/${a.id}$`));
+    await expect(bing).toHaveURL(new RegExp(`/pull/${a.id}$`));
     await openPr(bing, listed(c.title, '待审核'));
     // 绕过界面直接合并 C：同样被拒，主干与变更请求都不变
     const merging = {

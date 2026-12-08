@@ -1,5 +1,6 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { collaborationEnglish } from '../messages.js';
 import { CollaborationError } from '../model.js';
 import type { BranchRow } from './branch-list.js';
 import type { BranchCreation, BranchesSource } from './branch-management.js';
@@ -25,6 +26,7 @@ const row = (patch: Partial<BranchRow> & Pick<BranchRow, 'id'>): BranchRow => ({
   pushedAt: null,
   request: null,
   unsubmitted: false,
+  newRequest: null,
   revision: 0,
   ownerId: 'me',
   transferPending: null,
@@ -50,7 +52,12 @@ function creationStub(calls: string[], patch: Partial<BranchCreation> = {}): Bra
 function stub(
   given: { mine: BranchRow[]; archived: BranchRow[]; team?: BranchRow[]; teamArchived?: BranchRow[] },
   online = true,
-  extra: { onTrunk?: boolean; creation?: () => BranchCreation | null } = {}
+  extra: {
+    onTrunk?: boolean;
+    creation?: () => BranchCreation | null;
+    /** 新建变更请求交回的变更请求标识；缺省为取消（null） */
+    newRequest?: (target: BranchRow) => Promise<string | null>;
+  } = {}
 ) {
   const listeners = new Set<() => void>();
   const calls: string[] = [];
@@ -90,6 +97,10 @@ function stub(
       loadVersions: vi.fn(async () => ({ commits: [], nextBefore: null }))
     })),
     requestPath: target => (target.request ? `/changes/${target.request.id}` : null),
+    newRequest: vi.fn(async (target: BranchRow) => {
+      calls.push(`new-request:${target.id}`);
+      return extra.newRequest ? extra.newRequest(target) : null;
+    }),
     teamReadAt: () => (online ? null : Date.UTC(2026, 11, 6, 2, 0)),
     online: () => online,
     personName: id => (id === 'gone' ? `已离开的成员 ${id}` : `${id}@example.test`),
@@ -721,6 +732,141 @@ describe('分支页（ADMIN-US-253）', () => {
     dispose();
     expect(listeners.size).toBe(0);
     expect(node.childElementCount).toBe(0);
+  });
+});
+
+describe('新建变更请求（变更请求一列，D-33，照 GitHub 的 New pull request）', () => {
+  const entry = (patch: Partial<NonNullable<BranchRow['newRequest']>> = {}): BranchRow['newRequest'] => ({
+    mode: 'submit',
+    draftId: null,
+    blocked: null,
+    ...patch
+  });
+  const pushed = (id: string, patch: Partial<BranchRow> = {}) =>
+    row({ id, state: 'pushed', registered: true, newRequest: entry(), ...patch });
+  const newButton = (node: HTMLElement, id: string) =>
+    node.querySelector<HTMLButtonElement>(`[data-branch-id="${id}"] [data-testid="branch-row-new-request"]`);
+  const blockedReason = '这条分支还没有推送过修改：先推送，再新建变更请求';
+
+  it('有入口的行在变更请求一列放文字按钮「新建变更请求」（data-mode，升级前未送审的带 data-draft-id）；上一条已撤回的与状态链接并排、链接在前；没有入口的行没有', () => {
+    const { source } = stub({
+      mine: [
+        pushed('b'),
+        pushed('m', { newRequest: entry({ mode: 'request-merge' }) }),
+        pushed('c', { request: { id: 'pr-c', title: 'C', status: 'closed' } }),
+        pushed('d', { unsubmitted: true, newRequest: entry({ draftId: 'old' }) }),
+        row({ id: 'r', state: 'in-review', registered: true, request: { id: 'pr-r', title: 'R', status: 'review' } }),
+        row({ id: 'a' })
+      ],
+      archived: [row({ id: 'h', state: 'archived', partition: 'archived', registered: true })],
+      team: [row({ id: 'p', partition: 'team', state: 'pushed', registered: true, ownerId: 'jia' })]
+    });
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    expect(newButton(node, 'b')?.textContent).toBe('新建变更请求');
+    expect(newButton(node, 'b')?.dataset['mode']).toBe('submit');
+    expect(newButton(node, 'b')?.hasAttribute('data-draft-id')).toBe(false);
+    expect(newButton(node, 'm')?.dataset['mode']).toBe('request-merge');
+    expect(newButton(node, 'd')?.dataset['draftId']).toBe('old');
+    expect(newButton(node, 'b')?.querySelector('svg')).not.toBeNull();
+    const cell = newButton(node, 'c')!.parentElement!;
+    expect([...cell.children].map(child => child.getAttribute('data-testid'))).toEqual([
+      'branch-row-request',
+      'branch-row-new-request'
+    ]);
+    expect((cell.firstElementChild as HTMLElement).dataset['requestStatus']).toBe('closed');
+    // 审核中、仅在此设备、已归档与同事的分支没有这个按钮
+    for (const id of ['r', 'a', 'h', 'p']) expect(newButton(node, id)).toBeNull();
+    expect(testids(node, 'branch-row-new-request')).toHaveLength(4);
+  });
+
+  it('点按钮交给数据来源新建这一行；送出去了就导航到 /pull/<标识>，取消或失败（交回 null）时不导航、留在原处', async () => {
+    const answers: (string | null)[] = ['pr-new', null];
+    const { source, calls } = stub({ mine: [pushed('b')], archived: [] }, true, {
+      newRequest: async () => answers.shift() ?? null
+    });
+    const visited: string[] = [];
+    const node = host();
+    mountBranches(node, { source, navigate: path => void visited.push(path) });
+    newButton(node, 'b')!.click();
+    await settle();
+    expect(source.newRequest).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }));
+    expect(visited).toEqual(['/pull/pr-new']);
+    newButton(node, 'b')!.click();
+    await settle();
+    expect(visited).toEqual(['/pull/pr-new']);
+    expect(calls).toEqual(['new-request:b', 'new-request:b']);
+  });
+
+  it('新建失败（数据来源抛出）交给统一的失败提示，不导航', async () => {
+    const failure = new CollaborationError('network', '网络中断');
+    const { source } = stub({ mine: [pushed('b')], archived: [] }, true, {
+      newRequest: async () => {
+        throw failure;
+      }
+    });
+    const failures: unknown[] = [];
+    const visited: string[] = [];
+    const node = host();
+    mountBranches(node, {
+      source,
+      navigate: path => void visited.push(path),
+      perform: async work => {
+        await work().catch((error: unknown) => void failures.push(error));
+      }
+    });
+    newButton(node, 'b')!.click();
+    await settle();
+    expect(failures).toEqual([failure]);
+    expect(visited).toEqual([]);
+  });
+
+  it('停用的按钮（没推送过版本、离线）保留、可聚焦：aria-disabled 并读出原因与出路，点了不新建、不导航', async () => {
+    const { source, calls } = stub({
+      mine: [pushed('b', { newRequest: entry({ blocked: blockedReason }) })],
+      archived: []
+    });
+    const visited: string[] = [];
+    const node = attached();
+    mountBranches(node, { source, navigate: path => void visited.push(path) });
+    const control = newButton(node, 'b')!;
+    expect(control.getAttribute('aria-disabled')).toBe('true');
+    expect(control.disabled).toBe(false);
+    expect(control.getAttribute('aria-description')).toBe(blockedReason);
+    expect(control.title).toBe(blockedReason);
+    control.focus();
+    expect(document.activeElement).toBe(control);
+    control.click();
+    await settle();
+    expect(source.newRequest).not.toHaveBeenCalled();
+    expect(calls).toEqual([]);
+    expect(visited).toEqual([]);
+  });
+
+  it('重绘之后焦点还在这一行的「新建变更请求」上，可用的与停用的都一样', () => {
+    const states = [entry(), entry({ blocked: blockedReason })];
+    for (const state of states) {
+      const { source, set } = stub({ mine: [pushed('b', { newRequest: state })], archived: [] });
+      const node = attached();
+      mountBranches(node, { source, navigate: () => undefined });
+      newButton(node, 'b')!.focus();
+      expect(document.activeElement).toBe(newButton(node, 'b'));
+      set({ mine: [pushed('b', { newRequest: state })], archived: [] });
+      expect(document.activeElement).toBe(newButton(node, 'b'));
+    }
+  });
+
+  it('英文界面：按钮写 New change request，停用的原因也是英文（登记了词条）', () => {
+    const { source } = stub({ mine: [pushed('b', { newRequest: entry({ blocked: blockedReason }) })], archived: [] });
+    const node = host();
+    mountBranches(node, {
+      source,
+      navigate: () => undefined,
+      translate: key => collaborationEnglish[key.replace(/^collaboration\./, '')] ?? key
+    });
+    const control = newButton(node, 'b')!;
+    expect(control.textContent).toBe('New change request');
+    expect(control.title).toBe('This branch has no pushed changes yet: push first, then create a change request');
   });
 });
 

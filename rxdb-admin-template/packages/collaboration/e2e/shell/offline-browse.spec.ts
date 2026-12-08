@@ -100,7 +100,7 @@ test(
     await expectList(offline, '资产', 'name', ['离线的资产']);
     await expect(syncGroup(offline).getByTestId('sync-pushable-count')).toContainText('1');
     // 通知并进顶栏铃铛（ADMIN-US-265），旧地址 /notifications 只是转到变更请求页，不再单独核对
-    await offline.goto('/changes');
+    await offline.goto('/pulls');
     await expect(offline.getByTestId('space-online-required')).toContainText(t('需要联网'));
     // 历史并进「我的修改」页的历史页签（2026-12-08）：旧地址落到那里，离线冷启动写明历史需要联网读取，不显示空列表
     await offline.goto('/history');

@@ -137,7 +137,7 @@ test(
     await login(fresh, fixture.accounts.viewer);
     await offlineShellCached(fresh);
     await context.setOffline(true);
-    await fresh.goto('/changes');
+    await fresh.goto('/pulls');
     await expect(fresh.getByTestId('space-unavailable')).toHaveAttribute('data-reason', 'offline-first-entry');
     await expect(fresh.getByTestId('space-unavailable')).toContainText(t('首次进入需要联网'));
     await context.setOffline(false);

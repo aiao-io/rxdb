@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   branchStateLabels,
   divergenceCell,
+  keepFocusDisabled,
   namePill,
   requestCell,
   smallAvatar,
@@ -38,6 +39,7 @@ const row = (patch: Partial<BranchRow>): BranchRow => ({
   pushedAt: null,
   request: null,
   unsubmitted: false,
+  newRequest: null,
   revision: 0,
   ownerId: 'me',
   transferPending: null,
@@ -127,9 +129,10 @@ describe('分支页的单元格（照 GitHub 的 branches 页）', () => {
 
   it('变更请求一列：四种状态各有图标颜色（打开绿、已合并紫、关闭红、未送审灰）与状态词；没有变更请求时是占位', () => {
     const open = vi.fn();
+    const create = vi.fn();
     const colors = Object.fromEntries(
       (['draft', 'review', 'closed', 'merged'] as const).map(status => {
-        const cell = requestCell(row({ request: request(status) }), `/changes/pr-${status}`, open);
+        const cell = requestCell(row({ request: request(status) }), `/changes/pr-${status}`, open, create);
         const control = cell.querySelector<HTMLElement>('[data-testid="branch-row-request"]')!;
         expect(control.dataset['requestStatus']).toBe(status);
         return [status, [control.querySelector('svg')?.getAttribute('class'), control.textContent]];
@@ -139,19 +142,126 @@ describe('分支页的单元格（照 GitHub 的 branches 页）', () => {
     expect(colors['review']?.[0]).toContain('text-success');
     expect(colors['closed']?.[0]).toContain('text-error');
     expect(colors['merged']?.[0]).toContain('text-[#8957e5]');
-    expect(isPlaceholder(requestCell(row({}), null, open))).toBe(true);
+    expect(isPlaceholder(requestCell(row({}), null, open, create))).toBe(true);
   });
 
   it('变更请求一列：点按钮打开变更请求；升级前遗留、未送审的变更请求只是一句说明', () => {
     const open = vi.fn();
-    const link = requestCell(row({ request: request('review') }), '/changes/pr-review', open);
+    const create = vi.fn();
+    const link = requestCell(row({ request: request('review') }), '/changes/pr-review', open, create);
     link.querySelector<HTMLElement>('[data-testid="branch-row-request"]')!.click();
     expect(open).toHaveBeenCalledWith('/changes/pr-review');
-    const note = requestCell(row({ unsubmitted: true }), null, open).querySelector(
+    const note = requestCell(row({ unsubmitted: true }), null, open, create).querySelector(
       '[data-testid="branch-row-request"]'
     )!;
     expect(note.tagName).toBe('SPAN');
     expect(note.textContent).toBe('变更请求：未送审');
     expect(note.hasAttribute('data-request-id')).toBe(false);
+    expect(create).not.toHaveBeenCalled();
+  });
+});
+
+describe('变更请求一列里的「新建变更请求」（D-33，照 GitHub 的 New pull request）', () => {
+  const entry = (patch: Partial<NonNullable<BranchRow['newRequest']>> = {}): BranchRow['newRequest'] => ({
+    mode: 'submit',
+    draftId: null,
+    blocked: null,
+    ...patch
+  });
+  const newButton = (cell: HTMLElement) =>
+    cell.querySelector<HTMLButtonElement>('[data-testid="branch-row-new-request"]')!;
+
+  it('没有变更请求时列里只有这个文字按钮：小号、前面是新建变更请求的图标，带模式与焦点标识，没有 data-draft-id；点了执行发起的回调', () => {
+    const create = vi.fn();
+    const cell = requestCell(row({ newRequest: entry() }), null, vi.fn(), create);
+    expect(isPlaceholder(cell)).toBe(false);
+    expect(cell.children).toHaveLength(1);
+    const control = newButton(cell);
+    expect(control.tagName).toBe('BUTTON');
+    expect(control.type).toBe('button');
+    expect(control.textContent).toBe('新建变更请求');
+    expect(control.className).toContain('btn-xs');
+    expect(control.querySelector('svg')).not.toBeNull();
+    expect(control.dataset['mode']).toBe('submit');
+    expect(control.hasAttribute('data-draft-id')).toBe(false);
+    expect(control.dataset['focusKey']).toBe('new-request:a');
+    expect(control.getAttribute('aria-disabled')).toBeNull();
+    expect(cell.querySelector('[data-testid="branch-row-request"]')).toBeNull();
+    control.click();
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it('无需审核时 data-mode 是 request-merge；升级前未送审的那一条带 data-draft-id（原地送审它）', () => {
+    const merge = newButton(requestCell(row({ newRequest: entry({ mode: 'request-merge' }) }), null, vi.fn(), vi.fn()));
+    expect(merge.dataset['mode']).toBe('request-merge');
+    expect(merge.hasAttribute('data-draft-id')).toBe(false);
+    const draft = newButton(requestCell(row({ newRequest: entry({ draftId: 'old' }) }), null, vi.fn(), vi.fn()));
+    expect(draft.dataset['draftId']).toBe('old');
+  });
+
+  it('上一条已撤回时两样都显示：状态链接在前、按钮在后，放不下时折行；各自只执行自己的回调', () => {
+    const open = vi.fn();
+    const create = vi.fn();
+    const cell = requestCell(
+      row({ request: request('closed'), newRequest: entry() }),
+      '/changes/pr-closed',
+      open,
+      create
+    );
+    expect(cell.className).toContain('flex-wrap');
+    expect([...cell.children].map(node => node.getAttribute('data-testid'))).toEqual([
+      'branch-row-request',
+      'branch-row-new-request'
+    ]);
+    cell.querySelector<HTMLElement>('[data-testid="branch-row-request"]')!.click();
+    expect(open).toHaveBeenCalledWith('/changes/pr-closed');
+    expect(create).not.toHaveBeenCalled();
+    newButton(cell).click();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('升级前遗留、未送审的变更请求：说明在前、按钮在后（按钮带它的标识）', () => {
+    const cell = requestCell(row({ unsubmitted: true, newRequest: entry({ draftId: 'old' }) }), null, vi.fn(), vi.fn());
+    const [note, control] = [...cell.children];
+    expect(note?.tagName).toBe('SPAN');
+    expect(note?.textContent).toBe('变更请求：未送审');
+    expect(control).toBe(newButton(cell));
+    expect((control as HTMLElement).dataset['draftId']).toBe('old');
+  });
+
+  it('停用时按钮保留、可聚焦：aria-disabled 加读得出的原因与悬停提示，点了不执行；模式、标识与焦点标识照旧', () => {
+    const create = vi.fn();
+    const reason = '这条分支还没有推送过修改：先推送，再新建变更请求';
+    const cell = requestCell(row({ newRequest: entry({ draftId: 'old', blocked: reason }) }), null, vi.fn(), create);
+    const control = newButton(cell);
+    expect(control.getAttribute('aria-disabled')).toBe('true');
+    expect(control.disabled).toBe(false);
+    expect(control.getAttribute('aria-description')).toBe(reason);
+    expect(control.title).toBe(reason);
+    expect(control.className).toContain('btn-disabled');
+    expect(control.className).toContain('pointer-events-auto');
+    expect(control.textContent).toBe('新建变更请求');
+    expect([control.dataset['mode'], control.dataset['draftId'], control.dataset['focusKey']]).toEqual([
+      'submit',
+      'old',
+      'new-request:a'
+    ]);
+    control.click();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('保留焦点的停用副本：读出原因、不带事件监听、去掉危险色', () => {
+    const control = document.createElement('button');
+    control.className = 'btn text-error';
+    const clicks = vi.fn();
+    control.addEventListener('click', clicks);
+    const copy = keepFocusDisabled(control, '这是当前所在的分支：先切到别的分支');
+    expect(copy).not.toBe(control);
+    expect(copy.getAttribute('aria-disabled')).toBe('true');
+    expect(copy.getAttribute('aria-description')).toBe('这是当前所在的分支：先切到别的分支');
+    expect(copy.className).not.toContain('text-error');
+    copy.click();
+    expect(clicks).not.toHaveBeenCalled();
   });
 });

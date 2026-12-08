@@ -375,7 +375,7 @@ test(
     expect(await noticesOf(jia.page, fixture)).toEqual([]);
     // 点开直达这条变更请求
     await requested.click();
-    await expect(yi.page).toHaveURL(new RegExp(`/changes/${request.id}$`));
+    await expect(yi.page).toHaveURL(new RegExp(`/pull/${request.id}$`));
     await expect(currentPreview(yi.page)).toBeVisible();
     // 乙批准，甲再次推送：乙收到有新版本，不再收到被请求审核；甲自己没有
     await act(yi.page, space, approval(request));

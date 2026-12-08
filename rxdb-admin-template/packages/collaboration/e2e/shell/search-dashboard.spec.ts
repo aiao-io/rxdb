@@ -265,7 +265,7 @@ test(
     await enterWorkbench(reviewer.page);
     await expect(syncItem(reviewer.page, 'pending-review')).toHaveAttribute('data-value', '1', { timeout: 30_000 });
     await syncItem(reviewer.page, 'pending-review').click();
-    await expect(reviewer.page).toHaveURL(/\/changes\?group=review$/);
+    await expect(reviewer.page).toHaveURL(/\/pulls\?group=review$/);
     await expectReviewGroup(reviewer.page);
     // 刷新后仍停在「待我审核」分组
     await reviewer.page.reload();

@@ -179,7 +179,8 @@ const sections = {
   分支: { testid: 'space-entity-nav-link', segment: 'entities' },
   // 「我的修改」页（ADMIN-US-231）：侧栏顶层的入口
   我的修改: { testid: 'space-my-changes', segment: 'my-changes' },
-  变更请求: { testid: 'space-changes', segment: 'changes' },
+  // 变更请求照 GitHub 的拉取请求（D-33）：列表 /pulls，一条是 /pull/:id；菜单标识沿用 space-changes
+  变更请求: { testid: 'space-changes', segment: 'pulls' },
   // 历史并进「我的修改」页的「历史」页签（2026-12-08，照 GitHub Desktop）：经侧栏「我的修改」进入再切到历史页签（{@link openView}）
   历史: { testid: 'space-my-changes', segment: 'my-changes' },
   审计: { testid: 'space-audit', segment: 'audit' },
@@ -277,12 +278,34 @@ export async function createTask(page: Page, name: string) {
   // 账号在这台设备上第一次建分支要先打开团队库，与新设备首次打开同一个等待上限
   await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: name }), firstOpenOnNewDevice);
 }
-/** 在数据 PR 分区里打开一个 PR：列表项的名称是「标题 · 状态」。 */
+/** 名称写明已合并或已关闭的变更请求在列表的「已关闭」里（D-33：列表缺省只列打开的，同 GitHub 的 is:open）。 */
+const closedName = (name: string | RegExp) => {
+  const text = typeof name === 'string' ? name : name.source;
+  return [t('已合并'), t('已关闭')].some(word => text.includes(` · ${word}`));
+};
+/**
+ * 在变更请求列表（`/pulls`）里打开一条：标题链到 `/pull/:id`，可访问名称是「标题 · 状态」。已合并、已关闭的先切到「已关闭」；名称里没写
+ * 状态、在「打开」里又找不到的也去「已关闭」里找。
+ */
 export async function openPr(page: Page, name: string | RegExp) {
   // 刚接受邀请或刚登录时首次载入还在进行，列表随进度重绘、点不到：先等进入工作台完成
   await enterWorkbench(page);
   await openView(page, '变更请求');
-  await page.getByRole('button', { name, exact: true }).click();
+  const link = page.getByRole('link', { name, exact: true });
+  // 「全部」一组读到之后状态切换才写条数
+  await expect(page.locator('[data-testid="pulls-state"][data-state="open"]')).not.toHaveAttribute('data-count', '');
+  if (closedName(name) || !(await link.count())) {
+    await page.locator('[data-testid="pulls-state"][data-state="closed"]').click();
+    await expect(page).toHaveURL(/\/pulls\?state=closed$/);
+  }
+  await link.click();
+  await expect(page).toHaveURL(/\/pull\/[^/?]+(\?|$)/);
+}
+/** 变更请求详情的页签（D-33，GitHub 的 Conversation / Commits / Files changed）：点了等它成为当前页签、地址跟上。 */
+export async function openPrTab(page: Page, tab: 'conversation' | 'commits' | 'files') {
+  await page.locator(`[data-testid="pr-tab"][data-tab="${tab}"]`).click();
+  await expect(page.getByTestId('pr-detail')).toHaveAttribute('data-tab', tab);
+  if (tab !== 'conversation') await expect(page).toHaveURL(new RegExp(`[?&]tab=${tab}(&|$)`));
 }
 /**
  * 送审当前分支（ADMIN-US-262，一步完成）：经分支菜单里的主动作打开送审对话框（标题预填分支名），可选地填说明，确认后变更请求直接进入
@@ -299,7 +322,7 @@ export async function createPr(page: Page, description?: string) {
   await dialog.getByTestId('submit-dialog-confirm').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   // 对话框确认即关闭，送审命令随后发出：服务端在同一事务里生成合并预览，整轮负载下会超过默认的 5 秒
-  await expect(page).toHaveURL(/\/changes\/[^/]+$/, { timeout: 80_000 });
+  await expect(page).toHaveURL(/\/pull\/[^/]+$/, { timeout: 80_000 });
 }
 /**
  * 一键合并当前分支到主干（ADMIN-US-262 步骤四；主干保护为无需审核、调用者有合并权时主动作是它，取代送审加合并）：经分支菜单里的主动作

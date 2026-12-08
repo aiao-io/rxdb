@@ -1643,7 +1643,7 @@ describe('需要处理的条目卡片与动作（ADMIN-US-232）', () => {
     expect(workbench.attend).not.toHaveBeenCalled();
     action(host, 'resend').click();
     document.querySelector<HTMLButtonElement>('[data-testid="attention-resend-view"]')!.click();
-    expect(navigate).toHaveBeenCalledWith('/changes/pr-1');
+    expect(navigate).toHaveBeenCalledWith('/pull/pr-1');
     action(host, 'resend').click();
     document.querySelector<HTMLButtonElement>('[data-testid="attention-resend-confirm"]')!.click();
     await vi.waitFor(() => expect(workbench.attend).toHaveBeenCalledWith(comment.item, 'resend', {}));

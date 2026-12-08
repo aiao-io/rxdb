@@ -77,7 +77,7 @@ describe('React 路由的门（ADMIN-US-242）', () => {
     expect(members.content().className).not.toContain('hidden');
     cleanup();
     access.set(null);
-    const changes = gate('/changes');
+    const changes = gate('/pulls');
     expect(changes.page()).toBeNull();
     expect(changes.view.getByTestId('grants-unknown-notice').textContent).toContain('还没取到你在工作台的权限');
     await act(async () => access.set(['read']));

@@ -564,7 +564,7 @@ describe('分支菜单里的主动作（ADMIN-US-262）', () => {
     expect(items.at(-1)?.getAttribute('data-testid')).toBe('branch-manage');
     item()!.click();
     expect(host.querySelector('[data-testid="branch-menu"]')).toBeNull();
-    await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/changes/cr-9'));
+    await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/pull/cr-9'));
     expect(workbench.submit).toHaveBeenCalledOnce();
   });
 

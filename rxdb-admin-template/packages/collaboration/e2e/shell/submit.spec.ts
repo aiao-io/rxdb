@@ -161,7 +161,7 @@ test(
     await tabTo(page, dialog.getByTestId('submit-dialog-confirm'));
     await page.keyboard.press('Enter');
     // 一次确认：推送一轮、紧接着送审，页面切到这条变更请求
-    await expect(page).toHaveURL(/\/changes\/[^/]+$/, settled);
+    await expect(page).toHaveURL(/\/pull\/[^/]+$/, settled);
     await expect(listed(page, `季度调价 · ${t('待审核')}`)).toBeVisible();
     await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
     await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
@@ -222,7 +222,7 @@ test(
     await expect(dialog).toHaveAttribute('data-mode', 'submit');
     await expect(dialog.getByTestId('push-confirm-row')).toHaveCount(0);
     await dialog.getByTestId('submit-dialog-confirm').click();
-    await expect(page).toHaveURL(/\/changes\/[^/]+$/, settled);
+    await expect(page).toHaveURL(/\/pull\/[^/]+$/, settled);
     await expect(listed(page, `断网送审 · ${t('待审核')}`)).toBeVisible();
     expect(sent.filter(type => type === 'upload')).toHaveLength(uploads);
     expect(sent.filter(type => type === 'submit')).toHaveLength(1);
@@ -322,7 +322,7 @@ test(
     );
     await expect(dialog).toContainText(t('工作台里有查看权的成员都能看到这条变更请求'));
     await dialog.getByTestId('submit-dialog-confirm').click();
-    await expect(page).toHaveURL(/\/changes\/[^/]+$/, settled);
+    await expect(page).toHaveURL(/\/pull\/[^/]+$/, settled);
     await expect(listed(page, `送审细节 · ${t('待审核')}`)).toBeVisible();
     // 合并预览是当前的，检查针对这份预览；预览记下的分支版本与主干版本是此刻的分支头与主干头，生成者是送审人
     await expect(
@@ -383,7 +383,7 @@ test(
     await mainAction(tab).click();
     await expect(submitDialog(tab)).toBeVisible();
     await submitDialog(page).getByTestId('submit-dialog-confirm').click();
-    await expect(page).toHaveURL(/\/changes\/[^/]+$/, settled);
+    await expect(page).toHaveURL(/\/pull\/[^/]+$/, settled);
     const address = new URL(page.url()).pathname;
     await submitDialog(tab).getByTestId('submit-dialog-confirm').click();
     await expect(tab).toHaveURL(new RegExp(`${address}$`), settled);

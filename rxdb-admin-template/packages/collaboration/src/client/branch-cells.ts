@@ -1,10 +1,11 @@
 /**
- * 分支页一行里的各个单元格（ADMIN-US-253，照 GitHub 的 branches 页）：名称胶囊、状态徽标、更新时间、落后与领先的双向细条、变更请求的状态。
- * 都是纯 DOM 构造，不读数据来源；testid 与读屏文字沿用原来的分支页（`branch-row-*`）。
+ * 分支页一行里的各个单元格（ADMIN-US-253，照 GitHub 的 branches 页）：名称胶囊、状态徽标、更新时间、落后与领先的双向细条、变更请求的状态
+ * 与「新建变更请求」入口（D-33）。都是纯 DOM 构造，不读数据来源；testid 与读屏文字沿用原来的分支页（`branch-row-*`）。
  *
  * @remarks
  * 版式用容器查询（`@4xl`）而不是视口断点：分支页在应用侧栏右边，视口宽度不等于页面宽度。页面够宽时每个分区是一张网格表（列：分支、更新、
  * 落后与领先、变更请求、行内动作），窄时每行折成卡片——名称一行、数字一行、动作一行。没有内容的列在宽屏里留一个空位保持对齐，窄屏里不占位。
+ * 变更请求一列的宽度按「新建变更请求」中英文按钮的实际宽度留（英文 New change request 比中文宽），放不下状态链接加按钮时折行，不撑出横向滚动。
  */
 import {
   aheadLabel,
@@ -17,6 +18,7 @@ import {
 import { avatar, button, element, userElement } from './elements.js';
 import { dateTime, timeElement } from './format.js';
 import { icon, type IconName } from './icons.js';
+import type { NewRequestEntry } from './new-request.js';
 import { tx } from './translate.js';
 
 /** 状态词（颜色只作辅助，状态一律写出来）。 */
@@ -49,8 +51,11 @@ const requestLooks: Readonly<
   merged: { label: '已合并', icon: 'git-merge', color: 'text-[#8957e5]' }
 };
 
-/** 宽屏时每个分区表头与每一行共用的列：分支、更新、落后与领先、变更请求、行内动作。 */
-export const tableColumns = '@4xl:grid @4xl:grid-cols-[minmax(0,1fr)_7rem_15.5rem_7.5rem_10.5rem] @4xl:gap-x-3';
+/**
+ * 宽屏时每个分区表头与每一行共用的列：分支、更新、落后与领先、变更请求、行内动作。变更请求一列 9.5rem：「新建变更请求」按钮中文约 104 像素、
+ * 英文 New change request 约 148 像素（量过），留出余量；放不下状态链接加按钮时折行。
+ */
+export const tableColumns = '@4xl:grid @4xl:grid-cols-[minmax(0,1fr)_7rem_15.5rem_9.5rem_10.5rem] @4xl:gap-x-3';
 
 /** 宽屏里留空位、窄屏里不占位的列（这一行没有这项内容时）。 */
 const emptyColumn = 'hidden @4xl:block';
@@ -259,36 +264,105 @@ function requestContent(status: keyof typeof requestLooks): Node[] {
 }
 
 /**
- * 「变更请求」一列（`branch-row-request`）：状态图标加状态词；有变更请求时是可点的按钮（`data-request-id`、`data-request-status`），
- * 打开它；只有升级前遗留、未送审的变更请求时是一句说明；都没有时留空位。读屏读「变更请求：〈状态〉」。
+ * 停用但保留焦点的按钮（ADMIN-US-227 的写法）：返回的副本保留、可聚焦，`aria-disabled` 加读得出的原因与出路（`aria-description` 与悬停提示），
+ * 点了不执行（克隆不带事件监听）；指针事件放开，鼠标悬停也能读到原因。
+ *
+ * @param node - 可用状态的按钮（testid、`data-*` 与焦点标识已写好，克隆时一并带上）
+ * @param blocked - 停用原因（中文原文，写明原因与出路，显示前经 `tx()`）
+ * @returns 停用的副本
+ */
+export function keepFocusDisabled(node: HTMLButtonElement, blocked: string): HTMLButtonElement {
+  const reason = tx(blocked);
+  const copy = node.cloneNode(true) as HTMLButtonElement;
+  copy.setAttribute('aria-disabled', 'true');
+  copy.setAttribute('aria-description', reason);
+  copy.title = reason;
+  copy.classList.remove('text-error');
+  copy.classList.add('btn-disabled', 'pointer-events-auto', 'cursor-not-allowed');
+  return copy;
+}
+
+/** 已有变更请求的状态链接：状态图标加状态词，点了打开它。 */
+function requestLink(
+  row: BranchRow,
+  request: NonNullable<BranchRow['request']>,
+  path: string,
+  open: (path: string) => void
+): HTMLElement {
+  const link = button('', () => open(path), false, {
+    tone: 'ghost',
+    size: 'xs',
+    literal: true,
+    testid: 'branch-row-request',
+    className: 'px-1.5 font-normal'
+  });
+  link.dataset['requestId'] = request.id;
+  link.dataset['requestStatus'] = request.status;
+  link.dataset['focusKey'] = `request:${row.id}`;
+  link.append(...requestContent(request.status));
+  return link;
+}
+
+/** 升级前遗留、未送审的变更请求：一句说明，不是按钮（要送审走旁边的「新建变更请求」）。 */
+function unsubmittedNote(): HTMLElement {
+  const note = element('span', '', 'inline-flex items-center gap-1.5 whitespace-nowrap text-xs');
+  note.dataset['testid'] = 'branch-row-request';
+  note.append(...requestContent('draft'));
+  return note;
+}
+
+/**
+ * 「新建变更请求」按钮（`branch-row-new-request`，照 GitHub 的 New pull request）：小号文字按钮，前面一个图标。`data-mode` 是 `submit`（送审）
+ * 或 `request-merge`（主干保护为无需审核时请求合并），升级前未送审的那一条带 `data-draft-id`（原地送审它）。停用时保留、可聚焦，读出原因与出路，
+ * 点了不执行；`data-focus-key` 让重绘之后焦点回到这一个按钮。
+ */
+function newRequestButton(
+  row: BranchRow,
+  entry: NewRequestEntry,
+  create: () => void | Promise<unknown>
+): HTMLButtonElement {
+  const node = button('新建变更请求', create, false, {
+    tone: 'default',
+    size: 'xs',
+    icon: 'git-pull-request-create',
+    className: 'whitespace-nowrap',
+    testid: 'branch-row-new-request'
+  });
+  node.dataset['mode'] = entry.mode;
+  if (entry.draftId) node.dataset['draftId'] = entry.draftId;
+  node.dataset['focusKey'] = `new-request:${row.id}`;
+  return entry.blocked ? keepFocusDisabled(node, entry.blocked) : node;
+}
+
+/** 变更请求一列里已有的那一条：可点的状态链接；只有升级前遗留、未送审的变更请求时是一句说明；都没有时为 null。 */
+function requestStatus(row: BranchRow, path: string | null, open: (path: string) => void): HTMLElement | null {
+  if (row.request && path) return requestLink(row, row.request, path, open);
+  return row.unsubmitted ? unsubmittedNote() : null;
+}
+
+/**
+ * 「变更请求」一列：状态图标加状态词（`branch-row-request`）；有变更请求时是可点的按钮（`data-request-id`、`data-request-status`），
+ * 打开它；只有升级前遗留、未送审的变更请求时是一句说明。行上有「新建变更请求」入口（`row.newRequest`）时在它后面放按钮
+ * （`branch-row-new-request`）：上一条已撤回、已关闭，或有升级前未送审的那一条时两样都显示，放不下时折行。两样都没有时留空位。
+ * 读屏读「变更请求：〈状态〉」。
  *
  * @param row - 分支行
  * @param path - 变更请求页的地址；没有变更请求时为 null
  * @param open - 打开地址
+ * @param create - 点「新建变更请求」时执行（按钮在执行期间显示加载标记）
  * @returns 单元格
  */
-export function requestCell(row: BranchRow, path: string | null, open: (path: string) => void): HTMLElement {
-  const request = row.request;
-  if (!(request && path) && !row.unsubmitted) return element('div', '', emptyColumn);
-  const cell = element('div', '', 'flex min-w-0 items-center');
-  if (request && path) {
-    const link = button('', () => open(path), false, {
-      tone: 'ghost',
-      size: 'xs',
-      literal: true,
-      testid: 'branch-row-request',
-      className: 'px-1.5 font-normal'
-    });
-    link.dataset['requestId'] = request.id;
-    link.dataset['requestStatus'] = request.status;
-    link.dataset['focusKey'] = `request:${row.id}`;
-    link.append(...requestContent(request.status));
-    cell.append(link);
-    return cell;
-  }
-  const note = element('span', '', 'inline-flex items-center gap-1.5 whitespace-nowrap text-xs');
-  note.dataset['testid'] = 'branch-row-request';
-  note.append(...requestContent('draft'));
-  cell.append(note);
+export function requestCell(
+  row: BranchRow,
+  path: string | null,
+  open: (path: string) => void,
+  create: () => void | Promise<unknown>
+): HTMLElement {
+  const status = requestStatus(row, path, open);
+  const entry = row.newRequest ? newRequestButton(row, row.newRequest, create) : null;
+  const nodes = [status, entry].filter(node => node !== null);
+  if (!nodes.length) return element('div', '', emptyColumn);
+  const cell = element('div', '', 'flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1');
+  cell.append(...nodes);
   return cell;
 }

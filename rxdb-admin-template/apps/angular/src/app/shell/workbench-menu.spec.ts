@@ -105,6 +105,9 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
     expect(ids.indexOf('space-branches')).toBe(ids.indexOf('space-changes') + 1);
     expect(ids.indexOf('space-audit')).toBe(ids.indexOf('space-branches') + 1);
     expect(ids).not.toContain('space-history');
+    // 变更请求照 GitHub 的拉取请求（D-33）：列表 /pulls，详情 /pull/:id 经别名仍归这一项（侧栏高亮、面包屑与页签标题）
+    expect(all.find(item => item.id === 'space-changes')).toMatchObject({ route: '/pulls', aliases: ['/pull'] });
+    expect(all.filter(item => item.aliases).map(item => item.id)).toEqual(['space-changes']);
   });
 
   it('工作台菜单的分组标题来自协作包的 spaceMenuGroupLabels，与菜单项一样经 collaboration. 前缀翻译', () => {

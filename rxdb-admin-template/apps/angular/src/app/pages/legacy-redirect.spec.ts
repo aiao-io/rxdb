@@ -20,8 +20,8 @@ describe('旧地址的重定向（ADMIN-US-237 AC#6）', () => {
         provideRouter([
           { path: 'collaboration', component: LegacyRedirect },
           { matcher: legacySpaceMatcher, component: LegacyRedirect },
-          { path: 'changes', component: RouteStub },
-          { path: 'changes/:id', component: RouteStub },
+          { path: 'pulls', component: RouteStub },
+          { path: 'pull/:id', component: RouteStub },
           { path: 'entities', component: RouteStub },
           { path: '', pathMatch: 'full', component: RouteStub }
         ])
@@ -38,9 +38,9 @@ describe('旧地址的重定向（ADMIN-US-237 AC#6）', () => {
     return TestBed.inject(Router).url;
   }
 
-  it('/s/:空间/changes 与 /s/:空间/changes/:id 到工作台的同名页面，空间标识不再解析', async () => {
-    expect(await open('/s/a~app/changes')).toBe('/changes');
-    expect(await open('/s/a~app/changes/p1')).toBe('/changes/p1');
+  it('/s/:空间/pulls 与 /s/:空间/pull/:id 到工作台的同名页面，空间标识不再解析', async () => {
+    expect(await open('/s/a~app/pulls')).toBe('/pulls');
+    expect(await open('/s/a~app/pull/p1')).toBe('/pull/p1');
   });
 
   it('/s、/s/:空间 与 /collaboration 到站点根，保留查询参数与邀请片段', async () => {
@@ -49,18 +49,18 @@ describe('旧地址的重定向（ADMIN-US-237 AC#6）', () => {
     expect(await open('/collaboration')).toBe('/');
     expect(await open('/s?x=1#join=abc')).toBe('/?x=1#join=abc');
     expect(await open('/collaboration#join=abc')).toBe('/#join=abc');
-    expect(await open('/s/a~app/changes/p1?view=x#frag')).toBe('/changes/p1?view=x#frag');
+    expect(await open('/s/a~app/pull/p1?view=x#frag')).toBe('/pull/p1?view=x#frag');
   });
 
   it('替换当前地址：浏览器历史里只有新地址，后退不回到旧地址', async () => {
     const location = TestBed.inject(Location);
     const go = vi.spyOn(location, 'go');
     const replaceState = vi.spyOn(location, 'replaceState');
-    await open('/s/a~app/changes');
+    await open('/s/a~app/pulls');
     // 旧地址进历史一次，随即被新地址替换
     expect(go).toHaveBeenCalledTimes(1);
-    expect(go.mock.calls[0]?.[0]).toBe('/s/a~app/changes');
+    expect(go.mock.calls[0]?.[0]).toBe('/s/a~app/pulls');
     expect(replaceState).toHaveBeenCalledTimes(1);
-    expect(replaceState.mock.calls[0]?.[0]).toBe('/changes');
+    expect(replaceState.mock.calls[0]?.[0]).toBe('/pulls');
   });
 });

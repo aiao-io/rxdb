@@ -47,6 +47,7 @@ import {
   openBranch,
   openBranchMenu,
   openPr,
+  openPrTab,
   openView,
   pullBranch,
   pushBranch,
@@ -1495,6 +1496,7 @@ test.describe('接替已送审的分支：经界面更新并逐项选择（ADMIN
       // 审核者看到 2 处覆盖标注与「与更新前的修改一致」，只用键盘切到只看带标注的
       const reviewer = await accountContext(browser, baseURL, fixture.accounts.reviewer);
       await openPr(reviewer.page, `调价 · ${t('待审核')}`);
+      await openPrTab(reviewer.page, 'files');
       const changes = reviewer.page.getByTestId('pr-changes');
       const flags = changes.locator('[data-testid="diff-flag"][data-flag="overrides-main"]');
       await expect(flags).toHaveCount(2, { timeout: 30_000 });
@@ -1515,7 +1517,8 @@ test.describe('接替已送审的分支：经界面更新并逐项选择（ADMIN
       // 标注不只靠颜色：每处都写明「覆盖了主干的更新」的文字
       for (const flag of await flags.all())
         await expect(flag).toContainText(t('覆盖了主干的更新：主干值「{v0}」', { v0: '' }).slice(0, 6));
-      // 审核者经界面批准，合并者经界面合并
+      // 审核者经界面批准（对话页签的合并框），合并者经界面合并
+      await openPrTab(reviewer.page, 'conversation');
       const approve = reviewer.page.getByTestId('pr-approve');
       await expect(approve).not.toHaveAttribute('aria-disabled', 'true', { timeout: 30_000 });
       await approve.click();
@@ -1866,6 +1869,7 @@ test.describe('接替已送审的分支：变更请求跟到更新后的分支�
 
       const reviewer = await accountContext(browser, baseURL, fixture.accounts.reviewer);
       await openPr(reviewer.page, `调价 · ${t('待审核')}`);
+      await openPrTab(reviewer.page, 'files');
       const changes = reviewer.page.getByTestId('pr-changes');
       const summary = changes.getByTestId('update-compare-summary');
       await expect(summary).toHaveAttribute('data-state', 'differs', { timeout: 30_000 });
@@ -1914,6 +1918,7 @@ test.describe('接替已送审的分支：变更请求跟到更新后的分支�
 
       const reviewer = await accountContext(browser, baseURL, fixture.accounts.reviewer);
       await openPr(reviewer.page, `本地调价 · ${t('待审核')}`);
+      await openPrTab(reviewer.page, 'files');
       const changes = reviewer.page.getByTestId('pr-changes');
       const override = changes.locator('[data-testid="diff-flag"][data-flag="overrides-main"]');
       await expect(override).toHaveCount(1, { timeout: 30_000 });

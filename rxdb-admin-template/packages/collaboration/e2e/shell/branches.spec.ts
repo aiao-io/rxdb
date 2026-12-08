@@ -207,7 +207,7 @@ test(
       0
     );
     await actionOf(cRow, 'request').click();
-    await expect(page).toHaveURL(/\/changes\/[^/]+$/);
+    await expect(page).toHaveURL(/\/pull\/[^/]+$/);
 
     // 分支菜单底部的「管理分支…」到同一页
     await branchChip(page).click();
@@ -514,7 +514,7 @@ test(
       description: '',
       expectedSource: head
     });
-    const reviewer = await accountContext(browser, baseURL, fixture.accounts.reviewer, `/changes/${prId}`);
+    const reviewer = await accountContext(browser, baseURL, fixture.accounts.reviewer, `/pull/${prId}`);
     await expect(sourceBranch(reviewer.page, 'B')).toBeVisible();
     await openView(page, '分支');
     await openBranches(page);

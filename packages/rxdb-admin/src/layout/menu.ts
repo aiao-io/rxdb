@@ -10,6 +10,11 @@ export interface MenuNode<TIcon = unknown> {
   readonly icon?: TIcon;
   /** 路由地址；纯分组节点没有。 */
   readonly route?: string;
+  /**
+   * 也归属这一项的其他路由前缀：地址落在它们下面时，这一项同样是当前项（侧栏高亮、面包屑、页签的标题与图标都取它），例如列表页
+   * `/pulls` 的详情在 `/pull/:id`，写 `['/pull']`。按路径段前缀匹配，规则同 `route`（根路径 `/` 不参与）；只用于匹配，点它仍去 `route`。
+   */
+  readonly aliases?: readonly string[];
   /** 子节点。 */
   readonly children?: readonly MenuNode<TIcon>[];
   /** 分组初始是否展开；当前页所在分组总是展开。 */
@@ -33,31 +38,44 @@ export interface BreadcrumbItem<TIcon = unknown> {
 const matches = (route: string, key: string): boolean =>
   key === route || key.startsWith(`${route === '/' ? '' : route}/`);
 
-const routeLength = <T>(path: readonly MenuNode<T>[]): number => tabKeyOf(path[path.length - 1].route as string).length;
+/** 一条命中的菜单路径与它的精度（命中的路由或别名的长度）。 */
+interface MenuMatch<T> {
+  readonly path: MenuNode<T>[];
+  readonly precision: number;
+}
+
+/** 节点对这个地址的精度：路由与别名里命中的最长那个的长度（根路径不参与）；都不命中时为 -1。 */
+const precisionOf = <T>(node: MenuNode<T>, key: string): number =>
+  [node.route, ...(node.aliases ?? [])]
+    .filter((route): route is string => !!route)
+    .map(tabKeyOf)
+    .filter(route => route !== '/' && matches(route, key))
+    .reduce((best, route) => Math.max(best, route.length), -1);
 
 const preferMatch = <T>(
-  best: MenuNode<T>[] | undefined,
-  candidate: MenuNode<T>[] | undefined
-): MenuNode<T>[] | undefined => {
+  best: MenuMatch<T> | undefined,
+  candidate: MenuMatch<T> | undefined
+): MenuMatch<T> | undefined => {
   if (!candidate) return best;
   if (!best) return candidate;
-  const precision = routeLength(candidate) - routeLength(best);
-  return precision > 0 || (precision === 0 && candidate.length >= best.length) ? candidate : best;
+  const precision = candidate.precision - best.precision;
+  return precision > 0 || (precision === 0 && candidate.path.length >= best.path.length) ? candidate : best;
 };
 
-const walk = <T>(nodes: readonly MenuNode<T>[], url: string, trail: MenuNode<T>[]): MenuNode<T>[] | undefined => {
-  let best: MenuNode<T>[] | undefined;
+const walk = <T>(nodes: readonly MenuNode<T>[], url: string, trail: MenuNode<T>[]): MenuMatch<T> | undefined => {
+  let best: MenuMatch<T> | undefined;
   for (const node of nodes) {
     const here = [...trail, node];
     const deeper = node.children ? walk(node.children, url, here) : undefined;
-    const own = node.route && node.route !== '/' && matches(tabKeyOf(node.route), url) ? here : undefined;
+    const precision = precisionOf(node, url);
+    const own = precision >= 0 ? { path: here, precision } : undefined;
     best = preferMatch(best, preferMatch(own, deeper));
   }
   return best;
 };
 
 /**
- * 找到地址所在的菜单路径（从根到叶）。最长路由前缀优先，同一路由取更深节点；根路径 `/` 只精确匹配。
+ * 找到地址所在的菜单路径（从根到叶）。路由与别名（{@link MenuNode.aliases}）里最长的前缀优先，同一精度取更深节点；根路径 `/` 只精确匹配。
  * @param nodes - 菜单树。
  * @param url - 当前地址。
  * @returns 路径；没有匹配返回空数组。
@@ -66,7 +84,7 @@ export function findMenuPath<T>(nodes: readonly MenuNode<T>[], url: string): Men
   const key = tabKeyOf(url);
   const exactRoot = key === '/' ? flattenMenu(nodes).find(node => node.route === '/') : undefined;
   if (exactRoot) return [exactRoot];
-  return walk(nodes, key, []) ?? [];
+  return walk(nodes, key, [])?.path ?? [];
 }
 
 /**

@@ -342,7 +342,7 @@ test(
     const inboxIds = [fresh[0]!.id, fresh[1]!.id, returned.id, conflictPrs.get(chosen.title)!];
     expect([...pendingIds].sort()).toEqual([...inboxIds].sort());
     await reviewRows(page).filter({ hasText: returned.title }).click();
-    await expect(page).toHaveURL(new RegExp(`/changes/${returned.id}$`));
+    await expect(page).toHaveURL(new RegExp(`/pull/${returned.id}$`));
   }
 );
 
@@ -458,14 +458,14 @@ test(
     await expect(ofKind(people.jia, 'merged')).toContainText(merger.email.toLowerCase());
     // 每条点开都到达这条变更请求
     await ofKind(people.yi, 'review-requested').click();
-    await expect(people.yi).toHaveURL(new RegExp(`/changes/${pr.id}$`));
+    await expect(people.yi).toHaveURL(new RegExp(`/pull/${pr.id}$`));
     await ofKind(people.bing, 'mentioned').click();
-    await expect(people.bing).toHaveURL(new RegExp(`/changes/${pr.id}\\?thread=${threadId}$`));
+    await expect(people.bing).toHaveURL(new RegExp(`/pull/${pr.id}\\?thread=${threadId}$`));
     await ofKind(people.jia, 'returned').click();
-    await expect(people.jia).toHaveURL(new RegExp(`/changes/${pr.id}$`));
+    await expect(people.jia).toHaveURL(new RegExp(`/pull/${pr.id}$`));
     await openBell(people.jia);
     await ofKind(people.jia, 'merged').click();
-    await expect(people.jia).toHaveURL(new RegExp(`/changes/${pr.id}$`));
+    await expect(people.jia).toHaveURL(new RegExp(`/pull/${pr.id}$`));
     // 通知里没有记录内容：载荷只有标识、原因码与操作者
     const recordName = `${title}-${pr.id.slice(3, 11)}`;
     const mine = await rows<{ details: unknown }>(
@@ -509,7 +509,7 @@ test(
 );
 
 test(
-  '工作台里另一名成员再送审一条：停在概览页时铃铛的「待我审核」不刷新由 2 条变为 3 条；顶栏与账号菜单里没有空间切换器；旧地址 /s/<原空间标识>/changes 转到 /changes，「待我审核」分组同样 3 条；断网后铃铛的「待我审核」显示上次读到的 3 条并写明读取时间（ADMIN-US-265 AC#4，本机库页面随 ADMIN-US-267 下线，按 D-30 只在 React 上验收）',
+  '工作台里另一名成员再送审一条：停在概览页时铃铛的「待我审核」不刷新由 2 条变为 3 条；顶栏与账号菜单里没有空间切换器；旧地址 /s/<原空间标识>/pulls 转到 /pulls，「待我审核」分组同样 3 条；断网后铃铛的「待我审核」显示上次读到的 3 条并写明读取时间（ADMIN-US-265 AC#4，本机库页面随 ADMIN-US-267 下线，按 D-30 只在 React 上验收）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     test.slow();
@@ -538,8 +538,8 @@ test(
     await expect(reviewRows(page).filter({ hasText: third.title })).toHaveCount(1);
     await jia.context.close();
     // 旧地址转到变更请求页，「待我审核」分组同样 3 条
-    await page.goto(`/s/${encodeSpaceId(space)}/changes`);
-    await expect(page).toHaveURL(/\/changes$/);
+    await page.goto(`/s/${encodeSpaceId(space)}/pulls`);
+    await expect(page).toHaveURL(/\/pulls$/);
     await expect(group(page, 'review')).toHaveAttribute('data-count', '3', live);
     // 断网：显示上次读到的 3 条并写明读取时间
     await page.context().setOffline(true);
@@ -609,7 +609,7 @@ test(
       expectedGeneration: membership!.generation
     });
     await expect(yi.page.getByTestId('space-unavailable')).toHaveAttribute('data-reason', 'no-access', live);
-    await yi.page.goto(`/changes/${pending.id}`);
+    await yi.page.goto(`/pull/${pending.id}`);
     await expect(yi.page.getByTestId('space-unavailable')).toHaveAttribute('data-reason', 'no-access', live);
     await expect(yi.page.locator('body')).not.toContainText(pending.title);
     await expect(yi.page.locator('body')).not.toContainText(space.name);
@@ -655,7 +655,7 @@ test(
     const offlineNote = notificationPanel(yi.page).getByText(tPattern('离线：显示的是 {v0} 读到的通知', { v0: '.+' }));
     await expect(offlineNote).toBeVisible(live);
     await noticeRows(yi.page).filter({ hasText: missed[0]!.title }).click();
-    await expect(yi.page).toHaveURL(new RegExp(`/changes/${missed[0]!.id}`));
+    await expect(yi.page).toHaveURL(new RegExp(`/pull/${missed[0]!.id}`));
     await expect(bell).toHaveAttribute('data-unread', '3');
     await yi.context.setOffline(false);
     await openBell(yi.page);
@@ -698,7 +698,7 @@ test(
     for (const tab of [ding.page, other]) await expect(notificationBell(tab)).toHaveAttribute('data-unread', '2', live);
     await openBell(ding.page);
     await noticeRows(ding.page).filter({ hasText: asked[0]!.title }).click();
-    await expect(ding.page).toHaveURL(new RegExp(`/changes/${asked[0]!.id}$`));
+    await expect(ding.page).toHaveURL(new RegExp(`/pull/${asked[0]!.id}$`));
     await expect(notificationBell(ding.page)).toHaveAttribute('data-unread', '1', live);
     await expect(notificationBell(other)).toHaveAttribute('data-unread', '1', live);
     await other.reload();

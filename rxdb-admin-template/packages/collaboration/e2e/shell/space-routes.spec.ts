@@ -122,7 +122,7 @@ test(
     await createRecord(page, '资产分类', { 分类名: '已推送的' });
     await pushBranch(page);
     await createPr(page);
-    await expect(page).toHaveURL(/\/changes\/[^/]+$/);
+    await expect(page).toHaveURL(/\/pull\/[^/]+$/);
     const address = new URL(page.url()).pathname;
     await openView(page, '分支');
     await createRecord(page, '资产分类', { 分类名: '仅本机的分类' });
@@ -155,7 +155,7 @@ test(
 );
 
 test(
-  '旧地址：/collaboration、/s 到首页，/s/〈原空间标识〉/changes 与 /s/〈原空间标识〉/changes/〈标识〉 到工作台的同名页面；新邀请链接是站点根加邀请片段（AC#6）',
+  '旧地址：/collaboration、/s 到首页，/s/〈原空间标识〉/pulls 与 /s/〈原空间标识〉/pull/〈标识〉 到工作台的同名页面；新邀请链接是站点根加邀请片段（AC#6）',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
@@ -167,13 +167,13 @@ test(
     await pushBranch(page);
     await createPr(page);
     const change = new URL(page.url()).pathname;
-    expect(change).toMatch(/^\/changes\/[^/]+$/);
+    expect(change).toMatch(/^\/pull\/[^/]+$/);
     for (const legacy of ['/collaboration', '/s']) {
       await page.goto(legacy);
       await expect(page).toHaveURL(homePage);
     }
-    await page.goto(`/s/${old}/changes`);
-    await expect(page).toHaveURL(/\/changes$/);
+    await page.goto(`/s/${old}/pulls`);
+    await expect(page).toHaveURL(/\/pulls$/);
     await page.goto(`/s/${old}${change}?view=x`);
     await expect(page).toHaveURL(new RegExp(`${change}\\?view=x$`));
     await expect(page.getByRole('heading', { name: '旧地址', exact: true })).toBeVisible();
@@ -198,7 +198,7 @@ test(
 );
 
 test(
-  '旧地址 /s/… 重定向替换历史（AC#6）：从 /dashboard 出发访问 /s/〈原空间标识〉/changes/〈标识〉 落定 /changes/〈标识〉，goBack() 回到 /dashboard 而不是旧地址',
+  '旧地址 /s/… 重定向替换历史（AC#6）：从 /dashboard 出发访问 /s/〈原空间标识〉/pull/〈标识〉 落定 /pull/〈标识〉，goBack() 回到 /dashboard 而不是旧地址',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
@@ -210,7 +210,7 @@ test(
     await pushBranch(page);
     await createPr(page);
     const change = new URL(page.url()).pathname;
-    expect(change).toMatch(/^\/changes\/[^/]+$/);
+    expect(change).toMatch(/^\/pull\/[^/]+$/);
     // 从概览出发访问旧地址，落定到工作台的变更请求页
     await page.goto(workbenchHome);
     await expect(page).toHaveURL(homePage);
@@ -224,14 +224,14 @@ test(
 );
 
 test(
-  '不是成员：首页、/changes 与旧地址都到「还不是成员」页，不显示工作台数据；带邀请的旧链接带出邀请、接受后进入工作台；登录不会成为管理员（AC#6、AC#7）',
+  '不是成员：首页、/pulls 与旧地址都到「还不是成员」页，不显示工作台数据；带邀请的旧链接带出邀请、接受后进入工作台；登录不会成为管理员（AC#6、AC#7）',
   bilingual,
   async ({ page, browser }) => {
     const fixture = await roleFixture(page.request, 2);
     const space = fixture.workbench;
     const [stranger, invited] = fixture.extra;
     await login(page, stranger);
-    for (const target of ['/', '/changes', '/collaboration', '/s', `/s/${encodeSpaceId(space)}/changes`]) {
+    for (const target of ['/', '/pulls', '/collaboration', '/s', `/s/${encodeSpaceId(space)}/pulls`]) {
       await page.goto(target);
       await expect(page.getByTestId('space-unavailable')).toHaveAttribute('data-reason', 'not-member');
       await expect(page.locator('body')).not.toContainText(space.name);
@@ -282,7 +282,7 @@ test(
 );
 
 test(
-  '曾是成员、此设备留有锁定的副本：首页与 /changes 都到无权访问页，不显示要求重新登录的锁定页，也不显示工作台数据（AC#7）',
+  '曾是成员、此设备留有锁定的副本：首页与 /pulls 都到无权访问页，不显示要求重新登录的锁定页，也不显示工作台数据（AC#7）',
   bilingual,
   async ({ page, browser }) => {
     const fixture = await roleFixture(page.request);
@@ -308,7 +308,7 @@ test(
       expectedGeneration: membership!.generation
     });
     await adminContext.close();
-    for (const target of ['/', '/changes']) {
+    for (const target of ['/', '/pulls']) {
       await page.goto(target);
       await expect(page.getByTestId('space-unavailable')).toHaveAttribute(
         'data-reason',

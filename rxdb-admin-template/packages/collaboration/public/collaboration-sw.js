@@ -24,7 +24,8 @@ const versionOf = value =>
 const workbenchSegments = [
   'entities',
   'my-changes',
-  'changes',
+  'pulls',
+  'pull',
   'branches',
   'history',
   'audit',

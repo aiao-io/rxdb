@@ -954,7 +954,7 @@ describe('合并追溯（ADMIN-US-259 AC#5）', () => {
     expect([...trace.querySelectorAll('dd')].every(item => item.dataset['state'] === 'loaded')).toBe(true);
     const request = row(trace, 'audit-trace-request').querySelector('a')!;
     expect(request.textContent).toBe('三季度报价');
-    expect(request.getAttribute('href')).toBe('/changes/pr-1');
+    expect(request.getAttribute('href')).toBe('/pull/pr-1');
     expect(row(trace, 'audit-trace-preview').textContent).toContain('admin@example.test');
     expect([...row(trace, 'audit-trace-resolutions').querySelectorAll('li')].map(item => item.textContent)).toEqual([
       '笔记本 · 购入价：用主干的',
@@ -981,10 +981,10 @@ describe('合并追溯（ADMIN-US-259 AC#5）', () => {
       '改价格 · 作者 admin@example.test',
       '加显示器 · 作者 bing@example.test'
     ]);
-    // 分支上还有更早的版本：链到这条变更请求的页面（那里有完整的版本列表），不再链到历史页
+    // 分支上还有更早的版本：链到这条变更请求的版本页签（那里有完整的版本列表，D-33），不再链到历史页
     const all = branch.querySelector('a')!;
     expect(all.textContent).toBe('在变更请求里查看全部版本');
-    expect(all.getAttribute('href')).toBe('/changes/pr-1');
+    expect(all.getAttribute('href')).toBe('/pull/pr-1?tab=commits');
     expect(trace.textContent).not.toMatch(/[{}"]/);
   });
 
@@ -1017,9 +1017,9 @@ describe('合并追溯（ADMIN-US-259 AC#5）', () => {
     // 底部两个链接：变更请求页与历史里的那个主干版本
     const links = [...row(card, 'audit-trace-links').querySelectorAll('a')];
     expect(links.map(item => item.textContent)).toEqual(['打开变更请求', '在历史里查看这个主干版本']);
-    expect(links.map(item => item.getAttribute('href'))).toEqual(['/changes/pr-1', historyPath({ version: 'main-1' })]);
+    expect(links.map(item => item.getAttribute('href'))).toEqual(['/pull/pr-1', historyPath({ version: 'main-1' })]);
     links[0].dispatchEvent(new Event('click', { cancelable: true }));
-    expect(navigate).toHaveBeenLastCalledWith('/changes/pr-1');
+    expect(navigate).toHaveBeenLastCalledWith('/pull/pr-1');
     links[1].dispatchEvent(new Event('click', { cancelable: true }));
     expect(navigate).toHaveBeenLastCalledWith(historyPath({ version: 'main-1' }));
   });
@@ -1033,7 +1033,7 @@ describe('合并追溯（ADMIN-US-259 AC#5）', () => {
     expect(head.querySelector('p')!.textContent).toBe('admin@example.test 把分支 一键合并的分支 合并进主干');
     expect(row(trace, 'audit-trace-version').dataset['state']).toBe('pending');
     expect([...row(trace, 'audit-trace-links').querySelectorAll('a')].map(item => item.getAttribute('href'))).toEqual([
-      '/changes/pr-2',
+      '/pull/pr-2',
       historyPath({ version: 'main-2' })
     ]);
     // 升级前写下的合并：没有快照，标题取命令里的，分支名取已读到的、再不然是短标识
@@ -1078,7 +1078,7 @@ describe('合并追溯（ADMIN-US-259 AC#5）', () => {
     open.add('audit-trace:m2');
     const root = draw();
     const trace = entryOf(root, 'm2').querySelector<HTMLElement>('[data-testid="audit-entry-trace"]')!;
-    expect(row(trace, 'audit-trace-request').querySelector('a')!.getAttribute('href')).toBe('/changes/pr-2');
+    expect(row(trace, 'audit-trace-request').querySelector('a')!.getAttribute('href')).toBe('/pull/pr-2');
     expect(row(trace, 'audit-trace-approvers').textContent).toBe('没有批准');
     expect(row(trace, 'audit-trace-policy').textContent).toBe('修订 3，无需审核');
     expect(row(trace, 'audit-trace-merger').textContent).toBe('admin@example.test');

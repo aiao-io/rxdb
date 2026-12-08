@@ -83,7 +83,7 @@ describe('Angular 路由的门（ADMIN-US-242）', () => {
     expect(members.page()).toBeNull();
     expect(members.content().className).not.toContain('hidden');
     access.set(null);
-    const changes = await gate('/changes');
+    const changes = await gate('/pulls');
     expect(changes.page()).toBeNull();
     expect(changes.root.querySelector('[data-testid="grants-unknown-notice"]')?.textContent).toContain(
       '还没取到你在工作台的权限'

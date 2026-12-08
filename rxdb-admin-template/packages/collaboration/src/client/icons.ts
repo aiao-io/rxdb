@@ -5,6 +5,28 @@
 type IconNode = readonly (readonly [tag: string, attributes: Readonly<Record<string, string>>])[];
 
 const icons = {
+  // 变更请求照 GitHub 拉取请求（2026-12-08，D-33）：新建变更请求、对话页签
+  'git-pull-request-create': [
+    ['circle', { cx: '6', cy: '6', r: '3' }],
+    ['path', { d: 'M6 9v12' }],
+    ['path', { d: 'M13 6h3a2 2 0 0 1 2 2v3' }],
+    ['path', { d: 'M18 15v6' }],
+    ['path', { d: 'M21 18h-6' }]
+  ],
+  'messages-square': [
+    [
+      'path',
+      {
+        d: 'M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z'
+      }
+    ],
+    [
+      'path',
+      {
+        d: 'M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1'
+      }
+    ]
+  ],
   // 「我的修改」页照 GitHub Desktop（2026-12-08）：返回、筛选与修改状态的三种方块
   'arrow-left': [
     ['path', { d: 'm12 19-7-7 7-7' }],
