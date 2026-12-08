@@ -12,6 +12,7 @@ import {
   exchangeCommit,
   login,
   openPr,
+  openPrTab,
   openView,
   rows,
   scope,
@@ -274,7 +275,11 @@ test(
     }
     const once = await previewsOf(page, fixture, request.id);
     expect(once.candidates).toHaveLength(3);
-    for (const side of [yi, bing]) await expect(side.page.locator(`[data-candidate="${once.current}"]`)).toBeVisible();
+    // 当前合并预览的内容在改动页签（D-33）
+    for (const side of [yi, bing]) {
+      await openPrTab(side.page, 'files');
+      await expect(side.page.locator(`[data-candidate="${once.current}"]`)).toBeVisible();
+    }
     for (const context of [reviewerSide, mergerSide, viewerSide]) await context.context.close();
   }
 );
