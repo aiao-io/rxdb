@@ -1,29 +1,65 @@
-@for (block of thinking(); track $index) {
-  <details [open]="view() !== 'normal'">
-    <summary>{{ i18n.t('apps.coding.thinking') }}</summary>
-    <pre>{{ block }}</pre>
-  </details>
+@for (block of blocks(); track $index) {
+  @switch (block.kind) {
+    @case ('text') {
+      <app-coding-reply-text [attr.data-reply]="historical() ? null : ''" [text]="block.text" />
+    }
+    @case ('thinking') {
+      @if (view() !== 'normal') {
+        <details class="activity-row" open>
+          <summary tabindex="0">{{ i18n.t('apps.coding.thinking') }}</summary>
+          <pre>{{ block.text }}</pre>
+        </details>
+      }
+    }
+    @case ('tool') {
+      @let tool = block.tool;
+      <details
+        class="activity-row"
+        [attr.data-history-tool]="historical() ? '' : null"
+        [attr.data-tool]="historical() ? null : ''"
+        [class.running]="tool.status === 'toolRunning'"
+        [open]="view() === 'verbose'"
+      >
+        <summary tabindex="0">
+          @if (tool.name === 'mcp__workspace__list_files' && tool.status === 'toolDone') {
+            {{ i18n.t('apps.coding.toolListDone') }}
+          } @else {
+            {{ toolLabel(tool.name) }} · {{ i18n.t(toolStatusLabels[tool.status]) }}
+          }
+        </summary>
+        <dl>
+          <dt>{{ i18n.t('apps.coding.toolName') }}</dt>
+          <dd>
+            <code>{{ tool.name }}</code>
+          </dd>
+          @if (tool.input) {
+            <dt>{{ i18n.t('apps.coding.toolInput') }}</dt>
+            <dd>{{ tool.input }}</dd>
+          }
+          @if (tool.summary) {
+            <dt>{{ i18n.t('apps.coding.toolResult') }}</dt>
+            <dd>{{ tool.summary }}</dd>
+          }
+        </dl>
+      </details>
+    }
+  }
 }
-@for (tool of tools(); track tool.id) {
-  <details
-    [attr.data-history-tool]="historical() ? '' : null"
-    [attr.data-tool]="historical() ? null : ''"
-    [open]="view() === 'verbose'"
-  >
-    <summary>{{ toolLabel(tool.name) }} · {{ i18n.t(toolStatusLabels[tool.status]) }}</summary>
-    <dl>
-      <dt>{{ i18n.t('apps.coding.toolName') }}</dt>
-      <dd>
-        <code>{{ tool.name }}</code>
-      </dd>
-      @if (tool.input) {
-        <dt>{{ i18n.t('apps.coding.toolInput') }}</dt>
-        <dd>{{ tool.input }}</dd>
+@if ((historical() || settled()) && response()) {
+  <div class="response-actions">
+    <button
+      [attr.aria-label]="i18n.t('apps.coding.copyResponse')"
+      [title]="i18n.t('apps.coding.copyResponse')"
+      (click)="copyResponse()"
+      tabindex="0"
+      type="button"
+    >
+      <svg appIcon="g-docs"></svg>
+    </button>
+    <span aria-live="polite">
+      @if (copyStatus() !== 'idle') {
+        {{ i18n.t(copyStatus() === 'copied' ? 'apps.coding.responseCopied' : 'apps.coding.responseCopyFailed') }}
       }
-      @if (tool.summary) {
-        <dt>{{ i18n.t('apps.coding.toolResult') }}</dt>
-        <dd>{{ tool.summary }}</dd>
-      }
-    </dl>
-  </details>
+    </span>
+  </div>
 }

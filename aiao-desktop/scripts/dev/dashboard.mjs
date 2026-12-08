@@ -148,7 +148,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
       gateway = runtime;
     }, error => {
       const message = error.code === 'EADDRINUSE' ? `${services.gateway.port} 端口已被占用`
-        : '请核对模型配置、固定配对码和 GitHub 工作树';
+        : '请核对模型配置、固定配对码和 Git 项目目录';
       gateway = { status: { up: false, message } };
     });
   });

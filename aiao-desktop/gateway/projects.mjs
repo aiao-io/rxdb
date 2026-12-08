@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { lstat, readdir, realpath } from 'node:fs/promises';
-import { isAbsolute, join, relative, sep } from 'node:path';
+import { basename, isAbsolute, join, relative, sep } from 'node:path';
 import { readProjectRepository } from './overlay-repository.mjs';
 
 async function statGit(directory) {
@@ -38,7 +38,7 @@ export async function projectCatalog(directory) {
       const path = pending.pop();
       if (!(await insideDirectory(path))) continue;
       if (await projectAt(path)) {
-        const name = relative(root, path).split(sep).join('/') || '.';
+        const name = relative(root, path).split(sep).join('/') || basename(root);
         const id = createHash('sha256').update(path).digest('hex');
         found.set(id, { id, name, path });
       }

@@ -28,7 +28,10 @@ capabilities: []
 - **客户端应用**：登记为桌面内置应用（builtin 组件，[D-30](../../decisions.md#d-30远程编码客户端的目标形态)），从 Dock 与启动台打开，单窗口；窗口行为遵守桌面窗口规则（最小化、关闭重开不丢状态）。
 - **与现有软件的协同**：远程主机编程的控制面由桌面现有软件组合承载，不新建独立站点——本客户端承载 Claude 会话，[ADESK-US-215](ADESK-US-215-remote-terminal.md) 远程终端承载命令执行，Aiao Code 承载编辑与回显（[US-413](../../../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md)），GitHub 工作台承载版本同步（[ADESK-US-209](ADESK-US-209-github-opfs-workbench.md)、[ADESK-US-211](ADESK-US-211-git-terminal-workspace.md)）；各自独立窗口，共用同一远程目标登记。
 - **会话列表与连接状态**：显示已知会话与当前连接的 agent 网关；网关不可连接时显示原因与重试入口，不把远程会话伪装为可用。
+- **新会话与工作文件夹**：参考 Claude Desktop Code，把环境和文件夹选择放在输入区。只能选择网关已授权的目录；按已配对网关记住最近成功打开的文件夹，仍被授权才在重连后恢复。不新建仓库，不更改 Agent 的隔离和写入许可。
+- **会话查找**：完成后自动刷新当前文件夹的历史。侧栏按当前文件夹展示；独立搜索面板显示最近记录与更新时间，支持 `⌘/Ctrl+K`、按标题搜索完整项目历史、打开后续聊。项目间的草稿和对话仍相互隔离。
 - **聊天式界面**：助手文本按 token 流式显示；思考块与文本分开展示（折叠）；工具调用与结果成对可见（工具名、关键输入、结果摘要、进行中状态）；任务结束显示 token 用量与成功/失败原因。
+- **会话详情**：对照 Claude Desktop 的 Code 界面，右栏独立折叠 Environment 与 Context。区分项目路径、实际工作目录和回合的上下文估算；实时与历史保持正文、工具和公开思考摘要的顺序。
 - **权限确认**：远程 Claude 请求权限（执行命令、写文件等）时，界面弹出确认，用户可允许、拒绝、修改参数或记住规则；拒绝原因反馈给 Claude；确认超时的行为明确。交互式提问（AskUserQuestion 式选择题）以表单呈现。
 - **键盘、读屏与双语**：客户端界面（含权限确认与选择题表单）提供键盘等效操作与读屏可达，文案随 [ADESK-US-132](../desktop/ADESK-US-132-desktop-i18n.md) 与 D-29 中英双语。
 - **网关强制边界**：网关在引擎询问之外有独立第二道闸——目录白名单与敏感路径黑名单（`.ssh`、`.aws`、凭据文件等）在网关侧直接拒绝，不依赖引擎的权限模式（`bypassPermissions` 会绕过引擎询问，不可作为远程暴露场景的防线）。
@@ -75,11 +78,13 @@ capabilities: []
 | 14  | 同上（局域网档，阶段 B）                            | 观察界面更新延迟                                   | 从网关事件回调到界面渲染完成：P95 ≤ 300ms。口径：起算点=网关收到 SDK 事件（B 机网关时间戳）、终点=界面 DOM 更新完成（A 机浏览器），跨机用 LAN 套件的时钟偏移校准折算（往返偏移估计，偏移上界记证据）。采样、阈值来源、超过即失败同 AC#13。环境：A/B 两机同局域网（机型与版本记证据）                                                                    | ⚠️   |
 | 15  | 任务请求权限                                        | 观察确认卡弹出延迟                                 | 从 `canUseTool` 触发到确认卡可见：P95 ≤ 200ms（本机档，口径同 AC#13）                                                                                                                                                                                                                                                                                   | ✅   |
 | 16  | 同上（局域网档，阶段 B）                            | 观察确认卡弹出延迟                                 | 从 `canUseTool` 触发到确认卡可见：P95 ≤ 300ms（局域网档，口径同 AC#14）                                                                                                                                                                                                                                                                                 | ⚠️   |
-| 17  | 本机网关已启动                                      | 未配对、使用过期凭据、撤销后重连或从未批准来源访问 | 均不能使用会话。合法来源用操作者配置的固定码换取独立的限时会话。操作员撤销后，所有通道停止接受操作，直至显式重新启用配对。                                                                                                                                                                                                                                                                      | ✅   |
+| 17  | 本机网关已启动                                      | 未配对、使用过期凭据、撤销后重连或从未批准来源访问 | 均不能使用会话。合法来源用操作者配置的固定码换取独立的限时会话。操作员撤销后，所有通道停止接受操作，直至显式重新启用配对。                                                                                                                                                                                                                              | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
 运行 `pnpm nx run aiao-desktop:gateway-test` 和 `pnpm nx run aiao-desktop:gateway-browser-test`，复验会话、流式输出、工具授权、取消和本机恢复。局域网的延迟、工具确认和断线追赶按真实授权目标验收。 [验收记录与原始结果](../../plans/ADESK-US-213-evidence.md)。
+
+同一仓库的 [Claude Desktop Code / DeepSeek 真机对照](../../plans/ADESK-US-213-evidence.md#claude-desktop-code-交互对照) 验证 Environment、Context、选择题与回放；自动回归另用本机替身复验事件顺序。
 
 远程编码内容区在浅色模式下使用不透明的纯白背景，由桌面冒烟验证。[language.lazyHelpAndCoding](../../../apps/e2e/src/groups/language.mjs)
 
@@ -90,7 +95,8 @@ capabilities: []
 - 权限确认在网关侧裁决：`canUseTool` 回调经 WebSocket 推给界面，用户回答后回填 Promise；评估顺序与超时语义对齐 SDK 行为，不可信用户禁用 `bypassPermissions`。
 - 断线追赶：多客户端 writer 重连后重挂 + 会话状态核对（借鉴 cc-web 与 claude-web-ui 的 writer 重连与 `check-session-status` 设计；两者分别 MIT / AGPL，只借鉴设计不搬运代码）。
 - 风险：SDK 与 Claude Code CLI 版本强耦合（以 `init.capabilities` 做 feature-detect、钉版本并设升级回归）；stream-json 私有字段不稳定；多用户隔离需每用户独立 `CLAUDE_CONFIG_DIR` 与进程隔离（阶段 B 之后另行立项）。
-- 客户端与网关的凭证、会话转录不写入桌面本地库；会话元数据（列表、摘要）按 [ADESK-US-102](../desktop/ADESK-US-102-local-data-and-real-disk.md) 的本地存储规则保存。
+- 网关默认把本应用的原生 JSONL 转录存入服务账户的 Claude Code 会话目录 `~/.claude/projects/`，按桌面来源和项目隔离，只读取自身转录；网关继续使用独立的配置目录和凭据。显式选择历史目录或临时模式时不使用默认目录。
+- 模型凭据、限时会话凭据和会话转录不写入桌面本地库。本机回环目标配对码的记忆与清除见 [ADESK-US-218](ADESK-US-218-cladue-remember-pairing.md)。会话元数据（列表、摘要）按 [ADESK-US-102](../desktop/ADESK-US-102-local-data-and-real-disk.md) 的本地存储规则保存。
 
 ## 实现文件
 

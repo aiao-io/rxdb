@@ -32,11 +32,16 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   const { win, launch, restored } = createHelpers(page);
   await page.goto(desktop.origin + '/?boot=0');
   await win('finder').waitFor();
-  await launch('cladue');
   const coding = win('coding');
-  await coding.getByRole('button', { name: 'Manage remote targets', exact: true }).click();
   const settings = win('settings');
-  await expect(settings.locator('[data-sttitle]')).toHaveText('Remote targets');
+  const environment = coding.locator('.endpoint .env');
+  const status = environment.getByRole('status');
+  async function openTargets() {
+    await launch('Settings');
+    await settings.locator('[data-sec="remote-targets"]').click();
+    await expect(settings.locator('[data-sttitle]')).toHaveText('Remote targets');
+  }
+  await openTargets();
   const pane = settings.getByRole('region', { name: 'Remote targets' });
   await expect(pane.getByLabel('Target name')).toHaveCount(0);
   const add = pane.getByRole('button', { name: 'Add target', exact: true });
@@ -68,6 +73,7 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   await expect(pane.getByRole('alert')).toHaveText('This gateway address is already registered.');
   await page.reload();
   await restored();
+  await openTargets();
   await expect(pane).toBeVisible();
   await expect(row).toHaveCount(1);
   await expect(row).toHaveAttribute('data-target-id', id);
@@ -104,9 +110,9 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   await expect(local).toHaveAttribute('data-target-id', localId);
   await expect(row.filter({ hasText: 'https://build.example.invalid' })).toContainText('Disconnected');
   await launch('cladue');
-  await expect(coding.locator('[data-connected-target]')).toContainText('Build node');
-  await expect(coding.locator('[data-connected-target]')).toContainText(gateway.url);
-  await expect(coding.getByRole('status')).toHaveText('Connected');
+  await expect(environment).toContainText('Build node');
+  await expect(environment).toHaveAttribute('title', `Build node · Linux · ${gateway.url}`);
+  await expect(status).toHaveText('Connected');
   const shortcuts = coding.getByRole('list', { name: 'Coding environments' });
   const current = shortcuts.getByRole('button', { name: 'Build node', exact: true });
   const alternate = shortcuts.getByRole('button', { name: /build\.example\.invalid/u });
@@ -116,9 +122,15 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   const composer = coding.getByLabel('Message');
   await expect(composer).toBeFocused();
   await composer.fill('Draft before choosing another environment');
+  await expect(alternate).toBeEnabled();
   await alternate.press('Enter');
-  const readyTargetChoice = coding.getByRole('combobox', { name: 'Target', exact: true });
-  await expect(readyTargetChoice).toHaveValue(id);
+  const targetChoice = coding.getByRole('combobox', { name: 'Target', exact: true });
+  async function selectTarget(address) {
+    await targetChoice.click();
+    await page.getByRole('option').filter({ hasText: address }).click();
+    await expect(targetChoice).toContainText(address);
+  }
+  await expect(targetChoice).toContainText('https://build.example.invalid');
   const pairingCode = coding.getByLabel('Pairing code');
   await expect(pairingCode).toBeFocused();
   await pairingCode.press('Escape');
@@ -126,9 +138,9 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   await expect(composer).toHaveValue('Draft before choosing another environment');
   const choose = coding.getByRole('button', { name: 'Choose environment', exact: true });
   await choose.press('Enter');
-  await expect(readyTargetChoice).toHaveValue(localId);
-  await expect(readyTargetChoice).toBeFocused();
-  await readyTargetChoice.press('Escape');
+  await expect(targetChoice).toContainText(gateway.url);
+  await expect(targetChoice).toBeFocused();
+  await targetChoice.press('Escape');
   await expect(choose).toBeFocused();
   assert.deepEqual(contacts, []);
   await composer.fill('Hello registered target');
@@ -138,31 +150,29 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   await coding.locator('.environment-info > summary').click();
   const changeEnvironment = coding.getByRole('button', { name: 'Change environment', exact: true });
   await changeEnvironment.click();
-  const targetChoice = coding.getByRole('combobox', { name: 'Target', exact: true });
   await expect(targetChoice).toBeFocused();
-  await expect(targetChoice).toHaveValue(localId);
-  await targetChoice.selectOption(id);
+  await expect(targetChoice).toContainText(gateway.url);
+  await selectTarget('https://build.example.invalid');
   await expect(coding.getByLabel('Pairing code')).toBeVisible();
   await expect(coding.getByRole('button', { name: 'Send', exact: true })).toBeDisabled();
   await coding.getByRole('button', { name: 'Cancel environment change', exact: true }).click();
   await expect(coding.getByLabel('Message')).toHaveValue('Keep the draft on this target');
-  await expect(coding.getByRole('status')).toHaveText('Connected');
+  await expect(status).toHaveText('Connected');
   await coding.locator('.environment-info > summary').click();
   await changeEnvironment.click();
-  await targetChoice.selectOption(id);
-  await targetChoice.press('Escape');
+  await pairingCode.press('Escape');
   await expect(targetChoice).toHaveCount(0);
   await expect(coding.locator('.environment-info > summary')).toBeFocused();
   finish = false;
-  await expect(coding.getByRole('status')).toHaveText('Connected');
+  await expect(status).toHaveText('Connected');
   await coding.getByLabel('Message').fill('Recover the partial turn');
   await coding.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(
     coding.locator('article').filter({ hasText: 'Recover the partial turn' }).locator('[data-reply]')
   ).toHaveText('桌面', { timeout: 20_000 });
   gateway.revoke();
-  await expect(coding.getByRole('status')).toHaveText('Disconnected');
-  await coding.getByRole('combobox', { name: 'Target', exact: true }).selectOption(localId);
+  await expect(status).toHaveText('Disconnected');
+  await selectTarget(gateway.url);
   await coding.getByLabel('Pairing code').fill(gateway.issue());
   await coding.getByRole('button', { name: 'Connect', exact: true }).click();
   const history = coding.getByRole('region', { name: 'Conversation history' });
@@ -178,9 +188,7 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
     (body, res) => textReply(body, res, true, false, ['Response from the second gateway']),
     certificate.tls
   );
-  await coding.locator('.environment-info > summary').click();
-  await changeEnvironment.click();
-  await coding.getByRole('button', { name: 'Manage remote targets', exact: true }).click();
+  await openTargets();
   await expect(pane).toBeVisible();
   await fill(destination.url);
   await pane.getByLabel('Target name').fill('Second build node');
@@ -191,12 +199,14 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   const destinationId = await destinationRow.getAttribute('data-target-id');
   assert.ok(destinationId);
   await launch('cladue');
-  await targetChoice.selectOption(destinationId);
+  await coding.locator('.environment-info > summary').click();
+  await changeEnvironment.click();
+  await selectTarget(destination.url);
   const destinationCode = destination.issue();
   await coding.getByLabel('Pairing code').fill('incorrect-code');
   await coding.getByRole('button', { name: 'Connect', exact: true }).click();
   await expect(coding.getByRole('alert').filter({ hasText: 'Pairing rejected' })).toBeVisible();
-  await expect(coding.locator('[data-connected-target]')).toContainText('Build node');
+  await expect(environment).toContainText('Build node');
   await expect(coding.getByLabel('Message')).toHaveValue('Unsent draft from the first environment');
   await expect(history).toContainText('Recover the partial turn');
 
@@ -208,15 +218,15 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   await coding.getByRole('button', { name: 'Cancel environment change', exact: true }).click();
   await pendingPair.abort().catch(() => undefined);
   await expect(coding.getByLabel('Message')).toHaveValue('Unsent draft from the first environment');
-  await expect(coding.locator('.endpoint').getByRole('status')).toHaveText('Connected');
+  await expect(status).toHaveText('Connected');
 
   await coding.locator('.environment-info > summary').click();
   await changeEnvironment.click();
-  await targetChoice.selectOption(destinationId);
+  await selectTarget(destination.url);
   await coding.getByLabel('Pairing code').fill(destinationCode);
   await coding.getByRole('button', { name: 'Connect', exact: true }).click();
-  await expect(coding.locator('[data-connected-target]')).toContainText('Second build node');
-  await expect(coding.getByRole('status')).toHaveText('Connected');
+  await expect(environment).toContainText('Second build node');
+  await expect(status).toHaveText('Connected');
   await expect(composer).toBeFocused();
   await expect(coding.getByLabel('Message')).toHaveValue('');
   await coding.getByLabel('Message').fill('Run the first task in the new environment');

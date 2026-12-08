@@ -5,9 +5,16 @@
 }
 
 .composer,
-.composer-footer {
+.composer-footer,
+.folder-status {
   max-width: 720px;
   margin-inline: auto;
+}
+
+.folder-status {
+  margin-block: 0 5px;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .composer {
@@ -44,11 +51,35 @@
 
 .composer-controls {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
   min-height: 28px;
   font-size: 11px;
+}
+
+.composer-tools,
+.send-controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.composer-tools {
+  min-inline-size: 0;
+  margin-inline-start: auto;
+}
+
+.send-controls {
+  flex: none;
+}
+
+.composer-controls > .quiet {
+  flex: 1 1 56px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 button.turn-approval,
@@ -95,7 +126,12 @@ button.send-button:hover:not(:disabled),
   border-color: transparent;
 }
 
+.catalog-unavailable {
+  color: var(--muted);
+}
+
 .send-button {
+  flex: none;
   width: 27px;
   height: 27px;
   padding: 0;
@@ -110,11 +146,28 @@ button.send-button:hover:not(:disabled),
 
 .composer-footer {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   margin-block-start: 4px;
   color: var(--muted);
   font-size: 11px;
+}
+
+.composer-footer app-coding-folder-picker {
+  max-inline-size: min(100%, 22rem);
+}
+
+.worktree-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.worktree-indicator svg {
+  width: 12px;
+  height: 12px;
+  flex-basis: 12px;
 }
 
 .context-button,
@@ -145,4 +198,38 @@ button.send-button:hover:not(:disabled),
   background: var(--surface);
   box-shadow: 0 5px 20px #00000016;
   overflow-wrap: anywhere;
+}
+
+button.context-trigger {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 5px;
+  min-block-size: 26px;
+  padding: 3px 6px;
+  border-color: var(--rule);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.context-ring {
+  display: grid;
+  place-items: center;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  background: conic-gradient(var(--blue) var(--context-fill), var(--rule) 0);
+}
+
+.context-ring::before {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--surface);
+  content: '';
+}
+
+.context-value {
+  color: var(--txt);
+  font-variant-numeric: tabular-nums;
 }

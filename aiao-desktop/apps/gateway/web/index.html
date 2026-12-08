@@ -31,7 +31,7 @@
           <button id="revoke" type="button">撤销配对和连接</button>
           <p id="pairing" hidden role="status">
             <output id="code"></output>
-            <span>有效期 60 秒，仅可使用一次</span>
+            <span id="pairing-expiry"></span>
           </p>
         </div>
         <form class="card" id="config">
@@ -43,7 +43,7 @@
           <label for="codingRoot">单个 Git 工作树（可选，与项目根目录二选一）</label>
           <input id="codingRoot" name="codingRoot" placeholder="留空使用隔离的临时工作目录" />
           <label for="historyRoot">历史目录绝对路径</label>
-          <input id="historyRoot" name="historyRoot" placeholder="留空时历史不会跨进程保留" />
+          <input id="historyRoot" name="historyRoot" placeholder="留空时保存到 Claude Code 默认会话目录" />
           <button>保存配置</button>
           <p id="pending" hidden>已保存。重启服务后生效。</p>
         </form>

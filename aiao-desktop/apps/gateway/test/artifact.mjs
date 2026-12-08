@@ -58,6 +58,8 @@ export async function fixture(t) {
   assert.ok(cli, 'Run tests through the Nx gateway target.');
   const env = {
     PATH: process.env.PATH,
+    HOME: join(state, 'home'),
+    USERPROFILE: join(state, 'home'),
     AIAO_GATEWAY_STATE_DIR: state,
     AIAO_GATEWAY_ADMIN_PORT: '0',
     AIAO_GATEWAY_LOOPBACK_PORT: '0',

@@ -17,7 +17,9 @@ tarball 生成在 `dist/aiao-desktop/apps/`。`serve` 在前台运行，接收 `
 1. 打开启动日志里的管理页，从同一日志所指路径读取 `admin-token` 并登录。默认状态目录为 `~/.aiao-gateway`，也可用 `AIAO_GATEWAY_STATE_DIR` 指定绝对路径。
 2. 设置桌面来源、可选的 Git 工作树和历史目录。桌面来源默认是 `https://desktop.aiao.io`。本地静态桌面可将来源改为 `http://127.0.0.1:4411`。保存后重启生效。
 3. 在服务环境配置 `ANTHROPIC_API_KEY` 或 `ANTHROPIC_AUTH_TOKEN`。可选 `ANTHROPIC_BASE_URL`。也可通过 `AIAO_CODING_MODEL_ENV` 使用已有的私有模型凭据文件。用 `aiao-gateway doctor` 检查配置格式和模型凭据是否已提供。
-4. 重启后在管理页生成一次性配对码。在桌面「设置 → 网络」登记网关地址并勾选编码，打开 cladue，选择该目标并配对。新配对会替换旧连接。
+4. 重启后在桌面「设置 → 远程目标」登记网关地址并勾选编码，然后配对。未配置固定码时，在管理页生成一次性配对码。新配对会替换旧连接。
+
+本机 cladue 需要自动恢复连接时，可在服务环境或私有模型凭据文件配置 `AIAO_GATEWAY_PAIRING_CODE`。保持同一个回环地址，用固定配对码成功连接一次即可；直接填写本机端口和从「远程目标」登记的回环网关都支持。一次性配对码和异机网关仍需手动配对。
 
 可用 `AIAO_GATEWAY_ADMIN_PORT` 和 `AIAO_GATEWAY_LOOPBACK_PORT` 设置端口。Git 工作树功能需要 `git`，并沿用现有网关对工作树的校验。
 
@@ -25,7 +27,7 @@ tarball 生成在 `dist/aiao-desktop/apps/`。`serve` 在前台运行，接收 `
 
 在管理页的「Git 项目根目录」填入绝对路径，例如 `/srv/projects`，清空「单个 Git 工作树」，保存并重启。也可以在首次启动时设置 `AIAO_CODING_PROJECTS_ROOT`。更新到支持项目选择的桌面版本后，在 cladue 配对并从窗口顶部选择项目。新增克隆后点「刷新 Git 项目」。
 
-网关递归扫描目录，跳过符号链接和 `node_modules`。普通克隆、本地仓库与 Git worktree 都可使用，仓库需要至少一个提交。每个项目都有独立的会话历史，设置「历史目录」后可跨服务重启保留。切换项目时带回该项目在当前桌面连接中的草稿。GitHub 回显和同步需要符合条件的 GitHub 来源。
+网关递归扫描目录，跳过符号链接和 `node_modules`。普通克隆、本地仓库与 Git worktree 都可使用，仓库需要至少一个提交。每个项目都有独立的会话历史，默认保存到服务账户的 `~/.claude/projects/aiao-coding-<标识>/` 并在重启后保留。管理页可指定独立的历史目录；仅临时运行可设置 `AIAO_CODING_TEMPORARY_HISTORY=1`。切换项目时带回该项目在当前桌面连接中的草稿。GitHub 回显和同步需要符合条件的 GitHub 来源。
 
 ## Linux 常驻与局域网接入
 

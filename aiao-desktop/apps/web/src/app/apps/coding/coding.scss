@@ -252,22 +252,10 @@ svg {
   font-weight: 600;
 }
 
-.session-row {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 .sidebar-note {
   padding: 0 10px;
   color: var(--muted);
   font-size: 12px;
-}
-
-.search-input {
-  width: 100%;
-  margin-block-start: 4px;
 }
 
 .endpoint {
@@ -295,7 +283,7 @@ svg {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.workspace.has-repository {
+.workspace.has-side-panel {
   grid-template-columns: minmax(0, 1fr) clamp(194px, 26cqi, 306px);
 }
 

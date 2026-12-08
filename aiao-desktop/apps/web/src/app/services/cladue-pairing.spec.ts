@@ -21,8 +21,9 @@ function fakePreferences(initial: Readonly<Record<string, unknown>> = {}) {
       const value = rows().get(key);
       return guard(value) ? value : undefined;
     },
-    set: vi.fn(async (key: string, value: unknown) => {
-      rows.update(current => new Map(current).set(key, value));
+    update: vi.fn(async (key: string, guard: (value: unknown) => boolean, update: (value: unknown) => unknown) => {
+      const previous = rows().get(key);
+      rows.update(current => new Map(current).set(key, update(guard(previous) ? previous : undefined)));
     })
   };
 }
@@ -30,6 +31,10 @@ function fakePreferences(initial: Readonly<Record<string, unknown>> = {}) {
 describe('本机配对码的记录格式', () => {
   it('接受有效端口与配对码', () => {
     expect(readCladuePairing({ port: '4411', code: 'abc123-EFG' })).toEqual({ port: '4411', code: 'abc123-EFG' });
+  });
+  it.each(['http://127.0.0.1:4413', 'https://localhost', 'http://[::1]:4413'])('接受已登记的回环网关 %s', origin => {
+    const record = { targetId: 'local-1', origin, code: 'abc123-EFG' };
+    expect(readCladuePairing(record)).toEqual(record);
   });
   it('拒绝损坏、越界或未知的值', () => {
     for (const value of [
@@ -44,7 +49,12 @@ describe('本机配对码的记录格式', () => {
       { port: '4411', code: 'short' },
       { port: '4411', code: '中文中文中文中文' },
       { port: '4411', code: 'abc def' },
-      { port: '4411', code: 'a'.repeat(65) }
+      { port: '4411', code: 'a'.repeat(65) },
+      { targetId: 'local-1', origin: 'https://remote.example', code: 'abc123-EFG' },
+      { targetId: 'local-1', origin: 'https://192.168.1.1:4413', code: 'abc123-EFG' },
+      { targetId: 'local-1', origin: 'https://localhost:4413/path', code: 'abc123-EFG' },
+      { targetId: 'local-1', origin: 'https://localhost@remote.example', code: 'abc123-EFG' },
+      { origin: 'http://127.0.0.1:4413', code: 'abc123-EFG' }
     ]) {
       expect(readCladuePairing(value)).toBeNull();
     }
@@ -60,7 +70,7 @@ describe('打开 cladue 时的自动连接', () => {
       connect
     );
     await Promise.resolve();
-    expect(connect).toHaveBeenCalledWith('4411', 'abc123-EFG');
+    expect(connect).toHaveBeenCalledWith({ port: '4411', code: 'abc123-EFG' });
   });
   it('没有记住的配对码或已经连接时不自动连接', async () => {
     const connect = vi.fn();
@@ -92,20 +102,53 @@ describe('CladuePairing 服务', () => {
     return { pairing: TestBed.inject(CladuePairing), preferences };
   }
 
-  it('记住后可以从本机库读回，新配对覆盖旧记录', async () => {
-    const { pairing, preferences } = render();
-    await pairing.remember('4411', 'first-code');
-    expect(preferences.set).toHaveBeenCalledWith(CLADUE_PAIRING_KEY, { port: '4411', code: 'first-code' });
-    expect(pairing.record()).toEqual({ port: '4411', code: 'first-code' });
-    await pairing.remember('4412', 'second-code');
-    expect(pairing.record()).toEqual({ port: '4412', code: 'second-code' });
+  it('读回旧版单条记录并追加新端口，自动连接总是选最后成功的一条', async () => {
+    const first = { port: '4411', code: 'first-code' };
+    const second = { port: '4412', code: 'second-code' };
+    const { pairing } = render({ [CLADUE_PAIRING_KEY]: first });
+    expect(pairing.record()).toEqual(first);
+    await pairing.remember(second);
+    expect(pairing.records()).toEqual([second, first]);
+    expect(pairing.record()).toEqual(second);
+    await pairing.remember({ ...first, code: 'new-code' });
+    expect(pairing.records()).toEqual([{ ...first, code: 'new-code' }, second]);
+    expect(pairing.record()).toEqual({ ...first, code: 'new-code' });
   });
 
-  it('清除后读不到记录；库里已有的损坏值也视为没有', async () => {
-    const { pairing, preferences } = render({ [CLADUE_PAIRING_KEY]: { port: '0', code: 'bad value' } });
+  it('拒绝不会删除其他端口或另一次配对更新过的码，主动断开只忘记对应端口', async () => {
+    const first = { port: '4411', code: 'first-code' };
+    const second = { port: '4412', code: 'second-code' };
+    const { pairing } = render({ [CLADUE_PAIRING_KEY]: { activePort: second.port, records: [second, first] } });
+    expect(pairing.record()).toEqual(second);
+    await pairing.clear(first, 'older-code');
+    expect(pairing.records()).toEqual([second, first]);
+    await pairing.clear(second);
+    expect(pairing.records()).toEqual([first]);
     expect(pairing.record()).toBeNull();
-    await pairing.clear();
-    expect(preferences.set).toHaveBeenCalledWith(CLADUE_PAIRING_KEY, null);
+    await pairing.clear(first, first.code);
+    expect(pairing.records()).toEqual([]);
+  });
+  it('已登记的回环网关与本机端口是不同的记录，最近成功的一条用于自动连接', async () => {
+    const port = { port: '4413', code: 'direct-code' };
+    const target = { targetId: 'local-1', origin: 'http://127.0.0.1:4413', code: 'fixed-code' };
+    const { pairing } = render({ [CLADUE_PAIRING_KEY]: port });
+    await pairing.remember(target);
+    expect(pairing.localRecords()).toEqual([port]);
+    expect(pairing.record()).toEqual(target);
+    await pairing.clear({ ...target, origin: 'http://127.0.0.1:4414' });
+    expect(pairing.record()).toEqual(target);
+    await pairing.clear(target, 'older-code');
+    expect(pairing.record()).toEqual(target);
+    await pairing.clear(target, target.code);
+    expect(pairing.records()).toEqual([port]);
+    expect(pairing.record()).toBeNull();
+  });
+
+  it('库里已有的损坏值视为没有', async () => {
+    const { pairing } = render({ [CLADUE_PAIRING_KEY]: { port: '0', code: 'bad value' } });
+    expect(pairing.records()).toEqual([]);
+    expect(pairing.record()).toBeNull();
+    await pairing.clear({ port: '0' });
     expect(pairing.record()).toBeNull();
   });
 });

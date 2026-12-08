@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { on, once } from 'node:events';
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { test } from 'node:test';
 import WebSocket from 'ws';
 import { operatorGateway } from './operator.mjs';
+import { projectCatalog } from './projects.mjs';
 import { modelFixture, textReply } from './test-support/model-fixture.mjs';
 
 const origin = 'http://127.0.0.1:4411';
@@ -25,6 +26,16 @@ async function repository(root, name) {
   return directory;
 }
 
+test('根目录本身就是现有仓库时，使用仓库文件夹名而非点号', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'adesk-root-project-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const path = await repository(directory, 'existing-project');
+  const catalog = await projectCatalog(path);
+  const [project] = await catalog.list();
+  assert.equal(project.name, basename(path));
+  assert.equal(await catalog.resolve(project.id), await realpath(path));
+});
+
 test('网关按项目限制工作树和历史，支持多层目录及没有远端的仓库', { timeout: 20_000 }, async t => {
   const model = await modelFixture(t, textReply);
   const directory = await mkdtemp(join(tmpdir(), 'adesk-projects-'));
@@ -39,7 +50,6 @@ test('网关按项目限制工作树和历史，支持多层目录及没有远�
   const gateway = await operatorGateway(origin, 'fixture', {
     projectsRoot: root,
     historyRoot: join(directory, 'history'),
-    models: ['fixture-model'],
     efforts: ['high'],
     baseUrl: model.env.ANTHROPIC_BASE_URL
   });
@@ -83,7 +93,13 @@ test('网关按项目限制工作树和历史，支持多层目录及没有远�
     assert.equal(selected.worktreeFiles, true);
     assert.equal(selected.overlaySync, undefined);
     assert.equal(selected.worktreePath, undefined);
-    assert.deepEqual(selected.settings, { models: ['fixture-model'], efforts: ['high'], model: null, effort: null });
+    assert.deepEqual(selected.settings, {
+      models: [],
+      efforts: ['high'],
+      model: null,
+      effort: null,
+      modelCatalog: 'idle'
+    });
     const files = await call({ kind: 'worktree_files', requestId, project: row.id });
     assert.deepEqual(files.data.paths, [name]);
   }

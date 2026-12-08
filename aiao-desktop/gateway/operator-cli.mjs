@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 import { createInterface } from 'node:readline';
-import { codingChoices, modelOptions } from './operator-config.mjs';
+import { codingChoices, codingHistoryOptions, modelOptions } from './operator-config.mjs';
 import { operatorGateway } from './operator.mjs';
 import { tlsListenerOptions } from './tls-listener.mjs';
 
@@ -9,8 +9,11 @@ async function main() {
   const { stdin: input, stdout: output } = process;
   if (!input.isTTY || !output.isTTY) throw new Error('Run the gateway in an interactive terminal without redirects.');
   const origin = process.env.AIAO_DESKTOP_ORIGIN ?? 'http://127.0.0.1:4411';
-  const historyRoot = process.env.AIAO_CODING_HISTORY_ROOT;
+  const history = codingHistoryOptions(process.env);
   const tls = tlsListenerOptions(process.env);
+  const port = process.env.AIAO_GATEWAY_LOOPBACK_PORT;
+  if (port !== undefined && (!/^[1-9]\d{0,4}$/u.test(port) || Number(port) > 65535))
+    throw new Error('AIAO_GATEWAY_LOOPBACK_PORT must be a TCP port (1–65535).');
   const socketPath = process.env.AIAO_SHELL_DOCKER_SOCKET;
   const imageId = process.env.AIAO_SHELL_IMAGE_ID;
   const shell = socketPath || imageId ? { socketPath, imageId } : undefined;
@@ -21,7 +24,8 @@ async function main() {
   const gateway = await operatorGateway(origin, model.apiKey, {
     baseUrl: model.baseUrl,
     authToken: model.authToken,
-    historyRoot,
+    ...history,
+    loopbackPort: port === undefined ? undefined : Number(port),
     tls,
     pairingCode: model.pairingCode,
     codingRoot: process.env.AIAO_CODING_WORKTREE,
@@ -36,7 +40,8 @@ async function main() {
   try {
     const enter = model.pairingCode ? 'enable fixed code' : 'replace code';
     output.write(`Desktop origin: ${origin}\n${address}\nEnter = ${enter}; revoke = disconnect; quit = stop.\n`);
-    if (historyRoot && gateway.directory) output.write(`Session history: ${gateway.directory} (retained after quit)\n`);
+    if (history.historyRoot && gateway.directory)
+      output.write(`Session history: ${gateway.transcriptDirectory ?? gateway.directory} (retained after quit)\n`);
     const issue = () => {
       const code = gateway.issue();
       output.write(model.pairingCode ? 'Fixed pairing code enabled.\n' : `One-time code (60s): ${code}\n`);

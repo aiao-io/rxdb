@@ -19,7 +19,7 @@ interface Admin {
   port: number;
   status(): Status;
   save(config: Config): Promise<void>;
-  issue(): string | undefined;
+  issue(): { code: string; expiresIn: number | null } | undefined;
   revoke(): void;
 }
 
@@ -67,8 +67,8 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, admin: Admin
     return reply(res, 204);
   }
   if (req.url === '/api/pairing' && method === 'POST') {
-    const code = admin.issue();
-    if (code) return reply(res, 200, { code, expiresIn: 60 });
+    const pairing = admin.issue();
+    if (pairing) return reply(res, 200, pairing);
     return reply(res, 409, { error: 'Start the coding gateway before issuing a code.' });
   }
   if (req.url === '/api/pairing' && method === 'DELETE') {

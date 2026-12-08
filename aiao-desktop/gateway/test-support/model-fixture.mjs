@@ -5,14 +5,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startGateway } from '../loopback.mjs';
 
-/** 模型替身：接受 SDK 的真实请求，只发送固定的 Messages API 响应。 */
-export async function modelFixture(t, reply, { prefix = '' } = {}) {
+function defaultListModels(_req, res) {
+  res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ data: [{ id: 'claude-opus-5-5' }] }));
+}
+
+export async function modelFixture(t, reply, { prefix = '', listModels = defaultListModels } = {}) {
   const cwd = await mkdtemp(join(tmpdir(), 'adesk-model-'));
   t.after(() => rm(cwd, { recursive: true, force: true, maxRetries: 4 }));
   const requests = [];
   const authHeaders = [];
   const server = createServer(async (req, res) => {
-    if (req.method !== 'POST' || new URL(req.url, 'http://localhost').pathname !== `${prefix}/v1/messages`) {
+    const url = new URL(req.url, 'http://localhost');
+    if (req.method === 'GET' && url.pathname === `${prefix}/v1/models`) return listModels(req, res, url.searchParams);
+    if (req.method !== 'POST' || url.pathname !== `${prefix}/v1/messages`) {
       res.writeHead(404).end();
       return;
     }
@@ -47,10 +52,10 @@ export async function modelFixture(t, reply, { prefix = '' } = {}) {
 }
 
 /** 先关闭使用临时目录的网关，再清理模型替身的目录。 */
-export async function modelGateway(t, origin, reply, tls) {
+export async function modelGateway(t, origin, reply, tls, fixtureOptions) {
   const cleanup = new AsyncDisposableStack();
   t.after(() => cleanup.disposeAsync());
-  const config = await modelFixture(t, reply);
+  const config = await modelFixture(t, reply, fixtureOptions);
   const gateway = await startGateway(origin, config, tls);
   cleanup.defer(() => gateway.close());
   return { gateway, requests: config.requests, cwd: config.cwd };
@@ -107,7 +112,7 @@ export function textReply(body, res, finish = true, withThinking = false, chunks
   res.end();
 }
 
-export function questionReply(body, res) {
+export function questionReply(body, res, preamble) {
   const questions = [
     {
       header: 'Theme',
@@ -119,23 +124,35 @@ export function questionReply(body, res) {
       ]
     }
   ];
-  return toolReply(body, res, 'AskUserQuestion', { questions });
+  return toolReply(body, res, 'AskUserQuestion', { questions }, 'toolu_theme', preamble);
 }
 
-export function toolReply(body, res, name, input, id = 'toolu_theme') {
+export function toolReply(body, res, name, input, id = 'toolu_theme', preamble) {
   const send = startReply(body, res);
+  const index = preamble ? 1 : 0;
+  if (preamble) {
+    send({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } });
+    send({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: preamble } });
+    send({ type: 'content_block_stop', index: 0 });
+  }
   send({
     type: 'content_block_start',
-    index: 0,
+    index,
     content_block: { type: 'tool_use', id, name, input: {} }
   });
   send({
     type: 'content_block_delta',
-    index: 0,
+    index,
     delta: { type: 'input_json_delta', partial_json: JSON.stringify(input) }
   });
-  send({ type: 'content_block_stop', index: 0 });
+  send({ type: 'content_block_stop', index });
   send({ type: 'message_delta', delta: { stop_reason: 'tool_use', stop_sequence: null }, usage: { output_tokens: 4 } });
   send({ type: 'message_stop' });
   res.end();
+}
+
+export function transcriptReply(body, res) {
+  if (body.messages.at(-1).content.some(block => block.type === 'tool_result'))
+    return textReply(body, res, true, true, ['The theme is dark.']);
+  return questionReply(body, res, 'I will ask which theme.');
 }

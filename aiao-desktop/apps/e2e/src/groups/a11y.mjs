@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect } from 'playwright/test';
 
 import { checkClockAccessibility } from './clock-alarms.mjs';
+import { checkCodingModelsAccessibility } from './coding-environment.mjs';
 import { checkLocalChatAccessibility } from './local-chat.mjs';
 import { openFailedNativeEntry } from './native-startup-recovery.mjs';
 import { checkResourceAccessibility } from './offline-resources.mjs';
@@ -144,6 +145,8 @@ const KEYS = [
   'a11y.activity.noViolations',
   'a11y.localChat.keyboardControls',
   'a11y.localChat.noViolations',
+  'a11y.codingModels.keyboardControls',
+  'a11y.codingModels.noViolations',
   'a11y.clock.keyboardControls',
   'a11y.clock.noViolations',
   'a11y.preview.keyboardControls',
@@ -1906,6 +1909,11 @@ export const a11y = {
       Object.assign(localChat, await checkLocalChatAccessibility(session))
     );
 
+    const codingModels = {};
+    await guarded('codingModels', codingModels, async () =>
+      Object.assign(codingModels, await checkCodingModelsAccessibility(session))
+    );
+
     const clock = {};
     await guarded('clock', clock, async () => Object.assign(clock, await checkClockAccessibility(session)));
 
@@ -2271,6 +2279,7 @@ export const a11y = {
         messages,
         activity,
         localChat,
+        codingModels,
         clock,
         tv,
         preview,

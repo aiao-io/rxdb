@@ -35,7 +35,9 @@ test('real SDK emits ordered text and separate terminal usage without exposing t
       .join(''),
     '桌面'
   );
-  assert.deepEqual(events.at(-1), { kind: 'complete', text: '桌面', usage: { input: 17, output: 2 } });
+  const { context, ...terminal } = events.at(-1);
+  assert.deepEqual(terminal, { kind: 'complete', text: '桌面', usage: { input: 17, output: 2 } });
+  assert.ok(context.used > 0);
 });
 
 test('窗口内的思考增量合并为一个事件，签名和密文不会成为桌面事件', async t => {
@@ -90,7 +92,9 @@ test('间隔超过合并窗口的思考增量分开发送，后续块不带 star
     send({ type: 'message_stop' });
     response.end();
   });
-  const events = await Array.fromAsync(runTextTurn({ ...config, controller: new AbortController(), prompt: 'Compare.' }));
+  const events = await Array.fromAsync(
+    runTextTurn({ ...config, controller: new AbortController(), prompt: 'Compare.' })
+  );
   assert.deepEqual(
     events.filter(event => event.kind === 'thinking'),
     [
@@ -130,7 +134,19 @@ test('连续追问一次后回合仍能完成，答案都回传给模型', async
       body,
       res,
       'AskUserQuestion',
-      { questions: [{ header: `Q${questions}`, question: `Which theme (${questions})?`, multiSelect: false, options: [{ label: 'Dark', description: 'Dark theme' }, { label: 'Light', description: 'Light theme' }] }] },
+      {
+        questions: [
+          {
+            header: `Q${questions}`,
+            question: `Which theme (${questions})?`,
+            multiSelect: false,
+            options: [
+              { label: 'Dark', description: 'Dark theme' },
+              { label: 'Light', description: 'Light theme' }
+            ]
+          }
+        ]
+      },
       `toolu_theme_${questions}`
     );
   };

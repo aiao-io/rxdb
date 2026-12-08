@@ -35,6 +35,7 @@ export function beginDelivery(cwd, turn, prompt) {
     );
     const append = db.prepare('INSERT INTO deltas(turn, text, thinking_block) VALUES (?, ?, ?)');
     const pending = [];
+    let runtime;
     let block = -1;
     let timer;
     const flush = () => {
@@ -61,6 +62,10 @@ export function beginDelivery(cwd, turn, prompt) {
       }
     };
     return {
+      environment(value) {
+        runtime = value;
+        db.prepare('UPDATE turns SET detail = ? WHERE id = ?').run(JSON.stringify({ environment: runtime }), turn.id);
+      },
       append: text => queue(text, null),
       appendThinking(text, start) {
         if (start) block++;
@@ -88,7 +93,12 @@ export function beginDelivery(cwd, turn, prompt) {
       },
       finish(outcome, terminal = {}) {
         flush();
-        const detail = JSON.stringify({ reason: terminal.reason, usage: terminal.usage, detail: terminal.detail });
+        const detail = JSON.stringify({
+          environment: runtime,
+          reason: terminal.reason,
+          usage: terminal.usage,
+          detail: terminal.detail
+        });
         db.prepare('UPDATE turns SET outcome = ?, detail = ? WHERE id = ?').run(outcome, detail, turn.id);
       },
       complete(terminal) {
@@ -97,7 +107,13 @@ export function beginDelivery(cwd, turn, prompt) {
         try {
           if (terminal) {
             const tools = readTools(db, turn.id);
-            const metadata = { outcome: terminal.kind, usage: terminal.usage, ...(tools.length && { tools }) };
+            const metadata = {
+              outcome: terminal.kind,
+              usage: terminal.usage,
+              environment: runtime,
+              context: terminal.context,
+              ...(tools.length && { tools })
+            };
             db.prepare('INSERT INTO receipts VALUES (?, ?, ?)').run(turn.id, turn.sessionId, JSON.stringify(metadata));
           }
           db.prepare('DELETE FROM turns WHERE id = ?').run(turn.id);

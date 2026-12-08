@@ -1,6 +1,15 @@
 import { InjectionToken, computed, inject, signal } from '@angular/core';
+import type { CladuePairingRecord, CladuePairingTarget } from '../../services/cladue-pairing';
 import { GatewayConnections, type GatewayConnection, type GatewayLoss } from '../../services/gateway-connections';
-import type { RemoteTarget } from '../../services/remote-targets';
+import { isLoopbackGatewayOrigin, type RemoteTarget } from '../../services/remote-targets';
+import type { GatewayProject } from './coding-folders';
+import { markTranscript, readTranscriptOrder, type CodingToolCall, type CodingTranscript } from './coding-transcript';
+import {
+  readContextSnapshot,
+  readTurnEnvironment,
+  type CodingContextSnapshot,
+  type CodingEnvironmentInfo
+} from './coding-turn-info';
 import {
   isWorktreeReviewKind,
   readWorktreeChanges,
@@ -16,41 +25,38 @@ import {
 const syncFailures = ['dirty', 'diverged', 'workspace_changed', 'upstream_changed', 'busy', 'unavailable'] as const;
 export type WorktreeSyncFailure = (typeof syncFailures)[number];
 
-interface GatewayProject {
-  readonly id: string;
-  readonly name: string;
-}
-
 interface RepositoryIdentity {
   readonly origin: string;
   readonly branch: string;
   readonly baseCommit: string;
 }
 
-export interface CodingToolCall {
-  readonly input?: string;
-  readonly summary?: string;
-  readonly id: string;
-  readonly name: string;
-  readonly status: 'toolRunning' | 'toolDone' | 'toolFailed' | 'toolInterrupted';
+interface TurnInfo {
+  readonly environment?: CodingEnvironmentInfo;
+  readonly context?: CodingContextSnapshot;
+  readonly usage?: { input: number; output: number };
 }
 
-export interface CodingReply {
+export interface CodingReply extends CodingTranscript, TurnInfo {
   readonly canResume?: boolean;
-  readonly thinking?: readonly string[];
   readonly sessionId?: string;
   readonly reason?: string;
   readonly detail?: string;
   readonly prompt: string;
-  readonly text: string;
-  readonly usage?: { input: number; output: number };
-  readonly tools?: readonly CodingToolCall[];
   readonly result?: 'complete' | 'failed' | 'cancelled' | 'disconnected';
+}
+
+interface HistoryRow extends CodingTranscript, TurnInfo {
+  readonly role: string;
+  readonly interrupted: boolean;
+  readonly outcome?: string;
+  readonly reason?: string;
 }
 
 export interface SessionRow {
   readonly id: string;
   readonly title: string;
+  readonly updatedAt?: number;
 }
 
 interface SearchResults {
@@ -91,6 +97,19 @@ interface Pending {
 }
 
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
+function readSessionRows(value: unknown): SessionRow[] | null {
+  if (!Array.isArray(value)) return null;
+  const rows: SessionRow[] = [];
+  for (const item of value as unknown[]) {
+    if (!record(item) || typeof item['id'] !== 'string' || typeof item['title'] !== 'string') return null;
+    const { id, title, updatedAt } = item;
+    const validDate = typeof updatedAt === 'number' && updatedAt > 0 && Number.isFinite(new Date(updatedAt).getTime());
+    rows.push({ id, title, ...(validDate && { updatedAt }) });
+  }
+  return rows;
+}
+
 const repositoryIdentity = (value: unknown): value is RepositoryIdentity =>
   record(value) &&
   typeof value['origin'] === 'string' &&
@@ -128,13 +147,15 @@ const failureReasons = new Set([
 ]);
 
 const EFFORT_LEVELS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
-const MODEL_ID = /^[a-z\d][a-z\d.-]{1,63}$/u;
+const MODEL_ID = /^[A-Za-z\d][A-Za-z\d._:/-]{0,127}$/u;
+const MODEL_CATALOG_STATES = ['idle', 'loading', 'ready', 'unavailable'] as const;
 
 export interface CodingChoiceSettings {
   readonly models: readonly string[];
   readonly efforts: readonly string[];
   readonly model: string | null;
   readonly effort: string | null;
+  readonly modelCatalog: (typeof MODEL_CATALOG_STATES)[number];
 }
 
 function codingChoices(value: unknown): CodingChoiceSettings | null {
@@ -143,7 +164,7 @@ function codingChoices(value: unknown): CodingChoiceSettings | null {
   const efforts = value['efforts'];
   if (
     !Array.isArray(models) ||
-    models.length > 20 ||
+    models.length > 100 ||
     !models.every(model => typeof model === 'string' && MODEL_ID.test(model)) ||
     new Set(models).size !== models.length ||
     !Array.isArray(efforts) ||
@@ -156,7 +177,8 @@ function codingChoices(value: unknown): CodingChoiceSettings | null {
   const effort = value['effort'];
   if (model !== null && !(typeof model === 'string' && models.includes(model))) return null;
   if (effort !== null && !(typeof effort === 'string' && efforts.includes(effort))) return null;
-  return { models, efforts, model, effort };
+  const modelCatalog = MODEL_CATALOG_STATES.find(status => status === value['modelCatalog']);
+  return modelCatalog ? { models, efforts, model, effort, modelCatalog } : null;
 }
 
 function worktreePathOf(value: unknown): string | null {
@@ -201,9 +223,11 @@ const initialNavigation: { readonly pages: readonly SessionPage[]; readonly posi
 
 /** 记住配对的最小接口（ADESK-US-218）：配对成功时记住，配对被拒或用户断开时清除。 */
 interface PairingStore {
-  remember(port: string, code: string): Promise<unknown>;
-  clear(): Promise<unknown>;
+  remember(record: CladuePairingRecord): Promise<unknown>;
+  clear(target: CladuePairingTarget, code?: string): Promise<unknown>;
 }
+
+type TargetRegistry = { entries(): readonly RemoteTarget[] };
 
 /** 本页只在内存中保留对话视图；不持久化网关凭据、问题或模型输出。 */
 export class CodingSession {
@@ -250,6 +274,10 @@ export class CodingSession {
   readonly renaming = signal(false);
   readonly renamedTitles = signal<ReadonlyMap<string, string>>(new Map());
   readonly settings = signal<CodingChoiceSettings | null>(null);
+  readonly canSubmitToModel = computed(() => {
+    const settings = this.settings();
+    return settings?.modelCatalog === undefined || settings.model !== null;
+  });
   readonly worktreePath = signal<string | null>(null);
   readonly canReviewWorktree = signal(false);
   readonly canSyncWorktree = signal(false);
@@ -284,23 +312,13 @@ export class CodingSession {
   readonly pending = signal<Pending | null>(null);
 
   readonly sessions = signal<readonly SessionRow[] | null>(null);
-  readonly playback = signal<
-    readonly {
-      role: string;
-      text: string;
-      interrupted: boolean;
-      outcome?: string;
-      reason?: string;
-      usage?: CodingReply['usage'];
-      tools?: readonly CodingToolCall[];
-      thinking?: readonly string[];
-    }[]
-  >([]);
+  readonly playback = signal<readonly HistoryRow[]>([]);
   readonly selected = signal<string | null>(null);
   readonly selectedTitle = signal<string | undefined>(undefined);
   readonly selectedCanResume = signal(true);
   readonly resumeTarget = computed(() => this.continuation() ?? (this.taskWorktree() ? this.worktreeResume() : null));
   readonly loadingHistory = signal(false);
+  readonly recentHistoryStale = signal(true);
   readonly historyError = signal(false);
   readonly historyRetained = signal(false);
   readonly canReadLatestHistory = signal(false);
@@ -331,7 +349,7 @@ export class CodingSession {
 
   /**
    * 接上配对记录器（ADESK-US-218）。会话是环境级单例（见 {@link CODING_SESSION} 工厂），
-   * 工厂在 root 注入器执行、看不到组件层的 CladuePairing，因此由打开 cladue 窗口的组件在构造时绑定一次。
+   * 工厂在 root 注入器执行、看不到组件层的 CladuePairing，由 cladue 或网络设置绑定到桌面本地库。
    */
   attachPairing(pairing: PairingStore): void {
     this.pairing = pairing;
@@ -429,6 +447,7 @@ export class CodingSession {
 
   listSessions(offset = 0): void {
     if (!this.ready() || !this.canSubmitToProject() || this.loadingHistory() || this.renaming()) return;
+    if (offset === 0) this.recentHistoryStale.set(false);
     this.loadingHistory.set(true);
     this.historyError.set(false);
     this.send({ kind: 'sessions', offset });
@@ -519,14 +538,15 @@ export class CodingSession {
     this.send({ kind: 'projects' });
   }
 
-  selectProject(id: string): void {
-    if (!this.ready() || !this.projectSelection() || !this.canSwitchSession() || id === this.projectId()) return;
-    if (!this.projects().some(project => project.id === id)) return;
+  selectProject(id: string): boolean {
+    if (!this.ready() || !this.projectSelection() || !this.canSwitchSession() || id === this.projectId()) return false;
+    if (!this.projects().some(project => project.id === id)) return false;
     const requestId = crypto.randomUUID();
     this.projectRequest = { id, requestId };
     this.projectSwitching.set(true);
     this.projectStatus.set(null);
     this.send({ kind: 'project_select', id, requestId });
+    return true;
   }
 
   openSession(id: string): void {
@@ -538,6 +558,12 @@ export class CodingSession {
     if (!this.canSwitchSession()) return false;
     this.visitSession(null);
     return true;
+  }
+
+  refreshModels(): void {
+    const catalog = this.settings()?.modelCatalog;
+    if (!this.ready() || !this.canSubmitToProject() || !catalog || catalog === 'loading') return;
+    this.send({ kind: 'settings', refreshModels: true });
   }
 
   /** 选择下一个回合使用的模型；null 表示网关默认。只发白名单内网关接受的值。 */
@@ -583,24 +609,21 @@ export class CodingSession {
     return this.pair(origin, code, { port, code });
   }
 
-  async connectTarget(registry: { entries(): readonly RemoteTarget[] }, id: string, code: string): Promise<void> {
-    this.disconnect();
+  async connectTarget(registry: TargetRegistry, id: string, code: string): Promise<void> {
     const target = registry.entries().find(entry => entry.id === id);
-    this.selectTarget(id, target ? `${id}:${target.address}` : id);
-    if (!target?.capabilities.includes('coding')) {
-      this.status.set('targetDenied');
-      return;
-    }
-    this.overlayAuthorized = target.capabilities.includes('overlay');
-    return this.pair(target.address, code);
+    return this.connectRegistration(id, target, code);
   }
 
-  async switchEnvironment(
-    registry: { entries(): readonly RemoteTarget[] },
-    id: string | null,
-    port: string,
-    code: string
-  ): Promise<boolean> {
+  /** 已登记的网关必须仍有编码授权，且登记 ID 和来源都未变。 */
+  async connectRememberedPairing(registry: TargetRegistry, record: CladuePairingRecord): Promise<void> {
+    if ('port' in record) return this.connect(record.port, record.code);
+    const target = registry.entries().find(entry => entry.id === record.targetId && entry.address === record.origin);
+    if (target?.capabilities.includes('coding') && isLoopbackGatewayOrigin(record.origin))
+      return this.connectRegistration(record.targetId, target, record.code);
+    await this.pairing?.clear(record, record.code);
+  }
+
+  async switchEnvironment(registry: TargetRegistry, id: string | null, port: string, code: string): Promise<boolean> {
     if (!this.ready() || !this.canSwitchSession()) return false;
     const target = id ? registry.entries().find(entry => entry.id === id) : undefined;
     if (id && !target?.capabilities.includes('coding')) {
@@ -620,7 +643,7 @@ export class CodingSession {
     const attempt: EnvironmentAttempt = { finish: result.resolve };
     this.environmentAttempt = attempt;
     this.environmentSwitch.set('connecting');
-    let unverified = target ? undefined : { port, code };
+    let unverified = target ? this.pendingRegistration(target, code) : { port, code };
     const fail = (reason: SwitchFailure) => {
       if (this.environmentAttempt === attempt) this.finishEnvironmentAttempt(reason);
     };
@@ -633,11 +656,8 @@ export class CodingSession {
           if (this.environmentAttempt === attempt) {
             if (frame.kind !== 'ready') return;
             if (frame['codingDisabled'] === true) return fail('targetDenied');
-            if (unverified) {
-              const record = unverified;
-              unverified = undefined;
-              void this.pairing?.remember(record.port, record.code);
-            }
+            if (unverified) void this.pairing?.remember(unverified);
+            unverified = undefined;
             this.environmentAttempt = undefined;
             this.disconnect();
             if (!target) this.localPort.set(port);
@@ -652,12 +672,12 @@ export class CodingSession {
           if (attempt.connection && this.connection === attempt.connection) this.receive(frame);
         },
         lost: reason => {
-          if (!target && reason === 'rejected') void this.pairing?.clear();
+          if (unverified && reason === 'rejected') void this.pairing?.clear(unverified, unverified.code);
           if (this.environmentAttempt === attempt) fail(reason);
           else if (attempt.connection && this.connection === attempt.connection) this.lost(reason);
         }
       },
-      !!target
+      unverified === undefined
     );
     if (!attempt.connection) fail(code ? 'unreachable' : 'rejected');
     return result.promise;
@@ -671,6 +691,15 @@ export class CodingSession {
     if (!this.canReconnect() || this.status() === 'connecting') return;
     this.status.set('connecting');
     if (!this.connection?.reconnect() && this.status() === 'connecting') this.status.set('unreachable');
+  }
+
+  /** 显式断开忘记当前本机网关；退出窗口和会话中断走 disconnect，保留记录。 */
+  disconnectAndForget(): void {
+    const origin = this.gatewayOrigin;
+    const targetId = this.targetId();
+    if (origin && isLoopbackGatewayOrigin(origin))
+      void this.pairing?.clear(targetId ? { targetId, origin } : { port: this.localPort() });
+    this.disconnect();
   }
 
   disconnect(status: Status = 'disconnected'): void {
@@ -699,6 +728,7 @@ export class CodingSession {
   submit(text: string): void {
     if (
       !this.ready() ||
+      !this.canSubmitToModel() ||
       this.busy() ||
       this.syncingWorktree() ||
       this.renaming() ||
@@ -775,6 +805,7 @@ export class CodingSession {
   }
 
   private resetConnectionView(status: Status): void {
+    this.recentHistoryStale.set(true);
     this.searchSessions('');
     clearTimeout(this.searchRequest?.timeout);
     this.searchRequest = undefined;
@@ -844,14 +875,26 @@ export class CodingSession {
     this.targetId.set(id);
   }
 
-  private async pair(origin: string, code: string, pending?: { port: string; code: string }): Promise<void> {
+  private async connectRegistration(id: string, target: RemoteTarget | undefined, code: string): Promise<void> {
+    this.disconnect();
+    this.selectTarget(id, target ? `${id}:${target.address}` : id);
+    if (!target?.capabilities.includes('coding')) {
+      this.status.set('targetDenied');
+      return;
+    }
+    this.overlayAuthorized = target.capabilities.includes('overlay');
+    return this.pair(target.address, code, this.pendingRegistration(target, code));
+  }
+
+  private pendingRegistration(target: RemoteTarget, code: string): CladuePairingRecord | undefined {
+    if (!code || !isLoopbackGatewayOrigin(target.address) || this.gateways.isPaired(target.address)) return;
+    return { targetId: target.id, origin: target.address, code };
+  }
+
+  private async pair(origin: string, code: string, pending?: CladuePairingRecord): Promise<void> {
     this.status.set('connecting');
     this.gatewayOrigin = origin;
-    /* pending 的存在与否同时决定 reuse：本机配对不复用既有 transport、远程目标复用。
-       由此「待记码的连接不可能收到重放帧」——重放（对已就绪 transport 的新监听者重放 ready）
-       只发生在无 pending 的复用连接上。 */
-    const reuse = pending === undefined;
-    /* 记住/清除只认这条连接自己的生命周期：ready 帧消费本次尝试的码，401 只清本机连接的记录。 */
+    /* 待记码的连接不复用既有 transport，否则重放的 ready 帧不能作为本次配对码的验证结果。 */
     let unverified = pending;
     const connection = this.gateways.join(
       origin,
@@ -862,16 +905,16 @@ export class CodingSession {
           if (unverified && frame.kind === 'ready') {
             const record = unverified;
             unverified = undefined;
-            if (frame['codingDisabled'] !== true) void this.pairing?.remember(record.port, record.code);
+            if (frame['codingDisabled'] !== true) void this.pairing?.remember(record);
           }
           this.receive(frame);
         },
         lost: reason => {
-          if (!reuse && reason === 'rejected') void this.pairing?.clear();
+          if (unverified && reason === 'rejected') void this.pairing?.clear(unverified, unverified.code);
           this.lost(reason);
         }
       },
-      reuse
+      pending === undefined
     );
     if (!connection) return this.disconnect(code ? 'unreachable' : 'rejected');
     this.connection = connection;
@@ -975,19 +1018,13 @@ export class CodingSession {
       if (!this.searchTimer && this.searchResults().loading) this.requestSearch();
       return;
     }
-    const rows = frame['rows'];
-    if (
-      frame['error'] ||
-      typeof frame['more'] !== 'boolean' ||
-      !Array.isArray(rows) ||
-      rows.length > 20 ||
-      !rows.every(row => record(row) && typeof row['id'] === 'string' && typeof row['title'] === 'string')
-    ) {
+    const rows = readSessionRows(frame['rows']);
+    if (frame['error'] || typeof frame['more'] !== 'boolean' || !rows || rows.length > 20) {
       this.searchResults.update(previous => ({ ...previous, loading: false, error: true }));
       return;
     }
     const merged = new Map(this.searchResults().rows.map(row => [row.id, row]));
-    for (const row of rows) merged.set(row.id, { id: row.id, title: row.title });
+    for (const row of rows) merged.set(row.id, row);
     this.searchOffset += rows.length;
     this.searchResults.set({
       rows: [...merged.values()],
@@ -1095,6 +1132,7 @@ export class CodingSession {
     this.applyWorktreeCapabilities(frame);
     this.connectionId.set(crypto.randomUUID());
     this.listSessions();
+    if (this.settings()?.modelCatalog === 'idle') this.refreshModels();
   }
 
   private receive(frame: unknown): void {
@@ -1152,6 +1190,7 @@ export class CodingSession {
       this.status.set('connected');
       if (this.projectSelection()) this.refreshProjects();
       else if (recovering) this.listSessions();
+      if (this.settings()?.modelCatalog === 'idle') this.refreshModels();
       return;
     }
     if (kind === 'settings_changed') {
@@ -1188,21 +1227,34 @@ export class CodingSession {
       return;
     }
     if (frame['turnId'] !== this.turnId) return;
+    if (kind === 'environment') {
+      const environment = readTurnEnvironment(frame['environment']);
+      if (environment) this.update({ environment });
+      return;
+    }
     if (kind === 'question') return this.showQuestion(frame);
     if (kind === 'question_closed') {
       if (this.pending()?.id === frame['questionId']) this.pending.set(null);
       return;
     }
     if (kind === 'tool_use' || kind === 'tool_result') return this.toolEvent(frame);
-    if (kind === 'thinking' && typeof frame['text'] === 'string' && typeof frame['start'] === 'boolean') {
-      const blocks = this.replies().at(-1)?.thinking ?? [];
+    const reply = this.replies().at(-1);
+    if (reply && kind === 'thinking' && typeof frame['text'] === 'string' && typeof frame['start'] === 'boolean') {
+      const blocks = reply.thinking ?? [];
       const text = frame['text'];
-      if (frame['start']) this.update({ thinking: [...blocks, text] });
+      if (frame['start'])
+        this.update({
+          thinking: [...blocks, text],
+          order: markTranscript(reply, { kind: 'thinking', index: blocks.length })
+        });
       else if (blocks.length) this.update({ thinking: [...blocks.slice(0, -1), blocks.at(-1) + text] });
       return;
     }
-    if (kind === 'text' && typeof frame['text'] === 'string')
-      this.update({ text: (this.replies().at(-1)?.text ?? '') + frame['text'] });
+    if (reply && kind === 'text' && typeof frame['text'] === 'string')
+      this.update({
+        text: reply.text + frame['text'],
+        ...(frame['start'] === true && reply.text && { order: markTranscript(reply, { kind: 'text' }) })
+      });
     if (kind === 'failed' || kind === 'cancelled') {
       const reason = frame['reason'];
       const sessionId = typeof frame['sessionId'] === 'string' ? frame['sessionId'] : undefined;
@@ -1230,10 +1282,8 @@ export class CodingSession {
     const rows = frame['rows'];
     if (!Array.isArray(rows)) return this.historyError.set(true);
     if (frame['kind'] === 'sessions') {
-      const page = rows.map((row: unknown) => {
-        if (!record(row) || typeof row['id'] !== 'string' || typeof row['title'] !== 'string') throw new Error();
-        return { id: row['id'], title: row['title'] };
-      });
+      const page = readSessionRows(rows);
+      if (!page) return this.historyError.set(true);
       this.sessions.update(previous => (frame['offset'] === 0 ? page : [...(previous ?? []), ...page]));
       this.moreSessions.set(page.length === 20);
       if (this.recovery) this.findRecovery(page);
@@ -1246,16 +1296,22 @@ export class CodingSession {
       const reason = row['reason'];
       const thinking = row['thinking'];
       const tools = row['tools'];
-      return {
+      const environment = readTurnEnvironment(row['environment']);
+      const context = readContextSnapshot(row['context']);
+      const transcript = {
         role: row['role'],
         text: row['text'],
         interrupted: row['interrupted'] === true,
         ...(usage && { usage }),
+        ...(environment && { environment }),
+        ...(context && { context }),
         ...(typeof reason === 'string' && failureReasons.has(reason) && { reason }),
         ...(Array.isArray(tools) && tools.every(replayTool) && { tools }),
         ...(Array.isArray(thinking) && thinking.every((item: unknown) => typeof item === 'string') && { thinking }),
         ...(outcome === 'complete' || outcome === 'cancelled' || outcome === 'failed' ? { outcome } : {})
       };
+      const order = readTranscriptOrder(row['order'], transcript);
+      return { ...transcript, ...(order && { order }) };
     });
     if (before !== undefined) {
       const start = frame['offset'];
@@ -1293,14 +1349,16 @@ export class CodingSession {
 
   private toolEvent(frame: Record<string, unknown>): void {
     const id = frame['id'];
-    if (typeof id !== 'string') return;
-    const tools = this.replies().at(-1)?.tools ?? [];
+    const reply = this.replies().at(-1);
+    if (typeof id !== 'string' || !reply) return;
+    const tools = reply.tools ?? [];
     if (frame['kind'] === 'tool_use') {
       const name = frame['name'];
       const input = frame['input'];
       if (typeof name === 'string' && !tools.some(tool => tool.id === id))
         this.update({
-          tools: [...tools, { id, name, status: 'toolRunning', ...(typeof input === 'string' && { input }) }]
+          tools: [...tools, { id, name, status: 'toolRunning', ...(typeof input === 'string' && { input }) }],
+          order: markTranscript(reply, { kind: 'tool', id })
         });
       return;
     }
@@ -1367,10 +1425,14 @@ export class CodingSession {
     const usage = readUsage(frame['usage']);
     if (typeof frame['text'] !== 'string' || !usage) return this.disconnect('failed');
     const sessionId = frame['sessionId'];
+    const context = readContextSnapshot(frame['context']);
+    const reply = this.replies().at(-1);
     this.update({
       text: frame['text'],
       result: 'complete',
       usage,
+      ...(context && { context }),
+      ...(reply?.order && !frame['text'].startsWith(reply.text) && { order: undefined }),
       ...(typeof sessionId === 'string' && { sessionId })
     });
     this.clearTurn();
@@ -1389,12 +1451,13 @@ export class CodingSession {
       });
     this.liveSession = undefined;
     this.turnId = undefined;
+    if (this.busy()) this.recentHistoryStale.set(true);
     this.busy.set(false);
     this.pending.set(null);
   }
 }
 
-/** 环境级单例：工厂在 root 注入器执行，只能依赖 root 可见的服务；配对记录器由打开 cladue 窗口的组件绑定。 */
+/** 环境级单例：工厂只依赖 root 可见的服务；配对记录器由有桌面本地库上下文的组件绑定。 */
 export const CODING_SESSION = new InjectionToken('CodingSession', {
   factory: () => new CodingSession(inject(GatewayConnections))
 });

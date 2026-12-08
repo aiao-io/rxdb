@@ -5,7 +5,7 @@
   [class.has-sidebar]="sidebar.visible()"
   [style.--rail-width]="sidebar.width() + 'px'"
 >
-  <header class="chrome tb" data-drag>
+  <header class="chrome tb" [inert]="appModalVisible()" data-drag>
     <div class="chrome-leading">
       <div class="tbz"><app-traffic-lights /></div>
       <button
@@ -40,47 +40,16 @@
         </button>
       </div>
     </div>
-    <app-coding-session-title
-      class="chrome-session"
-      [sessionId]="activeSession()"
-      [title]="sessionTitle() || i18n.t('apps.coding.newSession')"
-    />
+    @if (newSessionView()) {
+      <h1 class="chrome-session new-session-title">{{ i18n.t('apps.coding.newSession') }}</h1>
+    } @else {
+      <app-coding-session-title
+        class="chrome-session"
+        [sessionId]="activeSession()"
+        [title]="sessionTitle() || i18n.t('apps.coding.newSession')"
+      />
+    }
     <div class="chrome-actions">
-      @if (chat.projectSelection()) {
-        <div class="gateway-project-picker">
-          <select
-            #gatewayProject
-            [attr.aria-label]="i18n.t('apps.coding.gatewayProject')"
-            [disabled]="!chat.canSwitchSession() || chat.projectStatus() === 'loading'"
-            (change)="chat.selectProject(gatewayProject.value); gatewayProject.value = chat.projectId() ?? ''"
-          >
-            <option [selected]="!chat.projectId()" disabled value="">{{ i18n.t('apps.coding.gatewayProject') }}</option>
-            @for (project of chat.projects(); track project.id) {
-              <option [selected]="project.id === chat.projectId()" [value]="project.id">{{ project.name }}</option>
-            }
-          </select>
-          <button
-            class="icon-button"
-            [attr.aria-label]="i18n.t('apps.coding.gatewayProjectsRefresh')"
-            [title]="i18n.t('apps.coding.gatewayProjectsRefresh')"
-            (click)="chat.refreshProjects()"
-            type="button"
-          >
-            ↻
-          </button>
-          @if (chat.projectStatus() === 'unavailable' || (!chat.projectStatus() && !chat.projects().length)) {
-            <span class="project-status" role="status">
-              {{
-                i18n.t(
-                  chat.projectStatus() === 'unavailable' ?
-                    'apps.coding.gatewayProjectUnavailable'
-                  : 'apps.coding.gatewayProjectsEmpty'
-                )
-              }}
-            </span>
-          }
-        </div>
-      }
       @if (chat.ready()) {
         <div
           class="transcript-select"
@@ -157,27 +126,32 @@
           <span aria-hidden="true">{{ inspectorExpanded() ? '⤡' : '⤢' }}</span>
         </button>
       }
-      @if (chat.canInspect() || savedCheckouts().length) {
+      @if (hasConversation() || sessionRailVisible()) {
         <button
-          class="icon-button"
-          [attr.aria-expanded]="repositoryVisible()"
-          [attr.aria-label]="i18n.t('apps.coding.workspace')"
-          (click)="toggleRepository()"
+          class="icon-button session-rail-toggle"
+          #sessionRailButton
+          [attr.aria-controls]="sessionRailVisible() ? 'cladue-session-details' : null"
+          [attr.aria-expanded]="sessionRailVisible()"
+          [attr.aria-label]="i18n.t('apps.coding.sessionRail')"
+          [title]="i18n.t('apps.coding.sessionRail')"
+          (click)="toggleSessionRail()"
+          tabindex="0"
           type="button"
         >
-          <svg appIcon="g-folder-g"></svg>
+          <svg appIcon="g-sidebar"></svg>
         </button>
       }
     </div>
   </header>
   @if (sidebar.visible()) {
-    <aside class="sessions" [attr.aria-label]="i18n.t('apps.coding.sidebar')">
+    <aside class="sessions" [attr.aria-label]="i18n.t('apps.coding.sidebar')" [inert]="appModalVisible()">
       <nav class="session-actions" [attr.aria-label]="i18n.t('apps.coding.sessions')">
         <button
           class="nav-button"
           [attr.aria-current]="sessionTitle() ? null : 'page'"
           [disabled]="!chat.canSwitchSession()"
           (click)="newSession()"
+          tabindex="0"
           type="button"
         >
           <svg appIcon="g-plus"></svg>
@@ -186,86 +160,70 @@
         @if (chat.ready()) {
           <button
             class="nav-button"
-            #searchButton
-            [attr.aria-expanded]="searchVisible()"
             (click)="toggleSearch()"
+            aria-haspopup="dialog"
             aria-keyshortcuts="Meta+K Control+K"
+            tabindex="0"
             type="button"
           >
             <svg appIcon="g-search"></svg>
             {{ i18n.t('apps.coding.search') }}
           </button>
-          @if (searchVisible()) {
-            <input
-              class="search-input"
-              #searchBox
-              [attr.aria-label]="i18n.t('apps.coding.search')"
-              [placeholder]="i18n.t('apps.coding.searchPlaceholder')"
-              [value]="searchQuery()"
-              (input)="searchQuery.set(searchBox.value)"
-              maxlength="240"
-              type="search"
-            />
-          }
         }
       </nav>
       <div class="session-list">
         @if (chat.ready()) {
           <button
             class="nav-button list-heading"
-            [disabled]="chat.loadingHistory()"
+            [disabled]="chat.loadingHistory() || !chat.canSubmitToProject()"
             (click)="chat.listSessions()"
             type="button"
           >
             {{ i18n.t('apps.coding.sessions') }}
             <svg appIcon="g-reload"></svg>
           </button>
-          @let searchResults = chat.searchResults();
-          @if (searchingAllSessions() && searchResults.loading && !searchResults.rows.length) {
-            <p class="sidebar-note" aria-live="polite">{{ i18n.t('apps.coding.searchingSessions') }}</p>
-          } @else if (searchingAllSessions() || chat.sessions()) {
-            @for (session of listedSessions(); track session.id) {
-              <button
-                class="nav-button session-row"
-                [attr.aria-current]="activeSession() === session.id ? 'page' : null"
-                [disabled]="!chat.canSwitchSession()"
-                [title]="session.title"
-                (click)="openSession(session.id)"
-                type="button"
-              >
-                {{ session.title }}
-              </button>
-            } @empty {
-              @if (!searchingAllSessions() || !searchResults.error) {
-                <p class="sidebar-note">
-                  {{ i18n.t(searchQuery().trim() ? 'apps.coding.noMatchingSessions' : 'apps.coding.empty') }}
-                </p>
+          @if (chat.canSubmitToProject()) {
+            <p class="sidebar-folder" [title]="workingFolder()">
+              <svg appIcon="g-folder-g"></svg>
+              <span>{{ workingFolder() }}</span>
+            </p>
+            @if (chat.sessions(); as sessions) {
+              @if (sessions.length) {
+                <app-coding-session-list
+                  [current]="activeSession()"
+                  [disabled]="!chat.canSwitchSession() || changingEnvironment()"
+                  [label]="i18n.t('apps.coding.recentSessions')"
+                  [rows]="sessions"
+                  (opened)="openSession($event)"
+                />
+              } @else {
+                <p class="sidebar-note">{{ i18n.t('apps.coding.empty') }}</p>
               }
+              @if (chat.moreSessions()) {
+                <button
+                  class="nav-button"
+                  [disabled]="chat.loadingHistory()"
+                  (click)="loadMoreSessions()"
+                  type="button"
+                >
+                  {{ i18n.t('apps.coding.more') }}
+                </button>
+              }
+            } @else if (chat.loadingHistory()) {
+              <p class="sidebar-note" aria-live="polite">{{ i18n.t('apps.coding.searchingSessions') }}</p>
             }
-            @if (searchingAllSessions() && searchResults.error) {
-              <button class="nav-button" (click)="loadMoreSessions()" type="button">
-                {{ i18n.t('apps.coding.retrySessionSearch') }}
-              </button>
-            } @else if (searchingAllSessions() ? searchResults.more : chat.moreSessions()) {
-              <button
-                class="nav-button"
-                [disabled]="searchingAllSessions() ? searchResults.loading : chat.loadingHistory()"
-                (click)="loadMoreSessions()"
-                type="button"
-              >
-                {{ i18n.t('apps.coding.more') }}
-              </button>
-            }
+          } @else {
+            <p class="sidebar-note">{{ i18n.t('apps.coding.historyChooseFolder') }}</p>
           }
         }
       </div>
       <div class="endpoint">
         <app-coding-environment
-          [targets]="codingTargets()"
+          [canSwitch]="chat.canSwitchSession()"
           [currentId]="chat.targetId()"
           [ready]="chat.ready()"
           [status]="statusText(chat.status())"
-          [canSwitch]="chat.canSwitchSession()"
+          [targets]="codingTargets()"
           (chosen)="environmentChosen($event)"
           (newEnvironment)="openEnvironmentDialog()"
         />
@@ -293,6 +251,7 @@
         i18n.t('apps.coding.sidebarWidthPixels', { width: sidebar.width() })
       : i18n.t('apps.coding.sidebarCollapsed')
     "
+    [inert]="appModalVisible()"
     (keydown)="sidebar.key($event)"
     (pointerdown)="sidebar.drag($event)"
     aria-orientation="vertical"
@@ -304,10 +263,11 @@
   <div
     class="workspace"
     [class.has-file-panel]="changesVisible() || filesVisible()"
-    [class.has-repository]="hasSidePanel()"
+    [class.has-side-panel]="hasSidePanel()"
     [class.inspector-expanded]="inspectorExpanded() && (filesVisible() || changesVisible())"
+    [inert]="appModalVisible()"
   >
-    <div class="session-view">
+    <div class="session-view" [class.is-new-session]="newSessionView()">
       @if (!sidebar.visible()) {
         <span class="compact-status" role="status">{{ statusText(chat.status()) }}</span>
       }
@@ -324,22 +284,16 @@
           @if (chat.historyError()) {
             <p role="alert">{{ i18n.t('apps.coding.historyError') }}</p>
           }
-          @if (changingEnvironment() || !chat.ready() || (!visibleReplies().length && !chat.selected())) {
+          @if (changingEnvironment() || !chat.ready() || newSessionView()) {
             <div class="start-state">
               <div class="start-intro">
                 <div class="mascot" aria-hidden="true"></div>
-                <h1>
-                  {{
-                    i18n.t(
-                      !chat.ready() || changingEnvironment() ?
-                        'apps.coding.chooseEnvironment'
-                      : 'apps.coding.startTitle'
-                    )
-                  }}
-                </h1>
+                @if (!newSessionView()) {
+                  <h1>{{ i18n.t('apps.coding.chooseEnvironment') }}</h1>
+                }
               </div>
-              <div class="start-card">
-                @if (!chat.ready() || changingEnvironment()) {
+              @if (!newSessionView()) {
+                <div class="start-card">
                   @if (chat.canReconnect()) {
                     <div class="pairing-form">
                       <button [disabled]="chat.status() === 'connecting'" (click)="chat.reconnect()" type="button">
@@ -454,13 +408,20 @@
                         )
                       }}
                     </p>
-                    @if (chat.status() === 'unreachable') {
+                    @if (
+                      !chat.canReconnect() && (chat.status() === 'unreachable' || chat.status() === 'disconnected')
+                    ) {
                       <button class="pairing-retry" (click)="retryAutoConnect()" type="button">
                         {{ i18n.t('apps.coding.reconnect') }}
                       </button>
                     }
                   }
-                } @else {
+                </div>
+                <p class="start-note">
+                  {{ i18n.t(selectedTarget() ? 'apps.coding.registeredScope' : 'apps.coding.scope') }}
+                </p>
+              } @else {
+                <div class="start-card">
                   <ul class="environment-shortcuts" [attr.aria-label]="i18n.t('apps.coding.environments')" role="list">
                     <li>
                       <button class="environment-row" (click)="focusComposer()" aria-current="true" type="button">
@@ -502,12 +463,7 @@
                     {{ i18n.t('apps.coding.chooseEnvironment') }}
                     <svg appIcon="g-chev-d"></svg>
                   </button>
-                }
-              </div>
-              @if (!chat.ready() || changingEnvironment()) {
-                <p class="start-note">
-                  {{ i18n.t(selectedTarget() ? 'apps.coding.registeredScope' : 'apps.coding.scope') }}
-                </p>
+                </div>
               }
             </div>
           }
@@ -519,19 +475,15 @@
                 </button>
               }
               @for (row of chat.playback(); track row) {
-                <app-coding-transcript-activity
-                  [thinking]="row.thinking"
-                  [tools]="row.tools"
-                  [view]="transcriptView()"
-                  historical
-                />
                 @if (row.role === 'assistant') {
-                  <app-coding-reply-text [text]="row.text" />
+                  <app-coding-transcript-activity [content]="row" [view]="transcriptView()" historical />
+                } @else if (row.role === 'user') {
+                  <p class="user-message">{{ row.text }}</p>
                 } @else {
-                  <pre [class.user-message]="row.role === 'user'">{{ row.text }}</pre>
+                  <p class="transcript-notice">{{ row.text }}</p>
                 }
                 @if (row.usage) {
-                  <small data-history-usage>
+                  <small class="turn-meta" data-history-usage>
                     {{ i18n.t('apps.coding.usage', { input: row.usage.input, output: row.usage.output }) }}
                   </small>
                 }
@@ -567,32 +519,33 @@
           @for (reply of visibleReplies(); track $index) {
             <article>
               <p class="user-message">{{ reply.prompt }}</p>
-              <app-coding-transcript-activity
-                [thinking]="reply.thinking"
-                [tools]="reply.tools"
-                [view]="transcriptView()"
-              />
-              <app-coding-reply-text [text]="reply.text" data-reply />
-              @if (reply.usage) {
-                <small data-usage>
-                  {{ i18n.t('apps.coding.usage', { input: reply.usage.input, output: reply.usage.output }) }}
-                </small>
-              }
-              @if (reply.result) {
-                <small>{{ statusText(reply.reason ?? reply.result) }}</small>
+              <app-coding-transcript-activity [content]="reply" [settled]="!!reply.result" [view]="transcriptView()" />
+              @if (reply.result || reply.usage) {
+                <div class="turn-meta">
+                  @if (reply.usage) {
+                    <small data-usage>
+                      {{ i18n.t('apps.coding.usage', { input: reply.usage.input, output: reply.usage.output }) }}
+                    </small>
+                  }
+                  @if (reply.result && reply.result !== 'complete') {
+                    <small>{{ statusText(reply.reason ?? reply.result) }}</small>
+                  }
+                  @if (reply.sessionId && (reply.canResume ?? reply.result === 'complete') && chat.ready()) {
+                    <button
+                      class="resume-action"
+                      [attr.aria-pressed]="chat.continuation() === reply.sessionId"
+                      [disabled]="chat.busy()"
+                      (click)="chat.continuation.set(chat.continuation() === reply.sessionId ? null : reply.sessionId)"
+                      tabindex="0"
+                      type="button"
+                    >
+                      {{ i18n.t('apps.coding.continue') }}
+                    </button>
+                  }
+                </div>
                 @if (reply.detail) {
                   <pre data-failure-detail>{{ reply.detail }}</pre>
                 }
-              }
-              @if (reply.sessionId && (reply.canResume ?? reply.result === 'complete') && chat.ready()) {
-                <button
-                  [attr.aria-pressed]="chat.continuation() === reply.sessionId"
-                  [disabled]="chat.busy()"
-                  (click)="chat.continuation.set(chat.continuation() === reply.sessionId ? null : reply.sessionId)"
-                  type="button"
-                >
-                  {{ i18n.t('apps.coding.continue') }}
-                </button>
               }
             </article>
           }
@@ -682,32 +635,36 @@
               </form>
             } @else {
               <form
-                class="approval-card"
+                class="approval-card question-card"
                 id="cladue-approval"
                 #choices
                 [attr.aria-label]="i18n.t('apps.coding.pendingQuestion')"
                 (submit)="$event.preventDefault(); answer(choices)"
                 tabindex="-1"
               >
-                <p>{{ i18n.t('apps.coding.questionTimeout') }}</p>
                 @for (q of pending.questions; track $index; let qi = $index) {
                   <fieldset>
                     <legend>{{ q.question }}</legend>
                     @for (opt of q.options; track $index) {
-                      <label>
+                      <label class="question-choice">
                         <input
                           [name]="'q' + qi"
                           [required]="!q.multiSelect"
                           [type]="q.multiSelect ? 'checkbox' : 'radio'"
                           [value]="opt.label"
                         />
-                        {{ opt.label }}
+                        <span>{{ opt.label }}</span>
                       </label>
                     }
                   </fieldset>
                 }
-                <button type="submit">{{ i18n.t('apps.coding.answer') }}</button>
-                <button (click)="chat.answer(null)" type="button">{{ i18n.t('apps.coding.decline') }}</button>
+                <div class="question-actions">
+                  <button (click)="chat.answer(null)" tabindex="0" type="button">
+                    {{ i18n.t('apps.coding.decline') }}
+                  </button>
+                  <button tabindex="0" type="submit">{{ i18n.t('apps.coding.answer') }}</button>
+                </div>
+                <p class="question-timeout">{{ i18n.t('apps.coding.questionTimeout') }}</p>
                 @if (questionHint()) {
                   <p role="alert">{{ i18n.t('apps.coding.selectOption') }}</p>
                 }
@@ -716,152 +673,227 @@
           }
         </div>
       </div>
-      @if (chat.ready()) {
+      @if (chat.ready() || workspaceAvailable()) {
         <footer class="composer-area">
-          <form class="composer" (submit)="$event.preventDefault(); send(message)">
-            <textarea
-              #message
-              [attr.aria-activedescendant]="
-                mentionOpen() && mentionChoices()[mentionSelection()] ?
-                  'cladue-worktree-mention-' + mentionSelection()
-                : null
-              "
-              [attr.aria-autocomplete]="chat.canBrowseWorktree() ? 'list' : null"
-              [attr.aria-controls]="mentionOpen() && mentionChoices().length ? 'cladue-worktree-mentions' : null"
-              [attr.aria-label]="i18n.t('apps.coding.message')"
-              [disabled]="!composerAvailable()"
-              [maxLength]="promptLimit"
-              [placeholder]="i18n.t('apps.coding.prompt')"
-              [value]="chat.draft()"
-              (blur)="mention.set(null)"
-              (click)="updateMention(message)"
-              (compositionend)="updateMention(message)"
-              (compositionstart)="mention.set(null)"
-              (input)="composerInput(message, $event)"
-              (keydown)="composerKeys($event, message)"
-              (keyup.arrowleft)="updateMention(message)"
-              (keyup.arrowright)="updateMention(message)"
-              (keyup.end)="updateMention(message)"
-              (keyup.home)="updateMention(message)"
-              required
-              rows="2"
-            ></textarea>
-            @if (mentionOpen()) {
-              <div class="mention-picker">
-                @if (mentionChoices().length) {
-                  <ul
-                    id="cladue-worktree-mentions"
-                    [attr.aria-label]="i18n.t('apps.coding.mentionFiles')"
-                    role="listbox"
-                  >
-                    @for (path of mentionChoices(); track path; let index = $index) {
-                      <li role="presentation">
-                        <button
-                          [attr.aria-selected]="mentionSelection() === index"
-                          [id]="'cladue-worktree-mention-' + index"
-                          (click)="chooseMention(message, path)"
-                          (pointerdown)="$event.preventDefault()"
-                          role="option"
-                          tabindex="-1"
-                          type="button"
-                        >
-                          <code>{{ path }}</code>
-                        </button>
-                      </li>
-                    }
-                  </ul>
-                } @else {
-                  <p aria-live="polite">
+          @if (chat.ready()) {
+            @if (chat.projectSelection() && (chat.projectStatus() || chat.projectSwitching() || !chat.projectId())) {
+              <p class="folder-status" role="status">
+                {{
+                  i18n.t(
+                    chat.projectSwitching() ? 'apps.coding.openingFolder'
+                    : chat.projectStatus() === 'loading' ? 'apps.coding.loadingFolders'
+                    : chat.projectStatus() === 'unavailable' ? 'apps.coding.gatewayProjectUnavailable'
+                    : chat.projects().length ? 'apps.coding.chooseFolderToStart'
+                    : 'apps.coding.gatewayProjectsEmpty'
+                  )
+                }}
+              </p>
+            }
+            <form class="composer" (submit)="$event.preventDefault(); send(message)">
+              <textarea
+                #message
+                [attr.aria-activedescendant]="
+                  mentionOpen() && mentionChoices()[mentionSelection()] ?
+                    'cladue-worktree-mention-' + mentionSelection()
+                  : null
+                "
+                [attr.aria-autocomplete]="chat.canBrowseWorktree() ? 'list' : null"
+                [attr.aria-controls]="mentionOpen() && mentionChoices().length ? 'cladue-worktree-mentions' : null"
+                [attr.aria-label]="i18n.t('apps.coding.message')"
+                [disabled]="!composerAvailable()"
+                [maxLength]="promptLimit"
+                [placeholder]="i18n.t('apps.coding.prompt')"
+                [value]="chat.draft()"
+                (blur)="mention.set(null)"
+                (click)="updateMention(message)"
+                (compositionend)="updateMention(message)"
+                (compositionstart)="mention.set(null)"
+                (input)="composerInput(message, $event)"
+                (keydown)="composerKeys($event, message)"
+                (keyup.arrowleft)="updateMention(message)"
+                (keyup.arrowright)="updateMention(message)"
+                (keyup.end)="updateMention(message)"
+                (keyup.home)="updateMention(message)"
+                required
+                rows="2"
+              ></textarea>
+              @if (mentionOpen()) {
+                <div class="mention-picker">
+                  @if (mentionChoices().length) {
+                    <ul
+                      id="cladue-worktree-mentions"
+                      [attr.aria-label]="i18n.t('apps.coding.mentionFiles')"
+                      role="listbox"
+                    >
+                      @for (path of mentionChoices(); track path; let index = $index) {
+                        <li role="presentation">
+                          <button
+                            [attr.aria-selected]="mentionSelection() === index"
+                            [id]="'cladue-worktree-mention-' + index"
+                            (click)="chooseMention(message, path)"
+                            (pointerdown)="$event.preventDefault()"
+                            role="option"
+                            tabindex="-1"
+                            type="button"
+                          >
+                            <code>{{ path }}</code>
+                          </button>
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p aria-live="polite">
+                      {{
+                        i18n.t(
+                          mentionIndex() === 'unavailable' ? 'apps.coding.filesUnavailable'
+                          : mentionIndex() ? 'apps.coding.noMatchingFiles'
+                          : 'apps.coding.mentionLoading'
+                        )
+                      }}
+                    </p>
+                  }
+                </div>
+              }
+              <div class="composer-controls">
+                @if (chat.pending(); as pending) {
+                  <button class="turn-approval" (click)="focusApproval()" aria-controls="cladue-approval" type="button">
                     {{
                       i18n.t(
-                        mentionIndex() === 'unavailable' ? 'apps.coding.filesUnavailable'
-                        : mentionIndex() ? 'apps.coding.noMatchingFiles'
-                        : 'apps.coding.mentionLoading'
+                        pending.file?.operation === 'worktree' ? 'apps.coding.reviewRequestedEdit'
+                        : pending.file ? 'apps.coding.reviewFileRequest'
+                        : 'apps.coding.answerPendingQuestion'
                       )
                     }}
-                  </p>
+                    <svg appIcon="g-chev-u"></svg>
+                  </button>
+                } @else if (chat.busy()) {
+                  <span class="turn-progress">{{ i18n.t('apps.coding.running') }}</span>
+                } @else if (chat.resumeTarget() && chat.selectedCanResume()) {
+                  <span class="quiet">{{ i18n.t('apps.coding.continuing') }}</span>
                 }
+                <div class="composer-tools">
+                  @if (chat.settings()) {
+                    <app-coding-model-controls [compact]="true" [disabled]="changingEnvironment()" />
+                  } @else if (chat.canSubmitToProject()) {
+                    <span class="catalog-unavailable">{{ i18n.t('apps.coding.catalogUnavailable') }}</span>
+                  }
+                  <div class="send-controls">
+                    <button
+                      class="context-trigger"
+                      #contextButton
+                      [attr.aria-controls]="sessionRailVisible() ? 'cladue-session-details' : null"
+                      [attr.aria-label]="
+                        contextPercent() === null ?
+                          i18n.t('apps.coding.contextUsage')
+                        : i18n.t('apps.coding.contextButtonLabel', { percent: contextPercent() })
+                      "
+                      [disabled]="changingEnvironment()"
+                      [style.--context-fill]="(contextPercent() ?? 0) + '%'"
+                      [title]="i18n.t('apps.coding.contextUsage')"
+                      (click)="openContext()"
+                      tabindex="0"
+                      type="button"
+                    >
+                      <span class="context-ring" aria-hidden="true"></span>
+                      {{ i18n.t('apps.coding.turnContext') }}
+                      @if (contextPercent() !== null) {
+                        <span class="context-value">{{ contextPercent() }}%</span>
+                      }
+                    </button>
+                    @if (chat.busy()) {
+                      <button
+                        class="send-button"
+                        [attr.aria-label]="i18n.t('apps.coding.cancel')"
+                        [title]="i18n.t('apps.coding.cancel')"
+                        (click)="chat.cancel()"
+                        type="button"
+                      >
+                        <span class="stop-icon" aria-hidden="true"></span>
+                      </button>
+                    } @else {
+                      <button
+                        class="send-button"
+                        [attr.aria-label]="i18n.t('apps.coding.send')"
+                        [disabled]="
+                          changingEnvironment() ||
+                          chat.syncingWorktree() ||
+                          chat.renaming() ||
+                          !chat.canSubmitToProject() ||
+                          !chat.canSubmitToModel() ||
+                          (chat.selected() !== null && (chat.loadingHistory() || !chat.selectedCanResume()))
+                        "
+                        [title]="i18n.t('apps.coding.send')"
+                        type="submit"
+                      >
+                        <svg appIcon="g-chev-u"></svg>
+                      </button>
+                    }
+                  </div>
+                </div>
               </div>
-            }
-            <div class="composer-controls">
-              @if (chat.pending(); as pending) {
-                <button class="turn-approval" (click)="focusApproval()" aria-controls="cladue-approval" type="button">
-                  {{
-                    i18n.t(
-                      pending.file?.operation === 'worktree' ? 'apps.coding.reviewRequestedEdit'
-                      : pending.file ? 'apps.coding.reviewFileRequest'
-                      : 'apps.coding.answerPendingQuestion'
-                    )
-                  }}
-                  <svg appIcon="g-chev-u"></svg>
-                </button>
-              } @else if (chat.busy()) {
-                <span class="turn-progress">{{ i18n.t('apps.coding.running') }}</span>
-              } @else if (chat.resumeTarget() && chat.selectedCanResume()) {
-                <span class="quiet">{{ i18n.t('apps.coding.continuing') }}</span>
-              }
-              @if (chat.busy()) {
-                <button
-                  class="send-button"
-                  [attr.aria-label]="i18n.t('apps.coding.cancel')"
-                  [title]="i18n.t('apps.coding.cancel')"
-                  (click)="chat.cancel()"
-                  type="button"
-                >
-                  <span class="stop-icon" aria-hidden="true"></span>
-                </button>
-              } @else {
-                <button
-                  class="send-button"
-                  [attr.aria-label]="i18n.t('apps.coding.send')"
-                  [disabled]="
-                    changingEnvironment() ||
-                    chat.syncingWorktree() ||
-                    chat.renaming() ||
-                    (chat.selected() !== null && (chat.loadingHistory() || !chat.selectedCanResume()))
-                  "
-                  [title]="i18n.t('apps.coding.send')"
-                  type="submit"
-                >
-                  <svg appIcon="g-chev-u"></svg>
-                </button>
-              }
-            </div>
-          </form>
+            </form>
+          }
           <div class="composer-footer">
-            <details class="environment-info" #environmentInfo>
-              <summary>
-                <svg appIcon="g-desktop"></svg>
-                {{ target()?.name || i18n.t('apps.coding.localEnvironment') }}
-              </summary>
-              <div>
-                <p>
-                  {{ i18n.t(chat.historyRetained() ? 'apps.coding.historyRetained' : 'apps.coding.historyTemporary') }}
-                </p>
-                <p>{{ i18n.t(target() ? 'apps.coding.registeredScope' : 'apps.coding.scope') }}</p>
-                @if (chat.taskWorktree()) {
-                  <p>{{ i18n.t('apps.coding.worktreeScope') }}</p>
-                }
-                <button
-                  class="context-button"
-                  [disabled]="!chat.canSwitchSession()"
-                  (click)="changeEnvironment('composer')"
-                  type="button"
-                >
+            @if (chat.ready()) {
+              <details class="environment-info" #environmentInfo>
+                <summary>
                   <svg appIcon="g-desktop"></svg>
-                  {{ i18n.t('apps.coding.changeEnvironment') }}
-                </button>
-                <button class="context-button" (click)="openSettings()" type="button">
-                  <svg appIcon="g-gear"></svg>
-                  {{ i18n.t('apps.coding.settings') }}
-                </button>
-              </div>
-            </details>
-            @if (chat.repository(); as repository) {
-              <button class="context-button" (click)="openRepository()" type="button">
+                  {{ target()?.name || i18n.t('apps.coding.localEnvironment') }}
+                </summary>
+                <div>
+                  <p>
+                    {{
+                      i18n.t(chat.historyRetained() ? 'apps.coding.historyRetained' : 'apps.coding.historyTemporary')
+                    }}
+                  </p>
+                  <p>{{ i18n.t(target() ? 'apps.coding.registeredScope' : 'apps.coding.scope') }}</p>
+                  @if (chat.taskWorktree()) {
+                    <p>{{ i18n.t('apps.coding.worktreeScope') }}</p>
+                  }
+                  <button
+                    class="context-button"
+                    [disabled]="!chat.canSwitchSession()"
+                    (click)="changeEnvironment('composer')"
+                    type="button"
+                  >
+                    <svg appIcon="g-desktop"></svg>
+                    {{ i18n.t('apps.coding.changeEnvironment') }}
+                  </button>
+                  <button class="context-button" (click)="openSettings()" type="button">
+                    <svg appIcon="g-gear"></svg>
+                    {{ i18n.t('apps.coding.settings') }}
+                  </button>
+                </div>
+              </details>
+              <app-coding-folder-picker
+                [disabled]="changingEnvironment()"
+                [label]="workingFolder()"
+                [path]="chat.worktreePath()"
+                [recent]="recentFolders()"
+                (chosen)="chooseFolder($event)"
+              />
+            }
+            @if (workspaceAvailable()) {
+              <button
+                class="context-button workspace-trigger"
+                #workspaceButton
+                [attr.aria-controls]="workspaceVisible() ? 'cladue-workspace-dialog' : null"
+                [attr.aria-expanded]="workspaceVisible()"
+                [disabled]="changingEnvironment()"
+                (click)="openWorkspace()"
+                aria-haspopup="dialog"
+                tabindex="0"
+                type="button"
+              >
                 <svg appIcon="g-folder-g"></svg>
-                {{ repository.branch }}
+                {{ i18n.t('apps.coding.workspace') }}
               </button>
+            }
+            @if (newSessionView() && chat.taskWorktree()) {
+              <span class="worktree-indicator" [title]="i18n.t('apps.coding.worktreeScope')">
+                <svg appIcon="g-lock"></svg>
+                {{ i18n.t('apps.coding.worktreeInfo') }}
+              </span>
             }
           </div>
         </footer>
@@ -887,223 +919,308 @@
           (localFileRequested)="openLocalFile($event)"
         />
       </aside>
-    } @else if (repositoryVisible() && hasSidePanel()) {
-      <aside class="repository" [attr.aria-label]="i18n.t('apps.coding.workspace')">
-        <div class="repo-heading">
-          <svg appIcon="g-folder-g"></svg>
-          <h2>{{ i18n.t('apps.coding.workspace') }}</h2>
-        </div>
-        @if (checkoutReadError()) {
-          <p role="alert">{{ i18n.t('apps.coding.checkoutReadError') }}</p>
-        }
-        @if (savedCheckouts().length) {
-          <section [attr.aria-label]="i18n.t('apps.coding.savedCheckouts')">
-            <h3>{{ i18n.t('apps.coding.savedCheckouts') }}</h3>
-            @for (item of savedCheckouts(); track item.origin + '/' + item.branch) {
-              <p>
-                {{ item.origin }} ·
-                <span>{{ item.branch }}</span>
-                ·
-                <code>{{ item.baseCommit }}</code>
+    } @else if (sessionRailVisible()) {
+      <section
+        class="repository session-details"
+        id="cladue-session-details"
+        [attr.aria-label]="i18n.t('apps.coding.sessionRail')"
+      >
+        <app-coding-turn-details
+          [branch]="hasConversation() ? undefined : chat.repository()?.branch"
+          [busy]="chat.busy()"
+          [context]="sessionInfo()?.context"
+          [environment]="sessionInfo()?.environment"
+          [folder]="workingFolder()"
+          [hasConversation]="hasConversation()"
+          [projectPath]="chat.worktreePath()"
+          [target]="target()?.name || i18n.t('apps.coding.localEnvironment')"
+          (dismissed)="closeSessionRail()"
+        />
+      </section>
+    }
+  </div>
+  @if (workspaceVisible()) {
+    <div class="workspace-layer">
+      <div class="workspace-backdrop" (pointerdown)="closeWorkspace($event)" aria-hidden="true"></div>
+      <section
+        class="workspace-dialog"
+        id="cladue-workspace-dialog"
+        (keydown.escape)="closeWorkspace($event)"
+        appFocusTrap
+        aria-labelledby="cladue-workspace-title"
+        aria-modal="true"
+        role="dialog"
+      >
+        <header class="workspace-dialog-header">
+          <div>
+            <h2 id="cladue-workspace-title">{{ i18n.t('apps.coding.workspace') }}</h2>
+            @if (chat.projectId() || chat.worktreePath()) {
+              @let folder = chat.worktreePath() ?? workingFolder();
+              <p [title]="folder">
+                <svg appIcon="g-folder-g"></svg>
+                <span>{{ folder }}</span>
               </p>
             }
-          </section>
-        }
-        @if (chat.canInspect()) {
-          @if (chat.taskWorktree()) {
-            <button
-              #hostProjectButton
-              [disabled]="!chat.canSwitchSession()"
-              (click)="changeEnvironment('workspace')"
-              type="button"
-            >
-              {{ i18n.t('apps.coding.chooseHostProject') }}
-            </button>
-          }
+          </div>
           <button
-            [disabled]="chat.repositoryStatus() === 'loading' || chat.syncingWorktree()"
-            (click)="chat.inspectRepository()"
+            class="icon-button"
+            [attr.aria-label]="i18n.t('apps.coding.closeWorkspace')"
+            [attr.data-autofocus]="workspaceEntry() === 'workspace' ? '' : null"
+            (click)="closeWorkspace($event)"
+            tabindex="0"
             type="button"
           >
-            {{ i18n.t('apps.coding.inspectRepository') }}
+            <svg appIcon="g-x"></svg>
           </button>
-          <div class="repo-body" aria-live="polite">
-            @if (chat.repository(); as repository) {
-              <div class="repo-identity">
-                <a [href]="repository.origin" rel="noopener noreferrer" target="_blank">{{ repository.origin }}</a>
-                <strong>{{ repository.branch }}</strong>
-                <code [title]="repository.baseCommit">{{ repository.baseCommit }}</code>
-              </div>
+        </header>
+        <div class="workspace-dialog-content">
+          @if (checkoutReadError()) {
+            <p role="alert">{{ i18n.t('apps.coding.checkoutReadError') }}</p>
+          }
+          @if (chat.canInspect()) {
+            <div class="workspace-repo-actions">
               @if (chat.taskWorktree()) {
-                <p class="quiet">{{ i18n.t('apps.coding.gitHandoff') }}</p>
-              }
-              @if (desktopProjects().length) {
-                <span
-                  class="checkout-project-choice"
-                  [value]="selectedDesktopProject()"
-                  (valueChange)="selectedDesktopProject.set($event)"
-                  uiSelect
+                <button
+                  [attr.data-autofocus]="workspaceEntry() === 'hostProject' ? '' : null"
+                  [disabled]="!chat.canSwitchSession()"
+                  (click)="changeEnvironment('workspace')"
+                  tabindex="0"
+                  type="button"
                 >
-                  <span class="checkout-label" uiSelectLabel>
-                    <span>{{ i18n.t('apps.coding.chooseDesktopProject') }}</span>
-                    <button
-                      class="coding-select-trigger"
-                      [disabled]="chat.syncingWorktree() || desktopImport() === 'running'"
-                      type="button"
-                      uiSelectTrigger
-                    >
-                      <span class="coding-select-value" uiSelectValue></span>
-                      <svg class="coding-select-chev" appIcon="g-chev-d"></svg>
-                    </button>
-                  </span>
-                  <span class="coding-select-menu" *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 4 }">
-                    <span class="coding-select-option" [value]="''" uiSelectItem>
-                      <span class="coding-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
-                      <span>{{ i18n.t('apps.coding.selectDesktopProject') }}</span>
-                    </span>
-                    @for (project of desktopProjects(); track project.projectId) {
-                      <span class="coding-select-option" [value]="project.projectId" uiSelectItem>
-                        <span class="coding-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
-                        <span>{{ project.rootPath?.join('/') ?? project.name }}</span>
-                      </span>
-                    }
-                  </span>
-                </span>
+                  {{ i18n.t('apps.coding.chooseHostProject') }}
+                </button>
               }
-              <ul>
-                @for (project of visibleDesktopProjects(); track project.projectId) {
-                  <li>
-                    {{ project.name }} · {{ project.rootPath?.join('/') ?? project.projectId }}
-                    @if (chat.taskWorktree()) {
-                      <div
-                        class="checkout-heads"
-                        [attr.aria-label]="i18n.t('apps.coding.checkoutVersion')"
-                        role="group"
-                      >
-                        @if (checkoutHeads().get(project.projectId); as checkout) {
-                          <div>
-                            {{ i18n.t('apps.coding.checkoutHead') }}
-                            <code [title]="checkout.head">{{ checkout.head.slice(0, 8) }}</code>
-                          </div>
-                          @if (checkout.upstream; as upstream) {
-                            <div>
-                              {{ i18n.t('apps.coding.integratedHead') }}
-                              <code [title]="upstream">{{ upstream.slice(0, 8) }}</code>
-                            </div>
-                          }
-                        }
-                        <p class="quiet">
-                          {{
-                            i18n.t(checkoutVersionKey(repository.baseCommit, checkoutHeads().get(project.projectId)))
-                          }}
-                        </p>
-                      </div>
-                    }
-                    <button (click)="openCheckout(project.projectId)" type="button">
-                      {{ i18n.t('apps.coding.openCheckout') }}
-                    </button>
-                    @if (chat.taskWorktree()) {
+              <button
+                [disabled]="
+                  !chat.canSubmitToProject() || chat.repositoryStatus() === 'loading' || chat.syncingWorktree()
+                "
+                (click)="chat.inspectRepository()"
+                tabindex="0"
+                type="button"
+              >
+                <svg appIcon="g-reload"></svg>
+                {{ i18n.t('apps.coding.inspectRepository') }}
+              </button>
+            </div>
+            <div class="repo-body">
+              @if (chat.repository(); as repository) {
+                <div class="repo-identity">
+                  <a [href]="repository.origin" rel="noopener noreferrer" target="_blank">{{ repository.origin }}</a>
+                  <div class="repo-revision">
+                    <span>
+                      <svg appIcon="g-folder-g"></svg>
+                      {{ repository.branch }}
+                    </span>
+                    <code [title]="repository.baseCommit">{{ repository.baseCommit }}</code>
+                  </div>
+                </div>
+                @if (chat.taskWorktree()) {
+                  <p class="quiet">{{ i18n.t('apps.coding.gitHandoff') }}</p>
+                }
+                @if (desktopProjects().length) {
+                  <span
+                    class="checkout-project-choice"
+                    [value]="selectedDesktopProject()"
+                    (valueChange)="selectedDesktopProject.set($event)"
+                    uiSelect
+                  >
+                    <span class="checkout-label" uiSelectLabel>
+                      <span>{{ i18n.t('apps.coding.chooseDesktopProject') }}</span>
                       <button
-                        [disabled]="
-                          desktopImport() === 'running' ||
-                          chat.syncingWorktree() ||
-                          checkoutHeads().get(project.projectId)?.upstream === repository.baseCommit
-                        "
-                        (click)="pullHostProject(project.projectId)"
+                        class="coding-select-trigger"
+                        [disabled]="chat.syncingWorktree() || desktopImport() === 'running'"
                         type="button"
+                        uiSelectTrigger
                       >
-                        {{ i18n.t('apps.coding.pullHostProject') }}
+                        <span class="coding-select-value" uiSelectValue></span>
+                        <svg class="coding-select-chev" appIcon="g-chev-d"></svg>
                       </button>
-                    }
-                    @if (chat.canSyncWorktree()) {
-                      @if (checkoutHeads().get(project.projectId)?.upstream; as upstream) {
-                        <button
-                          [disabled]="
-                            !chat.canSwitchSession() ||
-                            desktopImport() === 'running' ||
-                            upstream === repository.baseCommit
-                          "
-                          (click)="syncDesktopProject(project.projectId)"
-                          type="button"
-                        >
-                          {{ i18n.t('apps.coding.syncDesktopProject') }}
-                        </button>
+                    </span>
+                    <span
+                      class="coding-select-menu"
+                      *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 4 }"
+                    >
+                      <span class="coding-select-option" [value]="''" uiSelectItem>
+                        <span class="coding-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+                        <span>{{ i18n.t('apps.coding.selectDesktopProject') }}</span>
+                      </span>
+                      @for (project of desktopProjects(); track project.projectId) {
+                        <span class="coding-select-option" [value]="project.projectId" uiSelectItem>
+                          <span class="coding-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+                          <span>{{ project.rootPath?.join('/') ?? project.name }}</span>
+                        </span>
                       }
-                    }
-                  </li>
-                } @empty {
-                  @if (unmatchedDesktopProject(); as project) {
+                    </span>
+                  </span>
+                }
+                <ul role="list">
+                  @for (project of visibleDesktopProjects(); track project.projectId) {
                     <li>
-                      <p>{{ i18n.t('apps.coding.desktopProjectMismatch') }}</p>
+                      {{ project.name }} · {{ project.rootPath?.join('/') ?? project.projectId }}
+                      @if (chat.taskWorktree()) {
+                        <div
+                          class="checkout-heads"
+                          [attr.aria-label]="i18n.t('apps.coding.checkoutVersion')"
+                          role="group"
+                        >
+                          @if (checkoutHeads().get(project.projectId); as checkout) {
+                            <div>
+                              {{ i18n.t('apps.coding.checkoutHead') }}
+                              <code [title]="checkout.head">{{ checkout.head.slice(0, 8) }}</code>
+                            </div>
+                            @if (checkout.upstream; as upstream) {
+                              <div>
+                                {{ i18n.t('apps.coding.integratedHead') }}
+                                <code [title]="upstream">{{ upstream.slice(0, 8) }}</code>
+                              </div>
+                            }
+                          }
+                          <p class="quiet">
+                            {{
+                              i18n.t(checkoutVersionKey(repository.baseCommit, checkoutHeads().get(project.projectId)))
+                            }}
+                          </p>
+                        </div>
+                      }
                       <button (click)="openCheckout(project.projectId)" type="button">
                         {{ i18n.t('apps.coding.openCheckout') }}
                       </button>
+                      @if (chat.taskWorktree()) {
+                        <button
+                          [disabled]="
+                            desktopImport() === 'running' ||
+                            chat.syncingWorktree() ||
+                            checkoutHeads().get(project.projectId)?.upstream === repository.baseCommit
+                          "
+                          (click)="pullHostProject(project.projectId)"
+                          type="button"
+                        >
+                          {{ i18n.t('apps.coding.pullHostProject') }}
+                        </button>
+                      }
+                      @if (chat.canSyncWorktree()) {
+                        @if (checkoutHeads().get(project.projectId)?.upstream; as upstream) {
+                          <button
+                            [disabled]="
+                              !chat.canSwitchSession() ||
+                              desktopImport() === 'running' ||
+                              upstream === repository.baseCommit
+                            "
+                            (click)="syncDesktopProject(project.projectId)"
+                            type="button"
+                          >
+                            {{ i18n.t('apps.coding.syncDesktopProject') }}
+                          </button>
+                        }
+                      }
                     </li>
-                  } @else if (!matchingProjects().length) {
-                    <li>{{ i18n.t('apps.coding.noLocalRepository') }}</li>
+                  } @empty {
+                    @if (unmatchedDesktopProject(); as project) {
+                      <li>
+                        <p>{{ i18n.t('apps.coding.desktopProjectMismatch') }}</p>
+                        <button (click)="openCheckout(project.projectId)" type="button">
+                          {{ i18n.t('apps.coding.openCheckout') }}
+                        </button>
+                      </li>
+                    } @else if (!matchingProjects().length) {
+                      <li>{{ i18n.t('apps.coding.noLocalRepository') }}</li>
+                    }
                   }
+                </ul>
+                @if (chat.syncingWorktree()) {
+                  <p role="status">{{ i18n.t('apps.coding.syncingDesktopProject') }}</p>
+                } @else if (worktreeSyncResult(); as result) {
+                  <p role="status">{{ i18n.t('apps.coding.syncResult.' + result) }}</p>
                 }
-              </ul>
-              @if (chat.syncingWorktree()) {
-                <p>{{ i18n.t('apps.coding.syncingDesktopProject') }}</p>
-              } @else if (worktreeSyncResult(); as result) {
-                <p>{{ i18n.t('apps.coding.syncResult.' + result) }}</p>
-              }
-              @if (desktopImport(); as result) {
-                <p>{{ i18n.t('apps.coding.desktopImport.' + result) }}</p>
-              }
-              @if (!matchingProjects().length) {
-                <button (click)="openClone(repository.origin, repository.branch)" type="button">
-                  {{ i18n.t('apps.coding.openClone') }}
-                </button>
-              }
-              @if (matchingProjects().length && chat.canSyncOverlay()) {
-                <button [disabled]="syncing()" (click)="refreshOverlay()" type="button">
-                  {{ i18n.t('apps.coding.refreshOverlay') }}
-                </button>
-                <label>
-                  <input
-                    #live
-                    [checked]="liveScope() === scope()"
-                    (change)="liveScope.set(live.checked ? scope() : null)"
-                    type="checkbox"
-                  />
-                  {{ i18n.t('apps.coding.liveOverlay') }}
-                </label>
-                @if (overlayError()) {
-                  <p role="alert">{{ i18n.t('apps.coding.repositoryUnavailable') }}</p>
+                @if (desktopImport(); as result) {
+                  <p role="status">{{ i18n.t('apps.coding.desktopImport.' + result) }}</p>
                 }
-                @for (row of overlayRows(); track row.path) {
-                  <p [attr.data-overlay-captured]="row.capturedAt" [attr.data-overlay-path]="row.path">
-                    {{ row.path }} · {{ statusText(row.change) }}
-                    <code>{{ row.oid }}</code>
-                    @if (row.remoteMissing) {
-                      {{ i18n.t('apps.coding.checkLocalHead') }}
-                    } @else if (row.oid && row.size <= previewLimit) {
-                      <button [disabled]="syncing()" (click)="openPreview(row)" type="button">
-                        {{ i18n.t('apps.coding.previewFile') }}
+                @if (!matchingProjects().length) {
+                  <button (click)="openClone(repository.origin, repository.branch)" type="button">
+                    {{ i18n.t('apps.coding.openClone') }}
+                  </button>
+                }
+                @if (matchingProjects().length && chat.canSyncOverlay()) {
+                  <section class="workspace-overlay">
+                    <div class="workspace-repo-actions">
+                      <button [disabled]="syncing()" (click)="refreshOverlay()" type="button">
+                        {{ i18n.t('apps.coding.refreshOverlay') }}
                       </button>
-                    } @else if (row.size > previewLimit) {
-                      {{ i18n.t('apps.coding.previewLimit') }}
+                      <label>
+                        <input
+                          #live
+                          [checked]="liveScope() === scope()"
+                          (change)="liveScope.set(live.checked ? scope() : null)"
+                          type="checkbox"
+                        />
+                        {{ i18n.t('apps.coding.liveOverlay') }}
+                      </label>
+                    </div>
+                    @if (overlayError()) {
+                      <p role="alert">{{ i18n.t('apps.coding.repositoryUnavailable') }}</p>
                     }
-                  </p>
-                  @if (preview(); as file) {
-                    @if (file.scope === scope() && file.version === row.version) {
-                      <pre data-overlay-preview>{{ file.text }}</pre>
+                    @for (row of overlayRows(); track row.path) {
+                      <p
+                        class="workspace-overlay-row"
+                        [attr.data-overlay-captured]="row.capturedAt"
+                        [attr.data-overlay-path]="row.path"
+                      >
+                        {{ row.path }} · {{ statusText(row.change) }}
+                        <code>{{ row.oid }}</code>
+                        @if (row.remoteMissing) {
+                          {{ i18n.t('apps.coding.checkLocalHead') }}
+                        } @else if (row.oid && row.size <= previewLimit) {
+                          <button [disabled]="syncing()" (click)="openPreview(row)" type="button">
+                            {{ i18n.t('apps.coding.previewFile') }}
+                          </button>
+                        } @else if (row.size > previewLimit) {
+                          {{ i18n.t('apps.coding.previewLimit') }}
+                        }
+                      </p>
+                      @if (preview(); as file) {
+                        @if (file.scope === scope() && file.version === row.version) {
+                          <pre data-overlay-preview>{{ file.text }}</pre>
+                        }
+                      }
                     }
-                  }
+                  </section>
                 }
+              } @else if (!chat.canSubmitToProject()) {
+                <p class="quiet" role="status">{{ i18n.t('apps.coding.chooseFolderToStart') }}</p>
+              } @else if (chat.repositoryStatus() === 'loading') {
+                <p class="quiet" role="status">{{ i18n.t('apps.coding.checkingRepository') }}</p>
+              } @else if (chat.repositoryStatus() === 'missing') {
+                <p class="quiet" role="status">{{ i18n.t('apps.coding.noRepositoryIdentity') }}</p>
+              } @else if (chat.repositoryStatus() === 'unavailable') {
+                <p role="alert">{{ i18n.t('apps.coding.repositoryUnavailable') }}</p>
               }
-            } @else if (chat.repositoryStatus() === 'missing') {
-              <p>{{ i18n.t('apps.coding.noRepositoryIdentity') }}</p>
-            } @else if (chat.repositoryStatus() === 'unavailable') {
-              <p>{{ i18n.t('apps.coding.repositoryUnavailable') }}</p>
-            }
-          </div>
-        }
-      </aside>
-    }
-  </div>
+            </div>
+          }
+          @if (savedCheckouts().length) {
+            <section class="saved-checkouts" [attr.aria-label]="i18n.t('apps.coding.savedCheckouts')">
+              <h3>{{ i18n.t('apps.coding.savedCheckouts') }}</h3>
+              @for (item of savedCheckouts(); track item.origin + '/' + item.branch) {
+                <p>
+                  {{ item.origin }} ·
+                  <span>{{ item.branch }}</span>
+                  ·
+                  <code>{{ item.baseCommit }}</code>
+                </p>
+              }
+            </section>
+          }
+        </div>
+      </section>
+    </div>
+  }
+  @if (searchVisible()) {
+    <app-coding-history-search
+      [current]="activeSession()"
+      [folder]="workingFolder()"
+      (closed)="closeSearch()"
+      (opened)="openSession($event)"
+    />
+  }
   @if (settingsVisible()) {
     <app-coding-settings (back)="closeSettings()" />
   }

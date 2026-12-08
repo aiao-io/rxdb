@@ -5,6 +5,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  DOCUMENT,
   effect,
   ElementRef,
   inject,
@@ -25,6 +26,7 @@ import {
   SelectValue
 } from '@ui-sdk/angular/select';
 import { DesktopData } from '../../data/desktop-data';
+import { Preferences } from '../../data/preferences';
 import { useCodingI18n } from '../../i18n/coding-catalog';
 import { ApplicationRegistry } from '../../services/application-registry';
 import { autoConnectWithRememberedPairing, CladuePairing } from '../../services/cladue-pairing';
@@ -35,6 +37,7 @@ import { OverlayBindings } from '../../services/overlay-bindings';
 import { RemoteTargets } from '../../services/remote-targets';
 import { WindowManager } from '../../services/window-manager';
 import { CollapsibleSidebar } from '../../shared/collapsible-sidebar';
+import { FocusTrap } from '../../shared/focus-trap';
 import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { CodingChanges } from './coding-changes';
@@ -44,11 +47,17 @@ import { CodingEnvironmentDialog } from './coding-environment-dialog';
 import { checkoutVersionKey, type CheckoutVersion } from './coding-file-checkout';
 import { fileMentionAt, matchingFileMentions, replaceFileMention, type FileMention } from './coding-file-mention';
 import { CodingFiles } from './coding-files';
-import { CodingReplyText } from './coding-reply-text';
-import { CODING_PROMPT_LIMIT, CODING_SESSION, type WorktreeSyncFailure } from './coding-session';
+import { CodingFolderPicker } from './coding-folder-picker';
+import { folderName, folderRecents } from './coding-folders';
+import { CodingHistorySearch } from './coding-history-search';
+import { CodingModelControls } from './coding-model-controls';
+import { CODING_PROMPT_LIMIT, CODING_SESSION, type CodingReply, type WorktreeSyncFailure } from './coding-session';
+import { CodingSessionList } from './coding-session-list';
 import { CodingSessionTitle } from './coding-session-title';
 import { CodingSettings } from './coding-settings';
 import { CodingTranscriptActivity } from './coding-transcript-activity';
+import { CodingTurnDetails } from './coding-turn-details';
+import { contextPercent } from './coding-turn-info';
 import { committedOverlayVersions } from './overlay-cleanup';
 import { OVERLAY_PREVIEW_BYTES, readOverlayContent } from './overlay-content';
 import { overlayChanges } from './overlay-protocol';
@@ -58,6 +67,7 @@ import { workspaceNameIssue } from './workspace-name';
 /** 会话侧栏初宽与主工作区（对话 + 文件面板）的最小宽。 */
 const RAIL_DEFAULT_WIDTH = 220;
 const MIN_CONTENT_WIDTH = 320;
+const hasPreferenceValue = (value: unknown): value is unknown => value !== undefined;
 
 @Component({
   selector: 'app-remote-coding',
@@ -67,10 +77,15 @@ const MIN_CONTENT_WIDTH = 320;
     CodingEnvironment,
     CodingEnvironmentDialog,
     CodingFiles,
-    CodingReplyText,
+    CodingFolderPicker,
+    CodingHistorySearch,
+    CodingModelControls,
+    CodingSessionList,
     CodingSessionTitle,
     CodingSettings,
     CodingTranscriptActivity,
+    CodingTurnDetails,
+    FocusTrap,
     Icon,
     Select,
     SelectContent,
@@ -90,17 +105,30 @@ const MIN_CONTENT_WIDTH = 320;
     './coding-start.scss',
     './coding-composer.scss',
     './coding-workspace.scss',
+    './coding-workspace-dialog.scss',
     './coding-file-mention.scss'
   ]
 })
 export class RemoteCodingApp {
   private readonly windows = inject(WindowManager);
   private readonly win = inject(DesktopWindow);
+  private readonly document = inject(DOCUMENT);
   private readonly layout = viewChild.required<ElementRef<HTMLElement>>('layout');
   private readonly layoutWidth = signal(this.win.initialBox.width);
   private readonly injector = inject(Injector);
   private readonly base = inject(PlatformLocation).getBaseHrefFromDOM();
   private readonly data = inject(DesktopData);
+  private readonly preferences = inject(Preferences);
+  private readonly folderPreferencesReady = signal(false);
+  private readonly folderPreferencesKey = computed(() => {
+    if (!this.chat.ready() || !this.chat.projectSelection()) return null;
+    const target = this.target();
+    if (this.chat.targetId() && !target) return null;
+    const scope = target ? [target.id, target.address] : ['loopback', this.chat.localPort()];
+    return `cladue.folders.v1:${JSON.stringify(scope)}`;
+  });
+  private restoredFolderScope: string | undefined;
+  private readonly focusFolder = signal<string | null>(null);
   private readonly bindings = inject(DesktopAppServices).get(OverlayBindings);
   private readonly catalog = inject(ApplicationRegistry).apps;
   private overlayBinding?: { key: string; connectionId: string; stop: () => void };
@@ -112,15 +140,17 @@ export class RemoteCodingApp {
   } | null>(null);
   private readonly transcript = viewChild<ElementRef<HTMLDivElement>>('transcript');
   private readonly message = viewChild<ElementRef<HTMLTextAreaElement>>('message');
-  private readonly searchBox = viewChild<ElementRef<HTMLInputElement>>('searchBox');
-  private readonly searchButton = viewChild<ElementRef<HTMLButtonElement>>('searchButton');
+  private readonly turnDetails = viewChild(CodingTurnDetails);
+  private readonly contextButton = viewChild<ElementRef<HTMLButtonElement>>('contextButton');
+  private readonly sessionRailButton = viewChild<ElementRef<HTMLButtonElement>>('sessionRailButton');
+  private searchOpener?: HTMLElement;
   private readonly filesButton = viewChild<ElementRef<HTMLButtonElement>>('filesButton');
   private readonly changesButton = viewChild<ElementRef<HTMLButtonElement>>('changesButton');
   private readonly pairingForm = viewChild<ElementRef<HTMLFormElement>>('pairingForm');
   private readonly settingsButton = viewChild<ElementRef<HTMLButtonElement>>('settingsButton');
   private readonly environmentInfo = viewChild<ElementRef<HTMLDetailsElement>>('environmentInfo');
   private readonly environmentChoice = viewChild<ElementRef<HTMLButtonElement>>('environmentChoice');
-  private readonly hostProjectButton = viewChild<ElementRef<HTMLButtonElement>>('hostProjectButton');
+  private readonly workspaceButton = viewChild<ElementRef<HTMLButtonElement>>('workspaceButton');
   private readonly environmentShortcuts = viewChildren<ElementRef<HTMLButtonElement>>('environmentShortcut');
   private readonly environmentPicker = signal<{ from: 'start' | 'composer' | 'workspace'; shortcut?: string } | null>(
     null
@@ -187,26 +217,40 @@ export class RemoteCodingApp {
   protected readonly sidebar = new CollapsibleSidebar(this.layoutWidth, MIN_CONTENT_WIDTH, RAIL_DEFAULT_WIDTH);
   protected readonly settingsVisible = signal(false);
   protected readonly environmentDialog = signal(false);
-  protected readonly sidePanel = signal<'workspace' | 'changes' | 'files' | null>('workspace');
+  protected readonly workspaceAvailable = computed(() => this.chat.canInspect() || this.savedCheckouts().length > 0);
+  protected readonly workspaceEntry = linkedSignal<'workspace' | 'hostProject' | null>(() => {
+    this.chat.connectionId();
+    return null;
+  });
+  protected readonly workspaceVisible = computed(() => this.workspaceEntry() !== null);
+  protected readonly sidePanel = signal<'auto' | 'session' | 'changes' | 'files' | null>('auto');
   protected readonly inspectorExpanded = linkedSignal(() => {
     this.sidePanel();
     this.chat.connectionId();
     this.chat.pending();
     return false;
   });
-  protected readonly repositoryVisible = computed(() => this.sidePanel() === 'workspace');
   protected readonly changesVisible = computed(() => this.chat.canReviewWorktree() && this.sidePanel() === 'changes');
   protected readonly filesVisible = computed(() => this.chat.canBrowseWorktree() && this.sidePanel() === 'files');
+  protected readonly hasConversation = computed(() => !!this.chat.selected() || this.visibleReplies().length > 0);
+  protected readonly sessionInfo = computed<Pick<CodingReply, 'environment' | 'context'> | undefined>(
+    () => this.visibleReplies().at(-1) ?? this.chat.playback().findLast(message => message.role === 'assistant')
+  );
+  protected readonly contextPercent = computed(() => contextPercent(this.sessionInfo()?.context));
+  protected readonly sessionRailVisible = computed(() => {
+    const panel = this.sidePanel();
+    return !this.changingEnvironment() && (panel === 'session' || (panel === 'auto' && this.hasConversation()));
+  });
   protected readonly hasSidePanel = computed(
-    () =>
-      this.changesVisible() ||
-      this.filesVisible() ||
-      (this.repositoryVisible() && (this.chat.canInspect() || this.savedCheckouts().length > 0))
+    () => this.sessionRailVisible() || this.changesVisible() || this.filesVisible()
   );
   protected readonly searchVisible = signal(false);
-  protected readonly searchQuery = signal('');
+  protected readonly appModalVisible = computed(() => this.searchVisible() || this.workspaceVisible());
   protected readonly proposedContent = linkedSignal(() => this.chat.pending()?.file?.content ?? '');
   protected readonly visibleReplies = this.chat.visibleReplies;
+  protected readonly newSessionView = computed(
+    () => this.chat.ready() && !this.changingEnvironment() && !this.hasConversation()
+  );
   protected readonly hasThinking = computed(
     () =>
       this.visibleReplies().some(row => row.thinking?.length) || this.chat.playback().some(row => row.thinking?.length)
@@ -230,14 +274,6 @@ export class RemoteCodingApp {
       this.visibleReplies()[0]?.prompt
     );
   });
-  protected readonly searchingAllSessions = computed(
-    () => this.chat.canSearchSessions() && !!this.searchQuery().trim()
-  );
-  protected readonly listedSessions = computed(() => {
-    if (this.searchingAllSessions()) return this.chat.searchResults().rows;
-    const query = this.searchQuery().trim().toLocaleLowerCase();
-    return this.chat.sessions()?.filter(item => item.title.toLocaleLowerCase().includes(query)) ?? [];
-  });
   protected readonly questionHint = signal(false);
   protected readonly fileHint = signal<'fileNameInvalid' | 'fileContentTooLarge' | null>(null);
 
@@ -247,6 +283,20 @@ export class RemoteCodingApp {
   protected readonly codingTargets = computed(() =>
     this.registry.entries().filter(target => target.capabilities.includes('coding'))
   );
+  protected readonly workingFolder = computed(() => {
+    if (this.chat.projectSelection()) {
+      return (
+        this.chat.projects().find(folder => folder.id === this.chat.projectId())?.name ??
+        this.i18n.t('apps.coding.chooseFolder')
+      );
+    }
+    const path = this.chat.worktreePath();
+    return path ? folderName(path) : this.i18n.t('apps.coding.gatewayWorkspace');
+  });
+  protected readonly recentFolders = computed(() => {
+    const key = this.folderPreferencesKey();
+    return key ? folderRecents(this.preferences.get(key, hasPreferenceValue)) : [];
+  });
   protected readonly suggestedEnvironments = computed(() => {
     const targets = this.codingTargets();
     return targets
@@ -312,13 +362,17 @@ export class RemoteCodingApp {
   });
 
   constructor() {
+    void this.preferences.ready.then(
+      () => this.folderPreferencesReady.set(true),
+      () => undefined
+    );
     /* CODING_SESSION 是环境级单例、工厂看不到组件层的配对记录器：窗口构造时绑定一次。 */
     this.chat.attachPairing(this.pairing);
     /* connecting 也算占用：多窗口（会话恢复/连开两窗）都跑自动连接时，后开的窗口不拆前一窗口在途的配对。 */
     autoConnectWithRememberedPairing(
       this.pairing,
       () => this.chat.ready() || this.chat.status() === 'connecting',
-      (port, code) => void this.chat.connect(port, code)
+      record => this.chat.connectRememberedPairing(this.registry, record)
     );
     effect(onCleanup => {
       const open = this.mentionOpen();
@@ -396,16 +450,31 @@ export class RemoteCodingApp {
       if (this.chat.ready() && this.chat.taskWorktree()) untracked(() => this.chat.inspectRepository());
     });
     effect(() => {
-      this.chat.connectionId();
-      if (this.chat.ready() && this.chat.taskWorktree() && !this.chat.busy()) untracked(() => this.chat.listSessions());
+      if (
+        this.chat.ready() &&
+        this.chat.canSubmitToProject() &&
+        this.chat.canSwitchSession() &&
+        this.chat.recentHistoryStale()
+      ) {
+        untracked(() => this.chat.listSessions());
+      }
     });
     effect(() => {
-      if (!this.chat.canSearchSessions()) return;
-      const query = this.searchQuery();
-      untracked(() => this.chat.searchSessions(query));
+      if (!this.chat.ready()) this.closeSearch();
     });
-    afterRenderEffect(() => {
-      if (this.searchVisible()) this.searchBox()?.nativeElement.focus();
+    effect(() => this.restoreLastFolder());
+    effect(() => {
+      const id = this.focusFolder();
+      if (!id || this.chat.projectSwitching()) return;
+      this.focusFolder.set(null);
+      if (this.chat.projectId() !== id) return;
+      untracked(() => this.prepareSessionView());
+      afterNextRender(
+        () => {
+          if (!this.searchVisible()) this.focusComposer();
+        },
+        { injector: this.injector }
+      );
     });
     afterRenderEffect(() => {
       const area = this.transcript()?.nativeElement;
@@ -431,7 +500,7 @@ export class RemoteCodingApp {
       const field =
         picker.shortcut ?
           'input[type="password"]:enabled, button[type="submit"]:enabled'
-        : 'select:enabled, input[inputmode="numeric"]:enabled';
+        : 'button[role="combobox"]:enabled, input[inputmode="numeric"]:enabled';
       form.querySelector<HTMLElement>(field)?.focus();
     });
     const destroyRef = inject(DestroyRef);
@@ -578,19 +647,45 @@ export class RemoteCodingApp {
 
   protected toggleSearch(): void {
     if (this.searchVisible()) return this.closeSearch();
-    if (this.sidebar.width() === 0) this.sidebar.toggle();
+    if (!this.chat.ready() || this.changingEnvironment() || this.settingsVisible() || this.environmentDialog()) return;
+    const active = this.document.activeElement;
+    this.searchOpener =
+      active instanceof HTMLElement && this.layout().nativeElement.contains(active) ? active : undefined;
     this.searchVisible.set(true);
     if (!this.chat.sessions()) this.chat.listSessions();
   }
 
+  protected closeSearch(restoreFocus = true): void {
+    if (!this.searchVisible()) return;
+    const opener = this.searchOpener;
+    this.searchOpener = undefined;
+    this.searchVisible.set(false);
+    if (restoreFocus && opener) {
+      afterNextRender(
+        () => {
+          if (!this.searchVisible() && opener.isConnected) opener.focus({ preventScroll: true });
+        },
+        { injector: this.injector }
+      );
+    }
+  }
+
   protected loadMoreSessions(): void {
-    if (this.searchingAllSessions()) this.chat.loadMoreSearchResults();
-    else this.chat.listSessions(this.chat.sessions()?.length ?? 0);
+    this.chat.listSessions(this.chat.sessions()?.length ?? 0);
+  }
+
+  protected chooseFolder(id: string): void {
+    if (id === this.chat.projectId()) return;
+    if (this.chat.selectProject(id)) this.focusFolder.set(id);
   }
 
   protected openSession(id: string): void {
+    if (!this.chat.canSwitchSession() || this.changingEnvironment()) return;
     this.prepareSessionView();
     this.chat.openSession(id);
+    if (!this.searchVisible()) return;
+    this.closeSearch(false);
+    afterNextRender(() => this.focusComposer(), { injector: this.injector });
   }
 
   protected navigateSession(direction: -1 | 1): void {
@@ -607,15 +702,13 @@ export class RemoteCodingApp {
 
   protected newSession(): void {
     if (!this.chat.newSession()) return;
+    this.sidePanel.set('auto');
     this.inspectorExpanded.set(false);
     this.mention.set(null);
     this.historyPrepend = null;
     this.following = true;
-    this.searchVisible.set(false);
-    this.searchQuery.set('');
-    const message = this.message()?.nativeElement;
-    if (!message) return;
-    message.focus();
+    this.closeSearch(false);
+    afterNextRender(() => this.focusComposer(), { injector: this.injector });
   }
 
   protected addFileReference(draft: string): void {
@@ -652,14 +745,36 @@ export class RemoteCodingApp {
     button?.nativeElement.focus();
   }
 
-  protected toggleRepository(): void {
-    if (this.repositoryVisible()) this.sidePanel.set(null);
-    else this.openRepository();
+  protected toggleSessionRail(): void {
+    if (this.sessionRailVisible()) this.dismissSessionRail();
+    else this.sidePanel.set('session');
   }
 
-  protected openRepository(): void {
-    this.sidePanel.set('workspace');
+  protected openContext(): void {
+    const details = this.turnDetails();
+    if (details) return details.focusContext();
+    this.sidePanel.set('session');
+    afterNextRender(() => this.turnDetails()?.focusContext(), { injector: this.injector });
+  }
+
+  protected closeSessionRail(): void {
+    this.dismissSessionRail();
+    (this.contextButton() ?? this.sessionRailButton())?.nativeElement.focus();
+  }
+
+  protected openWorkspace(): void {
+    this.workspaceEntry.set('workspace');
     if (this.chat.taskWorktree() || !this.chat.repository()) this.chat.inspectRepository();
+  }
+
+  protected closeWorkspace(event: Event): void {
+    if (event instanceof KeyboardEvent && event.isComposing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.workspaceEntry.set(null);
+    afterNextRender(() => this.workspaceButton()?.nativeElement.focus({ preventScroll: true }), {
+      injector: this.injector
+    });
   }
 
   protected trackScroll(area: HTMLDivElement): void {
@@ -673,13 +788,7 @@ export class RemoteCodingApp {
   }
 
   protected workspaceKeys(event: KeyboardEvent): void {
-    if (event.defaultPrevented || event.isComposing) return;
-    if (event.key === 'Escape' && event.target === this.searchBox()?.nativeElement) {
-      event.preventDefault();
-      event.stopPropagation();
-      this.closeSearch();
-      return;
-    }
+    if (event.defaultPrevented || event.isComposing || this.workspaceVisible()) return;
     if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.repeat) return;
     const key = event.key.toLowerCase();
     if (key === 'o' && event.ctrlKey && !event.metaKey && this.chat.ready()) {
@@ -758,6 +867,7 @@ export class RemoteCodingApp {
     if (!this.chat.ready() || !this.chat.canSwitchSession()) return;
     const environment = this.environmentInfo()?.nativeElement;
     if (environment) environment.open = false;
+    this.workspaceEntry.set(null);
     this.chat.cancelEnvironmentSwitch();
     this.selectedTarget.set(shortcut ?? this.chat.targetId() ?? '');
     this.environmentPicker.set({ from, shortcut });
@@ -791,6 +901,7 @@ export class RemoteCodingApp {
   }
 
   protected openEnvironmentDialog(): void {
+    this.closeSearch(false);
     this.environmentDialog.set(true);
   }
 
@@ -806,6 +917,10 @@ export class RemoteCodingApp {
     this.chat.cancelEnvironmentSwitch();
     this.environmentPicker.set(null);
     this.selectedTarget.set(this.chat.targetId() ?? '');
+    if (event && picker?.from === 'workspace') {
+      this.workspaceEntry.set('hostProject');
+      return;
+    }
     afterNextRender(() => (event ? this.restoreEnvironmentFocus(picker) : this.focusComposer()), {
       injector: this.injector
     });
@@ -819,10 +934,11 @@ export class RemoteCodingApp {
    * Escape 关闭路径，preventDefault 会让下拉关闭不彻底（焦点留在内容上、拦截不释放）。
    */
   protected escapeOnPairingForm(event: Event): void {
+    const trigger = this.pairingForm()?.nativeElement.querySelector<HTMLButtonElement>('.coding-select-trigger');
     if (this.changingEnvironment()) this.cancelEnvironmentChange(event);
+    if (!trigger) return;
     const release = (): void => {
-      const active = document.activeElement;
-      if (active instanceof HTMLElement && active.classList.contains('coding-select-trigger')) active.blur();
+      if (document.activeElement === trigger && !this.changingEnvironment()) trigger.blur();
     };
     release();
     setTimeout(release, 0);
@@ -832,6 +948,7 @@ export class RemoteCodingApp {
   /** 打开应用内设置页：取消进行中的环境切换，窗口侧栏状态原样保留。 */
   protected openSettings(): void {
     if (this.changingEnvironment()) this.cancelEnvironmentChange();
+    this.closeSearch(false);
     this.settingsVisible.set(true);
   }
 
@@ -858,11 +975,11 @@ export class RemoteCodingApp {
     else void this.chat.connect(port.value, value);
   }
 
-  /** 网关未运行时，用记住的配对码重试自动连接。 */
+  /** 用记住的配对码重试连接。 */
   protected retryAutoConnect(): void {
     const record = this.pairing.record();
-    if (!record || this.chat.ready()) return;
-    void this.chat.connect(record.port, record.code);
+    if (!record || this.chat.ready() || this.chat.status() === 'connecting') return;
+    void this.chat.connectRememberedPairing(this.registry, record);
   }
 
   protected focusApproval(): void {
@@ -903,6 +1020,10 @@ export class RemoteCodingApp {
     this.chat.answer({ action: 'allow', name, content, remember: data.get('remember') === 'on' });
   }
 
+  private dismissSessionRail(): void {
+    this.sidePanel.set(this.hasConversation() ? null : 'auto');
+  }
+
   private prepareSessionView(): void {
     this.inspectorExpanded.set(false);
     this.mention.set(null);
@@ -916,10 +1037,6 @@ export class RemoteCodingApp {
     if (picker?.from === 'start') {
       const shortcut = this.environmentShortcuts().find(button => button.nativeElement.value === picker.shortcut);
       (shortcut ?? this.environmentChoice())?.nativeElement.focus();
-      return;
-    }
-    if (picker?.from === 'workspace') {
-      this.hostProjectButton()?.nativeElement.focus();
       return;
     }
     this.environmentInfo()?.nativeElement.querySelector('summary')?.focus();
@@ -967,10 +1084,30 @@ export class RemoteCodingApp {
     return true;
   }
 
-  private closeSearch(): void {
-    this.searchVisible.set(false);
-    this.searchQuery.set('');
-    this.searchButton()?.nativeElement.focus();
+  private restoreLastFolder(): void {
+    const key = this.folderPreferencesKey();
+    if (!key) {
+      this.restoredFolderScope = undefined;
+      return;
+    }
+    const projects = this.chat.projects();
+    if (!this.folderPreferencesReady() || this.chat.projectStatus() || this.chat.projectSwitching() || !projects.length)
+      return;
+    const current = this.chat.projectId();
+    const saved = this.recentFolders();
+    if (current) {
+      this.restoredFolderScope = key;
+      if (saved[0] !== current) {
+        void this.preferences
+          .update(key, hasPreferenceValue, value => folderRecents(value, current))
+          .catch(() => undefined);
+      }
+      return;
+    }
+    if (this.restoredFolderScope === key || !this.chat.canSwitchSession()) return;
+    this.restoredFolderScope = key;
+    const [latest] = saved;
+    if (latest && projects.some(folder => folder.id === latest)) untracked(() => this.chat.selectProject(latest));
   }
 
   private stopOverlayBinding(): void {
