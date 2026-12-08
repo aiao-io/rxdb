@@ -27,7 +27,7 @@ admin-template 的 `monitor.ts` 已交付可插拔上报器：报告先脱敏再
 
 - **包结构**：`packages/error-reporting`（发布名 `@aiao/error-reporting`），导出上报器工厂与脱敏规则；请求上下文只收方法与路径（查询串在生成报告时去掉）
 - **两种上报器**：控制台（结构化单行格式）与 HTTP 收集器（JSON POST，带超时）；投递失败只记一行、不带收集器地址，不抛回业务
-- **脱敏规则**：令牌、密钥、验证码、邀请令牌摘要、邮箱与查询串一律不出现；不猜测替换脱离上下文的裸字符串
+- **脱敏规则**：已标注字段（令牌、密钥、验证码、邀请令牌摘要、邮箱、查询串等）一律不出现；未标注的裸字符串不做猜测替换——包文档公开此边界，调用方不得把秘密写进错误消息、详情与堆栈
 - **运行时一致**：只用 fetch 与标准库（零依赖），Node 与 Deno 跑同一组用例
 - **发布纪律**：TSDoc 补齐、可发布构建、npm `@aiao` 作用域
 
@@ -56,6 +56,7 @@ admin-template 的 `monitor.ts` 已交付可插拔上报器：报告先脱敏再
 - 来源：admin-template 协作命令入口 `rxdb-admin-template/packages/collaboration/src/server/monitor.ts`。**该代码当前在 `admin-template` 分支，尚未合入 main**：抽包以该分支的已交付实现为准，开工前置是该代码合入 main（或抽包 PR 直接基于 `admin-template` 分支先行）
 - 控制台行格式的标签随包改名（如 `AIAO_ERROR`），不再沿用 admin-template 的 `ADMIN_ERROR` 前缀
 - 脱敏清单以负例用例为门禁，新增字段需同时补负例
+- 不做猜测替换是有意的边界（admin-template 现状口径）：任意裸串与普通标识无从区分；合同要求调用方不在错误文本里放秘密，包文档写明该约束与示例
 
 ## 实现文件
 
