@@ -155,38 +155,34 @@ test('首次保存、推送成功时安静更新同步状态，推送失败时�
   await expect(result(page)).toHaveCount(0);
 });
 
-test(
-  '首次拉取读取主干新版本时显示更新摘要',
-  bilingual,
-  async ({ page, browser, baseURL }) => {
-    // 绕过界面一键合并（mergedElsewhere）要求主干无需审核
-    const fixture = await roleFixture(page.request, 0, 'none');
-    const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
-    await login(page, fixture.accounts.editor);
-    await enterWorkbench(page);
-    await checkUpdates(page);
-    await expect(result(page)).toHaveCount(0);
-    // 停在分支上：主干版本只记落后数（常驻提示）
-    await createRecord(page, '资产分类', { 分类名: '本机的分类' });
-    await pushBranch(page);
-    await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, '他人一', insertCategory('他人一'));
-    await pullBranch(page);
-    // 落后说明在分支菜单里（D-28）
-    await expect((await openBranchMenu(page)).getByTestId('branch-behind')).toBeVisible();
-    await closeBranchMenu(page);
-    await expect(resultHint(page)).toHaveCount(0);
-    // 只读成员停在主干位置：主干新版本进了列表
-    await logout(page);
-    await login(page, fixture.accounts.viewer);
-    await enterWorkbench(page);
-    await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, '他人二', insertCategory('他人二'));
-    await pullBranch(page);
-    await expect(result(page)).toHaveAttribute('data-kind', 'success');
-    await expect(resultHint(page)).toHaveCount(0);
-    await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, '他人三', insertCategory('他人三'));
-    await pullBranch(page);
-    await expect(result(page)).toHaveAttribute('data-kind', 'success');
-    await expect(resultHint(page)).toHaveCount(0);
-    await admin.context.close();
-  }
-);
+test('首次拉取读取主干新版本时显示更新摘要', bilingual, async ({ page, browser, baseURL }) => {
+  // 绕过界面一键合并（mergedElsewhere）要求主干无需审核
+  const fixture = await roleFixture(page.request, 0, 'none');
+  const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await checkUpdates(page);
+  await expect(result(page)).toHaveCount(0);
+  // 停在分支上：主干版本只记落后数（常驻提示）
+  await createRecord(page, '资产分类', { 分类名: '本机的分类' });
+  await pushBranch(page);
+  await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, '他人一', insertCategory('他人一'));
+  await pullBranch(page);
+  // 落后说明在分支菜单里（D-28）
+  await expect((await openBranchMenu(page)).getByTestId('branch-behind')).toBeVisible();
+  await closeBranchMenu(page);
+  await expect(resultHint(page)).toHaveCount(0);
+  // 只读成员停在主干位置：主干新版本进了列表
+  await logout(page);
+  await login(page, fixture.accounts.viewer);
+  await enterWorkbench(page);
+  await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, '他人二', insertCategory('他人二'));
+  await pullBranch(page);
+  await expect(result(page)).toHaveAttribute('data-kind', 'success');
+  await expect(resultHint(page)).toHaveCount(0);
+  await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, '他人三', insertCategory('他人三'));
+  await pullBranch(page);
+  await expect(result(page)).toHaveAttribute('data-kind', 'success');
+  await expect(resultHint(page)).toHaveCount(0);
+  await admin.context.close();
+});

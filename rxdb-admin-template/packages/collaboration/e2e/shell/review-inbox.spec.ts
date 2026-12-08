@@ -109,7 +109,8 @@ const conclude = (request: Request, decision: 'approve' | 'request_changes') => 
 const group = (page: Page, key: 'review' | 'mine' | 'all') =>
   page.locator(`[data-testid="change-request-group"][data-group="${key}"]`);
 /** 当前分组列出的变更请求标题（「标题 · 状态」的标题部分），按列出的顺序。 */
-const listed = (page: Page) => page.locator('ul[data-group] > li > button');
+/** 列表里各行的标题链接（D-33）：文字是「标题 · 状态」。 */
+const listed = (page: Page) => page.locator('ul[data-group] > [data-testid="pull-row"] [data-testid="pull-row-title"]');
 /** 面板里某个筛选。 */
 const filter = (page: Page, key: 'all' | 'unread' | 'review') =>
   notificationPanel(page).locator(`[data-testid="notification-filter"][data-filter="${key}"]`);
@@ -313,23 +314,24 @@ test(
     await expect(group(page, 'mine')).toHaveAttribute('data-count', '1', live);
     await group(page, 'mine').click();
     await expect(listed(page)).toHaveText([`${mine.title} · ${t('待审核')}`]);
-    // 「全部」按时间倒序恰好 10 条，一键合并产生的 2 条标为已合并
+    // 「全部」恰好 10 条、按时间倒序（D-33：列表缺省只列打开的 7 条，已合并的在「已关闭」里），一键合并产生的 2 条标为已合并
     await expect(group(page, 'all')).toHaveAttribute('data-count', '10', live);
     await group(page, 'all').click();
-    await expect(listed(page)).toHaveCount(10);
-    const allTitles = (await listed(page).allTextContents()).map(text => text.split(' · ')[0]);
-    expect(allTitles).toEqual([
-      merged.title,
+    await expect(listed(page)).toHaveCount(7);
+    const titlesOf = async () => (await listed(page).allTextContents()).map(text => text.split(' · ')[0]);
+    expect(await titlesOf()).toEqual([
       mine.title,
       returned.title,
       approved.title,
       fresh[1]!.title,
       fresh[0]!.title,
       chosen.title,
-      manual.title,
-      mainTitle,
-      seedTitle
+      manual.title
     ]);
+    await page.locator('[data-testid="pulls-state"][data-state="closed"]').click();
+    await expect(page).toHaveURL(/\/pulls\?state=closed$/);
+    await expect(listed(page)).toHaveCount(3);
+    expect(await titlesOf()).toEqual([merged.title, mainTitle, seedTitle]);
     for (const title of [seedTitle, mainTitle, merged.title])
       await expect(listed(page).filter({ hasText: title })).toHaveText(`${title} · ${t('已合并')}`);
     // 铃铛的「待我审核」：同样 4 条，点一条到达它
@@ -891,7 +893,9 @@ test(
     // 位置只是提示：名单行上没有操作入口，我的分支里没有甲的分支
     await expect(presence(page).locator('a, button, input, select')).toHaveCount(0);
     expect(await branchMenuNames(page)).not.toContain('甲的已推送分支');
-    await expect(page.locator('.collaboration').getByRole('heading', { name: t('工作台'), exact: true })).toHaveCount(0);
+    await expect(page.locator('.collaboration').getByRole('heading', { name: t('工作台'), exact: true })).toHaveCount(
+      0
+    );
     await expect(page.locator('details[data-disclosure-key="presence"]')).toHaveCount(1);
     await expect(notificationBell(page)).toBeVisible();
     await expect(header).not.toHaveAttribute('data-compact', 'true');

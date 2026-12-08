@@ -21,6 +21,7 @@ import {
   mergedElsewhere,
   openBranch,
   openView,
+  prShown,
   pullBranch,
   pushBranch,
   pushedElsewhere,
@@ -44,7 +45,8 @@ import {
  * 底部 `branch-manage`；遮罩 `space-gate` 的 `data-reason="archived"`，动作 `space-gate-action` 的 `restore`、`continue`；需要处理
  * `attention-item` 的 `data-kind="branch-deleted"`。分支页照 GitHub 的 branches 页（2026-12-08）另有：页签 `branches-tab`（`data-tab` 取
  * `overview`、`mine`、`team`、`archived`、`all`，概览默认、各分区照旧全部列出）、搜索框 `branches-search`、主干一行 `branches-trunk`
- * （`branches-trunk-row`、`branches-trunk-switch`）、「新建分支」`branches-new`、名称胶囊里的复制按钮 `branch-row-copy`。
+ * （`branches-trunk-row`、`branches-trunk-switch`）、「新建分支」`branches-new`、名称胶囊里的复制按钮 `branch-row-copy`；变更请求一列的「新建变更请求」
+ * `branch-row-new-request`（`data-mode` 取 `submit`、`request-merge`，D-33）。
  * 查看改动：Angular 宿主走分支改动页（地址带 `branch`），React 与 Vue 在分支页上打开只读面板 `branch-changes-panel`（地址不变）。
  */
 
@@ -61,11 +63,9 @@ const gate = (page: Page) => page.getByTestId('space-gate');
 const attentionItem = (page: Page, kind: string) => page.locator(`[data-testid="attention-item"][data-kind="${kind}"]`);
 /** 属性里含有这段文字（停用原因写在同步按钮的悬停提示里）。 */
 const containing = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-/** 变更请求页眉那一行里的「来源分支：名称」（行尾，名称是用户内容）。 */
-const sourceBranch = (page: Page, name: string) => {
-  const full = t('{v0} 发起 · 修订 {v1} · 目标：{v2} · 来源分支：{v3}', { v0: '@@', v1: '@@', v2: '@@', v3: name });
-  return page.getByText(new RegExp(`${containing(full.slice(full.lastIndexOf('@@') + 2)).source}$`));
-};
+/** 变更请求页头那一行（「〈发起人〉请求把〈分支〉合并进主干」，D-33）里的来源分支：分支名是胶囊、用户内容。 */
+const sourceBranch = (page: Page, name: string) =>
+  page.getByTestId('pr-state-line').locator('[data-user-content]', { hasText: new RegExp(`^${name}$`) });
 /** 命令入口的请求（断言「不发云端请求」用）。 */
 const commandRequests = (page: Page) => {
   const sent: string[] = [];
@@ -946,5 +946,55 @@ test(
     await openView(page, '我的修改');
     await expect(page.locator('[data-testid="attention-item"][data-kind="branch-deleted"]')).toHaveCount(0);
     await device.close();
+  }
+);
+
+test(
+  '分支页「变更请求」一列新建变更请求（ADMIN-US-277 AC#4，照 GitHub 的 New pull request）：我名下已推送、没有进行中变更请求的分支有「新建变更请求」，仅在此设备与同事的分支没有；点开是送审对话框（无需审核时请求合并），确认后进入新的变更请求，回到分支页那一列是它的状态；离线时保留、停用并读出需要联网',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const fixture = await roleFixture(page.request, 0, 'none');
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    // 同事已推送的分支（审核者没有编辑权，用合并者）
+    const peer = await accountContext(browser, baseURL, fixture.accounts.merger);
+    await pushedElsewhere(peer.page, fixture, fixture.accounts.merger.id, '同事的', insertCategory('同事的分类'));
+    // 我的：C、B 已推送，A 仅在此设备（当前所在）
+    for (const name of ['C', 'B']) {
+      await createTask(page, name);
+      await createRecord(page, '资产分类', { 分类名: `${name} 的修改` });
+      await pushBranch(page);
+    }
+    await createTask(page, 'A');
+    await openBranches(page);
+    const entry = (name: string) => actionOf(rowOf(page, name), 'new-request');
+    for (const name of ['B', 'C']) {
+      await expect(entry(name)).toHaveText(t('新建变更请求'));
+      await expect(entry(name)).toHaveAttribute('data-mode', 'request-merge');
+    }
+    await expect(entry('A')).toHaveCount(0);
+    await expect(page.getByTestId('branches-team').getByTestId('branch-row-new-request')).toHaveCount(0);
+    // 点开就是送审对话框（无需审核：请求合并），标题预填分支名；确认后进入新的变更请求
+    await entry('B').click();
+    const dialog = page.getByTestId('submit-dialog');
+    await expect(dialog).toHaveAttribute('data-mode', 'request-merge');
+    await expect(dialog.getByTestId('submit-dialog-title')).toHaveValue('B');
+    await dialog.getByTestId('submit-dialog-confirm').click();
+    await expect(page).toHaveURL(/\/pull\/[^/?]+$/, { timeout: 80_000 });
+    await expect(prShown(page, 'B', t('待审核'))).toBeVisible();
+    // 回到分支页：B 那一列是这条变更请求的状态，没有「新建变更请求」
+    await openBranches(page);
+    await expect(actionOf(rowOf(page, 'B'), 'request')).toHaveAttribute('data-request-status', 'review');
+    await expect(entry('B')).toHaveCount(0);
+    // 离线：C 的「新建变更请求」保留、停用并读出需要联网，点了不打开对话框
+    await whileOffline(page, async () => {
+      await expect(entry('C')).toHaveAttribute('aria-disabled', 'true');
+      await expect(entry('C')).toHaveAttribute('aria-description', t('需要联网：恢复联网后可用'));
+      await entry('C').click({ force: true });
+      await expect(page.getByTestId('submit-dialog')).toHaveCount(0);
+    });
+    await peer.context.close();
   }
 );

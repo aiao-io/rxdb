@@ -305,12 +305,12 @@ test('放弃本机修改并跟上：确认框逐条列出将丢失的 3 条记�
 });
 
 /**
- * 在变更请求列表里打开某条分支的变更请求。列表项的名称是「分支名 · 状态」，按名称开头匹配：分支芯片的名称「分支：分支名 · …」
- * 同样含分支名，列表还没渲染出来时只按包含匹配会点到芯片。
+ * 在变更请求列表里打开某条分支的变更请求。列表里标题链接的名称是「标题 · 状态」（D-33），按名称开头匹配：分支芯片的名称「分支：分支名 · …」
+ * 同样含分支名，按链接找不会点到芯片。
  */
 async function openPrOf(page: Page, branch: string) {
   await page
-    .getByRole('button', { name: new RegExp(`^${branch} · `) })
+    .getByRole('link', { name: new RegExp(`^${branch} · `) })
     .first()
     .click();
 }

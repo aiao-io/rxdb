@@ -50,6 +50,7 @@ import {
   openView,
   presence,
   presenceOf,
+  prShown,
   pullBranch,
   pushBranch,
   pushRound,
@@ -128,7 +129,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await fillSettled(submitDialog.getByTestId('submit-dialog-description'), '整单采购与安装');
   await submitDialog.getByTestId('submit-dialog-confirm').click();
   // 送审命令在对话框关闭之后发出（服务端在同一事务里生成合并预览）：与 createPr() 一样放宽等结果的时间
-  await expect(page.getByRole('button', { name: '采购电脑 · 待审核', exact: true })).toBeVisible({ timeout: 80_000 });
+  await expect(prShown(page, '采购电脑', '待审核')).toBeVisible({ timeout: 80_000 });
   await expect(page.getByText('整单采购与安装', { exact: true })).toBeVisible();
   // 送审之后分支菜单里的主动作变为「查看变更请求」
   await branchChip(page).click();
@@ -210,7 +211,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expect(reviewPage.getByRole('button', { name: '重新打开讨论', exact: true })).toBeVisible();
   await checkUpdates(page);
   await page.getByTestId('pr-merge').click();
-  await expect(page.getByRole('button', { name: '采购电脑 · 已合并', exact: true })).toBeVisible();
+  await expect(prShown(page, '采购电脑', '已合并')).toBeVisible();
   // 主干上的内容：主干只读表随 ADMIN-US-238 下线，经只读读取函数核对
   const main = await mainRecords(page, fixture, fixture);
   expect(main).toContain('工作站');
@@ -232,7 +233,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expectUnpushed(page);
   await pushBranch(page);
   await createPr(page);
-  await expect(page.getByRole('button', { name: '复核 · 待审核', exact: true })).toBeVisible();
+  await expect(prShown(page, '复核', '待审核')).toBeVisible();
   // 送审时服务端已生成合并预览（ADMIN-US-262 步骤一），不再手动生成；还没有批准：合并入口停用、保留焦点并写明原因
   // （ADMIN-US-263 AC#2），不再点了才由服务端拒绝
   await expect(page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
@@ -244,7 +245,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expect(reviewPage.getByText('审核：已满足（已有 1 人）', { exact: true })).toBeVisible();
   await checkUpdates(page);
   await page.getByTestId('pr-merge').click();
-  await expect(page.getByRole('button', { name: '复核 · 已合并', exact: true })).toBeVisible();
+  await expect(prShown(page, '复核', '已合并')).toBeVisible();
   const finalHistory = await state(page, fixture);
   await landed(page, finalHistory.head);
   const otherHistory = await state(reviewPage, fixture);
@@ -299,7 +300,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expectUnpushed(page);
   await pushBranch(page);
   await createPr(page);
-  await expect(page.getByRole('button', { name: '级联删除预览 · 待审核', exact: true })).toBeVisible();
+  await expect(prShown(page, '级联删除预览', '待审核')).toBeVisible();
   await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
   await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
   // 停留在变更请求页期间主干保护多了一个修订（ADMIN-US-262 步骤三）：预览待刷新，页面只标出待刷新并给出「刷新合并预览」，
@@ -562,7 +563,7 @@ test('跨设备分叉另存为新分支后原分支跟上云端，两边的版�
   await expect(branchChip(page)).toContainText('分支：保留设备甲');
   await expectList(page, '资产分类', 'name', ['设备甲版本']);
   await createPr(page);
-  await expect(page.getByRole('button', { name: '保留设备甲 · 待审核', exact: true })).toBeVisible();
+  await expect(prShown(page, '保留设备甲', '待审核')).toBeVisible();
   const forked = await state(page, fixture);
   const forkTask = forked.tasks.find(task => task.name === '保留设备甲')!;
   const originalTask = forked.tasks.find(task => task.name === '双设备任务')!;
@@ -592,7 +593,7 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   await expectUnpushed(page);
   await pushBranch(page);
   await createPr(page);
-  await expect(page.getByRole('button', { name: '分级采购 · 待审核', exact: true })).toBeVisible();
+  await expect(prShown(page, '分级采购', '待审核')).toBeVisible();
   // 送审时服务端已生成合并预览（ADMIN-US-262 步骤一），不再手动生成
   await expect(page.getByText('财务复核：已有 0 人，还差 1 人', { exact: true })).toBeVisible();
   const context = await browser.newContext({ baseURL });
@@ -668,7 +669,7 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
     )
     .toContain(fixture.reviewer.email);
   await page.getByTestId('pr-merge').click();
-  await expect(page.getByRole('button', { name: '分级采购 · 已合并', exact: true })).toBeVisible();
+  await expect(prShown(page, '分级采购', '已合并')).toBeVisible();
   await secondContext.close();
   await context.close();
 });
@@ -1040,7 +1041,7 @@ test('Broadcast 驱动刷新：他人的变更请求、成员、讨论与通知�
   await expect(page.locator('.collaboration').getByRole('heading', { name: '变更请求', exact: true })).toBeVisible();
   // 页面打开之后才经命令入口建出的 PR：失效通知（prs 类别）到达即重读团队页
   await preparePr(page, fixture, 'live');
-  await expect(page.getByRole('button', { name: 'live · 待审核', exact: true })).toBeVisible();
+  await expect(prShown(page, 'live', '待审核')).toBeVisible();
   const context = await browser.newContext({ baseURL });
   const other = await context.newPage();
   await login(other, fixture.reviewer);
@@ -1331,7 +1332,8 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
     await pushBranch(page);
     await mergeToMain(page);
     await openView(page, '变更请求');
-    await expect(page.getByRole('button', { name: `${title} · 已合并`, exact: true })).toBeVisible();
+    await page.locator('[data-testid="pulls-state"][data-state="closed"]').click();
+    await expect(prShown(page, title, '已合并')).toBeVisible();
   };
   await createTask(page, '第一版');
   await createRecord(page, '资产分类', { 分类名: '第一版名称' });
@@ -1369,7 +1371,7 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
     authorId: fixture.admin.id
   });
   await createPr(page);
-  await expect(page.getByRole('button', { name: /^恢复到 合并：第一版.* · 待审核$/ })).toBeVisible();
+  await expect(prShown(page, /^恢复到 合并：第一版/, '待审核')).toBeVisible();
   // 送审时服务端已生成合并预览（ADMIN-US-262 步骤一），不再手动生成
   await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
   await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
@@ -1386,7 +1388,7 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   await expect(reviewer.getByText('审核：已满足（已有 1 人）', { exact: true })).toBeVisible();
   await checkUpdates(page);
   await page.getByTestId('pr-merge').click();
-  await expect(page.getByRole('button', { name: /^恢复到 合并：第一版.* · 已合并$/ })).toBeVisible();
+  await expect(prShown(page, /^恢复到 合并：第一版/, '已合并')).toBeVisible();
   const merged = await state(page, fixture);
   const main = await mainRecords(page, fixture, fixture);
   expect(main).toContain('第一版名称');

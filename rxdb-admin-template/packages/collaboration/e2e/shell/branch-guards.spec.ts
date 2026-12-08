@@ -17,6 +17,7 @@ import {
   openBranch,
   openBranchMenu,
   openPr,
+  prShown,
   pushBranch,
   t,
   unsavedInput
@@ -84,9 +85,7 @@ test(
     await createRecord(page, '资产分类', { 分类名: '已推送的' });
     await pushBranch(page);
     await createPr(page);
-    await expect(
-      page.getByTestId('space-page').getByRole('button', { name: `乙 · ${t('待审核')}`, exact: true })
-    ).toBeVisible();
+    await expect(prShown(page, '乙', t('待审核'))).toBeVisible();
     await createRecord(page, '资产分类', { 分类名: '未推送的' });
     await expectUnpushed(page, 1);
     // 合并者在另一个上下文里合并它
@@ -100,9 +99,7 @@ test(
     await expect(merger.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
     await merger.getByTestId('pr-merge').click();
     // 合并是一条服务端命令，完成后还要重读变更请求列表：机器忙时两者合计会超过默认的 5 秒
-    await expect(
-      merger.getByTestId('space-page').getByRole('button', { name: `乙 · ${t('已合并')}`, exact: true })
-    ).toBeVisible({ timeout: 30_000 });
+    await expect(prShown(merger, '乙', t('已合并'))).toBeVisible({ timeout: 30_000 });
     await context.close();
     const gate = page.getByTestId('space-gate');
     await expect(gate).toHaveAttribute('data-reason', 'merged', { timeout: 30_000 });

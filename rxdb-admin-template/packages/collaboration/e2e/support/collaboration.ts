@@ -301,6 +301,21 @@ export async function openPr(page: Page, name: string | RegExp) {
   await link.click();
   await expect(page).toHaveURL(/\/pull\/[^/?]+(\?|$)/);
 }
+/**
+ * 一条变更请求以某个状态出现在页面上（D-33：列表与详情分页，详情页上没有列表）：详情页头的标题与状态胶囊（`pr-header`、`pr-state`），
+ * 或列表里那一行（标题链接的可访问名称是「标题 · 状态」）。`status` 是界面上的状态词（经 `t()`）。
+ */
+export function prShown(page: Page, title: string | RegExp, status: string) {
+  const header = page
+    .getByTestId('pr-header')
+    .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+    .filter({ has: page.getByTestId('pr-state').filter({ hasText: status }) });
+  const name =
+    typeof title === 'string' ?
+      `${title} · ${status}`
+    : new RegExp(`${title.source} · ${status.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+  return header.or(page.getByRole('link', { name, exact: true }));
+}
 /** 变更请求详情的页签（D-33，GitHub 的 Conversation / Commits / Files changed）：点了等它成为当前页签、地址跟上。 */
 export async function openPrTab(page: Page, tab: 'conversation' | 'commits' | 'files') {
   await page.locator(`[data-testid="pr-tab"][data-tab="${tab}"]`).click();

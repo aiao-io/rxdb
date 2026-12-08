@@ -20,6 +20,7 @@ import {
   openBranch,
   openPr,
   openView,
+  prShown,
   pushBranch,
   pushRound,
   rows,
@@ -175,7 +176,7 @@ test(
     // 甲在变更请求页撤回 A：退回修改与讨论都留着
     await openPr(page, listed(a.title, '待审核'));
     await page.getByTestId('change-request-withdraw').click();
-    await expect(page.getByRole('button', { name: listed(a.title, '已关闭'), exact: true })).toBeVisible();
+    await expect(prShown(page, a.title, t('已关闭'))).toBeVisible();
     // 甲点「合并到主干」并确认：被拒，提示写明拦在 A 的退回修改与必须处理的讨论上；分支、主干与变更请求都不变
     const before = await spaceSnapshot(page, fixture, space);
     await confirmMergeToMain(page);
@@ -243,7 +244,7 @@ test(
     await expect(bing.getByTestId('pr-merge')).not.toHaveAttribute('aria-disabled', 'true', live);
     await expect(onA).toHaveCount(0);
     await bing.getByTestId('pr-merge').click();
-    await expect(bing.getByRole('button', { name: listed(b.title, '已合并'), exact: true })).toBeVisible(settled);
+    await expect(prShown(bing, b.title, t('已合并'))).toBeVisible(settled);
     const changeRequests = await rows<{ id: string; status: string }>(
       page,
       fixture,
@@ -394,7 +395,7 @@ test(
     await resolveDiscussion(page, a.title, '待审核');
     await expect(bing.getByTestId('pr-merge')).not.toHaveAttribute('aria-disabled', 'true', live);
     await bing.getByTestId('pr-merge').click();
-    await expect(bing.getByRole('button', { name: listed(c.title, '已合并'), exact: true })).toBeVisible(settled);
+    await expect(prShown(bing, c.title, t('已合并'))).toBeVisible(settled);
     const statuses = await rows<{ id: string; status: string }>(
       page,
       fixture,

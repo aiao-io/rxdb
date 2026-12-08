@@ -22,6 +22,7 @@ import {
   openBranch,
   openView,
   parsed,
+  prShown,
   pullBranch,
   pushBranch,
   pushedElsewhere,
@@ -240,11 +241,10 @@ test(
     const summary = historyRow(page, after.head);
     await expect(summary).toContainText(t('合并：{v0}', { v0: '调价' }), { timeout: 20_000 });
     await expect(summary).toContainText(t('{v0}：{v1}', { v0: t('合并人'), v1: merger.email }));
-    // 变更请求列表多出这一条已合并的
+    // 变更请求列表的「已关闭」里多出这一条已合并的（D-33：列表缺省只列打开的）
     await openView(page, '变更请求');
-    await expect(
-      page.getByTestId('space-page').getByRole('button', { name: `调价 · ${t('已合并')}`, exact: true })
-    ).toBeVisible();
+    await page.locator('[data-testid="pulls-state"][data-state="closed"]').click();
+    await expect(prShown(page, '调价', t('已合并'))).toBeVisible();
     // 另一账号的 ↓N 加 1
     await expect(pullable).toHaveText('2', { timeout: 30_000 });
     await viewerSide.context.close();
