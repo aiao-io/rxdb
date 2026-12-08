@@ -13,6 +13,9 @@ import {
   type WorktreeReviewKind
 } from './coding-worktree-review';
 
+const syncFailures = ['dirty', 'diverged', 'workspace_changed', 'upstream_changed', 'busy', 'unavailable'] as const;
+export type WorktreeSyncFailure = (typeof syncFailures)[number];
+
 interface RepositoryIdentity {
   readonly origin: string;
   readonly branch: string;
@@ -169,6 +172,11 @@ export class CodingSession {
   private overlayRequest?: ReturnType<typeof Promise.withResolvers<Record<string, unknown>>>;
   private gatewayOrigin: string | null = null;
   private hostTicketRequest?: ReturnType<typeof Promise.withResolvers<{ token: string; expiresAt: number }>>;
+  private worktreeSyncRequest?: {
+    id: string;
+    head: string;
+    response: ReturnType<typeof Promise.withResolvers<true | WorktreeSyncFailure>>;
+  };
   private readonly worktreeRequests = new Map<
     WorktreeReviewKind,
     { file?: { path: string; head: string }; id: string; response: ReturnType<typeof Promise.withResolvers<unknown>> }
@@ -190,6 +198,8 @@ export class CodingSession {
   readonly renaming = signal(false);
   readonly renamedTitles = signal<ReadonlyMap<string, string>>(new Map());
   readonly canReviewWorktree = signal(false);
+  readonly canSyncWorktree = signal(false);
+  readonly syncingWorktree = signal(false);
   readonly canBrowseWorktree = signal(false);
   readonly taskWorktree = signal(false);
   readonly canSyncOverlay = signal(false);
@@ -235,7 +245,7 @@ export class CodingSession {
   readonly moreSessions = signal(false);
   readonly moreMessages = signal(false);
   readonly canSwitchSession = computed(
-    () => !this.busy() && !this.loadingHistory() && !this.renaming() && this.environmentSwitch() !== 'connecting'
+    () => !this.busy() && !this.syncingWorktree() && !this.loadingHistory() && !this.renaming() && this.environmentSwitch() !== 'connecting'
   );
 
   readonly canNavigateBack = computed(
@@ -305,6 +315,27 @@ export class CodingSession {
 
   async worktreeDiff(path: string, head: string): Promise<WorktreeDiff> {
     return readWorktreeDiff(await this.requestWorktree('worktree_change', { path, head }));
+  }
+
+  async syncWorktree(repository: RepositoryIdentity, head: string): Promise<true | WorktreeSyncFailure> {
+    if (this.repository() !== repository) return 'workspace_changed';
+    if (!this.ready() || !this.canSyncWorktree() || !this.canSwitchSession()) return 'busy';
+    const request = { id: crypto.randomUUID(), head, response: Promise.withResolvers<true | WorktreeSyncFailure>() };
+    this.worktreeSyncRequest = request;
+    this.syncingWorktree.set(true);
+    const timeout = setTimeout(() => request.response.resolve('unavailable'), 50_000);
+    try {
+      this.send({ kind: 'worktree_sync', requestId: request.id, ...repository, head });
+      const result = await request.response.promise;
+      if (result === true && this.repository() === repository) this.repository.set({ ...repository, baseCommit: head });
+      return result;
+    } finally {
+      clearTimeout(timeout);
+      if (this.worktreeSyncRequest === request) {
+        this.worktreeSyncRequest = undefined;
+        this.syncingWorktree.set(false);
+      }
+    }
   }
 
   async worktreeFiles(): Promise<WorktreeFiles> {
@@ -542,7 +573,7 @@ export class CodingSession {
   }
 
   submit(text: string): void {
-    if (!this.ready() || this.busy() || this.renaming() || !text.trim() || text.length > CODING_PROMPT_LIMIT) return;
+    if (!this.ready() || this.busy() || this.syncingWorktree() || this.renaming() || !text.trim() || text.length > CODING_PROMPT_LIMIT) return;
     if (this.environmentSwitch() === 'connecting') return;
     if (this.selected() && (this.loadingHistory() || !this.selectedCanResume())) return;
     const resume = this.resumeTarget();
@@ -621,6 +652,10 @@ export class CodingSession {
     this.renamedTitles.set(new Map());
     for (const { response } of this.worktreeRequests.values()) response.reject(new Error('Working tree disconnected'));
     this.worktreeRequests.clear();
+    this.worktreeSyncRequest?.response.resolve('unavailable');
+    this.worktreeSyncRequest = undefined;
+    this.canSyncWorktree.set(false);
+    this.syncingWorktree.set(false);
     this.canReviewWorktree.set(false);
     this.canBrowseWorktree.set(false);
     this.overlayRequest?.reject(new Error('Overlay disconnected'));
@@ -793,6 +828,17 @@ export class CodingSession {
     });
   }
 
+  private receiveWorktreeSync(frame: Record<string, unknown>): void {
+    const request = this.worktreeSyncRequest;
+    if (!request || request.id !== frame['requestId']) return;
+    const data = frame['data'];
+    if (record(data) && data['head'] === request.head) {
+      request.response.resolve(true);
+      return;
+    }
+    request.response.resolve(syncFailures.find(reason => reason === frame['error']) ?? 'unavailable');
+  }
+
   private receiveWorktree(kind: WorktreeReviewKind, frame: Record<string, unknown>): void {
     const request = this.worktreeRequests.get(kind);
     if (!request || request.id !== frame['requestId']) return;
@@ -809,6 +855,7 @@ export class CodingSession {
     const kind = frame['kind'];
     if (kind === 'session_renamed') return this.receiveRename(frame);
     if (kind === 'session_search_results') return this.receiveSearch(frame);
+    if (kind === 'worktree_sync') return this.receiveWorktreeSync(frame);
     if (isWorktreeReviewKind(kind)) return this.receiveWorktree(kind, frame);
     if (kind === 'overlay_changes' || kind === 'overlay_content') return this.overlayRequest?.resolve(frame);
     if (kind === 'overlay_error') return this.overlayRequest?.reject(new Error('Overlay unavailable'));
@@ -845,6 +892,7 @@ export class CodingSession {
       this.canSyncOverlay.set(this.overlayAuthorized && frame['overlaySync'] === true);
       this.taskWorktree.set(frame['taskWorktree'] === true);
       this.canReviewWorktree.set(this.taskWorktree() && frame['worktreeReview'] === true);
+      this.canSyncWorktree.set(this.taskWorktree() && frame['worktreeSync'] === true);
       this.canBrowseWorktree.set(this.taskWorktree() && frame['worktreeFiles'] === true);
       this.canInspect.set((this.overlayAuthorized || this.taskWorktree()) && frame['repositoryInspection'] === true);
       if (!this.connectionId()) this.connectionId.set(crypto.randomUUID());

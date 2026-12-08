@@ -35,7 +35,7 @@ export class CodingChanges {
   constructor() {
     effect(() => {
       const connection = this.chat.canReviewWorktree() ? this.chat.connectionId() : null;
-      const idle = !this.chat.busy();
+      const idle = !this.chat.busy() && !this.chat.syncingWorktree();
       untracked(() => {
         if (this.connection !== connection) this.reset(connection);
         if (connection && idle) void this.refresh();

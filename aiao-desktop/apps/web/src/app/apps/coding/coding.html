@@ -705,6 +705,7 @@
                   [attr.aria-label]="i18n.t('apps.coding.send')"
                   [disabled]="
                     changingEnvironment() ||
+                    chat.syncingWorktree() ||
                     chat.renaming() ||
                     (chat.selected() !== null && (chat.loadingHistory() || !chat.selectedCanResume()))
                   "
@@ -794,7 +795,7 @@
           </section>
         }
         @if (chat.canInspect()) {
-          <button [disabled]="chat.repositoryStatus() === 'loading'" (click)="chat.inspectRepository()" type="button">
+          <button [disabled]="chat.repositoryStatus() === 'loading' || chat.syncingWorktree()" (click)="chat.inspectRepository()" type="button">
             {{ i18n.t('apps.coding.inspectRepository') }}
           </button>
           <div class="repo-body" aria-live="polite">
@@ -837,11 +838,39 @@
                     <button (click)="openCheckout(project.projectId)" type="button">
                       {{ i18n.t('apps.coding.openCheckout') }}
                     </button>
+                    @if (chat.taskWorktree()) {
+                      <button
+                        [disabled]="desktopImport() === 'running' || chat.syncingWorktree() || checkoutHeads().get(project.projectId)?.upstream === repository.baseCommit"
+                        (click)="pullHostProject(project.projectId)"
+                        type="button"
+                      >
+                        {{ i18n.t('apps.coding.pullHostProject') }}
+                      </button>
+                    }
+                    @if (chat.canSyncWorktree()) {
+                      @if (checkoutHeads().get(project.projectId)?.upstream; as upstream) {
+                        <button
+                          [disabled]="!chat.canSwitchSession() || desktopImport() === 'running' || upstream === repository.baseCommit"
+                          (click)="syncDesktopProject(project.projectId)"
+                          type="button"
+                        >
+                          {{ i18n.t('apps.coding.syncDesktopProject') }}
+                        </button>
+                      }
+                    }
                   </li>
                 } @empty {
                   <li>{{ i18n.t('apps.coding.noLocalRepository') }}</li>
                 }
               </ul>
+              @if (chat.syncingWorktree()) {
+                <p>{{ i18n.t('apps.coding.syncingDesktopProject') }}</p>
+              } @else if (worktreeSyncResult(); as result) {
+                <p>{{ i18n.t('apps.coding.syncResult.' + result) }}</p>
+              }
+              @if (desktopImport(); as result) {
+                <p>{{ i18n.t('apps.coding.desktopImport.' + result) }}</p>
+              }
               @if (!matchingProjects().length) {
                 <button (click)="openClone(repository.origin, repository.branch)" type="button">
                   {{ i18n.t('apps.coding.openClone') }}

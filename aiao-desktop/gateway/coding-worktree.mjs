@@ -5,6 +5,7 @@ import { dirname, isAbsolute, join } from 'node:path';
 import { worktreeCandidates } from './overlay-capture.mjs';
 import { readOverlayRepository, worktreeGit } from './overlay-repository.mjs';
 import { allowedFileName } from './workspace-path.mjs';
+import { fastForwardWorktree } from './worktree-sync.mjs';
 
 export const maxWorktreeBytes = 8192;
 export const worktreeTools = ['list_files', 'read_file', 'write_file'].map(name => `mcp__workspace__${name}`);
@@ -212,5 +213,20 @@ export async function codingWorktree(directory) {
     }
   }
 
-  return { selected, identity, list, read, review, write, changes, change, files, file };
+  let syncing = false;
+  async function sync(frame, signal) {
+    if (syncing) throw new Error('busy');
+    syncing = true;
+    try {
+      return await fastForwardWorktree({
+        identity,
+        git: worktreeGit(root, false, { signal }),
+        fetchBranch: worktreeGit(root, false, { signal, fetch: true })
+      }, frame);
+    } finally {
+      syncing = false;
+    }
+  }
+
+  return { selected, identity, list, read, review, write, changes, change, files, file, sync };
 }

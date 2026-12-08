@@ -31,7 +31,7 @@ import { checkoutVersionKey, type CheckoutVersion } from './coding-file-checkout
 import { fileMentionAt, matchingFileMentions, replaceFileMention, type FileMention } from './coding-file-mention';
 import { CodingFiles } from './coding-files';
 import { CodingReplyText } from './coding-reply-text';
-import { CODING_PROMPT_LIMIT, CODING_SESSION } from './coding-session';
+import { CODING_PROMPT_LIMIT, CODING_SESSION, type WorktreeSyncFailure } from './coding-session';
 import { CodingSessionTitle } from './coding-session-title';
 import { CodingTranscriptActivity } from './coding-transcript-activity';
 import { committedOverlayVersions } from './overlay-cleanup';
@@ -103,6 +103,8 @@ export class RemoteCodingApp {
   protected readonly checkoutReadError = signal(false);
   protected readonly checkoutHeads = signal<ReadonlyMap<string, CheckoutVersion | null>>(new Map());
   protected readonly checkoutVersionKey = checkoutVersionKey;
+  protected readonly worktreeSyncResult = signal<'done' | WorktreeSyncFailure | null>(null);
+  protected readonly desktopImport = signal<'running' | 'done' | 'not_published' | 'unavailable' | null>(null);
   protected readonly syncing = signal(false);
   protected readonly overlayError = signal(false);
   protected readonly overlayRows = computed(() =>
@@ -114,7 +116,7 @@ export class RemoteCodingApp {
   protected readonly selectedTarget = linkedSignal(() => this.chat.targetId() ?? '');
   protected readonly changingEnvironment = computed(() => this.environmentPicker() !== null);
   protected readonly composerAvailable = computed(
-    () => this.chat.ready() && !this.chat.busy() && !this.changingEnvironment()
+    () => this.chat.ready() && !this.chat.busy() && !this.chat.syncingWorktree() && !this.changingEnvironment()
   );
   protected readonly promptLimit = CODING_PROMPT_LIMIT;
   protected readonly mention = signal<FileMention | null>(null);
@@ -291,6 +293,8 @@ export class RemoteCodingApp {
     });
     effect(() => {
       const connectionId = this.chat.connectionId();
+      this.worktreeSyncResult.set(null);
+      this.desktopImport.set(null);
       if (this.overlayBinding && this.overlayBinding.connectionId !== connectionId) this.stopOverlayBinding();
     });
     effect(() => {
@@ -363,6 +367,43 @@ export class RemoteCodingApp {
   protected openFileCheckout(): void {
     const [project, other] = this.matchingProjects();
     if (project && !other) this.openCheckout(project.projectId);
+  }
+
+  protected async syncDesktopProject(projectId: string): Promise<void> {
+    const repository = this.chat.repository();
+    const checkout = this.checkoutHeads().get(projectId);
+    if (!repository || !checkout?.upstream || !this.matchingProjects().some(project => project.projectId === projectId)) return;
+    this.worktreeSyncResult.set(null);
+    const connection = this.chat.connectionId();
+    const result = await this.chat.syncWorktree(repository, checkout.upstream);
+    if (this.chat.connectionId() === connection) this.worktreeSyncResult.set(result === true ? 'done' : result);
+  }
+
+  protected async pullHostProject(projectId: string): Promise<void> {
+    const repository = this.chat.repository();
+    if (!repository || this.desktopImport() === 'running') return;
+    const project = this.matchingProjects().find(item => item.projectId === projectId);
+    if (!project?.owner || !project.repo) return;
+    const connection = this.chat.connectionId();
+    this.desktopImport.set('running');
+    try {
+      const { GithubWorkspace } = await import('../../services/github-workspace');
+      const workspace = this.services.get(GithubWorkspace);
+      const data = await workspace.connection.remote.open(project.owner, project.repo, repository.branch);
+      if (connection !== this.chat.connectionId()) return;
+      if (this.chat.repository() !== repository) {
+        this.desktopImport.set('unavailable');
+        return;
+      }
+      if (data.record.remoteHead !== repository.baseCommit) {
+        this.desktopImport.set('not_published');
+        return;
+      }
+      await workspace.pull(projectId, data);
+      if (connection === this.chat.connectionId()) this.desktopImport.set('done');
+    } catch {
+      if (connection === this.chat.connectionId()) this.desktopImport.set('unavailable');
+    }
   }
 
   protected openLocalFile(path: string): void {

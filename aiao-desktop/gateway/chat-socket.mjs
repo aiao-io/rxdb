@@ -133,6 +133,7 @@ function connect(socket, authorize, config, writer, terminal) {
         kind: 'ready',
         ...(!config.codingDisabled && { sessionRename: true, sessionSearch: true, sessionHistoryTail: true }),
         ...(config.capture && { overlaySync: true }),
+        ...(config.worktree?.sync && { worktreeSync: true }),
         ...(config.worktree && { taskWorktree: true, worktreeReview: true, worktreeFiles: true }),
         ...(config.readRepository && { repositoryInspection: true }),
         ...(config.historyRetained && { historyRetained: true }),

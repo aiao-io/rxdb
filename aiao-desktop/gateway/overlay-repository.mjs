@@ -7,7 +7,7 @@ const run = promisify(execFile);
 const github =
   /^(?:https:\/\/github\.com\/|ssh:\/\/git@github\.com\/|git@github\.com:)([a-z\d-]+)\/([a-z\d_.-]+)\/?$/iu;
 
-export function worktreeGit(directory, raw = false) {
+export function worktreeGit(directory, raw = false, { signal, fetch = false } = {}) {
   if (!isAbsolute(directory)) throw new Error('Select an absolute Git worktree directory');
   return async (...args) => {
     try {
@@ -21,23 +21,26 @@ export function worktreeGit(directory, raw = false) {
           directory,
           '-c',
           'core.fsmonitor=false',
+          ...(fetch ? ['-c', 'protocol.allow=never', '-c', 'protocol.https.allow=always', '-c', 'http.followRedirects=false'] : []),
           ...args
         ],
         {
           cwd: directory,
-          timeout: 5000,
+          timeout: fetch ? 30_000 : 5000,
+          signal,
           maxBuffer: raw ? 16 * 1024 : 4 * 1024 * 1024,
           ...(raw && { encoding: 'buffer' }),
           env: {
             PATH: process.env.PATH,
             GIT_CONFIG_NOSYSTEM: '1',
-            GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null'
+            ...(fetch ? { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE, GIT_TERMINAL_PROMPT: '0' }
+              : { GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null' })
           }
         }
       );
       return raw ? stdout : stdout.replace(/\r?\n$/u, '');
     } catch (error) {
-      if (error.code === 1) return null;
+      if (!fetch && error.code === 1) return null;
       throw new Error('Could not read the selected Git worktree', { cause: error });
     }
   };

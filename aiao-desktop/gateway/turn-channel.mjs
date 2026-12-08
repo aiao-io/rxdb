@@ -24,6 +24,7 @@ export function turnChannel({ cwd, env, worktree, readRepository, capture, mintH
   let question;
   let closedQuestion;
   let running;
+  let syncingWorktree;
 
   function ask(questions, signal, file) {
     if (signal.aborted || question) return Promise.resolve(null);
@@ -221,6 +222,19 @@ export function turnChannel({ cwd, env, worktree, readRepository, capture, mintH
     }
   }
 
+  function syncWorktree(frame) {
+    const { requestId } = frame;
+    if (typeof requestId !== 'string' || !/^[a-f\d-]{36}$/u.test(requestId)) return;
+    const reply = result => send({ kind: 'worktree_sync', requestId, ...result });
+    if (!worktree?.sync) return reply({ error: 'unavailable' });
+    if (active || syncingWorktree) return reply({ error: 'busy' });
+    const reasons = ['dirty', 'diverged', 'workspace_changed', 'upstream_changed', 'busy'];
+    syncingWorktree = worktree.sync(frame, worktreeReads.signal).then(
+      data => reply({ data }),
+      error => reply({ error: reasons.includes(error.message) ? error.message : 'unavailable' })
+    ).finally(() => { syncingWorktree = undefined; });
+  }
+
   function command(frame) {
     if (['overlay_pull', 'overlay_read', 'overlay_ack'].includes(frame.kind)) return overlay(frame);
     if (frame.kind === 'host_ticket') {
@@ -228,12 +242,16 @@ export function turnChannel({ cwd, env, worktree, readRepository, capture, mintH
       return ticket ? send({ kind: 'host_ticket', ...ticket }) : send({ kind: 'host_ticket', error: 'unavailable' });
     }
     if (frame.kind === 'repository') return repository();
+    if (frame.kind === 'worktree_sync') return syncWorktree(frame);
     const method = worktreeCommands.get(frame.kind);
     if (method) return worktreeReview(frame, method);
     if (frame.kind === 'session_rename') return rename(frame);
     if (frame.kind === 'session_search') return searchSessions(frame);
     if (frame.kind === 'sessions' || frame.kind === 'messages') return history(frame);
-    if (frame.kind === 'prompt') return prompt(frame.text, frame.resume);
+    if (frame.kind === 'prompt') {
+      if (syncingWorktree) return send({ kind: 'error', reason: 'turn_active' });
+      return prompt(frame.text, frame.resume);
+    }
     if (
       frame.kind === 'answer' &&
       closedQuestion &&
@@ -257,7 +275,7 @@ export function turnChannel({ cwd, env, worktree, readRepository, capture, mintH
     cancel: () => {
       worktreeReads.abort(disconnected);
       active?.controller.abort(disconnected);
-      return running;
+      return syncingWorktree ? Promise.all([running, syncingWorktree]) : running;
     }
   };
 }

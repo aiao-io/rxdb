@@ -31,6 +31,7 @@ const changes = (head: string, ...paths: string[]): WorktreeChanges => ({
 async function render() {
   const chat = {
     busy: signal(false),
+    syncingWorktree: signal(false),
     canReviewWorktree: signal(true),
     connectionId: signal('first'),
     worktreeChanges: vi.fn<() => Promise<WorktreeChanges>>().mockResolvedValue(changes(firstHead, path)),

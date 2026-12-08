@@ -65,7 +65,7 @@ export class CodingFiles {
     afterNextRender({ write: () => this.search().nativeElement.focus() });
     effect(() => {
       const connection = this.chat.canBrowseWorktree() ? this.chat.connectionId() : null;
-      const busy = this.chat.busy();
+      const busy = this.chat.busy() || this.chat.syncingWorktree();
       untracked(() => {
         const changed = this.connection !== connection;
         if (changed) this.reset(connection);

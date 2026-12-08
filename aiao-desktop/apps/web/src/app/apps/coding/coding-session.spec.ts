@@ -268,6 +268,26 @@ async function pairedSession() {
   return { session, socket };
 }
 
+it('真机同步发送当前仓库和所选提交，确认成功后才推进远端版本', async () => {
+  const { session, socket } = await pairedSession();
+  const repository = { origin: 'https://github.com/example/notebook', branch: 'task', baseCommit: 'a'.repeat(40) };
+  const head = 'b'.repeat(40);
+  socket.frame({ kind: 'ready', taskWorktree: true, repositoryInspection: true, worktreeSync: true });
+  session.inspectRepository();
+  socket.frame({ kind: 'repository', identity: repository });
+  const identity = session.repository()!;
+  const sync = session.syncWorktree(identity, head);
+  expect(session.canSwitchSession()).toBe(false);
+  expect(session.syncingWorktree()).toBe(true);
+  const request = JSON.parse(socket.send.mock.lastCall?.[0] ?? '{}');
+  expect(request).toMatchObject({ kind: 'worktree_sync', ...repository, head });
+  socket.frame({ kind: 'worktree_sync', requestId: request.requestId, data: { head } });
+  expect(await sync).toBe(true);
+  expect(session.repository()).toEqual({ ...repository, baseCommit: head });
+  expect(session.canSwitchSession()).toBe(true);
+  session.disconnect();
+});
+
 it('回环端口相同时保留本页对话，切换网关时清空旧对话', async () => {
   const { session, socket } = await pairedSession();
   session.submit('First gateway only');

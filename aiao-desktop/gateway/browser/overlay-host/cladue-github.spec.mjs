@@ -10,15 +10,6 @@ import { githubUpstream } from '../github-upstream.mjs';
 import { pairedOverlay } from '../paired-overlay.mjs';
 import { serveLocalVscode, VSCODE } from './workbench-artifact.mjs';
 
-async function pull(github) {
-  const sync = github.locator('[data-github-sync-action]');
-  await expect(sync).toHaveAttribute('data-github-sync-action', 'fetch');
-  await sync.click();
-  await expect(sync).toHaveAttribute('data-github-sync-action', 'pull');
-  await sync.click();
-  await expect(github.locator('[data-github-notice]')).toContainText('Pulled');
-}
-
 async function narrowDarkWindow(page, coding) {
   const { launch, win } = createHelpers(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -381,6 +372,12 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
 
   const remoteHead = await commit('edit.txt', 'Update task file');
   assert.notEqual((await upstream('rev-parse', `refs/heads/${taskBranch}`)).trim(), remoteHead);
+  await coding.getByRole('button', { name: 'Workspace', exact: true }).click();
+  const pullHost = coding.getByRole('button', { name: 'Pull host commit into this desktop project', exact: true });
+  await expect(workspacePanel.locator('.repo-identity code')).toHaveAttribute('title', remoteHead);
+  await pullHost.click();
+  await expect(workspacePanel.getByText('Push the checked-out host commit to GitHub before pulling it here.')).toBeVisible();
+  await coding.getByRole('button', { name: 'Changes', exact: true }).click();
   await publish();
   assert.equal((await upstream('rev-parse', `refs/heads/${taskBranch}`)).trim(), remoteHead);
   await changes.getByRole('button', { name: 'Refresh changes', exact: true }).click();
@@ -398,9 +395,12 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   await expect(versions.getByText('Preview uses the remote working tree. Aiao Code opens the local checkout.')).toBeVisible();
   await expect(versions.locator('code').first()).toHaveAttribute('title', remoteHead);
   await expect(versions.locator('code').last()).toHaveAttribute('title', remoteBase);
-  await versions.getByRole('button', { name: 'Open GitHub Desktop', exact: true }).click();
-  await pull(github);
-  await launch('cladue');
+  await coding.getByRole('button', { name: 'Workspace', exact: true }).click();
+  await pullHost.click();
+  await expect(workspacePanel.getByText('The desktop integrated the selected host commit.')).toBeVisible();
+  await filesButton.click();
+  await file.click();
+  await versions.locator('summary').click();
   await expect(versions.getByText('Remote commit integrated', { exact: true })).toBeVisible();
   await expect(versions.locator('code').last()).toHaveAttribute('title', remoteHead);
   await expect(versions.getByRole('button', { name: 'Open GitHub Desktop', exact: true })).toHaveCount(0);
