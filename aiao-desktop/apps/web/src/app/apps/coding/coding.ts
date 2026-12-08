@@ -815,14 +815,11 @@ export class RemoteCodingApp {
    * 配对表单里的 Escape：取消进行中的环境切换；目标下拉用 Escape 关闭后触发器仍持焦点，
    * @ui-sdk 会继续拦截它之外的下一次按压（click 在捕获阶段被吞掉），且关闭时会异步把焦点
    * 还给触发器——这里分几拍让触发器失焦，把异步抢回的焦点也释放掉。
+   * 非切换态不要 preventDefault：@ui-sdk 在文档级还有一条只在未 preventDefault 时执行的
+   * Escape 关闭路径，preventDefault 会让下拉关闭不彻底（焦点留在内容上、拦截不释放）。
    */
   protected escapeOnPairingForm(event: Event): void {
     if (this.changingEnvironment()) this.cancelEnvironmentChange(event);
-    else {
-      /* 原绑定 `changingEnvironment() && cancelEnvironmentChange($event)` 在非切换态求值为 false，
-         Angular 会代为 preventDefault：保留该语义，Escape 不外溢到退出全屏等默认行为。 */
-      event.preventDefault();
-    }
     const release = (): void => {
       const active = document.activeElement;
       if (active instanceof HTMLElement && active.classList.contains('coding-select-trigger')) active.blur();
