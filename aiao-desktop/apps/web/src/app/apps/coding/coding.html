@@ -77,6 +77,7 @@
       @if (chat.canReviewWorktree()) {
         <button
           class="icon-button"
+          #changesButton
           [attr.aria-expanded]="changesVisible()"
           [attr.aria-label]="i18n.t('apps.coding.changes')"
           [title]="i18n.t('apps.coding.changes')"
@@ -84,6 +85,20 @@
           type="button"
         >
           <svg appIcon="g-list"></svg>
+        </button>
+      }
+      @if (filesVisible() || changesVisible()) {
+        <button
+          class="icon-button inspector-size"
+          [attr.aria-label]="i18n.t(inspectorExpanded() ? 'apps.coding.restoreInspector' : 'apps.coding.expandInspector')"
+          [title]="i18n.t(inspectorExpanded() ? 'apps.coding.restoreInspector' : 'apps.coding.expandInspector')"
+          [disabled]="!!chat.pending()"
+          aria-controls="cladue-inspector"
+          (keydown.escape)="closeInspector($event)"
+          (click)="toggleInspectorSize()"
+          type="button"
+        >
+          <span aria-hidden="true">{{ inspectorExpanded() ? '⤡' : '⤢' }}</span>
         </button>
       }
       @if (chat.canInspect() || savedCheckouts().length) {
@@ -218,6 +233,7 @@
     class="workspace"
     [class.has-file-panel]="changesVisible() || filesVisible()"
     [class.has-repository]="hasSidePanel()"
+    [class.inspector-expanded]="inspectorExpanded() && (filesVisible() || changesVisible())"
   >
     <div class="session-view">
       @if (!sidebarVisible()) {
@@ -736,18 +752,22 @@
       }
     </div>
     @if (filesVisible()) {
-      <aside class="repository" (keydown.escape)="closeFiles($event)" tabindex="-1">
+      <aside class="repository" id="cladue-inspector" (keydown.escape)="closeInspector($event)" tabindex="-1">
         <app-coding-files
           [composerAvailable]="composerAvailable()"
           [localCheckoutAvailable]="matchingProjects().length === 1"
+          [checkoutVersion]="localFileCheckout()"
+          (checkoutRequested)="openFileCheckout()"
           (localFileRequested)="openLocalFile($event)"
           (referenceAdded)="addFileReference($event)"
         />
       </aside>
     } @else if (changesVisible()) {
-      <aside class="repository">
+      <aside class="repository" id="cladue-inspector" (keydown.escape)="closeInspector($event)" tabindex="-1">
         <app-coding-changes
           [localCheckoutAvailable]="matchingProjects().length === 1"
+          [checkoutVersion]="localFileCheckout()"
+          (checkoutRequested)="openFileCheckout()"
           (localFileRequested)="openLocalFile($event)"
         />
       </aside>
@@ -808,21 +828,10 @@
                               <code [title]="upstream">{{ upstream.slice(0, 8) }}</code>
                             </div>
                           }
-                          <p class="quiet">
-                            {{
-                              i18n.t(
-                                repository.baseCommit === checkout.head || repository.baseCommit === checkout.upstream ?
-                                  'apps.coding.commitIntegrated'
-                                : checkout.upstream ? 'apps.coding.commitDiffers'
-                                : 'apps.coding.commitUnverified'
-                              )
-                            }}
-                          </p>
-                        } @else if (checkoutHeads().has(project.projectId)) {
-                          <p class="quiet">{{ i18n.t('apps.coding.checkoutHeadUnavailable') }}</p>
-                        } @else {
-                          <p class="quiet">{{ i18n.t('apps.coding.checkoutHeadLoading') }}</p>
                         }
+                        <p class="quiet">
+                          {{ i18n.t(checkoutVersionKey(repository.baseCommit, checkoutHeads().get(project.projectId))) }}
+                        </p>
                       </div>
                     }
                     <button (click)="openCheckout(project.projectId)" type="button">

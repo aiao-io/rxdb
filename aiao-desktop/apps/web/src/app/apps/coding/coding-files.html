@@ -1,16 +1,28 @@
 <section [attr.aria-busy]="pending()" [attr.aria-label]="i18n.t('apps.coding.files')">
   <header>
     <h2>{{ i18n.t('apps.coding.files') }}</h2>
-    <button
-      class="refresh"
-      [attr.aria-disabled]="pending()"
-      [attr.aria-label]="i18n.t('apps.coding.refreshFiles')"
-      [title]="i18n.t('apps.coding.refreshFiles')"
-      (click)="refresh()"
-      type="button"
-    >
-      <svg appIcon="g-reload"></svg>
-    </button>
+    <div class="file-actions">
+      <button
+        class="refresh"
+        [attr.aria-label]="i18n.t('apps.coding.collapseFolders')"
+        [title]="i18n.t('apps.coding.collapseFolders')"
+        [disabled]="!!fileFilter() || !expanded().size"
+        (click)="collapseFolders()"
+        type="button"
+      >
+        <svg appIcon="g-chev-u"></svg>
+      </button>
+      <button
+        class="refresh"
+        [attr.aria-disabled]="pending()"
+        [attr.aria-label]="i18n.t('apps.coding.refreshFiles')"
+        [title]="i18n.t('apps.coding.refreshFiles')"
+        (click)="refresh()"
+        type="button"
+      >
+        <svg appIcon="g-reload"></svg>
+      </button>
+    </div>
   </header>
   <input
     #filter
@@ -18,6 +30,7 @@
     [placeholder]="i18n.t('apps.coding.findFile')"
     [value]="query()"
     (input)="query.set(filter.value)"
+    (keydown)="focusResult($event, -1)"
     type="search"
   />
   @if (error(); as issue) {
@@ -28,18 +41,29 @@
       <p>{{ i18n.t('apps.coding.filesLimit') }}</p>
     }
     <div class="file-pane">
-      <ul>
-        @for (path of paths(); track path) {
+      <ul [attr.aria-label]="i18n.t('apps.coding.projectFiles')" role="list">
+        @for (row of rows(); track row.path; let position = $index) {
           <li>
             <button
               class="path"
-              [attr.aria-disabled]="pending()"
-              [attr.aria-pressed]="selection()?.path === path"
-              [title]="path"
-              (click)="open(path, index.head)"
+              #fileButton
+              [style.--file-depth]="row.depth"
+              [attr.aria-label]="row.path"
+              [attr.aria-expanded]="row.folder ? expanded().has(row.path) : null"
+              [attr.aria-disabled]="row.folder ? null : pending()"
+              [attr.aria-pressed]="row.folder ? null : selection()?.path === row.path"
+              [title]="row.path"
+              (click)="row.folder ? toggleFolder(row.path) : open(row.path, index.head)"
+              (keydown)="focusResult($event, position)"
               type="button"
             >
-              <code>{{ path }}</code>
+              @if (row.folder) {
+                <svg [appIcon]="expanded().has(row.path) ? 'g-chev-d' : 'g-chev-r'"></svg>
+                <svg appIcon="g-folder-g"></svg>
+              } @else {
+                <svg class="file-icon" appIcon="g-docs"></svg>
+              }
+              <code>{{ row.name }}</code>
             </button>
           </li>
         } @empty {
@@ -56,7 +80,7 @@
               <button
                 class="refresh"
                 [attr.aria-label]="i18n.t('apps.coding.addFileReference')"
-                [disabled]="!composerAvailable() || referenceDraft() === null"
+                [disabled]="pending() || !composerAvailable() || referenceDraft() === null"
                 [title]="
                   i18n.t(referenceDraft() === null ? 'apps.coding.fileReferenceLimit' : 'apps.coding.addFileReference')
                 "
@@ -69,6 +93,7 @@
                 <button
                   class="refresh"
                   [attr.aria-label]="i18n.t('apps.coding.openLocalFile')"
+                  [disabled]="pending()"
                   [title]="i18n.t('apps.coding.openLocalFile')"
                   (click)="localFileRequested.emit(file.path)"
                   type="button"
@@ -77,6 +102,13 @@
                 </button>
               }
             </div>
+            @if (localCheckoutAvailable() && file.head; as head) {
+              <app-coding-file-checkout
+                [remoteHead]="head"
+                [local]="checkoutVersion()"
+                (checkoutRequested)="checkoutRequested.emit()"
+              />
+            }
             @if (file.content) {
               <pre>{{ file.content }}</pre>
             } @else {

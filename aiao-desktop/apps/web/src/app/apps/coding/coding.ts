@@ -27,6 +27,7 @@ import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { CodingChanges } from './coding-changes';
 import { CodingEditReview } from './coding-edit-review';
+import { checkoutVersionKey, type CheckoutVersion } from './coding-file-checkout';
 import { fileMentionAt, matchingFileMentions, replaceFileMention, type FileMention } from './coding-file-mention';
 import { CodingFiles } from './coding-files';
 import { CodingReplyText } from './coding-reply-text';
@@ -75,6 +76,7 @@ export class RemoteCodingApp {
   private readonly searchBox = viewChild<ElementRef<HTMLInputElement>>('searchBox');
   private readonly searchButton = viewChild<ElementRef<HTMLButtonElement>>('searchButton');
   private readonly filesButton = viewChild<ElementRef<HTMLButtonElement>>('filesButton');
+  private readonly changesButton = viewChild<ElementRef<HTMLButtonElement>>('changesButton');
   private readonly pairingForm = viewChild<ElementRef<HTMLFormElement>>('pairingForm');
   private readonly environmentInfo = viewChild<ElementRef<HTMLDetailsElement>>('environmentInfo');
   private readonly environmentChoice = viewChild<ElementRef<HTMLButtonElement>>('environmentChoice');
@@ -99,9 +101,8 @@ export class RemoteCodingApp {
   protected readonly preview = signal<{ scope: string; version: string; text: string } | null>(null);
   protected readonly savedCheckouts = signal<readonly SavedCheckout[]>([]);
   protected readonly checkoutReadError = signal(false);
-  protected readonly checkoutHeads = signal<ReadonlyMap<string, { head: string; upstream: string | null } | null>>(
-    new Map()
-  );
+  protected readonly checkoutHeads = signal<ReadonlyMap<string, CheckoutVersion | null>>(new Map());
+  protected readonly checkoutVersionKey = checkoutVersionKey;
   protected readonly syncing = signal(false);
   protected readonly overlayError = signal(false);
   protected readonly overlayRows = computed(() =>
@@ -132,6 +133,12 @@ export class RemoteCodingApp {
   });
   protected readonly sidebarVisible = signal(true);
   protected readonly sidePanel = signal<'workspace' | 'changes' | 'files' | null>('workspace');
+  protected readonly inspectorExpanded = linkedSignal(() => {
+    this.sidePanel();
+    this.chat.connectionId();
+    this.chat.pending();
+    return false;
+  });
   protected readonly repositoryVisible = computed(() => this.sidePanel() === 'workspace');
   protected readonly changesVisible = computed(() => this.chat.canReviewWorktree() && this.sidePanel() === 'changes');
   protected readonly filesVisible = computed(() => this.chat.canBrowseWorktree() && this.sidePanel() === 'files');
@@ -217,6 +224,11 @@ export class RemoteCodingApp {
     );
   });
 
+  protected readonly localFileCheckout = computed(() => {
+    const [project, other] = this.matchingProjects();
+    return project && !other ? this.checkoutHeads().get(project.projectId) : undefined;
+  });
+
   constructor() {
     effect(onCleanup => {
       const open = this.mentionOpen();
@@ -240,7 +252,7 @@ export class RemoteCodingApp {
       const repository = this.chat.repository();
       const projects = this.matchingProjects();
       this.checkoutHeads.set(new Map());
-      if (!repository || !this.chat.taskWorktree() || !this.repositoryVisible() || !projects.length) return;
+      if (!repository || !this.chat.taskWorktree() || !projects.length) return;
       const controller = new AbortController();
       onCleanup(() => controller.abort());
       void this.watchCheckoutHeads(
@@ -348,6 +360,11 @@ export class RemoteCodingApp {
     this.windows.open('github', { projectId });
   }
 
+  protected openFileCheckout(): void {
+    const [project, other] = this.matchingProjects();
+    if (project && !other) this.openCheckout(project.projectId);
+  }
+
   protected openLocalFile(path: string): void {
     const [project, other] = this.matchingProjects();
     if (!project || other) return;
@@ -452,6 +469,7 @@ export class RemoteCodingApp {
 
   protected newSession(): void {
     if (!this.chat.newSession()) return;
+    this.inspectorExpanded.set(false);
     this.mention.set(null);
     this.historyPrepend = null;
     this.following = true;
@@ -468,15 +486,32 @@ export class RemoteCodingApp {
     this.mention.set(null);
     this.chat.setDraft(draft);
     message.value = draft;
-    message.focus();
-    message.setSelectionRange(draft.length, draft.length);
+    const focus = () => {
+      message.focus();
+      message.setSelectionRange(draft.length, draft.length);
+    };
+    if (this.inspectorExpanded()) {
+      this.inspectorExpanded.set(false);
+      afterNextRender(focus, { injector: this.injector });
+    } else focus();
   }
 
-  protected closeFiles(event: Event): void {
+  protected toggleInspectorSize(): void {
+    if (this.chat.pending()) return;
+    this.inspectorExpanded.update(expanded => !expanded);
+  }
+
+  protected closeInspector(event: Event): void {
+    if (event instanceof KeyboardEvent && event.isComposing) return;
     event.preventDefault();
     event.stopPropagation();
+    if (this.inspectorExpanded()) {
+      this.inspectorExpanded.set(false);
+      return;
+    }
+    const button = this.filesVisible() ? this.filesButton() : this.changesButton();
     this.sidePanel.set(null);
-    this.filesButton()?.nativeElement.focus();
+    button?.nativeElement.focus();
   }
 
   protected toggleRepository(): void {
@@ -659,6 +694,7 @@ export class RemoteCodingApp {
   }
 
   private prepareSessionView(): void {
+    this.inspectorExpanded.set(false);
     this.mention.set(null);
     this.historyPrepend = null;
     this.following = this.chat.canReadLatestHistory();

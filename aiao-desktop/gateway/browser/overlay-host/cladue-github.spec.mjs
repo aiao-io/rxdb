@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { expect } from 'playwright/test';
@@ -93,6 +93,7 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   const newText = 'Reviewed by the operator\n';
   const draft = 'Update the task file.';
   const prompt = `${draft} @edit.txt`;
+  const continueToApproval = Promise.withResolvers();
   const replyChunks = [
     '## Updated\n\n- Edited `edit.txt`\n\n```',
     'text\nReviewed by the operator\n```\n\n[Details](https://example.invalid/docs)',
@@ -106,13 +107,10 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
     }
     if (results.length === 1) {
       const version = JSON.stringify(results[0]).match(/[a-f0-9]{64}/u)?.[0];
-      return toolReply(
-        body,
-        res,
-        'mcp__workspace__write_file',
-        { name: 'edit.txt', version, content: proposed },
-        'toolu_write'
+      void continueToApproval.promise.then(() =>
+        toolReply(body, res, 'mcp__workspace__write_file', { name: 'edit.txt', version, content: proposed }, 'toolu_write')
       );
+      return;
     }
     textReply(body, res, true, false, replyChunks);
   });
@@ -148,6 +146,11 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
     return (await git('rev-parse', 'HEAD')).stdout.trim();
   };
   await writeFile(join(root, 'README.md'), '# Overlay Local\n');
+  await mkdir(join(root, 'src', 'lib'), { recursive: true });
+  await mkdir(join(root, 'docs'));
+  await writeFile(join(root, 'src', 'lib', 'guide.md'), 'Source guide\n');
+  await writeFile(join(root, 'docs', 'guide.md'), 'Project guide\n');
+  await git('add', 'src', 'docs');
   const remoteBase = await commit('README.md', 'Shared starting point');
   await publish();
   const github = win('github');
@@ -186,6 +189,7 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   await narrowDarkWindow(page, coding);
   const composer = coding.getByRole('textbox', { name: 'Message' });
   const filesButton = coding.getByRole('button', { name: 'Files', exact: true });
+  const expandInspector = coding.getByRole('button', { name: 'Expand inspection panel', exact: true });
   const files = coding.getByRole('region', { name: 'Files', exact: true });
   const file = files.getByRole('button', { name: 'edit.txt' });
   await composer.fill('a'.repeat(8192));
@@ -194,6 +198,8 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   const addReference = files.getByRole('button', { name: 'Add file reference', exact: true });
   await expect(addReference).toBeDisabled({ timeout: 5_000 });
   await composer.fill(draft);
+  await expandInspector.click();
+  await expect(composer).toBeHidden();
   await addReference.press('Enter');
   await expect(composer).toBeFocused();
   await expect(composer).toHaveValue(`${prompt} `);
@@ -229,7 +235,23 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   await expect(matches).toHaveCount(0);
   await expect(composer).toHaveValue(`${prompt} `);
   assert.equal(fixture.requests.length, 0);
+  await filesButton.click();
+  await file.click();
+  const editPreview = files.getByRole('region', { name: 'edit.txt', exact: true });
+  await expect(editPreview.locator('pre')).toHaveText('original');
+  await expect(expandInspector).toBeVisible();
+  await expandInspector.click();
+  await expect(composer).toBeHidden();
+  await expect(editPreview.locator('pre')).toHaveText('original');
+  await file.press('Escape');
+  await expect(composer).toBeVisible();
+  await expect(file).toHaveAttribute('aria-pressed', 'true');
   await composer.press('Enter');
+  await expandInspector.click();
+  await expect(composer).toBeHidden();
+  continueToApproval.resolve();
+  await expect(composer).toBeVisible();
+  await expect(expandInspector).toBeDisabled();
   await expect(coding.getByRole('textbox', { name: 'File name', exact: true })).toHaveValue('edit.txt');
   assert.equal(await readFile(join(root, 'edit.txt'), 'utf8'), 'original');
   const diff = coding.getByRole('region', { name: 'Proposed changes' });
@@ -255,6 +277,9 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   assert.equal(await readFile(join(root, 'edit.txt'), 'utf8'), newText);
   assert.match((await git('diff', '--', 'edit.txt')).stdout, /^\+Reviewed by the operator/mu);
   await expect(coding.locator('[data-usage]')).toBeVisible();
+  await expect(editPreview.locator('pre')).toHaveText(newText);
+  await expect(file).toHaveAttribute('aria-pressed', 'true');
+  await filesButton.click();
   const session = coding.getByRole('button', { name: prompt, exact: true });
   await expect(session).toHaveAttribute('aria-current', 'page');
   await composer.press('ControlOrMeta+k');
@@ -277,6 +302,42 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   await filesButton.press('Enter');
   const fileSearch = files.getByRole('searchbox', { name: 'Find a file' });
   await expect(fileSearch).toBeFocused();
+  const docs = files.getByRole('button', { name: 'docs', exact: true });
+  const source = files.getByRole('button', { name: 'src', exact: true });
+  const library = files.getByRole('button', { name: 'src/lib', exact: true });
+  const sourceGuide = files.getByRole('button', { name: 'src/lib/guide.md', exact: true });
+  await expect(source).toHaveAttribute('aria-expanded', 'false');
+  await expect(sourceGuide).toHaveCount(0);
+  await fileSearch.press('ArrowDown');
+  await expect(docs).toBeFocused();
+  await docs.press('ArrowUp');
+  await expect(fileSearch).toBeFocused();
+  await source.press('Enter');
+  await expect(source).toHaveAttribute('aria-expanded', 'true');
+  await source.press('ArrowDown');
+  await expect(library).toBeFocused();
+  await library.press('Enter');
+  await sourceGuide.press('Enter');
+  await expect(files.locator('pre')).toHaveText('Source guide');
+  const guide = join(root, 'src', 'lib', 'guide.md');
+  await writeFile(guide, 'Latest source guide\n');
+  await files.getByRole('button', { name: 'Refresh files', exact: true }).click();
+  await expect(files.locator('pre')).toHaveText('Latest source guide');
+  await expect(sourceGuide).toHaveAttribute('aria-pressed', 'true');
+  await expect(library).toHaveAttribute('aria-expanded', 'true');
+  await writeFile(guide, 'Source guide\n');
+  await fileSearch.fill('docs/guide');
+  await expect(sourceGuide).toHaveCount(0);
+  await fileSearch.press('ArrowDown');
+  const docsGuide = files.getByRole('button', { name: 'docs/guide.md', exact: true });
+  await expect(docsGuide).toBeFocused();
+  await docsGuide.press('Enter');
+  await expect(files.locator('pre')).toHaveText('Project guide');
+  await fileSearch.fill('');
+  await expect(source).toHaveAttribute('aria-expanded', 'true');
+  await files.getByRole('button', { name: 'Collapse all folders', exact: true }).click();
+  await expect(source).toHaveAttribute('aria-expanded', 'false');
+  await expect(sourceGuide).toHaveCount(0);
   await fileSearch.fill('does not exist');
   await expect(files.getByText('No matching files', { exact: true })).toBeVisible();
   await fileSearch.fill('EDIT.TXT');
@@ -294,12 +355,18 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   await changes.getByRole('button', { name: /edit\.txt/u }).click();
   await expect(changes.locator('[data-edit-line="removed"]')).toContainText('original');
   await expect(changes.locator('[data-edit-line="added"]')).toContainText(newText.trim());
+  await expandInspector.press('Enter');
+  await expect(composer).toBeHidden();
+  await expect(changes.locator('[data-edit-line="added"]')).toContainText(newText.trim());
+  await coding.getByRole('button', { name: 'Return to split view', exact: true }).press('Enter');
+  await expect(composer).toBeVisible();
   const finalText = `${newText.trim()} and ready to share\n`;
   await writeFile(join(root, 'edit.txt'), finalText);
   await changes.getByRole('button', { name: 'Refresh changes', exact: true }).click();
   await expect(changes.getByRole('button', { name: /edit\.txt/u })).toHaveAttribute('aria-pressed', 'true');
   await expect(changes.locator('[data-edit-line="added"] code')).toHaveText(finalText.trim());
   const openLocalFile = 'Open local file in Aiao Code';
+  await expect(changes.getByRole('group', { name: 'Preview and checkout versions' })).toContainText('Remote commit integrated');
   await changes.getByRole('button', { name: openLocalFile }).click();
   const workbench = win('vscode').frameLocator('iframe');
   const edit = workbench.locator('[data-editor-path="edit.txt"] .cm-content:visible');
@@ -323,13 +390,20 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   await expect(workspacePanel.locator('.repo-identity code')).toHaveAttribute('title', remoteHead);
   await expect(checkoutStatus.getByText('Remote commit differs from the last integrated version')).toBeVisible();
   await expect(checkoutStatus.locator('code').last()).toHaveAttribute('title', remoteBase);
-  await coding.getByRole('button', { name: 'Open local checkout' }).click();
-  await pull(github);
-  await launch('cladue');
-  await expect(checkoutStatus.getByText('Remote commit integrated')).toBeVisible();
-  await expect(checkoutStatus.locator('code').last()).toHaveAttribute('title', remoteHead);
   await filesButton.click();
   await file.click();
+  const versions = files.getByRole('group', { name: 'Preview and checkout versions' });
+  await expect(versions.getByText('Remote commit differs from the last integrated version')).toBeVisible();
+  await versions.getByText('Remote commit differs from the last integrated version').click();
+  await expect(versions.getByText('Preview uses the remote working tree. Aiao Code opens the local checkout.')).toBeVisible();
+  await expect(versions.locator('code').first()).toHaveAttribute('title', remoteHead);
+  await expect(versions.locator('code').last()).toHaveAttribute('title', remoteBase);
+  await versions.getByRole('button', { name: 'Open GitHub Desktop', exact: true }).click();
+  await pull(github);
+  await launch('cladue');
+  await expect(versions.getByText('Remote commit integrated', { exact: true })).toBeVisible();
+  await expect(versions.locator('code').last()).toHaveAttribute('title', remoteHead);
+  await expect(versions.getByRole('button', { name: 'Open GitHub Desktop', exact: true })).toHaveCount(0);
   await files.getByRole('button', { name: openLocalFile }).click();
   await expect(edit).toHaveText(finalText.trim());
   await launch('cladue');

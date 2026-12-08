@@ -1,12 +1,13 @@
 import { Component, DestroyRef, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { useCodingI18n } from '../../i18n/coding-catalog';
 import { CodingEditReview } from './coding-edit-review';
+import { CodingFileCheckout, type CheckoutVersion } from './coding-file-checkout';
 import { CODING_SESSION } from './coding-session';
 import type { WorktreeChanges, WorktreeDiff } from './coding-worktree-review';
 
 @Component({
   selector: 'app-coding-changes',
-  imports: [CodingEditReview],
+  imports: [CodingEditReview, CodingFileCheckout],
   templateUrl: './coding-changes.html',
   styleUrl: './coding-changes.scss'
 })
@@ -17,7 +18,7 @@ export class CodingChanges {
   private refreshPending = false;
   protected readonly i18n = useCodingI18n();
   protected readonly snapshot = signal<WorktreeChanges | null>(null);
-  protected readonly selection = signal<{ path: string; diff?: WorktreeDiff } | null>(null);
+  protected readonly selection = signal<{ path: string; diff?: WorktreeDiff; head?: string } | null>(null);
   protected readonly loading = signal(false);
   protected readonly error = signal<'apps.coding.changesUnavailable' | 'apps.coding.changeUnavailable' | null>(null);
   protected readonly kindLabel = {
@@ -27,6 +28,8 @@ export class CodingChanges {
   };
 
   readonly localCheckoutAvailable = input.required<boolean>();
+  readonly checkoutVersion = input<CheckoutVersion | null>();
+  readonly checkoutRequested = output<void>();
   readonly localFileRequested = output<string>();
 
   constructor() {
@@ -80,7 +83,7 @@ export class CodingChanges {
   private async readDiff(path: string, head: string, connection: string): Promise<void> {
     try {
       const diff = await this.chat.worktreeDiff(path, head);
-      if (this.isCurrent(connection)) this.selection.set({ path, diff });
+      if (this.isCurrent(connection)) this.selection.set({ path, diff, head });
     } catch {
       if (this.isCurrent(connection)) this.error.set('apps.coding.changeUnavailable');
     }

@@ -39,6 +39,13 @@
           </button>
         }
       </header>
+      @if (localCheckoutAvailable() && item.head; as head) {
+        <app-coding-file-checkout
+          [remoteHead]="head"
+          [local]="checkoutVersion()"
+          (checkoutRequested)="checkoutRequested.emit()"
+        />
+      }
       <app-coding-edit-review [previous]="diff.previous" [proposed]="diff.current" label="apps.coding.fileDiff" />
     }
   }

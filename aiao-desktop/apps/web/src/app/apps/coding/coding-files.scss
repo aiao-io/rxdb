@@ -37,6 +37,11 @@ button {
   cursor: pointer;
 }
 
+.file-actions {
+  display: flex;
+  gap: 4px;
+}
+
 .refresh {
   display: grid;
   place-items: center;
@@ -74,11 +79,32 @@ ul {
 }
 
 .path {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   width: 100%;
-  padding: 4px 7px;
+  min-height: 25px;
+  padding: 3px 7px;
+  padding-inline-start: min(72px, calc(7px + var(--file-depth, 0) * 12px));
   border-color: transparent;
   text-align: start;
-  overflow-wrap: anywhere;
+}
+
+.path svg {
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+}
+
+.path .file-icon {
+  margin-inline-start: 18px;
+}
+
+.path code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 button:hover,
@@ -109,8 +135,6 @@ button:disabled {
   align-items: start;
   justify-content: space-between;
   gap: 4px;
-  position: sticky;
-  top: 0;
   padding: 4px 7px;
   background: var(--rail);
 }

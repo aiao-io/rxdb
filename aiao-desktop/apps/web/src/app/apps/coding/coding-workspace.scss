@@ -231,6 +231,24 @@ button.send-button:hover:not(:disabled),
   }
 }
 
+.workspace.has-repository.inspector-expanded {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.inspector-expanded .session-view {
+  display: none;
+}
+
+.inspector-expanded .repository {
+  max-height: none;
+  border: 0;
+}
+
+.inspector-size span {
+  font-size: 16px;
+  line-height: 1;
+}
+
 @container (max-width: 495px) {
   .cladue.has-sidebar {
     grid-template-columns: 138px minmax(0, 1fr);
