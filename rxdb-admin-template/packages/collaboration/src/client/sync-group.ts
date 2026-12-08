@@ -2,7 +2,7 @@
  * 顶栏同步组（ADMIN-US-227，D-26 改写）：一份原生 DOM，三端各用一个薄宿主挂到 `headerEnd`、排在账号菜单之前。
  *
  * @remarks
- * 顶栏只有一个同步按钮。优先拉取，其次推送，空闲时「同步」读取远端状态。状态与上次检查时间在底部状态栏。
+ * 顶栏只有一个同步按钮。优先拉取，其次推送，空闲时「检查更新」读取远端状态（照 GitHub Desktop 的 Fetch origin，D-32）。状态与上次检查时间在底部状态栏。
  * 不可用的按钮经 `aria-describedby` 读出原因。每轮结束更新 `data-sync-round`，成功的检查与推送只更新状态，拉到新版本时显示摘要。
  * 当前分支分叉时（原因码 `diverged`，ADMIN-US-232），按钮旁给出前往「我的修改」页需要处理的入口 `sync-attention-link`；结果不确定的
  * 请求随 D-29 不停用按钮，也不给这个入口。
@@ -52,7 +52,7 @@ export interface SyncGroupOptions {
 const actionFaces: Readonly<Record<SyncAction, { readonly label: string; readonly icon: IconName }>> = {
   pull: { label: '拉取', icon: 'cloud-download' },
   push: { label: '推送', icon: 'cloud-upload' },
-  check: { label: '同步', icon: 'refresh-cw' }
+  check: { label: '检查更新', icon: 'refresh-cw' }
 };
 
 let groupSequence = 0;

@@ -300,7 +300,7 @@ export interface SyncWorkbenchState {
   readonly attention: readonly AttentionItem[];
   /**
    * 同步按钮此刻的动作（ADMIN-US-227，D-26：照 GitHub Desktop 先拉取）：有待拉取的版本时为 `pull`，否则有未推送的修改时为
-   * `push`，都没有时为 `check`（「已是最新」，点它检查一次）。按钮的停用原因：`push` 看推送的，`pull` 与 `check` 看拉取的
+   * `push`，都没有时为 `check`（按钮写「检查更新」，点它检查一次）。按钮的停用原因：`push` 看推送的，`pull` 与 `check` 看拉取的
    */
   readonly action: SyncAction;
   readonly pushDisabledReason: SyncDisabledReason | null;

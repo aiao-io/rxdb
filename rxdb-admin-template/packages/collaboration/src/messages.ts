@@ -638,7 +638,6 @@ export const collaborationEnglish: Record<string, string> = {
     'The record you just saved ({v0} {v1}) was stored on branch “{v2}”. The save was not rolled back',
   '已拉取 {v0} 个主干版本': 'Pulled {v0} Main versions',
   已是最新: 'Already up to date',
-  同步: 'Sync',
   '合并：{v0}': 'Merged: {v0}',
   合并人: 'Merged by',
   作者: 'Author',

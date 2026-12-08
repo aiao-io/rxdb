@@ -368,7 +368,9 @@ test('上次未完成上传的版本：存成版本之后、发出上传之前�
   const start = await round(page);
   await unfinished.getByTestId('my-changes-retry').click();
   await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1), { timeout: 30_000 });
-  await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
+  // 推送成功不弹结果提示（照 GitHub Desktop 静默，`showsSyncRoundResult()`），看同步组记下的这一轮结果
+  await expect(syncGroup(page)).toHaveAttribute('data-kind', 'success');
+  await expect(page.getByTestId('sync-result')).toHaveCount(0);
   await expect(page$(page).getByTestId('my-changes-unfinished')).toHaveCount(0);
   await expect(pushableBadge(page)).toHaveCount(0);
   expect((await branchVersionCount(page, fixture, '未完成上传')) - before).toBe(1);
@@ -679,10 +681,8 @@ test('详情里的记录显示名是链接：新增与修改的那两行各点�
   await createRecord(page, '资产分类', { 分类名: '办公' });
   await createRecord(page, '资产分类', { 分类名: '保留' });
   await pushBranch(page);
-  // 推送的结果提示浮在同步组下方、保留到下一轮或被关闭，会盖住实体页工具栏上的「清除筛选」：先关掉
-  const notice = page.getByTestId('sync-result');
-  await notice.getByRole('button', { name: t('关闭'), exact: true }).click();
-  await expect(notice).toHaveCount(0);
+  // 推送成功不弹结果提示（照 GitHub Desktop 静默），不会盖住实体页工具栏上的「清除筛选」
+  await expect(page.getByTestId('sync-result')).toHaveCount(0);
   await createRecord(page, '资产分类', { 分类名: '新分类' });
   await editRecord(page, '资产分类', ['name', '办公'], { 分类名: ['办公', '办公设备'] });
   for (const [operation, name] of [
@@ -833,9 +833,9 @@ test('页底推送不弹确认条：写明推送到哪条分支与谁能看到�
   await action(page).click();
   await expect(page.getByTestId('push-confirm')).toHaveCount(0);
   await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1), { timeout: 30_000 });
-  const result = page.getByTestId('sync-result');
-  await expect(result).toHaveAttribute('data-kind', 'success');
-  await expect(result).toContainText('已推送 3 项到分支「页底推送」，主干未变');
+  // 与顶栏推送相同：成功不弹结果提示（照 GitHub Desktop 静默，`showsSyncRoundResult()`），看同步组记下的这一轮结果
+  await expect(syncGroup(page)).toHaveAttribute('data-kind', 'success');
+  await expect(page.getByTestId('sync-result')).toHaveCount(0);
   expect((await branchVersionCount(page, fixture, '页底推送')) - before).toBe(1);
   const keys = { supabaseUrl: fixture.supabaseUrl, supabaseKey: fixture.supabaseKey };
   const head = (await state(page, keys, fixture.workbench)).tasks.find(task => task.name === '页底推送')!.head;

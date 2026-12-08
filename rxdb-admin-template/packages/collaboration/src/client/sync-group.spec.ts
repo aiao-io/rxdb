@@ -134,7 +134,7 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(group.hasAttribute('data-collapse')).toBe(false);
   });
 
-  it('先拉取：只有待拉取是「拉取 ↓2」；同时有时仍是拉取并一并显示 ↑3；只有未推送是「推送 ↑3」；都没有是「同步」（AC#11）', () => {
+  it('先拉取：只有待拉取是「拉取 ↓2」；同时有时仍是拉取并一并显示 ↑3；只有未推送是「推送 ↑3」；都没有是「检查更新」（AC#11）', () => {
     const { q, workbench } = mount({ pushable: 0 });
     workbench.fake.set({}, { pullable: 2 });
     expect(q('sync-action')!.dataset['action']).toBe('pull');
@@ -162,7 +162,7 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     workbench.fake.set({ pushable: 0 }, { checkedAt: at });
     const button = q('sync-action')!;
     expect(button.dataset['action']).toBe('check');
-    expect(button.textContent).toContain('同步');
+    expect(button.textContent).toContain('检查更新');
     expect(button.getAttribute('aria-disabled')).toBeNull();
     button.click();
     expect(workbench.check).toHaveBeenCalledOnce();
@@ -181,10 +181,10 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(q('sync-action')?.childElementCount).toBe(1);
   });
 
-  it('↓N 尚未检查、没有未推送时也是「同步」，可访问名称写明待拉取尚未检查', () => {
+  it('↓N 尚未检查、没有未推送时也是「检查更新」，可访问名称写明待拉取尚未检查', () => {
     const { q } = mount({ pushable: 0 });
     expect(q('sync-action')!.dataset['action']).toBe('check');
-    expect(q('sync-action')!.getAttribute('aria-label')).toBe('同步：待推送 0 条记录，待拉取尚未检查');
+    expect(q('sync-action')!.getAttribute('aria-label')).toBe('检查更新：待推送 0 条记录，待拉取尚未检查');
   });
 
   it('不可用时保留在原位、可聚焦并关联原因；点击不调用命令（AC#4）', () => {

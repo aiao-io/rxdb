@@ -20,7 +20,7 @@ import { workbenchShell } from '../workbench-shell';
 const faces = {
   pull: { text: '拉取', icon: CloudDownload },
   push: { text: '推送', icon: CloudUpload },
-  check: { text: '同步', icon: RefreshCw }
+  check: { text: '检查更新', icon: RefreshCw }
 } as const satisfies Record<SyncAction, unknown>;
 
 const {

@@ -25,7 +25,7 @@ import { workbenchShell } from '../workbench-shell';
 const faces = {
   pull: { text: '拉取', icon: LucideCloudDownload },
   push: { text: '推送', icon: LucideCloudUpload },
-  check: { text: '同步', icon: LucideRefreshCw }
+  check: { text: '检查更新', icon: LucideRefreshCw }
 } as const satisfies Record<SyncAction, unknown>;
 
 let sequence = 0;

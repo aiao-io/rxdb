@@ -483,31 +483,33 @@ test('语言切换保留未保存输入，产品文案与用户数据分离', as
   await enterWorkbench(page);
   await createTask(page, '语言草稿');
   // 用户数据恰好与产品文案同名：语言切换只翻译产品文案，记录原样显示
-  await createRecord(page, '资产分类', { 分类名: '同步' });
+  await createRecord(page, '资产分类', { 分类名: '检查更新' });
   // 协作面板里还没提交的输入在语言切换重绘之后保留（「邀请成员」页的邀请表单）
   await openView(page, '邀请成员');
   await fillSettled(page.getByLabel('邀请邮箱', { exact: true }), 'keep@example.test');
   await chooseLocale(page, 'en');
-  await expect(page.locator('.collaboration').getByRole('heading', { name: 'Workbench', exact: true })).toBeVisible();
+  await expect(page.locator('.collaboration').getByRole('heading', { name: 'Invite a member', exact: true })).toBeVisible();
   await expect(page.getByLabel('Invitation email', { exact: true })).toHaveValue('keep@example.test');
   await expect(page.getByTestId('branch-chip-unpushed')).toHaveText(' · Unpushed 1');
   // 编辑界面的实体与字段标签来自实体元数据，随应用语言切换
-  await expectList(page, 'Asset categories', 'name', ['同步']);
+  await expectList(page, 'Asset categories', 'name', ['检查更新']);
   await pushBranch(page);
   await expect(page.getByTestId('sync-result')).toHaveCount(0);
+  // 同名的产品文案随语言切换：空闲的同步按钮写 Check for updates，记录仍是「检查更新」
+  await expect(syncAction(page)).toContainText('Check for updates');
   // 送审对话框随应用语言切换（ADMIN-US-262）：标题一栏填的是用户数据，原样显示
   await branchChip(page).click();
   await expect(page.getByTestId('branch-main-action')).toHaveText('Submit for review');
   await page.getByTestId('branch-main-action').click();
   const submitDialog = page.getByTestId('submit-dialog');
   await expect(submitDialog).toContainText('Target: main');
-  await submitDialog.getByLabel('Change request title', { exact: true }).fill('同步');
+  await submitDialog.getByLabel('Change request title', { exact: true }).fill('检查更新');
   await submitDialog.getByTestId('submit-dialog-confirm').click();
-  await expect(page.getByRole('heading', { name: '同步', exact: true })).toBeVisible({ timeout: 80_000 });
+  await expect(page.getByRole('heading', { name: '检查更新', exact: true })).toBeVisible({ timeout: 80_000 });
   await chooseLocale(page, 'zh-Hans');
   await openView(page, '分支');
-  await expect(syncAction(page)).toContainText('同步');
-  await expectList(page, '资产分类', 'name', ['同步']);
+  await expect(syncAction(page)).toContainText('检查更新');
+  await expectList(page, '资产分类', 'name', ['检查更新']);
 });
 
 test('跨设备分叉另存为新分支后原分支跟上云端，两边的版本均保留', async ({ page, request, browser, baseURL }) => {

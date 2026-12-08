@@ -160,7 +160,7 @@ test(
     await expect(page.getByTestId('sync-result')).toHaveCount(0);
     await expect(part(page, 'sync-pushable-count')).toHaveCount(0);
     await expect(action(page)).toHaveAttribute('data-action', 'check');
-    await expect(action(page)).toContainText(t('同步'));
+    await expect(action(page)).toContainText(t('检查更新'));
 
     // 新标签页的轮次号从 0 起（按地址直接进入工作台，ADMIN-US-237）
     const tab = await secondTab(page, '/');
@@ -231,7 +231,7 @@ test(
 );
 
 test(
-  '停用情形：离线时按钮保留在原位、可聚焦并读出原因，回车不发请求、轮次不变；没有可推送的修改时不是停用的推送，而是「同步」（ADMIN-US-227 AC#4 浏览器层）',
+  '停用情形：离线时按钮保留在原位、可聚焦并读出原因，回车不发请求、轮次不变；没有可推送的修改时不是停用的推送，而是「检查更新」（ADMIN-US-227 AC#4 浏览器层）',
   bilingual,
   async ({ page }) => {
     const commands = commandLog(page);
@@ -241,7 +241,7 @@ test(
     await createTask(page, '停用情形');
     await expect(action(page)).toHaveAttribute('data-action', 'check');
     await expect(action(page)).not.toHaveAttribute('aria-disabled', 'true');
-    await expect(action(page)).toContainText(t('同步'));
+    await expect(action(page)).toContainText(t('检查更新'));
     await createRecord(page, '资产分类', { 分类名: '停用情形的分类' });
     await expect(action(page)).toHaveAttribute('data-action', 'push');
     const round = await group(page).getAttribute('data-sync-round');
@@ -512,7 +512,7 @@ test(
 );
 
 test(
-  '拉取一轮：拉取失败的一轮写明原因、按钮仍为「拉取 ↓1」、待推送数不变；再点一次，进行中按钮带 aria-busy 与进度、不可再点，完成后变为「推送 ↑2」；推送成功后变为「同步」，轮次逐轮加一（ADMIN-US-227 AC#4 正在拉取、AC#7）',
+  '拉取一轮：拉取失败的一轮写明原因、按钮仍为「拉取 ↓1」、待推送数不变；再点一次，进行中按钮带 aria-busy 与进度、不可再点，完成后变为「推送 ↑2」；推送成功后变为「检查更新」，轮次逐轮加一（ADMIN-US-227 AC#4 正在拉取、AC#7）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const commands = commandLog(page);
@@ -583,7 +583,7 @@ test(
     await expect(pushed).toHaveAttribute('data-kind', 'success');
     await expect(pushed).toHaveAttribute('data-source', `sync-round-${first + 3}`);
     await expect(action(page)).toHaveAttribute('data-action', 'check');
-    await expect(action(page)).toContainText(t('同步'));
+    await expect(action(page)).toContainText(t('检查更新'));
     await expect(part(page, 'sync-pushable-count')).toHaveCount(0);
 
     // 新标签页的轮次号从 0 起，两页互不影响
@@ -596,7 +596,7 @@ test(
 );
 
 test(
-  '同步按钮的四种状态：只有 ↓2 时是「拉取 ↓2」，点击拉取；没有任何待拉取时是「同步」，点击检查一次；只有 ↑3 时是「推送 ↑3」，点击打开确认条；同时有 ↓2 与 ↑3 时先拉取（点击执行拉取而不是推送），拉取完成后才变为「推送 ↑3」；四种情形下同步组里都只有这一个按钮（ADMIN-US-227 AC#11）',
+  '同步按钮的四种状态：只有 ↓2 时是「拉取 ↓2」，点击拉取；没有任何待拉取时是「检查更新」，点击检查一次；只有 ↑3 时是「推送 ↑3」，点击打开确认条；同时有 ↓2 与 ↑3 时先拉取（点击执行拉取而不是推送），拉取完成后才变为「推送 ↑3」；四种情形下同步组里都只有这一个按钮（ADMIN-US-227 AC#11）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const commands = commandLog(page);
@@ -624,7 +624,7 @@ test(
 
     // 点击空闲的同步按钮，页脚更新时间
     await oneAction('check');
-    await expect(action(page)).toContainText(t('同步'));
+    await expect(action(page)).toContainText(t('检查更新'));
     await expect(syncCheckedAt(page)).toHaveAttribute('data-checked-at', /T/);
     await expect(part(page, 'sync-pullable-count')).toHaveCount(0);
     await expect(part(page, 'sync-pushable-count')).toHaveCount(0);

@@ -197,11 +197,11 @@ export async function assertSyncGroupContract(subject: SyncGroupUnderTest): Prom
   await settle();
   expectTrue(fixture.calls.push === 1, '判定顺序：推送时点击没有调用推送');
   await expectAction({ pullable: 0, pushable: 0 }, 'check', '都没有');
-  expectTrue(action()?.textContent?.trim() === '同步', '空闲时按钮显示同步');
+  expectTrue(action()?.textContent?.trim() === '检查更新', '空闲时按钮显示检查更新');
   expectTrue(action()?.getAttribute('aria-disabled') !== 'true', '空闲时同步按钮可用');
   action()!.click();
   await settle();
-  expectTrue(fixture.calls.check === 1, '判定顺序：「同步」时点击没有执行检查');
+  expectTrue(fixture.calls.check === 1, '判定顺序：「检查更新」时点击没有执行检查');
 
   // 三、停用标记与原因
   fixture.set({ pullable: 0, pushable: 3, online: false });
