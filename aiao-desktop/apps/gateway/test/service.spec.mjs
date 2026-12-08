@@ -62,6 +62,27 @@ test('无模型配置时管理页仍可访问，保存后重启加载，配对�
   assert.deepEqual(await second.stop(), [0, null]);
 });
 
+test('显式配置的固定码启动即生效，可重复配对且可撤销', testOptions, async t => {
+  const { state, env, cli } = await fixture(t);
+  const fixedCode = 'fixture-fixed-code';
+  const service = await start(t, cli, {
+    ...env,
+    AIAO_DESKTOP_ORIGIN: desktop,
+    AIAO_GATEWAY_PAIRING_CODE: fixedCode,
+    ANTHROPIC_API_KEY: modelKey
+  });
+  const token = (await readFile(join(state, 'admin-token'), 'utf8')).trim();
+  const api = adminApi(service.admin, token);
+  const status = await (await api('status')).json();
+  assert.equal(status.phase, 'ready');
+  assert.ok(!JSON.stringify(status).includes(fixedCode));
+  assert.equal((await gatewayApi(status.endpoint, '/pair', 'POST', fixedCode)).status, 200);
+  assert.deepEqual(await (await api('pairing', 'POST')).json(), { code: fixedCode, expiresIn: null });
+  assert.equal((await gatewayApi(status.endpoint, '/pair', 'POST', fixedCode)).status, 200);
+  assert.equal((await api('pairing', 'DELETE')).status, 204);
+  assert.equal((await gatewayApi(status.endpoint, '/pair', 'POST', fixedCode)).status, 401);
+});
+
 test('管理接口要求独立凭据和同源请求，并拒绝无效配置', testOptions, async t => {
   const { state, env, cli } = await fixture(t);
   const service = await start(t, cli, env);

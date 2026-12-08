@@ -5,14 +5,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startGateway } from '../loopback.mjs';
 
-/** 模型替身：接受 SDK 的真实请求，只发送固定的 Messages API 响应。 */
-export async function modelFixture(t, reply, { prefix = '' } = {}) {
+function defaultListModels(_req, res) {
+  res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ data: [{ id: 'claude-opus-5-5' }] }));
+}
+
+export async function modelFixture(t, reply, { prefix = '', listModels = defaultListModels } = {}) {
   const cwd = await mkdtemp(join(tmpdir(), 'adesk-model-'));
   t.after(() => rm(cwd, { recursive: true, force: true, maxRetries: 4 }));
   const requests = [];
   const authHeaders = [];
   const server = createServer(async (req, res) => {
-    if (req.method !== 'POST' || new URL(req.url, 'http://localhost').pathname !== `${prefix}/v1/messages`) {
+    const url = new URL(req.url, 'http://localhost');
+    if (req.method === 'GET' && url.pathname === `${prefix}/v1/models`) return listModels(req, res, url.searchParams);
+    if (req.method !== 'POST' || url.pathname !== `${prefix}/v1/messages`) {
       res.writeHead(404).end();
       return;
     }
@@ -47,10 +52,10 @@ export async function modelFixture(t, reply, { prefix = '' } = {}) {
 }
 
 /** 先关闭使用临时目录的网关，再清理模型替身的目录。 */
-export async function modelGateway(t, origin, reply, tls) {
+export async function modelGateway(t, origin, reply, tls, fixtureOptions) {
   const cleanup = new AsyncDisposableStack();
   t.after(() => cleanup.disposeAsync());
-  const config = await modelFixture(t, reply);
+  const config = await modelFixture(t, reply, fixtureOptions);
   const gateway = await startGateway(origin, config, tls);
   cleanup.defer(() => gateway.close());
   return { gateway, requests: config.requests, cwd: config.cwd };

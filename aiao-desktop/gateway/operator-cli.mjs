@@ -11,6 +11,9 @@ async function main() {
   const origin = process.env.AIAO_DESKTOP_ORIGIN ?? 'http://127.0.0.1:4411';
   const historyRoot = process.env.AIAO_CODING_HISTORY_ROOT;
   const tls = tlsListenerOptions(process.env);
+  const port = process.env.AIAO_GATEWAY_LOOPBACK_PORT;
+  if (port !== undefined && (!/^[1-9]\d{0,4}$/u.test(port) || Number(port) > 65535))
+    throw new Error('AIAO_GATEWAY_LOOPBACK_PORT must be a TCP port (1–65535).');
   const socketPath = process.env.AIAO_SHELL_DOCKER_SOCKET;
   const imageId = process.env.AIAO_SHELL_IMAGE_ID;
   const shell = socketPath || imageId ? { socketPath, imageId } : undefined;
@@ -22,6 +25,7 @@ async function main() {
     baseUrl: model.baseUrl,
     authToken: model.authToken,
     historyRoot,
+    loopbackPort: port === undefined ? undefined : Number(port),
     tls,
     pairingCode: model.pairingCode,
     codingRoot: process.env.AIAO_CODING_WORKTREE,

@@ -44,6 +44,7 @@ import { CodingEnvironmentDialog } from './coding-environment-dialog';
 import { checkoutVersionKey, type CheckoutVersion } from './coding-file-checkout';
 import { fileMentionAt, matchingFileMentions, replaceFileMention, type FileMention } from './coding-file-mention';
 import { CodingFiles } from './coding-files';
+import { CodingModelControls } from './coding-model-controls';
 import { CodingReplyText } from './coding-reply-text';
 import { CODING_PROMPT_LIMIT, CODING_SESSION, type WorktreeSyncFailure } from './coding-session';
 import { CodingSessionTitle } from './coding-session-title';
@@ -67,6 +68,7 @@ const MIN_CONTENT_WIDTH = 320;
     CodingEnvironment,
     CodingEnvironmentDialog,
     CodingFiles,
+    CodingModelControls,
     CodingReplyText,
     CodingSessionTitle,
     CodingSettings,
@@ -861,10 +863,10 @@ export class RemoteCodingApp {
     else void this.chat.connect(port.value, value);
   }
 
-  /** 网关未运行时，用记住的配对码重试自动连接。 */
+  /** 用记住的配对码重试连接。 */
   protected retryAutoConnect(): void {
     const record = this.pairing.record();
-    if (!record || this.chat.ready()) return;
+    if (!record || this.chat.ready() || this.chat.status() === 'connecting') return;
     void this.chat.connect(record.port, record.code);
   }
 

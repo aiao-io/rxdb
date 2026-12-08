@@ -95,7 +95,12 @@ button.send-button:hover:not(:disabled),
   border-color: transparent;
 }
 
+.catalog-unavailable {
+  color: var(--muted);
+}
+
 .send-button {
+  flex: none;
   width: 27px;
   height: 27px;
   padding: 0;

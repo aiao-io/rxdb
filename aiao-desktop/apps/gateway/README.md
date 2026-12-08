@@ -19,6 +19,8 @@ tarball 生成在 `dist/aiao-desktop/apps/`。`serve` 在前台运行，接收 `
 3. 在服务环境配置 `ANTHROPIC_API_KEY` 或 `ANTHROPIC_AUTH_TOKEN`。可选 `ANTHROPIC_BASE_URL`。也可通过 `AIAO_CODING_MODEL_ENV` 使用已有的私有模型凭据文件。用 `aiao-gateway doctor` 检查配置格式和模型凭据是否已提供。
 4. 重启后在管理页生成一次性配对码。在桌面「设置 → 网络」登记网关地址并勾选编码，打开 cladue，选择该目标并配对。新配对会替换旧连接。
 
+本机 cladue 需要自动恢复连接时，可在服务环境或私有模型凭据文件配置 `AIAO_GATEWAY_PAIRING_CODE`。用固定的回环端口和配对码连接过一次即可。未配置固定码时，管理页仍签发只能使用一次的配对码。
+
 可用 `AIAO_GATEWAY_ADMIN_PORT` 和 `AIAO_GATEWAY_LOOPBACK_PORT` 设置端口。Git 工作树功能需要 `git`，并沿用现有网关对工作树的校验。
 
 ## 一个网关连接多个 Git 项目

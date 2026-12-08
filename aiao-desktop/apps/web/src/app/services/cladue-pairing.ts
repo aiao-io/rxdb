@@ -27,6 +27,28 @@ export function readCladuePairing(value: unknown): CladuePairingRecord | null {
   return { port: row.port, code: row.code };
 }
 
+interface StoredPairings {
+  readonly activePort: string | null;
+  readonly records: readonly CladuePairingRecord[];
+}
+
+function readPairings(value: unknown): StoredPairings {
+  const previous = readCladuePairing(value);
+  if (previous) return { activePort: previous.port, records: [previous] };
+  if (!value || typeof value !== 'object') return { activePort: null, records: [] };
+  const { activePort, records } = value as Partial<StoredPairings>;
+  if (!Array.isArray(records)) return { activePort: null, records: [] };
+  const byPort = new Map<string, CladuePairingRecord>();
+  for (const item of records) {
+    const record = readCladuePairing(item);
+    if (record && !byPort.has(record.port)) byPort.set(record.port, record);
+  }
+  return {
+    activePort: typeof activePort === 'string' && byPort.has(activePort) ? activePort : null,
+    records: [...byPort.values()]
+  };
+}
+
 /** 存在记住的本机配对码且尚未连接时自动发起连接；本机库不可用或已连接（或在连接中）则静默跳过。 */
 export function autoConnectWithRememberedPairing(
   pairing: { readonly ready: Promise<unknown>; record(): CladuePairingRecord | null },
@@ -50,17 +72,29 @@ const present = (value: unknown): value is unknown => value !== undefined;
 @Injectable()
 export class CladuePairing {
   private readonly preferences = inject(Preferences);
+  private readonly state = computed(() => readPairings(this.preferences.get(CLADUE_PAIRING_KEY, present)));
 
-  /** 本机库整表读入时完成；库不可用时拒绝。 */
   readonly ready: Promise<unknown> = this.preferences.ready;
-  readonly record = computed(() => readCladuePairing(this.preferences.get(CLADUE_PAIRING_KEY, present)));
+  readonly records = computed(() => this.state().records);
+  readonly record = computed(() => {
+    const { records, activePort } = this.state();
+    return records.find(record => record.port === activePort) ?? null;
+  });
 
-  /** 新配对成功即覆盖旧的记住记录。 */
   remember(port: string, code: string): Promise<void> {
-    return this.preferences.set(CLADUE_PAIRING_KEY, { port, code });
+    return this.preferences.update(CLADUE_PAIRING_KEY, present, value => ({
+      activePort: port,
+      records: [{ port, code }, ...readPairings(value).records.filter(record => record.port !== port)]
+    }));
   }
 
-  clear(): Promise<void> {
-    return this.preferences.set(CLADUE_PAIRING_KEY, null);
+  clear(port?: string, code?: string): Promise<void> {
+    return this.preferences.update(CLADUE_PAIRING_KEY, present, value => {
+      const { activePort, records } = readPairings(value);
+      const target = port ?? activePort;
+      const kept = records.filter(record => record.port !== target || (code !== undefined && record.code !== code));
+      const nextActivePort = kept.some(record => record.port === activePort) ? activePort : null;
+      return kept.length ? { activePort: nextActivePort, records: kept } : null;
+    });
   }
 }

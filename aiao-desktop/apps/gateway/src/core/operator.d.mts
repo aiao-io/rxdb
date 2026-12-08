@@ -14,6 +14,7 @@ export function operatorGateway(
   options: {
     authToken?: string;
     baseUrl?: string;
+    pairingCode?: string;
     historyRoot?: string;
     codingRoot?: string;
     projectsRoot?: string;

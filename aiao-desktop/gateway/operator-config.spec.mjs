@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CODING_EFFORT_LEVELS, DEFAULT_CODING_MODELS, codingChoices } from './operator-config.mjs';
+import { CODING_EFFORT_LEVELS, codingChoices } from './operator-config.mjs';
 
-test('未配置环境变量时使用默认模型家族与五档强度', () => {
-  assert.deepEqual(codingChoices({}), { models: DEFAULT_CODING_MODELS, efforts: CODING_EFFORT_LEVELS });
+test('未配置环境变量时读取模型目录，保留五档强度', () => {
+  assert.deepEqual(codingChoices({}), { models: undefined, efforts: CODING_EFFORT_LEVELS });
 });
 
 test('操作者可以用环境变量收紧模型与强度白名单', () => {

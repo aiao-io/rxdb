@@ -10,7 +10,6 @@ import {
   SelectContent,
   SelectItem,
   SelectItemIndicator,
-  SelectLabel,
   SelectTrigger,
   SelectValue
 } from '@ui-sdk/angular/select';
@@ -20,7 +19,9 @@ import { DesktopWindow } from '../../services/desktop-window';
 import { RemoteTargets } from '../../services/remote-targets';
 import { WindowManager } from '../../services/window-manager';
 import { configureServices } from '../../testing/angular';
-import { CODING_SESSION } from './coding-session';
+import { CodingModelControls } from './coding-model-controls';
+import modelControlsTemplate from './coding-model-controls.html?raw';
+import { CODING_SESSION, type CodingChoiceSettings } from './coding-session';
 import { CodingSettings } from './coding-settings';
 import template from './coding-settings.html?raw';
 
@@ -33,13 +34,11 @@ function fakeChat() {
     ready: signal(false),
     localPort: signal(''),
     targetId: signal<string | null>(null),
+    environmentSwitch: signal<string | null>(null),
     canSwitchSession: signal(true),
-    settings: signal<{
-      models: readonly string[];
-      efforts: readonly string[];
-      model: string | null;
-      effort: string | null;
-    } | null>(null),
+    canSubmitToProject: signal(true),
+    settings: signal<CodingChoiceSettings | null>(null),
+    refreshModels: vi.fn(),
     worktreePath: signal<string | null>(null),
     selectModel: vi.fn(),
     selectEffort: vi.fn(),
@@ -55,6 +54,7 @@ async function render(remembered: { port: string; code: string } | null = null) 
   const back = vi.fn();
   const pairing = {
     record: signal<{ port: string; code: string } | null>(remembered),
+    records: signal(remembered ? [remembered] : []),
     clear: vi.fn<() => Promise<unknown>>().mockResolvedValue(undefined)
   };
   configureServices([
@@ -68,17 +68,16 @@ async function render(remembered: { port: string; code: string } | null = null) 
   TestBed.overrideComponent(CodingSettings, {
     set: {
       // Icon 不注册：JIT 下它的必需 signal input 会抛 NG0950，模板里的 appIcon 保持普通属性即可。
-      imports: [
-        RemoteTargetPaneStub,
-        Select,
-        SelectContent,
-        SelectItem,
-        SelectItemIndicator,
-        SelectLabel,
-        SelectTrigger,
-        SelectValue
-      ],
+      imports: [CodingModelControls, RemoteTargetPaneStub],
       template,
+      templateUrl: undefined,
+      styleUrl: undefined
+    }
+  });
+  TestBed.overrideComponent(CodingModelControls, {
+    set: {
+      imports: [Select, SelectContent, SelectItem, SelectItemIndicator, SelectTrigger, SelectValue],
+      template: modelControlsTemplate,
       templateUrl: undefined,
       styleUrl: undefined
     }
@@ -160,6 +159,17 @@ it('本机网关已连接时显示断开连接按钮，点断开同时清除记�
   expect(pairing.clear).toHaveBeenCalledTimes(1);
 });
 
+it('可从已保存的运行时直接连接对应端口', async () => {
+  const { chat, pairing, pressText, settle } = await render({ port: '4411', code: 'first-code' });
+  pairing.records.set([
+    { port: '4411', code: 'first-code' },
+    { port: '4414', code: 'second-code' }
+  ]);
+  await settle();
+  await pressText('4414');
+  expect(chat.connect).toHaveBeenCalledWith('4414', 'second-code');
+});
+
 it('已记住本机配对码时工作区卡片显示自动连接说明', async () => {
   const { root } = await render({ port: '4411', code: 'abc123-EFG' });
   expect(root.textContent).toContain('apps.coding.pairingRemembered');
@@ -170,10 +180,10 @@ it('没有记住的配对码时不显示自动连接说明', async () => {
   expect(root.textContent).not.toContain('apps.coding.pairingRemembered');
 });
 
-it('退出应用时清除记住的配对码', async () => {
+it('退出应用保留已经记住的配对码', async () => {
   const { pairing, pressText } = await render({ port: '4411', code: 'abc123-EFG' });
   await pressText('apps.coding.quitApp');
-  expect(pairing.clear).toHaveBeenCalledTimes(1);
+  expect(pairing.clear).not.toHaveBeenCalled();
 });
 
 it('已连接远程目标时，本地项目卡改用切换环境连接', async () => {
@@ -210,6 +220,7 @@ it('连接后按网关白名单渲染模型与强度选项，选择时逐字段�
   chat.ready.set(true);
   chat.settings.set({
     models: ['claude-opus-5-5', 'claude-haiku-5-5'],
+    modelCatalog: 'ready',
     efforts: ['low', 'max'],
     model: null,
     effort: 'low'
@@ -228,7 +239,7 @@ it('连接后按网关白名单渲染模型与强度选项，选择时逐字段�
   expect(triggers()).toHaveLength(2);
   triggers()[0].click();
   await settle();
-  pick('Opus 5.5').click();
+  pick('claude-opus-5-5').click();
   await settle();
   expect(chat.selectModel).toHaveBeenCalledWith('claude-opus-5-5');
   triggers()[1].click();

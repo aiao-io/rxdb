@@ -128,13 +128,15 @@ const failureReasons = new Set([
 ]);
 
 const EFFORT_LEVELS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
-const MODEL_ID = /^[a-z\d][a-z\d.-]{1,63}$/u;
+const MODEL_ID = /^[A-Za-z\d][A-Za-z\d._:/-]{0,127}$/u;
+const MODEL_CATALOG_STATES = ['idle', 'loading', 'ready', 'unavailable'] as const;
 
 export interface CodingChoiceSettings {
   readonly models: readonly string[];
   readonly efforts: readonly string[];
   readonly model: string | null;
   readonly effort: string | null;
+  readonly modelCatalog: (typeof MODEL_CATALOG_STATES)[number];
 }
 
 function codingChoices(value: unknown): CodingChoiceSettings | null {
@@ -143,7 +145,7 @@ function codingChoices(value: unknown): CodingChoiceSettings | null {
   const efforts = value['efforts'];
   if (
     !Array.isArray(models) ||
-    models.length > 20 ||
+    models.length > 100 ||
     !models.every(model => typeof model === 'string' && MODEL_ID.test(model)) ||
     new Set(models).size !== models.length ||
     !Array.isArray(efforts) ||
@@ -156,7 +158,8 @@ function codingChoices(value: unknown): CodingChoiceSettings | null {
   const effort = value['effort'];
   if (model !== null && !(typeof model === 'string' && models.includes(model))) return null;
   if (effort !== null && !(typeof effort === 'string' && efforts.includes(effort))) return null;
-  return { models, efforts, model, effort };
+  const modelCatalog = MODEL_CATALOG_STATES.find(status => status === value['modelCatalog']);
+  return modelCatalog ? { models, efforts, model, effort, modelCatalog } : null;
 }
 
 function worktreePathOf(value: unknown): string | null {
@@ -202,7 +205,7 @@ const initialNavigation: { readonly pages: readonly SessionPage[]; readonly posi
 /** 记住配对的最小接口（ADESK-US-218）：配对成功时记住，配对被拒或用户断开时清除。 */
 interface PairingStore {
   remember(port: string, code: string): Promise<unknown>;
-  clear(): Promise<unknown>;
+  clear(port: string, code: string): Promise<unknown>;
 }
 
 /** 本页只在内存中保留对话视图；不持久化网关凭据、问题或模型输出。 */
@@ -250,6 +253,10 @@ export class CodingSession {
   readonly renaming = signal(false);
   readonly renamedTitles = signal<ReadonlyMap<string, string>>(new Map());
   readonly settings = signal<CodingChoiceSettings | null>(null);
+  readonly canSubmitToModel = computed(() => {
+    const settings = this.settings();
+    return settings?.modelCatalog === undefined || settings.model !== null;
+  });
   readonly worktreePath = signal<string | null>(null);
   readonly canReviewWorktree = signal(false);
   readonly canSyncWorktree = signal(false);
@@ -540,6 +547,12 @@ export class CodingSession {
     return true;
   }
 
+  refreshModels(): void {
+    const catalog = this.settings()?.modelCatalog;
+    if (!this.ready() || !this.canSubmitToProject() || !catalog || catalog === 'loading') return;
+    this.send({ kind: 'settings', refreshModels: true });
+  }
+
   /** 选择下一个回合使用的模型；null 表示网关默认。只发白名单内网关接受的值。 */
   selectModel(model: string | null): void {
     const choices = this.settings();
@@ -652,7 +665,7 @@ export class CodingSession {
           if (attempt.connection && this.connection === attempt.connection) this.receive(frame);
         },
         lost: reason => {
-          if (!target && reason === 'rejected') void this.pairing?.clear();
+          if (unverified && reason === 'rejected') void this.pairing?.clear(unverified.port, unverified.code);
           if (this.environmentAttempt === attempt) fail(reason);
           else if (attempt.connection && this.connection === attempt.connection) this.lost(reason);
         }
@@ -699,6 +712,7 @@ export class CodingSession {
   submit(text: string): void {
     if (
       !this.ready() ||
+      !this.canSubmitToModel() ||
       this.busy() ||
       this.syncingWorktree() ||
       this.renaming() ||
@@ -867,7 +881,7 @@ export class CodingSession {
           this.receive(frame);
         },
         lost: reason => {
-          if (!reuse && reason === 'rejected') void this.pairing?.clear();
+          if (unverified && reason === 'rejected') void this.pairing?.clear(unverified.port, unverified.code);
           this.lost(reason);
         }
       },
@@ -1095,6 +1109,7 @@ export class CodingSession {
     this.applyWorktreeCapabilities(frame);
     this.connectionId.set(crypto.randomUUID());
     this.listSessions();
+    if (this.settings()?.modelCatalog === 'idle') this.refreshModels();
   }
 
   private receive(frame: unknown): void {
@@ -1152,6 +1167,7 @@ export class CodingSession {
       this.status.set('connected');
       if (this.projectSelection()) this.refreshProjects();
       else if (recovering) this.listSessions();
+      if (this.settings()?.modelCatalog === 'idle') this.refreshModels();
       return;
     }
     if (kind === 'settings_changed') {

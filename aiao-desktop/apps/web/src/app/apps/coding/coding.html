@@ -261,11 +261,11 @@
       </div>
       <div class="endpoint">
         <app-coding-environment
-          [targets]="codingTargets()"
+          [canSwitch]="chat.canSwitchSession()"
           [currentId]="chat.targetId()"
           [ready]="chat.ready()"
           [status]="statusText(chat.status())"
-          [canSwitch]="chat.canSwitchSession()"
+          [targets]="codingTargets()"
           (chosen)="environmentChosen($event)"
           (newEnvironment)="openEnvironmentDialog()"
         />
@@ -454,7 +454,7 @@
                         )
                       }}
                     </p>
-                    @if (chat.status() === 'unreachable') {
+                    @if (chat.status() === 'unreachable' || chat.status() === 'disconnected') {
                       <button class="pairing-retry" (click)="retryAutoConnect()" type="button">
                         {{ i18n.t('apps.coding.reconnect') }}
                       </button>
@@ -800,6 +800,11 @@
               } @else if (chat.resumeTarget() && chat.selectedCanResume()) {
                 <span class="quiet">{{ i18n.t('apps.coding.continuing') }}</span>
               }
+              @if (chat.settings()) {
+                <app-coding-model-controls [compact]="true" [disabled]="changingEnvironment()" />
+              } @else if (chat.canSubmitToProject()) {
+                <span class="catalog-unavailable">{{ i18n.t('apps.coding.catalogUnavailable') }}</span>
+              }
               @if (chat.busy()) {
                 <button
                   class="send-button"
@@ -818,6 +823,7 @@
                     changingEnvironment() ||
                     chat.syncingWorktree() ||
                     chat.renaming() ||
+                    !chat.canSubmitToModel() ||
                     (chat.selected() !== null && (chat.loadingHistory() || !chat.selectedCanResume()))
                   "
                   [title]="i18n.t('apps.coding.send')"

@@ -65,6 +65,28 @@
             <p class="settings-note" role="status">{{ i18n.t('apps.coding.pairingRemembered') }}</p>
           }
         }
+        @if (pairing.records().length) {
+          <ul class="saved-runtimes" [attr.aria-label]="i18n.t('apps.coding.savedRuntimes')" role="list">
+            @for (runtime of pairing.records(); track runtime.port) {
+              <li>
+                <button
+                  class="control"
+                  [attr.aria-label]="i18n.t('apps.coding.localEnvironment') + ' ' + runtime.port"
+                  [disabled]="
+                    (localConnected() && chat.localPort() === runtime.port) ||
+                    !chat.canSwitchSession() ||
+                    chat.status() === 'connecting' ||
+                    chat.environmentSwitch() === 'connecting'
+                  "
+                  (click)="connectSavedRuntime(runtime)"
+                  type="button"
+                >
+                  {{ i18n.t('apps.coding.localEnvironment') }} · {{ runtime.port }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
       </div>
       <app-remote-target-pane />
       @if (chat.ready() && chat.worktreePath()) {
@@ -78,53 +100,18 @@
     <section class="settings-section model-section" aria-labelledby="cladue-settings-model">
       <h3 id="cladue-settings-model">{{ i18n.t('apps.coding.model') }}</h3>
       <p class="settings-note">{{ i18n.t('apps.coding.modelHint') }}</p>
-      @if (chat.ready() && chat.settings(); as choices) {
-        <div class="model-card">
-          <span class="field" [value]="choices.model ?? ''" (valueChange)="selectModel($event)" uiSelect>
-            <span class="field-label" uiSelectLabel>
-              <span>{{ i18n.t('apps.coding.model') }}</span>
-              <button class="model-select-trigger" type="button" uiSelectTrigger>
-                <span class="model-select-value" uiSelectValue></span>
-                <svg class="model-select-chev" appIcon="g-chev-d"></svg>
-              </button>
-            </span>
-            <span class="model-select-menu" *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 4 }">
-              <span class="model-select-option" [value]="''" uiSelectItem>
-                <span class="model-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
-                <span>{{ i18n.t('apps.coding.defaultModel') }}</span>
-              </span>
-              @for (id of choices.models; track id) {
-                <span class="model-select-option" [value]="id" uiSelectItem>
-                  <span class="model-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
-                  <span>{{ modelLabel(id) }}</span>
-                </span>
-              }
-            </span>
-          </span>
-          <span class="field" [value]="choices.effort ?? ''" (valueChange)="selectEffort($event)" uiSelect>
-            <span class="field-label" uiSelectLabel>
-              <span>{{ i18n.t('apps.coding.effort') }}</span>
-              <button class="model-select-trigger" type="button" uiSelectTrigger>
-                <span class="model-select-value" uiSelectValue></span>
-                <svg class="model-select-chev" appIcon="g-chev-d"></svg>
-              </button>
-            </span>
-            <span class="model-select-menu" *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 4 }">
-              <span class="model-select-option" [value]="''" uiSelectItem>
-                <span class="model-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
-                <span>{{ i18n.t('apps.coding.defaultEffort') }}</span>
-              </span>
-              @for (level of choices.efforts; track level) {
-                <span class="model-select-option" [value]="level" uiSelectItem>
-                  <span class="model-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
-                  <span>{{ effortLabel(level) }}</span>
-                </span>
-              }
-            </span>
-          </span>
-        </div>
+      @if (chat.ready() && chat.settings()) {
+        <app-coding-model-controls />
       } @else {
-        <p class="settings-note">{{ i18n.t('apps.coding.modelUnavailable') }}</p>
+        <p class="settings-note">
+          {{
+            i18n.t(
+              chat.ready() && chat.canSubmitToProject() ?
+                'apps.coding.catalogUnavailable'
+              : 'apps.coding.modelUnavailable'
+            )
+          }}
+        </p>
       }
     </section>
     <section class="settings-section quit-section" aria-labelledby="cladue-settings-quit">

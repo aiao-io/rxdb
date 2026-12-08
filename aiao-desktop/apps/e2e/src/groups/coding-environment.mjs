@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect as playwrightExpect } from 'playwright/test';
 
 const expect = playwrightExpect.configure({ timeout: 5_000 });
@@ -52,12 +53,11 @@ export const codingEnvironment = {
     await form.locator('input[name="authorized"]').check();
     await form.getByRole('button', { name: 'Register target' }).click();
     await expect(dialog).toHaveCount(0);
-    const targetSelect = coding.locator('.pairing-form .coding-select-trigger');
-    await targetSelect.click();
-    await expect(page.locator('[uiSelectItem]', { hasText: 'E2E Box' })).toBeVisible();
-    await page.keyboard.press('Escape');
     menu = await openEnvironmentMenu(page, coding);
-    await expect(menu.locator('[data-act^="target:"]')).toContainText('E2E Box');
+    const registered = menu.getByRole('menuitemcheckbox', { name: 'E2E Box' });
+    await expect(registered).toBeVisible();
+    await registered.click();
+    await expect(coding.locator('.pairing-form .coding-select-trigger')).toContainText('E2E Box');
 
     return {
       codingEnvironment: {
@@ -67,3 +67,62 @@ export const codingEnvironment = {
     };
   }
 };
+
+export async function checkCodingModelsAccessibility({ page, helpers, origin }) {
+  const pair = 'http://127.0.0.1:45137/pair';
+  const websocket = 'ws://127.0.0.1:45137/chat';
+  const choices = { models: ['fixture-model'], efforts: ['high'], model: null, effort: null };
+  await page.route(pair, route =>
+    route.fulfill({
+      headers: { 'access-control-allow-origin': origin, 'access-control-allow-headers': 'authorization' },
+      json: { token: 'cladue-model-fixture' }
+    })
+  );
+  await page.routeWebSocket(websocket, socket =>
+    socket.onMessage(message => {
+      const frame = JSON.parse(String(message));
+      if (frame.kind === 'auth')
+        socket.send(JSON.stringify({ kind: 'ready', settings: { ...choices, modelCatalog: 'idle' } }));
+      if (frame.kind !== 'settings') return;
+      if ('model' in frame) choices.model = frame.model;
+      if ('effort' in frame) choices.effort = frame.effort;
+      socket.send(JSON.stringify({ kind: 'settings_changed', ...choices, modelCatalog: 'ready' }));
+    })
+  );
+  await helpers.launch('cladue');
+  const app = helpers.win('coding');
+  try {
+    await app.getByLabel('Gateway port').fill('45137');
+    await app.getByLabel('Pairing code').fill('cladue-model-fixture');
+    await app.getByRole('button', { name: 'Connect', exact: true }).click();
+    const composer = app.locator('.composer');
+    const model = composer.getByRole('combobox', { name: /^Model:/u });
+    const effort = composer.getByRole('combobox', { name: /^Effort:/u });
+    await expect(model).toBeEnabled();
+    await composer.getByRole('textbox', { name: 'Message' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(model).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('listbox')).toBeVisible();
+    await expect(page.getByRole('option', { name: 'fixture-model' })).toBeVisible();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await expect(model).toHaveAccessibleName('Model: fixture-model');
+    await expect(model).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(effort).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('option', { name: 'High', exact: true })).toBeVisible();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await expect(effort).toHaveAccessibleName('Effort: High');
+    await expect(effort).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(composer.getByRole('button', { name: 'Refresh model list' })).toBeFocused();
+    const axe = await new AxeBuilder({ page }).include('app-coding-model-controls').analyze();
+    return { keyboardControls: [], noViolations: axe.violations.map(item => item.id) };
+  } finally {
+    await page.unroute(pair);
+    await app.locator('.tl .c').click();
+  }
+}

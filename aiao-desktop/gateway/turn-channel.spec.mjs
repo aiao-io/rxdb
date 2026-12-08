@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { CODING_EFFORT_LEVELS, DEFAULT_CODING_MODELS } from './operator-config.mjs';
+import { CODING_EFFORT_LEVELS } from './operator-config.mjs';
 import { modelFixture, textReply, toolReply } from './test-support/model-fixture.mjs';
 import { turnChannel } from './turn-channel.mjs';
 import { checkTool } from './workspace-check.mjs';
@@ -153,9 +153,15 @@ for (const outcome of ['cancelled', 'failed']) {
   });
 }
 
-test('settings 帧只接受白名单内的模型与强度，逐字段回显快照', async () => {
+test('settings 帧只接受白名单内的模型与强度，逐字段回显快照', async t => {
+  const config = await modelFixture(t, textReply);
   const events = [];
-  const channel = turnChannel({ models: ['claude-opus-5-5'], efforts: ['high', 'max'] }, frame => events.push(frame));
+  const channel = turnChannel({ ...config, models: ['claude-opus-5-5'], efforts: ['high', 'max'] }, frame =>
+    events.push(frame)
+  );
+  t.after(() => channel.cancel());
+  await channel.command({ kind: 'settings', refreshModels: true });
+  events.length = 0;
   channel.command({ kind: 'settings', model: 'claude-opus-5-5' });
   channel.command({ kind: 'settings', effort: 'max' });
   channel.command({ kind: 'settings', model: 'claude-sonnet-5-5', effort: 'low' });
@@ -164,6 +170,7 @@ test('settings 帧只接受白名单内的模型与强度，逐字段回显快�
   assert.deepEqual(events, [
     {
       kind: 'settings_changed',
+      modelCatalog: 'ready',
       models: ['claude-opus-5-5'],
       efforts: ['high', 'max'],
       model: 'claude-opus-5-5',
@@ -171,6 +178,7 @@ test('settings 帧只接受白名单内的模型与强度，逐字段回显快�
     },
     {
       kind: 'settings_changed',
+      modelCatalog: 'ready',
       models: ['claude-opus-5-5'],
       efforts: ['high', 'max'],
       model: 'claude-opus-5-5',
@@ -178,6 +186,7 @@ test('settings 帧只接受白名单内的模型与强度，逐字段回显快�
     },
     {
       kind: 'settings_changed',
+      modelCatalog: 'ready',
       models: ['claude-opus-5-5'],
       efforts: ['high', 'max'],
       model: 'claude-opus-5-5',
@@ -185,39 +194,50 @@ test('settings 帧只接受白名单内的模型与强度，逐字段回显快�
     },
     {
       kind: 'settings_changed',
+      modelCatalog: 'ready',
       models: ['claude-opus-5-5'],
       efforts: ['high', 'max'],
       model: 'claude-opus-5-5',
       effort: 'max'
     },
-    { kind: 'settings_changed', models: ['claude-opus-5-5'], efforts: ['high', 'max'], model: null, effort: null }
+    {
+      kind: 'settings_changed',
+      modelCatalog: 'ready',
+      models: ['claude-opus-5-5'],
+      efforts: ['high', 'max'],
+      model: 'claude-opus-5-5',
+      effort: null
+    }
   ]);
   assert.deepEqual(channel.settings(), {
+    modelCatalog: 'ready',
     models: ['claude-opus-5-5'],
     efforts: ['high', 'max'],
-    model: null,
+    model: 'claude-opus-5-5',
     effort: null
   });
 });
 
-test('未指定白名单时使用默认模型家族与五档强度', () => {
+test('未指定白名单时等待读取模型目录，保留网关默认和五档强度', () => {
   const channel = turnChannel({}, () => undefined);
   assert.deepEqual(channel.settings(), {
-    models: DEFAULT_CODING_MODELS,
+    models: [],
     efforts: CODING_EFFORT_LEVELS,
     model: null,
-    effort: null
+    effort: null,
+    modelCatalog: 'idle'
   });
 });
 
-test('选定的模型与强度进入下一次 SDK 请求', { timeout: 20000 }, async t => {
+test('手动配置的模型与强度进入下一次 SDK 请求', { timeout: 20000 }, async t => {
   const config = await modelFixture(t, textReply);
   const done = Promise.withResolvers();
-  const channel = turnChannel(config, frame => {
+  const channel = turnChannel({ ...config, models: ['claude-opus-5-5'] }, frame => {
     if (frame.kind === 'complete') return done.resolve();
     if (frame.kind === 'failed' || frame.kind === 'error') done.reject(new Error(JSON.stringify(frame)));
   });
   try {
+    await channel.command({ kind: 'settings', refreshModels: true });
     channel.command({ kind: 'settings', model: 'claude-opus-5-5', effort: 'max' });
     channel.command({ kind: 'prompt', text: 'Reply with the fixture text.' });
     await done.promise;
@@ -226,4 +246,163 @@ test('选定的模型与强度进入下一次 SDK 请求', { timeout: 20000 }, a
   } finally {
     await channel.cancel();
   }
+});
+
+test('读取供应商的分页模型列表，切换模型后续聊用新模型和受支持的强度', { timeout: 20000 }, async t => {
+  const catalogRequests = [];
+  const config = await modelFixture(t, textReply, {
+    prefix: '/anthropic',
+    listModels(req, res, params) {
+      catalogRequests.push({ key: req.headers['x-api-key'], after: params.get('after_id') });
+      const next = params.has('after_id');
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end(
+        JSON.stringify(
+          next ?
+            {
+              data: [
+                { id: 'claude-sonnet-5-5', capabilities: { effort: { low: { supported: true } } } },
+                { id: 'claude-opus-5-5' },
+                { id: '../invalid' }
+              ],
+              has_more: false
+            }
+          : {
+              data: [{ id: 'claude-opus-5-5' }],
+              has_more: true,
+              last_id: 'claude-opus-5-5'
+            }
+        )
+      );
+    }
+  });
+  let complete = Promise.withResolvers();
+  const events = [];
+  const channel = turnChannel({ ...config, efforts: ['low', 'max'] }, frame => {
+    events.push(frame);
+    if (frame.kind === 'complete') complete.resolve(frame);
+    if (frame.kind === 'failed' || frame.kind === 'error') complete.reject(new Error(JSON.stringify(frame)));
+  });
+  t.after(() => channel.cancel());
+
+  assert.equal(channel.settings().modelCatalog, 'idle');
+  await channel.command({ kind: 'settings', refreshModels: true });
+  assert.deepEqual(catalogRequests, [
+    { key: config.env.ANTHROPIC_API_KEY, after: null },
+    { key: config.env.ANTHROPIC_API_KEY, after: 'claude-opus-5-5' }
+  ]);
+  assert.deepEqual(
+    events.map(event => event.modelCatalog),
+    ['loading', 'ready']
+  );
+  assert.deepEqual(channel.settings().models, ['claude-opus-5-5', 'claude-sonnet-5-5']);
+  assert.equal(config.requests.length, 0);
+
+  channel.command({ kind: 'settings', model: 'claude-opus-5-5', effort: 'max' });
+  channel.command({ kind: 'prompt', text: 'First turn' });
+  const { sessionId } = await complete.promise;
+  complete = Promise.withResolvers();
+  channel.command({ kind: 'settings', model: 'claude-sonnet-5-5', effort: 'max' });
+  assert.deepEqual(channel.settings().efforts, ['low']);
+  assert.equal(channel.settings().effort, null);
+  channel.command({ kind: 'settings', effort: 'low' });
+  channel.command({ kind: 'prompt', text: 'Second turn', resume: sessionId });
+  assert.equal((await complete.promise).sessionId, sessionId);
+  assert.deepEqual(
+    config.requests.map(({ model, output_config }) => [model, output_config?.effort]),
+    [
+      ['claude-opus-5-5', 'max'],
+      ['claude-sonnet-5-5', 'low']
+    ]
+  );
+});
+
+test('读取目录失败可重试，刷新时撤下已下架的模型和不再支持的强度', async t => {
+  let mode = 'unavailable';
+  let calls = 0;
+  const config = await modelFixture(t, textReply, {
+    listModels(req, res) {
+      calls++;
+      assert.equal(req.headers.authorization, 'Bearer fixture-not-a-credential');
+      if (mode === 'unavailable') return res.writeHead(401).end('private error');
+      const data =
+        mode === 'retired' ? [] : [{ id: 'claude-opus-5-5', capabilities: { effort: { supported: false } } }];
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ data }));
+    }
+  });
+  const events = [];
+  const channel = turnChannel(
+    {
+      ...config,
+      env: {
+        ...config.env,
+        ANTHROPIC_API_KEY: undefined,
+        ANTHROPIC_AUTH_TOKEN: config.env.ANTHROPIC_API_KEY
+      }
+    },
+    frame => events.push(frame)
+  );
+  t.after(() => channel.cancel());
+  const refresh = { kind: 'settings', refreshModels: true };
+  await Promise.all([channel.command(refresh), channel.command(refresh)]);
+  assert.equal(calls, 1);
+  assert.deepEqual(channel.settings().models, []);
+  assert.equal(channel.settings().modelCatalog, 'unavailable');
+  assert.ok(!JSON.stringify(events).includes('private error'));
+  channel.command({ kind: 'prompt', text: 'No discovered model' });
+  assert.deepEqual(events.at(-1), { kind: 'error', reason: 'model_unavailable' });
+  assert.equal(config.requests.length, 0);
+
+  mode = 'available';
+  await channel.command(refresh);
+  channel.command({ kind: 'settings', model: 'claude-opus-5-5', effort: 'max' });
+  assert.deepEqual(channel.settings().efforts, []);
+  assert.equal(channel.settings().effort, null);
+  mode = 'retired';
+  await channel.command(refresh);
+  assert.equal(channel.settings().model, null);
+  assert.equal(channel.settings().modelCatalog, 'ready');
+});
+
+test('目录首项与切换后的模型 ID 原样进入请求', { timeout: 20000 }, async t => {
+  const models = ['MiniMax-M3.1-Flash', 'deepseek-v4-pro'];
+  const config = await modelFixture(t, textReply, {
+    listModels(_request, response) {
+      const data = models.map(id => ({ id, display_name: 'Different display name' }));
+      response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ data }));
+    }
+  });
+  let completed = Promise.withResolvers();
+  const channel = turnChannel(config, frame => {
+    if (frame.kind === 'complete') completed.resolve(frame.sessionId);
+    if (frame.kind === 'failed' || frame.kind === 'error') completed.reject(new Error(JSON.stringify(frame)));
+  });
+  t.after(() => channel.cancel());
+  await channel.command({ kind: 'settings', refreshModels: true });
+  assert.deepEqual(channel.settings().models, models);
+  assert.equal(channel.settings().model, models[0]);
+  channel.command({ kind: 'prompt', text: 'Use the first model from the directory' });
+  const resume = await completed.promise;
+  completed = Promise.withResolvers();
+  channel.command({ kind: 'settings', model: models[1], effort: 'low' });
+  channel.command({ kind: 'prompt', text: 'Use the selected model', resume });
+  assert.equal(await completed.promise, resume);
+  assert.deepEqual(
+    config.requests.map(request => request.model),
+    models
+  );
+});
+
+test('显式白名单只过滤接口目录，未在接口中发布的模型不出现', async t => {
+  const config = await modelFixture(t, textReply, {
+    listModels(_request, response) {
+      const data = [{ id: 'kimi-k3' }, { id: 'deepseek-v4-pro' }];
+      response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ data }));
+    }
+  });
+  const channel = turnChannel({ ...config, models: ['claude-opus-5-5', 'deepseek-v4-pro'] }, () => undefined);
+  t.after(() => channel.cancel());
+  assert.deepEqual(channel.settings().models, []);
+  await channel.command({ kind: 'settings', refreshModels: true });
+  assert.deepEqual(channel.settings().models, ['deepseek-v4-pro']);
+  assert.equal(channel.settings().model, 'deepseek-v4-pro');
 });

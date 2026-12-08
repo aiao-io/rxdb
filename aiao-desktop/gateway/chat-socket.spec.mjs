@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import WebSocket from 'ws';
 import { beginDelivery } from './delivery-journal.mjs';
 import { startLoopback } from './loopback.mjs';
-import { CODING_EFFORT_LEVELS, DEFAULT_CODING_MODELS } from './operator-config.mjs';
+import { CODING_EFFORT_LEVELS } from './operator-config.mjs';
 import { operatorGateway } from './operator.mjs';
 import { modelFixture, modelGateway, questionReply, startReply, textReply } from './test-support/model-fixture.mjs';
 
@@ -42,7 +42,7 @@ async function accept(t, gateway) {
     sessionRename: true,
     sessionSearch: true,
     sessionHistoryTail: true,
-    settings: { models: DEFAULT_CODING_MODELS, efforts: CODING_EFFORT_LEVELS, model: null, effort: null }
+    settings: { models: [], efforts: CODING_EFFORT_LEVELS, model: null, effort: null, modelCatalog: 'idle' }
   });
   return client;
 }
@@ -220,7 +220,7 @@ test('会话到期自动关闭已配对的 WebSocket，旧令牌不能重连或�
     sessionRename: true,
     sessionSearch: true,
     sessionHistoryTail: true,
-    settings: { models: DEFAULT_CODING_MODELS, efforts: CODING_EFFORT_LEVELS, model: null, effort: null }
+    settings: { models: [], efforts: CODING_EFFORT_LEVELS, model: null, effort: null, modelCatalog: 'idle' }
   });
   now += 100;
   assert.equal((await expired)[0], 1008);
@@ -339,7 +339,7 @@ test('写者席位被占用时第二连接收到 writer_busy 并以 1013 关闭'
     sessionRename: true,
     sessionSearch: true,
     sessionHistoryTail: true,
-    settings: { models: DEFAULT_CODING_MODELS, efforts: CODING_EFFORT_LEVELS, model: null, effort: null }
+    settings: { models: [], efforts: CODING_EFFORT_LEVELS, model: null, effort: null, modelCatalog: 'idle' }
   });
   const second = await open(t, gateway);
   const closed = once(second.socket, 'close', { signal: AbortSignal.timeout(5000) });

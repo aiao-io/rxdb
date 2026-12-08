@@ -3,10 +3,7 @@ import { parseEnv } from 'node:util';
 
 export const CODING_EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'];
 
-/** 默认模型白名单与操作者桌面端的模型选择器一致，供桌面端按顺序展示。 */
-export const DEFAULT_CODING_MODELS = ['claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'];
-
-const MODEL_ID = /^[a-z\d][a-z\d.-]{1,63}$/u;
+export const MODEL_ID = /^[A-Za-z\d][A-Za-z\d._:/-]{0,127}$/u;
 
 function commaList(value, check, label) {
   const entries = [
@@ -22,13 +19,12 @@ function commaList(value, check, label) {
 }
 
 /**
- * 桌面端可选模型与思考强度。操作者可用 `AIAO_CODING_MODELS` 和 `AIAO_CODING_EFFORTS`
- * 收紧白名单（逗号分隔）；不设置时使用默认的 Claude 模型家族与全部五档强度。
+ * 模型名单可由操作者显式指定，未指定时交由网关读取。强度默认开放五档。
  */
 export function codingChoices(env) {
   const models =
     env.AIAO_CODING_MODELS === undefined ?
-      DEFAULT_CODING_MODELS
+      undefined
     : commaList(
         env.AIAO_CODING_MODELS,
         (entry, label) => {
@@ -47,7 +43,7 @@ export function codingChoices(env) {
         },
         'AIAO_CODING_EFFORTS'
       );
-  if (models.length > 20) throw new Error('AIAO_CODING_MODELS supports at most 20 model IDs.');
+  if (models && models.length > 20) throw new Error('AIAO_CODING_MODELS supports at most 20 model IDs.');
   return { models, efforts };
 }
 

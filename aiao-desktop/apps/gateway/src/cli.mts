@@ -51,6 +51,7 @@ async function serve(env: NodeJS.ProcessEnv): Promise<void> {
   let lastWrite = Promise.resolve();
   let gateway: Gateway | undefined;
   let modelConfigured = false;
+  let fixedPairing = false;
   let problem: string | undefined;
   const admin = await startAdmin({
     token,
@@ -74,7 +75,10 @@ async function serve(env: NodeJS.ProcessEnv): Promise<void> {
       lastWrite = write.catch(() => undefined);
       return write;
     },
-    issue: () => gateway?.issue(),
+    issue: () => {
+      const code = gateway?.issue();
+      return code ? { code, expiresIn: fixedPairing ? null : 60 } : undefined;
+    },
     revoke: () => gateway?.revoke()
   });
   let stop!: () => void;
@@ -91,6 +95,7 @@ async function serve(env: NodeJS.ProcessEnv): Promise<void> {
         gateway = await operatorGateway(config.origin, model.apiKey, {
           baseUrl: model.baseUrl,
           authToken: model.authToken,
+          pairingCode: model.pairingCode,
           tls,
           historyRoot: config.historyRoot || undefined,
           codingRoot: config.codingRoot || undefined,
@@ -99,6 +104,8 @@ async function serve(env: NodeJS.ProcessEnv): Promise<void> {
           overlayRoot: config.codingRoot || undefined,
           loopbackPort
         });
+        fixedPairing = model.pairingCode !== undefined;
+        if (fixedPairing) gateway.issue();
       }
     } catch (error) {
       problem = error instanceof Error ? error.message : 'Gateway startup failed.';

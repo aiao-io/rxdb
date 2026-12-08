@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { addAbortListener } from 'node:events';
+import { codingModelSettings } from './coding-models.mjs';
 import { beginDelivery } from './delivery-journal.mjs';
 import { readHistory } from './history-reader.mjs';
-import { CODING_EFFORT_LEVELS, DEFAULT_CODING_MODELS } from './operator-config.mjs';
 import { overlayChannel } from './overlay-channel.mjs';
 import { runTextTurn } from './text-turn.mjs';
 
@@ -15,43 +15,18 @@ const worktreeCommands = new Map([
 ]);
 
 /** 单条已授权连接只有一个执行中的回合。问题凭证仅对发出它的回合有效。 */
-export function turnChannel(
-  {
-    cwd,
-    env,
-    worktree,
-    readRepository,
-    capture,
-    mintHostTicket,
-    models = DEFAULT_CODING_MODELS,
-    efforts = CODING_EFFORT_LEVELS
-  },
-  send
-) {
+export function turnChannel({ cwd, env, worktree, readRepository, capture, mintHostTicket, models, efforts }, send) {
   const overlay = overlayChannel(capture, send);
   const fileRules = new Map();
-  const worktreeReads = new AbortController();
+  const reads = new AbortController();
+  const modelSettings = codingModelSettings({ env, models, efforts }, reads.signal, send);
   const knownSessions = new Set();
   const resumable = new Set();
-  const chosen = { model: null, effort: null };
   let active;
   let question;
   let closedQuestion;
   let running;
   let syncingWorktree;
-
-  /** 当前模型与强度选择连同白名单一起回显；`settings_changed` 帧也用它做快照。 */
-  function settings() {
-    return { models, efforts, model: chosen.model, effort: chosen.effort };
-  }
-
-  /** 只接受白名单内的选择，逐字段生效；无效字段保留原值并回显当前快照。 */
-  function updateSettings(frame) {
-    const { model, effort } = frame;
-    if (model === null || models.includes(model)) chosen.model = model;
-    if (effort === null || efforts.includes(effort)) chosen.effort = effort;
-    send({ kind: 'settings_changed', ...settings() });
-  }
 
   function ask(questions, signal, file) {
     if (signal.aborted || question) return Promise.resolve(null);
@@ -87,8 +62,7 @@ export function turnChannel(
         ask,
         rules: turn.rules,
         conversation: turn.conversation,
-        model: chosen.model,
-        effort: chosen.effort
+        ...turn.settings
       });
       for await (const event of stream) {
         const frame = { ...event, turnId: turn.id };
@@ -126,10 +100,13 @@ export function turnChannel(
     if (typeof text !== 'string' || !text.trim() || text.length > 8192)
       return send({ kind: 'error', reason: 'invalid_prompt' });
     if (resume !== undefined && !resumable.has(resume)) return send({ kind: 'error', reason: 'unknown_session' });
+    const settings = modelSettings.selection();
+    if (!settings) return send({ kind: 'error', reason: 'model_unavailable' });
     const sessionId = resume ?? randomUUID();
     const rules = fileRules.get(sessionId) ?? new Set();
     active = {
       rules,
+      settings,
       id: randomUUID(),
       controller: new AbortController(),
       sessionId,
@@ -242,7 +219,7 @@ export function turnChannel(
     if (!worktree || workspaceRequests.has(method)) return error();
     workspaceRequests.add(method);
     try {
-      const data = await worktree[method](path, head, worktreeReads.signal);
+      const data = await worktree[method](path, head, reads.signal);
       send({ kind, requestId, data });
     } catch {
       error();
@@ -259,7 +236,7 @@ export function turnChannel(
     if (active || syncingWorktree) return reply({ error: 'busy' });
     const reasons = ['dirty', 'diverged', 'workspace_changed', 'upstream_changed', 'busy'];
     syncingWorktree = worktree
-      .sync(frame, worktreeReads.signal)
+      .sync(frame, reads.signal)
       .then(
         data => reply({ data }),
         error => reply({ error: reasons.includes(error.message) ? error.message : 'unavailable' })
@@ -271,7 +248,7 @@ export function turnChannel(
 
   function command(frame) {
     if (['overlay_pull', 'overlay_read', 'overlay_ack'].includes(frame.kind)) return overlay(frame);
-    if (frame.kind === 'settings') return updateSettings(frame);
+    if (frame.kind === 'settings') return modelSettings.update(frame);
     if (frame.kind === 'host_ticket') {
       const ticket = typeof mintHostTicket === 'function' ? mintHostTicket(frame.origin) : null;
       return ticket ? send({ kind: 'host_ticket', ...ticket }) : send({ kind: 'host_ticket', error: 'unavailable' });
@@ -308,11 +285,12 @@ export function turnChannel(
   return {
     command,
     canSwitch: () => !active && !syncingWorktree,
-    settings,
+    settings: modelSettings.settings,
     cancel: () => {
-      worktreeReads.abort(disconnected);
+      reads.abort(disconnected);
       active?.controller.abort(disconnected);
-      return syncingWorktree ? Promise.all([running, syncingWorktree]) : running;
+      const pending = modelSettings.pending();
+      return syncingWorktree || pending ? Promise.all([running, syncingWorktree, pending]) : running;
     }
   };
 }

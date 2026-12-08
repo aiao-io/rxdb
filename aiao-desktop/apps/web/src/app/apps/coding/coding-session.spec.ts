@@ -243,10 +243,13 @@ describe('记住配对（ADESK-US-218）', () => {
     expect(session.ready()).toBe(true);
     expect(pairing.remember).not.toHaveBeenCalled();
   });
-  it('连接成功后网关轮换配对码，连接以 1008 被拒时清除记住的码', async () => {
+  it('会话凭据失效不忘记已验证的配对码，重新配对被拒后才清除', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => Promise.resolve(tokenReply()))
+      vi
+        .fn()
+        .mockResolvedValueOnce(tokenReply())
+        .mockResolvedValueOnce(new Response(null, { status: 401 }))
     );
     vi.stubGlobal('WebSocket', Socket);
     const pairing = pairingStore();
@@ -256,7 +259,9 @@ describe('记住配对（ADESK-US-218）', () => {
     Socket.latest.frame({ kind: 'ready' });
     expect(pairing.remember).toHaveBeenCalledTimes(1);
     Socket.latest.dispatchEvent(new CloseEvent('close', { code: 1008 }));
-    expect(pairing.clear).toHaveBeenCalledTimes(1);
+    expect(pairing.clear).not.toHaveBeenCalled();
+    await session.connect('1234', 'code');
+    expect(pairing.clear).toHaveBeenCalledExactlyOnceWith('1234', 'code');
   });
 });
 
@@ -533,11 +538,18 @@ it('配对后按网关白名单展示模型与强度，选择只发送白名单�
   socket.dispatchEvent(new Event('open'));
   socket.frame({
     kind: 'ready',
-    settings: { models: ['claude-opus-5-5'], efforts: ['low', 'max'], model: null, effort: 'low' },
+    settings: {
+      models: ['claude-opus-5-5'],
+      efforts: ['low', 'max'],
+      model: null,
+      effort: 'low',
+      modelCatalog: 'ready'
+    },
     worktreePath: '/srv/notebook'
   });
   expect(session.settings()).toEqual({
     models: ['claude-opus-5-5'],
+    modelCatalog: 'ready',
     efforts: ['low', 'max'],
     model: null,
     effort: 'low'
@@ -554,6 +566,7 @@ it('配对后按网关白名单展示模型与强度，选择只发送白名单�
   socket.frame({
     kind: 'settings_changed',
     models: ['claude-opus-5-5'],
+    modelCatalog: 'ready',
     efforts: ['low', 'max'],
     model: 'claude-opus-5-5',
     effort: 'max'
@@ -563,6 +576,39 @@ it('配对后按网关白名单展示模型与强度，选择只发送白名单�
   session.disconnect();
   expect(session.settings()).toBeNull();
   expect(session.worktreePath()).toBeNull();
+});
+
+it('未声明接口目录的旧网关名单不会进入模型选择器', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(tokenReply()));
+  vi.stubGlobal('WebSocket', Socket);
+  const session = new CodingSession();
+  await session.connect('1234', 'code');
+  Socket.latest.dispatchEvent(new Event('open'));
+  Socket.latest.frame({
+    kind: 'ready',
+    settings: { models: ['claude-opus-5-5'], efforts: ['high'], model: null, effort: null }
+  });
+  expect(session.ready()).toBe(true);
+  expect(session.settings()).toBeNull();
+});
+
+it('接收目录能力后自动读取模型，失败后可重试', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(tokenReply()));
+  vi.stubGlobal('WebSocket', Socket);
+  const session = new CodingSession();
+  await session.connect('1234', 'code');
+  const socket = Socket.latest;
+  socket.dispatchEvent(new Event('open'));
+  const settings = { models: [], efforts: ['low'], model: null, effort: null };
+  socket.frame({ kind: 'ready', settings: { ...settings, modelCatalog: 'idle' } });
+  expect(JSON.parse(socket.send.mock.calls.at(-1)![0])).toEqual({ kind: 'settings', refreshModels: true });
+  socket.frame({ kind: 'settings_changed', ...settings, modelCatalog: 'unavailable' });
+  expect(session.settings()?.modelCatalog).toBe('unavailable');
+  session.refreshModels();
+  expect(socket.send.mock.calls.filter(call => JSON.parse(call[0]).refreshModels)).toHaveLength(2);
+  socket.frame({ kind: 'settings_changed', ...settings, modelCatalog: 'ready', models: ['vendor/Custom-v2'] });
+  session.selectModel('vendor/Custom-v2');
+  expect(JSON.parse(socket.send.mock.calls.at(-1)![0])).toEqual({ kind: 'settings', model: 'vendor/Custom-v2' });
 });
 
 it('非法设置帧与非法工作树路径不进入界面状态', async () => {
@@ -1485,7 +1531,13 @@ it('项目模式在选择后才发送请求，切换后按项目加载历史并�
       id,
       requestId: request.requestId,
       taskWorktree: true,
-      settings: { models: ['fixture-model'], efforts: ['high'], model: null, effort: null }
+      settings: {
+        models: ['fixture-model'],
+        efforts: ['high'],
+        model: 'fixture-model',
+        effort: null,
+        modelCatalog: 'ready'
+      }
     });
     expect(JSON.parse(ws.send.mock.lastCall?.[0] ?? 'null')).toMatchObject({ kind: 'sessions', project: id });
     ws.frame({ kind: 'sessions', rows: [], more: false });

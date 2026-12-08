@@ -39,7 +39,6 @@ test('网关按项目限制工作树和历史，支持多层目录及没有远�
   const gateway = await operatorGateway(origin, 'fixture', {
     projectsRoot: root,
     historyRoot: join(directory, 'history'),
-    models: ['fixture-model'],
     efforts: ['high'],
     baseUrl: model.env.ANTHROPIC_BASE_URL
   });
@@ -83,7 +82,13 @@ test('网关按项目限制工作树和历史，支持多层目录及没有远�
     assert.equal(selected.worktreeFiles, true);
     assert.equal(selected.overlaySync, undefined);
     assert.equal(selected.worktreePath, undefined);
-    assert.deepEqual(selected.settings, { models: ['fixture-model'], efforts: ['high'], model: null, effort: null });
+    assert.deepEqual(selected.settings, {
+      models: [],
+      efforts: ['high'],
+      model: null,
+      effort: null,
+      modelCatalog: 'idle'
+    });
     const files = await call({ kind: 'worktree_files', requestId, project: row.id });
     assert.deepEqual(files.data.paths, [name]);
   }

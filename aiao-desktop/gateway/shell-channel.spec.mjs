@@ -4,10 +4,10 @@ import { PassThrough } from 'node:stream';
 import { test } from 'node:test';
 import WebSocket from 'ws';
 import { startLoopback } from './loopback.mjs';
-import { CODING_EFFORT_LEVELS, DEFAULT_CODING_MODELS } from './operator-config.mjs';
+import { CODING_EFFORT_LEVELS } from './operator-config.mjs';
 
 const origin = 'http://127.0.0.1:4411';
-const settings = { models: DEFAULT_CODING_MODELS, efforts: CODING_EFFORT_LEVELS, model: null, effort: null };
+const settings = { models: [], efforts: CODING_EFFORT_LEVELS, model: null, effort: null, modelCatalog: 'idle' };
 
 async function start(t, shellRuntime) {
   const gateway = await startLoopback(origin, { cwd: '.', env: {}, shellRuntime });

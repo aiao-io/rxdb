@@ -101,7 +101,9 @@ issue.addEventListener(
       clearPairing();
       code.textContent = result.code;
       pairing.hidden = false;
-      expiry = setTimeout(clearPairing, result.expiresIn * 1000);
+      element('pairing-expiry').textContent =
+        result.expiresIn === null ? '可重复使用，直到撤销' : `有效期 ${result.expiresIn} 秒，仅可使用一次`;
+      expiry = setTimeout(clearPairing, (result.expiresIn ?? 60) * 1000);
     })
 );
 revoke.addEventListener(
