@@ -18,8 +18,9 @@ import { spaceFeatureState, type SpaceFeatureKey } from '../space-features.js';
 import { auditActor, describeAudit, type AuditContext } from './audit-text.js';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
+import { FormDrafts } from './form-drafts.js';
 import { useLabels } from './labels.js';
-import { PullRequestView } from './pr-view.js';
+import { PullRequestView, setClipboardWriter } from './pr-view.js';
 import { useTranslation } from './translate.js';
 const records = (name: string): Records => ({ c: { entity: 'AssetCategory', fields: { name } } });
 /** 任务提交：唯一的父；`root` 是共享分支根（空分支时的共同起点）。 */
@@ -142,6 +143,10 @@ function setup(
     candidates: {} as Record<string, Candidate>,
     shared: undefined as Records | undefined,
     threads: {} as Record<string, Audit[]>,
+    /** 这条变更请求的生命周期事件（审计按 prId 过滤后），时间正序；缺省没有。 */
+    prEvents: [] as Audit[],
+    /** 还有更早的生命周期事件没读到。 */
+    prEventsEarlier: false,
     /** 「我发起的」「全部」的分页读取结果（ADMIN-US-265）；缺省按团队页里的变更请求算（作者 u1 是我） */
     lists: {} as Partial<Record<'mine' | 'all', { prs: PullRequest[]; earlier: boolean; readAt: number } | null>>,
     detail: {
@@ -197,6 +202,14 @@ function setup(
       requested.push(`thread:${id}`);
       return store.threads[id];
     },
+    auditFeed: (filter: { prId: string | null }) => {
+      if (filter.prId !== 'pr') return undefined;
+      requested.push(`pr-events:${filter.prId}`);
+      return { events: store.prEvents, hasEarlier: store.prEventsEarlier, readAt: 1 };
+    },
+    loadEarlierAuditFeed: vi.fn(async () => {
+      calls.push('earlier-pr-events');
+    }),
     commitHistory: (branch: unknown) => {
       branches.push(branch);
       return store.history;
@@ -634,7 +647,7 @@ describe('提交历史按展开按需渲染', () => {
     store.history = undefined;
     const root = draw();
     const panel = root.querySelector('[data-testid="pr-history"]')!;
-    expect(panel.querySelector('[data-loading]')).not.toBeNull();
+    expect(panel.querySelector('[data-testid="skeleton"]')).not.toBeNull();
     expect(panel.querySelector('details[data-disclosure-key^="source-commit:"]')).toBeNull();
     expect(details(root, 'candidate-history:pr')).toBeDefined();
   });
@@ -895,7 +908,7 @@ describe('PR 详情按 PR 读取（ADMIN-US-219）', () => {
     const { draw, requested, store, buttons } = setup({ candidate: true });
     store.detail = undefined;
     const root = draw();
-    expect(root.querySelector('[data-testid="pr-detail"] [data-loading]')).not.toBeNull();
+    expect(root.querySelector('[data-testid="pr-detail"] [data-testid="skeleton"]')).not.toBeNull();
     expect(root.querySelector('[data-testid="pr-header"]')).not.toBeNull();
     for (const id of ['merge-checklist', 'pr-changes', 'pr-discussions', 'pr-history'])
       expect(root.querySelector(`[data-testid="${id}"]`), id).toBeNull();
@@ -2212,6 +2225,334 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     expect(all(value.draw(), 'pr-timeline-review')).toEqual([]);
   });
 
+  it('时间线在「全部」筛选下穿插 PR 生命周期事件（送审、关闭、重新打开、合并）：按时间排序，讨论与审核自身的审计事件不重复出现', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    const event = (id: string, action: string, at: number, details: Record<string, unknown> = {}): Audit => ({
+      id,
+      actorId: 'u2',
+      action,
+      operationId: 'op',
+      at,
+      details
+    });
+    value.store.prEvents = [
+      event('e-pr', 'pr', 0),
+      event('e-submit', 'submit', 3, { id: 'pr', title: '调价' }),
+      event('e-thread', 'thread', 2),
+      event('e-close', 'pr_state', 4, { status: 'closed' }),
+      event('e-review', 'review', 6, { decision: 'approve' }),
+      event('e-merge', 'merge', 8, { prId: 'pr' }),
+      event('e-reply', 'reply', 9)
+    ];
+    members(value).push(person('u2', []));
+    value.store.detail!.reviews = [
+      {
+        id: 'ok',
+        prId: 'pr',
+        reviewerId: 'u1',
+        source: 'source',
+        candidateId: 'cand',
+        stageId: '',
+        decision: 'approve',
+        generation: 1,
+        revision: 1,
+        reason: '',
+        at: 5
+      }
+    ];
+    value.loadAll();
+    const root = value.draw();
+    const items = [
+      ...testid(root, 'pr-discussions')!.querySelectorAll<HTMLElement>(
+        'article, [data-testid="pr-timeline-review"], [data-testid="pr-timeline-event"]'
+      )
+    ];
+    expect(items.map(node => node.dataset['decision'] ?? node.dataset['action'] ?? node.id)).toEqual([
+      'pr',
+      'thread-thread',
+      'submit',
+      'pr_state',
+      'approve',
+      'merge'
+    ]);
+    // 照 GitHub 的时间线：徽章 + 谁、做了什么与何时；句子与审计页同一份登记表
+    const submitted = items.find(node => node.dataset['action'] === 'submit')!;
+    expect(submitted.textContent).toContain('u2@example.test');
+    expect(submitted.textContent).toContain('送审了变更请求');
+    expect(submitted.querySelector('[data-testid="pr-timeline-event-badge"]')).not.toBeNull();
+    expect(submitted.querySelector('time')).not.toBeNull();
+    // 讨论、回复与审核结论由各自的区块呈现，审计里的同源事件不再进时间线
+    expect(items.every(node => !['thread', 'reply', 'review', 'dismiss', 'candidate'].includes(node.dataset['action']!))).toBe(true);
+    // 筛选不是「全部」时不显示生命周期事件
+    value.view.filter = 'open';
+    expect(all(value.draw(), 'pr-timeline-event')).toEqual([]);
+  });
+
+  it('生命周期事件还有更早的没读到：「加载更早的变更请求动态」读上一页', async () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.store.prEvents = [
+      { id: 'e-merge', actorId: 'u2', action: 'merge', operationId: 'op', at: 1, details: { prId: 'pr' } }
+    ];
+    value.store.prEventsEarlier = true;
+    value.loadAll();
+    const earlier = testid(value.draw(), 'pr-events-earlier')!;
+    expect(earlier).not.toBeNull();
+    earlier.click();
+    await flush();
+    expect(value.calls).toContain('earlier-pr-events');
+  });
+
+  it('讨论卡与页头可以复制链接：剪贴板写入带 thread 定位的地址，按钮短暂显示「已复制」', () => {
+    const writeText = vi.fn();
+    setClipboardWriter(writeText);
+    try {
+      const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+      value.loadAll();
+      const root = value.draw();
+      const threadCopy = testid(root, 'pr-thread-copy-link')!;
+      expect(threadCopy).not.toBeNull();
+      threadCopy.click();
+      expect(writeText).toHaveBeenCalledTimes(1);
+      expect(String(writeText.mock.calls[0][0]).endsWith('/pull/pr?thread=thread')).toBe(true);
+      expect(threadCopy.textContent).toBe('已复制');
+      const headerCopy = testid(root, 'pr-copy-link')!;
+      headerCopy.click();
+      expect(writeText).toHaveBeenCalledTimes(2);
+      expect(String(writeText.mock.calls[1][0]).endsWith('/pull/pr')).toBe(true);
+      expect(headerCopy.textContent).toBe('已复制');
+    } finally {
+      setClipboardWriter(null);
+    }
+  });
+
+  it('对话页签里已解决的讨论折叠成一行（照 GitHub），未解决的不折叠', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.store.detail!.threads = [
+      { ...thread, resolved: true },
+      { ...thread, id: 'open-thread', comments: [{ ...thread.comments[0]!, id: 'comment-2' }] }
+    ];
+    value.loadAll();
+    const discussions = testid(value.draw(), 'pr-discussions')!;
+    const collapsed = testid(discussions, 'pr-thread-collapsed')!;
+    // 折叠行：已解决徽章与评论数，不渲染正文
+    expect(collapsed.textContent).toContain('已解决');
+    expect(collapsed.textContent).toContain('查看这条讨论的 1 条评论');
+    expect(discussions.textContent).not.toContain('Check the name');
+    // 折叠容器带线程标识：通知与清单的定位能落在上面
+    expect(collapsed.id).toBe('thread-thread');
+    expect(collapsed.tagName).toBe('DETAILS');
+    // 未解决的讨论仍是完整卡
+    const articles = discussions.querySelectorAll('article[id^="thread-"]');
+    expect(articles.length).toBe(1);
+    expect(articles[0]!.id).toBe('thread-open-thread');
+  });
+
+  it('已解决的讨论展开（展开键打开）后渲染完整讨论，锚点、回复与评论都在', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.store.detail!.threads = [{ ...thread, resolved: true }];
+    value.loadAll();
+    value.open.add('thread-collapsed:thread');
+    const collapsed = testid(value.draw(), 'pr-thread-collapsed')!;
+    expect(collapsed.open).toBe(true);
+    expect(collapsed.textContent).toContain('Check the name');
+    expect(collapsed.querySelector('article#thread-thread')).not.toBeNull();
+    expect(collapsed.querySelector('[data-testid="pr-reply"]')).not.toBeNull();
+  });
+
+  it('清单上的「查看讨论」落在已解决的折叠讨论上时先展开它', async () => {
+    const value = setup({
+      candidate: true,
+      permissions: merger,
+      author: 'u2',
+      redraw: root => document.body.replaceChildren(root)
+    });
+    value.store.detail!.threads = [{ ...thread, resolved: true }];
+    value.store.detail!.governance = {
+      ...value.store.detail!.governance,
+      threads: [{ id: 'thread', prId: 'pr' }]
+    };
+    value.loadAll();
+    const root = value.draw();
+    document.body.replaceChildren(root);
+    const link = [...root.querySelectorAll('a')].find(node => node.textContent === '查看讨论')!;
+    link.click();
+    await flush();
+    // 展开通知挂载层重绘（真实挂载重绘后由展开状态渲染完整讨论）；点击展开的不是先换回全部（筛选本来就是全部）
+    expect(value.reveal).toHaveBeenCalled();
+    expect(value.view.filter).toBe('all');
+  });
+
+  it('很长的说明折叠为三行，可以展开与收起；不长的说明直接全文显示', () => {
+    const value = setup({ description: '第一行\n'.repeat(10) + '结尾', candidate: true, permissions: reviewer, author: 'u2' });
+    value.loadAll();
+    const root = value.draw();
+    const prose = root.querySelector<HTMLElement>('[data-testid="pr-description"] p[data-user-content]')!;
+    expect(prose.classList.contains('line-clamp-3')).toBe(true);
+    const toggle = testid(root, 'pr-description-expand')!;
+    toggle.click();
+    expect(prose.classList.contains('line-clamp-3')).toBe(false);
+    expect(toggle.textContent).toBe('收起说明');
+    toggle.click();
+    expect(prose.classList.contains('line-clamp-3')).toBe(true);
+    expect(toggle.textContent).toBe('展开说明');
+  });
+
+  it('不长的说明没有展开按钮，全文可见', () => {
+    const value = setup({ description: '一句话的说明', candidate: true, permissions: reviewer, author: 'u2' });
+    value.loadAll();
+    const root = value.draw();
+    expect(root.querySelector('[data-testid="pr-description"] p[data-user-content]')!.textContent).toBe('一句话的说明');
+    expect(testid(root, 'pr-description-expand')).toBeNull();
+  });
+
+  it('详情、版本历史与改动的主体内容还没读到之前显示骨架屏', () => {
+    // 详情页：详情整体还没读到
+    const bare = setup({ candidate: true });
+    bare.store.detail = undefined;
+    const detailRoot = bare.draw();
+    expect(testid(detailRoot, 'skeleton')).not.toBeNull();
+    expect(detailRoot.querySelector('[data-testid="pr-description"]')).toBeNull();
+    // 版本历史页签：提交历史还没读到
+    const commits = setup({ candidate: true });
+    commits.store.history = undefined;
+    commits.view.tab = 'commits';
+    expect(testid(commits.draw(), 'skeleton')).not.toBeNull();
+    // 改动页签：详情还没带上候选
+    const files = setup({ candidate: true });
+    files.store.detail!.candidates = {};
+    files.view.tab = 'files';
+    expect(testid(files.draw(), 'skeleton')).not.toBeNull();
+  });
+
+  it('评论的「引用」把原文以引用前缀填进本线程的回复框，多条追加', async () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.loadAll();
+    const root = value.draw();
+    const quote = testid(root, 'pr-comment-quote')!;
+    expect(quote).not.toBeNull();
+    quote.click();
+    const reply = root.querySelector<HTMLTextAreaElement>('[data-form-key="reply:thread"]')!;
+    expect(reply.value).toBe('> Check the name\n\n');
+    await flush();
+    quote.click();
+    expect(reply.value).toBe('> Check the name\n\n> Check the name\n\n');
+  });
+
+  it('回复发送成功后清空回复框与提及勾选（草稿随清空保存，重绘后仍是空的）', async () => {
+    const host = window.document.body;
+    host.replaceChildren();
+    const drafts = new FormDrafts(host);
+    host.addEventListener('input', drafts.remember);
+    host.addEventListener('change', drafts.remember);
+    const value = setup({
+      candidate: true,
+      permissions: reviewer,
+      author: 'u2',
+      redraw: root => {
+        host.replaceChildren(root);
+        drafts.rememberDisclosures();
+        drafts.restore('test');
+      }
+    });
+    members(value).push(person('u2', []));
+    value.loadAll();
+    const root = value.draw();
+    host.replaceChildren(root);
+    drafts.restore('test');
+    const reply = root.querySelector<HTMLTextAreaElement>('[data-form-key="reply:thread"]')!;
+    reply.value = '我的回复';
+    reply.dispatchEvent(new Event('input', { bubbles: true }));
+    const mention = root.querySelector<HTMLInputElement>('[data-form-key="mention:reply:thread:u2"]')!;
+    mention.checked = true;
+    mention.dispatchEvent(new Event('change', { bubbles: true }));
+    testid(root, 'pr-reply')!.click();
+    await flush();
+    expect(value.run).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'reply', threadId: 'thread', body: '我的回复', mentions: ['u2'] })
+    );
+    // 发送成功：当前框与提及勾选已清空
+    expect(reply.value).toBe('');
+    expect(mention.checked).toBe(false);
+    // 重绘之后草稿是清空后的值，不再带回发送过的文字
+    const redrawn = value.draw();
+    expect(redrawn.querySelector<HTMLTextAreaElement>('[data-form-key="reply:thread"]')!.value).toBe('');
+    expect(redrawn.querySelector<HTMLInputElement>('[data-form-key="mention:reply:thread:u2"]')!.checked).toBe(false);
+  });
+
+  it('评论框空内容时「发表评论」停用，输入后启用；Ctrl/Cmd+Enter 直接发表', async () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.loadAll();
+    const root = value.draw();
+    const form = testid(root, 'pr-comment-form')!;
+    const body = form.querySelector<HTMLTextAreaElement>('textarea')!;
+    const submit = testid(form, 'pr-comment')!;
+    expect(submit.disabled).toBe(true);
+    body.value = '整条意见';
+    body.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(submit.disabled).toBe(false);
+    const keydown = new window.KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true });
+    body.dispatchEvent(keydown);
+    await flush();
+    expect(value.run).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'thread', prId: 'pr', body: '整条意见' })
+    );
+  });
+
+  it('改动行上的评论发送成功后收起，重新打开时输入是空的', async () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2', tab: 'files' });
+    value.loadAll();
+    let root = value.draw();
+    const entry = testid(root, 'change-comment')!;
+    entry.click();
+    await flush();
+    root = value.draw();
+    const composer = testid(root, 'change-composer')!;
+    const body = composer.querySelector<HTMLTextAreaElement>('textarea')!;
+    body.value = '这处不对';
+    body.dispatchEvent(new Event('input', { bubbles: true }));
+    testid(composer, 'pr-comment')!.click();
+    await flush();
+    expect(value.run).toHaveBeenCalledWith(expect.objectContaining({ type: 'thread', body: '这处不对' }));
+    expect(testid(value.draw(), 'change-composer')).toBeNull();
+    // 重新打开同一处：输入是空的，不再带回发送过的文字
+    testid(value.draw(), 'change-comment')!.click();
+    await flush();
+    const again = testid(value.draw(), 'change-composer')!;
+    expect(again.querySelector<HTMLTextAreaElement>('textarea')!.value).toBe('');
+  });
+
+  it('详情页的页签栏吸顶（照 GitHub 滚动时间线时页签保持可见）', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.loadAll();
+    const tabs = value.draw().querySelector<HTMLElement>('[role="tablist"][aria-label="变更请求页签"]')!;
+    expect(tabs.classList.contains('sticky')).toBe(true);
+    expect(tabs.classList.contains('top-0')).toBe(true);
+  });
+
+  it('页头与右侧栏的分支胶囊链到分支页（照 GitHub 的分支链接），列表行里的分支胶囊不是链接', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.loadAll();
+    const root = value.draw();
+    const headerLink = testid(root, 'pr-state-line')!.querySelector('a[href="/branches"]');
+    expect(headerLink).not.toBeNull();
+    headerLink!.click();
+    expect(value.navigate).toHaveBeenCalledWith('/branches');
+    const sideLink = testid(root, 'pr-side-branch')!.querySelector('a[href="/branches"]');
+    expect(sideLink).not.toBeNull();
+    // 列表页的行说明里分支胶囊不是链接（列表行点标题才进详情）
+    value.view.selected = null;
+    const list = value.draw();
+    expect(list.querySelector('[data-testid="pull-row"] a[href="/branches"]')).toBeNull();
+  });
+
+  it('列表行带头像（照 GitHub 列表的作者头像）', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.loadAll();
+    value.view.selected = null;
+    const row = testid(value.draw(), 'pull-row')!;
+    expect(row.querySelector('span[aria-hidden="true"]')?.textContent?.trim()).toBe('U');
+  });
+
   it('版本页签：打开时才读取来源分支的版本与历史合并预览', () => {
     const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
     value.loadAll();
@@ -2600,7 +2941,9 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     const options = [...picker.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     expect(options.map(option => option.dataset['memberId'])).toEqual(['u3', 'u4']);
     expect(picker.querySelector('legend')!.textContent).toBe('提及成员');
-    composer.querySelector<HTMLTextAreaElement>('textarea')!.value = '分类名要统一';
+    const composerBody = composer.querySelector<HTMLTextAreaElement>('textarea')!;
+    composerBody.value = '分类名要统一';
+    composerBody.dispatchEvent(new Event('input', { bubbles: true }));
     options.forEach(option => (option.checked = true));
     testid(composer, 'pr-comment')!.click();
     await flush();
@@ -2622,7 +2965,9 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     value.view.tab = 'conversation';
     root = value.draw();
     const general = testid(root, 'pr-comment-form')!;
-    general.querySelector<HTMLTextAreaElement>('textarea[aria-label="新评论"]')!.value = '整体看过了';
+    const generalBody = general.querySelector<HTMLTextAreaElement>('textarea[aria-label="新评论"]')!;
+    generalBody.value = '整体看过了';
+    generalBody.dispatchEvent(new Event('input', { bubbles: true }));
     general.querySelector<HTMLInputElement>('fieldset[data-testid="pr-mention"] input[data-member-id="u4"]')!.checked =
       true;
     testid(general, 'pr-comment')!.click();
@@ -2632,7 +2977,9 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     );
     // 回复也可以提及
     const thread = root.querySelector<HTMLElement>('#thread-thread')!;
-    thread.querySelector<HTMLTextAreaElement>('textarea')!.value = '同意';
+    const replyBody = thread.querySelector<HTMLTextAreaElement>('textarea')!;
+    replyBody.value = '同意';
+    replyBody.dispatchEvent(new Event('input', { bubbles: true }));
     thread.querySelector<HTMLInputElement>('fieldset[data-testid="pr-mention"] input[data-member-id="u3"]')!.checked =
       true;
     testid(thread, 'pr-reply')!.click();
@@ -2956,7 +3303,7 @@ describe('变更请求列表页（D-33，照 GitHub 的 /pulls）', () => {
     // 框里一行：状态图标、标题链接、待审核 · 谁发起 · 哪条分支合并进主干
     const row = testid(root, 'pull-row')!;
     expect(row.dataset['status']).toBe('review');
-    expect(row.textContent).toContain('待审核·u1@example.test 发起·Task主干');
+    expect(row.textContent).toContain('待审核·Uu1@example.test 发起·Task主干');
     expect(testid(list({ permissions: ['read', 'comment'] }).draw(), 'pulls-new')).toBeNull();
   });
 

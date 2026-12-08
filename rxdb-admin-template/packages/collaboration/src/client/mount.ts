@@ -1068,8 +1068,20 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       return;
     }
     if (route.section !== 'pulls' || route.changeId !== focusPr) return;
-    const thread = host.querySelector<HTMLElement>(`#thread-${CSS.escape(threadId)}`);
+    const selector = `#thread-${CSS.escape(threadId)}`;
+    let thread = host.querySelector<HTMLElement>(selector);
     if (!thread) return;
+    if (thread.tagName === 'DETAILS' && !thread.open) {
+      // 已解决的讨论折叠着（对话页签）：展开触发 toggle 通知重绘，重绘后渲染完整讨论并恢复展开状态
+      thread.open = true;
+      thread = host.querySelector<HTMLElement>(selector);
+      if (!thread) return;
+    }
+    // 展开后聚焦讨论卡本身（折叠容器的内部），焦点不落在 details 外壳上
+    if (thread.tagName === 'DETAILS') {
+      const article = thread.querySelector<HTMLElement>(selector);
+      if (article) thread = article;
+    }
     thread.scrollIntoView({ block: 'center' });
     thread.focus({ preventScroll: true });
     prs.focusThread = null;

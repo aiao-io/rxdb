@@ -470,6 +470,17 @@ export function loading() {
   return node;
 }
 
+/** 整块内容（详情、改动、版本历史）还没读到时的骨架屏：几行灰条勾出真实内容的轮廓；加载完成后由真实内容替换。 */
+export function skeleton() {
+  const node = element('div', '', 'animate-pulse space-y-3 py-2');
+  node.setAttribute('role', 'status');
+  node.setAttribute('aria-label', tx('正在加载…'));
+  node.dataset['testid'] = 'skeleton';
+  const line = (width: string) => element('div', '', `h-4 rounded bg-base-300/60 ${width}`);
+  node.append(line('w-2/5'), line('w-full'), line('w-11/12'), line('w-3/4'));
+  return node;
+}
+
 /** 页签组的一项。 */
 export interface TabItem<T extends string> {
   id: T;

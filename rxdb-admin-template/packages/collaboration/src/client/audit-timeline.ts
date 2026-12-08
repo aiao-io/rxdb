@@ -54,11 +54,13 @@ export class AuditTimeline {
 }
 
 /**
- * 审计页的筛选条件交给读取的部分（ADMIN-US-259）：动作名清单（类别展开而来，不筛时为 null）与操作者（不筛时为 null），都在服务端筛。
+ * 审计页的筛选条件交给读取的部分（ADMIN-US-259）：动作名清单（类别展开而来，不筛时为 null）与操作者（不筛时为 null），都在服务端筛；
+ * 变更请求详情页的时间线按 `prId` 读这条变更请求的生命周期事件（PR 命令本身与属于它的讨论线程上的事件，服务端筛）。
  */
 export interface AuditFeedFilter {
   readonly actions: readonly string[] | null;
   readonly actorId: string | null;
+  readonly prId: string | null;
 }
 
 /**
@@ -68,7 +70,7 @@ export interface AuditFeedFilter {
  * @returns 键
  */
 export function auditFeedKey(filter: AuditFeedFilter): string {
-  return JSON.stringify([filter.actions, filter.actorId]);
+  return JSON.stringify([filter.actions, filter.actorId, filter.prId]);
 }
 
 /**
@@ -78,8 +80,8 @@ export function auditFeedKey(filter: AuditFeedFilter): string {
  * @returns 筛选条件
  */
 export function auditFeedFilterOf(key: string): AuditFeedFilter {
-  const [actions, actorId] = JSON.parse(key) as [string[] | null, string | null];
-  return { actions, actorId };
+  const [actions, actorId, prId] = JSON.parse(key) as [string[] | null, string | null, string | null];
+  return { actions, actorId, prId };
 }
 
 /**
@@ -94,6 +96,7 @@ export function auditQueryOf(filter: AuditFeedFilter, before?: string): AuditQue
     limit: auditPageSize.default,
     ...(filter.actions ? { actions: filter.actions } : {}),
     ...(filter.actorId ? { actorId: filter.actorId } : {}),
+    ...(filter.prId ? { prId: filter.prId } : {}),
     ...(before === undefined ? {} : { before })
   };
 }

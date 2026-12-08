@@ -22,6 +22,7 @@ import {
 } from '../merge-conditions.js';
 import {
   CollaborationError,
+  type Audit,
   type BlockingRequest,
   type CandidateSummary,
   type Command,
@@ -42,7 +43,7 @@ import { protectionOf } from '../protection.js';
 import { mergeRecords, rowAt } from '../records.js';
 import { schemaModel, systemFieldOf } from '../schema.js';
 import type { SpaceFeatureKey } from '../space-features.js';
-import { auditSentence, describeAudit } from './audit-text.js';
+import { auditBadgeOf, auditSentence, describeAudit } from './audit-text.js';
 import { priorHistoryDialog } from './branch-update-view.js';
 import {
   changeRequestGroups,
@@ -71,6 +72,7 @@ import {
   loading,
   section,
   select,
+  skeleton,
   tabList,
   tabPanel,
   textarea,
@@ -169,11 +171,42 @@ function branchPill(name: string): HTMLElement {
   pill.title = name;
   return pill;
 }
+/** 分支名胶囊的链接版（GitHub 详情页的分支链接）：点它去分支页，按着修饰键时照浏览器的做法（新标签页打开）。 */
+function branchLink(name: string, navigate: (path: string) => void): HTMLElement {
+  const link = userElement('a', name, `${branchPillClass} hover:underline`);
+  link.href = workbenchPath('branches');
+  link.title = name;
+  link.addEventListener('click', event => {
+    if (plainClick(event)) navigate(workbenchPath('branches'));
+  });
+  return link;
+}
 /** 时间线上审核结论的徽章与说法（中文原文：`{v0}` 审核者、`{v1}` 被撤销阻塞意见的审核者）；理由另起一块，不进这句话。 */
 const reviewLooks: Readonly<Record<Review['decision'], { icon: IconName; badge: string; said: string }>> = {
   approve: { icon: 'check', badge: 'bg-success text-success-content', said: '{v0} 批准了' },
   request_changes: { icon: 'circle-alert', badge: 'bg-error text-error-content', said: '{v0} 退回修改' },
   dismiss: { icon: 'x', badge: 'bg-base-300 text-base-content', said: '{v0} 撤销了 {v1} 的阻塞意见' }
+};
+/**
+ * 时间线上的 PR 生命周期事件（照 GitHub 的时间线）：送审、改状态（撤回/关闭/重新打开）、合并与一键合并、自动合并开关、分支更新（接替登记）。
+ * 审核结论与讨论（含评论、回复、解决）在时间线上有自己的区块，审计里同源的事件不再重复出现。
+ */
+const prTimelineActions: ReadonlySet<string> = new Set([
+  'pr',
+  'submit',
+  'pr_state',
+  'merge',
+  'approve_merge',
+  'auto_merge',
+  'succeed'
+]);
+/** 生命周期事件徽章的色调（与审计页同一份配色）：实心底色配对应前景色，合并是 GitHub 的紫。 */
+const prEventTones: Readonly<Record<string, string>> = {
+  merged: 'bg-[#8957e5] text-white',
+  success: 'bg-success text-success-content',
+  danger: 'bg-error text-error-content',
+  info: 'bg-info text-info-content',
+  neutral: 'border border-base-300 bg-base-200 text-base-content/70'
 };
 /**
  * 链接上的普通点击（左键、没有按修饰键）：拦下浏览器的跳转，交给页面内导航；按着修饰键（新窗口、新标签页打开）时照浏览器的做法。
@@ -184,6 +217,68 @@ function plainClick(event: MouseEvent): boolean {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
   event.preventDefault();
   return true;
+}
+/** 缺省的剪贴板写入：优先剪贴板 API，没有时退回临时文本框（没有该 API 的环境）。 */
+function browserClipboardWriter(text: string): void {
+  if (navigator.clipboard?.writeText) {
+    void navigator.clipboard.writeText(text);
+    return;
+  }
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.style.position = 'fixed';
+  box.style.opacity = '0';
+  document.body.append(box);
+  box.select();
+  document.execCommand('copy');
+  box.remove();
+}
+/** 站内地址补成绝对地址（复制进剪贴板用）；环境里没有 `location`（测试）时原样返回相对地址。 */
+function absoluteUrl(path: string): string {
+  return typeof location !== 'undefined' && location.origin ? location.origin + path : path;
+}
+let clipboardWriter: (text: string) => void = browserClipboardWriter;
+/** 把文本复制进剪贴板。 */
+export function copyIntoClipboard(text: string): void {
+  clipboardWriter(text);
+}
+/** 替换剪贴板写入（测试与宿主使用）；传 `null` 还原为浏览器剪贴板 API。 */
+export function setClipboardWriter(write: ((text: string) => void) | null): void {
+  clipboardWriter = write ?? browserClipboardWriter;
+}
+/** 复制之后的反馈：按钮文字短暂换成「已复制」，随后还原。 */
+function copied(node: HTMLElement): void {
+  const original = node.textContent;
+  node.textContent = tx('已复制');
+  setTimeout(() => {
+    if (node.isConnected) node.textContent = original;
+  }, 2000);
+}
+/**
+ * 评论框的提交辅助（照 GitHub 的评论框）：空内容时提交按钮停用，输入后启用；Ctrl/Cmd+Enter 直接提交。
+ */
+function bindSubmit(body: HTMLTextAreaElement, submit: HTMLButtonElement): void {
+  const update = () => {
+    submit.disabled = !body.value.trim();
+  };
+  update();
+  body.addEventListener('input', update);
+  body.addEventListener('keydown', event => {
+    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+      event.preventDefault();
+      if (!submit.disabled && submit.getAttribute('aria-disabled') !== 'true') submit.click();
+    }
+  });
+}
+/** 清空一个评论框：文字与提及勾选都清掉，并派发输入事件让草稿机制记下空值（重绘之后不再带回发送过的文字）。 */
+function clearComposer(body: HTMLTextAreaElement, boxes: readonly HTMLInputElement[]): void {
+  body.value = '';
+  body.dispatchEvent(new Event('input', { bubbles: true }));
+  for (const box of boxes)
+    if (box.checked) {
+      box.checked = false;
+      box.dispatchEvent(new Event('change', { bubbles: true }));
+    }
 }
 /** 右侧栏的一块（GitHub 详情右栏的一节）：小标题（已翻译）与内容。 */
 function sideBlock(title: string, testid: string): HTMLElement {
@@ -668,6 +763,7 @@ export class PullRequestView {
     meta.append(
       element('span', prStatus[pr.status].label),
       element('span', '·', '', true),
+      avatar(this.who(pr.authorId), 'xs'),
       element('span', tx('{v0} 发起', { v0: this.who(pr.authorId) }), 'break-all', true),
       element('span', '·', '', true),
       branchPill(task?.name ?? shortId(pr.taskId)),
@@ -698,7 +794,7 @@ export class PullRequestView {
     const panel = tabPanel('pr', this.tab, 'min-w-0');
     view.append(panel);
     if (!detail) {
-      panel.append(loading());
+      panel.append(skeleton());
       return view;
     }
     this.openRefresh(pr, detail);
@@ -723,11 +819,18 @@ export class PullRequestView {
     const top = element('div', '', 'flex flex-wrap items-start justify-between gap-3');
     top.append(userElement('h1', pr.title, 'min-w-0 break-words text-2xl'));
     const actions = this.stateActions(pr);
-    if (actions.length) {
-      const bar = element('div', '', 'flex flex-wrap items-center gap-2');
-      bar.append(...actions);
-      top.append(bar);
-    }
+    const bar = element('div', '', 'flex flex-wrap items-center gap-2');
+    const copy = button(
+      '复制链接',
+      () => {
+        copyIntoClipboard(absoluteUrl(changeRequestPath(pr.id, this.tab)));
+        copied(copy);
+      },
+      false,
+      { tone: 'ghost', size: 'sm', icon: 'link', testid: 'pr-copy-link' }
+    );
+    bar.append(...actions, copy);
+    top.append(bar);
     card.append(top, this.stateLine(pr, task));
     const unpushed = this.localUnpushed(pr, task?.ownerId === user.id);
     if (unpushed) {
@@ -762,7 +865,7 @@ export class PullRequestView {
       {},
       {
         v0: element('span', this.who(pr.authorId), 'font-medium text-base-content', true),
-        v1: branchPill(task?.name ?? shortId(pr.taskId)),
+        v1: branchLink(task?.name ?? shortId(pr.taskId), this.navigate),
         v2: element('span', '主干', branchPillClass)
       },
       'inline-flex flex-wrap items-center gap-x-1 gap-y-1'
@@ -787,7 +890,7 @@ export class PullRequestView {
       this.render();
       if (focus) document.getElementById(`pr-tab-${id}`)?.focus();
     });
-    list.classList.add('border-b', 'border-base-300');
+    list.classList.add('sticky', 'top-0', 'z-20', 'border-b', 'border-base-300', 'bg-base-100');
     list.querySelectorAll<HTMLElement>('[role="tab"]').forEach((node, index) => {
       node.dataset['testid'] = 'pr-tab';
       node.dataset['tab'] = changeRequestTabs[index]!;
@@ -821,11 +924,31 @@ export class PullRequestView {
     );
     head.append(avatar(name, 'xs'), element('span', tx('{v0} 发起了这条变更请求', { v0: name }), 'break-all', true));
     const body = element('div', '', 'px-4 py-3 text-sm');
-    body.append(
-      pr.description ?
-        userElement('p', pr.description, 'whitespace-pre-wrap break-words')
-      : element('p', '没有说明', 'italic text-base-content/60')
+    if (!pr.description) {
+      body.append(element('p', '没有说明', 'italic text-base-content/60'));
+      card.append(head, body);
+      return card;
+    }
+    const prose = userElement('p', pr.description, 'whitespace-pre-wrap break-words');
+    // 很长的说明先折叠成三行（照 GitHub 的展开说明）：全文很长或换行很多时给「展开说明」，点开就地展开、再点收起
+    const long = pr.description.length >= 600 || [...pr.description.matchAll(/\n/g)].length >= 10;
+    if (!long) {
+      body.append(prose);
+      card.append(head, body);
+      return card;
+    }
+    prose.classList.add('line-clamp-3');
+    const toggle = button(
+      '展开说明',
+      () => {
+        const clamped = prose.classList.toggle('line-clamp-3');
+        (toggle.lastChild as Text).textContent = tx(clamped ? '展开说明' : '收起说明');
+        toggle.firstElementChild?.classList.toggle('rotate-180', !clamped);
+      },
+      false,
+      { tone: 'ghost', size: 'xs', icon: 'chevron-down', testid: 'pr-description-expand' }
     );
+    body.append(prose, toggle);
     card.append(head, body);
     return card;
   }
@@ -893,7 +1016,7 @@ export class PullRequestView {
     const task = this.controller.snapshot!.tasks.find(item => item.id === pr.taskId);
     const line = element('p', '', 'flex flex-wrap items-center gap-1.5');
     line.append(
-      branchPill(task?.name ?? shortId(pr.taskId)),
+      branchLink(task?.name ?? shortId(pr.taskId), this.navigate),
       icon('arrow-right', 'size-3.5 text-base-content/50'),
       element('span', '主干', branchPillClass)
     );
@@ -1030,7 +1153,7 @@ export class PullRequestView {
       return view;
     }
     const candidate = currentSummary(pr, detail);
-    view.append(candidate ? this.candidateContent(pr, detail, candidate) : loading());
+    view.append(candidate ? this.candidateContent(pr, detail, candidate) : skeleton());
     return view;
   }
   /**
@@ -1205,7 +1328,7 @@ export class PullRequestView {
     view.append(title);
     const branch = { prId: pr.id };
     const history = this.controller.commitHistory(branch);
-    if (!history) view.append(loading());
+    if (!history) view.append(skeleton());
     const list = element('div', '', 'divide-y divide-base-300 rounded-box border border-base-300 empty:hidden');
     for (const commit of history?.commits ?? []) {
       const { details, open } = lazyDetails(`source-commit:${commit.id}`, this.disclosures);
@@ -2105,6 +2228,13 @@ export class PullRequestView {
    */
   private revealThread(threadId: string): void {
     const find = () => document.getElementById(`thread-${threadId}`);
+    const collapsed = find();
+    if (collapsed?.tagName === 'DETAILS' && !collapsed.open) {
+      // 已解决的讨论折叠着：先展开并通知挂载层重绘（重绘前记下展开状态，重绘后渲染完整讨论）
+      collapsed.open = true;
+      this.disclosures.reveal();
+      return;
+    }
     if (!find()) {
       this.filter = 'all';
       this.render();
@@ -2626,6 +2756,28 @@ export class PullRequestView {
     const body = element('div', '', 'min-w-0 flex-1 space-y-1');
     const meta = element('p', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
     meta.append(element('span', name, 'font-medium text-base-content', true), timeElement(comment.at));
+    if (this.allows('comment') && !['closed', 'merged'].includes(pr.status) && !comment.deleted) {
+      const quote = button(
+        '引用',
+        () => {
+          const box = quote.closest<HTMLElement>('article[id^="thread-"]');
+          const target = box ?
+              [...box.querySelectorAll<HTMLTextAreaElement>('textarea')].find(
+                node => node.dataset['formKey'] === `reply:${thread.id}`
+              )
+            : undefined;
+          if (!target) return;
+          const quoted = comment.body.split('\n').map(line => `> ${line}`).join('\n') + '\n\n';
+          target.value = target.value ? `${target.value.trimEnd()}\n\n${quoted}` : quoted;
+          target.dispatchEvent(new Event('input', { bubbles: true }));
+          target.focus();
+          target.scrollIntoView?.({ block: 'nearest' });
+        },
+        false,
+        { size: 'xs', tone: 'ghost', icon: 'quote', testid: 'pr-comment-quote' }
+      );
+      meta.append(quote);
+    }
     body.append(
       meta,
       comment.deleted ?
@@ -2686,14 +2838,44 @@ export class PullRequestView {
     return entry;
   }
   /**
+   * 对话页签里一条已解决的讨论先折叠成一行（照 GitHub：解决后收进摘要，点开看全文）。折叠容器带线程标识（`#thread-<标识>`），通知与
+   * 清单的定位能落在上面：程序展开（{@link PullRequestView.revealThread}）显式通知重绘，重绘后渲染完整讨论；用户点开走 details 的 toggle。
+   */
+  private collapsedThread(pr: PullRequest, detail: PullRequestDetail, thread: Thread): HTMLElement {
+    const { details, open } = lazyDetails(`thread-collapsed:${thread.id}`, this.disclosures);
+    details.id = `thread-${thread.id}`;
+    details.tabIndex = -1;
+    details.dataset['testid'] = 'pr-thread-collapsed';
+    details.dataset['resolved'] = 'true';
+    details.className = 'group/thread overflow-hidden rounded-box border border-base-300 bg-base-100';
+    const summary = element(
+      'summary',
+      '',
+      'flex cursor-pointer list-none flex-wrap items-center gap-2 px-3 py-2.5 text-sm hover:bg-base-200/60'
+    );
+    summary.append(
+      icon('chevron-down', 'size-4 -rotate-90 transition group-open/thread:rotate-0'),
+      badge('已解决', 'success'),
+      element('span', tx('查看这条讨论的 {v0} 条评论', { v0: String(thread.comments.length) }), 'text-base-content/70'),
+      wrap('span', this.threadPlace(detail, thread), 'text-xs text-base-content/70 break-words')
+    );
+    details.append(summary);
+    if (open) details.append(this.thread(pr, detail, thread, true));
+    return details;
+  }
+
+  /**
    * 一条讨论：必须处理、解决与否、当前版本还是历史位置，定位（`thread-anchor`，记录显示名加字段标签，ADMIN-US-263 AC#8）与「定位到改动」
    * （`thread-locate`，回到改动里那一行），评论、锚定版本与处理历史，以及下方的操作。可由程序聚焦（清单上的「查看讨论」与通知落在这里）。
+   * @param embedded 嵌在折叠容器里（已解决的讨论展开后）：容器自带边框，卡不再重复描边。
    */
-  private thread(pr: PullRequest, detail: PullRequestDetail, thread: Thread): HTMLElement {
+  private thread(pr: PullRequest, detail: PullRequestDetail, thread: Thread, embedded = false): HTMLElement {
     const box = element(
       'article',
       '',
-      'space-y-3 rounded-box border border-base-300 bg-base-100 p-3 focus-visible:outline-2 focus-visible:outline-primary sm:p-4'
+      embedded ?
+        'space-y-3 p-3 focus-visible:outline-2 focus-visible:outline-primary sm:p-4'
+      : 'space-y-3 rounded-box border border-base-300 bg-base-100 p-3 focus-visible:outline-2 focus-visible:outline-primary sm:p-4'
     );
     box.id = `thread-${thread.id}`;
     box.tabIndex = -1;
@@ -2719,6 +2901,17 @@ export class PullRequestView {
           testid: 'thread-locate'
         })
       );
+    const copy = button(
+      '复制链接',
+      () => {
+        copyIntoClipboard(absoluteUrl(changeRequestPath(pr.id, 'conversation', thread.id)));
+        copied(copy);
+      },
+      false,
+      { size: 'xs', tone: 'ghost', icon: 'link', testid: 'pr-thread-copy-link' }
+    );
+    copy.dataset['threadId'] = thread.id;
+    flags.append(copy);
     box.append(flags);
     const comments = element('ul', '', 'space-y-3');
     thread.comments.forEach(comment => comments.append(this.comment(pr, thread, comment)));
@@ -2756,17 +2949,36 @@ export class PullRequestView {
     reply.control.dataset['formKey'] = `reply:${thread.id}`;
     // 回复也可以提及多名成员（ADMIN-US-263 AC#8）
     const mention = this.mentionPicker(`reply:${thread.id}`);
-    actions.append(
-      ...this.gated(
-        pr,
-        '发送回复',
-        () => this.run({ type: 'reply', threadId: thread.id, body: reply.control.value, mentions: mention.chosen() }),
-        null,
-        { icon: 'send', testid: 'pr-reply' }
-      )
+    const [send] = this.gated(
+      pr,
+      '发送回复',
+      () =>
+        this.perform(async () => {
+          await this.controller.run({
+            type: 'reply',
+            threadId: thread.id,
+            body: reply.control.value,
+            mentions: mention.chosen()
+          });
+          clearComposer(reply.control, mention.boxes);
+          this.refocusReply(thread.id);
+        }),
+      null,
+      { icon: 'send', testid: 'pr-reply' }
     );
+    bindSubmit(reply.control, send);
+    actions.append(send);
     form.append(reply.wrapper, ...mention.nodes, actions);
     return form;
+  }
+  /** 回复发表之后把焦点还给这个线程的回复框（重绘换掉了元素：按草稿键找回）。 */
+  private refocusReply(threadId: string): void {
+    globalThis.requestAnimationFrame?.(() => {
+      const target = [...document.querySelectorAll<HTMLTextAreaElement>('textarea')].find(
+        node => node.dataset['formKey'] === `reply:${threadId}`
+      );
+      target?.focus({ preventScroll: true });
+    });
   }
   /** 处理讨论：「标记已解决」或「重新打开讨论」；离线时保留、停用（ADMIN-US-263 AC#1）。 */
   private resolveButton(pr: PullRequest, thread: Thread): HTMLButtonElement {
@@ -2789,10 +3001,10 @@ export class PullRequestView {
    * 提及成员的多选（ADMIN-US-263 AC#8，`pr-mention`）：团队页里的有效成员（不含自己）每人一个复选框，按 Tab 与空格即可操作；`key` 区分
    * 页面上的几处（改动上的评论框、整条变更请求的评论、各条讨论的回复），表单状态在重绘之间按它保留。没有别的成员时没有这一项。
    */
-  private mentionPicker(key: string): { nodes: HTMLElement[]; chosen: () => string[] } {
+  private mentionPicker(key: string): { nodes: HTMLElement[]; boxes: readonly HTMLInputElement[]; chosen: () => string[] } {
     const userId = this.controller.user!.id;
     const others = this.controller.snapshot!.members.filter(member => member.id !== userId);
-    if (!others.length) return { nodes: [], chosen: () => [] };
+    if (!others.length) return { nodes: [], boxes: [], chosen: () => [] };
     const node = element('fieldset', '', 'flex flex-wrap gap-x-4 gap-y-1 text-sm');
     node.dataset['testid'] = 'pr-mention';
     node.append(element('legend', '提及成员', 'mb-1 text-sm font-medium'));
@@ -2806,7 +3018,7 @@ export class PullRequestView {
       node.append(label);
       return box;
     });
-    return { nodes: [node], chosen: () => boxes.filter(box => box.checked).map(box => box.dataset['memberId']!) };
+    return { nodes: [node], boxes, chosen: () => boxes.filter(box => box.checked).map(box => box.dataset['memberId']!) };
   }
   /**
    * 改动行上的「评论」（ADMIN-US-263 AC#8，`change-comment`，带 `data-record-id` 与 `data-field`）：功能可用（有评论权）、变更请求没有关闭或
@@ -2883,12 +3095,16 @@ export class PullRequestView {
               required: required.control.checked,
               mentions: mention.chosen()
             });
+            clearComposer(body.control, mention.boxes);
             this.closeComposer();
+            this.refocusCommentEntry(recordId, field);
           }),
         null,
         { tone: 'primary', icon: 'send', testid: 'pr-comment' }
       )
     );
+    const submit = actions.querySelector<HTMLButtonElement>('[data-testid="pr-comment"]')!;
+    bindSubmit(body.control, submit);
     box.append(
       wrap('p', withParts('评论 {v0}', {}, { v0: this.place(candidate, recordId, field) }), 'text-sm font-medium'),
       body.wrapper,
@@ -2896,6 +3112,15 @@ export class PullRequestView {
       actions
     );
     return box;
+  }
+  /** 收起行评论框之后把焦点还给那一行的「评论」入口（照 GitHub 在改动上连续评论）。 */
+  private refocusCommentEntry(recordId: string, field: string | null): void {
+    globalThis.requestAnimationFrame?.(() => {
+      const entry = [...document.querySelectorAll<HTMLElement>('[data-testid="change-comment"]')].find(
+        node => node.dataset['recordId'] === recordId && (node.dataset['field'] ?? null) === field
+      );
+      entry?.focus({ preventScroll: true });
+    });
   }
   /** 收起改动行上的评论框。 */
   private closeComposer(): void {
@@ -2938,12 +3163,68 @@ export class PullRequestView {
     );
     if (!visible.length) view.append(element('p', '没有符合筛选的讨论', 'text-sm text-base-content/70'));
     const reviews = this.filter === 'all' ? detail.reviews.filter(review => review.prId === pr.id) : [];
+    const feed = this.filter === 'all' ? this.prEvents(pr) : null;
     const events = [
-      ...visible.map(thread => ({ at: thread.comments[0]?.at ?? 0, draw: () => this.thread(pr, detail, thread) })),
-      ...reviews.map(review => ({ at: review.at, draw: () => this.reviewEvent(review) }))
+      ...visible.map(thread => ({
+        at: thread.comments[0]?.at ?? 0,
+        draw: () =>
+          this.filter === 'all' && thread.resolved ?
+            this.collapsedThread(pr, detail, thread)
+          : this.thread(pr, detail, thread)
+      })),
+      ...reviews.map(review => ({ at: review.at, draw: () => this.reviewEvent(review) })),
+      ...(feed?.events ?? []).map(event => ({ at: event.at, draw: () => this.prEvent(event) }))
     ].sort((a, b) => a.at - b.at);
     for (const event of events) view.append(event.draw());
+    if (feed?.hasEarlier)
+      view.append(
+        button(
+          '加载更早的变更请求动态',
+          () => this.perform(() => this.controller.loadEarlierAuditFeed({ actions: null, actorId: null, prId: pr.id })),
+          false,
+          { tone: 'ghost', size: 'sm', className: 'self-center', testid: 'pr-events-earlier' }
+        )
+      );
     return view;
+  }
+  /** 时间线上这条变更请求的生命周期事件（审计按 `prId` 过滤；讨论、评论与审核结论的审计事件由各自的区块呈现，不取）。 */
+  private prEvents(pr: PullRequest): { readonly events: readonly Audit[]; readonly hasEarlier: boolean } | null {
+    const feed = this.controller.auditFeed({ actions: null, actorId: null, prId: pr.id });
+    if (!feed) return null;
+    return { events: feed.events.filter(event => prTimelineActions.has(event.action)), hasEarlier: feed.hasEarlier };
+  }
+  /**
+   * 时间线上的一次生命周期事件（`pr-timeline-event`，`data-action`，照 GitHub 时间线的灰行事件）：与审计页同一份徽章登记表与文案登记表，
+   * 一行写谁、做了什么与何时。
+   */
+  private prEvent(event: Audit): HTMLElement {
+    const data = this.controller.snapshot;
+    const context = {
+      members: data?.members ?? [],
+      user: this.controller.user,
+      prs: data?.prs ?? [],
+      tasks: data?.tasks ?? []
+    };
+    const description = describeAudit(event, context);
+    const mark = auditBadgeOf(event);
+    const row = element('div', '', 'flex items-start gap-3 text-sm');
+    row.dataset['testid'] = 'pr-timeline-event';
+    row.dataset['action'] = event.action;
+    const badge = element('span', '', `grid size-7 shrink-0 place-items-center rounded-full ${prEventTones[mark.tone]}`);
+    badge.dataset['testid'] = 'pr-timeline-event-badge';
+    badge.dataset['tone'] = mark.tone;
+    badge.setAttribute('aria-hidden', 'true');
+    badge.append(icon(mark.icon, 'size-4'));
+    const body = element('div', '', 'min-w-0 flex-1 space-y-1.5 pt-1');
+    const line = element('p', '', 'flex flex-wrap items-baseline gap-x-2 break-words');
+    line.append(
+      element('span', this.who(event.actorId), 'font-medium text-base-content', true),
+      element('span', description.text, '', true),
+      wrap('span', timeElement(event.at), 'text-xs text-base-content/60')
+    );
+    body.append(line);
+    row.append(badge, body);
+    return row;
   }
   /**
    * 时间线上的一次审核结论（`pr-timeline-review`，`data-decision`，GitHub 时间线上的 approved / changes requested）：按结论着色的圆形徽章，
@@ -2989,16 +3270,16 @@ export class PullRequestView {
     const required = checkbox('必须处理');
     required.wrapper.dataset['testid'] = 'pr-comment-required';
     const mention = this.mentionPicker('request');
+    const threadId = crypto.randomUUID();
     const actions = element('div', '', 'flex flex-wrap items-center justify-between gap-3');
-    actions.append(
-      this.allows('mark-required') ? required.wrapper : element('span'),
-      ...this.gated(
-        pr,
-        '发表评论',
-        () =>
-          this.run({
+    const [send] = this.gated(
+      pr,
+      '发表评论',
+      () =>
+        this.perform(async () => {
+          await this.controller.run({
             type: 'thread',
-            id: crypto.randomUUID(),
+            id: threadId,
             prId: pr.id,
             candidateId: pr.candidateId,
             recordId: null,
@@ -3006,13 +3287,32 @@ export class PullRequestView {
             body: body.control.value,
             required: required.control.checked,
             mentions: mention.chosen()
-          }),
-        null,
-        { tone: 'primary', icon: 'send', testid: 'pr-comment' }
-      )
+          });
+          clearComposer(body.control, mention.boxes);
+          this.scrollToNewThread(threadId);
+          this.refocusCommentForm();
+        }),
+      null,
+      { tone: 'primary', icon: 'send', testid: 'pr-comment' }
     );
+    bindSubmit(body.control, send);
+    actions.append(this.allows('mark-required') ? required.wrapper : element('span'), send);
     form.append(body.wrapper, ...mention.nodes, actions);
     return form;
+  }
+  /** 发表整条变更请求的评论之后滚到新线程（按线程标识找回；页签或筛选把它藏起来时不动）。 */
+  private scrollToNewThread(threadId: string): void {
+    globalThis.requestAnimationFrame?.(() => {
+      document.getElementById(`thread-${threadId}`)?.scrollIntoView?.({ block: 'center' });
+    });
+  }
+  /** 发表之后把焦点还给整条变更请求的评论框（接着写，与 GitHub 一致）。 */
+  private refocusCommentForm(): void {
+    globalThis.requestAnimationFrame?.(() => {
+      document.querySelector<HTMLTextAreaElement>('[data-testid="pr-comment-form"] textarea')?.focus({
+        preventScroll: true
+      });
+    });
   }
 }
 

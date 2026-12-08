@@ -176,8 +176,19 @@ describe('按筛选条件的审计时间线（ADMIN-US-259）', () => {
     ];
     expect(new Set(keys).size).toBe(keys.length);
     expect(auditFeedKey({ actions: ['invite', 'member'], actorId: 'u-yi' })).toBe(keys[2]);
-    expect(auditFeedFilterOf(keys[2])).toEqual({ actions: ['invite', 'member'], actorId: 'u-yi' });
-    expect(auditFeedFilterOf(keys[0])).toEqual({ actions: null, actorId: null });
+    expect(auditFeedFilterOf(keys[2])).toEqual({ actions: ['invite', 'member'], actorId: 'u-yi', prId: null });
+    expect(auditFeedFilterOf(keys[0])).toEqual({ actions: null, actorId: null, prId: null });
+  });
+  it('筛选条件带变更请求时参与键：同动作与操作者、不同变更请求是两条时间线，还原时原样回来', () => {
+    const keys = [
+      auditFeedKey({ actions: null, actorId: null, prId: null }),
+      auditFeedKey({ actions: null, actorId: null, prId: 'pr-a' }),
+      auditFeedKey({ actions: null, actorId: null, prId: 'pr-b' }),
+      auditFeedKey({ actions: ['review'], actorId: null, prId: 'pr-a' })
+    ];
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(auditFeedFilterOf(keys[1])).toEqual({ actions: null, actorId: null, prId: 'pr-a' });
+    expect(auditFeedFilterOf(keys[0])).toEqual({ actions: null, actorId: null, prId: null });
   });
   it('一次读取：每页取缺省的 50 条，只带给出的筛选项，读更早一页时带上游标', () => {
     expect(auditQueryOf({ actions: null, actorId: null })).toEqual({ limit: 50 });
@@ -187,5 +198,6 @@ describe('按筛选条件的审计时间线（ADMIN-US-259）', () => {
       actorId: 'u-yi',
       before: 'e3'
     });
+    expect(auditQueryOf({ actions: null, actorId: null, prId: 'pr-a' })).toEqual({ limit: 50, prId: 'pr-a' });
   });
 });

@@ -144,10 +144,11 @@ export function auditFilterOf(search: string, members: readonly Pick<Member, 'id
   return { filter: { category: category as AuditCategory | null, actor }, unknown };
 }
 
-/** 交给控制器的筛选条件：类别展开成它的动作名，操作者原样。 */
+/** 交给控制器的筛选条件：类别展开成它的动作名，操作者原样；审计页不按变更请求筛。 */
 const feedFilterOf = (filter: AuditFilter): AuditFeedFilter => ({
   actions: filter.category ? auditActionsOf(filter.category) : null,
-  actorId: filter.actor
+  actorId: filter.actor,
+  prId: null
 });
 
 /**
