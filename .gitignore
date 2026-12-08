@@ -170,3 +170,4 @@ docker/.supabase-ci-state.*.env
 aiao-model-design/infra/trigger/.env
 aiao-model-design/infra/trigger/registry/auth.htpasswd
 !aiao-model-design/infra/trigger/.env.example
+aiao-media/prod_test/*
