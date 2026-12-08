@@ -1,3 +1,4 @@
+import { worktreeTools } from './coding-worktree.mjs';
 import { checkTool } from './workspace-check.mjs';
 import { fileTool } from './workspace-file.mjs';
 
@@ -13,7 +14,8 @@ export function toolDescription(block) {
       : '';
   }
   if (block.type === 'tool_use' && block.name === checkTool) return `node --check ${block.input?.name ?? ''}`;
-  if (block.type === 'tool_use' && block.name === fileTool) return String(block.input?.name ?? '');
+  if (block.type === 'tool_use' && [fileTool, ...worktreeTools].includes(block.name))
+    return String(block.input?.name ?? '');
   if (block.type !== 'tool_result') return '';
   if (typeof block.content === 'string') return block.content;
   return Array.isArray(block.content) ?

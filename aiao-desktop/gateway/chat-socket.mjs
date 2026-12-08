@@ -29,6 +29,7 @@ function connect(socket, authorize, config, writer, terminal) {
   let listener;
   let host;
   let hostLease;
+  let codingLifetime = new AbortController();
   function send(event) {
     if (socket.readyState !== WebSocket.OPEN || lease?.aborted || hostLease?.aborted) return;
     if (socket.bufferedAmount > 128 * 1024) return stop(1013);
@@ -44,8 +45,12 @@ function connect(socket, authorize, config, writer, terminal) {
     if (at !== undefined) hostChangeSent.publish({ at, rows: event.rows });
   }
   function createChannel() {
+    const lifetime = codingLifetime.signal;
     const next = turnChannel(
-      { ...config, mintHostTicket: origin => config.hostTickets?.mint(lease, origin) },
+      {
+        ...config,
+        mintHostTicket: origin => config.hostTickets?.mint(AbortSignal.any([lease, lifetime]), origin)
+      },
       event => {
         if (channel === next) send(event);
       }
@@ -58,6 +63,8 @@ function connect(socket, authorize, config, writer, terminal) {
   function detachCoding() {
     const previous = channel;
     if (!previous) return;
+    codingLifetime.abort();
+    codingLifetime = new AbortController();
     channel = createChannel();
     const done = previous.cancel();
     if (!done) return;
@@ -68,6 +75,7 @@ function connect(socket, authorize, config, writer, terminal) {
     );
   }
   function stop(code = 1008) {
+    codingLifetime.abort();
     if (writer.socket === socket) writer.socket = null;
     void cancel(false);
     socket.close(code);
@@ -123,7 +131,9 @@ function connect(socket, authorize, config, writer, terminal) {
     socket.send(
       JSON.stringify({
         kind: 'ready',
+        ...(!config.codingDisabled && { sessionRename: true, sessionSearch: true, sessionHistoryTail: true }),
         ...(config.capture && { overlaySync: true }),
+        ...(config.worktree && { taskWorktree: true, worktreeReview: true, worktreeFiles: true }),
         ...(config.readRepository && { repositoryInspection: true }),
         ...(config.historyRetained && { historyRetained: true }),
         ...(config.shellRuntime && { isolatedShell: true }),
@@ -137,6 +147,7 @@ function connect(socket, authorize, config, writer, terminal) {
       clearTimeout(timeout);
       listener?.[Symbol.dispose]();
       if (host) return resolve();
+      codingLifetime.abort();
       if (writer.socket === socket) writer.socket = null;
       await cancel(code === 1006);
       resolve();

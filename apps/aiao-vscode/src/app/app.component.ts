@@ -1,4 +1,4 @@
-import { DESKTOP_WORKSPACE_PROJECT_ID_PROP, getDesktop } from '@aiao/orbit/desktop';
+import { DESKTOP_WORKSPACE_PROJECT_ID_PROP, OPEN_WORKSPACE_FILE_METHOD, getDesktop } from '@aiao/orbit/desktop';
 import { getCurrentWindow } from '@aiao/orbit/window';
 import { RxDB } from '@aiao/rxdb';
 import { isPlatformBrowser } from '@angular/common';
@@ -75,6 +75,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   /** 透明窗口下停止上报拖动区（US-411）。 */
   private stopDragRegions?: () => void;
   private stopOverlayBindings?: () => void;
+  private stopWorkspaceFile?: () => void;
   private overlayLease?: ReturnType<typeof createGatewayOverlayLease>;
   private destroyed = false;
   readonly ready = signal(false);
@@ -95,6 +96,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.offlineCache.abort();
     this.stopDragRegions?.();
     this.stopOverlayBindings?.();
+    this.stopWorkspaceFile?.();
     this.overlayLease?.dispose();
     this.workbench?.dispose();
   }
@@ -206,6 +208,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       if (this.destroyed) return;
       const state = this.workbench.session.state;
       if (state.projectId !== shared.id || state.error) throw new Error(state.error ?? '无法打开桌面指定的工作区');
+      const workbench = this.workbench;
+      this.stopWorkspaceFile = this.orbit?.onRequest(OPEN_WORKSPACE_FILE_METHOD, (value, signal) => {
+        if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+        const { projectId, path } = value;
+        return projectId === shared.id && typeof path === 'string' ?
+            workbench.openWorkspaceFile(shared.id, path, signal)
+          : false;
+      });
     }
     if (hostWindow) {
       this.stopDragRegions = hostWindow.trackDragRegions(this.host.nativeElement);

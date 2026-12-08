@@ -94,6 +94,16 @@ function forBranch(record: GithubRepositoryRecord, branch: string): GithubReposi
   };
 }
 
+interface CheckoutIdentity {
+  readonly origin: string;
+  readonly branch: string;
+}
+
+function checkoutOrigin(origin: string | null): string | null {
+  const address = origin && parseGithubRemote(origin);
+  return address ? `https://github.com/${address.owner.toLowerCase()}/${address.repo.toLowerCase()}` : null;
+}
+
 function withFetchedHead(record: GithubRepositoryRecord, head: string | null) {
   const { branch } = record;
   return [...fetchedBranchesOf(record).filter(item => item.branch !== branch), { branch, head }];
@@ -323,7 +333,14 @@ export class GithubWorkspace {
   }
 
   checkout(id: string, name: string, force = false) {
-    return this.use(id, 'write', () => this.git.checkout(id, name, force));
+    return this.use(id, 'write', async () => {
+      const status = await this.git.checkout(id, name, force);
+      const record = this.records.find(id);
+      if (record && record.branch !== status.branch) {
+        await this.records.put({ ...forBranch(record, status.branch), updatedAt: Date.now() });
+      }
+      return status;
+    });
   }
 
   save(id: string, files: readonly GitFile[], expectedRevision: number, removedPaths: readonly string[] = []) {
@@ -363,32 +380,28 @@ export class GithubWorkspace {
     });
   }
 
-  /** 在同一工作区锁内读取检出分支的提交，只使用已登记的本地 Git 对象。 */
-  overlayHead(
-    id: string,
-    identity: { origin: string; branch: string },
-    deletions?: { baseCommit: string; paths: readonly string[] }
-  ) {
+  /** 核对本机检出的提交与已整合的上游提交。 */
+  checkoutHead(id: string, identity: CheckoutIdentity) {
     return this.lock(id, async () => {
-      const record = await this.registered(id);
-      const status = await this.git.checkoutRevision(id);
-      const address = status.origin && parseGithubRemote(status.origin);
-      if (
-        !address ||
-        `https://github.com/${address.owner.toLowerCase()}/${address.repo.toLowerCase()}` !== identity.origin
-      )
-        return null;
-      if (!status.head || status.branch !== identity.branch) return null;
-      const { files } = await this.committedTree(id, status.head);
-      const base = branchBaseOf(record, status.branch);
-      const upstream = base?.localHead === status.head ? base.head : null;
+      const checkout = await this.matchingCheckout(id, identity);
+      return checkout ? { head: checkout.head, upstream: checkout.upstream } : null;
+    });
+  }
+
+  /** 在同一工作区锁内读取检出分支的提交，只使用已登记的本地 Git 对象。 */
+  overlayHead(id: string, identity: CheckoutIdentity, deletions?: { baseCommit: string; paths: readonly string[] }) {
+    return this.lock(id, async () => {
+      const checkout = await this.matchingCheckout(id, identity);
+      if (!checkout) return null;
+      const { head, upstream, base } = checkout;
+      const { files } = await this.committedTree(id, head);
       const tracked = new Set(files.map(file => file.path));
       const missing = deletions?.paths.filter(path => !tracked.has(path)) ?? [];
       const deletedPaths =
-        missing.length && base?.localHead && base.localHead !== status.head && base.head === deletions?.baseCommit ?
+        missing.length && base?.localHead && base.localHead !== head && base.head === deletions?.baseCommit ?
           await this.git.pathsAtAncestor(id, base.localHead, missing)
         : [];
-      return { files, head: status.head, upstream, deletedPaths };
+      return { files, head, upstream, deletedPaths };
     });
   }
 
@@ -509,12 +522,8 @@ export class GithubWorkspace {
       const observed = fetchedBranchesOf(base).find(item => item.branch === base.branch);
       const target =
         observed?.head === null ? { ...base, remoteHead: null, remoteTree: null, remoteEntries: [] } : base;
-      const result = await this.connection.remote.push(
-        target,
-        snapshot.files,
-        message,
-        base.remoteHead ?? record.remoteHead
-      );
+      const parent = base.remoteHead ?? (await this.upstreamAncestor(id, base));
+      const result = await this.connection.remote.push(target, snapshot.files, message, parent);
       const next = {
         ...base,
         localHead: snapshot.head,
@@ -685,6 +694,24 @@ export class GithubWorkspace {
     if (paths.length) this.files.notifyChanges(paths);
     if (mode !== 'read') this.changes.next(id);
     return result;
+  }
+
+  private async upstreamAncestor(id: string, record: GithubRepositoryRecord): Promise<string | null> {
+    const upstreamByLocal = new Map<string, string>();
+    for (const { localHead, head } of record.branchBases ?? []) {
+      if (localHead) upstreamByLocal.set(localHead, head);
+    }
+    if (!upstreamByLocal.size) return null;
+    const local = await this.git.nearestAncestor(id, [...upstreamByLocal.keys()]);
+    return local ? (upstreamByLocal.get(local) ?? null) : null;
+  }
+
+  private async matchingCheckout(id: string, identity: CheckoutIdentity) {
+    const record = await this.registered(id);
+    const { branch, head, origin } = await this.git.checkoutRevision(id);
+    if (!head || branch !== identity.branch || checkoutOrigin(origin) !== identity.origin) return null;
+    const base = branchBaseOf(record, branch);
+    return { head, base, upstream: base?.localHead === head ? base.head : null };
   }
 
   private async registered(id: string) {

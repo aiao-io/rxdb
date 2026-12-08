@@ -22,7 +22,7 @@ test('提问超时后关闭表单、向模型反馈原因，并允许取消仍�
   const { launch, win } = createHelpers(page);
   await page.goto(desktop.origin + '/?boot=0');
   await win('finder').waitFor();
-  await launch('Remote Coding');
+  await launch('cladue');
   const app = win('coding');
   await app.getByLabel('Gateway port').fill(new URL(gateway.url).port);
   await app.getByLabel('Pairing code').fill(gateway.issue());
@@ -30,7 +30,9 @@ test('提问超时后关闭表单、向模型反馈原因，并允许取消仍�
   await app.getByLabel('Message').fill('Wait for an answer.');
   await app.getByRole('button', { name: 'Send', exact: true }).click();
   const answer = app.getByRole('button', { name: 'Answer', exact: true });
+  const pendingQuestion = app.getByRole('button', { name: 'Answer pending question', exact: true });
   await expect(answer).toBeVisible();
+  await expect(pendingQuestion).toBeVisible();
   await expect(app).toContainText('The gateway declines unanswered questions after 60 seconds.');
   await expect(app.locator('[data-reply]')).toHaveText('桌面', { timeout: 80_000 });
   const result = requests
@@ -40,7 +42,12 @@ test('提问超时后关闭表单、向模型反馈原因，并允许取消仍�
   assert.equal(result.is_error, true);
   assert.match(result.content, /timed out/u);
   await expect(answer).toHaveCount(0);
-  await expect(app.locator('[data-tool]')).toContainText('Question timed out');
+  await expect(pendingQuestion).toHaveCount(0);
+  await expect(app.locator('.composer-controls')).toContainText('Running…');
+  const tool = app.locator('[data-tool]');
+  await tool.locator('summary').click();
+  await expect(tool.locator('dl')).toBeVisible();
+  await expect(tool.locator('dl')).toContainText('Question timed out');
   await app.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(app.getByRole('status')).toHaveText('Cancelled');
 });

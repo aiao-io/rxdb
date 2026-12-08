@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CodingSession } from './coding-session';
+import { CODING_PROMPT_LIMIT, CodingSession, draftWithFileReference } from './coding-session';
 
 class Socket extends EventTarget {
   static readonly OPEN = 1;
@@ -16,6 +16,14 @@ class Socket extends EventTarget {
   }
 }
 const tokenReply = () => new Response(JSON.stringify({ token: 'synthetic-value' }));
+
+it('文件引用保留已有草稿和换行，并遵守消息长度限制', () => {
+  expect(draftWithFileReference('', 'src/app.ts')).toBe('@src/app.ts ');
+  expect(draftWithFileReference('检查代码', 'src/app.ts')).toBe('检查代码 @src/app.ts ');
+  expect(draftWithFileReference('检查代码\n', 'src/app.ts')).toBe('检查代码\n@src/app.ts ');
+  expect(draftWithFileReference('a'.repeat(CODING_PROMPT_LIMIT - 4), 'x')).toHaveLength(CODING_PROMPT_LIMIT);
+  expect(draftWithFileReference('a'.repeat(CODING_PROMPT_LIMIT - 3), 'x')).toBeNull();
+});
 
 describe('本机编码窗口', () => {
   it('不接受主机、URL、零端口或越界端口，也不发送配对码', async () => {
@@ -195,7 +203,14 @@ it('失败终帧保留会话句柄与供应商错误详情', async () => {
   ws.frame({ kind: 'ready' });
   session.submit('ask');
   ws.frame({ kind: 'started', turnId: 'one', sessionId: 's1' });
-  ws.frame({ kind: 'failed', turnId: 'one', reason: 'model_error', usage: { input: 5, output: 0 }, sessionId: 's1', detail: 'provider says no' });
+  ws.frame({
+    kind: 'failed',
+    turnId: 'one',
+    reason: 'model_error',
+    usage: { input: 5, output: 0 },
+    sessionId: 's1',
+    detail: 'provider says no'
+  });
   expect(session.status()).toBe('failed');
   expect(session.replies().at(-1)?.sessionId).toBe('s1');
   expect(session.replies().at(-1)?.detail).toBe('provider says no');
@@ -295,6 +310,26 @@ it('列表和回放各自分页，读取途中重复点击只发送一次，换�
   session.disconnect();
 });
 
+it('新网关先显示最新一页，加载较早消息时按原顺序前插，并忽略过期响应', async () => {
+  const { session, socket } = await pairedSession();
+  socket.frame({ kind: 'ready', sessionHistoryTail: true });
+  session.openSession('history');
+  expect(socket.send).toHaveBeenLastCalledWith(JSON.stringify({ kind: 'messages', id: 'history', before: 'latest' }));
+  const rows = Array.from({ length: 25 }, (_, i) => ({ role: 'user', text: `Turn ${i}`, interrupted: false }));
+  socket.frame({ kind: 'messages', id: 'history', before: 'latest', offset: 5, rows: rows.slice(5) });
+  expect(session.playback()).toEqual(rows.slice(5));
+  expect(session.moreMessages()).toBe(true);
+  session.loadMoreMessages('history');
+  expect(socket.send).toHaveBeenLastCalledWith(JSON.stringify({ kind: 'messages', id: 'history', before: 5 }));
+  socket.frame({ kind: 'messages', id: 'history', before: 'latest', offset: 5, rows: rows.slice(5) });
+  expect(session.loadingHistory()).toBe(true);
+  expect(session.playback()).toEqual(rows.slice(5));
+  socket.frame({ kind: 'messages', id: 'history', before: 5, offset: 0, rows: rows.slice(0, 5) });
+  expect(session.playback()).toEqual(rows);
+  expect(session.moreMessages()).toBe(false);
+  session.disconnect();
+});
+
 it('读取失败后可重试，断线清理列表、回放和续聊选择', async () => {
   const { session, socket } = await pairedSession();
   session.listSessions();
@@ -364,6 +399,60 @@ it('登记目标只向确认的来源配对，握手后显示目标和会话身�
   expect(session.connectionId()).toBeTruthy();
   session.disconnect();
   expect(session.connectionId()).toBeNull();
+});
+
+it('切换环境只在新网关通过握手后提交，拒绝或取消时保留原会话', async () => {
+  const { session, socket } = await pairedSession();
+  const mockFetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(null, { status: 401 }))
+    .mockImplementation(tokenReply);
+  vi.stubGlobal('fetch', mockFetch);
+  const target = {
+    id: 'new',
+    address: 'https://new.example.invalid',
+    name: 'New',
+    system: 'Linux',
+    capabilities: ['coding'] as const
+  };
+  const registry = { entries: () => [target] };
+  session.openSession('old');
+  socket.frame({ kind: 'messages', id: 'old', offset: 0, rows: [{ role: 'assistant', text: 'Original reply' }] });
+  session.setDraft('Original draft');
+
+  await expect(session.switchEnvironment(registry, target.id, '', 'incorrect')).resolves.toBe(false);
+  expect(session.environmentSwitch()).toBe('rejected');
+  expect(session.ready()).toBe(true);
+  expect(session.status()).toBe('connected');
+  expect(session.selected()).toBe('old');
+  expect(session.playback()[0]?.text).toBe('Original reply');
+  expect(session.draft()).toBe('Original draft');
+  expect(socket.close).not.toHaveBeenCalled();
+
+  const discarded = session.switchEnvironment(registry, target.id, '', 'correct');
+  await vi.waitFor(() => expect(Socket.latest).not.toBe(socket));
+  const discardedSocket = Socket.latest;
+  session.cancelEnvironmentSwitch();
+  await expect(discarded).resolves.toBe(false);
+  discardedSocket.frame({ kind: 'ready' });
+  expect(discardedSocket.close).toHaveBeenCalledOnce();
+  expect(session.targetId()).toBeNull();
+  expect(session.draft()).toBe('Original draft');
+
+  const switching = session.switchEnvironment(registry, target.id, '', 'correct');
+  await vi.waitFor(() => expect(Socket.latest).not.toBe(discardedSocket));
+  expect(session.environmentSwitch()).toBe('connecting');
+  expect(socket.close).not.toHaveBeenCalled();
+  Socket.latest.frame({ kind: 'ready', taskWorktree: true });
+  await expect(switching).resolves.toBe(true);
+  expect(socket.close).toHaveBeenCalledOnce();
+  expect(session.environmentSwitch()).toBeNull();
+  expect(session.targetId()).toBe('new');
+  expect(session.draft()).toBe('');
+  expect(session.playback()).toEqual([]);
+  session.submit('Independent task');
+  expect(Socket.latest.send).toHaveBeenLastCalledWith(JSON.stringify({ kind: 'prompt', text: 'Independent task' }));
+  session.disconnect();
 });
 
 it('同一登记目标意外断开后，重新认证自动定位原会话并取回历史', async () => {
@@ -523,6 +612,8 @@ it('延续会话的提交带 resume；没有会话与提问时取消和答复不
   expect(socket.send).toHaveBeenLastCalledWith(
     JSON.stringify({ kind: 'prompt', text: 'continue this', resume: 'saved' })
   );
+  expect(session.continuation()).toBe('saved');
+  socket.frame({ kind: 'started', turnId: 'continued', sessionId: 'saved' });
   expect(session.continuation()).toBeNull();
   session.disconnect();
 });
@@ -608,3 +699,414 @@ async function reconnectReady(): Promise<{ socket: Socket }> {
   socket.frame({ kind: 'ready' });
   return { socket };
 }
+
+it('工作树提案只接收可显示的旧版本，兼容新建与旧版网关', async () => {
+  const { session, socket } = await pairedSession();
+  session.submit('write');
+  socket.frame({ kind: 'started', turnId: 'turn' });
+  const ask = (id: string, previous?: unknown) =>
+    socket.frame({
+      kind: 'question',
+      turnId: 'turn',
+      questionId: id,
+      questions: [],
+      file: { operation: 'worktree', name: 'app.ts', content: 'new', previous }
+    });
+  ask('existing', 'original');
+  expect(session.pending()?.file?.previous).toBe('original');
+  session.answer(null);
+  ask('new', null);
+  expect(session.pending()?.file?.previous).toBeNull();
+  session.answer(null);
+  ask('legacy');
+  expect(session.pending()?.file).not.toHaveProperty('previous');
+  session.answer(null);
+  ask('invalid', { source: 'old' });
+  expect(session.pending()).toBeNull();
+  expect(session.status()).toBe('running');
+  expect(socket.send).toHaveBeenLastCalledWith(
+    JSON.stringify({
+      kind: 'answer',
+      turnId: 'turn',
+      questionId: 'invalid',
+      answers: null
+    })
+  );
+  session.disconnect();
+});
+
+it('工作树差异与当前请求绑定，兼容旧网关并拒绝错误载荷', async () => {
+  const { session, socket } = await pairedSession();
+  const head = 'a'.repeat(40);
+  socket.frame({ kind: 'ready', taskWorktree: true });
+  await expect(session.worktreeChanges()).rejects.toThrow('Working tree unavailable');
+  socket.frame({ kind: 'ready', taskWorktree: true, worktreeReview: true });
+  const changes = session.worktreeChanges();
+  const request = JSON.parse(socket.send.mock.lastCall?.[0] ?? '{}');
+  expect(request).toMatchObject({ kind: 'worktree_changes', requestId: expect.any(String) });
+  await expect(session.worktreeChanges()).rejects.toThrow('Working tree unavailable');
+  socket.frame({ kind: 'worktree_changes', requestId: 'stale', data: null });
+  const files = [{ path: 'src/edit.ts', kind: 'modified' }];
+  socket.frame({ ...request, data: { head, files, hasMore: false } });
+  await expect(changes).resolves.toEqual({ head, files, hasMore: false });
+
+  const diff = session.worktreeDiff('src/edit.ts', head);
+  const diffRequest = JSON.parse(socket.send.mock.lastCall?.[0] ?? '{}');
+  expect(diffRequest).toMatchObject({ kind: 'worktree_change', path: 'src/edit.ts', head });
+  socket.frame({ ...diffRequest, data: { previous: 0, current: 'modified' } });
+  await expect(diff).rejects.toThrow('Invalid worktree diff');
+  session.disconnect();
+});
+
+it('文件预览能力单独协商，校验列表并隔离旧请求', async () => {
+  const { session, socket } = await pairedSession();
+  const head = 'a'.repeat(40);
+  socket.frame({ kind: 'ready', taskWorktree: true, worktreeReview: true });
+  await expect(session.worktreeFiles()).rejects.toThrow('Working tree unavailable');
+  socket.frame({ kind: 'ready', taskWorktree: true, worktreeFiles: true });
+  const listing = session.worktreeFiles();
+  const request = JSON.parse(socket.send.mock.lastCall?.[0] ?? '{}');
+  expect(request).toMatchObject({ kind: 'worktree_files', requestId: expect.any(String) });
+  const reopened = session.worktreeFiles();
+  expect(JSON.parse(socket.send.mock.lastCall?.[0] ?? '{}')).toEqual(request);
+  socket.frame({ ...request, requestId: 'stale', data: null });
+  const snapshot = { head, paths: ['src/edit.ts'], hasMore: false };
+  socket.frame({ ...request, data: snapshot });
+  await expect(listing).resolves.toEqual(snapshot);
+  await expect(reopened).resolves.toEqual(snapshot);
+
+  const file = session.worktreeFile('src/edit.ts', head);
+  const read = JSON.parse(socket.send.mock.lastCall?.[0] ?? '{}');
+  expect(read).toMatchObject({ kind: 'worktree_file', path: 'src/edit.ts', head });
+  socket.frame({ ...read, data: { content: '' } });
+  await expect(file).resolves.toBe('');
+  const disconnected = session.worktreeFiles();
+  session.disconnect();
+  await expect(disconnected).rejects.toThrow('Working tree disconnected');
+  expect(session.canBrowseWorktree()).toBe(false);
+});
+
+it('用原配对重连回环网关并恢复当前回合的历史，保留输入草稿', async () => {
+  const { session, socket } = await pairedSession();
+  session.submit('Interrupted prompt');
+  socket.frame({ kind: 'started', turnId: 'turn', sessionId: 'active-session' });
+  socket.frame({ kind: 'text', turnId: 'turn', text: 'partial answer' });
+  session.setDraft('Next draft');
+  socket.dispatchEvent(new Event('close'));
+  expect(session.canReconnect()).toBe(true);
+  expect(session.pending()).toBeNull();
+  expect(session.draft()).toBe('Next draft');
+  session.reconnect();
+  const replacement = Socket.latest;
+  expect(replacement).not.toBe(socket);
+  replacement.dispatchEvent(new Event('open'));
+  expect(replacement.send).toHaveBeenLastCalledWith(JSON.stringify({ kind: 'auth', token: 'synthetic-value' }));
+  expect(fetch).toHaveBeenCalledTimes(1);
+  replacement.frame({ kind: 'ready' });
+  expect(replacement.send).toHaveBeenLastCalledWith(JSON.stringify({ kind: 'sessions', offset: 0 }));
+  replacement.frame({ kind: 'sessions', offset: 0, rows: [{ id: 'active-session', title: 'Interrupted prompt' }] });
+  expect(replacement.send).toHaveBeenLastCalledWith(
+    JSON.stringify({ kind: 'messages', id: 'active-session', offset: 0 })
+  );
+  replacement.frame({
+    kind: 'messages',
+    id: 'active-session',
+    offset: 0,
+    rows: [{ role: 'assistant', text: 'partial answer', interrupted: true }]
+  });
+  expect(session.playback()).toEqual([{ role: 'assistant', text: 'partial answer', interrupted: true }]);
+  expect(session.visibleReplies()).toEqual([]);
+  expect(session.draft()).toBe('Next draft');
+  session.disconnect();
+});
+
+it('重连被拒绝后要求重新配对，切换网关清除旧草稿', async () => {
+  const { session, socket } = await pairedSession();
+  session.setDraft('This gateway only');
+  socket.dispatchEvent(new Event('close'));
+  session.reconnect();
+  Socket.latest.dispatchEvent(Object.assign(new Event('close'), { code: 1008 }));
+  expect(session.canReconnect()).toBe(false);
+  expect(session.status()).toBe('rejected');
+  expect(session.draft()).toBe('This gateway only');
+  await session.connect('3456', 'another code');
+  expect(session.draft()).toBe('');
+  session.disconnect();
+});
+
+it('会话重命名等待网关确认，忽略其它请求的返回，断开时解除等待', async () => {
+  const { session, socket } = await pairedSession();
+  await expect(session.renameSession('session-1', 'A title')).resolves.toBe(false);
+  socket.frame({ kind: 'ready', sessionRename: true });
+  await expect(session.renameSession('session-1', '  ')).resolves.toBe(false);
+  session.listSessions();
+  socket.frame({ kind: 'sessions', offset: 0, rows: [{ id: 'session-1', title: 'Original' }] });
+
+  const rename = session.renameSession('session-1', '  Review notes  ');
+  const request = JSON.parse(socket.send.mock.lastCall?.[0] ?? '{}');
+  expect(request).toMatchObject({ kind: 'session_rename', id: 'session-1', title: 'Review notes' });
+  socket.frame({ kind: 'session_renamed', requestId: 'old-request', id: 'session-1', title: 'Wrong' });
+  expect(session.sessions()?.[0]?.title).toBe('Original');
+  socket.frame({ ...request, kind: 'session_renamed' });
+  await expect(rename).resolves.toBe(true);
+  expect(session.sessions()?.[0]?.title).toBe('Review notes');
+  expect(session.renamedTitles().get('session-1')).toBe('Review notes');
+
+  const pending = session.renameSession('session-1', 'Next');
+  expect(session.renaming()).toBe(true);
+  session.disconnect();
+  await expect(pending).resolves.toBe(false);
+  expect(session.renaming()).toBe(false);
+  expect(session.renamedTitles().size).toBe(0);
+});
+
+it('搜索历史忽略过期结果，分页合并匹配的会话，退出后显示原列表', async () => {
+  vi.useFakeTimers();
+  const { session, socket } = await pairedSession();
+  try {
+    socket.frame({ kind: 'ready', sessionSearch: true });
+    session.listSessions();
+    const recent = [{ id: 'recent', title: 'Recent session' }];
+    socket.frame({ kind: 'sessions', offset: 0, rows: recent });
+    session.searchSessions('previous');
+    await vi.advanceTimersByTimeAsync(200);
+    const first = JSON.parse(socket.send.mock.lastCall?.[0] ?? '{}');
+    expect(first).toMatchObject({ kind: 'session_search', query: 'previous', offset: 0 });
+    session.searchSessions(' NOTEBOOK ');
+    const old = { id: 'old', title: 'Old result' };
+    socket.frame({ kind: 'session_search_results', requestId: first.requestId, rows: [old], more: false });
+    expect(session.searchResults().rows).toEqual([]);
+    await vi.advanceTimersByTimeAsync(200);
+    const second = JSON.parse(socket.send.mock.lastCall?.[0] ?? '{}');
+    expect(second).toMatchObject({ kind: 'session_search', query: 'notebook', offset: 0 });
+    const matches = Array.from({ length: 20 }, (_, i) => ({ id: `match-${i}`, title: `Notebook ${i}` }));
+    socket.frame({ kind: 'session_search_results', requestId: second.requestId, rows: matches, more: true });
+    expect(session.searchResults().rows).toEqual(matches);
+    session.loadMoreSearchResults();
+    const third = JSON.parse(socket.send.mock.lastCall?.[0] ?? '{}');
+    expect(third).toMatchObject({ kind: 'session_search', query: 'notebook', offset: 20 });
+    const last = { id: 'older-than-recent-page', title: 'Older notebook' };
+    socket.frame({ kind: 'session_search_results', requestId: third.requestId, rows: [last], more: false });
+    session.openSession(last.id);
+    session.searchSessions('');
+    expect(session.selectedTitle()).toBe(last.title);
+    expect(session.searchResults().rows).toEqual([]);
+    expect(session.sessions()).toEqual(recent);
+  } finally {
+    session.disconnect();
+    vi.useRealTimers();
+  }
+});
+
+it('在多个已有会话与新会话之间切换时独立保存草稿，发送只清除当前草稿', async () => {
+  const { session, socket } = await pairedSession();
+  const open = (id: string) => {
+    session.openSession(id);
+    socket.frame({ kind: 'messages', id, offset: 0, rows: [] });
+  };
+  session.setDraft('New task draft');
+  open('first');
+  expect(session.draft()).toBe('');
+  session.setDraft('First task draft');
+  open('second');
+  expect(session.draft()).toBe('');
+  session.setDraft('Second task draft');
+  open('first');
+  expect(session.draft()).toBe('First task draft');
+  session.newSession();
+  expect(session.draft()).toBe('New task draft');
+  open('second');
+  expect(session.draft()).toBe('Second task draft');
+  session.continuation.set('second');
+  session.submit(session.draft());
+  expect(session.draft()).toBe('Second task draft');
+  socket.frame({ kind: 'started', turnId: 'turn', sessionId: 'second' });
+  expect(session.draft()).toBe('');
+  socket.frame({ kind: 'complete', turnId: 'turn', text: 'Done', usage: { input: 1, output: 1 }, sessionId: 'second' });
+  open('first');
+  expect(session.draft()).toBe('First task draft');
+  session.newSession();
+  expect(session.draft()).toBe('New task draft');
+  session.disconnect();
+});
+
+it('前进和后退恢复每个会话与新建页的草稿，打开另一会话会丢弃前进路径', async () => {
+  const { session, socket } = await pairedSession();
+  const loaded = (id: string) => socket.frame({ kind: 'messages', id, offset: 0, rows: [] });
+  session.setDraft('Unsent new task');
+  session.openSession('first');
+  expect(session.canNavigateBack()).toBe(false);
+  expect(session.navigateSession(-1)).toBe(false);
+  loaded('first');
+  session.setDraft('Saved task draft');
+  session.newSession();
+  expect(session.navigateSession(-1)).toBe(true);
+  expect(session.draft()).toBe('Saved task draft');
+  loaded('first');
+  expect(session.navigateSession(1)).toBe(true);
+  expect(session.draft()).toBe('Unsent new task');
+  expect(session.navigateSession(-1)).toBe(true);
+  loaded('first');
+  session.openSession('second');
+  loaded('second');
+  expect(session.canNavigateForward()).toBe(false);
+  session.disconnect();
+  await session.connect('1235', 'code');
+  Socket.latest.frame({ kind: 'ready' });
+  expect(session.canNavigateBack()).toBe(false);
+  expect(session.navigateSession(-1)).toBe(false);
+  session.disconnect();
+});
+
+it('新建页发出首条消息后，前进会重新打开已保存的会话', async () => {
+  const { session, socket } = await pairedSession();
+  session.openSession('existing');
+  socket.frame({ kind: 'messages', id: 'existing', offset: 0, rows: [] });
+  session.newSession();
+  session.submit('Start the new task');
+  socket.frame({ kind: 'started', turnId: 'turn', sessionId: 'created' });
+  expect(session.canNavigateBack()).toBe(false);
+  expect(session.navigateSession(-1)).toBe(false);
+  socket.frame({ kind: 'complete', turnId: 'turn', text: 'Done', usage: { input: 1, output: 1 }, sessionId: 'created' });
+  session.setDraft('Follow-up draft');
+  expect(session.navigateSession(-1)).toBe(true);
+  socket.frame({ kind: 'messages', id: 'existing', offset: 0, rows: [] });
+  expect(session.navigateSession(1)).toBe(true);
+  expect(session.selected()).toBe('created');
+  expect(session.draft()).toBe('Follow-up draft');
+  session.disconnect();
+});
+
+it('发送首条消息后，新草稿跟随该会话，切换网关会清空旧草稿', async () => {
+  const { session, socket } = await pairedSession();
+  session.setDraft('First message');
+  session.submit(session.draft());
+  socket.frame({ kind: 'started', turnId: 'turn', sessionId: 'created' });
+  socket.frame({
+    kind: 'complete',
+    turnId: 'turn',
+    text: 'Done',
+    usage: { input: 1, output: 1 },
+    sessionId: 'created'
+  });
+  session.setDraft('Follow-up draft');
+  session.newSession();
+  expect(session.draft()).toBe('');
+  session.openSession('created');
+  socket.frame({ kind: 'messages', id: 'created', offset: 0, rows: [] });
+  expect(session.draft()).toBe('Follow-up draft');
+  await session.connect('2345', 'another code');
+  Socket.latest.frame({ kind: 'ready' });
+  session.openSession('created');
+  expect(session.draft()).toBe('');
+  session.disconnect();
+});
+
+it('网关连接在发送时关闭会保留草稿，并且不会创建一条未送达的消息', async () => {
+  const { session, socket } = await pairedSession();
+  session.setDraft('Keep this draft');
+  socket.send.mockImplementationOnce(() => {
+    throw new Error('socket closed');
+  });
+  session.submit(session.draft());
+  expect(session.draft()).toBe('Keep this draft');
+  expect(session.replies()).toEqual([]);
+  expect(session.busy()).toBe(false);
+  expect(session.status()).toBe('disconnected');
+});
+
+it('网关拒绝接收时保留待发送的草稿，重试可正常开始新回合', async () => {
+  const { session, socket } = await pairedSession();
+  session.setDraft('Retry this draft');
+  session.continuation.set('original-session');
+  session.submit(session.draft());
+  socket.frame({ kind: 'error', reason: 'turn_active' });
+  expect(session.status()).toBe('failed');
+  expect(session.busy()).toBe(false);
+  expect(session.draft()).toBe('Retry this draft');
+  expect(session.continuation()).toBe('original-session');
+  session.submit(session.draft());
+  expect(socket.send).toHaveBeenLastCalledWith(
+    JSON.stringify({ kind: 'prompt', text: 'Retry this draft', resume: 'original-session' })
+  );
+  socket.frame({ kind: 'started', turnId: 'retry', sessionId: 'original-session' });
+  expect(session.draft()).toBe('');
+  expect(session.continuation()).toBeNull();
+  session.disconnect();
+});
+
+it('加载会话期间不切换草稿，加载结束后可回到新会话草稿', async () => {
+  const { session, socket } = await pairedSession();
+  session.setDraft('New draft');
+  session.openSession('old');
+  session.setDraft('Old draft');
+  expect(session.canSwitchSession()).toBe(false);
+  expect(session.newSession()).toBe(false);
+  expect(session.draft()).toBe('Old draft');
+  socket.frame({ kind: 'messages', id: 'old', offset: 0, rows: [] });
+  expect(session.canSwitchSession()).toBe(true);
+  expect(session.newSession()).toBe(true);
+  expect(session.draft()).toBe('New draft');
+  session.disconnect();
+});
+
+for (const kind of ['cancelled', 'failed']) {
+  it(`工作树首个回合 ${kind} 后直接使用可继续的会话，New 切断该上下文`, async () => {
+    const { session, socket } = await pairedSession();
+    socket.frame({ kind: 'ready', taskWorktree: true });
+    session.submit('First task');
+    socket.frame({ kind: 'started', turnId: 'one', sessionId: 'saved-task' });
+    socket.frame({ kind, turnId: 'one', sessionId: 'saved-task', canResume: true });
+    session.setDraft('Follow up');
+    session.submit(session.draft());
+    expect(socket.send).toHaveBeenLastCalledWith(
+      JSON.stringify({ kind: 'prompt', text: 'Follow up', resume: 'saved-task' })
+    );
+    socket.frame({ kind: 'started', turnId: 'two', sessionId: 'saved-task' });
+    socket.frame({
+      kind: 'complete',
+      turnId: 'two',
+      sessionId: 'saved-task',
+      text: 'Done',
+      usage: { input: 1, output: 1 }
+    });
+    expect(session.newSession()).toBe(true);
+    session.submit('Independent task');
+    expect(socket.send).toHaveBeenLastCalledWith(JSON.stringify({ kind: 'prompt', text: 'Independent task' }));
+    session.disconnect();
+  });
+}
+
+it('首个回合未保存转录时，可在当前工作树重新发起任务', async () => {
+  const { session, socket } = await pairedSession();
+  socket.frame({ kind: 'ready', taskWorktree: true });
+  session.submit('First task');
+  socket.frame({ kind: 'started', turnId: 'one', sessionId: 'missing' });
+  socket.frame({ kind: 'cancelled', turnId: 'one', sessionId: 'missing', canResume: false });
+  session.submit('Try again');
+  expect(socket.send).toHaveBeenLastCalledWith(JSON.stringify({ kind: 'prompt', text: 'Try again' }));
+  session.disconnect();
+});
+
+it('只有回放记录的历史会话保留草稿并阻止发往缺失转录', async () => {
+  const { session, socket } = await pairedSession();
+  socket.frame({ kind: 'ready', taskWorktree: true, sessionHistoryTail: true });
+  session.openSession('history');
+  socket.frame({
+    kind: 'messages',
+    id: 'history',
+    before: 'latest',
+    offset: 0,
+    canResume: false,
+    rows: [{ role: 'user', text: 'Interrupted before the model started' }]
+  });
+  expect(session.playback()).toHaveLength(1);
+  expect(session.selectedCanResume()).toBe(false);
+  session.setDraft('Keep this draft');
+  session.submit(session.draft());
+  expect(socket.send).toHaveBeenLastCalledWith(JSON.stringify({ kind: 'messages', id: 'history', before: 'latest' }));
+  expect(session.draft()).toBe('Keep this draft');
+  expect(session.newSession()).toBe(true);
+  expect(session.selectedCanResume()).toBe(true);
+  session.disconnect();
+});

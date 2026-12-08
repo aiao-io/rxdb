@@ -114,3 +114,40 @@ test('失败与取消的终帧同样携带 sessionId，客户端可保留会话�
     await channel.cancel();
   }
 });
+
+for (const outcome of ['cancelled', 'failed']) {
+  test(`有转录的首次${outcome}回合可以用原会话续聊`, { timeout: 20_000 }, async t => {
+    let follow = false;
+    const config = await modelFixture(t, (body, res) => {
+      if (follow || outcome === 'cancelled') return textReply(body, res, follow);
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'fixture rejection' } })
+      );
+    });
+    let done = Promise.withResolvers();
+    let interrupted = false;
+    const channel = turnChannel(config, frame => {
+      if (frame.kind === 'text' && !follow && !interrupted) {
+        interrupted = true;
+        channel.command({ kind: 'cancel', turnId: frame.turnId });
+      }
+      if (['cancelled', 'failed', 'complete', 'error'].includes(frame.kind)) done.resolve(frame);
+    });
+    try {
+      channel.command({ kind: 'prompt', text: 'Remember the first task context.' });
+      const first = await done.promise;
+      assert.equal(first.kind, outcome);
+      assert.equal(first.canResume, true);
+      follow = true;
+      done = Promise.withResolvers();
+      channel.command({ kind: 'prompt', resume: first.sessionId, text: 'Continue the original task.' });
+      const next = await done.promise;
+      assert.equal(next.kind, 'complete', JSON.stringify(next));
+      assert.equal(next.sessionId, first.sessionId);
+      assert.match(JSON.stringify(config.requests.at(-1).messages), /Remember the first task context/u);
+    } finally {
+      await channel.cancel();
+    }
+  });
+}

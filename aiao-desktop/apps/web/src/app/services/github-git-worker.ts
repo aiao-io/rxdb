@@ -119,6 +119,8 @@ async function run({ action, payload }: WorkerRequest): Promise<unknown> {
       return git.localCommand(projectId, payload.path ?? '', payload.paths ?? []);
     case 'checkoutRevision':
       return git.checkoutRevision(projectId);
+    case 'nearestAncestor':
+      return git.nearestAncestor(projectId, payload.paths ?? []);
     case 'pathsAtAncestor':
       return git.pathsAtAncestor(projectId, payload.oid ?? '', payload.paths ?? []);
     case 'committed':

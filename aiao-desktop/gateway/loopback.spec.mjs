@@ -88,3 +88,17 @@ test('宿主页与协议模块只按 Host 放行，并带 COEP 嵌入所需的 C
   });
   assert.equal(wrongHost, 403);
 });
+
+test('an operator-configured fixed code exchanges for a fresh session through the HTTP endpoint', async t => {
+  const code = 'fixture-local-code';
+  const gateway = await startLoopback(origin, { pairingCode: code, codingDisabled: true });
+  t.after(() => gateway.close());
+  gateway.issue();
+  const pair = () =>
+    fetch(gateway.url + '/pair', { method: 'POST', headers: { Origin: origin, Authorization: `Bearer ${code}` } });
+  const first = await pair();
+  const second = await pair();
+  assert.equal(first.status, 200);
+  assert.equal(second.status, 200);
+  assert.notEqual((await first.json()).token, (await second.json()).token);
+});

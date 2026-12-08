@@ -1343,6 +1343,8 @@ export const githubApp = {
     await expect(remoteGithub.locator('[data-github-notice]')).toHaveText('Published branch toolbar-topic');
     await expectSync('fetch', 'Fetch origin');
     expect(await readRemoteFiles(session.page, `${PUBLIC_OWNER}/${PUBLIC_REPO}`, 'toolbar-topic')).toEqual(pushed);
+    const publishedRepo = repositories.get(`${PUBLIC_OWNER}/${PUBLIC_REPO}`);
+    expect(publishedRepo.commits.get(publishedRepo.branches.get('toolbar-topic'))?.parents).toEqual([publishedRepo.head]);
     await branchSelect.selectOption(MAIN_BRANCH);
     await expect(remoteGithub.locator('[data-github-notice]')).toHaveText(`Switched to ${MAIN_BRANCH}`);
     await expectSync('fetch', 'Fetch origin');

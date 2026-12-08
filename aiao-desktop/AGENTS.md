@@ -25,7 +25,7 @@ apps/web ──（用户加载模型时）──> WebLLM 模型与编译程序�
 apps/web ──（运行时，经 Orbit 的 iframe）──> 集成应用的线上地址（https://vscode.aiao.io）
 apps/e2e ──（只读构建产物 packages/orbit/dist，拼替身应用）──> @aiao/orbit
 apps/e2e ──（仅 e2e-aiao-code-files，只读正式产物）──> apps/aiao-vscode
-apps/web ──> 第三方库（@angular/*、rxjs、comlink、@xterm/*、@vivari/core、@mlc-ai/web-llm、@ui-sdk/angular、@ui-sdk/core）
+apps/web ──> 第三方库（@angular/*、rxjs、comlink、@xterm/*、@vivari/core、@mlc-ai/web-llm、@ui-sdk/angular、@ui-sdk/core、marked）
 apps/tauri ──（打包时嵌入正式网页产物）──> apps/web
 apps/tauri ──（原生 SQLite 与文件体）──> packages/rxdb-adapter-tauri/rust
 产品根 ──（implicitDependencies）──> apps/web、apps/e2e、apps/tauri

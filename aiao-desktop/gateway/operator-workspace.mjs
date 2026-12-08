@@ -5,13 +5,14 @@ import { isAbsolute, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 /** 临时会话随网关关闭，显式保存的转录按来源隔离。进程退出时系统释放 SQLite 写锁。 */
-export async function operatorWorkspace(origin, historyRoot) {
+export async function operatorWorkspace(origin, historyRoot, worktree) {
   if (historyRoot === undefined) {
     const directory = await mkdtemp(join(tmpdir(), 'aiao-coding-'));
     return { directory, close: () => rm(directory, { recursive: true, force: true, maxRetries: 4 }) };
   }
   if (!isAbsolute(historyRoot)) throw new Error('History root must be an absolute path');
-  const key = createHash('sha256').update(origin).digest('hex');
+  const scope = worktree ? JSON.stringify([origin, worktree.origin, worktree.branch]) : origin;
+  const key = createHash('sha256').update(scope).digest('hex');
   const directory = join(historyRoot, `aiao-coding-${key}`);
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const stat = await lstat(directory);

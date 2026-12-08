@@ -53,7 +53,7 @@ export async function modelGateway(t, origin, reply, tls) {
   const config = await modelFixture(t, reply);
   const gateway = await startGateway(origin, config, tls);
   cleanup.defer(() => gateway.close());
-  return { gateway, requests: config.requests };
+  return { gateway, requests: config.requests, cwd: config.cwd };
 }
 
 export function startReply(body, res) {
@@ -94,12 +94,12 @@ export function thinkingSummary(send) {
   send({ type: 'content_block_stop', index: 1 });
 }
 
-export function textReply(body, res, finish = true, withThinking = false) {
+export function textReply(body, res, finish = true, withThinking = false, chunks = ['桌', '面']) {
   const send = startReply(body, res);
   if (withThinking) thinkingSummary(send);
   const index = withThinking ? 2 : 0;
   send({ type: 'content_block_start', index, content_block: { type: 'text', text: '' } });
-  for (const text of ['桌', '面']) send({ type: 'content_block_delta', index, delta: { type: 'text_delta', text } });
+  for (const text of chunks) send({ type: 'content_block_delta', index, delta: { type: 'text_delta', text } });
   if (!finish) return;
   send({ type: 'content_block_stop', index });
   send({ type: 'message_delta', delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 2 } });

@@ -256,13 +256,15 @@ function main() {
 
       /* 远程工作树先产生未提交改动：B 机捕获心跳看到后，桌面编码窗口出现该行。 */
       await edit(tsUrl, 'remote draft');
-      await launch('Remote Coding');
+      await launch('cladue');
       const coding = win('coding');
       try {
         await expect(coding.getByRole('status')).toHaveText('Connected', { timeout: 30_000 });
         /* 先让会话加载远程仓库身份，本地配对仓库匹配上后 Live updates 复选框才渲染。 */
         await coding.getByRole('button', { name: 'Check repository pairing' }).click();
-        await expect(coding.getByRole('listitem')).toContainText('Overlay LAN');
+        await expect(
+          coding.getByRole('complementary', { name: 'Workspace', exact: true }).getByRole('listitem')
+        ).toContainText('Overlay LAN');
         await coding.getByRole('checkbox', { name: 'Live updates' }).check();
       } catch (error) {
         console.error('编码窗口快照:\n' + (await coding.ariaSnapshot()).slice(0, 4000));

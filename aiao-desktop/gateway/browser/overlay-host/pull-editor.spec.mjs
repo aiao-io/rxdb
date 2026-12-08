@@ -70,7 +70,7 @@ test('US-214 AC#14：手动 Pull 后才解除编辑器回显并保留无关本�
   await expect(head).toHaveAttribute('title', /^[a-f0-9]{40}$/u);
   const localBase = await head.getAttribute('title');
 
-  await launch('Remote Coding');
+  await launch('cladue');
   await coding.getByRole('checkbox', { name: 'Live updates' }).check();
   await writeFile(join(root, 'edit.txt'), 'incoming commit');
   await rm(join(root, 'delete.txt'));
@@ -110,7 +110,7 @@ test('US-214 AC#14：手动 Pull 后才解除编辑器回显并保留无关本�
   await expect(workbench.getByRole('tab', { name: 'README.md •' })).toBeVisible();
 
   const submitted = await commit('upstream modification and deletion');
-  await launch('Remote Coding');
+  await launch('cladue');
   try {
     await expect(coding.getByText(submitted, { exact: true })).toHaveCount(2, { timeout: 20_000 });
   } catch (error) {
@@ -154,7 +154,7 @@ test('US-214 AC#14：手动 Pull 后才解除编辑器回显并保留无关本�
     'edit.txt': createHash('sha256').update('incoming commit').digest('hex')
   });
   console.log('Pull HEAD checkpoint:', JSON.stringify({ localBase, head: localAfter.head, upstreamHead: submitted }));
-  await launch('Remote Coding');
+  await launch('cladue');
   await expect(edited).toHaveCount(0, { timeout: 20_000 });
   await expect(deleted).toHaveCount(0);
   console.log('Desktop overlay rows cleared after Pull.');

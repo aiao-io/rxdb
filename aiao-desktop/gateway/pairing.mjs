@@ -12,29 +12,51 @@ function matches(record, candidate, now) {
     record !== null &&
     now < record.expires &&
     typeof candidate === 'string' &&
-    candidate.length === 43 &&
+    candidate.length >= 8 &&
+    candidate.length <= 64 &&
     timingSafeEqual(record.digest, digest(candidate))
   );
 }
 
 /** 本机单用户配对；配对码只由本机操作者签发，不经网络提供。 */
-export function createPairing(origin, now = Date.now) {
+export function createPairing(origin, now = Date.now, fixedCode) {
   const url = new URL(origin);
   if (!['https:', 'http:'].includes(url.protocol) || url.origin !== origin)
     throw new Error('Expected an exact HTTP origin');
+  if (fixedCode !== undefined && (typeof fixedCode !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/u.test(fixedCode)))
+    throw new Error('The fixed pairing code must use 8–64 letters, digits, underscores or hyphens');
+  const fixed = fixedCode === undefined ? null : { digest: digest(fixedCode), expires: Infinity };
+  let tries = 0;
+  let windowEnd = 0;
   let pending = null;
   let session = null;
   let revoked = new AbortController();
   return {
     issue() {
+      if (fixed) {
+        pending = fixed;
+        tries = 0;
+        windowEnd = 0;
+        return fixedCode;
+      }
       const code = credential(now(), 60_000);
       pending = code.record;
       return code.value;
     },
     exchange(source, candidate) {
-      if (source !== origin || !matches(pending, candidate, now())) return null;
-      pending = null;
-      const token = credential(now(), 3_600_000);
+      if (source !== origin || !pending) return null;
+      const time = now();
+      if (fixed && time >= windowEnd) {
+        windowEnd = time + 60_000;
+        tries = 0;
+      }
+      if (fixed && tries >= 8) return null;
+      if (!matches(pending, candidate, time)) {
+        if (fixed) tries++;
+        return null;
+      }
+      if (!fixed) pending = null;
+      const token = credential(time, 3_600_000);
       revoked.abort();
       revoked = new AbortController();
       session = token.record;

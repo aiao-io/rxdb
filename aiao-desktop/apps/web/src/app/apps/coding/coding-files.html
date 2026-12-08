@@ -1,0 +1,90 @@
+<section [attr.aria-busy]="pending()" [attr.aria-label]="i18n.t('apps.coding.files')">
+  <header>
+    <h2>{{ i18n.t('apps.coding.files') }}</h2>
+    <button
+      class="refresh"
+      [attr.aria-disabled]="pending()"
+      [attr.aria-label]="i18n.t('apps.coding.refreshFiles')"
+      [title]="i18n.t('apps.coding.refreshFiles')"
+      (click)="refresh()"
+      type="button"
+    >
+      <svg appIcon="g-reload"></svg>
+    </button>
+  </header>
+  <input
+    #filter
+    [attr.aria-label]="i18n.t('apps.coding.findFile')"
+    [placeholder]="i18n.t('apps.coding.findFile')"
+    [value]="query()"
+    (input)="query.set(filter.value)"
+    type="search"
+  />
+  @if (error(); as issue) {
+    <p role="alert">{{ i18n.t(issue) }}</p>
+  }
+  @if (snapshot(); as index) {
+    @if (index.hasMore) {
+      <p>{{ i18n.t('apps.coding.filesLimit') }}</p>
+    }
+    <div class="file-pane">
+      <ul>
+        @for (path of paths(); track path) {
+          <li>
+            <button
+              class="path"
+              [attr.aria-disabled]="pending()"
+              [attr.aria-pressed]="selection()?.path === path"
+              [title]="path"
+              (click)="open(path, index.head)"
+              type="button"
+            >
+              <code>{{ path }}</code>
+            </button>
+          </li>
+        } @empty {
+          <li class="empty">
+            {{ i18n.t(index.paths.length ? 'apps.coding.noMatchingFiles' : 'apps.coding.filesEmpty') }}
+          </li>
+        }
+      </ul>
+      @if (selection(); as file) {
+        @if (file.content !== undefined) {
+          <div class="preview" [attr.aria-label]="file.path" role="region" tabindex="0">
+            <div class="preview-header">
+              <h3>{{ file.path }}</h3>
+              <button
+                class="refresh"
+                [attr.aria-label]="i18n.t('apps.coding.addFileReference')"
+                [disabled]="!composerAvailable() || referenceDraft() === null"
+                [title]="
+                  i18n.t(referenceDraft() === null ? 'apps.coding.fileReferenceLimit' : 'apps.coding.addFileReference')
+                "
+                (click)="addReference()"
+                type="button"
+              >
+                <span aria-hidden="true">@</span>
+              </button>
+              @if (localCheckoutAvailable()) {
+                <button
+                  class="refresh"
+                  [attr.aria-label]="i18n.t('apps.coding.openLocalFile')"
+                  [title]="i18n.t('apps.coding.openLocalFile')"
+                  (click)="localFileRequested.emit(file.path)"
+                  type="button"
+                >
+                  <span aria-hidden="true">↗</span>
+                </button>
+              }
+            </div>
+            @if (file.content) {
+              <pre>{{ file.content }}</pre>
+            } @else {
+              <p>{{ i18n.t('apps.coding.emptyPreview') }}</p>
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+</section>

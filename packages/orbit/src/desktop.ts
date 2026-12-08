@@ -34,6 +34,9 @@ export const DESKTOP_PROP = 'orbit.desktop';
 /** 桌面传给 Aiao Code 的当前工作区标识；只传不透明的 projectId。 */
 export const DESKTOP_WORKSPACE_PROJECT_ID_PROP = 'aiao-desktop.workspace-project-id';
 
+/** 宿主请求编辑器定位同一工作区中的相对文件路径。 */
+export const OPEN_WORKSPACE_FILE_METHOD = 'aiao-desktop.workspace.open-file';
+
 /** 桌面推给 Aiao Code 的 overlay 回显绑定事件；载荷是一次性宿主票据与网关宿主页地址。 */
 export const OVERLAY_BINDING_EVENT = 'aiao-desktop.overlay.binding';
 

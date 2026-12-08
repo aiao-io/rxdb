@@ -256,7 +256,9 @@ describe('AppComponent workbench mount', () => {
     connected.next(true);
     await vi.waitFor(() => expect(mocks.mount).toHaveBeenCalledOnce());
     await fixture.whenStable();
-    const content = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.cm-content')!;
+    const host = fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => expect(host.querySelector('.cm-content')).not.toBeNull());
+    const content = host.querySelector<HTMLElement>('.cm-content')!;
     content.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab', keyCode: 9, bubbles: true, cancelable: true })
     );
@@ -282,6 +284,7 @@ describe('AppComponent workbench mount', () => {
     await vi.waitFor(() => expect(mocks.mount).toHaveBeenCalledOnce());
     await fixture.whenStable();
     const host = fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => expect(host.querySelector('.cm-content')).not.toBeNull());
     const content = host.querySelector<HTMLElement>('.cm-content')!;
     const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? { metaKey: true } : { ctrlKey: true };
     content.dispatchEvent(

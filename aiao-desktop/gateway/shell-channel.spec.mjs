@@ -85,7 +85,12 @@ test('shell 命令必须先配对，且隔离运行时未启用时拒绝打开',
 
   const disabled = await start(t);
   const client = await open(t, disabled);
-  assert.deepEqual(await authenticate(disabled, client), { kind: 'ready' });
+  assert.deepEqual(await authenticate(disabled, client), {
+    kind: 'ready',
+    sessionRename: true,
+    sessionSearch: true,
+    sessionHistoryTail: true
+  });
   client.send({ kind: 'shell_open', rows: 24, columns: 80 });
   assert.deepEqual(await client.read(), { kind: 'shell_error', reason: 'disabled' });
 });
@@ -94,7 +99,13 @@ test('已配对的同一连接按序交互，延迟到达的输入无效，撤�
   const fixture = fakeShell();
   const gateway = await start(t, fixture.runtime);
   const client = await open(t, gateway);
-  assert.deepEqual(await authenticate(gateway, client), { kind: 'ready', isolatedShell: true });
+  assert.deepEqual(await authenticate(gateway, client), {
+    kind: 'ready',
+    sessionRename: true,
+    sessionSearch: true,
+    sessionHistoryTail: true,
+    isolatedShell: true
+  });
   client.send({ kind: 'shell_open', rows: 0, columns: 80 });
   assert.deepEqual(await client.read(), { kind: 'shell_error', reason: 'invalid_size' });
   client.send({ kind: 'shell_open', rows: 24, columns: 80 });

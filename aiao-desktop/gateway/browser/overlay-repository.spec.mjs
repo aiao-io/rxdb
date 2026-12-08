@@ -25,7 +25,7 @@ test('已授权目标按实际 GitHub origin 和检出分支匹配本地工作�
   } = await pairedOverlay(t);
   await coding.getByRole('button', { name: 'Open local checkout' }).click({ timeout: 5000 });
   await expect(win('github').locator('[data-github-repository-name]')).toHaveText('Overlay Local');
-  await launch('Remote Coding');
+  await launch('cladue');
   await writeFile(join(root, 'edit.txt'), 'updated\n');
   await rm(join(root, 'delete.txt'));
   await writeFile(join(root, 'remote.txt'), 'first');
@@ -116,7 +116,9 @@ test('已授权目标按实际 GitHub origin 和检出分支匹配本地工作�
   await git('switch', '-c', 'feature/other');
   await inspect.click();
   await expect(coding).toContainText('feature/other');
-  await expect(coding.getByRole('listitem')).toHaveText('No matching local checkout.');
+  await expect(
+    coding.getByRole('complementary', { name: 'Workspace', exact: true }).getByRole('listitem')
+  ).toHaveText('No matching local checkout.');
   await coding.getByRole('button', { name: 'Open clone dialog' }).click();
   const clone = page.getByRole('dialog', { name: 'Clone a Repository' });
   await expect(clone.locator('[data-github-repository]')).toHaveValue('example/notebook');

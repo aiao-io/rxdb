@@ -87,6 +87,18 @@ describe('GitHub Git Worker backend', () => {
     }
   });
 
+  it('queries the first reachable ancestor among the supplied local commits', async () => {
+    const current = new FakeWorker();
+    const backend = new GithubGitBackend(() => worker(current));
+    const candidates = ['a'.repeat(40), 'b'.repeat(40)];
+    const pending = backend.nearestAncestor('project', candidates);
+    expect(current.messages).toEqual([
+      { id: 1, action: 'nearestAncestor', payload: { projectId: 'project', paths: candidates } }
+    ]);
+    current.reply(1, candidates[1]);
+    await expect(pending).resolves.toBe(candidates[1]);
+  });
+
   it('maps coded worker errors and unknown codes to storage failure', async () => {
     const current = new FakeWorker();
     const backend = new GithubGitBackend(() => worker(current));

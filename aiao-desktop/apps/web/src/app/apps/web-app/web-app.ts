@@ -1,3 +1,4 @@
+import { OPEN_WORKSPACE_FILE_METHOD } from '@aiao/orbit/desktop';
 import type { OrbitDragRegion } from '@aiao/orbit/window';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import {
@@ -23,6 +24,7 @@ import { AppInstanceState, DesktopWindow } from '../../services/desktop-window';
 import { OrbitHost } from '../../services/orbit-host';
 import { OverlayBindings } from '../../services/overlay-bindings';
 import { RemoteAppSession } from '../../services/remote-app-session';
+import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
 import { FocusTrap } from '../../shared/focus-trap';
 import { Icon } from '../../shared/icon';
@@ -59,6 +61,7 @@ function webManifest(win: DesktopWindow): WebAppManifest {
 })
 export class WebAppWindow {
   private readonly wm = inject(WindowManager);
+  private readonly toast = inject(Toast);
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
   protected readonly i18n = useI18n();
   protected readonly session: RemoteAppSession;
@@ -107,6 +110,13 @@ export class WebAppWindow {
       });
     });
     effect(() => this.syncVisibility(this.win.hidden(), this.state()));
+    effect(onCleanup => {
+      const request = this.win.workspaceFileRequest();
+      if (!request || this.win.state() !== 'ready') return;
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
+      void this.openWorkspaceFile(request, controller.signal);
+    });
     /* 应用就绪时，如果窗口在前台，把键盘焦点交给应用。 */
     effect(() => {
       if (this.win.state() === 'ready') untracked(() => this.focusIfForeground());
@@ -130,6 +140,22 @@ export class WebAppWindow {
 
   protected clipPath(region: OrbitDragRegion): string {
     return dragClipPath(region);
+  }
+
+  private async openWorkspaceFile(request: { projectId: string; path: string }, signal: AbortSignal): Promise<void> {
+    if (this.app.id !== 'vscode' || this.app.installScope !== 'preinstalled') return;
+    try {
+      const opened = await this.session.instance?.request(
+        OPEN_WORKSPACE_FILE_METHOD,
+        { ...request },
+        { signal, timeout: 65_000 }
+      );
+      if (!signal.aborted && opened !== true) this.toast.show('shell.toast.workspaceFileMissing');
+    } catch {
+      if (!signal.aborted) this.toast.show('shell.toast.workspaceFileUnavailable');
+    } finally {
+      if (this.win.workspaceFileRequest() === request && !signal.aborted) this.win.workspaceFileRequest.set(null);
+    }
   }
 
   private async startSession(): Promise<void> {

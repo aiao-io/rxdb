@@ -333,6 +333,20 @@ export class WorkbenchSession {
     return this.#transition(() => this.backend.open(projectId));
   }
 
+  /** 重新读取本地工作区，合并拉取后的文件，同时保留编辑缓冲。 */
+  refreshSaved(projectId: string, signal: AbortSignal): Promise<void> {
+    const generation = this.#generation;
+    const active = () =>
+      !signal.aborted && this.#current(generation) && this.#opening === null && this.#state.projectId === projectId;
+    return this.#queueExternalSave(async () => {
+      if (!active()) return;
+      const snapshot = await this.backend.open(projectId);
+      if (!active() || snapshot.projectId !== projectId || snapshot.revision === this.#state.revision) return;
+      this.#runId++;
+      this.#mergeSavedSnapshot(snapshot, []);
+    });
+  }
+
   async create(projectId: string, files: WorkbenchFiles): Promise<void> {
     return this.#transition(() => this.backend.create(projectId, files));
   }

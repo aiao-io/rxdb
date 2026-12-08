@@ -54,3 +54,36 @@ test('configuration must be a single canonical HTTP origin, not a URL pattern or
     assert.throws(() => createPairing(invalid));
   }
 });
+
+test('a fixed code can reconnect after a minute, while revoke requires the operator to reenable it', () => {
+  let time = 0;
+  const code = 'fixture-reusable-code';
+  const gateway = createPairing(origin, () => time, code);
+  assert.equal(gateway.issue(), code);
+  const first = gateway.exchange(origin, code);
+  assert.ok(first);
+  time += 60_001;
+  assert.equal(gateway.exchange('null', code), null);
+  const second = gateway.exchange(origin, code);
+  assert.ok(second);
+  assert.notEqual(first, second);
+  assert.equal(gateway.accepts(origin, first), false);
+  assert.equal(gateway.accepts(origin, code), false);
+  gateway.revoke();
+  assert.equal(gateway.accepts(origin, second), false);
+  assert.equal(gateway.exchange(origin, code), null);
+  assert.equal(gateway.issue(), code);
+  assert.ok(gateway.exchange(origin, code));
+});
+
+test('fixed code validation and pacing reject short values and repeated failed guesses', () => {
+  let time = 0;
+  assert.throws(() => createPairing(origin, () => time, 'abc'));
+  const code = 'fixture-reusable-code';
+  const gateway = createPairing(origin, () => time, code);
+  gateway.issue();
+  for (let count = 0; count < 8; count++) assert.equal(gateway.exchange(origin, 'invalid-code'), null);
+  assert.equal(gateway.exchange(origin, code), null);
+  time += 60_000;
+  assert.ok(gateway.exchange(origin, code));
+});

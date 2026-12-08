@@ -6,11 +6,19 @@ import { overlayChannel } from './overlay-channel.mjs';
 import { runTextTurn } from './text-turn.mjs';
 
 const disconnected = Symbol('disconnected');
+const worktreeCommands = new Map([
+  ['worktree_changes', 'changes'],
+  ['worktree_change', 'change'],
+  ['worktree_files', 'files'],
+  ['worktree_file', 'file']
+]);
 
 /** 单条已授权连接只有一个执行中的回合。问题凭证仅对发出它的回合有效。 */
-export function turnChannel({ cwd, env, readRepository, capture, mintHostTicket }, send) {
+export function turnChannel({ cwd, env, worktree, readRepository, capture, mintHostTicket }, send) {
   const overlay = overlayChannel(capture, send);
   const fileRules = new Map();
+  const worktreeReads = new AbortController();
+  const knownSessions = new Set();
   const resumable = new Set();
   let active;
   let question;
@@ -44,6 +52,7 @@ export function turnChannel({ cwd, env, readRepository, capture, mintHostTicket 
       const stream = runTextTurn({
         cwd,
         env,
+        worktree,
         prompt: text,
         promptId: turn.id,
         controller: turn.controller,
@@ -56,6 +65,7 @@ export function turnChannel({ cwd, env, readRepository, capture, mintHostTicket 
         if (event.kind === 'tool_use' || event.kind === 'tool_result') delivery.tool(event);
         if (event.kind === 'text') delivery.append(event.text);
         if (event.kind === 'thinking') delivery.appendThinking(event.text, event.start);
+        if (event.kind === 'text' || event.kind === 'thinking') delivery.flush();
         if (['complete', 'failed', 'cancelled'].includes(event.kind)) terminal = frame;
         else send(frame);
       }
@@ -67,12 +77,18 @@ export function turnChannel({ cwd, env, readRepository, capture, mintHostTicket 
     } finally {
       delivery?.close();
       if (turn.rules.size) fileRules.set(turn.sessionId, turn.rules);
-      if (active === turn) active = undefined;
     }
-    if (terminal?.kind === 'complete') {
-      resumable.add(turn.sessionId);
+    const sessionId = turn.sessionId;
+    let canResume = terminal?.kind === 'complete' || resumable.has(sessionId);
+    if (terminal && !canResume && turn.controller.signal.reason !== disconnected) {
+      canResume = await readHistory({ cwd, env }, { kind: 'has_transcript', id: sessionId }).catch(() => false);
     }
-    if (terminal) send({ ...terminal, sessionId: turn.sessionId });
+    if (active === turn) active = undefined;
+    if (canResume) resumable.add(sessionId);
+    if (terminal) {
+      knownSessions.add(sessionId);
+      send({ ...terminal, sessionId, canResume });
+    }
   }
 
   function prompt(text, resume) {
@@ -93,23 +109,83 @@ export function turnChannel({ cwd, env, readRepository, capture, mintHostTicket 
     running = run(active, text);
   }
 
+  function rememberSessions(rows) {
+    return rows.map(({ id, title, canResume }) => {
+      knownSessions.add(id);
+      if (canResume) resumable.add(id);
+      return { id, title };
+    });
+  }
+
   let loadingHistory = false;
   async function history(frame) {
     if (loadingHistory) return;
     loadingHistory = true;
     try {
       const page = frame.kind === 'sessions' ? 'list' : 'messages';
-      if (page === 'messages' && !resumable.has(frame.id)) throw new Error('Unknown session');
-      const rows = await readHistory(
+      if (page === 'messages' && !knownSessions.has(frame.id)) throw new Error('Unknown session');
+      const before = page === 'messages' ? frame.before : undefined;
+      const result = await readHistory(
         { cwd, env },
-        { kind: page, id: frame.id, offset: frame.offset, activeId: active?.id }
+        { kind: page, id: frame.id, offset: frame.offset, before, activeId: active?.id, withResume: true }
       );
-      if (page === 'list') for (const row of rows) resumable.add(row.id);
+      if (before !== undefined) {
+        if (result.canResume) resumable.add(frame.id);
+        else resumable.delete(frame.id);
+        return send({ kind: frame.kind, id: frame.id, before, ...result });
+      }
+      const rows = page === 'list' ? rememberSessions(result) : result;
       send({ kind: frame.kind, id: frame.id, rows, offset: frame.offset ?? 0 });
     } catch {
       send({ kind: 'history_error' });
     } finally {
       loadingHistory = false;
+    }
+  }
+
+  async function rename(frame) {
+    const { id, requestId } = frame;
+    if (typeof requestId !== 'string' || !requestId || requestId.length > 64) return;
+    const unavailable = () => send({ kind: 'session_renamed', id, requestId, error: 'unavailable' });
+    const title = typeof frame.title === 'string' ? frame.title.trim() : '';
+    if (
+      active ||
+      loadingHistory ||
+      !resumable.has(id) ||
+      !title ||
+      title.length > 120 ||
+      /[\p{Cc}\p{Zl}\p{Zp}]/u.test(title)
+    )
+      return unavailable();
+    loadingHistory = true;
+    try {
+      const saved = await readHistory({ cwd, env }, { kind: 'rename', id, title });
+      send({ kind: 'session_renamed', id, requestId, title: saved });
+    } catch {
+      unavailable();
+    } finally {
+      loadingHistory = false;
+    }
+  }
+
+  let searching = false;
+  async function searchSessions(frame) {
+    const { requestId, offset = 0 } = frame;
+    if (typeof requestId !== 'string' || !requestId || requestId.length > 64) return;
+    const unavailable = () => send({ kind: 'session_search_results', requestId, error: 'unavailable' });
+    const query = typeof frame.query === 'string' ? frame.query.trim().normalize('NFC').toLowerCase() : '';
+    if (searching || !query || query.length > 240 || !Number.isSafeInteger(offset) || offset < 0) return unavailable();
+    searching = true;
+    try {
+      const result = await readHistory(
+        { cwd, env },
+        { kind: 'search', query, offset, activeId: active?.id, withResume: true }
+      );
+      send({ kind: 'session_search_results', requestId, ...result, rows: rememberSessions(result.rows) });
+    } catch {
+      unavailable();
+    } finally {
+      searching = false;
     }
   }
 
@@ -128,6 +204,23 @@ export function turnChannel({ cwd, env, readRepository, capture, mintHostTicket 
     }
   }
 
+  const workspaceRequests = new Set();
+  async function worktreeReview(frame, method) {
+    const { kind, requestId, path, head } = frame;
+    if (typeof requestId !== 'string' || !/^[a-f\d-]{36}$/u.test(requestId)) return;
+    const error = () => send({ kind, requestId, error: 'unavailable' });
+    if (!worktree || workspaceRequests.has(method)) return error();
+    workspaceRequests.add(method);
+    try {
+      const data = await worktree[method](path, head, worktreeReads.signal);
+      send({ kind, requestId, data });
+    } catch {
+      error();
+    } finally {
+      workspaceRequests.delete(method);
+    }
+  }
+
   function command(frame) {
     if (['overlay_pull', 'overlay_read', 'overlay_ack'].includes(frame.kind)) return overlay(frame);
     if (frame.kind === 'host_ticket') {
@@ -135,6 +228,10 @@ export function turnChannel({ cwd, env, readRepository, capture, mintHostTicket 
       return ticket ? send({ kind: 'host_ticket', ...ticket }) : send({ kind: 'host_ticket', error: 'unavailable' });
     }
     if (frame.kind === 'repository') return repository();
+    const method = worktreeCommands.get(frame.kind);
+    if (method) return worktreeReview(frame, method);
+    if (frame.kind === 'session_rename') return rename(frame);
+    if (frame.kind === 'session_search') return searchSessions(frame);
     if (frame.kind === 'sessions' || frame.kind === 'messages') return history(frame);
     if (frame.kind === 'prompt') return prompt(frame.text, frame.resume);
     if (
@@ -158,6 +255,7 @@ export function turnChannel({ cwd, env, readRepository, capture, mintHostTicket 
   return {
     command,
     cancel: () => {
+      worktreeReads.abort(disconnected);
       active?.controller.abort(disconnected);
       return running;
     }

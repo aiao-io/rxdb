@@ -1,0 +1,42 @@
+:host {
+  display: block;
+}
+
+:host(:empty) {
+  display: none;
+}
+
+details {
+  margin-block: 4px;
+  padding: 3px 9px;
+  border-inline-start: 2px solid var(--rule);
+  font-size: 12px;
+}
+
+summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+dl,
+dd,
+pre {
+  margin: 3px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+dt {
+  color: var(--muted);
+}
+
+pre,
+code {
+  font: inherit;
+  font-family: var(--font-mono);
+}

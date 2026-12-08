@@ -7,7 +7,7 @@ const run = promisify(execFile);
 const github =
   /^(?:https:\/\/github\.com\/|ssh:\/\/git@github\.com\/|git@github\.com:)([a-z\d-]+)\/([a-z\d_.-]+)\/?$/iu;
 
-export function worktreeGit(directory) {
+export function worktreeGit(directory, raw = false) {
   if (!isAbsolute(directory)) throw new Error('Select an absolute Git worktree directory');
   return async (...args) => {
     try {
@@ -26,7 +26,8 @@ export function worktreeGit(directory) {
         {
           cwd: directory,
           timeout: 5000,
-          maxBuffer: 4 * 1024 * 1024,
+          maxBuffer: raw ? 16 * 1024 : 4 * 1024 * 1024,
+          ...(raw && { encoding: 'buffer' }),
           env: {
             PATH: process.env.PATH,
             GIT_CONFIG_NOSYSTEM: '1',
@@ -34,7 +35,7 @@ export function worktreeGit(directory) {
           }
         }
       );
-      return stdout.replace(/\r?\n$/u, '');
+      return raw ? stdout : stdout.replace(/\r?\n$/u, '');
     } catch (error) {
       if (error.code === 1) return null;
       throw new Error('Could not read the selected Git worktree', { cause: error });

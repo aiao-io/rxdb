@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { readOverlayRepository, worktreeGit } from './overlay-repository.mjs';
 import { allowedFileName } from './workspace-path.mjs';
 
-function candidates(status) {
+export function worktreeCandidates(status) {
   const result = new Map();
   for (const record of status.split('\0')) {
     const tracked = /^1 \S+ N\.\.\. (\d+) \d+ \d+ ([a-f\d]+) [a-f\d]+ (.+)$/su.exec(record);
@@ -77,7 +77,7 @@ export function overlayCapture(directory, git = worktreeGit(directory)) {
         '--untracked-files=all',
         '--ignore-submodules=all'
       );
-      for (const [path, baseOid] of candidates(status)) {
+      for (const [path, baseOid] of worktreeCandidates(status)) {
         const prior = key === scope ? previous.get(path) : null;
         const payload = path === wanted && prior?.version === version ? range : null;
         const blob = await readBlob(root, path, identity.baseCommit.length === 40 ? 'sha1' : 'sha256', payload);

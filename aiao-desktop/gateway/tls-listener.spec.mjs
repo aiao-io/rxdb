@@ -65,7 +65,12 @@ test('受信证书允许精确来源配对、会话探测与撤销，证书和�
   await once(client, 'open');
   const ready = once(client, 'message');
   client.send(JSON.stringify({ kind: 'auth', token }));
-  assert.deepEqual(JSON.parse((await ready)[0].toString()), { kind: 'ready' });
+  assert.deepEqual(JSON.parse((await ready)[0].toString()), {
+    kind: 'ready',
+    sessionRename: true,
+    sessionSearch: true,
+    sessionHistoryTail: true
+  });
   const closed = once(client, 'close');
   gateway.revoke();
   assert.equal((await closed)[0], 1008);

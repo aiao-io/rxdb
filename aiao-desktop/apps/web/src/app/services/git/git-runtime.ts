@@ -294,6 +294,14 @@ export class GitWorkbenchRuntime {
     });
   }
 
+  nearestAncestor(projectId: string, candidates: readonly string[]): Promise<string | null> {
+    const possible = new Set(candidates);
+    return this.lock(projectId, true, async () => {
+      const history = await this.commitIds('HEAD', '--topo-order');
+      return history.find(oid => possible.has(oid)) ?? null;
+    });
+  }
+
   async pathsAtAncestor(projectId: string, oid: string, paths: readonly string[]): Promise<string[]> {
     return this.lock(projectId, true, async context => {
       if (!(await this.commitIds('HEAD')).includes(oid)) return [];
@@ -774,8 +782,8 @@ export class GitWorkbenchRuntime {
     return head ? this.readCommitMetadata(await this.commitIds('HEAD')) : [];
   }
 
-  private async commitIds(ref: string): Promise<readonly string[]> {
-    const output = (await this.run(['rev-list', ref])).trim();
+  private async commitIds(ref: string, ...options: string[]): Promise<readonly string[]> {
+    const output = (await this.run(['rev-list', ...options, ref])).trim();
     const ids = output ? output.split(/\s+/) : [];
     if (ids.some(oid => !/^[0-9a-f]{40}$/.test(oid)))
       throw new GitWorkbenchError('git_failed', 'Git history returned an invalid commit OID');

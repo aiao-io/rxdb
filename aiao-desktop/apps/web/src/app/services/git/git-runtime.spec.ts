@@ -846,6 +846,9 @@ describe('Git workspace operation contract', () => {
       { oid: second, message: 'second', description: '', author: 'Fixture Author', authoredAt: 1700000000000 },
       { oid: first, message: 'first', description: '', author: 'Fixture Author', authoredAt: 1700000000000 }
     ]);
+    expect(await runtime.nearestAncestor('project', [first, 'f'.repeat(40), second])).toBe(second);
+    expect(await runtime.nearestAncestor('project', [first, 'f'.repeat(40)])).toBe(first);
+    expect(await runtime.nearestAncestor('project', ['f'.repeat(40)])).toBeNull();
     await expect(runtime.restore('project', 'f'.repeat(40))).rejects.toMatchObject({ code: 'unreachable_commit' });
     await expect(runtime.restore('project', 'short')).rejects.toThrow();
     await runtime.restore('project', first);

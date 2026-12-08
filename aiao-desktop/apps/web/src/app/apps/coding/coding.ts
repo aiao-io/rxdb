@@ -1,5 +1,6 @@
 import { PlatformLocation } from '@angular/common';
 import {
+  afterNextRender,
   afterRenderEffect,
   Component,
   computed,
@@ -7,8 +8,12 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
+  linkedSignal,
   signal,
-  viewChild
+  untracked,
+  viewChild,
+  viewChildren
 } from '@angular/core';
 import { DesktopData } from '../../data/desktop-data';
 import { useCodingI18n } from '../../i18n/coding-catalog';
@@ -18,8 +23,16 @@ import { GithubRepositoryStore } from '../../services/github-repository';
 import { OverlayBindings } from '../../services/overlay-bindings';
 import { RemoteTargets } from '../../services/remote-targets';
 import { WindowManager } from '../../services/window-manager';
+import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
-import { CODING_SESSION } from './coding-session';
+import { CodingChanges } from './coding-changes';
+import { CodingEditReview } from './coding-edit-review';
+import { fileMentionAt, matchingFileMentions, replaceFileMention, type FileMention } from './coding-file-mention';
+import { CodingFiles } from './coding-files';
+import { CodingReplyText } from './coding-reply-text';
+import { CODING_PROMPT_LIMIT, CODING_SESSION } from './coding-session';
+import { CodingSessionTitle } from './coding-session-title';
+import { CodingTranscriptActivity } from './coding-transcript-activity';
 import { committedOverlayVersions } from './overlay-cleanup';
 import { OVERLAY_PREVIEW_BYTES, readOverlayContent } from './overlay-content';
 import { overlayChanges } from './overlay-protocol';
@@ -28,25 +41,48 @@ import { workspaceNameIssue } from './workspace-name';
 
 @Component({
   selector: 'app-remote-coding',
-  imports: [TrafficLights],
+  imports: [
+    CodingChanges,
+    CodingEditReview,
+    CodingFiles,
+    CodingReplyText,
+    CodingSessionTitle,
+    CodingTranscriptActivity,
+    Icon,
+    TrafficLights
+  ],
   providers: [RemoteTargets],
+  host: { '(keydown)': 'workspaceKeys($event)' },
   templateUrl: './coding.html',
-  styleUrl: './coding.scss'
+  styleUrls: ['./coding.scss', './coding-conversation.scss', './coding-workspace.scss', './coding-file-mention.scss']
 })
 export class RemoteCodingApp {
   private readonly windows = inject(WindowManager);
+  private readonly injector = inject(Injector);
   private readonly base = inject(PlatformLocation).getBaseHrefFromDOM();
   private readonly data = inject(DesktopData);
   private readonly bindings = inject(DesktopAppServices).get(OverlayBindings);
   private readonly catalog = inject(ApplicationRegistry).apps;
-  private overlayBindStop?: () => void;
-  private bindingKey?: string;
+  private overlayBinding?: { key: string; connectionId: string; stop: () => void };
   private store?: ReturnType<typeof overlayDatabase>;
   private readonly result = signal<{
     scope: string;
     cursor: string;
     rows: readonly (OverlayRow & { remoteMissing: boolean })[];
   } | null>(null);
+  private readonly transcript = viewChild<ElementRef<HTMLDivElement>>('transcript');
+  private readonly message = viewChild<ElementRef<HTMLTextAreaElement>>('message');
+  private readonly searchBox = viewChild<ElementRef<HTMLInputElement>>('searchBox');
+  private readonly searchButton = viewChild<ElementRef<HTMLButtonElement>>('searchButton');
+  private readonly filesButton = viewChild<ElementRef<HTMLButtonElement>>('filesButton');
+  private readonly pairingForm = viewChild<ElementRef<HTMLFormElement>>('pairingForm');
+  private readonly environmentInfo = viewChild<ElementRef<HTMLDetailsElement>>('environmentInfo');
+  private readonly environmentChoice = viewChild<ElementRef<HTMLButtonElement>>('environmentChoice');
+  private readonly environmentShortcuts = viewChildren<ElementRef<HTMLButtonElement>>('environmentShortcut');
+  private readonly environmentPicker = signal<{ from: 'start' | 'composer'; shortcut?: string } | null>(null);
+  private following = true;
+  private renderedSession: string | null = null;
+  private historyPrepend: { height: number; count: number } | null = null;
   private readonly choices = viewChild<ElementRef<HTMLFormElement>>('choices');
   private readonly services = inject(DesktopAppServices);
   private readonly repositories = computed(() =>
@@ -63,15 +99,83 @@ export class RemoteCodingApp {
   protected readonly preview = signal<{ scope: string; version: string; text: string } | null>(null);
   protected readonly savedCheckouts = signal<readonly SavedCheckout[]>([]);
   protected readonly checkoutReadError = signal(false);
+  protected readonly checkoutHeads = signal<ReadonlyMap<string, { head: string; upstream: string | null } | null>>(
+    new Map()
+  );
   protected readonly syncing = signal(false);
   protected readonly overlayError = signal(false);
   protected readonly overlayRows = computed(() =>
     this.result()?.scope === this.scope() ? (this.result()?.rows ?? []) : []
   );
   protected readonly registry = inject(RemoteTargets);
-  protected readonly selectedTarget = signal('');
   protected readonly i18n = useCodingI18n();
   protected readonly chat = inject(CODING_SESSION);
+  protected readonly selectedTarget = linkedSignal(() => this.chat.targetId() ?? '');
+  protected readonly changingEnvironment = computed(() => this.environmentPicker() !== null);
+  protected readonly composerAvailable = computed(
+    () => this.chat.ready() && !this.chat.busy() && !this.changingEnvironment()
+  );
+  protected readonly promptLimit = CODING_PROMPT_LIMIT;
+  protected readonly mention = signal<FileMention | null>(null);
+  protected readonly mentionOpen = computed(
+    () => this.composerAvailable() && this.chat.canBrowseWorktree() && this.mention() !== null
+  );
+  protected readonly mentionIndex = signal<readonly string[] | 'unavailable' | null>(null);
+  protected readonly mentionChoices = computed(() => {
+    const paths = this.mentionIndex();
+    const mention = this.mention();
+    return paths && paths !== 'unavailable' && mention ? matchingFileMentions(paths, mention.query) : [];
+  });
+  protected readonly mentionSelection = linkedSignal(() => {
+    this.mentionChoices();
+    return -1;
+  });
+  protected readonly sidebarVisible = signal(true);
+  protected readonly sidePanel = signal<'workspace' | 'changes' | 'files' | null>('workspace');
+  protected readonly repositoryVisible = computed(() => this.sidePanel() === 'workspace');
+  protected readonly changesVisible = computed(() => this.chat.canReviewWorktree() && this.sidePanel() === 'changes');
+  protected readonly filesVisible = computed(() => this.chat.canBrowseWorktree() && this.sidePanel() === 'files');
+  protected readonly hasSidePanel = computed(
+    () =>
+      this.changesVisible() ||
+      this.filesVisible() ||
+      (this.repositoryVisible() && (this.chat.canInspect() || this.savedCheckouts().length > 0))
+  );
+  protected readonly searchVisible = signal(false);
+  protected readonly searchQuery = signal('');
+  protected readonly proposedContent = linkedSignal(() => this.chat.pending()?.file?.content ?? '');
+  protected readonly visibleReplies = this.chat.visibleReplies;
+  protected readonly hasThinking = computed(
+    () =>
+      this.visibleReplies().some(row => row.thinking?.length) || this.chat.playback().some(row => row.thinking?.length)
+  );
+  protected readonly transcriptView = linkedSignal<boolean, 'normal' | 'thinking' | 'verbose'>({
+    source: this.hasThinking,
+    computation: (hasThinking, previous) => {
+      const view = previous?.value ?? 'normal';
+      return !hasThinking && view === 'thinking' ? 'normal' : view;
+    }
+  });
+  protected readonly activeSession = computed(
+    () => this.chat.selected() ?? this.visibleReplies().findLast(reply => reply.sessionId)?.sessionId
+  );
+  protected readonly sessionTitle = computed(() => {
+    const active = this.activeSession();
+    return (
+      (active ? this.chat.renamedTitles().get(active) : undefined) ??
+      this.chat.selectedTitle() ??
+      this.chat.sessions()?.find(item => item.id === active)?.title ??
+      this.visibleReplies()[0]?.prompt
+    );
+  });
+  protected readonly searchingAllSessions = computed(
+    () => this.chat.canSearchSessions() && !!this.searchQuery().trim()
+  );
+  protected readonly listedSessions = computed(() => {
+    if (this.searchingAllSessions()) return this.chat.searchResults().rows;
+    const query = this.searchQuery().trim().toLocaleLowerCase();
+    return this.chat.sessions()?.filter(item => item.title.toLocaleLowerCase().includes(query)) ?? [];
+  });
   protected readonly questionHint = signal(false);
   protected readonly fileHint = signal<'fileNameInvalid' | 'fileContentTooLarge' | null>(null);
 
@@ -81,6 +185,17 @@ export class RemoteCodingApp {
   protected readonly codingTargets = computed(() =>
     this.registry.entries().filter(target => target.capabilities.includes('coding'))
   );
+  protected readonly suggestedEnvironments = computed(() => {
+    const targets = this.codingTargets();
+    return targets
+      .filter(target => target.id !== this.chat.targetId())
+      .slice(-2)
+      .reverse()
+      .map(target => ({
+        ...target,
+        addressVisible: targets.some(other => other.id !== target.id && other.name === target.name)
+      }));
+  });
   protected readonly existingPairing = computed(() => {
     const target = this.codingTargets().find(item => item.id === this.selectedTarget());
     return !!target && this.chat.canReuse(target.address);
@@ -103,6 +218,37 @@ export class RemoteCodingApp {
   });
 
   constructor() {
+    effect(onCleanup => {
+      const open = this.mentionOpen();
+      this.chat.connectionId();
+      this.mentionIndex.set(null);
+      if (!open) return;
+      let current = true;
+      onCleanup(() => {
+        current = false;
+      });
+      void this.chat.worktreeFiles().then(
+        index => {
+          if (current) this.mentionIndex.set(index.paths);
+        },
+        () => {
+          if (current) this.mentionIndex.set('unavailable');
+        }
+      );
+    });
+    effect(onCleanup => {
+      const repository = this.chat.repository();
+      const projects = this.matchingProjects();
+      this.checkoutHeads.set(new Map());
+      if (!repository || !this.chat.taskWorktree() || !this.repositoryVisible() || !projects.length) return;
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
+      void this.watchCheckoutHeads(
+        projects.map(project => project.projectId),
+        repository,
+        controller.signal
+      );
+    });
     effect(onCleanup => {
       const online = this.chat.ready();
       const targetId = online ? this.chat.targetId() : this.selectedTarget();
@@ -132,7 +278,8 @@ export class RemoteCodingApp {
       onCleanup(() => clearInterval(timer));
     });
     effect(() => {
-      if (!this.chat.ready()) this.stopOverlayBinding();
+      const connectionId = this.chat.connectionId();
+      if (this.overlayBinding && this.overlayBinding.connectionId !== connectionId) this.stopOverlayBinding();
     });
     effect(() => {
       if (!this.chat.pending()) {
@@ -140,10 +287,52 @@ export class RemoteCodingApp {
         this.fileHint.set(null);
       }
     });
+    effect(() => {
+      this.chat.connectionId();
+      if (this.chat.ready() && this.chat.taskWorktree()) untracked(() => this.chat.inspectRepository());
+    });
+    effect(() => {
+      this.chat.connectionId();
+      if (this.chat.ready() && this.chat.taskWorktree() && !this.chat.busy()) untracked(() => this.chat.listSessions());
+    });
+    effect(() => {
+      if (!this.chat.canSearchSessions()) return;
+      const query = this.searchQuery();
+      untracked(() => this.chat.searchSessions(query));
+    });
+    afterRenderEffect(() => {
+      if (this.searchVisible()) this.searchBox()?.nativeElement.focus();
+    });
+    afterRenderEffect(() => {
+      const area = this.transcript()?.nativeElement;
+      this.visibleReplies();
+      const count = this.chat.playback().length;
+      const selected = this.chat.selected();
+      if (selected && selected !== this.renderedSession && this.chat.canReadLatestHistory()) this.following = true;
+      this.renderedSession = selected;
+      if (!area) return;
+      const prepend = this.historyPrepend;
+      if (prepend && !this.chat.loadingHistory()) {
+        this.historyPrepend = null;
+        if (count > prepend.count) area.scrollTop += area.scrollHeight - prepend.height;
+        return;
+      }
+      if (this.following) area.scrollTop = area.scrollHeight;
+    });
     afterRenderEffect(() => this.choices()?.nativeElement.scrollIntoView({ block: 'nearest' }));
+    afterRenderEffect(() => {
+      const picker = this.environmentPicker();
+      const form = this.pairingForm()?.nativeElement;
+      if (!picker || !form) return;
+      const field =
+        picker.shortcut ? 'input[type="password"]:enabled, button[type="submit"]:enabled'
+        : 'select:enabled, input[inputmode="numeric"]:enabled';
+      form.querySelector<HTMLElement>(field)?.focus();
+    });
     inject(DestroyRef).onDestroy(() => {
       this.stopOverlayBinding();
-      this.chat.disconnect();
+      this.chat.searchSessions('');
+      this.chat.cancelEnvironmentSwitch();
       void this.store?.close();
     });
   }
@@ -157,6 +346,12 @@ export class RemoteCodingApp {
 
   protected openCheckout(projectId: string): void {
     this.windows.open('github', { projectId });
+  }
+
+  protected openLocalFile(path: string): void {
+    const [project, other] = this.matchingProjects();
+    if (!project || other) return;
+    this.windows.open('vscode', { projectId: project.projectId, workspaceName: project.name, workspaceFile: path });
   }
 
   protected openClone(origin: string, branch: string): void {
@@ -226,16 +421,210 @@ export class RemoteCodingApp {
     }
   }
 
+  protected toggleSearch(): void {
+    if (this.searchVisible()) return this.closeSearch();
+    this.sidebarVisible.set(true);
+    this.searchVisible.set(true);
+    if (!this.chat.sessions()) this.chat.listSessions();
+  }
+
+  protected loadMoreSessions(): void {
+    if (this.searchingAllSessions()) this.chat.loadMoreSearchResults();
+    else this.chat.listSessions(this.chat.sessions()?.length ?? 0);
+  }
+
+  protected openSession(id: string): void {
+    this.prepareSessionView();
+    this.chat.openSession(id);
+  }
+
+  protected navigateSession(direction: -1 | 1): void {
+    if (this.changingEnvironment() || !this.chat.navigateSession(direction)) return;
+    this.prepareSessionView();
+  }
+
+  protected loadMoreMessages(id: string): void {
+    const area = this.transcript()?.nativeElement;
+    if (!area || !this.chat.loadMoreMessages(id) || !this.chat.canReadLatestHistory()) return;
+    this.following = false;
+    this.historyPrepend = { height: area.scrollHeight, count: this.chat.playback().length };
+  }
+
+  protected newSession(): void {
+    if (!this.chat.newSession()) return;
+    this.mention.set(null);
+    this.historyPrepend = null;
+    this.following = true;
+    this.searchVisible.set(false);
+    this.searchQuery.set('');
+    const message = this.message()?.nativeElement;
+    if (!message) return;
+    message.focus();
+  }
+
+  protected addFileReference(draft: string): void {
+    const message = this.message()?.nativeElement;
+    if (!message || !this.composerAvailable()) return;
+    this.mention.set(null);
+    this.chat.setDraft(draft);
+    message.value = draft;
+    message.focus();
+    message.setSelectionRange(draft.length, draft.length);
+  }
+
+  protected closeFiles(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.sidePanel.set(null);
+    this.filesButton()?.nativeElement.focus();
+  }
+
+  protected toggleRepository(): void {
+    if (this.repositoryVisible()) this.sidePanel.set(null);
+    else this.openRepository();
+  }
+
+  protected openRepository(): void {
+    this.sidePanel.set('workspace');
+    if (this.chat.taskWorktree() || !this.chat.repository()) this.chat.inspectRepository();
+  }
+
+  protected trackScroll(area: HTMLDivElement): void {
+    this.following = area.scrollHeight - area.scrollTop - area.clientHeight < 32;
+  }
+
+  protected selectTranscriptView(view: string): void {
+    if (view === 'normal' || view === 'verbose' || (view === 'thinking' && this.hasThinking())) {
+      this.transcriptView.set(view);
+    }
+  }
+
+  protected workspaceKeys(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.isComposing) return;
+    if (event.key === 'Escape' && event.target === this.searchBox()?.nativeElement) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.closeSearch();
+      return;
+    }
+    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.repeat) return;
+    const key = event.key.toLowerCase();
+    if (key === 'o' && event.ctrlKey && !event.metaKey && this.chat.ready()) {
+      event.preventDefault();
+      event.stopPropagation();
+      const mode = this.transcriptView();
+      this.transcriptView.set(
+        mode === 'verbose' ? 'normal'
+        : mode === 'normal' && this.hasThinking() ? 'thinking'
+        : 'verbose'
+      );
+      return;
+    }
+    if (key !== 'n' && !(key === 'k' && this.chat.ready())) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (key === 'n') this.newSession();
+    else this.toggleSearch();
+  }
+
+  protected composerInput(field: HTMLTextAreaElement, event: Event): void {
+    this.chat.setDraft(field.value);
+    if (!(event instanceof InputEvent && event.isComposing)) this.updateMention(field);
+  }
+
+  protected updateMention(field: HTMLTextAreaElement): void {
+    if (!this.chat.canBrowseWorktree()) return;
+    this.mention.set(fileMentionAt(field.value, field.selectionStart, field.selectionEnd));
+  }
+
+  protected chooseMention(field: HTMLTextAreaElement, path: string): void {
+    if (!this.mentionOpen() || !this.mentionChoices().includes(path)) return;
+    const mention = fileMentionAt(field.value, field.selectionStart, field.selectionEnd);
+    if (!mention) return;
+    const result = replaceFileMention(field.value, mention, path);
+    if (!result) return;
+    this.mention.set(null);
+    this.chat.setDraft(result.text);
+    field.value = result.text;
+    field.setSelectionRange(result.caret, result.caret);
+  }
+
+  protected composerKeys(event: KeyboardEvent, field: HTMLTextAreaElement): void {
+    if (event.isComposing || event.keyCode === 229) return;
+    if (this.mentionOpen() && this.mentionKeys(event, field)) return;
+    if (event.key !== 'Enter' || event.shiftKey) return;
+    event.preventDefault();
+    this.send(field);
+  }
+
+  protected send(field: HTMLTextAreaElement): void {
+    if (
+      !this.chat.ready() ||
+      this.changingEnvironment() ||
+      this.chat.busy() ||
+      this.chat.renaming() ||
+      !field.value.trim() ||
+      field.value.length > field.maxLength
+    )
+      return;
+    if (this.chat.selected() && this.chat.loadingHistory()) return;
+    this.mention.set(null);
+    this.following = true;
+    this.chat.submit(field.value);
+  }
+
   protected statusText(key: string): string {
     return this.i18n.t(`apps.coding.${key}`);
   }
 
-  protected connect(port: HTMLInputElement, code: HTMLInputElement): void {
+  protected focusComposer(): void {
+    this.message()?.nativeElement.focus();
+  }
+
+  protected changeEnvironment(from: 'start' | 'composer', shortcut?: string): void {
+    if (!this.chat.ready() || !this.chat.canSwitchSession()) return;
+    const environment = this.environmentInfo()?.nativeElement;
+    if (environment) environment.open = false;
+    this.chat.cancelEnvironmentSwitch();
+    this.selectedTarget.set(shortcut ?? this.chat.targetId() ?? '');
+    this.environmentPicker.set({ from, shortcut });
+  }
+
+  protected cancelEnvironmentChange(event?: Event): void {
+    if (event instanceof KeyboardEvent && event.isComposing) return;
+    event?.preventDefault();
+    event?.stopPropagation();
+    const picker = this.environmentPicker();
+    this.chat.cancelEnvironmentSwitch();
+    this.environmentPicker.set(null);
+    this.selectedTarget.set(this.chat.targetId() ?? '');
+    afterNextRender(() => (event ? this.restoreEnvironmentFocus(picker) : this.focusComposer()), {
+      injector: this.injector
+    });
+  }
+
+  protected manageRemoteTargets(): void {
+    this.windows.open('settings', { section: 'network' });
+  }
+
+  protected async connect(port: HTMLInputElement, code: HTMLInputElement): Promise<void> {
     const value = code.value;
     code.value = '';
-    const id = this.selectedTarget();
+    const id = this.selectedTarget() || null;
+    if (this.chat.ready()) {
+      if (await this.chat.switchEnvironment(this.registry, id, port.value, value)) this.cancelEnvironmentChange();
+      return;
+    }
+    this.environmentPicker.set(null);
     if (id) void this.chat.connectTarget(this.registry, id, value);
     else void this.chat.connect(port.value, value);
+  }
+
+  protected focusApproval(): void {
+    const form = this.choices()?.nativeElement;
+    if (!form) return;
+    form.scrollIntoView({ block: 'start' });
+    form.focus({ preventScroll: true });
   }
 
   protected answer(form: HTMLFormElement): void {
@@ -253,8 +642,14 @@ export class RemoteCodingApp {
   protected submitFile(form: HTMLFormElement): void {
     const data = new FormData(form);
     const name = String(data.get('filename') ?? '');
-    const content = String(data.get('content') ?? '');
-    const issue = workspaceNameIssue(name, content);
+    const taskFile = this.chat.pending()?.file?.operation === 'worktree';
+    const content = taskFile ? this.proposedContent() : String(data.get('content') ?? '');
+    const issue =
+      taskFile ?
+        new TextEncoder().encode(content).length > 8192 ?
+          'fileContentTooLarge'
+        : null
+      : workspaceNameIssue(name, content);
     if (issue) {
       this.fileHint.set(issue);
       return;
@@ -263,25 +658,95 @@ export class RemoteCodingApp {
     this.chat.answer({ action: 'allow', name, content, remember: data.get('remember') === 'on' });
   }
 
+  private prepareSessionView(): void {
+    this.mention.set(null);
+    this.historyPrepend = null;
+    this.following = this.chat.canReadLatestHistory();
+    const area = this.transcript()?.nativeElement;
+    if (area && !this.following) area.scrollTop = 0;
+  }
+
+  private restoreEnvironmentFocus(picker: ReturnType<typeof this.environmentPicker>): void {
+    if (picker?.from === 'start') {
+      const shortcut = this.environmentShortcuts().find(button => button.nativeElement.value === picker.shortcut);
+      (shortcut ?? this.environmentChoice())?.nativeElement.focus();
+      return;
+    }
+    this.environmentInfo()?.nativeElement.querySelector('summary')?.focus();
+  }
+
+  private async watchCheckoutHeads(
+    ids: readonly string[],
+    identity: { origin: string; branch: string },
+    signal: AbortSignal
+  ): Promise<void> {
+    const { GithubWorkspace } = await import('../../services/github-workspace');
+    if (signal.aborted) return;
+    const workspace = this.services.get(GithubWorkspace);
+    const revisions = new Map<string, symbol>();
+    const read = async (id: string) => {
+      const request = Symbol();
+      revisions.set(id, request);
+      const result = await workspace.checkoutHead(id, identity).catch(() => null);
+      if (signal.aborted || revisions.get(id) !== request) return;
+      this.checkoutHeads.update(previous => new Map(previous).set(id, result));
+    };
+    const subscription = workspace.changes.subscribe(id => {
+      if (ids.includes(id)) void read(id);
+    });
+    signal.addEventListener('abort', () => subscription.unsubscribe(), { once: true });
+    for (const id of ids) void read(id);
+  }
+
+  private mentionKeys(event: KeyboardEvent, field: HTMLTextAreaElement): boolean {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return false;
+    const choices = this.mentionChoices();
+    if (event.key === 'Escape') this.mention.set(null);
+    else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && choices.length) {
+      const current = this.mentionSelection();
+      const next =
+        event.key === 'ArrowDown' ? current + 1
+        : current < 0 ? choices.length - 1
+        : current - 1;
+      this.mentionSelection.set((next + choices.length) % choices.length);
+    } else if (event.key === 'Enter' && choices.length) {
+      this.chooseMention(field, choices[Math.max(0, this.mentionSelection())]);
+    } else return false;
+    event.preventDefault();
+    event.stopPropagation();
+    return true;
+  }
+
+  private closeSearch(): void {
+    this.searchVisible.set(false);
+    this.searchQuery.set('');
+    this.searchButton()?.nativeElement.focus();
+  }
+
   private stopOverlayBinding(): void {
-    this.overlayBindStop?.();
-    this.overlayBindStop = undefined;
-    this.bindingKey = undefined;
+    this.overlayBinding?.stop();
+    this.overlayBinding = undefined;
   }
 
   /** 只有一个本地项目与远程仓库配对时，向工作台推回显绑定；断开或配对消失时撤下。 */
   private updateOverlayBinding(project: { projectId: string } | undefined, ambiguous: boolean): void {
     if (!project || ambiguous) return this.stopOverlayBinding();
     const gatewayOrigin = this.chat.gatewayUrl();
-    if (!gatewayOrigin) return;
-    const key = JSON.stringify([project.projectId, gatewayOrigin]);
-    if (key === this.bindingKey) return;
-    this.bindingKey = key;
-    this.overlayBindStop = this.bindings.bind({
+    const connectionId = this.chat.connectionId();
+    if (!gatewayOrigin || !connectionId) return this.stopOverlayBinding();
+    const key = JSON.stringify([project.projectId, connectionId]);
+    if (key === this.overlayBinding?.key) return;
+    this.stopOverlayBinding();
+    const workbenchOrigin = this.workbenchOrigin();
+    const stop = this.bindings.bind({
       projectId: project.projectId,
       gatewayOrigin,
-      workbenchOrigin: this.workbenchOrigin(),
-      issue: () => this.chat.hostTicket(this.workbenchOrigin())
+      workbenchOrigin,
+      issue: () =>
+        this.chat.connectionId() === connectionId ?
+          this.chat.hostTicket(workbenchOrigin)
+        : Promise.reject(new Error('Gateway disconnected'))
     });
+    this.overlayBinding = { key, connectionId, stop };
   }
 }

@@ -332,6 +332,12 @@ export class GithubGitBackend {
     });
   }
 
+  nearestAncestor(projectId: string, candidates: readonly string[]): Promise<string | null> {
+    return this.call('nearestAncestor', { projectId, paths: candidates }).then(value =>
+      nullableStringOf(value, 'nearestAncestor')
+    );
+  }
+
   pathsAtAncestor(projectId: string, oid: string, paths: readonly string[]): Promise<string[]> {
     return this.call('pathsAtAncestor', { projectId, oid, paths }).then(value => {
       if (!Array.isArray(value)) return invalidPayload('pathsAtAncestor');

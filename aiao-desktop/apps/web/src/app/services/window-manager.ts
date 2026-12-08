@@ -176,6 +176,10 @@ export class WindowManager {
     if (options.keepHidden) this.forgetHiddenApp(appId);
     else this.unhideApp(appId);
     const candidates = this.byApp(appId);
+    const fileRequest =
+      appId === 'vscode' && options.projectId && options.workspaceFile ?
+        { projectId: options.projectId, path: options.workspaceFile }
+      : null;
     const existing =
       options.force ? undefined
       : options.projectId ?
@@ -184,6 +188,7 @@ export class WindowManager {
       : candidates.at(-1);
     if (existing) {
       if (options.node) existing.fileRequest.set({ node: options.node });
+      if (fileRequest) existing.workspaceFileRequest.set(fileRequest);
       if (options.section) existing.restoreOptions.update(restore => ({ ...restore, section: options.section }));
       if (existing.minimized()) this.unminimize(existing.id);
       else this.focus(existing.id);
@@ -201,6 +206,7 @@ export class WindowManager {
     const top = Math.round(clamp(mb + 26 + step, mb + 6, innerHeight - height - 90));
     const win = new DesktopWindow(`w${++this.seq}`, app, options, { left, top, width, height });
     win.quiet = !this.started;
+    if (fileRequest) win.workspaceFileRequest.set(fileRequest);
     if (options.node) win.fileRequest.set({ node: options.node });
 
     this.windowsState.update(list => [...list, win]);

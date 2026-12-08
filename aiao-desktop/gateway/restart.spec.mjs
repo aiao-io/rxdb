@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { on, once } from 'node:events';
 import { test } from 'node:test';
 import WebSocket from 'ws';
+import { beginDelivery } from './delivery-journal.mjs';
+import { operatorWorkspace } from './operator-workspace.mjs';
 import { forkGateway } from './test-support/fork-gateway.mjs';
 import { modelFixture, startReply, textReply, thinkingSummary, toolReply } from './test-support/model-fixture.mjs';
 
@@ -38,12 +41,52 @@ test('网关被终止后新进程重新配对、回放并续聊已完成的会�
   const first = await start(t, fixture);
   first.send({ kind: 'prompt', text: 'Remember the silver notebook.' });
   const { sessionId } = await first.until('complete');
+  first.send({ kind: 'session_rename', id: sessionId, requestId: 'rename-1', title: ' Notebook session ' });
+  assert.deepEqual(await first.until('session_renamed'), {
+    kind: 'session_renamed',
+    id: sessionId,
+    requestId: 'rename-1',
+    title: 'Notebook session'
+  });
+  first.send({
+    kind: 'session_rename',
+    id: '00000000-0000-0000-0000-000000000000',
+    requestId: 'rename-2',
+    title: 'Other session'
+  });
+  assert.equal((await first.until('session_renamed')).error, 'unavailable');
   await first.kill();
+  const workspace = await operatorWorkspace(origin, fixture.cwd);
+  try {
+    for (let index = 0; index < 21; index++) {
+      beginDelivery(workspace.directory, { id: randomUUID(), sessionId: randomUUID() }, `Later task ${index}`).close();
+    }
+  } finally {
+    await workspace.close();
+  }
   const second = await start(t, fixture);
   const stale = await fetch(second.url + '/session', { headers: { origin, Authorization: `Bearer ${first.token}` } });
   assert.equal(stale.status, 401);
   second.send({ kind: 'sessions' });
-  assert.deepEqual((await second.until('sessions')).rows, [{ id: sessionId, title: 'Remember the silver notebook.' }]);
+  const recent = (await second.until('sessions')).rows;
+  assert.equal(recent.length, 20);
+  assert.ok(recent.every(row => row.id !== sessionId));
+  second.send({ kind: 'session_search', requestId: 'search-1', query: ' NOTEBOOK ', offset: 0 });
+  assert.deepEqual(await second.until('session_search_results'), {
+    kind: 'session_search_results',
+    requestId: 'search-1',
+    rows: [{ id: sessionId, title: 'Notebook session' }],
+    more: false
+  });
+  second.send({ kind: 'session_search', requestId: 'search-2', query: 'later task', offset: 0 });
+  const firstPage = await second.until('session_search_results');
+  assert.equal(firstPage.rows.length, 20);
+  assert.equal(firstPage.more, true);
+  second.send({ kind: 'session_search', requestId: 'search-3', query: 'later task', offset: 20 });
+  const lastPage = await second.until('session_search_results');
+  assert.equal(lastPage.rows.length, 1);
+  assert.equal(lastPage.more, false);
+  assert.ok(firstPage.rows.every(row => row.id !== lastPage.rows[0].id));
   second.send({ kind: 'messages', id: sessionId });
   const { rows } = await second.until('messages');
   assert.deepEqual(
@@ -93,7 +136,7 @@ test('思考摘要未结束时杀掉网关，重新配对仍能完整回放此�
   const first = await start(t, fixture);
   first.send({ kind: 'prompt', text: 'Compare the options.' });
   const delivered = [];
-  for (let i = 0; i < 4; i++) {
+  while (delivered.join('') !== 'Comparing the options.Still comparing.') {
     const event = await first.until('thinking');
     if (event.start) delivered.push(event.text);
     else delivered[delivered.length - 1] += event.text;

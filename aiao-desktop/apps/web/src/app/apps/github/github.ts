@@ -1292,16 +1292,15 @@ export class GithubApp {
       const remote = await this.remote.open(address.owner, address.repo, this.branchValue().trim() || address.branch);
       const existing = this.store.find(remote.record.projectId);
       if (existing) {
-        const currentStatus = await this.backend.status(existing.projectId);
-        if (
-          currentStatus.branch === remote.record.branch &&
-          existing.owner === remote.record.owner &&
-          existing.repo === remote.record.repo
-        ) {
-          await this.backend.pull(existing.projectId, remote);
-          if (branchBaseOf(existing, currentStatus.branch)?.head !== remote.record.remoteHead)
-            this.notice.set(this.i18n.t('apps.github.noticePulled', { name: existing.name }));
+        const { owner, repo, branch } = remote.record;
+        if (existing.owner !== owner || existing.repo !== repo) {
+          throw new Error(this.i18n.t('apps.github.checkoutIdentityChanged'));
         }
+        const currentStatus = await this.backend.status(existing.projectId);
+        if (currentStatus.branch !== branch) await this.backend.checkout(existing.projectId, branch);
+        await this.backend.pull(existing.projectId, remote);
+        if (branchBaseOf(existing, branch)?.head !== remote.record.remoteHead)
+          this.notice.set(this.i18n.t('apps.github.noticePulled', { name: existing.name }));
         await this.loadStoredRepository(this.store.find(existing.projectId) ?? existing);
         return;
       }
@@ -1531,9 +1530,7 @@ export class GithubApp {
     await this.run(async () => {
       await this.backend.checkout(record.projectId, branch, force);
       const snapshot = await this.backend.snapshot(record.projectId);
-      const next = { ...(this.store.find(record.projectId) ?? record), updatedAt: Date.now() };
-      await this.store.put(next);
-      this.activeRecord.set(next);
+      this.activeRecord.set(this.store.find(record.projectId) ?? record);
       this.applySnapshot(snapshot.files);
       await this.refresh();
       this.pendingBranch.set(null);

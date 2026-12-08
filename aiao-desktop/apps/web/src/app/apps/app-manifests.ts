@@ -97,16 +97,16 @@ export const DESKTOP_APP_MANIFESTS = {
   },
   coding: {
     id: 'coding',
-    name: 'Remote Coding',
+    name: 'cladue',
     nameKey: 'apps.coding.name',
-    icon: 'app-terminal',
+    icon: 'app-cladue',
     kind: 'builtin',
     bundleId: 'io.aiao.desktop.coding',
     ...preinstalled,
-    w: 760,
-    h: 540,
+    w: 1080,
+    h: 690,
     minW: 440,
-    minH: 320,
+    minH: 360,
     single: true
   },
   calculator: {

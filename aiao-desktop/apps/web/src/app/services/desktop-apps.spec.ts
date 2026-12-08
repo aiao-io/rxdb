@@ -62,7 +62,12 @@ describe('应用登记表', () => {
     expect(byKind('system')).toEqual(['launchpad', 'trash']);
     expect(byKind('web')).toEqual(['vscode']);
     expect(byKind('builtin')).toHaveLength(34);
-    expect(DESKTOP_APP_MANIFESTS.coding).toMatchObject({ kind: 'builtin', single: true, name: 'Remote Coding' });
+    expect(DESKTOP_APP_MANIFESTS.coding).toMatchObject({
+      kind: 'builtin',
+      single: true,
+      name: 'cladue',
+      icon: 'app-cladue'
+    });
   });
 
   it('已下线的博客不再登记到桌面或出现在启动台', () => {

@@ -64,6 +64,23 @@ describe('WorkbenchSession', () => {
     expect(restored.getDrafts()).toEqual({});
   });
 
+  it('从桌面打开文件前读取最新项目快照并保留编辑缓冲', async () => {
+    const { backend } = fixture();
+    const session = new WorkbenchSession(backend);
+    await session.open('first');
+    session.edit('note.ts', 'local draft');
+    vi.mocked(backend.open).mockResolvedValueOnce({
+      projectId: 'first',
+      revision: '2',
+      files: { 'main.ts': 'pulled' }
+    });
+    await session.refreshSaved('first', new AbortController().signal);
+    expect(session.state.files).toEqual({ 'main.ts': 'pulled', 'note.ts': 'local draft' });
+    expect(session.state.revision).toBe('2');
+    expect(session.state.dirty).toBe(true);
+    expect(backend.save).not.toHaveBeenCalled();
+  });
+
   it('恢复草稿时保留外部文件版本，并报告基线变化', async () => {
     const { backend } = fixture();
     const session = new WorkbenchSession(backend);

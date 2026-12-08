@@ -72,6 +72,7 @@ export class DesktopWindow {
   readonly beforeClose = new Subject<void>();
   /** 显式打开文件时更新，已运行的窗口也会收到再次打开同一文件的请求。 */
   readonly fileRequest = signal<{ readonly node: FsNode } | null>(null);
+  readonly workspaceFileRequest = signal<{ readonly projectId: string; readonly path: string } | null>(null);
   readonly minWidth: number;
   readonly minHeight: number;
   /**

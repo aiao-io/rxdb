@@ -39,7 +39,7 @@ test('本机 SDK 收到连续 30 个增量到对应 DOM 更新的 P95 在 200ms 
   const { launch, win } = createHelpers(page);
   await page.goto(desktop.origin + '/?boot=0');
   await win('finder').waitFor();
-  await launch('Remote Coding');
+  await launch('cladue');
   const app = win('coding');
   await app.getByLabel('Gateway port').fill(new URL(gateway.url).port);
   await app.getByLabel('Pairing code').fill(gateway.issue());
@@ -110,8 +110,16 @@ test('本机 SDK 收到连续 30 个增量到对应 DOM 更新的 P95 在 200ms 
   const saved = replay.locator('details');
   await expect(saved.locator('summary')).toHaveText('Thinking summary');
   await expect(saved.locator('pre')).toBeHidden();
-  await saved.locator('summary').click();
+  const view = app.getByLabel('Transcript view', { exact: true });
+  await expect(view.locator('option[value="thinking"]')).toBeAttached();
+  await view.selectOption('thinking');
+  await expect(saved.locator('pre')).toBeVisible();
   await expect(saved.locator('pre')).toHaveText('Comparing the options.');
-  await expect(replay.locator('pre').filter({ hasText: alphabet })).toHaveText(alphabet);
+  await view.press('Control+o');
+  await expect(view).toHaveValue('verbose');
+  await view.press('Control+o');
+  await expect(view).toHaveValue('normal');
+  await expect(saved.locator('pre')).toBeHidden();
+  await expect(replay.locator('app-coding-reply-text').filter({ hasText: alphabet })).toHaveText(alphabet);
   await expect(replay).not.toContainText('fixture-opaque');
 });

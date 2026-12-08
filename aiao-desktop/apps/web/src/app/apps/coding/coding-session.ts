@@ -1,6 +1,17 @@
-import { InjectionToken, inject, signal } from '@angular/core';
+import { InjectionToken, computed, inject, signal } from '@angular/core';
 import { GatewayConnections, type GatewayConnection, type GatewayLoss } from '../../services/gateway-connections';
 import type { RemoteTarget } from '../../services/remote-targets';
+import {
+  isWorktreeReviewKind,
+  readWorktreeChanges,
+  readWorktreeDiff,
+  readWorktreeFile,
+  readWorktreeFiles,
+  type WorktreeChanges,
+  type WorktreeDiff,
+  type WorktreeFiles,
+  type WorktreeReviewKind
+} from './coding-worktree-review';
 
 interface RepositoryIdentity {
   readonly origin: string;
@@ -8,7 +19,7 @@ interface RepositoryIdentity {
   readonly baseCommit: string;
 }
 
-interface ToolCall {
+export interface CodingToolCall {
   readonly input?: string;
   readonly summary?: string;
   readonly id: string;
@@ -16,7 +27,8 @@ interface ToolCall {
   readonly status: 'toolRunning' | 'toolDone' | 'toolFailed' | 'toolInterrupted';
 }
 
-interface Reply {
+export interface CodingReply {
+  readonly canResume?: boolean;
   readonly thinking?: readonly string[];
   readonly sessionId?: string;
   readonly reason?: string;
@@ -24,9 +36,31 @@ interface Reply {
   readonly prompt: string;
   readonly text: string;
   readonly usage?: { input: number; output: number };
-  readonly tools?: readonly ToolCall[];
+  readonly tools?: readonly CodingToolCall[];
   readonly result?: 'complete' | 'failed' | 'cancelled' | 'disconnected';
 }
+
+export interface SessionRow {
+  readonly id: string;
+  readonly title: string;
+}
+
+interface SearchResults {
+  readonly rows: readonly SessionRow[];
+  readonly more: boolean;
+  readonly loading: boolean;
+  readonly error: boolean;
+}
+
+export const CODING_PROMPT_LIMIT = 8192;
+
+export function draftWithFileReference(draft: string, path: string): string | null {
+  const separator = draft && !/\s$/u.test(draft) ? ' ' : '';
+  const text = `${draft}${separator}@${path} `;
+  return text.length <= CODING_PROMPT_LIMIT ? text : null;
+}
+
+const emptySearch: SearchResults = { rows: [], more: false, loading: false, error: false };
 
 interface Choice {
   readonly label: string;
@@ -40,7 +74,12 @@ interface Question {
 interface Pending {
   readonly id: string;
   readonly questions: readonly Question[];
-  readonly file?: { readonly name: string; readonly content: string; readonly operation?: 'check' };
+  readonly file?: {
+    readonly name: string;
+    readonly content: string;
+    readonly operation?: 'check' | 'worktree';
+    readonly previous?: string | null;
+  };
 }
 
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -53,7 +92,7 @@ const repositoryIdentity = (value: unknown): value is RepositoryIdentity =>
   typeof value['baseCommit'] === 'string' &&
   /^(?:[a-f\d]{40}|[a-f\d]{64})$/u.test(value['baseCommit']);
 
-const replayTool = (v: unknown): v is ToolCall =>
+const replayTool = (v: unknown): v is CodingToolCall =>
   record(v) &&
   typeof v['id'] === 'string' &&
   typeof v['name'] === 'string' &&
@@ -80,9 +119,16 @@ const failureReasons = new Set([
   'error_max_structured_output_retries'
 ]);
 
-function readUsage(value: unknown): Reply['usage'] {
+function readUsage(value: unknown): CodingReply['usage'] {
   if (!record(value) || typeof value['input'] !== 'number' || typeof value['output'] !== 'number') return;
   return { input: value['input'], output: value['output'] };
+}
+
+type SwitchFailure = GatewayLoss | 'badPort' | 'targetDenied';
+
+interface EnvironmentAttempt {
+  connection?: GatewayConnection;
+  readonly finish: (switched: boolean) => void;
 }
 
 type Status =
@@ -97,32 +143,75 @@ type Status =
   | 'badPort'
   | 'targetDenied';
 
+interface SessionPage {
+  readonly id: string | null;
+  readonly title?: string;
+}
+
+const initialNavigation: { readonly pages: readonly SessionPage[]; readonly position: number } = {
+  pages: [{ id: null }],
+  position: 0
+};
+
 /** 本页只在内存中保留对话视图；不持久化网关凭据、问题或模型输出。 */
 export class CodingSession {
   private connection?: GatewayConnection;
+  private environmentAttempt?: EnvironmentAttempt;
   private turnId?: string;
   private liveSession?: string;
   private conversationTarget: string | null = null;
   private recovery?: { target: string; session: string };
+  private readonly transcriptStart = signal(0);
+  private readonly draftSession = signal<string | null>(null);
+  private readonly sessionNavigation = signal(initialNavigation);
+  private readonly drafts = signal<ReadonlyMap<string | null, string>>(new Map());
   private overlayAuthorized = false;
   private overlayRequest?: ReturnType<typeof Promise.withResolvers<Record<string, unknown>>>;
   private gatewayOrigin: string | null = null;
   private hostTicketRequest?: ReturnType<typeof Promise.withResolvers<{ token: string; expiresAt: number }>>;
+  private readonly worktreeRequests = new Map<
+    WorktreeReviewKind,
+    { file?: { path: string; head: string }; id: string; response: ReturnType<typeof Promise.withResolvers<unknown>> }
+  >();
+  private renameRequest?: {
+    id: string;
+    requestId: string;
+    response: ReturnType<typeof Promise.withResolvers<boolean>>;
+  };
+  private searchTerm = { value: '' };
+  private searchTimer?: ReturnType<typeof setTimeout>;
+  private searchRequest?: { id: string; term: { value: string }; timeout: ReturnType<typeof setTimeout> };
+  private searchOffset = 0;
+  private historyBefore?: 'latest' | number;
+  private oldestMessage = 0;
+  readonly canSearchSessions = signal(false);
+  readonly searchResults = signal<SearchResults>(emptySearch);
+  readonly canRenameSession = signal(false);
+  readonly renaming = signal(false);
+  readonly renamedTitles = signal<ReadonlyMap<string, string>>(new Map());
+  readonly canReviewWorktree = signal(false);
+  readonly canBrowseWorktree = signal(false);
+  readonly taskWorktree = signal(false);
   readonly canSyncOverlay = signal(false);
   readonly canInspect = signal(false);
   readonly repository = signal<RepositoryIdentity | null>(null);
   readonly repositoryStatus = signal<'idle' | 'loading' | 'missing' | 'unavailable'>('idle');
   readonly status = signal<Status>('disconnected');
+  readonly environmentSwitch = signal<SwitchFailure | 'connecting' | null>(null);
   readonly recoveryMissing = signal(false);
   readonly targetId = signal<string | null>(null);
   readonly connectionId = signal<string | null>(null);
   readonly ready = signal(false);
+  readonly canReconnect = signal(false);
+  readonly draft = computed(() => this.drafts().get(this.draftSession()) ?? '');
+  readonly localPort = signal('');
   readonly busy = signal(false);
   readonly continuation = signal<string | null>(null);
-  readonly replies = signal<readonly Reply[]>([]);
+  readonly replies = signal<readonly CodingReply[]>([]);
+  readonly visibleReplies = computed(() => this.replies().slice(this.transcriptStart()));
   readonly pending = signal<Pending | null>(null);
 
-  readonly sessions = signal<readonly { id: string; title: string }[] | null>(null);
+  readonly sessions = signal<readonly SessionRow[] | null>(null);
   readonly playback = signal<
     readonly {
       role: string;
@@ -130,17 +219,32 @@ export class CodingSession {
       interrupted: boolean;
       outcome?: string;
       reason?: string;
-      usage?: Reply['usage'];
-      tools?: readonly ToolCall[];
+      usage?: CodingReply['usage'];
+      tools?: readonly CodingToolCall[];
       thinking?: readonly string[];
     }[]
   >([]);
   readonly selected = signal<string | null>(null);
+  readonly selectedTitle = signal<string | undefined>(undefined);
+  readonly selectedCanResume = signal(true);
+  readonly resumeTarget = computed(() => this.continuation() ?? (this.taskWorktree() ? this.worktreeResume() : null));
   readonly loadingHistory = signal(false);
   readonly historyError = signal(false);
   readonly historyRetained = signal(false);
+  readonly canReadLatestHistory = signal(false);
   readonly moreSessions = signal(false);
   readonly moreMessages = signal(false);
+  readonly canSwitchSession = computed(
+    () => !this.busy() && !this.loadingHistory() && !this.renaming() && this.environmentSwitch() !== 'connecting'
+  );
+
+  readonly canNavigateBack = computed(
+    () => this.ready() && this.canSwitchSession() && this.sessionNavigation().position > 0
+  );
+  readonly canNavigateForward = computed(() => {
+    const { pages, position } = this.sessionNavigation();
+    return this.ready() && this.canSwitchSession() && position + 1 < pages.length;
+  });
 
   constructor(private readonly gateways: GatewayConnections = new GatewayConnections()) {}
 
@@ -195,20 +299,129 @@ export class CodingSession {
     this.send({ kind: 'repository' });
   }
 
+  async worktreeChanges(): Promise<WorktreeChanges> {
+    return readWorktreeChanges(await this.requestWorktree('worktree_changes'));
+  }
+
+  async worktreeDiff(path: string, head: string): Promise<WorktreeDiff> {
+    return readWorktreeDiff(await this.requestWorktree('worktree_change', { path, head }));
+  }
+
+  async worktreeFiles(): Promise<WorktreeFiles> {
+    return readWorktreeFiles(await this.requestWorktree('worktree_files'));
+  }
+
+  async worktreeFile(path: string, head: string): Promise<string> {
+    return readWorktreeFile(await this.requestWorktree('worktree_file', { path, head }));
+  }
+
   listSessions(offset = 0): void {
-    if (!this.ready() || this.loadingHistory()) return;
+    if (!this.ready() || this.loadingHistory() || this.renaming()) return;
     this.loadingHistory.set(true);
     this.historyError.set(false);
     this.send({ kind: 'sessions', offset });
   }
 
+  searchSessions(text: string): void {
+    const value = text.trim().normalize('NFC').toLowerCase().slice(0, 240);
+    if (value === this.searchTerm.value) return;
+    this.searchTerm = { value };
+    this.searchOffset = 0;
+    clearTimeout(this.searchTimer);
+    this.searchTimer = undefined;
+    const loading = !!value && this.ready() && this.canSearchSessions();
+    this.searchResults.set({ ...emptySearch, loading });
+    if (!loading) return;
+    this.searchTimer = setTimeout(() => {
+      this.searchTimer = undefined;
+      this.requestSearch();
+    }, 180);
+  }
+
+  loadMoreSearchResults(): void {
+    const results = this.searchResults();
+    if (results.loading || (!results.more && !results.error)) return;
+    this.requestSearch();
+  }
+
   readSession(id: string, offset = 0): void {
-    if (!this.ready() || this.loadingHistory()) return;
-    if (offset === 0) this.playback.set([]);
+    if (!this.ready() || this.loadingHistory() || this.renaming()) return;
+    if (offset === 0) {
+      this.oldestMessage = 0;
+      this.selectedCanResume.set(true);
+      this.moreMessages.set(false);
+      this.draftSession.set(id);
+      this.playback.set([]);
+      this.selectedTitle.set(
+        this.searchResults().rows.find(row => row.id === id)?.title ??
+          this.sessions()?.find(row => row.id === id)?.title
+      );
+    }
     this.selected.set(id);
     this.loadingHistory.set(true);
     this.historyError.set(false);
-    this.send({ kind: 'messages', id, offset });
+    const before = offset === 0 && this.canReadLatestHistory() ? 'latest' : undefined;
+    this.historyBefore = before;
+    this.send({ kind: 'messages', id, ...(before ? { before } : { offset }) });
+  }
+
+  loadMoreMessages(id: string): boolean {
+    if (!this.ready() || this.selected() !== id || this.loadingHistory() || this.renaming() || !this.moreMessages())
+      return false;
+    if (!this.canReadLatestHistory()) {
+      this.readSession(id, this.playback().length);
+      return true;
+    }
+    const before = this.oldestMessage;
+    this.historyBefore = before;
+    this.loadingHistory.set(true);
+    this.historyError.set(false);
+    this.send({ kind: 'messages', id, before });
+    return true;
+  }
+
+  async renameSession(id: string, text: string): Promise<boolean> {
+    const title = text.trim();
+    if (!this.ready() || !this.canRenameSession() || this.busy() || this.loadingHistory() || this.renameRequest)
+      return false;
+    if (!title || title.length > 120 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(title)) return false;
+    const request = { id, requestId: crypto.randomUUID(), response: Promise.withResolvers<boolean>() };
+    this.renameRequest = request;
+    this.renaming.set(true);
+    const timeout = setTimeout(() => request.response.resolve(false), 12_000);
+    try {
+      this.send({ kind: 'session_rename', id, requestId: request.requestId, title });
+      return await request.response.promise;
+    } finally {
+      clearTimeout(timeout);
+      if (this.renameRequest === request) {
+        this.renameRequest = undefined;
+        this.renaming.set(false);
+      }
+    }
+  }
+
+  openSession(id: string): void {
+    if (!this.ready() || !this.canSwitchSession()) return;
+    this.visitSession(id);
+  }
+
+  newSession(): boolean {
+    if (!this.canSwitchSession()) return false;
+    this.visitSession(null);
+    return true;
+  }
+
+  navigateSession(direction: -1 | 1): boolean {
+    if (!this.ready() || !this.canSwitchSession()) return false;
+    const { pages, position } = this.sessionNavigation();
+    const destination = pages[position + direction];
+    if (!destination) return false;
+    const updated = pages.map((page, index) => (index === position ? this.currentSessionPage() : page));
+    this.sessionNavigation.set({ pages: updated, position: position + direction });
+    this.showSession(destination.id);
+    if (this.selected() === destination.id && !this.selectedTitle()) this.selectedTitle.set(destination.title);
+    return true;
   }
 
   async connect(port: string, code: string): Promise<void> {
@@ -218,6 +431,7 @@ export class CodingSession {
       this.status.set('badPort');
       return;
     }
+    this.localPort.set(port);
     const origin = `http://127.0.0.1:${port}`;
     this.selectTarget(null, origin);
     return this.pair(origin, code, false);
@@ -225,8 +439,8 @@ export class CodingSession {
 
   async connectTarget(registry: { entries(): readonly RemoteTarget[] }, id: string, code: string): Promise<void> {
     this.disconnect();
-    this.selectTarget(id);
     const target = registry.entries().find(entry => entry.id === id);
+    this.selectTarget(id, target ? `${id}:${target.address}` : id);
     if (!target?.capabilities.includes('coding')) {
       this.status.set('targetDenied');
       return;
@@ -235,45 +449,110 @@ export class CodingSession {
     return this.pair(target.address, code, true);
   }
 
+  async switchEnvironment(
+    registry: { entries(): readonly RemoteTarget[] },
+    id: string | null,
+    port: string,
+    code: string
+  ): Promise<boolean> {
+    if (!this.ready() || !this.canSwitchSession()) return false;
+    const target = id ? registry.entries().find(entry => entry.id === id) : undefined;
+    if (id && !target?.capabilities.includes('coding')) {
+      this.environmentSwitch.set('targetDenied');
+      return false;
+    }
+    if (!target && (!/^[1-9]\d{0,4}$/u.test(port) || Number(port) > 65535)) {
+      this.environmentSwitch.set('badPort');
+      return false;
+    }
+    const origin = target?.address ?? `http://127.0.0.1:${port}`;
+    if (origin === this.gatewayOrigin) {
+      this.environmentSwitch.set(null);
+      return true;
+    }
+    const result = Promise.withResolvers<boolean>();
+    const attempt: EnvironmentAttempt = { finish: result.resolve };
+    this.environmentAttempt = attempt;
+    this.environmentSwitch.set('connecting');
+    const fail = (reason: SwitchFailure) => {
+      if (this.environmentAttempt === attempt) this.finishEnvironmentAttempt(reason);
+    };
+    attempt.connection = this.gateways.join(
+      origin,
+      code,
+      'coding',
+      {
+        receive: frame => {
+          if (this.environmentAttempt === attempt) {
+            if (frame.kind !== 'ready') return;
+            if (frame['codingDisabled'] === true) return fail('targetDenied');
+            this.environmentAttempt = undefined;
+            this.disconnect();
+            if (!target) this.localPort.set(port);
+            this.selectTarget(id, target ? `${id}:${origin}` : origin);
+            this.overlayAuthorized = target?.capabilities.includes('overlay') === true;
+            this.gatewayOrigin = origin;
+            this.connection = attempt.connection;
+            this.receive(frame);
+            attempt.finish(true);
+            return;
+          }
+          if (attempt.connection && this.connection === attempt.connection) this.receive(frame);
+        },
+        lost: reason => {
+          if (this.environmentAttempt === attempt) fail(reason);
+          else if (attempt.connection && this.connection === attempt.connection) this.lost(reason);
+        }
+      },
+      !!target
+    );
+    if (!attempt.connection) fail(code ? 'unreachable' : 'rejected');
+    return result.promise;
+  }
+
+  cancelEnvironmentSwitch(): void {
+    this.finishEnvironmentAttempt(null);
+  }
+
+  reconnect(): void {
+    if (!this.canReconnect() || this.status() === 'connecting') return;
+    this.status.set('connecting');
+    if (!this.connection?.reconnect() && this.status() === 'connecting') this.status.set('unreachable');
+  }
+
   disconnect(status: Status = 'disconnected'): void {
-    this.overlayRequest?.reject(new Error('Overlay disconnected'));
-    this.overlayRequest = undefined;
-    this.hostTicketRequest?.reject(new Error('Gateway disconnected'));
-    this.hostTicketRequest = undefined;
-    this.gatewayOrigin = null;
-    this.canSyncOverlay.set(false);
-    this.overlayAuthorized = false;
-    this.canInspect.set(false);
-    this.repository.set(null);
-    this.repositoryStatus.set('idle');
+    this.cancelEnvironmentSwitch();
     this.connection?.close();
     this.connection = undefined;
-    this.connectionId.set(null);
-    if (this.busy()) this.update({ result: 'disconnected' });
-    this.clearTurn();
-    this.continuation.set(null);
-    this.sessions.set(null);
-    this.historyRetained.set(false);
-    this.selected.set(null);
-    this.playback.set([]);
-    this.historyError.set(false);
-    this.loadingHistory.set(false);
-    this.moreMessages.set(false);
-    this.moreSessions.set(false);
-    this.replies.update(rows => rows.map(row => (row.sessionId ? { ...row, sessionId: undefined } : row)));
-    this.ready.set(false);
-    this.recoveryMissing.set(false);
-    this.status.set(status);
+    this.canReconnect.set(false);
+    this.gatewayOrigin = null;
+    this.overlayAuthorized = false;
+    this.resetConnectionView(status);
+  }
+
+  setDraft(text: string): void {
+    const id = this.draftSession();
+    if (text === this.draft()) return;
+    this.drafts.update(previous => {
+      const drafts = new Map(previous);
+      if (text) drafts.set(id, text);
+      else drafts.delete(id);
+      return drafts;
+    });
   }
 
   submit(text: string): void {
-    if (!this.ready() || this.busy() || !text.trim() || text.length > 8192) return;
+    if (!this.ready() || this.busy() || this.renaming() || !text.trim() || text.length > CODING_PROMPT_LIMIT) return;
+    if (this.environmentSwitch() === 'connecting') return;
+    if (this.selected() && (this.loadingHistory() || !this.selectedCanResume())) return;
+    const resume = this.resumeTarget();
+    if (!this.connection?.send(resume ? { kind: 'prompt', text, resume } : { kind: 'prompt', text })) {
+      this.disconnect();
+      return;
+    }
     this.replies.update(rows => [...rows, { prompt: text, text: '' }]);
     this.busy.set(true);
     this.status.set('running');
-    const resume = this.continuation();
-    this.continuation.set(null);
-    this.send(resume ? { kind: 'prompt', text, resume } : { kind: 'prompt', text });
   }
 
   answer(answers: Record<string, string | boolean> | null): void {
@@ -287,10 +566,102 @@ export class CodingSession {
     if (this.turnId) this.send({ kind: 'cancel', turnId: this.turnId });
   }
 
+  private finishEnvironmentAttempt(reason: SwitchFailure | null): void {
+    const attempt = this.environmentAttempt;
+    this.environmentAttempt = undefined;
+    attempt?.connection?.close();
+    attempt?.finish(false);
+    this.environmentSwitch.set(reason);
+  }
+
+  private currentSessionPage(): SessionPage {
+    return { id: this.draftSession(), title: this.selectedTitle() };
+  }
+
+  private visitSession(id: string | null): void {
+    const current = this.currentSessionPage();
+    if (this.ready() && current.id !== id) {
+      const { pages, position } = this.sessionNavigation();
+      this.sessionNavigation.set({ pages: [...pages.slice(0, position), current, { id }], position: position + 1 });
+    }
+    this.showSession(id);
+  }
+
+  private showSession(id: string | null): void {
+    this.recovery = undefined;
+    this.recoveryMissing.set(false);
+    this.transcriptStart.set(this.replies().length);
+    this.continuation.set(null);
+    if (id !== null) return this.readSession(id);
+    this.selected.set(null);
+    this.selectedTitle.set(undefined);
+    this.selectedCanResume.set(true);
+    this.playback.set([]);
+    this.historyError.set(false);
+    this.moreMessages.set(false);
+    this.draftSession.set(null);
+  }
+
+  private worktreeResume(): string | null {
+    const previous = this.visibleReplies().findLast(
+      reply => reply.sessionId && (reply.canResume ?? reply.result === 'complete')
+    );
+    return this.selected() ?? previous?.sessionId ?? null;
+  }
+
+  private resetConnectionView(status: Status): void {
+    this.searchSessions('');
+    clearTimeout(this.searchRequest?.timeout);
+    this.searchRequest = undefined;
+    this.canSearchSessions.set(false);
+    this.renameRequest?.response.resolve(false);
+    this.renameRequest = undefined;
+    this.renaming.set(false);
+    this.canRenameSession.set(false);
+    this.renamedTitles.set(new Map());
+    for (const { response } of this.worktreeRequests.values()) response.reject(new Error('Working tree disconnected'));
+    this.worktreeRequests.clear();
+    this.canReviewWorktree.set(false);
+    this.canBrowseWorktree.set(false);
+    this.overlayRequest?.reject(new Error('Overlay disconnected'));
+    this.overlayRequest = undefined;
+    this.hostTicketRequest?.reject(new Error('Gateway disconnected'));
+    this.hostTicketRequest = undefined;
+    this.canSyncOverlay.set(false);
+    this.canInspect.set(false);
+    this.taskWorktree.set(false);
+    this.repository.set(null);
+    this.repositoryStatus.set('idle');
+    this.connectionId.set(null);
+    this.sessionNavigation.set(initialNavigation);
+    if (this.busy()) this.update({ result: 'disconnected' });
+    this.clearTurn();
+    this.continuation.set(null);
+    this.sessions.set(null);
+    this.historyRetained.set(false);
+    this.canReadLatestHistory.set(false);
+    this.historyBefore = undefined;
+    this.selected.set(null);
+    this.selectedTitle.set(undefined);
+    this.selectedCanResume.set(true);
+    this.playback.set([]);
+    this.historyError.set(false);
+    this.loadingHistory.set(false);
+    this.moreMessages.set(false);
+    this.moreSessions.set(false);
+    this.replies.update(rows => rows.map(row => (row.sessionId ? { ...row, sessionId: undefined } : row)));
+    this.ready.set(false);
+    this.recoveryMissing.set(false);
+    this.status.set(status);
+  }
+
   private selectTarget(id: string | null, conversationTarget = id): void {
     if (conversationTarget !== this.conversationTarget) {
       this.conversationTarget = conversationTarget;
       this.replies.set([]);
+      this.transcriptStart.set(0);
+      this.draftSession.set(null);
+      this.drafts.set(new Map());
       this.recovery = undefined;
     }
     this.targetId.set(id);
@@ -315,9 +686,17 @@ export class CodingSession {
   }
 
   private lost(reason: GatewayLoss): void {
-    const target = this.targetId();
-    const session = this.liveSession ?? this.replies().at(-1)?.sessionId;
-    if (target && session) this.recovery = { target, session };
+    this.cancelEnvironmentSwitch();
+    const recoverable = reason === 'disconnected' || (this.canReconnect() && reason === 'unreachable');
+    const session =
+      this.liveSession ?? this.selected() ?? this.visibleReplies().findLast(row => row.sessionId)?.sessionId;
+    if ((recoverable || this.targetId()) && this.conversationTarget && session)
+      this.recovery = { target: this.conversationTarget, session };
+    if (recoverable && this.connection) {
+      this.canReconnect.set(true);
+      this.resetConnectionView('disconnected');
+      return;
+    }
     this.disconnect(this.ready() && reason === 'rejected' ? 'disconnected' : reason);
   }
 
@@ -336,6 +715,91 @@ export class CodingSession {
     }
   }
 
+  private async requestWorktree(kind: WorktreeReviewKind, file?: { path: string; head: string }): Promise<unknown> {
+    const browsing = kind === 'worktree_file' || kind === 'worktree_files';
+    const available = browsing ? this.canBrowseWorktree() : this.canReviewWorktree();
+    if (!available) throw new Error('Working tree unavailable');
+    const pending = this.worktreeRequests.get(kind);
+    if (pending && browsing && pending.file?.path === file?.path && pending.file?.head === file?.head)
+      return pending.response.promise;
+    if (pending) throw new Error('Working tree unavailable');
+    const request = { file, id: crypto.randomUUID(), response: Promise.withResolvers<unknown>() };
+    this.worktreeRequests.set(kind, request);
+    const timeout = setTimeout(() => request.response.reject(new Error('Working tree request timed out')), 10_000);
+    try {
+      this.send({ kind, requestId: request.id, ...file });
+      return await request.response.promise;
+    } finally {
+      clearTimeout(timeout);
+      if (this.worktreeRequests.get(kind) === request) this.worktreeRequests.delete(kind);
+    }
+  }
+
+  private receiveRename(frame: Record<string, unknown>): void {
+    const request = this.renameRequest;
+    if (!request || frame['id'] !== request.id || frame['requestId'] !== request.requestId) return;
+    const title = frame['title'];
+    if (frame['error'] || typeof title !== 'string' || !title || title.length > 120) {
+      request.response.resolve(false);
+      return;
+    }
+    this.renamedTitles.update(previous => new Map(previous).set(request.id, title));
+    this.sessions.update(previous => previous?.map(row => (row.id === request.id ? { ...row, title } : row)) ?? null);
+    if (this.selected() === request.id) this.selectedTitle.set(title);
+    this.searchResults.update(previous => ({
+      ...previous,
+      rows: previous.rows.map(row => (row.id === request.id ? { ...row, title } : row))
+    }));
+    request.response.resolve(true);
+  }
+
+  private requestSearch(): void {
+    if (!this.ready() || !this.canSearchSessions() || !this.searchTerm.value || this.searchRequest) return;
+    const id = crypto.randomUUID();
+    const timeout = setTimeout(() => this.receiveSearch({ requestId: id, error: 'timeout' }), 12_000);
+    this.searchRequest = { id, term: this.searchTerm, timeout };
+    this.searchResults.update(previous => ({ ...previous, loading: true, error: false }));
+    this.send({ kind: 'session_search', requestId: id, query: this.searchTerm.value, offset: this.searchOffset });
+  }
+
+  private receiveSearch(frame: Record<string, unknown>): void {
+    const request = this.searchRequest;
+    if (!request || frame['requestId'] !== request.id) return;
+    clearTimeout(request.timeout);
+    this.searchRequest = undefined;
+    if (request.term !== this.searchTerm) {
+      if (!this.searchTimer && this.searchResults().loading) this.requestSearch();
+      return;
+    }
+    const rows = frame['rows'];
+    if (
+      frame['error'] ||
+      typeof frame['more'] !== 'boolean' ||
+      !Array.isArray(rows) ||
+      rows.length > 20 ||
+      !rows.every(row => record(row) && typeof row['id'] === 'string' && typeof row['title'] === 'string')
+    ) {
+      this.searchResults.update(previous => ({ ...previous, loading: false, error: true }));
+      return;
+    }
+    const merged = new Map(this.searchResults().rows.map(row => [row.id, row]));
+    for (const row of rows) merged.set(row.id, { id: row.id, title: row.title });
+    this.searchOffset += rows.length;
+    this.searchResults.set({
+      rows: [...merged.values()],
+      more: frame['more'] && rows.length > 0,
+      loading: false,
+      error: false
+    });
+  }
+
+  private receiveWorktree(kind: WorktreeReviewKind, frame: Record<string, unknown>): void {
+    const request = this.worktreeRequests.get(kind);
+    if (!request || request.id !== frame['requestId']) return;
+    if (frame['error']) request.response.reject(new Error('Working tree unavailable'));
+    else request.response.resolve(frame['data']);
+  }
+
   private send(frame: object): void {
     if (!this.connection?.send(frame)) this.disconnect();
   }
@@ -343,6 +807,9 @@ export class CodingSession {
   private receive(frame: unknown): void {
     if (!record(frame)) return this.disconnect('failed');
     const kind = frame['kind'];
+    if (kind === 'session_renamed') return this.receiveRename(frame);
+    if (kind === 'session_search_results') return this.receiveSearch(frame);
+    if (isWorktreeReviewKind(kind)) return this.receiveWorktree(kind, frame);
     if (kind === 'overlay_changes' || kind === 'overlay_content') return this.overlayRequest?.resolve(frame);
     if (kind === 'overlay_error') return this.overlayRequest?.reject(new Error('Overlay unavailable'));
     if (kind === 'host_ticket') {
@@ -373,13 +840,22 @@ export class CodingSession {
     }
     if (kind === 'ready') {
       if (frame['codingDisabled'] === true) return this.disconnect('targetDenied');
+      this.canRenameSession.set(frame['sessionRename'] === true);
+      this.canSearchSessions.set(frame['sessionSearch'] === true);
       this.canSyncOverlay.set(this.overlayAuthorized && frame['overlaySync'] === true);
-      this.canInspect.set(this.overlayAuthorized && frame['repositoryInspection'] === true);
-      if (this.targetId() && !this.connectionId()) this.connectionId.set(crypto.randomUUID());
+      this.taskWorktree.set(frame['taskWorktree'] === true);
+      this.canReviewWorktree.set(this.taskWorktree() && frame['worktreeReview'] === true);
+      this.canBrowseWorktree.set(this.taskWorktree() && frame['worktreeFiles'] === true);
+      this.canInspect.set((this.overlayAuthorized || this.taskWorktree()) && frame['repositoryInspection'] === true);
+      if (!this.connectionId()) this.connectionId.set(crypto.randomUUID());
       this.historyRetained.set(frame['historyRetained'] === true);
+      this.canReadLatestHistory.set(frame['sessionHistoryTail'] === true);
+      const recovering = this.recovery?.target === this.conversationTarget;
+      if (!this.ready() && !recovering) this.draftSession.set(null);
+      this.canReconnect.set(false);
       this.ready.set(true);
       this.status.set('connected');
-      if (this.recovery && this.recovery.target === this.targetId()) this.listSessions();
+      if (recovering) this.listSessions();
       return;
     }
     if (kind === 'sessions' || kind === 'messages' || kind === 'history_error') return this.receiveHistory(frame);
@@ -387,7 +863,12 @@ export class CodingSession {
       const reason = typeof frame['reason'] === 'string' ? frame['reason'] : undefined;
       if (reason === 'coding_disabled') return this.disconnect('targetDenied');
       /* 回合级错误不拆除连接：取消/完成竞态与过期回答直接忽略，其余把当前回合标失败。 */
-      if (reason === 'unknown_turn' || reason === 'unknown_question' || reason === 'invalid_answers' || reason === 'turn_active')
+      if (
+        reason === 'unknown_turn' ||
+        reason === 'unknown_question' ||
+        reason === 'invalid_answers' ||
+        (reason === 'turn_active' && this.turnId !== undefined)
+      )
         return;
       if (this.busy()) {
         this.update({ result: 'failed' });
@@ -399,7 +880,10 @@ export class CodingSession {
     if (!this.busy() || typeof frame['turnId'] !== 'string') return;
     if (kind === 'started') {
       this.turnId = frame['turnId'];
+      this.continuation.set(null);
+      if (this.draft() === this.replies().at(-1)?.prompt) this.setDraft('');
       this.liveSession = typeof frame['sessionId'] === 'string' ? frame['sessionId'] : undefined;
+      if (this.liveSession && !this.selected()) this.draftSession.set(this.liveSession);
       return;
     }
     if (frame['turnId'] !== this.turnId) return;
@@ -427,6 +911,7 @@ export class CodingSession {
         reason: kind === 'failed' && typeof reason === 'string' && failureReasons.has(reason) ? reason : undefined,
         usage: readUsage(frame['usage']),
         ...(sessionId && { sessionId }),
+        ...(typeof frame['canResume'] === 'boolean' && { canResume: frame['canResume'] }),
         ...(detail && { detail })
       });
       this.clearTurn();
@@ -436,6 +921,10 @@ export class CodingSession {
   }
 
   private receiveHistory(frame: Record<string, unknown>): void {
+    const before = this.historyBefore;
+    if (frame['kind'] === 'messages' && (this.selected() !== frame['id'] || frame['before'] !== before)) return;
+    if (frame['kind'] === 'sessions' && before !== undefined) return;
+    this.historyBefore = undefined;
     this.loadingHistory.set(false);
     const rows = frame['rows'];
     if (!Array.isArray(rows)) return this.historyError.set(true);
@@ -449,7 +938,6 @@ export class CodingSession {
       if (this.recovery) this.findRecovery(page);
       return;
     }
-    if (this.selected() !== frame['id']) return;
     const page = rows.map((row: unknown) => {
       if (!record(row) || typeof row['role'] !== 'string' || typeof row['text'] !== 'string') throw new Error();
       const outcome = row['outcome'];
@@ -468,10 +956,27 @@ export class CodingSession {
         ...(outcome === 'complete' || outcome === 'cancelled' || outcome === 'failed' ? { outcome } : {})
       };
     });
-    this.playback.update(previous => [...previous, ...page]);
-    this.moreMessages.set(page.length === 20);
+    if (before !== undefined) {
+      const start = frame['offset'];
+      if (
+        typeof start !== 'number' ||
+        !Number.isSafeInteger(start) ||
+        start < 0 ||
+        page.length > 20 ||
+        (typeof before === 'number' && start + page.length !== before)
+      )
+        return this.historyError.set(true);
+      this.oldestMessage = start;
+      if (typeof frame['canResume'] === 'boolean') this.selectedCanResume.set(frame['canResume']);
+      this.playback.update(previous => (before === 'latest' ? page : [...page, ...previous]));
+      this.moreMessages.set(start > 0);
+    } else {
+      this.playback.update(previous => [...previous, ...page]);
+      this.moreMessages.set(page.length === 20);
+    }
     if (this.recovery?.session === this.selected()) {
-      if (this.moreMessages()) this.readSession(this.recovery.session, this.playback().length);
+      if (page.length) this.transcriptStart.set(this.replies().length);
+      if (before === undefined && this.moreMessages()) this.readSession(this.recovery.session, this.playback().length);
       else this.recovery = undefined;
     }
   }
@@ -529,11 +1034,28 @@ export class CodingSession {
         });
         return;
       }
-      if (file['operation'] !== undefined || typeof file['content'] !== 'string') return this.disconnect('failed');
+      const operation = file['operation'];
+      if ((operation !== undefined && operation !== 'worktree') || typeof file['content'] !== 'string')
+        return this.disconnect('failed');
+      const previous = file['previous'];
+      if (
+        operation === 'worktree' &&
+        previous !== undefined &&
+        previous !== null &&
+        (typeof previous !== 'string' || previous.length > 8192)
+      ) {
+        this.send({ kind: 'answer', turnId: this.turnId, questionId, answers: null });
+        return;
+      }
       this.pending.set({
         id: questionId,
         questions: [],
-        file: { name: file['name'], content: file['content'] }
+        file: {
+          name: file['name'],
+          content: file['content'],
+          operation,
+          ...(operation === 'worktree' && (previous === null || typeof previous === 'string') && { previous })
+        }
       });
       return;
     }
@@ -554,7 +1076,7 @@ export class CodingSession {
     this.status.set('connected');
   }
 
-  private update(patch: Partial<Reply>): void {
+  private update(patch: Partial<CodingReply>): void {
     this.replies.update(rows => rows.map((row, i) => (i === rows.length - 1 ? { ...row, ...patch } : row)));
   }
 

@@ -27,7 +27,7 @@ export async function startLoopback(origin, config) {
 }
 
 export async function startGateway(origin, config, tls) {
-  const pairing = createPairing(origin);
+  const pairing = createPairing(origin, Date.now, config?.pairingCode);
   const host = tls?.host ?? '127.0.0.1';
   const endpoint = () => new URL(`${tls ? 'https' : 'http'}://${host}:${server.address().port}`);
   const hostMatches = req => req.headers.host === endpoint().host;
@@ -56,7 +56,8 @@ export async function startGateway(origin, config, tls) {
       return respond(res, 204);
     }
     if (req.method !== method) return respond(res, 405);
-    const bearer = /^Bearer ([\w-]{43})$/u.exec(req.headers.authorization ?? '')?.[1];
+    const length = req.url === '/pair' && config?.pairingCode ? /^Bearer ([\w-]{8,64})$/u : /^Bearer ([\w-]{43})$/u;
+    const bearer = length.exec(req.headers.authorization ?? '')?.[1];
     if (req.url === '/session') {
       if (!pairing.accepts(origin, bearer)) return respond(res, 401);
       res.setHeader('Aiao-Gateway-Time', Date.now());

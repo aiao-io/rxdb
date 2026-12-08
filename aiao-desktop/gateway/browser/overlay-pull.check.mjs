@@ -35,7 +35,7 @@ test('远端先提交时工作台 Pull 后清理，本地先提交时远端 Pull
   await sync.click();
   await expect(github.locator('[data-github-notice]')).toContainText('Pulled');
   await action('fetch');
-  await launch('Remote Coding');
+  await launch('cladue');
   const accessed = paths.length;
   await writeFile(join(root, 'edit.txt'), 'pending upstream');
   await rm(join(root, 'delete.txt'));
@@ -72,7 +72,7 @@ test('远端先提交时工作台 Pull 后清理，本地先提交时远端 Pull
   await launch('GitHub Desktop');
   await sync.click();
   await action('pull');
-  await launch('Remote Coding');
+  await launch('cladue');
   await refresh.click();
   await expect(refresh).toBeEnabled();
   await expect(preview).toHaveText('pending upstream');
@@ -81,7 +81,7 @@ test('远端先提交时工作台 Pull 后清理，本地先提交时远端 Pull
   await sync.click();
   await expect(github.locator('[data-github-notice]')).toContainText('Pulled');
   await action('fetch');
-  await launch('Remote Coding');
+  await launch('cladue');
   await refresh.click();
   await expect(edit).toHaveCount(0);
   await expect(deleted).toHaveCount(0);
@@ -116,7 +116,7 @@ test('远端先提交时工作台 Pull 后清理，本地先提交时远端 Pull
   assert.equal(await upstream('show', `${pushed}:edit.txt`), 'both ends\n');
   assert.equal((await git('rev-parse', 'HEAD')).stdout.trim(), remoteBase);
   assert.match((await git('status', '--porcelain')).stdout, / M edit\.txt/u);
-  await launch('Remote Coding');
+  await launch('cladue');
   await refresh.click();
   await expect(refresh).toBeEnabled();
   await expect(edit).toHaveCount(0);

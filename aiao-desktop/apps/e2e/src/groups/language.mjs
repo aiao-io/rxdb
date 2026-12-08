@@ -185,7 +185,7 @@ export const language = {
     await expect(help.getByRole('heading', { level: 3 })).toHaveText(['权限']);
     await filter.press('Escape');
     await expect(help).toBeHidden();
-    await helpers.launch('远程编码');
+    await helpers.launch('cladue');
     const coding = helpers.win('coding').locator('app-remote-coding');
     await expect(coding).toContainText('可能产生费用');
     await expect(coding).toHaveCSS('background-color', 'rgb(255, 255, 255)');

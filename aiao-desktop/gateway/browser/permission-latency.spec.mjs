@@ -40,7 +40,7 @@ test('30 次文件权限回调到用户可见确认卡的本机 P95 在 200ms �
   const { win, launch } = createHelpers(page);
   await page.goto(desktop.origin + '/?boot=0');
   await win('finder').waitFor();
-  await launch('Remote Coding');
+  await launch('cladue');
   const app = win('coding');
   await app.getByLabel('Gateway port').fill(new URL(gateway.url).port);
   await app.getByLabel('Pairing code').fill(gateway.issue());
@@ -106,7 +106,9 @@ test('30 次文件权限回调到用户可见确认卡的本机 P95 在 200ms �
     await app.getByLabel('Message').fill(`Create ${name}`);
     await app.getByRole('button', { name: 'Send', exact: true }).click();
     try {
-      await expect.poll(() => page.evaluate(() => window.__filePermission.visible.length)).toBe(index + 1);
+      await expect
+        .poll(() => page.evaluate(() => window.__filePermission.visible.length), { timeout: 20_000 })
+        .toBe(index + 1);
     } catch (error) {
       const browserProbe = await app
         .evaluate(

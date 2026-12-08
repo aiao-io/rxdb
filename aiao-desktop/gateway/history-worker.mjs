@@ -1,13 +1,20 @@
-import { getSessionMessages, listSessions } from '@anthropic-ai/claude-agent-sdk';
+import { getSessionMessages, listSessions, renameSession } from '@anthropic-ai/claude-agent-sdk';
 import { parentPort, workerData } from 'node:worker_threads';
 import { completedReceipts, interruptedTurns } from './delivery-journal.mjs';
 
 import { toolDescription } from './tool-description.mjs';
 
 const { dir, request } = workerData;
+const pageSize = 20;
 const offset = request.offset ?? 0;
 if (!Number.isSafeInteger(offset) || offset < 0) throw new Error('Invalid page offset');
-const options = { dir, offset, limit: 20 };
+const options = { dir, offset, limit: pageSize };
+
+function beforePage(rows, before) {
+  const end = before === 'latest' ? rows.length : Math.min(before, rows.length);
+  const start = Math.max(0, end - pageSize);
+  return { offset: start, rows: rows.slice(start, end) };
+}
 
 function blockText(block) {
   if (block.type === 'text') return block.text;
@@ -81,36 +88,61 @@ function replayOutcome(turn, text, thinking) {
   };
 }
 
-if (request.kind === 'list') {
+if (request.kind === 'has_transcript') {
+  const messages = await getSessionMessages(request.id, { dir, limit: 1 });
+  parentPort.postMessage(messages.length > 0);
+} else if (request.kind === 'rename') {
+  await renameSession(request.id, request.title, { dir });
+  parentPort.postMessage(request.title);
+} else if (request.kind === 'list' || request.kind === 'search') {
   const sessions = await listSessions({
     ...options,
     offset: 0,
-    limit: offset + 20,
+    limit: request.kind === 'search' ? undefined : offset + 20,
     includeWorktrees: false,
     includeProgrammatic: true
   });
   const entries = new Map(
-    sessions.map(s => [s.sessionId, { id: s.sessionId, title: s.firstPrompt ?? s.summary, at: s.lastModified }])
+    sessions.map(s => [
+      s.sessionId,
+      { id: s.sessionId, title: s.customTitle ?? s.firstPrompt ?? s.summary, at: s.lastModified, canResume: true }
+    ])
   );
   for (const turn of interruptedTurns(dir, null, request.activeId)) {
     const previous = entries.get(turn.session);
     entries.set(turn.session, {
       id: turn.session,
       title: previous?.title ?? turn.prompt,
-      at: Math.max(previous?.at ?? 0, turn.started)
+      at: Math.max(previous?.at ?? 0, turn.started),
+      canResume: previous?.canResume ?? false
     });
   }
-  const page = [...entries.values()].sort((a, b) => b.at - a.at).slice(offset, offset + 20);
-  parentPort.postMessage(page.map(({ id, title }) => ({ id, title })));
+  const ordered = [...entries.values()].sort((a, b) => b.at - a.at);
+  const publicEntry = ({ id, title, canResume }) => ({ id, title, ...(request.withResume && { canResume }) });
+  if (request.kind === 'search') {
+    const matches = ordered.filter(row => row.title.normalize('NFC').toLowerCase().includes(request.query));
+    const rows = matches.slice(offset, offset + pageSize).map(publicEntry);
+    parentPort.postMessage({ rows, more: matches.length > offset + 20 });
+  } else {
+    parentPort.postMessage(ordered.slice(offset, offset + pageSize).map(publicEntry));
+  }
 } else {
   if (request.kind !== 'messages' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(request.id)) {
     throw new Error('Invalid session request');
   }
+  const { before } = request;
+  if (before !== undefined && before !== 'latest' && (!Number.isSafeInteger(before) || before < 1))
+    throw new Error('Invalid history cursor');
   const turns = interruptedTurns(dir, request.id, request.activeId);
   const receipts = completedReceipts(dir, request.id);
-  if (turns.length || receipts.size) {
+  if (before !== undefined || turns.length || receipts.size) {
     const messages = await getSessionMessages(request.id, { dir });
-    parentPort.postMessage(replay(messages, turns, receipts).slice(offset, offset + 20));
+    const rows = replay(messages, turns, receipts);
+    parentPort.postMessage(
+      before === undefined ?
+        rows.slice(offset, offset + pageSize)
+      : { ...beforePage(rows, before), canResume: messages.length > 0 }
+    );
   } else {
     parentPort.postMessage((await getSessionMessages(request.id, options)).map(publicRow));
   }

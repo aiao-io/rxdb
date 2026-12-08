@@ -1,0 +1,78 @@
+app-coding-reply-text {
+  display: block;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+
+  p,
+  blockquote,
+  ul,
+  ol,
+  pre {
+    margin: 0 0 10px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 14px 0 6px;
+    font-size: 1.12em;
+    line-height: 1.4;
+  }
+
+  ul,
+  ol {
+    padding-inline-start: 22px;
+  }
+
+  blockquote {
+    padding-inline-start: 12px;
+    border-inline-start: 2px solid var(--rule);
+    color: var(--muted);
+  }
+
+  code {
+    padding: 0.08em 0.28em;
+    border-radius: 4px;
+    background: var(--rail);
+    font: 0.92em/1.5 var(--font-mono);
+  }
+
+  pre {
+    max-inline-size: 100%;
+    overflow: auto;
+    padding: 9px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--rail);
+    white-space: pre-wrap;
+    font: 12px/1.6 var(--font-mono);
+  }
+
+  pre code {
+    padding: 0;
+    background: transparent;
+    font: inherit;
+  }
+
+  table {
+    max-inline-size: 100%;
+    margin-block-end: 10px;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 4px 6px;
+    border: 1px solid var(--rule);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}

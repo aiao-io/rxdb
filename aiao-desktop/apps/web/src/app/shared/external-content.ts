@@ -40,8 +40,8 @@ export const EXTERNAL_CONTENT_NOTICE: readonly LocalizedText[] = [
     zh: '桌面连接下列服务时，对方可看到你的 IP 地址和常规请求头。各条目列出额外发送的数据。'
   },
   {
-    en: `Remote Coding connects to your local gateway (${LOOPBACK_GATEWAY_HOST}). When you submit a request, the gateway sends your prompt and replies to Claude using the operator’s account. Usage may incur charges.`,
-    zh: `远程编码连接到本机网关（${LOOPBACK_GATEWAY_HOST}）。提交请求时，网关用操作者的账户把你的提示词和回复发送给 Claude，使用时可能产生费用。`
+    en: `cladue connects to your local gateway (${LOOPBACK_GATEWAY_HOST}). When you submit a request, the gateway sends your prompt, answers and any task files the model reads to the configured model using the operator’s account. Usage may incur charges.`,
+    zh: `cladue 连接到本机网关（${LOOPBACK_GATEWAY_HOST}）。提交请求时，网关通过操作者的账户向已配置的模型发送提示词、回答以及任务中读取的文件内容，使用时可能产生费用。`
   },
   {
     en: 'If a service is unavailable, its online content may be missing. You can continue to use local content.',

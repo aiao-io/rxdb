@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { channel } from 'node:diagnostics_channel';
 import { on, once } from 'node:events';
 import { test } from 'node:test';
 import WebSocket from 'ws';
+import { beginDelivery } from './delivery-journal.mjs';
 import { startLoopback } from './loopback.mjs';
 import { operatorGateway } from './operator.mjs';
 import { modelFixture, modelGateway, questionReply, startReply, textReply } from './test-support/model-fixture.mjs';
@@ -34,9 +36,45 @@ async function pair(gateway) {
 async function accept(t, gateway) {
   const client = await open(t, gateway);
   client.send({ kind: 'auth', token: await pair(gateway) });
-  assert.deepEqual(await client.read(), { kind: 'ready' });
+  assert.deepEqual(await client.read(), {
+    kind: 'ready',
+    sessionRename: true,
+    sessionSearch: true,
+    sessionHistoryTail: true
+  });
   return client;
 }
+
+test('配对后可从会话末尾向前分页，旧请求仍从开头读取', async t => {
+  const config = await modelFixture(t, textReply);
+  const id = randomUUID();
+  for (let index = 0; index < 15; index++) {
+    const turn = beginDelivery(config.cwd, { id: randomUUID(), sessionId: id }, `Turn ${index}`);
+    turn.append(`Reply ${index}`);
+    turn.close();
+  }
+  const gateway = await startLoopback(origin, config);
+  t.after(() => gateway.close());
+  const client = await accept(t, gateway);
+  client.send({ kind: 'sessions' });
+  assert.equal((await client.read()).rows[0].id, id);
+  client.send({ kind: 'messages', id, before: 'latest' });
+  const latest = await client.read();
+  assert.deepEqual([latest.before, latest.offset, latest.rows.length], ['latest', 10, 20]);
+  assert.equal(latest.canResume, false);
+  assert.equal(latest.rows[0].text, 'Turn 5');
+  assert.equal(latest.rows.at(-1).text, 'Reply 14');
+  client.send({ kind: 'messages', id, before: latest.offset });
+  const older = await client.read();
+  assert.deepEqual([older.before, older.offset, older.rows.length], [10, 0, 10]);
+  assert.equal(older.rows[0].text, 'Turn 0');
+  assert.equal(older.rows.at(-1).text, 'Reply 4');
+  client.send({ kind: 'messages', id });
+  assert.equal((await client.read()).rows[0].text, 'Turn 0');
+  client.send({ kind: 'prompt', resume: id, text: 'Attempt to continue a replay-only session' });
+  assert.deepEqual(await client.read(), { kind: 'error', reason: 'unknown_session' });
+  assert.equal(config.requests.length, 0);
+});
 
 for (const header of ['x-api-key', 'authorization']) {
   test(`操作者网关用 ${header} 连接自定义模型端点并向桌面转发真实 SDK 流`, async t => {
@@ -60,7 +98,10 @@ for (const header of ['x-api-key', 'authorization']) {
       if (event.kind === 'complete') break;
     }
     assert.equal(events[0].kind, 'started');
-    const text = events.filter(event => event.kind === 'text').map(event => event.text).join('');
+    const text = events
+      .filter(event => event.kind === 'text')
+      .map(event => event.text)
+      .join('');
     assert.equal(text, '桌面');
     assert.deepEqual(events.at(-1).usage, { input: 17, output: 2 });
     assert.ok(!JSON.stringify(events).includes(credential));
@@ -124,6 +165,26 @@ test('编辑器延迟只在网关向已授权宿主页发送非空变更时取�
   host.send({ kind: 'overlay_pull', repository: identity, cursor: changes.cursor });
   assert.deepEqual((await host.read()).rows, []);
   assert.equal(sent.length, 1);
+
+  desktop.send({ kind: 'host_ticket', origin: 'https://vscode.aiao.io' });
+  const unused = await desktop.read();
+  const hostClosed = once(host.socket, 'close', { signal: AbortSignal.timeout(2000) });
+  desktop.send({ kind: 'coding_detach' });
+  assert.equal((await hostClosed)[0], 1008);
+
+  const staleHost = await open(t, gateway, gateway.url);
+  const staleHostClosed = once(staleHost.socket, 'close', { signal: AbortSignal.timeout(2000) });
+  staleHost.send({ kind: 'auth_host', token: unused.token });
+  assert.equal((await staleHostClosed)[0], 1008);
+
+  desktop.send({ kind: 'host_ticket', origin: 'https://vscode.aiao.io' });
+  const fresh = await desktop.read();
+  const nextHost = await open(t, gateway, gateway.url);
+  nextHost.send({ kind: 'auth_host', token: fresh.token });
+  assert.equal((await nextHost.read()).overlayHost, true);
+  const nextHostClosed = once(nextHost.socket, 'close', { signal: AbortSignal.timeout(2000) });
+  desktop.socket.close();
+  assert.equal((await nextHostClosed)[0], 1008);
 });
 
 test('unapproved origins, URL credentials and unauthenticated commands never reach the engine', async t => {
@@ -152,7 +213,12 @@ test('会话到期自动关闭已配对的 WebSocket，旧令牌不能重连或�
   const client = await open(t, gateway);
   const expired = once(client.socket, 'close', { signal: AbortSignal.timeout(5000) });
   client.send({ kind: 'auth', token });
-  assert.deepEqual(await client.read(), { kind: 'ready' });
+  assert.deepEqual(await client.read(), {
+    kind: 'ready',
+    sessionRename: true,
+    sessionSearch: true,
+    sessionHistoryTail: true
+  });
   now += 100;
   assert.equal((await expired)[0], 1008);
   const stale = await open(t, gateway);
@@ -265,7 +331,12 @@ test('写者席位被占用时第二连接收到 writer_busy 并以 1013 关闭'
   const token = await pair(gateway);
   const first = await open(t, gateway);
   first.send({ kind: 'auth', token });
-  assert.deepEqual(await first.read(), { kind: 'ready' });
+  assert.deepEqual(await first.read(), {
+    kind: 'ready',
+    sessionRename: true,
+    sessionSearch: true,
+    sessionHistoryTail: true
+  });
   const second = await open(t, gateway);
   const closed = once(second.socket, 'close', { signal: AbortSignal.timeout(5000) });
   second.send({ kind: 'auth', token });
@@ -282,7 +353,11 @@ test('客户端停顿导致出站缓冲超限时以 1013 关闭，会话凭据�
     for (let i = 0; i < 8192; i++)
       send({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'x'.repeat(1024) } });
     send({ type: 'content_block_stop', index: 0 });
-    send({ type: 'message_delta', delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 2 } });
+    send({
+      type: 'message_delta',
+      delta: { stop_reason: 'end_turn', stop_sequence: null },
+      usage: { output_tokens: 2 }
+    });
     send({ type: 'message_stop' });
     res.end();
   });

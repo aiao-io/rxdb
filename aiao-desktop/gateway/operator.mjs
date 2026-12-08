@@ -1,4 +1,6 @@
+import { realpath } from 'node:fs/promises';
 import { join } from 'node:path';
+import { codingWorktree } from './coding-worktree.mjs';
 import { connectDockerShell } from './docker-shell-runtime.mjs';
 import { startGateway } from './loopback.mjs';
 import { operatorWorkspace } from './operator-workspace.mjs';
@@ -19,14 +21,21 @@ export function modelBase(value) {
 }
 
 /** 模型凭据只传给隔离的 SDK 进程。用户主目录和代理配置不随网关启动传入。 */
-export async function operatorGateway(origin, apiKey, { baseUrl, authToken, historyRoot, tls, overlayRoot, shell } = {}) {
+export async function operatorGateway(
+  origin,
+  apiKey,
+  { baseUrl, authToken, historyRoot, tls, overlayRoot, codingRoot, pairingCode, shell } = {}
+) {
   if (apiKey && authToken) throw new Error('Set only one of ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN.');
   const coding = Boolean(apiKey || authToken);
   if (!coding && !shell) throw new Error('Set ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN in the operator terminal.');
   const endpoint = coding ? modelBase(baseUrl) : undefined;
+  const worktree = coding && codingRoot ? await codingWorktree(codingRoot) : undefined;
+  if (worktree && overlayRoot && (await realpath(codingRoot)) !== (await realpath(overlayRoot)))
+    throw new Error('Coding and overlay must use the same worktree');
   const shellRuntime = shell && (await connectDockerShell(shell));
-  if (!coding) return startGateway(origin, { shellRuntime, codingDisabled: true }, tls);
-  const workspace = await operatorWorkspace(origin, historyRoot);
+  if (!coding) return startGateway(origin, { shellRuntime, codingDisabled: true, pairingCode }, tls);
+  const workspace = await operatorWorkspace(origin, historyRoot, worktree?.selected);
   const { directory } = workspace;
   try {
     const env = {
@@ -39,11 +48,20 @@ export async function operatorGateway(origin, apiKey, { baseUrl, authToken, hist
       ...(apiKey ? { ANTHROPIC_API_KEY: apiKey } : { ANTHROPIC_AUTH_TOKEN: authToken }),
       ...(endpoint && { ANTHROPIC_BASE_URL: endpoint })
     };
-    const readRepository = overlayRoot ? () => readOverlayRepository(overlayRoot) : undefined;
+    const readRepository = worktree?.identity ?? (overlayRoot ? () => readOverlayRepository(overlayRoot) : undefined);
     const capture = overlayRoot ? overlayCapture(overlayRoot) : undefined;
     const gateway = await startGateway(
       origin,
-      { cwd: directory, env, readRepository, capture, shellRuntime, historyRetained: historyRoot !== undefined },
+      {
+        cwd: directory,
+        env,
+        worktree,
+        readRepository,
+        capture,
+        shellRuntime,
+        pairingCode,
+        historyRetained: historyRoot !== undefined
+      },
       tls
     );
     let closing;

@@ -143,7 +143,7 @@ test('US-214 AC#17：Claude 克隆含未推送提交的工作树，只把未提�
   const localBase = await head();
   assert.match(localBase, /^[a-f0-9]{40}$/u);
   assert.notEqual(localBase, unpublishedHead);
-  await launch('Remote Coding');
+  await launch('cladue');
   await expect(coding.getByRole('button', { name: 'Open local checkout' })).toBeVisible();
   await coding.getByRole('checkbox', { name: 'Live updates' }).check();
   await writeFile(join(root, 'README.md'), 'Uncommitted overlay text\n');
@@ -158,7 +158,7 @@ test('US-214 AC#17：Claude 克隆含未推送提交的工作树，只把未提�
   await git('add', 'README.md');
   await git(...commitConfig, 'commit', '-m', 'Retain change only on remote');
   const remoteHead = (await git('rev-parse', 'HEAD')).stdout.trim();
-  await launch('Remote Coding');
+  await launch('cladue');
   await expect(coding.getByText(remoteHead, { exact: true })).toHaveCount(2, { timeout: 20_000 });
   await expect(row).toContainText('After the commit is pushed, use Fetch origin and Pull in GitHub Desktop.');
   await expect.poll(injected).toEqual(['README.md']);
@@ -177,7 +177,7 @@ test('US-214 AC#17：Claude 克隆含未推送提交的工作树，只把未提�
   await page.locator('#dock .di[data-app="vscode"]').click();
   await expect(editor('Uncommitted overlay text')).toBeVisible();
   await privateFileAbsent();
-  await launch('Remote Coding');
+  await launch('cladue');
   await expect(row).toHaveCount(0, { timeout: 20_000 });
   assert.deepEqual(external, []);
   const localHead = await head();

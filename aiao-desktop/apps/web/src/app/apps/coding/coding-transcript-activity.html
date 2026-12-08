@@ -1,0 +1,29 @@
+@for (block of thinking(); track $index) {
+  <details [open]="view() !== 'normal'">
+    <summary>{{ i18n.t('apps.coding.thinking') }}</summary>
+    <pre>{{ block }}</pre>
+  </details>
+}
+@for (tool of tools(); track tool.id) {
+  <details
+    [attr.data-history-tool]="historical() ? '' : null"
+    [attr.data-tool]="historical() ? null : ''"
+    [open]="view() === 'verbose'"
+  >
+    <summary>{{ toolLabel(tool.name) }} · {{ i18n.t(toolStatusLabels[tool.status]) }}</summary>
+    <dl>
+      <dt>{{ i18n.t('apps.coding.toolName') }}</dt>
+      <dd>
+        <code>{{ tool.name }}</code>
+      </dd>
+      @if (tool.input) {
+        <dt>{{ i18n.t('apps.coding.toolInput') }}</dt>
+        <dd>{{ tool.input }}</dd>
+      }
+      @if (tool.summary) {
+        <dt>{{ i18n.t('apps.coding.toolResult') }}</dt>
+        <dd>{{ tool.summary }}</dd>
+      }
+    </dl>
+  </details>
+}

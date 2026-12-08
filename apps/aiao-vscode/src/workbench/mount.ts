@@ -129,6 +129,8 @@ export interface BrowserWorkbenchOptions {
 export interface WorkbenchHandle {
   readonly ready: Promise<void>;
   readonly session: WorkbenchSession;
+  /** 读取本地工作区的最新快照并定位到文件。 */
+  openWorkspaceFile(projectId: string, path: string, signal: AbortSignal): Promise<boolean>;
   /** 更换回显源（绑定到达、撤销或换票）：停掉旧订阅，按当前打开的项目重新注入。 */
   setRemoteWorktree(source: WorkbenchRemoteSource | undefined): void;
   /** 强制按容器当前尺寸重布局；容器无尺寸时静默跳过。 */
@@ -2993,6 +2995,20 @@ export function mountWorkbench(
   return {
     ready,
     session,
+    async openWorkspaceFile(projectId, path, signal) {
+      assertGitPath(path);
+      await ready;
+      if (disposed || signal.aborted || session.state.projectId !== projectId) return false;
+      await session.refreshSaved(projectId, signal);
+      if (disposed || signal.aborted || session.state.projectId !== projectId) return false;
+      if (!Object.hasOwn(session.state.files, path)) return false;
+      session.select(path);
+      docking.selectEditor(path);
+      closeNarrowSidebar();
+      focusEditor(path);
+      refreshRemoteGit();
+      return true;
+    },
     setRemoteWorktree(source) {
       remoteWorktree?.stop();
       remoteWorktree = source && createRemoteWorktreeReceiver(source, session, refreshRemoteGit, report);

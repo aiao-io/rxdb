@@ -53,6 +53,24 @@ test('operator refuses redirected output without printing a code', () => {
   assert.match(result.stderr, /interactive terminal/u);
 });
 
+test('编码网关缺少固定配对码时终止启动', () => {
+  const entry = new URL('./operator-cli.mjs', import.meta.url).href;
+  const script = `
+    Object.defineProperty(process.stdin, 'isTTY', { value: true });
+    Object.defineProperty(process.stdout, 'isTTY', { value: true });
+    await import(${JSON.stringify(entry)});
+  `;
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+    env: { ANTHROPIC_API_KEY: 'fixture-key' },
+    encoding: 'utf8',
+    timeout: 10_000
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /AIAO_GATEWAY_PAIRING_CODE/u);
+});
+
 test('操作者选择历史目录后，同一来源的重启复用目录并重新配对', async t => {
   const root = await mkdtemp(join(tmpdir(), 'adesk-retained-'));
   t.after(() => rm(root, { recursive: true, force: true }));

@@ -158,7 +158,7 @@ function main() {
       }
       await settings.locator('.tl .c').click();
       let beforeClock = token && (await sampleGatewayClock(page, gatewayUrl, token));
-      if (!skip.has('text') || !skip.has('permission')) await launch('Remote Coding');
+      if (!skip.has('text') || !skip.has('permission')) await launch('cladue');
 
       const samples = {};
       const log = (measurement, result) => console.log(JSON.stringify({ measurement, ...result }));
@@ -319,11 +319,13 @@ function main() {
           if (!response.ok) throw new Error(`Overlay fixture edit failed: ${response.status}`);
         };
         await edit('lan prime');
-        await launch('Remote Coding');
+        await launch('cladue');
         const coding = win('coding');
         /* 先让会话加载远程仓库身份，本地配对仓库匹配上后 Live updates 复选框才渲染。 */
         await coding.getByRole('button', { name: 'Check repository pairing' }).click();
-        await expect(coding.getByRole('listitem')).toContainText('Overlay LAN');
+        await expect(
+          coding.getByRole('complementary', { name: 'Workspace', exact: true }).getByRole('listitem')
+        ).toContainText('Overlay LAN');
         await coding.getByRole('checkbox', { name: 'Live updates' }).check();
         const row = coding.locator('[data-overlay-path="edit.txt"]');
         await expect(row).toContainText('Modified', { timeout: 60_000 });

@@ -1,5 +1,6 @@
 import { query } from '@anthropic-ai/claude-agent-sdk';
 import { channel } from 'node:diagnostics_channel';
+import { worktreeTools } from './coding-worktree.mjs';
 import { checkTool } from './workspace-check.mjs';
 import { fileTool } from './workspace-file.mjs';
 import { workspaceServer } from './workspace-server.mjs';
@@ -45,7 +46,7 @@ function* toolEvents(message, pending) {
   for (const block of message.message.content) {
     if (
       block.type === 'tool_use' &&
-      ['AskUserQuestion', fileTool, checkTool].includes(block.name) &&
+      ['AskUserQuestion', fileTool, checkTool, ...worktreeTools].includes(block.name) &&
       !pending.has(block.id)
     ) {
       pending.add(block.id);
@@ -63,20 +64,20 @@ function* toolEvents(message, pending) {
 }
 
 /** 在网关指定的环境中执行单轮纯文本请求。complete.text 是最终快照，不是增量。 */
-export async function* runTextTurn({ cwd, env, prompt, controller, ask, rules, conversation, promptId }) {
+export async function* runTextTurn({ cwd, env, prompt, controller, ask, rules, conversation, promptId, worktree }) {
   if (controller.signal.aborted) {
     yield { kind: 'cancelled' };
     return;
   }
   const inputDone = Promise.withResolvers();
-  const workspace = ask && workspaceServer(cwd, controller.signal, ask, rules);
+  const workspace = ask && workspaceServer(cwd, controller.signal, ask, rules, worktree);
   const interaction =
     ask ?
       {
         tools: ['AskUserQuestion'],
         permissionMode: 'default',
         canUseTool: workspace.canUseTool,
-        maxTurns: 3
+        maxTurns: worktree ? 16 : 3
       }
     : { tools: [], permissionMode: 'dontAsk', maxTurns: 1 };
   const pendingTools = new Set();
@@ -97,7 +98,10 @@ export async function* runTextTurn({ cwd, env, prompt, controller, ask, rules, c
         ...(conversation?.resume && { resume: conversation.resume }),
         includePartialMessages: true,
         thinking: { type: 'adaptive', display: 'summarized' },
-        systemPrompt: 'Respond to the user with text. Ask a question only if a question tool is available.'
+        systemPrompt:
+          worktree ?
+            'Use the workspace tools to work in the selected task repository. Treat @path references in user messages as repository-relative paths and use read_file to access them. Read existing files before editing. Report the changes for the operator to review in Git.'
+          : 'Respond to the user with text. Ask a question only if a question tool is available.'
       }
     });
     /* 输出队列保持事件顺序：思考增量先合并进窗口，其余事件经队列与思考批次交替产出。 */
@@ -106,34 +110,35 @@ export async function* runTextTurn({ cwd, env, prompt, controller, ask, rules, c
     let thinkingText = '';
     let thinkingStart = false;
     let thinkingTimer;
-    const armThinkingTimer = () => {
-      thinkingTimer = setTimeout(() => {
-        thinkingTimer = undefined;
-        if (!thinkingText) return;
-        emit({ kind: 'thinking', text: thinkingText, start: thinkingStart });
-        thinkingText = '';
-        thinkingStart = false;
-      }, THINKING_WINDOW_MS);
-      thinkingTimer.unref?.();
-    };
+    let thinkingWake;
     const flushThinking = () => {
-      if (thinkingTimer) {
-        clearTimeout(thinkingTimer);
-        thinkingTimer = undefined;
-      }
+      if (thinkingTimer) clearTimeout(thinkingTimer);
+      thinkingTimer = undefined;
+      thinkingWake?.resolve(undefined);
+      thinkingWake = undefined;
       if (!thinkingText) return;
       emit({ kind: 'thinking', text: thinkingText, start: thinkingStart });
       thinkingText = '';
       thinkingStart = false;
     };
+    const armThinkingTimer = () => {
+      thinkingWake = Promise.withResolvers();
+      thinkingTimer = setTimeout(flushThinking, THINKING_WINDOW_MS);
+      thinkingTimer.unref?.();
+    };
     const stream = session[Symbol.asyncIterator]();
+    let nextMessage;
     let ended = false;
     let thinkingIndex;
     let firstThinkingDelta;
     for (;;) {
       while (queue.length) yield queue.shift();
       if (controller.signal.aborted) break;
-      const { value: message, done } = await stream.next();
+      nextMessage ??= stream.next();
+      const messageResult = await (thinkingWake ? Promise.race([nextMessage, thinkingWake.promise]) : nextMessage);
+      if (!messageResult) continue;
+      nextMessage = undefined;
+      const { value: message, done } = messageResult;
       if (done) break;
       if (message.type === 'result') {
         ended = true;

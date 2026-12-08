@@ -18,3 +18,4 @@
 
 - [2026-11-14 验收收尾评审](acceptance-closeout.md)：历史基线保留、生产发布、真实键盘/VoiceOver及跨浏览器补证。
 - [2026-12-01 未完成故事评审](2026-12-01-unfinished-stories-review.md)：US-108、Tauri 三条与远程四条的范围、依赖、安全与可行性问题，以及待拍板事项。
+- [cladue 远程编码首版计划](cladue-github-workflow-tasks.md)：指定工作树编码、GitHub 提交交接与桌面客户端复刻。

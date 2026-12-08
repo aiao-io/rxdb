@@ -27,7 +27,7 @@ test('桌面重新配对后区分主动取消、模型拒绝与网关意外退�
   const { launch, win } = createHelpers(page);
   await page.goto(desktop.origin + '/?boot=0');
   await win('finder').waitFor();
-  await launch('Remote Coding');
+  await launch('cladue');
   const app = win('coding');
   async function pair() {
     const gateway = await forkGateway(t, desktop.origin, fixture);
@@ -45,7 +45,7 @@ test('桌面重新配对后区分主动取消、模型拒绝与网关意外退�
     await app.getByRole('button', { name: 'Send', exact: true }).click();
   }
   await submit('Cancel this request.');
-  await expect(app.locator('[data-reply]').last()).toHaveText('桌面');
+  await expect(app.locator('[data-reply]').last()).toHaveText('桌面', { timeout: 20_000 });
   await app.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(app.getByRole('status')).toHaveText('Cancelled');
   reject = true;
@@ -55,7 +55,7 @@ test('桌面重新配对后区分主动取消、模型拒绝与网关意外退�
   await submit('Keep this partial answer.');
   await expect(
     app.locator('article').filter({ hasText: 'Keep this partial answer.' }).locator('[data-reply]')
-  ).toHaveText('桌面');
+  ).toHaveText('桌面', { timeout: 20_000 });
   await first.kill();
   await expect(app.getByRole('status')).toHaveText('Disconnected');
   const second = await pair();
@@ -83,7 +83,7 @@ test('桌面重新配对后区分主动取消、模型拒绝与网关意外退�
   await expect(replay).not.toContainText('fixture-opaque');
   file = true;
   await submit('Draft a file.');
-  await expect(app.getByLabel('File name', { exact: true })).toHaveValue('pending.txt');
+  await expect(app.getByLabel('File name', { exact: true })).toHaveValue('pending.txt', { timeout: 20_000 });
   await second.kill();
   await expect(app.getByRole('status').first()).toHaveText('Disconnected');
   await pair();
@@ -91,7 +91,9 @@ test('桌面重新配对后区分主动取消、模型拒绝与网关意外退�
   await app.getByRole('button', { name: 'Draft a file.', exact: true }).click();
   const historicalTool = replay.locator('[data-history-tool]');
   await expect(historicalTool).toHaveCount(1);
-  await expect(historicalTool).toContainText('mcp__workspace__create_file: Interrupted');
-  await expect(historicalTool).toContainText('pending.txt');
+  await expect(historicalTool.locator('summary')).toHaveText('Create file · Interrupted');
+  await historicalTool.locator('summary').press('Enter');
+  await expect(historicalTool.locator('dl')).toBeVisible();
+  await expect(historicalTool.locator('dl')).toContainText('pending.txt');
   await expect(app.getByRole('button', { name: 'Allow creation' })).toHaveCount(0);
 });

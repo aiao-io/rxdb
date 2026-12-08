@@ -133,6 +133,20 @@ describe('桌面共享 Git 仓库', () => {
     expect(remote.fetchHead).not.toHaveBeenCalled();
   });
 
+  it('显示真实本地 HEAD，只有整合记录与当前提交一致才标明已整合的上游', async () => {
+    const identity = { origin: 'https://github.com/example/repo', branch: 'main' };
+    const revision = { ...identity, head: 'local', revision: 2 };
+    rows.set(id, { ...initial, remoteHead: 'upstream', remoteTree: 'tree', localHead: 'local' });
+    git.checkoutRevision.mockResolvedValue(revision);
+    await expect(workspace.checkoutHead(id, identity)).resolves.toEqual({ head: 'local', upstream: 'upstream' });
+    git.checkoutRevision.mockResolvedValue({ ...revision, head: 'independent' });
+    await expect(workspace.checkoutHead(id, identity)).resolves.toEqual({ head: 'independent', upstream: null });
+    git.checkoutRevision.mockResolvedValue({ ...revision, branch: 'other' });
+    await expect(workspace.checkoutHead(id, identity)).resolves.toBeNull();
+    expect(git.committed).not.toHaveBeenCalled();
+    expect(remote.fetchHead).not.toHaveBeenCalled();
+  });
+
   it('只返回当前 HEAD 的指定路径摘要，显式区分空文件、工作树和缺失文件', async () => {
     git.checkoutRevision.mockResolvedValue({
       origin: 'https://github.com/Example/Repo.git',
@@ -327,6 +341,7 @@ describe('桌面共享 Git 仓库', () => {
     await workspace.push(id, 'publish');
     expect(rows.get(id)?.remoteHead).toBe('r2');
     git.status.mockResolvedValue({ ...snapshot, branch: 'other' });
+    git.nearestAncestor.mockResolvedValueOnce('abc');
     await workspace.push(id, 'publish branch');
     expect(remote.push).toHaveBeenLastCalledWith(
       expect.objectContaining({ branch: 'other', remoteHead: null }),
@@ -336,6 +351,55 @@ describe('桌面共享 Git 仓库', () => {
     );
     await workspace.configureRemote(id, null);
     expect(rows.get(id)?.owner).toBeNull();
+  });
+
+  it('切换分支后立即登记当前分支，并保留其他分支的已整合版本', async () => {
+    rows.set(id, {
+      ...initial,
+      localHead: 'local-main',
+      remoteHead: 'upstream-main',
+      remoteTree: 'tree-main',
+      fetched: [{ branch: 'topic', head: 'upstream-topic' }],
+      branchBases: [
+        { branch: 'topic', localHead: 'local-topic', head: 'upstream-topic', tree: 'tree-topic' },
+        { branch: 'unrelated', localHead: 'local-unrelated', head: 'upstream-unrelated', tree: 'tree-unrelated' }
+      ]
+    });
+    git.checkout.mockResolvedValueOnce({ branch: 'topic', head: 'local-topic', entries: [] });
+    await workspace.checkout(id, 'topic');
+    expect(rows.get(id)).toMatchObject({
+      branch: 'topic',
+      localHead: 'local-topic',
+      remoteHead: 'upstream-topic',
+      remoteTree: 'tree-topic',
+      fetched: [{ branch: 'topic', head: 'upstream-topic' }],
+      branchBases: [
+        { branch: 'unrelated', localHead: 'local-unrelated', head: 'upstream-unrelated', tree: 'tree-unrelated' },
+        { branch: 'main', localHead: 'local-main', head: 'upstream-main', tree: 'tree-main' }
+      ]
+    });
+    git.checkout.mockRejectedValueOnce(new Error('dirty checkout'));
+    await expect(workspace.checkout(id, 'main')).rejects.toThrow('dirty checkout');
+    expect(rows.get(id)?.branch).toBe('topic');
+    git.checkout.mockResolvedValueOnce({ branch: 'draft', head: 'draft-head', entries: [] });
+    await workspace.checkout(id, 'draft');
+    git.checkout.mockResolvedValueOnce({ branch: 'unrelated', head: 'local-unrelated', entries: [] });
+    await workspace.checkout(id, 'unrelated');
+    git.checkout.mockResolvedValueOnce({ branch: 'draft', head: 'draft-head', entries: [] });
+    await workspace.checkout(id, 'draft');
+    git.nearestAncestor.mockResolvedValueOnce('local-topic');
+    git.status.mockResolvedValueOnce({ branch: 'draft', head: 'draft-head', entries: [] });
+    git.committed.mockResolvedValueOnce(snapshot);
+    remote.push.mockResolvedValueOnce({ head: 'upstream-draft', tree: 'tree-draft' });
+    await workspace.push(id, 'publish draft');
+    expect(remote.push).toHaveBeenCalledWith(
+      expect.objectContaining({ branch: 'draft', remoteHead: null }),
+      snapshot.files,
+      'publish draft',
+      'upstream-topic'
+    );
+    expect(git.nearestAncestor).toHaveBeenCalledWith(id, ['local-main', 'local-topic', 'local-unrelated']);
+    expect(remote.fetchHead).not.toHaveBeenCalled();
   });
 
   it('Fetch 只更新当前分支的观察值，不改工作区或覆盖其他分支的观察值', async () => {
@@ -536,6 +600,7 @@ describe('桌面共享 Git 仓库', () => {
     await workspace.commitChanges(id, 'abc');
     await workspace.branches(id);
     await workspace.createBranch(id, 'topic');
+    git.checkout.mockResolvedValueOnce({ branch: 'topic', head: 'abc', entries: [] });
     await workspace.checkout(id, 'topic');
     await workspace.deleteBranch(id, 'topic');
     await workspace.exportArchive(id);
