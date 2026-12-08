@@ -5,7 +5,8 @@
 export const services = {
   web: { name: 'Web 开发服务器', host: 'localhost', port: 4410 },
   preview: { name: '正式构建预览', host: '127.0.0.1', port: 4411 },
-  dashboard: { name: '开发导航', host: '127.0.0.1', port: 4412 }
+  dashboard: { name: '开发导航', host: '127.0.0.1', port: 4412 },
+  gateway: { name: 'cladue 网关', host: '127.0.0.1', port: 4413 }
 };
 
 /** Angular 开发服务器：改代码自动刷新，带跨源隔离响应头。 */
@@ -16,3 +17,6 @@ export const previewUrl = `http://${services.preview.host}:${services.preview.po
 
 /** 开发导航：只监听本机回环地址，不进入 web 的构建产物。 */
 export const dashboardUrl = `http://${services.dashboard.host}:${services.dashboard.port}/`;
+
+/** 开发导航管理的回环编码网关。 */
+export const gatewayUrl = `http://${services.gateway.host}:${services.gateway.port}`;

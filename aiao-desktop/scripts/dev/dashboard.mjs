@@ -5,7 +5,8 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import { dashboardUrl, previewUrl, services, webUrl } from './services.mjs';
+import { startDevGateway } from './gateway.mjs';
+import { dashboardUrl, gatewayUrl, previewUrl, services, webUrl } from './services.mjs';
 
 const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ENTITIES[char]);
@@ -32,6 +33,7 @@ export async function renderDashboard({ workspaceRoot, branch }) {
     PREVIEW_URL: `${previewUrl}/`,
     PREVIEW_ADDRESS: `${services.preview.host}:${services.preview.port}`,
     PREVIEW_PORT: services.preview.port,
+    GATEWAY_URL: gatewayUrl,
     DASHBOARD_ADDRESS: `${services.dashboard.host}:${services.dashboard.port}`,
     EDITOR_ROOT: editorRoot(workspaceRoot),
     WORKSPACE: workspaceRoot,
@@ -69,6 +71,7 @@ function respond(request, response, status, type, body, headers = {}) {
     'Cache-Control': 'no-store',
     'Referrer-Policy': 'no-referrer',
     'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
     ...headers
   });
   response.end(request.method === 'HEAD' ? undefined : body);
@@ -81,8 +84,9 @@ function respond(request, response, status, type, body, headers = {}) {
  *
  * @param options.render 渲染导航页的函数
  * @param options.probe 探测单个服务的函数（测试替身用）
+ * @param options.gateway 读取当前网关生命周期状态的函数
  */
-export function createDashboardServer({ render, probe = probeService }) {
+export function createDashboardServer({ render, probe = probeService, gateway = () => undefined }) {
   const server = createServer(async (request, response) => {
     const { port } = server.address();
     if (request.headers.host !== `127.0.0.1:${port}` && request.headers.host !== `localhost:${port}`)
@@ -102,9 +106,23 @@ export function createDashboardServer({ render, probe = probeService }) {
       }
       return respond(request, response, 200, 'text/html; charset=utf-8', html);
     }
+    if (pathname === '/gateway/pairing') {
+      const origin = `http://${request.headers.host}`;
+      if (
+        request.headers['sec-fetch-site'] !== 'same-origin' ||
+        request.headers['sec-fetch-mode'] !== 'same-origin' ||
+        (request.headers.origin && request.headers.origin !== origin)
+      )
+        return respond(request, response, 403, 'text/plain; charset=utf-8', 'Forbidden');
+      const { code } = gateway() ?? {};
+      if (!code) return respond(request, response, 503, 'text/plain; charset=utf-8', 'Gateway unavailable');
+      return respond(request, response, 200, 'application/json; charset=utf-8', JSON.stringify({ code }), {
+        'Cross-Origin-Resource-Policy': 'same-origin'
+      });
+    }
     if (pathname === '/status.json') {
       const [web, preview] = await Promise.all([probe(PROBES.web), probe(PROBES.preview)]);
-      return respond(request, response, 200, 'application/json; charset=utf-8', JSON.stringify({ web, preview }));
+      return respond(request, response, 200, 'application/json; charset=utf-8', JSON.stringify({ web, preview, gateway: gateway()?.status }));
     }
     return respond(request, response, 404, 'text/plain; charset=utf-8', 'Not Found');
   });
@@ -117,12 +135,26 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     const { stdout } = await promisify(execFile)('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: workspaceRoot });
     return renderDashboard({ workspaceRoot, branch: stdout.trim() });
   };
-  const server = createDashboardServer({ render });
+  let gateway = { status: { up: false, message: '正在启动' } };
+  let starting;
+  const server = createDashboardServer({ render, gateway: () => gateway });
   server.once('error', error => {
     console.error(`开发导航无法监听 ${dashboardUrl}：${error.message}`);
     process.exitCode = 1;
   });
-  server.listen(services.dashboard.port, services.dashboard.host, () => console.log(`开发导航已就绪：${dashboardUrl}`));
+  server.listen(services.dashboard.port, services.dashboard.host, () => {
+    console.log(`开发导航已就绪：${dashboardUrl}`);
+    starting = startDevGateway(workspaceRoot).then(runtime => {
+      gateway = runtime;
+    }, error => {
+      const message = error.code === 'EADDRINUSE' ? `${services.gateway.port} 端口已被占用`
+        : '请核对模型配置、固定配对码和 GitHub 工作树';
+      gateway = { status: { up: false, message } };
+    });
+  });
+  server.once('close', () => {
+    void starting?.then(() => gateway.close?.()).catch(() => console.error('cladue 网关关闭失败'));
+  });
   const stop = () => {
     server.closeAllConnections();
     server.close();

@@ -24,7 +24,7 @@ export function modelBase(value) {
 export async function operatorGateway(
   origin,
   apiKey,
-  { baseUrl, authToken, historyRoot, tls, overlayRoot, codingRoot, pairingCode, shell } = {}
+  { baseUrl, authToken, historyRoot, tls, overlayRoot, codingRoot, pairingCode, loopbackPort, shell } = {}
 ) {
   if (apiKey && authToken) throw new Error('Set only one of ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN.');
   const coding = Boolean(apiKey || authToken);
@@ -60,6 +60,7 @@ export async function operatorGateway(
         capture,
         shellRuntime,
         pairingCode,
+        loopbackPort,
         historyRetained: historyRoot !== undefined
       },
       tls

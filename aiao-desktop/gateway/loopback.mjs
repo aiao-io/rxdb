@@ -76,7 +76,7 @@ export async function startGateway(origin, config, tls) {
     token => pairing.lease(origin, token),
     config && { ...config, hostTickets: tickets, authorizeHost: token => tickets.consume(token) }
   );
-  server.listen(tls?.port ?? 0, host);
+  server.listen(tls?.port ?? config?.loopbackPort ?? 0, host);
   await once(server, 'listening');
   return {
     url: endpoint().origin,

@@ -270,6 +270,9 @@
         min-height: 44px;
         padding: 6px 0;
       }
+      .row[hidden] {
+        display: none;
+      }
       .row + .row {
         border-top: 1px solid #1f2935;
       }
@@ -484,6 +487,28 @@
         </div>
       </section>
 
+      <section aria-labelledby="gateway-title">
+        <div class="section-heading">
+          <h2 id="gateway-title">cladue 网关</h2>
+          <span class="state" data-status="gateway" data-down="未启动">检测中</span>
+        </div>
+        <div class="panel">
+          <div class="row">
+            <span class="row-label">网关地址</span>
+            <code>{{ GATEWAY_URL }}</code>
+            <button data-copy="{{ GATEWAY_URL }}" type="button">复制</button>
+          </div>
+          <div class="row" id="gateway-pairing" hidden>
+            <span class="row-label">固定配对码</span>
+            <code id="gateway-code">••••••••</code>
+            <button id="gateway-reveal" type="button" aria-pressed="false">显示</button>
+            <button id="gateway-copy" type="button" hidden>复制</button>
+          </div>
+        </div>
+        <p class="note" id="gateway-worktree"></p>
+        <p class="note">在 Web 桌面的「设置 → 网络」登记网关地址，授权编码和工作树回显。回到 cladue 选中目标并输入固定配对码。</p>
+      </section>
+
       <div class="details-grid">
         <section aria-labelledby="commands-title">
           <div class="section-heading">
@@ -625,20 +650,59 @@
         }
       });
 
+      const pairingRow = document.getElementById('gateway-pairing');
+      const revealButton = document.getElementById('gateway-reveal');
+      const pairingCode = document.getElementById('gateway-code');
+      const pairingCopy = document.getElementById('gateway-copy');
+      function setCode(code) {
+        pairingCode.textContent = code || '••••••••';
+        revealButton.textContent = code ? '隐藏' : '显示';
+        pairingCopy.hidden = !code;
+        revealButton.setAttribute('aria-pressed', String(Boolean(code)));
+      }
+      revealButton.addEventListener('click', async () => {
+        if (revealButton.getAttribute('aria-pressed') === 'true') return setCode('');
+        revealButton.disabled = true;
+        try {
+          const response = await fetch('/gateway/pairing', { mode: 'same-origin', cache: 'no-store' });
+          if (!response.ok) throw new Error('Gateway unavailable');
+          setCode((await response.json()).code);
+        } catch {
+          document.getElementById('copy-status').textContent = '暂时无法读取配对码';
+        } finally {
+          revealButton.disabled = false;
+        }
+      });
+
+      pairingCopy.addEventListener('click', async () => {
+        const status = document.getElementById('copy-status');
+        try {
+          await navigator.clipboard.writeText(pairingCode.textContent);
+          status.textContent = '已复制配对码';
+        } catch {
+          status.textContent = '无法访问剪贴板，请选中文字复制';
+        }
+      });
+
       async function refresh() {
         let status;
         try {
           status = await (await fetch('/status.json', { cache: 'no-store' })).json();
         } catch {
+          pairingRow.hidden = true;
+          setCode('');
           for (const badge of document.querySelectorAll('[data-status]')) {
             badge.textContent = '导航已停止';
             badge.dataset.state = 'down';
           }
           return;
         }
+        pairingRow.hidden = !status.gateway?.up;
+        if (pairingRow.hidden) setCode('');
+        document.getElementById('gateway-worktree').textContent = status.gateway?.worktree ?? status.gateway?.message ?? '';
         for (const [id, service] of Object.entries(status)) {
           for (const badge of document.querySelectorAll(`[data-status="${id}"]`)) {
-            badge.textContent = service.up ? '运行中' : badge.dataset.down;
+            badge.textContent = service.up ? '运行中' : service.message ?? badge.dataset.down;
             badge.dataset.state = service.up ? 'up' : 'down';
           }
           for (const badge of document.querySelectorAll(`[data-isolation="${id}"]`)) {
