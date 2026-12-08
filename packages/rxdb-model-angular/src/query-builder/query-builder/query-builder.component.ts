@@ -21,6 +21,7 @@ import {
   viewChild
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Button } from '@ui-sdk/angular/button';
 import { useModelI18n } from '../../i18n';
 import { QueryDragDropHandler, QueryGroupComponent, type UIRuleGroup } from '../query-group/query-group.component';
 
@@ -53,7 +54,7 @@ export interface RxDBQueryOutput<T> {
 @Component({
   selector: 'rxdb-query-builder',
   standalone: true,
-  imports: [CommonModule, QueryGroupComponent],
+  imports: [Button, CommonModule, QueryGroupComponent],
   template: `
     <div
       class="rxdb-query-builder bg-base-100"
@@ -72,9 +73,9 @@ export interface RxDBQueryOutput<T> {
                 class="btn btn-ghost btn-sm"
                 [attr.aria-label]="t('text.d5766fc7e7')"
                 [title]="t('text.aa3624ed89')"
-                (click)="clearAll()"
-                (keydown.enter)="clearAll()"
+                (action)="clearAll()"
                 type="button"
+                uiButton
               >
                 {{ t('text.1ef3de06b3') }}
               </button>
@@ -101,7 +102,13 @@ export interface RxDBQueryOutput<T> {
               </svg>
             </div>
             <p class="mb-4">{{ t('text.d9f64a68c4') }}</p>
-            <button class="btn btn-sm" [attr.aria-label]="t('text.25ed2ab519')" (click)="addFirstRule()" type="button">
+            <button
+              class="btn btn-sm"
+              [attr.aria-label]="t('text.25ed2ab519')"
+              (action)="addFirstRule()"
+              type="button"
+              uiButton
+            >
               {{ t('text.25ed2ab519') }}
             </button>
           </div>

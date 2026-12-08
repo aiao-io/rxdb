@@ -43,6 +43,7 @@ import {
   validateForm
 } from '@aiao/rxdb-model';
 import { injectRxDBRef } from '@aiao/rxdb-vue';
+import { Button } from '@ui-sdk/vue/button';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/vue/tabs';
 import type { Subscription } from 'rxjs';
 import { computed, inject, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
@@ -735,14 +736,14 @@ defineExpose({
         v-if="isCreateMode || isEditPending"
         class="border-base-300 flex shrink-0 justify-end gap-2 border-t px-4 py-3"
       >
-        <button
+        <Button
           class="btn"
           type="button"
           @click="onCancel"
         >
           {{ t('common.cancel') }}
-        </button>
-        <button
+        </Button>
+        <Button
           v-if="isCreateMode"
           class="btn btn-primary"
           :disabled="isCreatePending || conflictPending"
@@ -750,7 +751,7 @@ defineExpose({
           @click="onSave"
         >
           {{ t('common.save') }}
-        </button>
+        </Button>
       </div>
     </EntityDialog>
   </div>

@@ -106,7 +106,7 @@ describe('EntityForm（真实组件）', () => {
     const { container } = renderForm();
 
     expect(fieldset(container, '名称').querySelector('input[type=text]')).toBeTruthy();
-    expect(fieldset(container, '启用').querySelector('input[type=checkbox]')).toBeTruthy();
+    expect(fieldset(container, '启用').querySelector('[role=switch]')).toBeTruthy();
     expect(fieldset(container, '状态').querySelector('[role=combobox]')).toBeTruthy();
     expect(fieldset(container, '截止时间').querySelector('input[type=datetime-local]')).toBeTruthy();
     expect(fieldset(container, '分数').querySelector('input[type=number]')).toBeTruthy();
@@ -195,10 +195,10 @@ describe('EntityForm（真实组件）', () => {
 
   it('checkbox 变更走 fieldChanged，携带解析值与旧值', () => {
     const { container, fieldChanged } = renderForm();
-    const checkbox = fieldset(container, '启用').querySelector('input[type=checkbox]') as HTMLInputElement;
+    const toggle = fieldset(container, '启用').querySelector('[role=switch]') as HTMLElement;
 
-    // React 的 checkbox onChange 由 click 驱动（浏览器默认翻转 checked）
-    fireEvent.click(checkbox);
+    // ui-sdk Switch 由 button 承载点击（隐藏的 form checkbox 只参与表单）
+    fireEvent.click(toggle);
 
     expect(fieldChanged).toEqual([{ field: 'active', type: 'boolean', value: false, previousValue: true }]);
   });
@@ -433,18 +433,18 @@ describe('EntityForm format 语义控件（真实组件）', () => {
 
   it('stringArray + enum 渲染复选组并回显选中项', () => {
     const { container } = renderForm();
-    const checkboxes = [...fieldset(container, '多选').querySelectorAll('input[type=checkbox]')] as HTMLInputElement[];
+    const checkboxes = [...fieldset(container, '多选').querySelectorAll('[role=checkbox]')] as HTMLElement[];
     expect(checkboxes).toHaveLength(2);
-    expect(checkboxes[0].checked).toBe(true);
-    expect(checkboxes[1].checked).toBe(false);
+    expect(checkboxes[0].getAttribute('aria-checked')).toBe('true');
+    expect(checkboxes[1].getAttribute('aria-checked')).toBe('false');
     expect(fieldset(container, '多选').textContent).toContain('甲');
     expect(fieldset(container, '多选').textContent).toContain('乙');
   });
 
   it('复选组切换按数组输出 fieldChanged', () => {
     const { container, fieldChanged } = renderForm();
-    const input = fieldset(container, '多选').querySelectorAll('input[type=checkbox]')[1] as HTMLInputElement;
-    // React 的 checkbox onChange 由 click 驱动（浏览器默认翻转 checked）
+    const input = fieldset(container, '多选').querySelectorAll('[role=checkbox]')[1] as HTMLElement;
+    // ui-sdk Checkbox 由 button 承载点击
     fireEvent.click(input);
 
     expect(fieldChanged).toHaveLength(1);
@@ -495,14 +495,14 @@ describe('EntityForm format 语义控件（真实组件）', () => {
 
   it('multiSelected 兼容逗号字符串存储形态', () => {
     const { container } = renderForm({ data: { ...FORMAT_DATA, labels: 'a,b' } });
-    const checkboxes = [...fieldset(container, '多选').querySelectorAll('input[type=checkbox]')] as HTMLInputElement[];
-    expect(checkboxes[0].checked).toBe(true);
-    expect(checkboxes[1].checked).toBe(true);
+    const checkboxes = [...fieldset(container, '多选').querySelectorAll('[role=checkbox]')] as HTMLElement[];
+    expect(checkboxes[0].getAttribute('aria-checked')).toBe('true');
+    expect(checkboxes[1].getAttribute('aria-checked')).toBe('true');
   });
 
   it('onMultiSelectChange 兼容逗号字符串形态的勾选与取消', () => {
     const { container, fieldChanged } = renderForm({ data: { ...FORMAT_DATA, labels: 'a' } });
-    const second = fieldset(container, '多选').querySelectorAll('input[type=checkbox]')[1] as HTMLInputElement;
+    const second = fieldset(container, '多选').querySelectorAll('[role=checkbox]')[1] as HTMLElement;
     fireEvent.click(second);
 
     expect(fieldChanged[0].value).toEqual(['a', 'b']);

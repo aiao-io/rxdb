@@ -283,7 +283,7 @@ describe('审计页（ADMIN-US-259 步骤一）', () => {
     more.click();
     await flush();
     expect(controller.loadEarlierAuditFeed).toHaveBeenCalledTimes(1);
-    expect(controller.loadEarlierAuditFeed).toHaveBeenCalledWith({ actions: null, actorId: null });
+    expect(controller.loadEarlierAuditFeed).toHaveBeenCalledWith({ actions: null, actorId: null, prId: null });
     expect(calls).toContain('earlier');
   });
 
@@ -658,12 +658,13 @@ describe('审计页的筛选（ADMIN-US-259 AC#4、AC#6）', () => {
   it('按地址里的筛选条件读：类别展开成它的动作名、操作者原样交给控制器；不带筛选时两项都是 null；加载更早沿用同一组条件', async () => {
     const plain = setup();
     plain.draw();
-    expect(plain.calls).toEqual([{ actions: null, actorId: null }]);
+    expect(plain.calls).toEqual([{ actions: null, actorId: null, prId: null }]);
     const filtered = setup({ search: '?category=members&actor=u-yi', earlier: true });
     const root = filtered.draw();
     const wanted = {
       actions: ['invite', 'revoke_invite', 'accept_invite', 'decline_invite', 'member', 'leave'],
-      actorId: 'u-yi'
+      actorId: 'u-yi',
+      prId: null
     };
     expect(filtered.calls).toEqual([wanted]);
     (filtered.part(root, 'audit-load-more') as HTMLButtonElement).click();

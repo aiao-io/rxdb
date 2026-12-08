@@ -20,8 +20,9 @@
         [attr.aria-label]="t('text.63def656c9', { p0: undoCount() })"
         [disabled]="!canUndo()"
         [title]="undoHint()"
-        (click)="undo()"
+        (action)="undo()"
         type="button"
+        uiButton
       >
         <svg class="h-3.5 w-3.5" [lucideIcon]="Undo2"></svg>
         @if (undoCount(); as c) {
@@ -33,8 +34,9 @@
         [attr.aria-label]="t('text.a8e3b35a63', { p0: redoCount() })"
         [disabled]="!canRedo()"
         [title]="redoHint()"
-        (click)="redo()"
+        (action)="redo()"
         type="button"
+        uiButton
       >
         <svg class="h-3.5 w-3.5" [lucideIcon]="Redo2"></svg>
         @if (redoCount(); as c) {
@@ -69,14 +71,15 @@
             (validationChange)="onValidationChange($event)"
           />
           <div class="mt-3 flex justify-end gap-2">
-            <button class="btn btn-ghost btn-sm" (click)="resetFilter()" type="button">
+            <button class="btn btn-ghost btn-sm" (action)="resetFilter()" type="button" uiButton>
               {{ t('text.cb5d682bac') }}
             </button>
             <button
               class="btn btn-primary btn-sm"
               [disabled]="!pendingQueryValid()"
-              (click)="applyFilter()"
+              (action)="applyFilter()"
               type="button"
+              uiButton
             >
               {{ t('text.fac2a67ad8') }}
             </button>
@@ -86,22 +89,28 @@
     </div>
     <!-- 快捷清除筛选：有筛选时工具栏一键还原 -->
     @if (isQueryActive() && !isSelectMode()) {
-      <button class="btn btn-ghost btn-sm gap-1" (click)="resetFilter()" data-testid="clear-filter" type="button">
+      <button
+        class="btn btn-ghost btn-sm gap-1"
+        (action)="resetFilter()"
+        data-testid="clear-filter"
+        type="button"
+        uiButton
+      >
         <svg class="h-3.5 w-3.5" [lucideIcon]="X"></svg>
         {{ t('text.657d9cbf45') }}
       </button>
     }
     @if (!isCreateBlocked()) {
       @if (isSelectMode()) {
-        <button class="btn btn-sm btn-outline" (click)="openCreateDialog()" type="button">
+        <button class="btn btn-sm btn-outline" (action)="openCreateDialog()" type="button" uiButton>
           {{ t('text.e514cb19f5') }}
         </button>
       } @else if (isM2m()) {
-        <button class="btn btn-primary btn-sm" (click)="openM2mSelectDialog()" type="button">
+        <button class="btn btn-primary btn-sm" (action)="openM2mSelectDialog()" type="button" uiButton>
           {{ t('text.42bb5c118d') }}
         </button>
       } @else {
-        <button class="btn btn-primary btn-sm" (click)="openCreateDialog()" type="button">
+        <button class="btn btn-primary btn-sm" (action)="openCreateDialog()" type="button" uiButton>
           {{ t('text.a91e87b292') }}
         </button>
       }
@@ -170,12 +179,13 @@
       <span class="text-base-content/40 text-sm">{{ t('text.f2baa39ff0', { p0: displayName() }) }}</span>
     }
     <div class="flex gap-2">
-      <button class="btn btn-sm" (click)="cancelSelection()" type="button">{{ t('common.cancel') }}</button>
+      <button class="btn btn-sm" (action)="cancelSelection()" type="button" uiButton>{{ t('common.cancel') }}</button>
       <button
         class="btn btn-primary btn-sm"
         [disabled]="selectedCount() === 0"
-        (click)="confirmSelection()"
+        (action)="confirmSelection()"
         type="button"
+        uiButton
       >
         {{ t('text.72dde8dfef') }}
       </button>
@@ -196,10 +206,16 @@
     <h2 class="mb-2 font-semibold" uiAlertDialogTitle>{{ t('text.fe43bc43c2') }}</h2>
     <p class="text-sm" uiAlertDialogDescription>{{ t('text.2ec52fff03', { p0: displayName() }) }}</p>
     <div class="flex justify-end gap-2 pt-3">
-      <button class="btn btn-sm" (click)="cancelDelete()" data-delete-cancel type="button">
+      <button class="btn btn-sm" (action)="cancelDelete()" data-delete-cancel type="button" uiButton>
         {{ t('common.cancel') }}
       </button>
-      <button class="btn btn-error btn-sm" (click)="confirmDelete()" data-testid="delete-confirm-submit" type="button">
+      <button
+        class="btn btn-error btn-sm"
+        (action)="confirmDelete()"
+        data-testid="delete-confirm-submit"
+        type="button"
+        uiButton
+      >
         {{ t('common.delete') }}
       </button>
     </div>

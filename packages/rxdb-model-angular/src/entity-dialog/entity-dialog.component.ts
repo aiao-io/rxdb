@@ -11,6 +11,7 @@ import {
   output,
   signal
 } from '@angular/core';
+import { Button } from '@ui-sdk/angular/button';
 import { useModelI18n } from '../i18n';
 import { entityDialogTitleId } from './entity-dialog-container';
 
@@ -19,7 +20,7 @@ import { entityDialogTitleId } from './entity-dialog-container';
  */
 @Component({
   selector: 'rxdb-entity-dialog',
-  imports: [CdkDragHandle],
+  imports: [Button, CdkDragHandle],
   hostDirectives: [{ directive: CdkDrag, inputs: ['cdkDragBoundary'] }],
   templateUrl: './entity-dialog.component.html',
   styleUrl: './entity-dialog.component.scss',

@@ -46,13 +46,14 @@ import {
   type InputSignal,
   type OnDestroy
 } from '@angular/core';
+import { Button } from '@ui-sdk/angular/button';
 import { Tabs, TabsList, TabsPanel, TabsTab, type TabsValueChange } from '@ui-sdk/angular/tabs';
 import { entityDialogContainer } from '../entity-dialog/entity-dialog-container';
 import { EntityDialogComponent } from '../entity-dialog/entity-dialog.component';
 import { EntityFormComponent } from '../entity-form/rxdb-entity-form-angular';
 import { EntityListComponent } from '../entity-list/entity-list.component';
-import { EntityWriteConflictComponent } from './entity-write-conflict';
 import { useModelI18n } from '../i18n';
+import { EntityWriteConflictComponent } from './entity-write-conflict';
 
 /** CDK Dialog 传入的数据结构 */
 export interface EntityDetailDialogData {
@@ -106,6 +107,7 @@ const loadErrorMessage = (error: unknown): string =>
 @Component({
   selector: 'rxdb-entity-detail',
   imports: [
+    Button,
     EntityFormComponent,
     // 实体列表静态引用本组件（打开详情与新建对话框），两者互相引用
     forwardRef(() => EntityListComponent),

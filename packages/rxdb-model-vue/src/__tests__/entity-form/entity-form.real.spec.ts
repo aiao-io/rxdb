@@ -134,7 +134,7 @@ describe('EntityForm（真实组件）', () => {
     const { wrapper } = render();
 
     expect(fieldset(wrapper, '名称').querySelector('input[type=text]')).toBeTruthy();
-    expect(fieldset(wrapper, '启用').querySelector('input[type=checkbox]')).toBeTruthy();
+    expect(fieldset(wrapper, '启用').querySelector('[role=switch]')).toBeTruthy();
     expect(fieldset(wrapper, '状态').querySelector('[role=combobox]')).toBeTruthy();
     expect(fieldset(wrapper, '截止时间').querySelector('input[type=datetime-local]')).toBeTruthy();
     expect(fieldset(wrapper, '分数').querySelector('input[type=number]')).toBeTruthy();
@@ -223,10 +223,9 @@ describe('EntityForm（真实组件）', () => {
 
   it('checkbox 变更走 fieldChanged，携带解析值与旧值', async () => {
     const { wrapper, fieldChanged } = render();
-    const checkbox = fieldset(wrapper, '启用').querySelector('input[type=checkbox]') as HTMLInputElement;
+    const toggle = fieldset(wrapper, '启用').querySelector('[role="switch"]') as HTMLButtonElement;
 
-    checkbox.checked = false;
-    checkbox.dispatchEvent(new Event('change'));
+    toggle.click();
     await wrapper.vm.$nextTick();
 
     expect(fieldChanged()).toEqual([{ field: 'active', type: 'boolean', value: false, previousValue: true }]);
@@ -467,20 +466,18 @@ describe('EntityForm format 语义控件（真实组件）', () => {
 
   it('stringArray + enum 渲染复选组并回显选中项', () => {
     const { wrapper } = render();
-    const checkboxes = [...fieldset(wrapper, '多选').querySelectorAll('input[type=checkbox]')] as HTMLInputElement[];
+    const checkboxes = [...fieldset(wrapper, '多选').querySelectorAll('[role="checkbox"]')] as HTMLButtonElement[];
     expect(checkboxes).toHaveLength(2);
-    expect(checkboxes[0].checked).toBe(true);
-    expect(checkboxes[1].checked).toBe(false);
+    expect(checkboxes[0].getAttribute('aria-checked')).toBe('true');
+    expect(checkboxes[1].getAttribute('aria-checked')).toBe('false');
     expect(fieldset(wrapper, '多选').textContent).toContain('甲');
     expect(fieldset(wrapper, '多选').textContent).toContain('乙');
   });
 
   it('复选组切换按数组输出 fieldChanged', async () => {
     const { wrapper, fieldChanged } = render();
-    const input = fieldset(wrapper, '多选').querySelectorAll('input[type=checkbox]')[1] as HTMLInputElement;
-    // 浏览器点击会先翻转 checked 再派发 change，这里按同样顺序模拟
-    input.checked = true;
-    input.dispatchEvent(new Event('change', { bubbles: true }));
+    const checkbox = fieldset(wrapper, '多选').querySelectorAll('[role="checkbox"]')[1] as HTMLButtonElement;
+    checkbox.click();
     await wrapper.vm.$nextTick();
 
     expect(fieldChanged()).toHaveLength(1);

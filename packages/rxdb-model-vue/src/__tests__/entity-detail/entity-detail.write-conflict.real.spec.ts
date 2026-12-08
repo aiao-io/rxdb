@@ -155,8 +155,12 @@ describe('EntityDetail 写入冲突（US-547）', () => {
   const conflictField = (container: HTMLElement, field: string): HTMLElement =>
     container.querySelector(`[data-testid="entity-detail-conflict"] [data-field="${field}"]`) as HTMLElement;
 
-  const byTestId = (root: HTMLElement, id: string): HTMLInputElement =>
-    root.querySelector(`[data-testid="${id}"]`) as HTMLInputElement;
+  const byTestId = (root: HTMLElement, id: string): HTMLElement =>
+    root.querySelector(`[data-testid="${id}"]`) as HTMLElement;
+
+  /** 冲突单选在 ui-sdk Radio 按钮上以 aria-checked 暴露选中态 */
+  const radioChecked = (root: HTMLElement, id: string): boolean =>
+    byTestId(root, id).getAttribute('aria-checked') === 'true';
 
   const valuesOf = (fieldset: HTMLElement) => ({
     original: byTestId(fieldset, 'entity-detail-conflict-original').textContent?.trim(),
@@ -224,8 +228,10 @@ describe('EntityDetail 写入冲突（US-547）', () => {
     await choose(rendered, 'title', 'entity-detail-conflict-use-mine');
 
     expect(formSave(rendered.container).disabled).toBe(true);
-    expect(byTestId(rendered.container, 'entity-detail-conflict-pending').textContent?.trim()).toBe('还有 1 个字段待选');
-    expect(byTestId(conflictField(rendered.container, 'count'), 'entity-detail-conflict-use-mine').checked).toBe(false);
+    expect(byTestId(rendered.container, 'entity-detail-conflict-pending').textContent?.trim()).toBe(
+      '还有 1 个字段待选'
+    );
+    expect(radioChecked(conflictField(rendered.container, 'count'), 'entity-detail-conflict-use-mine')).toBe(false);
     await choose(rendered, 'count', 'entity-detail-conflict-keep-current');
     expect(formSave(rendered.container).disabled).toBe(false);
     expect(byTestId(rendered.container, 'entity-detail-conflict-pending')).toBeNull();
@@ -245,7 +251,7 @@ describe('EntityDetail 写入冲突（US-547）', () => {
 
     await vi.waitFor(() => expect(valuesOf(conflictField(rendered.container, 'title')).current).toBe('Y3'));
     expect(valuesOf(conflictField(rendered.container, 'title')).mine).toBe('Y2');
-    expect(byTestId(conflictField(rendered.container, 'title'), 'entity-detail-conflict-use-mine').checked).toBe(true);
+    expect(radioChecked(conflictField(rendered.container, 'title'), 'entity-detail-conflict-use-mine')).toBe(true);
     expect(input(rendered.container, 'title').value).toBe('Y2');
     expect((await fake.rowOf(NOTE, note.id))?.['title']).toBe('Y3');
   });
@@ -333,9 +339,7 @@ describe('EntityDetail 写入冲突（US-547）', () => {
 
     await vi.waitFor(() => expect(conflictField(rendered.container, 'title')).toBeTruthy());
     const group = conflictField(rendered.container, 'title');
-    await vi.waitFor(() =>
-      expect(document.activeElement).toBe(byTestId(group, 'entity-detail-conflict-keep-current'))
-    );
+    await vi.waitFor(() => expect(document.activeElement).toBe(byTestId(group, 'entity-detail-conflict-keep-current')));
     expect(group.querySelector('legend')?.textContent?.trim()).toBe('标题');
     expect([...group.querySelectorAll('dt')].map(term => term.textContent?.trim())).toEqual([
       'Original',

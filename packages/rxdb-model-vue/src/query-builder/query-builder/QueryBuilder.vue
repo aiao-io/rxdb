@@ -21,6 +21,7 @@ import {
   type UIRule,
   type ValidationResult
 } from '@aiao/rxdb-model';
+import { Button } from '@ui-sdk/vue/button';
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue';
 import QueryGroup from '../query-group/QueryGroup.vue';
 import { QueryDragDropHandler, type UIRuleGroup } from '../query-group/query-drag-drop';
@@ -250,7 +251,7 @@ defineExpose({
           :aria-label="t('text.7ed37bf1ef')"
           role="toolbar"
         >
-          <button
+          <Button
             v-if="hasRules"
             class="btn btn-ghost btn-sm"
             :aria-label="t('text.d5766fc7e7')"
@@ -260,7 +261,7 @@ defineExpose({
             @keydown.enter="clearAll"
           >
             {{ t('text.1ef3de06b3') }}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -294,14 +295,14 @@ defineExpose({
           </svg>
         </div>
         <p class="mb-4"> {{ t('text.d9f64a68c4') }} </p>
-        <button
+        <Button
           class="btn btn-sm"
           :aria-label="t('text.25ed2ab519')"
           type="button"
           @click="addFirstRule"
         >
           {{ t('text.25ed2ab519') }}
-        </button>
+        </Button>
       </div>
 
       <!-- 根规则组 -->

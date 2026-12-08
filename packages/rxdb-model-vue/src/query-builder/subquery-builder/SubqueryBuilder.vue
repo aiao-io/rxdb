@@ -15,6 +15,7 @@ import {
   type UIRule,
   type ValidationResult
 } from '@aiao/rxdb-model';
+import { Button } from '@ui-sdk/vue/button';
 import { computed, onScopeDispose, shallowRef, watch } from 'vue';
 import QueryGroup from '../query-group/QueryGroup.vue';
 import type { UIRuleGroup } from '../query-group/query-drag-drop';
@@ -185,13 +186,13 @@ defineExpose({
       v-if="!hasRules"
       class="text-base-content/60 flex items-center gap-2"
     >
-      <button
+      <Button
         class="btn btn-ghost btn-xs"
         type="button"
         @click="handleAddFirstRule"
       >
         {{ t('text.cb29450db8') }}
-      </button>
+      </Button>
       <span class="text-xs opacity-50">{{ t('text.3d5c3c3dba') }}</span>
     </div>
     <template v-else>
@@ -208,13 +209,13 @@ defineExpose({
         @update-rule="onUpdateRule"
       />
       <div class="mt-2 flex justify-end">
-        <button
+        <Button
           class="btn btn-ghost btn-xs text-error"
           type="button"
           @click="handleClear"
         >
           {{ t('text.1ef3de06b3') }}
-        </button>
+        </Button>
       </div>
     </template>
   </div>

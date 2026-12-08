@@ -110,7 +110,13 @@ describe('EntityDetail 写入冲突（US-547）', () => {
         { provide: DialogRef, useValue: { close: vi.fn() } },
         {
           provide: DIALOG_DATA,
-          useValue: { metadata: getEntityMetadata(ConflictNote), formFields: FIELDS, formData: {}, formMode: 'edit', ...data }
+          useValue: {
+            metadata: getEntityMetadata(ConflictNote),
+            formFields: FIELDS,
+            formData: {},
+            formMode: 'edit',
+            ...data
+          }
         },
         ...(runtime ? [provideI18n(runtime)] : [])
       ]
@@ -167,8 +173,8 @@ describe('EntityDetail 写入冲突（US-547）', () => {
   const conflictField = (container: HTMLElement, field: string): HTMLElement =>
     container.querySelector(`[data-testid="entity-detail-conflict"] [data-field="${field}"]`) as HTMLElement;
 
-  const byTestId = (root: HTMLElement, id: string): HTMLInputElement =>
-    root.querySelector(`[data-testid="${id}"]`) as HTMLInputElement;
+  const byTestId = (root: HTMLElement, id: string): HTMLElement =>
+    root.querySelector(`[data-testid="${id}"]`) as HTMLElement;
 
   const valuesOf = (fieldset: HTMLElement) => ({
     original: byTestId(fieldset, 'entity-detail-conflict-original').textContent?.trim(),
@@ -236,8 +242,14 @@ describe('EntityDetail 写入冲突（US-547）', () => {
     choose(rendered, 'title', 'entity-detail-conflict-use-mine');
 
     expect(formSave(rendered.container).disabled).toBe(true);
-    expect(byTestId(rendered.container, 'entity-detail-conflict-pending').textContent?.trim()).toBe('还有 1 个字段待选');
-    expect(byTestId(conflictField(rendered.container, 'count'), 'entity-detail-conflict-use-mine').checked).toBe(false);
+    expect(byTestId(rendered.container, 'entity-detail-conflict-pending').textContent?.trim()).toBe(
+      '还有 1 个字段待选'
+    );
+    expect(
+      byTestId(conflictField(rendered.container, 'count'), 'entity-detail-conflict-use-mine').getAttribute(
+        'aria-checked'
+      )
+    ).toBe('false');
     choose(rendered, 'count', 'entity-detail-conflict-keep-current');
     expect(formSave(rendered.container).disabled).toBe(false);
     expect(byTestId(rendered.container, 'entity-detail-conflict-pending')).toBeNull();
@@ -259,7 +271,11 @@ describe('EntityDetail 写入冲突（US-547）', () => {
       expect(valuesOf(conflictField(rendered.container, 'title')).current).toBe('Y3')
     );
     expect(valuesOf(conflictField(rendered.container, 'title')).mine).toBe('Y2');
-    expect(byTestId(conflictField(rendered.container, 'title'), 'entity-detail-conflict-use-mine').checked).toBe(true);
+    expect(
+      byTestId(conflictField(rendered.container, 'title'), 'entity-detail-conflict-use-mine').getAttribute(
+        'aria-checked'
+      )
+    ).toBe('true');
     expect(input(rendered.container, 'title').value).toBe('Y2');
     expect((await fake.rowOf(NOTE, note.id))?.['title']).toBe('Y3');
   });

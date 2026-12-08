@@ -13,6 +13,12 @@ import {
 } from '@aiao/rxdb-model';
 import { DatePipe, JsonPipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, type TemplateRef } from '@angular/core';
+import { LucideCheck } from '@lucide/angular';
+import { Button } from '@ui-sdk/angular/button';
+import { Checkbox, CheckboxIndicator } from '@ui-sdk/angular/checkbox';
+import { Input } from '@ui-sdk/angular/input';
+import { Switch, SwitchThumb } from '@ui-sdk/angular/switch';
+import { Textarea } from '@ui-sdk/angular/textarea';
 import { injectEntityForm } from '../headless/bindings';
 import { useModelI18n } from '../i18n';
 import { FormSelectComponent } from './form-select.component';
@@ -25,7 +31,20 @@ let nextFormId = 0;
  */
 @Component({
   selector: 'rxdb-entity-form',
-  imports: [DatePipe, JsonPipe, NgTemplateOutlet, FormSelectComponent],
+  imports: [
+    Button,
+    Checkbox,
+    CheckboxIndicator,
+    DatePipe,
+    FormSelectComponent,
+    Input,
+    JsonPipe,
+    LucideCheck,
+    NgTemplateOutlet,
+    Switch,
+    SwitchThumb,
+    Textarea
+  ],
   template: `<form class="grid grid-cols-1 gap-4 md:grid-cols-2" (submit)="$event.preventDefault(); onSubmit()">
     @for (field of editableFields(); track field.field) {
       @let error = errorMessages().get(field.field);
@@ -42,15 +61,17 @@ let nextFormId = 0;
         } @else {
           @switch (field.type) {
             @case ('boolean') {
-              <input
+              <button
                 class="toggle"
                 [attr.aria-describedby]="errorId"
                 [attr.aria-invalid]="errorId ? true : null"
                 [attr.aria-label]="field.displayName"
                 [checked]="!!formData()[field.field]"
-                (change)="onFieldChange(field, $any($event.target).checked)"
-                type="checkbox"
-              />
+                (checkedChange)="onFieldChange(field, $event)"
+                uiSwitch
+              >
+                <span uiSwitchThumb></span>
+              </button>
             }
             @case ('enum') {
               <rxdb-form-select
@@ -72,6 +93,7 @@ let nextFormId = 0;
                 [type]="dateInputType(field)"
                 [value]="formData()[field.field] ? ($any(formData()[field.field]) | date: datePipeFormat(field)) : ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
+                uiInput
               />
             }
             @case ('number') {
@@ -88,6 +110,7 @@ let nextFormId = 0;
                   [value]="formData()[field.field] ?? ''"
                   (change)="onFieldChange(field, $any($event.target).value)"
                   type="number"
+                  uiInput
                 />
                 @if (numericUnitLabel(field); as unit) {
                   <span class="label w-10 shrink-0">{{ unit }}</span>
@@ -108,6 +131,7 @@ let nextFormId = 0;
                   [value]="formData()[field.field] ?? ''"
                   (change)="onFieldChange(field, $any($event.target).value)"
                   type="number"
+                  uiInput
                 />
                 @if (numericUnitLabel(field); as unit) {
                   <span class="label w-10 shrink-0">{{ unit }}</span>
@@ -125,6 +149,7 @@ let nextFormId = 0;
                 (change)="onFieldChange(field, $any($event.target).value)"
                 inputmode="numeric"
                 type="text"
+                uiInput
               />
             }
             @case ('binary') {
@@ -136,6 +161,7 @@ let nextFormId = 0;
                 [placeholder]="field.placeholder ?? t('text.0f4507b76e')"
                 [value]="binaryToHex(formData()[field.field])"
                 (change)="onFieldChange(field, $any($event.target).value)"
+                uiTextarea
               ></textarea>
             }
             @case ('stringArray') {
@@ -143,15 +169,19 @@ let nextFormId = 0;
                 <div class="flex flex-col gap-1">
                   @for (val of field.enumValues; track val) {
                     <label class="flex items-center gap-2">
-                      <input
-                        class="checkbox"
+                      <button
+                        class="checkbox before:content-none"
                         [attr.aria-describedby]="errorId"
                         [attr.aria-invalid]="errorId ? true : null"
                         [checked]="multiSelected(field, val)"
                         [disabled]="enumOptionDisabled(field, val)"
-                        (change)="onMultiSelectChange(field, val, $any($event.target).checked)"
-                        type="checkbox"
-                      />
+                        (checkedChange)="onMultiSelectChange(field, val, $event)"
+                        uiCheckbox
+                      >
+                        <span class="flex h-full w-full items-center justify-center" uiCheckboxIndicator>
+                          <svg class="size-3" aria-hidden="true" lucideCheck></svg>
+                        </span>
+                      </button>
                       @if (field.options?.[val]?.color; as color) {
                         <span class="inline-block h-2 w-2 rounded-full" [style.background]="color"></span>
                       }
@@ -169,6 +199,7 @@ let nextFormId = 0;
                   [value]="$any(formData()[field.field] ?? []).join(', ')"
                   (change)="onFieldChange(field, $any($event.target).value)"
                   type="text"
+                  uiInput
                 />
               }
             }
@@ -182,6 +213,7 @@ let nextFormId = 0;
                 [value]="$any(formData()[field.field] ?? []).join(', ')"
                 (change)="onFieldChange(field, $any($event.target).value)"
                 type="text"
+                uiInput
               />
             }
             @case ('json') {
@@ -193,6 +225,7 @@ let nextFormId = 0;
                 [placeholder]="field.placeholder ?? 'JSON'"
                 [value]="formData()[field.field] !== null ? (formData()[field.field] | json) : ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
+                uiTextarea
               ></textarea>
             }
             @case ('keyValue') {
@@ -204,6 +237,7 @@ let nextFormId = 0;
                 [placeholder]="field.placeholder ?? 'JSON'"
                 [value]="formData()[field.field] !== null ? (formData()[field.field] | json) : ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
+                uiTextarea
               ></textarea>
             }
             @case ('oneToOne')
@@ -240,6 +274,7 @@ let nextFormId = 0;
                     [value]="colorValue(field)"
                     (change)="onFieldChange(field, $any($event.target).value)"
                     type="color"
+                    uiInput
                   />
                   <input
                     class="input flex-1"
@@ -250,6 +285,7 @@ let nextFormId = 0;
                     [value]="formData()[field.field] ?? ''"
                     (input)="onFieldChange(field, $any($event.target).value)"
                     type="text"
+                    uiInput
                   />
                 </div>
               } @else if (isTextareaFormat(field)) {
@@ -261,6 +297,7 @@ let nextFormId = 0;
                   [placeholder]="field.placeholder ?? ''"
                   [value]="formData()[field.field] ?? ''"
                   (input)="onFieldChange(field, $any($event.target).value)"
+                  uiTextarea
                 ></textarea>
               } @else {
                 <input
@@ -272,6 +309,7 @@ let nextFormId = 0;
                   [type]="textInputType(field)"
                   [value]="formData()[field.field] ?? ''"
                   (input)="onFieldChange(field, $any($event.target).value)"
+                  uiInput
                 />
               }
             }
@@ -287,8 +325,10 @@ let nextFormId = 0;
     }
     @if (!isReadonly() && showActions()) {
       <div class="flex justify-end gap-2 pt-2 md:col-span-2">
-        <button class="btn" (click)="onCancel()" type="button">{{ t('common.cancel') }}</button>
-        <button class="btn btn-primary" [disabled]="submitDisabled()" type="submit">{{ t('common.save') }}</button>
+        <button class="btn" (action)="onCancel()" type="button" uiButton>{{ t('common.cancel') }}</button>
+        <button class="btn btn-primary" [disabled]="submitDisabled()" type="submit" uiButton>
+          {{ t('common.save') }}
+        </button>
       </div>
     }
   </form>`,

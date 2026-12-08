@@ -13,6 +13,7 @@ import type { FieldSelectorProps } from '../../../query-builder/field-selector/f
 import { QueryRule, type UIRuleWithWhere } from '../../../query-builder/query-rule/query-rule';
 import { DEFAULT_QUERY_BUILDER_THEME } from '../../../query-builder/theme/default-query-builder-theme';
 import { QueryBuilderThemeProvider, type QueryBuilderTheme } from '../../../query-builder/theme/query-builder-theme';
+import type { ValueInputProps } from '../../../query-builder/value-input/value-input';
 
 const FIELDS = [
   { name: 'title', type: 'string', displayName: '标题' },
@@ -239,15 +240,40 @@ describe('QueryRule（真实组件）', () => {
         { field: 'title', rule: 'other', message: '格式错误' },
         { field: 'views', rule: 'required', message: '浏览量不能为空' }
       ];
-      const withErrors = renderRule({ errors });
+      // 经主题槽捕获 ValueInput 收到的 errorMessage：ui-sdk Tooltip 气泡未唤醒时不挂载 DOM
+      const captured: ValueInputProps[] = [];
+      const captureTheme: QueryBuilderTheme = {
+        ...DEFAULT_QUERY_BUILDER_THEME,
+        valueInput: props => {
+          captured.push(props);
+          return null;
+        }
+      };
+      render(
+        <QueryBuilderThemeProvider theme={captureTheme}>
+          <QueryRule rule={rule()} fields={FIELDS} errors={errors} onUpdate={() => undefined} />
+        </QueryBuilderThemeProvider>
+      );
 
-      // errorTooltip 经 data-tip 挂在值输入上
-      const valueWrap = withErrors.container.querySelector('[data-tip]') as HTMLElement;
-      expect(valueWrap?.getAttribute('data-tip')).toBe('不能为空 | 格式错误');
+      expect(captured[0]?.errorMessage).toBe('不能为空 | 格式错误');
     });
 
-    it('无错误时 tooltip 为空字符串（data-tip 属性不渲染）', () => {
-      expect(host.container.querySelector('[data-tip]')).toBeNull();
+    it('无错误时 errorTooltip 为空字符串', () => {
+      const captured: ValueInputProps[] = [];
+      const captureTheme: QueryBuilderTheme = {
+        ...DEFAULT_QUERY_BUILDER_THEME,
+        valueInput: props => {
+          captured.push(props);
+          return null;
+        }
+      };
+      render(
+        <QueryBuilderThemeProvider theme={captureTheme}>
+          <QueryRule rule={rule()} fields={FIELDS} errors={[]} onUpdate={() => undefined} />
+        </QueryBuilderThemeProvider>
+      );
+
+      expect(captured[0]?.errorMessage).toBe('');
     });
   });
 

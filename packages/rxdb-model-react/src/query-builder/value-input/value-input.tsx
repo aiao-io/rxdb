@@ -1,4 +1,6 @@
 import { Input } from '@ui-sdk/react/input';
+import { Switch } from '@ui-sdk/react/switch';
+import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import { useModelI18n } from '../../i18n.js';
 /**
  * @fileoverview 值输入组件（Angular `ValueInputComponent` 的 React 移植）。
@@ -24,7 +26,7 @@ import {
   type FieldMetadata,
   type QueryBuilderRuleGroup
 } from '@aiao/rxdb-model';
-import { useEffect, useMemo, useRef, useState, type JSX } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type JSX } from 'react';
 import { PopoverSelect } from '../popover-select/popover-select';
 import { SubqueryBuilder } from '../subquery-builder/subquery-builder';
 
@@ -139,6 +141,29 @@ function initialStates(
     dateRangeStart: '',
     dateRangeEnd: ''
   };
+}
+
+/** ui-sdk Tooltip 气泡样式：对齐 DaisyUI tooltip-top（neutral 底、圆角、小字号、居中、限宽）。 */
+const TOOLTIP_CONTENT_CLASS = 'bg-neutral text-neutral-content max-w-80 rounded-field px-2 py-1 text-center text-sm';
+
+/**
+ * 错误 tooltip 外壳：以 ui-sdk Tooltip 承载错误文案（hover / 焦点内可见，原 DaisyUI data-tip 语义）。
+ *
+ * Tooltip 常驻渲染并以 `disabled` 控制开关——trigger 与 Tooltip 之间切换元素类型会令 React
+ * 重挂输入子树（丢焦点、丢测试节点），因此无错误时也要保持同一结构。
+ * `delay={0}` 对齐原 CSS tooltip 的悬停即显；`closeOnPress={false}` 对齐 `:hover`/`:focus-within`
+ * 在交互期间持续显示的行为（Angular 侧同参）。
+ */
+function errorTooltip(message: string | undefined, trigger: JSX.Element): JSX.Element {
+  return (
+    <Tooltip closeOnPress={false} delay={0} disabled={!message}>
+      <TooltipTrigger render={trigger} />
+      <TooltipContent className={TOOLTIP_CONTENT_CLASS}>
+        <TooltipArrow className='bg-neutral' />
+        {message}
+      </TooltipContent>
+    </Tooltip>
+  );
 }
 
 /**
@@ -260,11 +285,9 @@ export function ValueInput({
     case 'none':
       return <span className='text-base-content/50 px-2 text-sm italic'>{t('text.c91721bbca')}</span>;
     case 'uuid':
-      return (
-        <div
-          data-tip={uuidError || errorMessage || null}
-          className={cn((uuidError || hasError) && 'tooltip tooltip-top')}
-        >
+      return errorTooltip(
+        uuidError || errorMessage,
+        <div>
           <Input
             className={cn('input input-sm font-mono', (hasError || !!uuidError) && 'input-error')}
             value={String(currentValue)}
@@ -297,11 +320,11 @@ export function ValueInput({
       );
     case 'boolean':
       return (
-        <input
-          className='toggle toggle-sm'
+        <Switch
           checked={!!currentValue}
-          onChange={event => onValueChangeHandler(event.target.checked)}
-          type='checkbox'
+          className='toggle toggle-sm'
+          onCheckedChange={checked => onValueChangeHandler(checked)}
+          style={{ '--size': '1.25rem' } as CSSProperties}
         />
       );
     case 'enum':
@@ -315,8 +338,9 @@ export function ValueInput({
         />
       );
     case 'enum-array':
-      return (
-        <div data-tip={errorMessage || null} className={hasError ? 'tooltip tooltip-top' : ''}>
+      return errorTooltip(
+        errorMessage,
+        <div>
           <select
             className={cn('select select-sm', hasError && 'select-error')}
             onChange={onEnumArrayChange}
@@ -336,8 +360,9 @@ export function ValueInput({
       );
     case 'range':
       if (fieldType === 'date') {
-        return (
-          <div className='flex items-center gap-2' data-tip={errorMessage || null}>
+        return errorTooltip(
+          errorMessage,
+          <div className='flex items-center gap-2'>
             <Input
               className={cn('input input-sm', hasError && 'input-error')}
               value={dateRangeStart}
@@ -362,8 +387,9 @@ export function ValueInput({
           </div>
         );
       }
-      return (
-        <div className='flex items-center gap-2' data-tip={errorMessage || null}>
+      return errorTooltip(
+        errorMessage,
+        <div className='flex items-center gap-2'>
           <Input
             className={cn('input input-sm', hasError && 'input-error')}
             value={String(rangeMin ?? '')}
@@ -392,8 +418,9 @@ export function ValueInput({
         </div>
       );
     case 'number':
-      return (
-        <div data-tip={errorMessage || null} className={hasError ? 'tooltip tooltip-top' : ''}>
+      return errorTooltip(
+        errorMessage,
+        <div>
           <Input
             className={cn('input input-sm', hasError && 'input-error')}
             value={String(currentValue ?? '')}
@@ -404,8 +431,9 @@ export function ValueInput({
         </div>
       );
     case 'date':
-      return (
-        <div data-tip={errorMessage || null} className={hasError ? 'tooltip tooltip-top' : ''}>
+      return errorTooltip(
+        errorMessage,
+        <div>
           <Input
             className={cn('input input-sm', hasError && 'input-error')}
             value={currentDateStr}
@@ -416,8 +444,9 @@ export function ValueInput({
         </div>
       );
     case 'array':
-      return (
-        <div data-tip={errorMessage || null} className={hasError ? 'tooltip tooltip-top' : ''}>
+      return errorTooltip(
+        errorMessage,
+        <div>
           <Input
             className={cn('input input-sm', hasError && 'input-error')}
             value={arrayInputValue}
@@ -429,8 +458,9 @@ export function ValueInput({
         </div>
       );
     default:
-      return (
-        <div data-tip={errorMessage || null} className={hasError ? 'tooltip tooltip-top' : ''}>
+      return errorTooltip(
+        errorMessage,
+        <div>
           <Input
             className={cn('input input-sm', hasError && 'input-error')}
             value={String(currentValue ?? '')}

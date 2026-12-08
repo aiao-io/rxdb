@@ -583,9 +583,13 @@ describe('EntityDetail（真实组件）', () => {
       const title = (): HTMLInputElement =>
         wrapper.element.querySelector('form input[type="text"]') as HTMLInputElement;
 
+      // ui-sdk Input 受控取值在重渲染后才同步回内部状态：按真实击键节奏逐次刷新（连续同步派发会被去重吞掉）
       type(title(), '甲');
+      await FLUSH();
       type(title(), '');
+      await FLUSH();
       type(title(), '乙');
+      await FLUSH();
       expect(reportsOf(detail)).toEqual([true, false, true]);
 
       component.onCancel();

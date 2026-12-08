@@ -297,10 +297,11 @@ describe('EntityDetail（真实组件）', () => {
     );
     vi.spyOn(repoOf(), 'create').mockRejectedValueOnce(new Error('写入被拒'));
     fireEvent.click(view.getByRole('button', { name: '保存' }));
-    await waitFor(() => expect(view.getByRole('alert').textContent).toContain('保存失败：写入被拒'));
+    // ui-sdk 会在 body 注入 role="alert" 的读屏播报容器，错误区须按 testid 定位
+    await waitFor(() => expect(view.getByTestId('entity-detail-errors').textContent).toContain('保存失败：写入被拒'));
     await act(() => runtime.setLocale('en'));
-    expect(view.getByRole('alert').textContent).toContain('Save failed: 写入被拒');
-    expect(view.getByRole('alert').textContent).not.toContain('保存失败');
+    expect(view.getByTestId('entity-detail-errors').textContent).toContain('Save failed: 写入被拒');
+    expect(view.getByTestId('entity-detail-errors').textContent).not.toContain('保存失败');
     view.unmount();
     runtime.destroy();
   });

@@ -1,5 +1,7 @@
 import { Button } from '@ui-sdk/react/button';
+import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 import { Input } from '@ui-sdk/react/input';
+import { Switch } from '@ui-sdk/react/switch';
 import { Textarea } from '@ui-sdk/react/textarea';
 import { useModelI18n } from '../i18n.js';
 /**
@@ -25,6 +27,7 @@ import {
   type RelatedEntityProvider,
   type RelationFieldActionContext
 } from '@aiao/rxdb-model';
+import { Check } from 'lucide-react';
 import { useId, useMemo, type JSX, type ReactNode } from 'react';
 import { FormSelect } from './form-select.js';
 import { useEntityForm } from './headless.js';
@@ -309,12 +312,11 @@ export function EntityForm({
     switch (field.type) {
       case 'boolean':
         return (
-          <input
+          <Switch
             {...inputAttributes}
-            className='toggle'
             checked={!!formData[field.field]}
-            onChange={event => onFieldChange(field, event.target.checked)}
-            type='checkbox'
+            className='toggle'
+            onCheckedChange={checked => onFieldChange(field, checked)}
           />
         );
       case 'enum':
@@ -391,14 +393,17 @@ export function EntityForm({
             <div className='flex flex-col gap-1'>
               {field.enumValues.map(value => (
                 <label className='flex items-center gap-2' key={value}>
-                  <input
+                  <Checkbox
                     {...errorAttributes}
-                    className='checkbox'
                     checked={multiSelected(field, value)}
+                    className='checkbox before:content-none'
                     disabled={field.options?.[value]?.disabled === true}
-                    onChange={event => onMultiSelectChange(field, value, event.target.checked)}
-                    type='checkbox'
-                  />
+                    onCheckedChange={checked => onMultiSelectChange(field, value, checked === true)}
+                  >
+                    <CheckboxIndicator className='flex h-full w-full items-center justify-center'>
+                      <Check aria-hidden='true' className='size-3' />
+                    </CheckboxIndicator>
+                  </Checkbox>
                   {field.options?.[value]?.color && (
                     <span
                       className='inline-block h-2 w-2 rounded-full'

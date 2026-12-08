@@ -104,7 +104,9 @@ describe('EntityDetail 写入冲突（US-547）', () => {
   };
 
   const formSave = (container: HTMLElement): HTMLButtonElement =>
-    [...container.querySelectorAll('button')].find(button => button.textContent?.trim() === '保存') as HTMLButtonElement;
+    [...container.querySelectorAll('button')].find(
+      button => button.textContent?.trim() === '保存'
+    ) as HTMLButtonElement;
 
   const conflictField = (container: HTMLElement, field: string): HTMLElement =>
     container.querySelector(`[data-testid="entity-detail-conflict"] [data-field="${field}"]`) as HTMLElement;
@@ -171,9 +173,10 @@ describe('EntityDetail 写入冲突（US-547）', () => {
       '还有 1 个字段待选'
     );
     expect(
-      (within(conflictField(container, 'count')).getByTestId('entity-detail-conflict-use-mine') as HTMLInputElement)
-        .checked
-    ).toBe(false);
+      (
+        within(conflictField(container, 'count')).getByTestId('entity-detail-conflict-use-mine') as HTMLElement
+      ).getAttribute('aria-checked')
+    ).toBe('false');
     fireEvent.click(within(conflictField(container, 'count')).getByTestId('entity-detail-conflict-keep-current'));
     expect(formSave(container).disabled).toBe(false);
     expect(container.querySelector('[data-testid="entity-detail-conflict-pending"]')).toBeNull();
@@ -194,9 +197,10 @@ describe('EntityDetail 写入冲突（US-547）', () => {
     await waitFor(() => expect(valuesOf(conflictField(container, 'title')).current).toBe('Y3'));
     expect(valuesOf(conflictField(container, 'title')).mine).toBe('Y2');
     expect(
-      (within(conflictField(container, 'title')).getByTestId('entity-detail-conflict-use-mine') as HTMLInputElement)
-        .checked
-    ).toBe(true);
+      (
+        within(conflictField(container, 'title')).getByTestId('entity-detail-conflict-use-mine') as HTMLElement
+      ).getAttribute('aria-checked')
+    ).toBe('true');
     expect(input(container, 'title').value).toBe('Y2');
     expect((await fake.rowOf(ConflictNote as unknown as EntityType, note.id))?.['title']).toBe('Y3');
   });
@@ -238,7 +242,13 @@ describe('EntityDetail 写入冲突（US-547）', () => {
     const created = vi.fn();
     const view = render(
       <RxDBProvider db={rxdb}>
-        <EntityDetail formData={{}} formFields={FIELDS} formMode='create' metadata={getEntityMetadata(ConflictNote)} onFormCreated={created} />
+        <EntityDetail
+          formData={{}}
+          formFields={FIELDS}
+          formMode='create'
+          metadata={getEntityMetadata(ConflictNote)}
+          onFormCreated={created}
+        />
       </RxDBProvider>
     );
     await waitFor(() => expect(input(view.container, 'title')).toBeTruthy());
@@ -304,8 +314,9 @@ describe('EntityDetail 写入冲突（US-547）', () => {
     );
     expect(group.querySelector('legend')?.textContent).toBe('标题');
     expect([...group.querySelectorAll('dt')].map(term => term.textContent)).toEqual(['Original', 'Current', 'Mine']);
-    expect(within(group).getByLabelText('Keep current value')).toBeTruthy();
-    expect(within(group).getByLabelText('Use my change')).toBeTruthy();
+    // ui-sdk Radio 渲染为 button 且 label 内另有隐藏 input，用 role 查询唯一命中所选按钮
+    expect(within(group).getByRole('radio', { name: 'Keep current value' })).toBeTruthy();
+    expect(within(group).getByRole('radio', { name: 'Use my change' })).toBeTruthy();
     expect(container.querySelector('[data-testid="entity-detail-conflict"] p')?.textContent).toBe(
       'This record changed while you were editing. Choose a value for each field, then save.'
     );

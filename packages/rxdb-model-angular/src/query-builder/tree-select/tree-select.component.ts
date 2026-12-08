@@ -17,6 +17,7 @@ import {
   LucideType as TypeIcon,
   type LucideIconInput
 } from '@lucide/angular';
+import { Input } from '@ui-sdk/angular/input';
 import { createPopoverController, Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/angular/popover';
 import { Tree, TreeGroup, TreeItem, TreeItemLabel, type TreeAction } from '@ui-sdk/angular/tree';
 import { createTreeController } from '@ui-sdk/core/tree';
@@ -50,6 +51,7 @@ export class TreeItemDirective implements Highlightable {
 @Component({
   selector: 'rxdb-tree-select',
   imports: [
+    Input,
     NgTemplateOutlet,
     Popover,
     PopoverContent,
@@ -83,6 +85,7 @@ export class TreeItemDirective implements Highlightable {
             (input)="query.set(search.value)"
             (keydown.arrowdown)="focusTree($event)"
             type="search"
+            uiInput
           />
         </div>
         @if (view().items.length) {

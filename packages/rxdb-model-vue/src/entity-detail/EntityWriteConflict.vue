@@ -6,6 +6,7 @@
  * 出现时焦点移到第一个待选字段；每个字段是一组带显示名的单选。
  */
 import type { EntityWriteConflictChoice, EntityWriteConflictView } from '@aiao/rxdb-model';
+import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/vue/radio';
 import { nextTick, ref, useId, watch } from 'vue';
 
 const props = defineProps<{
@@ -31,7 +32,7 @@ watch(
     focusedRound = round;
     const field = view.firstPendingField;
     await nextTick();
-    section.value?.querySelector<HTMLInputElement>(`[data-field="${field}"] input`)?.focus();
+    section.value?.querySelector<HTMLElement>(`[data-field="${field}"] [role="radio"]`)?.focus();
   },
   { immediate: true }
 );
@@ -57,7 +58,10 @@ watch(
       :data-field="field.field"
       data-testid="entity-detail-conflict-field"
     >
-      <legend class="fieldset-legend">
+      <legend
+        :id="`${id}-legend-${field.field}`"
+        class="fieldset-legend"
+      >
         {{ field.displayName }}
       </legend>
       <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
@@ -74,32 +78,37 @@ watch(
           {{ field.mine }}
         </dd>
       </dl>
-      <div class="flex flex-wrap gap-4">
-        <label class="label cursor-pointer gap-2">
-          <input
-            :checked="field.choice === 'current'"
-            class="radio radio-sm"
-            data-testid="entity-detail-conflict-keep-current"
-            :name="`${id}-${field.field}`"
-            type="radio"
-            value="current"
-            @change="emit('choose', field.field, 'current')"
-          />
-          {{ view.labels.keepCurrent }}
-        </label>
-        <label class="label cursor-pointer gap-2">
-          <input
-            :checked="field.choice === 'mine'"
-            class="radio radio-sm"
-            data-testid="entity-detail-conflict-use-mine"
-            :name="`${id}-${field.field}`"
-            type="radio"
-            value="mine"
-            @change="emit('choose', field.field, 'mine')"
-          />
-          {{ view.labels.useMine }}
-        </label>
-      </div>
+      <RadioGroup
+        :aria-labelledby="`${id}-legend-${field.field}`"
+        :name="`${id}-${field.field}`"
+        :value="field.choice ?? undefined"
+        @value-change="value => value && emit('choose', field.field, value as EntityWriteConflictChoice)"
+      >
+        <div class="flex flex-wrap gap-4">
+          <label class="label cursor-pointer gap-2">
+            <Radio
+              class="radio radio-sm"
+              :style="{ '--size': '1.25rem' }"
+              data-testid="entity-detail-conflict-keep-current"
+              value="current"
+            >
+              <RadioIndicator />
+            </Radio>
+            {{ view.labels.keepCurrent }}
+          </label>
+          <label class="label cursor-pointer gap-2">
+            <Radio
+              class="radio radio-sm"
+              :style="{ '--size': '1.25rem' }"
+              data-testid="entity-detail-conflict-use-mine"
+              value="mine"
+            >
+              <RadioIndicator />
+            </Radio>
+            {{ view.labels.useMine }}
+          </label>
+        </div>
+      </RadioGroup>
     </fieldset>
     <p
       v-if="view.pendingMessage"

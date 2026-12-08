@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { buildFieldTreeView, findNodeByValue, getDisplayNamePath, type FieldTreeNode } from '@aiao/rxdb-model';
 import { createTreeController } from '@ui-sdk/core/tree';
+import { Input } from '@ui-sdk/vue/input';
 import { createPopoverController, Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/vue/popover';
 import { Tree } from '@ui-sdk/vue/tree';
 import { computed, ref } from 'vue';
@@ -80,7 +81,7 @@ const choose = (value: string): void => {
       :style="{ minWidth }"
     >
       <div class="mb-1 p-1">
-        <input
+        <Input
           v-model="query"
           type="search"
           class="input input-sm w-full"

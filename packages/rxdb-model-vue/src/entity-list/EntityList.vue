@@ -75,6 +75,7 @@ import {
   AlertDialogDescription,
   AlertDialogTitle
 } from '@ui-sdk/vue/alert-dialog';
+import { Button } from '@ui-sdk/vue/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/vue/popover';
 import type { EntityDetailDialogData } from '../entity-detail/entity-detail-types';
 import ListViewSettings from './ListViewSettings.vue';
@@ -1158,7 +1159,7 @@ defineExpose({
       <div class="flex items-center gap-2">
         <template v-if="!isSelectMode">
           <!-- Undo / Redo -->
-          <button
+          <Button
             class="btn btn-xs btn-ghost"
             :disabled="!canUndo"
             :title="undoHint ?? undefined"
@@ -1176,8 +1177,8 @@ defineExpose({
               aria-hidden="true"
               >{{ undoCount }}</span
             >
-          </button>
-          <button
+          </Button>
+          <Button
             class="btn btn-xs btn-ghost"
             :disabled="!canRedo"
             :title="redoHint ?? undefined"
@@ -1195,7 +1196,7 @@ defineExpose({
               aria-hidden="true"
               >{{ redoCount }}</span
             >
-          </button>
+          </Button>
           <div class="divider divider-horizontal mx-0.5 h-5 self-center" />
         </template>
         <ListViewSettings
@@ -1236,26 +1237,26 @@ defineExpose({
               @validation-change="onValidationChange"
             />
             <div class="mt-3 flex justify-end gap-2">
-              <button
+              <Button
                 class="btn btn-ghost btn-sm"
                 type="button"
                 @click="resetFilter"
               >
                 {{ t('text.cb5d682bac') }}
-              </button>
-              <button
+              </Button>
+              <Button
                 class="btn btn-primary btn-sm"
                 :disabled="!pendingQueryValid"
                 type="button"
                 @click="applyFilter"
               >
                 {{ t('text.fac2a67ad8') }}
-              </button>
+              </Button>
             </div>
           </PopoverContent>
         </Popover>
         <!-- 快捷清除筛选：有筛选时工具栏一键还原 -->
-        <button
+        <Button
           v-if="isQueryActive && !isSelectMode"
           class="btn btn-ghost btn-sm gap-1"
           data-testid="clear-filter"
@@ -1267,31 +1268,31 @@ defineExpose({
             :size="14"
           />
           {{ t('text.657d9cbf45') }}
-        </button>
-        <button
+        </Button>
+        <Button
           v-if="!isCreateBlocked && isSelectMode"
           class="btn btn-sm btn-outline"
           type="button"
           @click="openCreateDialog"
         >
           {{ t('text.e514cb19f5') }}
-        </button>
-        <button
+        </Button>
+        <Button
           v-else-if="!isCreateBlocked && isM2m"
           class="btn btn-primary btn-sm"
           type="button"
           @click="openM2mSelectDialog"
         >
           {{ t('text.42bb5c118d') }}
-        </button>
-        <button
+        </Button>
+        <Button
           v-else-if="!isCreateBlocked"
           class="btn btn-primary btn-sm"
           type="button"
           @click="openCreateDialog"
         >
           {{ t('text.a91e87b292') }}
-        </button>
+        </Button>
       </div>
     </div>
 
@@ -1377,21 +1378,21 @@ defineExpose({
         >{{ t('text.f2baa39ff0', { p0: displayName }) }}</span
       >
       <div class="flex gap-2">
-        <button
+        <Button
           class="btn btn-sm"
           type="button"
           @click="cancelSelection"
         >
           {{ t('common.cancel') }}
-        </button>
-        <button
+        </Button>
+        <Button
           class="btn btn-primary btn-sm"
           :disabled="selectedCount === 0"
           type="button"
           @click="confirmSelection"
         >
           {{ t('text.72dde8dfef') }}
-        </button>
+        </Button>
       </div>
     </div>
 
@@ -1445,19 +1446,19 @@ defineExpose({
         <AlertDialogTitle class="mb-2 font-semibold">{{ t('text.fe43bc43c2') }}</AlertDialogTitle>
         <AlertDialogDescription class="text-sm">{{ t('text.2ec52fff03', { p0: displayName }) }}</AlertDialogDescription>
         <div class="flex justify-end gap-2 pt-3">
-          <button
+          <Button
             class="btn btn-sm"
             type="button"
             data-delete-cancel
             @click="cancelDelete"
-            >{{ t('common.cancel') }}</button
+            >{{ t('common.cancel') }}</Button
           >
-          <button
+          <Button
             class="btn btn-error btn-sm"
             type="button"
             data-testid="delete-confirm-submit"
             @click="confirmDelete"
-            >{{ t('common.delete') }}</button
+            >{{ t('common.delete') }}</Button
           >
         </div>
       </AlertDialogContent>

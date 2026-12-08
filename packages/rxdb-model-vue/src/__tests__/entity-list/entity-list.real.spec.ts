@@ -14,6 +14,7 @@ import { Account, AuditLog, Contract, Invoice, Task, TenantNote, Todo } from '@a
 import { mount } from '@vue/test-utils';
 import { of } from 'rxjs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 import EntityList from '../../entity-list/EntityList.vue';
 import QueryTable from '../../entity-table/QueryTable.vue';
 import { FakeListTable } from '../testing/fake-vtable';
@@ -2134,9 +2135,11 @@ describe('EntityList（真实组件）', () => {
     /** 对话框表单里的 title 文本框（Todo 唯一的文本字段；Tab 是 radio，completed 是复选框）。 */
     const titleInput = (): HTMLInputElement => pane()!.querySelector<HTMLInputElement>('form input[type="text"]')!;
     /** 把 title 文本框改成 `value`：Vue 表单的文本框按 input 收值。 */
-    const typeTitle = (value: string): void => {
+    const typeTitle = async (value: string): Promise<void> => {
       titleInput().value = value;
       titleInput().dispatchEvent(new Event('input'));
+      // ui-sdk 受控 Input 要等重渲染后才同步内部状态；等一帧再进下一步（对齐真实逐键输入的帧间隔）
+      await nextTick();
     };
     const dialogButton = (text: string): HTMLButtonElement =>
       [...pane()!.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent?.trim() === text)!;
@@ -2169,8 +2172,8 @@ describe('EntityList（真实组件）', () => {
       await openCreate(component);
       expect(reportsOf(child)).toEqual([]);
 
-      typeTitle('甲');
-      typeTitle('甲乙');
+      await typeTitle('甲');
+      await typeTitle('甲乙');
       expect(reportsOf(child)).toEqual([true]);
 
       dialogButton('取消').click();
@@ -2182,11 +2185,11 @@ describe('EntityList（真实组件）', () => {
       const { child, component } = await renderList();
       await openCreate(component);
 
-      typeTitle('甲');
-      typeTitle('');
+      await typeTitle('甲');
+      await typeTitle('');
       expect(reportsOf(child)).toEqual([true, false]);
 
-      typeTitle('dirty-then-saved');
+      await typeTitle('dirty-then-saved');
       dialogButton('保存').click();
       await vi.waitFor(() => expect(pane()).toBeNull());
       expect(reportsOf(child)).toEqual([true, false, true, false]);
@@ -2198,7 +2201,7 @@ describe('EntityList（真实组件）', () => {
       const { child, component } = await renderList();
       await openEdit(component, 'edit-me');
 
-      typeTitle('edited-but-closed');
+      await typeTitle('edited-but-closed');
       expect(reportsOf(child)).toEqual([true]);
 
       document.body
@@ -2217,7 +2220,7 @@ describe('EntityList（真实组件）', () => {
       const { child, component } = await renderList();
       await openEdit(component, 'before-save');
 
-      typeTitle('after-save');
+      await typeTitle('after-save');
       dialogButton('保存').click();
       await vi.waitFor(() => expect(pane()).toBeNull());
       expect(reportsOf(child)).toEqual([true, false]);
@@ -2232,7 +2235,7 @@ describe('EntityList（真实组件）', () => {
       });
       await FLUSH();
       await openCreate(child.vm as unknown as ListVM);
-      typeTitle('没保存就离开');
+      await typeTitle('没保存就离开');
       expect(reports).toEqual([true]);
 
       wrapper.unmount();

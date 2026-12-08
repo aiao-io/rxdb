@@ -454,7 +454,6 @@ export function QueryGroup({
 
             <Button
               className='btn btn-ghost btn-xs'
-              aria-disabled={!canAddGroup}
               title={canAddGroup ? undefined : nestingLimitHint}
               disabled={!canAddGroup}
               onClick={handleAddGroup}

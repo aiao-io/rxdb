@@ -42,7 +42,12 @@
           </div>
         }
       </div>
-      <button class="btn btn-ghost btn-sm mt-2" (click)="change({ fieldOrder: [], hiddenFields: [] })" type="button">
+      <button
+        class="btn btn-ghost btn-sm mt-2"
+        (action)="change({ fieldOrder: [], hiddenFields: [] })"
+        type="button"
+        uiButton
+      >
         {{ t('text.7879eb052a') }}
       </button>
     </div>
@@ -75,8 +80,9 @@
             class="btn btn-ghost btn-xs"
             [attr.aria-label]="t('text.64105f43ad', { p0: titleOf(sort.field) })"
             [disabled]="index === 0"
-            (click)="moveSort(index, -1)"
+            (action)="moveSort(index, -1)"
             type="button"
+            uiButton
           >
             ↑
           </button>
@@ -84,16 +90,18 @@
             class="btn btn-ghost btn-xs"
             [attr.aria-label]="t('text.30fdff6ce3', { p0: titleOf(sort.field) })"
             [disabled]="index === value().sorts.length - 1"
-            (click)="moveSort(index, 1)"
+            (action)="moveSort(index, 1)"
             type="button"
+            uiButton
           >
             ↓
           </button>
           <button
             class="btn btn-ghost btn-xs"
             [attr.aria-label]="t('text.400dd902e6', { p0: titleOf(sort.field) })"
-            (click)="removeSort(sort.field)"
+            (action)="removeSort(sort.field)"
             type="button"
+            uiButton
           >
             ×
           </button>
@@ -111,8 +119,9 @@
       <button
         class="btn btn-ghost btn-sm mt-2"
         [disabled]="!value().sorts.length"
-        (click)="change({ sorts: [] })"
+        (action)="change({ sorts: [] })"
         type="button"
+        uiButton
       >
         {{ t('text.cdf8bcd4bf') }}
       </button>

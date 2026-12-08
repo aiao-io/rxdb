@@ -1,5 +1,6 @@
 import type { EntityWriteConflictChoice, EntityWriteConflictView } from '@aiao/rxdb-model';
 import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, input, output } from '@angular/core';
+import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/angular/radio';
 
 let nextConflictId = 0;
 
@@ -20,6 +21,7 @@ export interface EntityWriteConflictChoiceEvent {
  */
 @Component({
   selector: 'rxdb-entity-write-conflict',
+  imports: [Radio, RadioGroup, RadioIndicator],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let conflict = view();
@@ -46,29 +48,38 @@ export interface EntityWriteConflictChoiceEvent {
             <dt>{{ conflict.labels.mine }}</dt>
             <dd data-testid="entity-detail-conflict-mine">{{ field.mine }}</dd>
           </dl>
-          <div class="flex flex-wrap gap-4">
+          <div
+            class="flex flex-wrap gap-4"
+            [value]="
+              field.choice === 'current' ? 'current'
+              : field.choice === 'mine' ? 'mine'
+              : null
+            "
+            (valueChange)="chooseField(field.field, $event)"
+            uiRadioGroup
+          >
             <label class="label cursor-pointer gap-2">
-              <input
+              <button
                 class="radio radio-sm"
-                [checked]="field.choice === 'current'"
-                [name]="id + '-' + field.field"
-                (change)="choose.emit({ field: field.field, choice: 'current' })"
+                [value]="'current'"
                 data-testid="entity-detail-conflict-keep-current"
-                type="radio"
-                value="current"
-              />
+                style="--size: calc(var(--size-selector, .25rem) * 5)"
+                uiRadio
+              >
+                <span uiRadioIndicator></span>
+              </button>
               {{ conflict.labels.keepCurrent }}
             </label>
             <label class="label cursor-pointer gap-2">
-              <input
+              <button
                 class="radio radio-sm"
-                [checked]="field.choice === 'mine'"
-                [name]="id + '-' + field.field"
-                (change)="choose.emit({ field: field.field, choice: 'mine' })"
+                [value]="'mine'"
                 data-testid="entity-detail-conflict-use-mine"
-                type="radio"
-                value="mine"
-              />
+                style="--size: calc(var(--size-selector, .25rem) * 5)"
+                uiRadio
+              >
+                <span uiRadioIndicator></span>
+              </button>
               {{ conflict.labels.useMine }}
             </label>
           </div>
@@ -100,8 +111,19 @@ export class EntityWriteConflictComponent {
       this.#focusedRound = round;
       const field = view.firstPendingField;
       queueMicrotask(() =>
-        this.#host.nativeElement.querySelector<HTMLInputElement>(`[data-field="${field}"] input`)?.focus()
+        this.#host.nativeElement
+          .querySelector<HTMLButtonElement>(
+            `[data-field="${field}"] [data-testid="entity-detail-conflict-keep-current"]`
+          )
+          ?.focus()
       );
     });
+  }
+
+  /** 单选组选定一个字段（值只可能是 current / mine，其余忽略） */
+  protected chooseField(field: string, choice: string | null): void {
+    if (choice === 'current' || choice === 'mine') {
+      this.choose.emit({ field, choice });
+    }
   }
 }

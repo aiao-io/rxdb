@@ -9,6 +9,7 @@ import {
   viewChild,
   type ElementRef
 } from '@angular/core';
+import { Button } from '@ui-sdk/angular/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/angular/popover';
 import { Switch, SwitchThumb } from '@ui-sdk/angular/switch';
 import { FormSelectComponent } from '../entity-form/form-select.component';
@@ -17,7 +18,7 @@ import { useModelI18n } from '../i18n';
 /** 实体列表的字段、排序与分组配置面板。 */
 @Component({
   selector: 'rxdb-list-view-settings',
-  imports: [FormSelectComponent, Popover, PopoverContent, PopoverTrigger, Switch, SwitchThumb],
+  imports: [Button, FormSelectComponent, Popover, PopoverContent, PopoverTrigger, Switch, SwitchThumb],
   templateUrl: './list-view-settings.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })

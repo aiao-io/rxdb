@@ -173,7 +173,6 @@ describe('QueryGroup（真实组件）', () => {
       const addGroupBtn = buttonByText(container, '+ 分组');
       expect(addGroupBtn, '按钮必须仍然存在，不能静默消失').toBeTruthy();
       expect(addGroupBtn?.hasAttribute('disabled')).toBe(true);
-      expect(addGroupBtn?.getAttribute('aria-disabled')).toBe('true');
       expect(addGroupBtn?.getAttribute('title')).toContain('已达最大嵌套层级');
 
       const hint = container.querySelector('[role="status"]');

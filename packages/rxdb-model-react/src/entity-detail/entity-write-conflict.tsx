@@ -6,7 +6,8 @@
  * @module entity-detail
  */
 import type { EntityWriteConflictChoice, EntityWriteConflictView } from '@aiao/rxdb-model';
-import { useEffect, useId, useRef, type JSX } from 'react';
+import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/react/radio';
+import { useEffect, useId, useRef, type CSSProperties, type JSX } from 'react';
 
 /** {@link EntityWriteConflict} 的 props。 */
 export interface EntityWriteConflictProps {
@@ -30,7 +31,7 @@ export function EntityWriteConflict({ view, onChoose }: EntityWriteConflictProps
     const key = view.fields.map(field => `${field.field}:${field.current}`).join('|');
     if (focusedRef.current === key || !firstPendingField) return;
     focusedRef.current = key;
-    sectionRef.current?.querySelector<HTMLInputElement>(`[data-field="${firstPendingField}"] input`)?.focus();
+    sectionRef.current?.querySelector<HTMLElement>(`[data-field="${firstPendingField}"] [role="radio"]`)?.focus();
   }, [view.fields, firstPendingField]);
 
   return (
@@ -59,32 +60,36 @@ export function EntityWriteConflict({ view, onChoose }: EntityWriteConflictProps
             <dt>{view.labels.mine}</dt>
             <dd data-testid='entity-detail-conflict-mine'>{field.mine}</dd>
           </dl>
-          <div className='flex flex-wrap gap-4'>
+          <RadioGroup
+            className='flex flex-wrap gap-4'
+            value={field.choice ?? null}
+            onValueChange={value => {
+              if (value !== null) onChoose(field.field, value);
+            }}
+          >
             <label className='label cursor-pointer gap-2'>
-              <input
-                checked={field.choice === 'current'}
+              <Radio
                 className='radio radio-sm'
                 data-testid='entity-detail-conflict-keep-current'
-                name={`${id}-${field.field}`}
-                onChange={() => onChoose(field.field, 'current')}
-                type='radio'
+                style={{ '--size': '1.25rem' } as CSSProperties}
                 value='current'
-              />
+              >
+                <RadioIndicator />
+              </Radio>
               {view.labels.keepCurrent}
             </label>
             <label className='label cursor-pointer gap-2'>
-              <input
-                checked={field.choice === 'mine'}
+              <Radio
                 className='radio radio-sm'
                 data-testid='entity-detail-conflict-use-mine'
-                name={`${id}-${field.field}`}
-                onChange={() => onChoose(field.field, 'mine')}
-                type='radio'
+                style={{ '--size': '1.25rem' } as CSSProperties}
                 value='mine'
-              />
+              >
+                <RadioIndicator />
+              </Radio>
               {view.labels.useMine}
             </label>
-          </div>
+          </RadioGroup>
         </fieldset>
       ))}
       {view.pendingMessage && (

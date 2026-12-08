@@ -12,6 +12,7 @@ import { useModelI18n } from '../../i18n';
  * - 删除组、递归嵌套显示、拖拽重排（before / after / into）。
  */
 import type { FieldMetadata, UIRule, ValidationError } from '@aiao/rxdb-model';
+import { Button } from '@ui-sdk/vue/button';
 import { computed, ref } from 'vue';
 import QueryRule from '../query-rule/QueryRule.vue';
 import { calculateDropMode, type QueryDragDropHandler, type QueryDropMode, type UIRuleGroup } from './query-drag-drop';
@@ -253,25 +254,25 @@ defineExpose({
       :class="{ 'mb-2': !collapsed }"
     >
       <div class="join">
-        <button
+        <Button
           class="btn btn-xs join-item"
           :class="group.combinator !== 'and' ? 'btn-ghost' : 'btn-primary'"
           type="button"
           @click="toggleCombinator('and')"
         >
           AND
-        </button>
-        <button
+        </Button>
+        <Button
           class="btn btn-xs join-item"
           :class="group.combinator !== 'or' ? 'btn-ghost' : 'btn-primary'"
           type="button"
           @click="toggleCombinator('or')"
         >
           OR
-        </button>
+        </Button>
       </div>
 
-      <button
+      <Button
         v-if="allowCollapse"
         class="btn btn-ghost btn-xs btn-square"
         :title="collapsed ? t('text.00bd3960fe') : t('text.afd4b78353')"
@@ -291,30 +292,29 @@ defineExpose({
         >
           <polyline points="6 9 12 15 18 9" />
         </svg>
-      </button>
+      </Button>
 
       <div class="flex-1" />
 
       <template v-if="!collapsed">
-        <button
+        <Button
           class="btn btn-ghost btn-xs"
           type="button"
           @click="onAddRule"
         >
           {{ t('text.85bdca3be7') }}
-        </button>
+        </Button>
 
         <!-- 达到上限时保留按钮并禁用，而不是整个条件渲染掉（超出需给出可见原因） -->
-        <button
+        <Button
           class="btn btn-ghost btn-xs"
-          :aria-disabled="!canAddGroup"
           :disabled="!canAddGroup"
           :title="canAddGroup ? undefined : nestingLimitHint"
           type="button"
           @click="onAddGroup"
         >
           {{ t('text.4431aae209') }}
-        </button>
+        </Button>
         <span
           v-if="!canAddGroup"
           class="text-base-content/50 text-xs"
@@ -322,7 +322,7 @@ defineExpose({
           >{{ nestingLimitHint }}</span
         >
 
-        <button
+        <Button
           v-if="depth > 0"
           class="btn btn-ghost btn-xs btn-square text-base-content/40 hover:text-error"
           :title="t('text.b85068a840')"
@@ -330,7 +330,7 @@ defineExpose({
           @click="onRemove"
         >
           ✕
-        </button>
+        </Button>
       </template>
     </div>
 

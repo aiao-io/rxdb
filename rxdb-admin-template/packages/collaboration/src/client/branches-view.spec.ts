@@ -426,6 +426,9 @@ describe('分支页（ADMIN-US-253）', () => {
     await settle();
     expect(written).toEqual(['调价 <A>']);
     expect(copy.getAttribute('aria-label')).toBe('已复制到剪贴板');
+    // 还原对勾的定时器（1.5s）在这里跑完，不留到文件结束之后（那时测试文档已拆，回调会打到未定义的 document 上报未处理错误）
+    await new Promise(resolve => setTimeout(resolve, 1600));
+    expect(copy.getAttribute('aria-label')).toBe('复制分支名称');
     clipboard.writeText.mockRejectedValueOnce(new Error('denied'));
     copy.click();
     await settle();

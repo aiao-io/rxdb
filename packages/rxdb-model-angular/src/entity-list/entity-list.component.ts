@@ -76,6 +76,7 @@ import {
   AlertDialogDescription,
   AlertDialogTitle
 } from '@ui-sdk/angular/alert-dialog';
+import { Button } from '@ui-sdk/angular/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/angular/popover';
 import type { ColumnsDefine, ListTableConstructorOptions } from '@visactor/vtable';
 import { of } from 'rxjs';
@@ -186,6 +187,7 @@ function parseInitialFilter(raw: string | undefined): FilterQuery | undefined {
     AlertDialogContent,
     AlertDialogDescription,
     AlertDialogTitle,
+    Button,
     QueryTableComponent,
     ListViewSettingsComponent,
     QueryBuilderComponent,
@@ -795,7 +797,6 @@ export class EntityListComponent implements OnDestroy {
     this.#deleteConfirmRecord.set(null);
     this.queryTable()?.restoreRowFocus();
   }
-
 
   async onRowDeleted(event: EntityTableRecord): Promise<void> {
     await this.onIconClicked({ name: 'delete-action', record: event });

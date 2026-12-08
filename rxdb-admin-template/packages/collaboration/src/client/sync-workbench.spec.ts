@@ -547,7 +547,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     const workbench = new SyncWorkbench({
       session: session as unknown as AuthSession,
       createController: vi.fn(),
-      storage: localStorage,
+      storage: memoryStorage(),
       events: new EventTarget()
     });
     expect(() => workbench.controller()).toThrow(/factory/);

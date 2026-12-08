@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ListViewSettingsController, moveListViewItem, type ListViewField, type ListViewState } from '@aiao/rxdb-model';
+import { Button } from '@ui-sdk/vue/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/vue/popover';
 import { Switch, SwitchThumb } from '@ui-sdk/vue/switch';
 import { computed, useTemplateRef, watch } from 'vue';
@@ -114,11 +115,11 @@ const group = (field: string) => change({ groupBy: field || null });
             </label>
           </div>
         </div>
-        <button
+        <Button
           type="button"
           class="btn btn-ghost btn-sm mt-2"
           @click="change({ fieldOrder: [], hiddenFields: [] })"
-          >{{ t('text.7879eb052a') }}</button
+          >{{ t('text.7879eb052a') }}</Button
         >
       </PopoverContent>
     </Popover>
@@ -150,28 +151,28 @@ const group = (field: string) => change({ groupBy: field || null });
             trigger-class="select select-xs w-20 shrink-0 text-start"
             @value-change="sortDirection(sort.field, $event)"
           />
-          <button
+          <Button
             type="button"
             class="btn btn-ghost btn-xs"
             :aria-label="t('text.64105f43ad', { p0: titleOf(sort.field) })"
             :disabled="index === 0"
             @click="moveSort(index, -1)"
-            >↑</button
+            >↑</Button
           >
-          <button
+          <Button
             type="button"
             class="btn btn-ghost btn-xs"
             :aria-label="t('text.30fdff6ce3', { p0: titleOf(sort.field) })"
             :disabled="index === value.sorts.length - 1"
             @click="moveSort(index, 1)"
-            >↓</button
+            >↓</Button
           >
-          <button
+          <Button
             type="button"
             class="btn btn-ghost btn-xs"
             :aria-label="t('text.400dd902e6', { p0: titleOf(sort.field) })"
             @click="removeSort(sort.field)"
-            >×</button
+            >×</Button
           >
         </div>
         <FormSelect
@@ -183,12 +184,12 @@ const group = (field: string) => change({ groupBy: field || null });
           value=""
           @value-change="addSort"
         />
-        <button
+        <Button
           type="button"
           class="btn btn-ghost btn-sm mt-2"
           :disabled="!value.sorts.length"
           @click="change({ sorts: [] })"
-          >{{ t('text.cdf8bcd4bf') }}</button
+          >{{ t('text.cdf8bcd4bf') }}</Button
         >
       </PopoverContent>
     </Popover>

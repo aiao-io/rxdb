@@ -23,6 +23,12 @@ import type {
   RelationFieldActionContext
 } from '@aiao/rxdb-model';
 import { computed, useId } from 'vue';
+import { Check } from '@lucide/vue';
+import { Button } from '@ui-sdk/vue/button';
+import { Checkbox, CheckboxIndicator } from '@ui-sdk/vue/checkbox';
+import { Input } from '@ui-sdk/vue/input';
+import { Switch, SwitchThumb } from '@ui-sdk/vue/switch';
+import { Textarea } from '@ui-sdk/vue/textarea';
 import FormSelect from './FormSelect.vue';
 import { useEntityForm } from './headless';
 
@@ -375,13 +381,14 @@ defineExpose({
       </div>
       <template v-else>
         <template v-if="field.type === 'boolean'">
-          <input
+          <Switch
             v-bind="inputAttributes(field)"
             class="toggle"
             :checked="!!formData[field.field]"
-            type="checkbox"
-            @change="onFieldChange(field, ($event.target as HTMLInputElement).checked)"
-          />
+            @checked-change="checked => onFieldChange(field, checked)"
+          >
+            <SwitchThumb />
+          </Switch>
         </template>
         <FormSelect
           v-else-if="field.type === 'enum'"
@@ -399,7 +406,7 @@ defineExpose({
           "
           @value-change="value => onFieldChange(field, value)"
         />
-        <input
+        <Input
           v-else-if="field.type === 'date'"
           v-bind="inputAttributes(field)"
           class="input"
@@ -411,14 +418,14 @@ defineExpose({
           v-else-if="field.type === 'number'"
           class="flex items-center gap-2"
         >
-          <input
+          <Input
             v-bind="inputAttributes(field)"
             class="input flex-1"
             :max="numericBounds(field).max"
             :min="numericBounds(field).min"
             :placeholder="field.placeholder ?? ''"
             :step="numericBounds(field).step ?? 'any'"
-            :value="displayInputValue(field)"
+            :value="String(displayInputValue(field))"
             type="number"
             @change="onFieldChange(field, ($event.target as HTMLInputElement).value)"
           />
@@ -432,14 +439,14 @@ defineExpose({
           v-else-if="field.type === 'integer'"
           class="flex items-center gap-2"
         >
-          <input
+          <Input
             v-bind="inputAttributes(field)"
             class="input flex-1"
             :max="numericBounds(field).max"
             :min="numericBounds(field).min"
             :placeholder="field.placeholder ?? ''"
             :step="numericBounds(field).step ?? '1'"
-            :value="displayInputValue(field)"
+            :value="String(displayInputValue(field))"
             type="number"
             @change="onFieldChange(field, ($event.target as HTMLInputElement).value)"
           />
@@ -449,17 +456,17 @@ defineExpose({
             >{{ numericUnitLabel(field) }}</span
           >
         </div>
-        <input
+        <Input
           v-else-if="field.type === 'bigint'"
           v-bind="inputAttributes(field)"
           class="input"
           :placeholder="field.placeholder ?? ''"
-          :value="displayInputValue(field)"
+          :value="String(displayInputValue(field))"
           inputmode="numeric"
           type="text"
           @change="onFieldChange(field, ($event.target as HTMLInputElement).value)"
         />
-        <textarea
+        <Textarea
           v-else-if="field.type === 'binary'"
           v-bind="inputAttributes(field)"
           class="textarea min-h-16 font-mono"
@@ -476,14 +483,20 @@ defineExpose({
             :key="val"
             class="flex items-center gap-2"
           >
-            <input
+            <Checkbox
               v-bind="inputAttributes(field, enumOptionLabel(field, val))"
-              class="checkbox"
+              class="checkbox before:content-none"
               :checked="multiSelected(field, val)"
               :disabled="enumOptionDisabled(field, val)"
-              type="checkbox"
-              @change="onMultiSelectChange(field, val, ($event.target as HTMLInputElement).checked)"
-            />
+              @checked-change="checked => onMultiSelectChange(field, val, checked === true)"
+            >
+              <CheckboxIndicator class="flex h-full w-full items-center justify-center">
+                <Check
+                  class="size-3"
+                  aria-hidden="true"
+                />
+              </CheckboxIndicator>
+            </Checkbox>
             <span
               v-if="field.options?.[val]?.color"
               class="inline-block h-2 w-2 rounded-full"
@@ -492,7 +505,7 @@ defineExpose({
             <span>{{ enumOptionLabel(field, val) }}</span>
           </label>
         </div>
-        <input
+        <Input
           v-else-if="field.type === 'stringArray'"
           v-bind="inputAttributes(field)"
           class="input"
@@ -501,7 +514,7 @@ defineExpose({
           type="text"
           @change="onFieldChange(field, ($event.target as HTMLInputElement).value)"
         />
-        <input
+        <Input
           v-else-if="field.type === 'numberArray'"
           v-bind="inputAttributes(field)"
           class="input"
@@ -510,7 +523,7 @@ defineExpose({
           type="text"
           @change="onFieldChange(field, ($event.target as HTMLInputElement).value)"
         />
-        <textarea
+        <Textarea
           v-else-if="field.type === 'json'"
           v-bind="inputAttributes(field)"
           class="textarea min-h-24"
@@ -518,7 +531,7 @@ defineExpose({
           :value="jsonOrEmpty(formData[field.field])"
           @change="onFieldChange(field, ($event.target as HTMLTextAreaElement).value)"
         />
-        <textarea
+        <Textarea
           v-else-if="field.type === 'keyValue'"
           v-bind="inputAttributes(field)"
           class="textarea min-h-24"
@@ -567,31 +580,31 @@ defineExpose({
             type="color"
             @change="onFieldChange(field, ($event.target as HTMLInputElement).value)"
           />
-          <input
+          <Input
             v-bind="inputAttributes(field)"
             class="input flex-1"
             :placeholder="field.placeholder ?? '#rrggbb'"
-            :value="displayInputValue(field)"
+            :value="String(displayInputValue(field))"
             type="text"
-            @input="onFieldChange(field, ($event.target as HTMLInputElement).value)"
+            @value-change="value => onFieldChange(field, value)"
           />
         </div>
-        <textarea
+        <Textarea
           v-else-if="isTextareaFormat(field)"
           v-bind="inputAttributes(field)"
           class="textarea min-h-16"
           :placeholder="field.placeholder ?? ''"
-          :value="displayInputValue(field)"
-          @input="onFieldChange(field, ($event.target as HTMLTextAreaElement).value)"
+          :value="String(displayInputValue(field))"
+          @value-change="value => onFieldChange(field, value)"
         />
-        <input
+        <Input
           v-else
           v-bind="inputAttributes(field)"
           class="input"
           :placeholder="field.placeholder ?? ''"
           :type="textInputType(field)"
-          :value="displayInputValue(field)"
-          @input="onFieldChange(field, ($event.target as HTMLInputElement).value)"
+          :value="String(displayInputValue(field))"
+          @value-change="value => onFieldChange(field, value)"
         />
       </template>
       <p
@@ -613,20 +626,20 @@ defineExpose({
       v-if="!isReadonly && showActions"
       class="flex justify-end gap-2 pt-2 md:col-span-2"
     >
-      <button
+      <Button
         class="btn"
         type="button"
         @click="onCancel"
       >
         {{ t('common.cancel') }}
-      </button>
-      <button
+      </Button>
+      <Button
         class="btn btn-primary"
         :disabled="submitDisabled"
         type="submit"
       >
         {{ t('common.save') }}
-      </button>
+      </Button>
     </div>
   </form>
 </template>

@@ -17,6 +17,8 @@ beforeEach(() => {
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('KeyboardEvent', window.KeyboardEvent);
   vi.stubGlobal('Node', window.Node);
+  // 「此设备上的数据」对话框把会话存储交给 device-copy（ADMIN-US-267）
+  vi.stubGlobal('sessionStorage', window.sessionStorage);
   window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
     this.setAttribute('open', '');
   };

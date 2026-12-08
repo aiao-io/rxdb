@@ -19,6 +19,9 @@ import {
   type FieldMetadata,
   type QueryBuilderRuleGroup
 } from '@aiao/rxdb-model';
+import { Input } from '@ui-sdk/vue/input';
+import { Switch, SwitchThumb } from '@ui-sdk/vue/switch';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/vue/tooltip';
 import { computed, ref, watch } from 'vue';
 import PopoverSelect from '../popover-select/PopoverSelect.vue';
 import SubqueryBuilder from '../subquery-builder/SubqueryBuilder.vue';
@@ -277,20 +280,29 @@ defineExpose({
     <span class="text-base-content/50 px-2 text-sm italic">{{ t('text.c91721bbca') }}</span>
   </template>
   <template v-else-if="inputType === 'uuid'">
-    <div
-      :class="{ 'tooltip-top': !!uuidError || hasError, tooltip: !!uuidError || hasError }"
-      :data-tip="uuidError || errorMessage || null"
+    <Tooltip
+      :close-on-press="false"
+      :delay="0"
+      :disabled="!(uuidError || hasError)"
     >
-      <input
-        class="input input-sm font-mono"
-        :class="{ 'input-error': hasError || !!uuidError }"
-        :value="currentValue as string"
-        :placeholder="t('text.e2c752399e')"
-        style="min-width: 16rem"
-        type="text"
-        @input="onUuidChange(($event.target as HTMLInputElement).value)"
-      />
-    </div>
+      <TooltipTrigger>
+        <template #render="{ props }">
+          <Input
+            v-bind="props"
+            class="input input-sm font-mono"
+            :class="{ 'input-error': hasError || !!uuidError }"
+            :value="String(currentValue)"
+            :placeholder="t('text.e2c752399e')"
+            style="min-width: 16rem"
+            type="text"
+            @value-change="value => onUuidChange(value)"
+          />
+        </template>
+      </TooltipTrigger>
+      <TooltipContent class="bg-neutral text-neutral-content rounded-field max-w-80 px-2 py-1 text-center text-sm">{{
+        uuidError || errorMessage
+      }}</TooltipContent>
+    </Tooltip>
   </template>
   <template v-else-if="inputType === 'subquery'">
     <div class="subquery-container w-full">
@@ -307,13 +319,15 @@ defineExpose({
       />
     </div>
   </template>
-  <input
+  <Switch
     v-else-if="inputType === 'boolean'"
     class="toggle toggle-sm"
+    :style="{ '--size': '1.25rem' }"
     :checked="!!currentValue"
-    type="checkbox"
-    @change="onValueChange(($event.target as HTMLInputElement).checked)"
-  />
+    @checked-change="checked => onValueChange(checked)"
+  >
+    <SwitchThumb />
+  </Switch>
   <PopoverSelect
     v-else-if="inputType === 'enum'"
     :options="enumSelectOptions"
@@ -322,134 +336,236 @@ defineExpose({
     :placeholder="t('text.aff46a5acc')"
     @select-change="onEnumSelect"
   />
-  <div
-    v-else-if="inputType === 'enum-array'"
-    :class="{ 'tooltip-top': hasError, tooltip: hasError }"
-    :data-tip="errorMessage || null"
-  >
-    <select
-      class="select select-sm"
-      :class="{ 'select-error': hasError }"
-      multiple
-      style="min-width: 12rem; min-height: 6rem"
-      @change="onEnumArrayChange"
+  <template v-else-if="inputType === 'enum-array'">
+    <Tooltip
+      :close-on-press="false"
+      :delay="0"
+      :disabled="!hasError"
     >
-      <option
-        v-for="opt in enumOptions"
-        :key="String(opt)"
-        :selected="isEnumSelected(opt)"
-        :value="String(opt)"
-      >
-        {{ String(opt) }}
-      </option>
-    </select>
-  </div>
+      <TooltipTrigger>
+        <template #render="{ props }">
+          <select
+            v-bind="{ ...props, type: undefined }"
+            class="select select-sm"
+            :class="{ 'select-error': hasError }"
+            multiple
+            style="min-width: 12rem; min-height: 6rem"
+            @change="onEnumArrayChange"
+          >
+            <option
+              v-for="opt in enumOptions"
+              :key="String(opt)"
+              :selected="isEnumSelected(opt)"
+              :value="String(opt)"
+            >
+              {{ String(opt) }}
+            </option>
+          </select>
+        </template>
+      </TooltipTrigger>
+      <TooltipContent class="bg-neutral text-neutral-content rounded-field max-w-80 px-2 py-1 text-center text-sm">{{
+        errorMessage
+      }}</TooltipContent>
+    </Tooltip>
+  </template>
   <div
     v-else-if="inputType === 'range' && fieldType === 'date'"
     class="flex items-center gap-2"
-    :class="{ 'tooltip-top': hasError, tooltip: hasError }"
-    :data-tip="errorMessage || null"
   >
-    <input
-      class="input input-sm"
-      :class="{ 'input-error': hasError }"
-      :value="dateRangeStart"
-      style="width: 9rem"
-      type="date"
-      @change="onDateRangeStartChange(($event.target as HTMLInputElement).value)"
-    />
+    <Tooltip
+      :close-on-press="false"
+      :delay="0"
+      :disabled="!hasError"
+    >
+      <TooltipTrigger>
+        <template #render="{ props }">
+          <Input
+            v-bind="props"
+            class="input input-sm"
+            :class="{ 'input-error': hasError }"
+            :value="dateRangeStart"
+            style="width: 9rem"
+            type="date"
+            @change="onDateRangeStartChange(($event.target as HTMLInputElement).value)"
+          />
+        </template>
+      </TooltipTrigger>
+      <TooltipContent class="bg-neutral text-neutral-content rounded-field max-w-80 px-2 py-1 text-center text-sm">{{
+        errorMessage
+      }}</TooltipContent>
+    </Tooltip>
     <span class="text-base-content/50">{{ t('text.65edbf9f1c') }}</span>
-    <input
-      class="input input-sm"
-      :class="{ 'input-error': hasError }"
-      :value="dateRangeEnd"
-      style="width: 9rem"
-      type="date"
-      @change="onDateRangeEndChange(($event.target as HTMLInputElement).value)"
-    />
+    <Tooltip
+      :close-on-press="false"
+      :delay="0"
+      :disabled="!hasError"
+    >
+      <TooltipTrigger>
+        <template #render="{ props }">
+          <Input
+            v-bind="props"
+            class="input input-sm"
+            :class="{ 'input-error': hasError }"
+            :value="dateRangeEnd"
+            style="width: 9rem"
+            type="date"
+            @change="onDateRangeEndChange(($event.target as HTMLInputElement).value)"
+          />
+        </template>
+      </TooltipTrigger>
+      <TooltipContent class="bg-neutral text-neutral-content rounded-field max-w-80 px-2 py-1 text-center text-sm">{{
+        errorMessage
+      }}</TooltipContent>
+    </Tooltip>
   </div>
   <div
     v-else-if="inputType === 'range'"
     class="flex items-center gap-2"
-    :class="{ 'tooltip-top': hasError, tooltip: hasError }"
-    :data-tip="errorMessage || null"
   >
-    <input
-      class="input input-sm"
-      :class="{ 'input-error': hasError }"
-      :value="rangeMin ?? ''"
-      :placeholder="t('text.b2dcdcfabb')"
-      style="width: 7rem"
-      type="number"
-      @input="onRangeMinChange(($event.target as HTMLInputElement).value)"
-    />
+    <Tooltip
+      :close-on-press="false"
+      :delay="0"
+      :disabled="!hasError"
+    >
+      <TooltipTrigger>
+        <template #render="{ props }">
+          <Input
+            v-bind="props"
+            class="input input-sm"
+            :class="{ 'input-error': hasError }"
+            :value="String(rangeMin ?? '')"
+            :placeholder="t('text.b2dcdcfabb')"
+            style="width: 7rem"
+            type="number"
+            @value-change="value => onRangeMinChange(value)"
+          />
+        </template>
+      </TooltipTrigger>
+      <TooltipContent class="bg-neutral text-neutral-content rounded-field max-w-80 px-2 py-1 text-center text-sm">{{
+        errorMessage
+      }}</TooltipContent>
+    </Tooltip>
     <span class="text-base-content/50">{{ t('text.65edbf9f1c') }}</span>
-    <input
-      class="input input-sm"
-      :class="{ 'input-error': hasError }"
-      :value="rangeMax ?? ''"
-      :placeholder="t('text.1e7a228207')"
-      style="width: 7rem"
-      type="number"
-      @input="onRangeMaxChange(($event.target as HTMLInputElement).value)"
-    />
+    <Tooltip
+      :close-on-press="false"
+      :delay="0"
+      :disabled="!hasError"
+    >
+      <TooltipTrigger>
+        <template #render="{ props }">
+          <Input
+            v-bind="props"
+            class="input input-sm"
+            :class="{ 'input-error': hasError }"
+            :value="String(rangeMax ?? '')"
+            :placeholder="t('text.1e7a228207')"
+            style="width: 7rem"
+            type="number"
+            @value-change="value => onRangeMaxChange(value)"
+          />
+        </template>
+      </TooltipTrigger>
+      <TooltipContent class="bg-neutral text-neutral-content rounded-field max-w-80 px-2 py-1 text-center text-sm">{{
+        errorMessage
+      }}</TooltipContent>
+    </Tooltip>
   </div>
-  <div
-    v-else-if="inputType === 'number'"
-    :class="{ 'tooltip-top': hasError, tooltip: hasError }"
-    :data-tip="errorMessage || null"
-  >
-    <input
-      class="input input-sm"
-      :class="{ 'input-error': hasError }"
-      :value="currentValue ?? ''"
-      :placeholder="t('text.9bc4dfa6ca')"
-      type="number"
-      @input="onNumberInputChange(($event.target as HTMLInputElement).value)"
-    />
-  </div>
-  <div
-    v-else-if="inputType === 'date'"
-    :class="{ 'tooltip-top': hasError, tooltip: hasError }"
-    :data-tip="errorMessage || null"
-  >
-    <input
-      class="input input-sm"
-      :class="{ 'input-error': hasError }"
-      :value="currentDateStr"
-      style="width: 10rem"
-      type="date"
-      @change="onNativeDateChange(($event.target as HTMLInputElement).value)"
-    />
-  </div>
-  <div
-    v-else-if="inputType === 'array'"
-    :class="{ 'tooltip-top': hasError, tooltip: hasError }"
-    :data-tip="errorMessage || null"
-  >
-    <input
-      class="input input-sm"
-      :class="{ 'input-error': hasError }"
-      :value="arrayInputValue"
-      :placeholder="t('text.ca6668dc4c')"
-      style="width: 100%; min-width: 12rem"
-      type="text"
-      @input="onArrayInputChange(($event.target as HTMLInputElement).value)"
-    />
-  </div>
-  <div
-    v-else
-    :class="{ 'tooltip-top': hasError, tooltip: hasError }"
-    :data-tip="errorMessage || null"
-  >
-    <input
-      class="input input-sm"
-      :class="{ 'input-error': hasError }"
-      :value="currentValue ?? ''"
-      :placeholder="t('text.26cf65c431')"
-      style="width: 100%; min-width: 12rem"
-      type="text"
-      @input="onValueChange(($event.target as HTMLInputElement).value)"
-    />
-  </div>
+  <template v-else-if="inputType === 'number'">
+    <Tooltip
+      :close-on-press="false"
+      :delay="0"
+      :disabled="!hasError"
+    >
+      <TooltipTrigger>
+        <template #render="{ props }">
+          <Input
+            v-bind="props"
+            class="input input-sm"
+            :class="{ 'input-error': hasError }"
+            :value="String(currentValue ?? '')"
+            :placeholder="t('text.9bc4dfa6ca')"
+            type="number"
+            @value-change="value => onNumberInputChange(value)"
+          />
+        </template>
+      </TooltipTrigger>
+      <TooltipContent class="bg-neutral text-neutral-content rounded-field max-w-80 px-2 py-1 text-center text-sm">{{
+        errorMessage
+      }}</TooltipContent>
+    </Tooltip>
+  </template>
+  <template v-else-if="inputType === 'date'">
+    <Tooltip
+      :close-on-press="false"
+      :delay="0"
+      :disabled="!hasError"
+    >
+      <TooltipTrigger>
+        <template #render="{ props }">
+          <Input
+            v-bind="props"
+            class="input input-sm"
+            :class="{ 'input-error': hasError }"
+            :value="currentDateStr"
+            style="width: 10rem"
+            type="date"
+            @change="onNativeDateChange(($event.target as HTMLInputElement).value)"
+          />
+        </template>
+      </TooltipTrigger>
+      <TooltipContent class="bg-neutral text-neutral-content rounded-field max-w-80 px-2 py-1 text-center text-sm">{{
+        errorMessage
+      }}</TooltipContent>
+    </Tooltip>
+  </template>
+  <template v-else-if="inputType === 'array'">
+    <Tooltip
+      :close-on-press="false"
+      :delay="0"
+      :disabled="!hasError"
+    >
+      <TooltipTrigger>
+        <template #render="{ props }">
+          <Input
+            v-bind="props"
+            class="input input-sm"
+            :class="{ 'input-error': hasError }"
+            :value="arrayInputValue"
+            :placeholder="t('text.ca6668dc4c')"
+            style="width: 100%; min-width: 12rem"
+            type="text"
+            @value-change="value => onArrayInputChange(value)"
+          />
+        </template>
+      </TooltipTrigger>
+      <TooltipContent class="bg-neutral text-neutral-content rounded-field max-w-80 px-2 py-1 text-center text-sm">{{
+        errorMessage
+      }}</TooltipContent>
+    </Tooltip>
+  </template>
+  <template v-else>
+    <Tooltip
+      :close-on-press="false"
+      :delay="0"
+      :disabled="!hasError"
+    >
+      <TooltipTrigger>
+        <template #render="{ props }">
+          <Input
+            v-bind="props"
+            class="input input-sm"
+            :class="{ 'input-error': hasError }"
+            :value="String(currentValue ?? '')"
+            :placeholder="t('text.26cf65c431')"
+            style="width: 100%; min-width: 12rem"
+            type="text"
+            @value-change="value => onValueChange(value)"
+          />
+        </template>
+      </TooltipTrigger>
+      <TooltipContent class="bg-neutral text-neutral-content rounded-field max-w-80 px-2 py-1 text-center text-sm">{{
+        errorMessage
+      }}</TooltipContent>
+    </Tooltip>
+  </template>
 </template>

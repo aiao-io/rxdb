@@ -13,6 +13,7 @@ import { useModelI18n } from '../i18n';
  * - 边缘拖拽缩放与标题拖拽走真实 mousedown / mousemove / mouseup 事件链，最小宽高 400 / 300。
  */
 import { inject, onBeforeUnmount, onMounted, ref } from 'vue';
+import { Button } from '@ui-sdk/vue/button';
 import { ENTITY_DIALOG_CONTEXT } from './dialog-context';
 
 const props = defineProps<{
@@ -225,7 +226,7 @@ defineExpose({
       </span>
       <div class="flex items-center gap-1">
         <!-- Fullscreen Toggle -->
-        <button
+        <Button
           class="btn btn-ghost btn-xs btn-square"
           :aria-label="isFullscreen ? t('text.0f1505b6ad') : t('text.22ea3f47fe')"
           type="button"
@@ -251,9 +252,9 @@ defineExpose({
           >
             <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
           </svg>
-        </button>
+        </Button>
         <!-- Close -->
-        <button
+        <Button
           class="btn btn-ghost btn-xs btn-square"
           :aria-label="t('common.close')"
           type="button"
@@ -268,7 +269,7 @@ defineExpose({
           >
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
-        </button>
+        </Button>
       </div>
     </div>
 
