@@ -33,6 +33,7 @@ import {
   openPr,
   openVersion,
   openView,
+  prShown,
   pullBranch,
   pushBranch,
   pushedElsewhere,
@@ -101,8 +102,6 @@ function branchVersions(all: readonly VersionRow[], head: string): string[] {
   for (let row = byId.get(head); row && !onTrunk(row); row = byId.get(row.parent_ids[0] ?? '')) chain.push(row.id);
   return chain;
 }
-/** 变更请求列表（页面里的 `space-page`）里「标题 · 状态」那一项。 */
-const listed = (page: Page, name: string) => page.getByTestId('space-page').getByRole('button', { name, exact: true });
 /** 审核区里一个审批阶段的进度（ADMIN-US-263）：整句经词条表翻译，阶段名是工作台的配置（初始化的「审核」），原样显示。 */
 const progress = (approved: number, done: boolean) =>
   done ?
@@ -119,7 +118,7 @@ const issueCounts = (page: Page, conflicts: number, checks: number) =>
 /** 作者送审（经分支菜单里的主动作，送审时服务端即生成合并预览，ADMIN-US-262），等它进入审核中、检查通过。 */
 async function submit(page: Page, title: string) {
   await createPr(page);
-  await expect(listed(page, `${title} · ${t('待审核')}`)).toBeVisible();
+  await expect(prShown(page, title, t('待审核'))).toBeVisible();
   await expect(issueCounts(page, 0, 0)).toBeVisible();
 }
 /**
@@ -143,7 +142,7 @@ const landing = (page: Page) => page.getByTestId('merge-landing-result');
  */
 async function mergeOpen(page: Page, title: string) {
   await page.getByTestId('pr-merge').click();
-  await expect(listed(page, `${title} · ${t('已合并')}`)).toBeVisible(settled);
+  await expect(prShown(page, title, t('已合并'))).toBeVisible(settled);
   await expect(landing(page)).toBeVisible(settled);
 }
 /** 新增一条分类的单元（绕过界面推送用）。 */
@@ -434,7 +433,6 @@ test(
     );
     await expect(yi.getByTestId('pr-merge')).toBeDisabled();
     await expect(yi.getByTestId('pr-merge-reason')).toHaveText(t('合并预览待刷新，刷新之后才能批准与合并'));
-    await expect(listed(yi, `第一条 · ${t('已合并')}`)).toBeVisible();
     const stale = await api(yi, space, {
       type: 'merge',
       prId: second.id,

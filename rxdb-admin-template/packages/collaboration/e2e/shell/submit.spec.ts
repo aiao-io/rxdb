@@ -15,6 +15,7 @@ import {
   login,
   openPr,
   openView,
+  prShown,
   pushBranch,
   pushRound,
   rows,
@@ -45,8 +46,6 @@ const submitDialog = (page: Page) => page.getByTestId('submit-dialog');
  * `createPr()` 相同的时间。
  */
 const settled = { timeout: 80_000 };
-/** 变更请求列表（页面里的 `space-page`）里「标题 · 状态」那一项。 */
-const listed = (page: Page, name: string) => page.getByTestId('space-page').getByRole('button', { name, exact: true });
 /** 「我的修改」页需要处理里某一类的条目与它的动作。 */
 const attentionItem = (page: Page, kind: 'uncertain') =>
   page.getByTestId('my-changes').locator(`[data-testid="attention-item"][data-kind="${kind}"]`);
@@ -162,7 +161,7 @@ test(
     await page.keyboard.press('Enter');
     // 一次确认：推送一轮、紧接着送审，页面切到这条变更请求
     await expect(page).toHaveURL(/\/pull\/[^/]+$/, settled);
-    await expect(listed(page, `季度调价 · ${t('待审核')}`)).toBeVisible();
+    await expect(prShown(page, '季度调价', t('待审核'))).toBeVisible();
     await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
     await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
     await expectUnpushed(page, 0);
@@ -223,7 +222,7 @@ test(
     await expect(dialog.getByTestId('push-confirm-row')).toHaveCount(0);
     await dialog.getByTestId('submit-dialog-confirm').click();
     await expect(page).toHaveURL(/\/pull\/[^/]+$/, settled);
-    await expect(listed(page, `断网送审 · ${t('待审核')}`)).toBeVisible();
+    await expect(prShown(page, '断网送审', t('待审核'))).toBeVisible();
     expect(sent.filter(type => type === 'upload')).toHaveLength(uploads);
     expect(sent.filter(type => type === 'submit')).toHaveLength(1);
     expect(await changeRequestsOf(page, fixture, '断网送审')).toHaveLength(1);
@@ -269,7 +268,7 @@ test(
   async ({ page }) => {
     const fixture = await pushedBranch(page, '审核中再推送');
     await createPr(page);
-    await expect(listed(page, `审核中再推送 · ${t('待审核')}`)).toBeVisible();
+    await expect(prShown(page, '审核中再推送', t('待审核'))).toBeVisible();
     const [submitted] = await changeRequestsOf(page, fixture, '审核中再推送');
     await createRecord(page, '资产分类', { 分类名: '审核中又保存的' });
     await expectUnpushed(page, 1);
@@ -323,7 +322,7 @@ test(
     await expect(dialog).toContainText(t('工作台里有查看权的成员都能看到这条变更请求'));
     await dialog.getByTestId('submit-dialog-confirm').click();
     await expect(page).toHaveURL(/\/pull\/[^/]+$/, settled);
-    await expect(listed(page, `送审细节 · ${t('待审核')}`)).toBeVisible();
+    await expect(prShown(page, '送审细节', t('待审核'))).toBeVisible();
     // 合并预览是当前的，检查针对这份预览；预览记下的分支版本与主干版本是此刻的分支头与主干头，生成者是送审人
     await expect(
       page.getByText(
@@ -387,7 +386,7 @@ test(
     const address = new URL(page.url()).pathname;
     await submitDialog(tab).getByTestId('submit-dialog-confirm').click();
     await expect(tab).toHaveURL(new RegExp(`${address}$`), settled);
-    await expect(listed(tab, `两个标签页 · ${t('待审核')}`)).toBeVisible();
+    await expect(prShown(tab, '两个标签页', t('待审核'))).toBeVisible();
     expect(await changeRequestsOf(page, fixture, '两个标签页')).toHaveLength(1);
     await tab.close();
   }
@@ -415,19 +414,19 @@ test(
     await createRecord(page, '资产分类', { 分类名: '撤回再打开的分类' });
     await pushBranch(page);
     await createPr(page);
-    await expect(listed(page, `撤回再打开 · ${t('待审核')}`)).toBeVisible();
+    await expect(prShown(page, '撤回再打开', t('待审核'))).toBeVisible();
     const [submitted] = await changeRequestsOf(page, fixture, '撤回再打开');
     const withdraw = page.getByTestId('change-request-withdraw');
     await expect(withdraw).toHaveAttribute('data-role', 'withdraw');
     await withdraw.click();
-    await expect(listed(page, `撤回再打开 · ${t('已关闭')}`)).toBeVisible();
+    await expect(prShown(page, '撤回再打开', t('已关闭'))).toBeVisible();
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
     await openView(page, '我的修改');
     await expect(mainAction(page)).toHaveAttribute('data-action', 'submit');
     await expect(mainAction(page)).not.toHaveAttribute('aria-disabled', 'true');
     await openPr(page, `撤回再打开 · ${t('已关闭')}`);
     await page.getByTestId('change-request-reopen').click();
-    await expect(listed(page, `撤回再打开 · ${t('待审核')}`)).toBeVisible(settled);
+    await expect(prShown(page, '撤回再打开', t('待审核'))).toBeVisible(settled);
     await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
     await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
     const reopened = await changeRequestsOf(page, fixture, '撤回再打开');
@@ -470,9 +469,10 @@ test(
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
     await openView(page, '我的修改');
     await expect(mainAction(page)).toHaveAttribute('data-action', 'submit');
-    // 第一条在变更请求页上送审：对话框预填原来的标题与说明
+    // 两条都在变更请求列表的「打开」里、标未送审（D-33：详情页上没有列表）；第一条在变更请求页上送审：对话框预填原来的标题与说明
+    await openView(page, '变更请求');
+    await expect(prShown(page, '原标题乙', t('未送审'))).toBeVisible({ timeout: 20_000 });
     await openPr(page, `原标题甲 · ${t('未送审')}`);
-    await expect(listed(page, `原标题乙 · ${t('未送审')}`)).toBeVisible();
     for (const testid of ['pr-state-action', 'change-request-reopen'])
       await expect(page.getByTestId(testid)).toHaveCount(0);
     await expect(page.getByTestId('change-request-submit')).toHaveText(t('送审'));
@@ -480,13 +480,13 @@ test(
     await expect(submitDialog(page).getByTestId('submit-dialog-title')).toHaveValue('原标题甲');
     await expect(submitDialog(page).getByTestId('submit-dialog-description')).toHaveValue('原说明甲');
     await submitDialog(page).getByTestId('submit-dialog-confirm').click();
-    await expect(listed(page, `原标题甲 · ${t('待审核')}`)).toBeVisible(settled);
+    await expect(prShown(page, '原标题甲', t('待审核'))).toBeVisible(settled);
     await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
     await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
     // 第二条撤回
     await openPr(page, `原标题乙 · ${t('未送审')}`);
     await page.getByTestId('change-request-withdraw').click();
-    await expect(listed(page, `原标题乙 · ${t('已关闭')}`)).toBeVisible();
+    await expect(prShown(page, '原标题乙', t('已关闭'))).toBeVisible();
     const after = await state(page, fixture, space);
     const submitted = after.prs.filter(pr => pr.title === '原标题甲');
     expect(submitted.map(pr => pr.id)).toEqual([first.id]);

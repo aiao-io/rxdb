@@ -177,6 +177,25 @@ describe('分支管理的数据来源（ADMIN-US-253）', () => {
     expect(management.rows().mine[0]).toMatchObject({ ahead: 2, behind: 1 });
   });
 
+  it('概览：这些分支名下的变更请求有变化（新建、状态改变）时重读，其余分支的变更请求不算（D-33：在分支页新建之后回到分支页）', async () => {
+    const { management, controller } = controllerWith({
+      tasks: [task('b'), task('peer', { ownerId: 'other' })],
+      prs: [{ id: 'pr-x', taskId: 'x', status: 'review' }]
+    });
+    const snapshot = controller.snapshot!;
+    await management.refreshOverview();
+    snapshot.prs = [...snapshot.prs, { id: 'pr-y', taskId: 'y', status: 'review' }];
+    await management.refreshOverview();
+    expect(controller.reader.branchOverview).toHaveBeenCalledTimes(1);
+    snapshot.prs = [...snapshot.prs, { id: 'pr-b', taskId: 'b', status: 'review' }];
+    await management.refreshOverview();
+    expect(controller.reader.branchOverview).toHaveBeenCalledTimes(2);
+    snapshot.prs = snapshot.prs.map(pr => (pr.id === 'pr-b' ? { ...pr, status: 'merged' } : pr));
+    await management.refreshOverview();
+    await management.refreshOverview();
+    expect(controller.reader.branchOverview).toHaveBeenCalledTimes(3);
+  });
+
   it('团队分支（ADMIN-US-254）：联网时读工作台里最近登记的分支，同事名下的进团队分区并带读取时间；移交、撤回与答复各发一条命令（带状态修订号），之后重读', async () => {
     const { management, controller } = controllerWith({
       tasks: [task('b')],

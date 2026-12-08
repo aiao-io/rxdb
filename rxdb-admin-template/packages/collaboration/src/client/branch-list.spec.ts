@@ -36,10 +36,15 @@ const task = (id: string, patch: Partial<Task> = {}): Task => ({
   ...patch
 });
 
-const pr = (taskId: string, status: PullRequest['status']): Pick<PullRequest, 'id' | 'taskId' | 'status'> => ({
-  id: `pr-${taskId}`,
+const pr = (
+  taskId: string,
+  status: PullRequest['status'],
+  id = `pr-${taskId}`
+): Pick<PullRequest, 'id' | 'taskId' | 'status' | 'title'> => ({
+  id,
   taskId,
-  status
+  status,
+  title: `${id} 的标题`
 });
 
 const overview = (patch: Partial<BranchOverview> = {}): BranchOverview => ({
@@ -424,6 +429,50 @@ describe('新建变更请求的入口（D-33，照 GitHub 的 New pull request�
     const [offline] = branchRows(withRequest({ tasks: [task('b')], online: false })).mine;
     expect(offline?.newRequest).toEqual({ mode: 'submit', draftId: null, blocked: newRequestBlocks.offline });
     expect(newRequestBlocks.offline).toBe('需要联网：恢复联网后可用');
+  });
+});
+
+describe('变更请求一列跟上团队页（D-33：在分支页新建之后回到分支页）', () => {
+  it('概览读到之后才有的变更请求、概览里那条后来的状态取团队页（按写入顺序最新的一条）；概览里那条不在团队页的窗口里时照旧用概览的', () => {
+    const rows = branchRows(
+      facts({
+        tasks: [task('b'), task('c'), task('d'), task('e')],
+        team: [task('peer', { ownerId: 'other' })],
+        prs: [
+          pr('c', 'closed', 'pr-c1'),
+          pr('d', 'merged'),
+          pr('c', 'review', 'pr-c2'),
+          pr('b', 'review'),
+          pr('peer', 'review')
+        ],
+        overview: new Map([
+          // b 与同事的分支：读概览时还没有变更请求
+          ['b', overview()],
+          ['peer', overview()],
+          // c：读概览时最近的是 c1（审核中），之后 c1 被关闭、又新建了 c2
+          ['c', overview({ request: { id: 'pr-c1', title: 'pr-c1 的标题', status: 'review' } })],
+          // d：概览里还是审核中，团队页里已合并
+          ['d', overview({ request: { id: 'pr-d', title: 'pr-d 的标题', status: 'review' } })],
+          // e：概览里那条早就不在团队页的窗口里
+          ['e', overview({ request: { id: 'pr-e', title: '较早的', status: 'closed' } })]
+        ])
+      })
+    );
+    const request = (id: string) =>
+      [...rows.mine, ...rows.archived, ...rows.team, ...rows.teamArchived].find(row => row.id === id)?.request;
+    expect(request('b')).toEqual({ id: 'pr-b', title: 'pr-b 的标题', status: 'review' });
+    expect(request('peer')).toEqual({ id: 'pr-peer', title: 'pr-peer 的标题', status: 'review' });
+    expect(request('c')).toEqual({ id: 'pr-c2', title: 'pr-c2 的标题', status: 'review' });
+    expect(request('d')).toEqual({ id: 'pr-d', title: 'pr-d 的标题', status: 'merged' });
+    expect(request('e')).toEqual({ id: 'pr-e', title: '较早的', status: 'closed' });
+  });
+
+  it('没有概览（离线冷启动、还没读到）时也取团队页里的；团队页与概览都没有时为 null', () => {
+    const rows = branchRows(facts({ tasks: [task('b'), task('f')], prs: [pr('b', 'review')] }));
+    expect(rows.mine.map(row => [row.id, row.request?.id ?? null])).toEqual([
+      ['f', null],
+      ['b', 'pr-b']
+    ]);
   });
 });
 

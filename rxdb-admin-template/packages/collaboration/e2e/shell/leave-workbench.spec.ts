@@ -429,11 +429,7 @@ test('退出之前先按原幂等键核对待确认请求（AC#4）：已被接�
   await pushRound(page);
   await page.unroute(commandRoute);
   // 没有送达的评论
-  await openView(page, '变更请求');
-  await page
-    .getByRole('button', { name: new RegExp(requestId) })
-    .first()
-    .click();
+  await openPr(page, new RegExp(`^${requestId} · `));
   await page.getByLabel(t('新评论'), { exact: true }).fill('退出前的评论');
   await page.route(commandRoute, route => route.abort('internetdisconnected'));
   await page.getByRole('button', { name: t('发表评论'), exact: true }).click();

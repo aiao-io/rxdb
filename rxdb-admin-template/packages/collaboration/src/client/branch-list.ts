@@ -64,7 +64,7 @@ export interface BranchRow {
   readonly behind: number | null;
   /** 最近推送（概览的云端分支头时间）；没有时为 null */
   readonly pushedAt: string | null;
-  /** 名下最近一条变更请求（概览）；没有或还没读到时为 null */
+  /** 名下最近一条变更请求（概览，按团队页跟上新建与状态变化，见 `requestOf()`）；没有或还没读到时为 null */
   readonly request: BranchOverview['request'];
   /** 名下有升级前遗留、未送审的变更请求（关联的变更请求一列写明「未送审」） */
   readonly unsubmitted: boolean;
@@ -115,8 +115,8 @@ export interface BranchListFacts {
   readonly tasks: readonly Task[];
   /** 这一次会话读到的团队分支（ADMIN-US-254，按登记先后，不落盘）；还没读到过为 null */
   readonly team: readonly Task[] | null;
-  /** 团队页里的变更请求（判定审核中、已合并与进行中的变更请求） */
-  readonly prs: readonly Pick<PullRequest, 'id' | 'taskId' | 'status'>[];
+  /** 团队页里的变更请求，按写入顺序（判定审核中、已合并与进行中的变更请求，变更请求一列跟上新建与状态变化） */
+  readonly prs: readonly Pick<PullRequest, 'id' | 'taskId' | 'status' | 'title'>[];
   /** 「新建变更请求」要的现场（`newRequestFacts()`）；还没有团队页、没有登录时为 null，行上都没有这个入口 */
   readonly newRequest: NewRequestFacts | null;
   /** 已登记分支的概览（`admin_branch_overview`） */
@@ -265,6 +265,19 @@ function transferEntries(task: Task, state: BranchRowState, facts: BranchListFac
 }
 
 /**
+ * 变更请求一列的那一条：概览（`admin_branch_overview`）给的是读取那一刻名下最近的一条（按写入顺序），团队页的变更请求是实时的、也按写入
+ * 顺序。概览读到之后才新建的（D-33：在分支页新建、回到分支页时概览还没重读）与概览里那条后来的状态都以团队页为准：概览里没有、或概览里
+ * 那条在团队页里时，取团队页里这条分支最新的一条；概览里那条已不在团队页的窗口里时照旧用概览的。
+ */
+function requestOf(taskId: string, facts: BranchListFacts): BranchRow['request'] {
+  const known = facts.overview.get(taskId)?.request ?? null;
+  const own = facts.prs.filter(pr => pr.taskId === taskId);
+  const latest = own.at(-1);
+  if (!latest || (known && !own.some(pr => pr.id === known.id))) return known;
+  return { id: latest.id, title: latest.title, status: latest.status };
+}
+
+/**
  * 「新建变更请求」入口（D-33）：只有「我的分支」里已推送的行（状态 `pushed`）才现算；审核中、已合并、已被接替与已归档的行没有，
  * 仅在此设备的分支与团队分支不经这里。没有团队页或没有登录（`facts.newRequest` 为 null）时没有。
  */
@@ -290,7 +303,7 @@ function registeredRow(task: Task, facts: BranchListFacts): BranchRow {
     ahead: overview?.ahead ?? null,
     behind: overview?.behind ?? null,
     pushedAt: overview?.pushedAt ?? null,
-    request: overview?.request ?? null,
+    request: requestOf(task.id, facts),
     unsubmitted,
     newRequest: newRequestEntry(task, state, facts),
     revision: task.stateRevision,
@@ -326,7 +339,7 @@ function teamRow(task: Task, facts: BranchListFacts): BranchRow {
     ahead: overview?.ahead ?? null,
     behind: overview?.behind ?? null,
     pushedAt: overview?.pushedAt ?? null,
-    request: overview?.request ?? null,
+    request: requestOf(task.id, facts),
     unsubmitted: facts.prs.some(pr => pr.taskId === task.id && pr.status === 'draft'),
     newRequest: null,
     revision: task.stateRevision,

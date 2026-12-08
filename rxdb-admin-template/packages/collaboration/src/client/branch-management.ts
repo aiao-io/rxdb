@@ -211,8 +211,13 @@ export class BranchManagement implements BranchesSource {
     const owned = [...controller.snapshot.tasks, ...this.#team].filter(
       (task, index, all) => !task.deletedAt && all.findIndex(other => other.id === task.id) === index
     );
-    // 分支头或主干头变了才重读：同一份团队页不重复发请求
-    const key = [controller.snapshot.head, ...owned.map(task => `${task.id}:${task.head}`)].join('|');
+    // 分支头、主干头或这些分支名下的变更请求（新建、状态变化，D-33）变了才重读：同一份团队页不重复发请求
+    const ids = new Set(owned.map(task => task.id));
+    const key = [
+      controller.snapshot.head,
+      ...owned.map(task => `${task.id}:${task.head}`),
+      ...controller.snapshot.prs.filter(pr => ids.has(pr.taskId)).map(pr => `${pr.id}:${pr.status}`)
+    ].join('|');
     if (key === this.#overviewFor) return;
     this.#overviewFor = key;
     this.#overview = await controller.reader.branchOverview(

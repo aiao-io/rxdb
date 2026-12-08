@@ -246,8 +246,11 @@ test(
     const title = page$(page).getByRole('heading', { level: 1, name: t('分支'), exact: true });
     const create = page$(page).getByTestId('branches-new');
     await expect(create).toHaveText(t('新建分支'));
-    const [titleBox, createBox] = await Promise.all([title.boundingBox(), create.boundingBox()]);
-    expect(createBox!.x).toBeGreaterThan(titleBox!.x + titleBox!.width);
+    // 页头随每次重绘换成新的元素（读到概览、实时更新都会重绘）：量的那一刻元素可能刚被换下（框为空），量不到就再量
+    await expect(async () => {
+      const [titleBox, createBox] = await Promise.all([title.boundingBox(), create.boundingBox()]);
+      expect(createBox!.x).toBeGreaterThan(titleBox!.x + titleBox!.width);
+    }).toPass({ timeout: 10_000 });
     // 页签与概览里的分区顺序
     const tab = (id: string) => page$(page).locator(`[data-testid="branches-tab"][data-tab="${id}"]`);
     const tabIds = page$(page)
