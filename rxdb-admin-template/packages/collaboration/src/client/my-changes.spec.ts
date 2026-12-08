@@ -672,6 +672,9 @@ describe('照 GitHub Desktop 的一页（2026-12-08）', () => {
     expect(sidebar.contains(q('my-changes-filter'))).toBe(true);
     expect(q('my-changes-count')?.textContent).toBe('3 项修改');
     expect(sidebar.contains(q('my-changes-footer'))).toBe(true);
+    // 列表不撑满左栏（收缩包裹、内部滚动）：提交没几条时推送框紧贴内容，多时封顶到底、列表内滚
+    expect(q('my-changes-sidebar-list')?.className).toContain('shrink');
+    expect(q('my-changes-sidebar-list')?.className).not.toContain('flex-1');
     expect(all('my-changes-row')[0].getAttribute('aria-selected')).toBe('true');
     expect(q('my-changes-detail')?.querySelectorAll('[data-testid="my-changes-field"]').length).toBeGreaterThan(0);
     expect(q('my-changes-action')?.textContent).toContain('推送到 调整报价');

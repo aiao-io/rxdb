@@ -175,7 +175,7 @@ export async function enterWorkbench(page: Page) {
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** 工作台分区与侧栏菜单项、地址段的对应（ADMIN-US-237 的路由清单）。 */
 const sections = {
-  // 分支面板在实体页上方（ADMIN-US-238）：打开「数据」组里的第一个实体页
+  // 分支面板在实体页上方（ADMIN-US-238）：打开实体组里的第一个实体页
   分支: { testid: 'space-entity-nav-link', segment: 'entities' },
   // 「我的修改」页（ADMIN-US-231）：侧栏顶层的入口
   我的修改: { testid: 'space-my-changes', segment: 'my-changes' },
@@ -278,14 +278,24 @@ export async function createTask(page: Page, name: string) {
   // 账号在这台设备上第一次建分支要先打开团队库，与新设备首次打开同一个等待上限
   await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: name }), firstOpenOnNewDevice);
 }
-/** 名称写明已合并或已关闭的变更请求在列表的「已关闭」里（D-33：列表缺省只列打开的，同 GitHub 的 is:open）。 */
-const closedName = (name: string | RegExp) => {
-  const text = typeof name === 'string' ? name : name.source;
-  return [t('已合并'), t('已关闭')].some(word => text.includes(` · ${word}`));
-};
 /**
- * 在变更请求列表（`/pulls`）里打开一条：标题链到 `/pull/:id`，可访问名称是「标题 · 状态」。已合并、已关闭的先切到「已关闭」；名称里没写
- * 状态、在「打开」里又找不到的也去「已关闭」里找。
+ * 名称里写的状态在列表的哪一边（D-33：列表缺省只列打开的，同 GitHub 的 is:open）：已合并、已关闭的在「已关闭」，待审核、未送审的在「打开」；
+ * 名称里没写状态时为 null。
+ */
+const listedState = (name: string | RegExp): 'open' | 'closed' | null => {
+  const text = typeof name === 'string' ? name : name.source;
+  const said = (words: string[]) => words.some(word => text.includes(` · ${t(word)}`));
+  if (said(['已合并', '已关闭'])) return 'closed';
+  return said(['待审核', '未送审']) ? 'open' : null;
+};
+/** 列表换到「打开」或「已关闭」：点表头的状态切换，等地址跟上。 */
+async function showListState(page: Page, state: 'open' | 'closed') {
+  await page.locator(`[data-testid="pulls-state"][data-state="${state}"]`).click();
+  await expect(page).toHaveURL(state === 'closed' ? /\/pulls\?state=closed$/ : /\/pulls$/);
+}
+/**
+ * 在变更请求列表（`/pulls`）里打开一条：标题链到 `/pull/:id`，可访问名称是「标题 · 状态」。名称写明已合并、已关闭的先切到「已关闭」；
+ * 写明待审核、未送审的留在「打开」，等它出现（刚经命令入口建的，列表经实时通道跟上要一会儿）；名称里没写状态的两边轮流找。
  */
 export async function openPr(page: Page, name: string | RegExp) {
   // 刚接受邀请或刚登录时首次载入还在进行，列表随进度重绘、点不到：先等进入工作台完成
@@ -294,10 +304,16 @@ export async function openPr(page: Page, name: string | RegExp) {
   const link = page.getByRole('link', { name, exact: true });
   // 「全部」一组读到之后状态切换才写条数
   await expect(page.locator('[data-testid="pulls-state"][data-state="open"]')).not.toHaveAttribute('data-count', '');
-  if (closedName(name) || !(await link.count())) {
-    await page.locator('[data-testid="pulls-state"][data-state="closed"]').click();
-    await expect(page).toHaveURL(/\/pulls\?state=closed$/);
-  }
+  const state = listedState(name);
+  if (state === 'closed') await showListState(page, 'closed');
+  if (state) await expect(link).toBeVisible({ timeout: 20_000 });
+  else
+    await expect(async () => {
+      if (await link.count()) return;
+      const shown = await page.locator('[data-testid="pulls-state"][aria-pressed="true"]').getAttribute('data-state');
+      await showListState(page, shown === 'closed' ? 'open' : 'closed');
+      await expect(link).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
   await link.click();
   await expect(page).toHaveURL(/\/pull\/[^/?]+(\?|$)/);
 }

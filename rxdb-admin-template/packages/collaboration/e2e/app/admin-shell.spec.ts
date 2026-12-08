@@ -20,7 +20,7 @@ import {
  * @remarks
  * 由 `apps/react-e2e/src/admin-shell.spec.ts` 移来（ADMIN-US-267 步骤一）：不再经模拟认证服务登录、不再跑本机库子树 `/local/…`，
  * 改以角色夹具里的编辑者经全局登录页登录、在站点根下的工作台上跑（{@link openApp}）。断言不变，只换地址与定位：宿主页 `/local/search`
- * 换成工作台的 `/search`，侧栏是工作台菜单（「数据」组、顶层的「概览」；搜索只在顶栏），偏好种子与顶栏部件的
+ * 换成工作台的 `/search`，侧栏是工作台菜单（实体组、顶层的「概览」；搜索只在顶栏），偏好种子与顶栏部件的
  * 初始化脚本都在登录之前登记。要录入记录的用例先经分支芯片新建一条只在本机的分支（有编辑权但停在主干上时实体页停用）。
  * 按 AC#9 删去的断言：品牌回到首页之后「首页没有页签、关闭快捷键之后仍停在首页」（首页下线，站点根落到概览，概览有自己的页签）。
  */
@@ -174,8 +174,8 @@ test.describe('后台外壳：偏好抽屉', () => {
 
     const headerMenu = page.getByTestId('admin-header-menu');
     await expect(headerMenu).toBeVisible();
-    // 工作台菜单里实体在「数据」组（本机库菜单叫「实体」）
-    await headerMenu.getByRole('button', { name: /数据/ }).hover();
+    // 工作台菜单里实体在实体组（本机库菜单叫「实体」）
+    await headerMenu.getByRole('button', { name: /资产/ }).hover();
     const link = headerMenu.getByRole('link', { name: '资产分类' });
     // 下拉要真的露在菜单条之外：命中测试落在链接上，而不是被 overflow 裁掉后点到下面的页签栏
     await expect

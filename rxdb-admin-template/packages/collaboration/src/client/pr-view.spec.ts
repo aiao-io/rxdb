@@ -2202,8 +2202,11 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
       'thread-thread',
       'approve'
     ]);
-    expect(items[0].textContent).toContain('u1@example.test 退回修改：名称不对');
-    expect(items[0].querySelector('[data-user-content]')!.textContent).toBe('名称不对');
+    // 照 GitHub 的时间线：一行写谁、做了什么与何时，理由另起一块（不与合并框里「退回修改：〈谁〉 — 〈理由〉」同一句）
+    expect(items[0].textContent).toContain('u1@example.test 退回修改');
+    expect(items[0].textContent).not.toContain('退回修改：');
+    expect(items[0].querySelector('[data-testid="pr-timeline-reason"]')!.textContent).toBe('名称不对');
+    expect(items[0].querySelector('[data-testid="pr-timeline-reason"]')!.hasAttribute('data-user-content')).toBe(true);
     expect(items[2].textContent).toContain('u1@example.test 批准了');
     value.view.filter = 'open';
     expect(all(value.draw(), 'pr-timeline-review')).toEqual([]);

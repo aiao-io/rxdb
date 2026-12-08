@@ -35,37 +35,60 @@ export interface SyncSlotOptions {
   readonly signal?: ShellLocationSignal;
   /** 导入主入口；缺省 `import('../index.js')`（单测替身） */
   readonly load?: () => Promise<SyncSlotModule>;
+  /** 外壳偏好「显示在线成员」的取值；不给时始终显示（在线人数挂件随它挂卸） */
+  readonly showPresence?: () => boolean;
+  /** 订阅偏好变化（在线人数挂件随偏好挂卸） */
+  readonly subscribePreferences?: (listener: () => void) => () => void;
 }
 
 /** 在导入回来的主入口上挂一个部件，返回它的卸载函数。 */
 type MountPart = (module: SyncSlotModule, host: HTMLElement, options: SyncSlotOptions) => () => void;
 
 /**
- * 挂载顶栏的同步组与右侧在线成员。
+ * 挂载顶栏的同步组与右侧在线成员。在线成员默认显示；外壳给了「显示在线成员」的偏好取值（`showPresence`）与订阅
+ * （`subscribePreferences`）时随它挂卸。
  *
  * @param host - 容器元素（外壳顶栏 `headerEnd`，账号菜单之前）
  * @param options - 翻译、语言订阅、移动端判定与导航
  * @returns 卸载函数
  */
 export function mountSyncSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
-  return lazySlot(host, options, (module, target, { translate, subscribeLanguage, mobile, navigate }) => {
-    const workbench = module.defaultSyncWorkbench();
-    const sync = document.createElement('div');
-    const presence = document.createElement('div');
-    sync.className = presence.className = 'contents';
-    target.append(sync, presence);
-    const disposeSync = module.mountSyncGroup(sync, { workbench, translate, subscribeLanguage, mobile, navigate });
-    const disposePresence = module.mountPresence(presence, {
-      controller: workbench.controller(),
-      translate,
-      subscribeLanguage,
-      mobile
-    });
-    return () => {
-      disposePresence();
-      disposeSync();
-    };
-  });
+  return lazySlot(
+    host,
+    options,
+    (module, target, { translate, subscribeLanguage, mobile, navigate, showPresence, subscribePreferences }) => {
+      const workbench = module.defaultSyncWorkbench();
+      const sync = document.createElement('div');
+      const presence = document.createElement('div');
+      sync.className = presence.className = 'contents';
+      target.append(sync, presence);
+      const disposeSync = module.mountSyncGroup(sync, { workbench, translate, subscribeLanguage, mobile, navigate });
+      // 在线人数随外壳偏好「显示在线成员」挂卸：关闭时不挂，偏好变化经订阅即时跟上
+      let disposePresence: (() => void) | undefined;
+      const renderPresence = (): void => {
+        const shown = showPresence?.() ?? true;
+        if (shown === (disposePresence !== undefined)) return;
+        if (shown) {
+          disposePresence = module.mountPresence(presence, {
+            controller: workbench.controller(),
+            translate,
+            subscribeLanguage,
+            mobile
+          });
+        } else {
+          disposePresence?.();
+          disposePresence = undefined;
+        }
+      };
+      const unsubscribePreferences = subscribePreferences?.(renderPresence);
+      renderPresence();
+      return () => {
+        unsubscribePreferences?.();
+        disposePresence?.();
+        disposeSync();
+      };
+    }
+  );
 }
 
 /**

@@ -152,45 +152,66 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
   describe('侧栏', () => {
     it('侧栏主菜单不含设置组与搜索；完整菜单（页签标题与命令面板用）按授权带设置组', async () => {
       await mountAt('/entities/assets/Asset');
-      // 完整菜单里顶层的「我的修改」（ADMIN-US-231）在「数据」组之后
+      // 概览与「我的修改」排最前，其后是实体组与「协作」组
       expect(groups()).toEqual([
-        'space-data',
         'space-dashboard',
-        'space-search',
         'space-my-changes',
+        'space-search',
+        'space-assets',
+        'space-planning',
         'space-collaboration'
       ]);
       expect(routes().every(route => !route.startsWith('/local'))).toBe(true);
       expect(routes()).toContain('/pulls');
       // 侧栏的导航菜单不含设置组与搜索页，两者只在完整菜单里
-      expect(navigationGroups()).toEqual(['space-data', 'space-dashboard', 'space-my-changes', 'space-collaboration']);
+      expect(navigationGroups()).toEqual([
+        'space-dashboard',
+        'space-my-changes',
+        'space-assets',
+        'space-planning',
+        'space-collaboration'
+      ]);
       expect(navigationRoutes()).not.toContain('/search');
       expect(navigationRoutes()).toContain('/pulls');
 
       enterWorkbench(['read', 'edit', 'manage']);
       await nextTick();
       expect(groups()).toEqual([
-        'space-data',
         'space-dashboard',
-        'space-search',
         'space-my-changes',
+        'space-search',
+        'space-assets',
+        'space-planning',
         'space-collaboration',
         'space-settings'
       ]);
       expect(routes()).toContain('/members');
-      expect(navigationGroups()).toEqual(['space-data', 'space-dashboard', 'space-my-changes', 'space-collaboration']);
+      expect(navigationGroups()).toEqual([
+        'space-dashboard',
+        'space-my-changes',
+        'space-assets',
+        'space-planning',
+        'space-collaboration'
+      ]);
       expect(navigationRoutes()).not.toContain('/members');
 
       enterWorkbench(['read']);
       await nextTick();
       expect(groups()).toEqual([
-        'space-data',
         'space-dashboard',
-        'space-search',
         'space-my-changes',
+        'space-search',
+        'space-assets',
+        'space-planning',
         'space-collaboration'
       ]);
-      expect(navigationGroups()).toEqual(['space-data', 'space-dashboard', 'space-my-changes', 'space-collaboration']);
+      expect(navigationGroups()).toEqual([
+        'space-dashboard',
+        'space-my-changes',
+        'space-assets',
+        'space-planning',
+        'space-collaboration'
+      ]);
     });
 
     it('设置按钮切到子菜单，返回按钮回到主菜单，偏好入口保留在顶栏', async () => {
@@ -219,7 +240,13 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
 
       (container.querySelector('[data-testid="workbench-settings-back"]') as HTMLButtonElement).click();
       await nextTick();
-      expect(navigationGroups()).toEqual(['space-data', 'space-dashboard', 'space-my-changes', 'space-collaboration']);
+      expect(navigationGroups()).toEqual([
+        'space-dashboard',
+        'space-my-changes',
+        'space-assets',
+        'space-planning',
+        'space-collaboration'
+      ]);
       expect(layout()?.dataset['slots']).not.toContain('sidebar-start');
       expect(container.querySelector('[data-testid="workbench-settings-back"]')).toBeNull();
       expect(container.querySelector('[data-testid="workbench-settings"]')).not.toBeNull();

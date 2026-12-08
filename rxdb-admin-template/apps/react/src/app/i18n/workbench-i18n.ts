@@ -38,7 +38,10 @@ const extensionMessages: MessageCatalog[] = [
     messages: {
       'workbench.search.label': '全文搜索每页条数',
       'workbench.search.hint': '搜索页每次加载的结果数，修改后立即生效',
-      'workbench.search.section': '全文搜索'
+      'workbench.search.section': '全文搜索',
+      'workbench.presence.label': '显示在线成员',
+      'workbench.presence.hint': '顶栏同步按钮旁显示在线成员与人数，关闭后不显示',
+      'workbench.presence.section': '顶栏'
     }
   },
   {
@@ -47,7 +50,10 @@ const extensionMessages: MessageCatalog[] = [
     messages: {
       'workbench.search.label': 'Results per page',
       'workbench.search.hint': 'Number of results loaded at a time. Changes apply immediately.',
-      'workbench.search.section': 'Full-text search'
+      'workbench.search.section': 'Full-text search',
+      'workbench.presence.label': 'Show online members',
+      'workbench.presence.hint': 'Show online members and the count next to the sync button in the header.',
+      'workbench.presence.section': 'Header'
     }
   }
 ];

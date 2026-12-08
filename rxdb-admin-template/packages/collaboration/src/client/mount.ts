@@ -238,7 +238,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const formDrafts = new FormDrafts(host);
   host.addEventListener('input', formDrafts.remember);
   host.addEventListener('change', formDrafts.remember);
-  const frame = element('div', '', 'mx-auto flex w-full max-w-[96rem] flex-col gap-4 px-4 pb-6 md:px-6');
+  const frame = element(
+    'div',
+    '',
+    'mx-auto flex w-full max-w-[var(--admin-content-max-width)] flex-col gap-4 px-4 pb-6 md:px-6'
+  );
   const top = element('div');
   const alerts = element('div', '', 'flex flex-col gap-3 empty:hidden');
   const body = element('div');
@@ -814,7 +818,10 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (!sameChildren(mainTop, layout.main)) mainTop.replaceChildren(...layout.main);
     // 实体页上方没有要说明的事（D-28）：整块不占位
     frame.hidden = !!layout.context && !layout.main.length && !alerts.childElementCount;
-    frame.classList.toggle('max-w-[96rem]', !branchChanges || !layout.main.includes(branchChanges.node));
+    frame.classList.toggle(
+      'max-w-[var(--admin-content-max-width)]',
+      !branchChanges || !layout.main.includes(branchChanges.node)
+    );
     const filled = !!myChanges && layout.main.includes(myChanges.node) && !options.mobile?.value;
     if (myChanges && !layout.main.includes(myChanges.node)) dropMyChanges();
     if (branches && !layout.main.includes(branches.node)) dropBranches();

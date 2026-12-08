@@ -109,7 +109,7 @@ function AppLayout() {
       statusBarStart={<SyncSlot part='branch' />}
       statusBarEnd={<SyncSlot part='status' />}
       renderMenuExtra={node => {
-        // 工作台菜单（ADMIN-US-231）：「我的修改」入口与「数据」组各实体上的未推送条数；「用量与配额」入口上的接近上限标记（ADMIN-US-248）
+        // 工作台菜单（ADMIN-US-231）：「我的修改」入口与实体组各实体上的未推送条数；「用量与配额」入口上的接近上限标记（ADMIN-US-248）
         const pushable = pushableBadgeOf(node.id);
         return pushable ? <PushableBadge entity={pushable.entity} usage={pushable.usage} /> : null;
       }}

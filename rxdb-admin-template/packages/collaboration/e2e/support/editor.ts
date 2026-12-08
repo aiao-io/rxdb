@@ -24,7 +24,7 @@ export async function showMainMenu(page: Page): Promise<void> {
   if (await back.count()) await back.click();
 }
 /**
- * 经侧栏工作台菜单的「数据」组打开某个实体的实体页（菜单名是实体元数据的显示名，写中文原文、按项目语言经 entityName 取显示名，不能用 t：同一个中文词在别处另有英文单数写法），等列表出现。
+ * 经侧栏工作台菜单的实体组打开某个实体的实体页（菜单名是实体元数据的显示名，写中文原文、按项目语言经 entityName 取显示名，不能用 t：同一个中文词在别处另有英文单数写法），等列表出现。
  */
 export async function entityTab(page: Page, label: string) {
   await showMainMenu(page);

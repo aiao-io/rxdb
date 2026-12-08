@@ -100,7 +100,7 @@ import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell'
       >
         <svg [lucideIcon]="Database" [size]="16" aria-hidden="true" brandIcon></svg>
         <ng-template #menuExtra let-node>
-          <!-- 工作台菜单（ADMIN-US-231）：「我的修改」入口与「数据」组各实体上的未推送条数；「用量与配额」入口上的接近上限标记（ADMIN-US-248） -->
+          <!-- 工作台菜单（ADMIN-US-231）：「我的修改」入口与实体组各实体上的未推送条数；「用量与配额」入口上的接近上限标记（ADMIN-US-248） -->
           @if (pushableBadgeOf(node.id); as badge) {
             <app-pushable-badge [entity]="badge.entity" [usage]="badge.usage" />
           }

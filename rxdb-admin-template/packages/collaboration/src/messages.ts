@@ -2396,10 +2396,7 @@ export const collaborationEnglish: Record<string, string> = {
   '订阅之后，这条变更请求的动态会通知你': 'Subscribe to be notified of activity on this change request',
   '{v0} 位参与者': '{v0} participants',
   '{v0} 批准了': '{v0} approved',
-  '{v0} 批准了：{v2}': '{v0} approved: {v2}',
-  '{v0} 退回修改：{v2}': '{v0} sent it back: {v2}',
-  '{v0} 撤销了 {v1} 的阻塞意见': "{v0} dismissed {v1}'s blocking review",
-  '{v0} 撤销了 {v1} 的阻塞意见：{v2}': "{v0} dismissed {v1}'s blocking review: {v2}"
+  '{v0} 撤销了 {v1} 的阻塞意见': "{v0} dismissed {v1}'s blocking review"
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

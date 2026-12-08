@@ -36,8 +36,8 @@ function menuIds(menu: readonly SpaceMenuLike[]): string[] {
 }
 
 /**
- * 参照：与三端同构的工作台菜单（「数据」组、顶层的「我的修改」、「协作」组与「设置」组，各项取路由清单里已交付的段），经同一个过滤函数
- * 按授权与声明过滤之后的标识集合。
+ * 参照：与三端同构的工作台菜单（顶层的概览、搜索与「我的修改」，按命名空间分的实体组「资产管理」「项目管理」，「协作」组与「设置」组，
+ * 各项取路由清单里已交付的段），经同一个过滤函数按授权与声明过滤之后的标识集合。
  *
  * @param grants - 授权
  * @param declarations - 所需权限的声明（默认模板没有）
@@ -50,8 +50,10 @@ export function expectedSpaceMenuIds(
   const items = (group: SpaceMenuGroup) =>
     deliveredSpaceRoutes.flatMap(route => (route.menu?.group === group ? [{ id: route.menu.key }] : []));
   const reference: SpaceMenuLike[] = [
-    { id: 'space-data', children: [{ id: `${spaceEntityMenuPrefix}contract/Entity` }] },
     ...items('top'),
+    // 实体菜单按命名空间分成两组（资产管理 / 项目管理）：实体项来自应用的实体清单，这里放占位实体（比对时实体项会被去掉，只看分组标识）
+    { id: 'space-assets', children: [{ id: `${spaceEntityMenuPrefix}contract/Asset` }] },
+    { id: 'space-planning', children: [{ id: `${spaceEntityMenuPrefix}contract/Plan` }] },
     ...(['collaboration', 'settings'] as const).map(group => ({ id: `space-${group}`, children: items(group) }))
   ];
   return menuIds(filterSpaceMenu(reference, grants, declarations));

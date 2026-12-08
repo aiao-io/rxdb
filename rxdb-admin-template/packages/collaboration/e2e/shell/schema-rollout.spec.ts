@@ -28,13 +28,13 @@ import {
   pullBranch,
   pushBranch,
   rows,
+  runSyncCheck,
   scope,
   secondTab,
   spaceSnapshot,
   state,
   syncAction,
   syncGroup,
-  runSyncCheck,
   t,
   whileOffline
 } from '../support/index.js';
@@ -50,7 +50,7 @@ import {
  */
 
 const badge = (page: Page) => syncGroup(page).getByTestId('sync-pushable-count');
-/** 侧栏「数据」组里指向某个实体页的菜单项（按地址找：英文界面里实体的显示名与协作词条的写法不同）。 */
+/** 侧栏实体组里指向某个实体页的菜单项（按地址找：英文界面里实体的显示名与协作词条的写法不同）。 */
 const entityLink = (page: Page, path: string) =>
   page.locator(`[data-testid="space-entity-nav-link"][href$="/entities/${path}"]`);
 
@@ -121,7 +121,7 @@ test(
     const fixture = await roleFixture(page.request, 0, 'none');
     await login(page, fixture.accounts.admin);
     await enterWorkbench(page);
-    // 侧栏的「数据」组就是注册清单：资产三个与 planning 两个，没有只在本机的实体
+    // 侧栏的实体组就是注册清单：资产三个与 planning 两个，没有只在本机的实体
     await expect(page.getByTestId('space-entity-nav-link')).toHaveCount(5);
     await expect(entityLink(page, 'planning/Project')).toHaveCount(1);
     await expect(entityLink(page, 'planning/Milestone')).toHaveCount(1);

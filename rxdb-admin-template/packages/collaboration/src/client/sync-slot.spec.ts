@@ -23,7 +23,7 @@ const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 beforeEach(() => vi.stubGlobal('document', new Window().document));
 afterEach(() => vi.unstubAllGlobals());
 
-function setup(mount: typeof mountSyncSlot = mountSyncSlot) {
+function setup(mount: typeof mountSyncSlot = mountSyncSlot, extra: Parameters<typeof mountSyncSlot>[1] = {}) {
   const signal = new ShellLocationSignal();
   const unmountGroup = vi.fn();
   const unmountChip = vi.fn();
@@ -42,7 +42,7 @@ function setup(mount: typeof mountSyncSlot = mountSyncSlot) {
   const load = vi.fn(async () => module);
   const host = document.createElement('div') as unknown as HTMLElement;
   const navigate = vi.fn();
-  const dispose = mount(host, { signal, load, navigate });
+  const dispose = mount(host, { signal, load, navigate, ...extra });
   return {
     signal,
     module,
@@ -85,6 +85,31 @@ describe('同步部件的槽位（ADMIN-US-227；ADMIN-US-249 候选阶段 D：�
     expect(unmountGroup).toHaveBeenCalledOnce();
     expect(unmountPresence).toHaveBeenCalledOnce();
     expect(host.children).toHaveLength(0);
+  });
+
+  it('偏好关闭「显示在线成员」时不挂在线的挂件；偏好变化随订阅挂卸', async () => {
+    let shown = false;
+    const listeners = new Set<() => void>();
+    const { signal, module, unmountPresence, dispose } = setup(mountSyncSlot, {
+      showPresence: () => shown,
+      subscribePreferences: listener => {
+        listeners.add(listener);
+        return () => void listeners.delete(listener);
+      }
+    });
+    signal.set(space);
+    await flush();
+    expect(module.mountPresence).not.toHaveBeenCalled();
+    shown = true;
+    for (const listener of [...listeners]) listener();
+    expect(module.mountPresence).toHaveBeenCalledOnce();
+    shown = false;
+    for (const listener of [...listeners]) listener();
+    expect(unmountPresence).toHaveBeenCalledOnce();
+    shown = true;
+    for (const listener of [...listeners]) listener();
+    expect(module.mountPresence).toHaveBeenCalledTimes(2);
+    dispose();
   });
 
   it('状态栏左侧槽位挂分支芯片，右侧槽位挂状态标识与上次检查时间；同样只在工作台里', async () => {

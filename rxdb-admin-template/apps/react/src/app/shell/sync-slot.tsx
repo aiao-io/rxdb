@@ -5,7 +5,7 @@ import {
   mountSyncSlot
 } from '@rxdb-admin-template/collaboration/auth';
 import { useEffect, useRef } from 'react';
-import { workbenchShell } from './workbench-shell';
+import { SHOW_PRESENCE_KEY, workbenchShell } from './workbench-shell';
 
 /**
  * 各槽位挂什么：顶栏的同步组、底部状态栏左侧的分支芯片、右侧的状态标识与上次检查时间，以及顶栏的通知铃铛（ADMIN-US-265，同步组之后、
@@ -39,7 +39,10 @@ export function SyncSlot({ part = 'header' }: SyncSlotProps) {
         return () => sub.unsubscribe();
       },
       mobile: workbenchShell.isMobile,
-      navigate: path => workbenchShell.navigate(path)
+      navigate: path => workbenchShell.navigate(path),
+      // 在线人数随偏好「显示在线成员」挂卸
+      showPresence: () => workbenchShell.preferences.value.extension[SHOW_PRESENCE_KEY] !== false,
+      subscribePreferences: listener => workbenchShell.preferences.subscribe(listener)
     });
   }, [part]);
   return <span ref={host} className='contents' />;

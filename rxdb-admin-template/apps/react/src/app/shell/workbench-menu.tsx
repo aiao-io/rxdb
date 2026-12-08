@@ -50,7 +50,7 @@ const ENTITY_ICONS: Record<string, JSX.Element> = {
   Milestone: <Flag size={16} />
 };
 
-/** 工作台「数据」组实体菜单项 id 的前缀（ADMIN-US-238）：协作包的同一个常量（所需权限声明按它找到实体）。 */
+/** 工作台实体组菜单项 id 的前缀（ADMIN-US-238）：协作包的同一个常量（所需权限声明按它找到实体）。 */
 export const SPACE_ENTITY_MENU_PREFIX = spaceEntityMenuPrefix;
 
 /** 「我的修改」入口的菜单项 id：路由清单里的菜单键。 */
@@ -60,7 +60,7 @@ const MY_CHANGES_MENU_ID = spaceRoutes.find(route => route.section === 'my-chang
 const USAGE_MENU_ID = spaceRoutes.find(route => route.section === 'usage')?.menu?.key;
 
 /**
- * 工作台菜单项上挂哪个徽标：「我的修改」入口挂 ↑N，「数据」组的实体挂该实体的未推送数（ADMIN-US-231），「用量与配额」入口挂接近上限的
+ * 工作台菜单项上挂哪个徽标：「我的修改」入口挂 ↑N，实体组的实体挂该实体的未推送数（ADMIN-US-231），「用量与配额」入口挂接近上限的
  * 文字标记（ADMIN-US-248 AC#4），其余不挂。
  * @param id - 菜单项 id。
  * @returns 徽标的目标（实体为 `命名空间/实体名`，「我的修改」入口不带实体，「用量与配额」入口为 `usage`）；不挂时为 `undefined`。
@@ -89,11 +89,21 @@ const SPACE_ICONS: Record<string, JSX.Element> = {
   download: <Download size={16} />
 };
 
+/** 工作台实体按命名空间分的菜单组（资产管理 / 项目管理）：组内是该命名空间注册的实体，各一个工作台的实体页地址。 */
+const ENTITY_GROUPS: readonly {
+  readonly id: string;
+  readonly namespace: string;
+  readonly labelKey: keyof typeof domainZhMessages;
+}[] = [
+  { id: 'space-assets', namespace: 'assets', labelKey: 'nav.assets' },
+  { id: 'space-planning', namespace: 'planning', labelKey: 'nav.planning' }
+];
+
 /**
- * 工作台的侧栏（ADMIN-US-237，D-25 改写）：「数据」组是工作台库里的实体（ADMIN-US-238），其后按协作包的路由清单生成——
- * 只收录页面已交付的段，顶层的项（概览、搜索与我的修改，ADMIN-US-247、ADMIN-US-231）直接列出，其余按「协作」「设置」分组，菜单项的标识与顺序和清单相同；登记进工作台的
- * 自定义页面（`space-pages.ts`）接在各自的分组末尾。交给外壳之前经协作包的同一个过滤函数按功能权限表与所需权限的声明去掉无权的项，
- * 空分组一并去掉（ADMIN-US-242）：没有 manage 的成员「设置」组整组不出现，命令面板读的是同一份菜单。
+ * 工作台的侧栏（ADMIN-US-237，D-25 改写）：顶层按路由清单生成——概览（ADMIN-US-247）与「我的修改」（ADMIN-US-231）排最前，
+ * 其后是工作台库里按命名空间分组的实体组「资产管理」「项目管理」（ADMIN-US-238），再后按协作包的路由清单生成「协作」「设置」分组，
+ * 菜单项的标识与顺序和清单相同；登记进工作台的自定义页面（`space-pages.ts`）接在各自的分组末尾。交给外壳之前经协作包的同一个过滤函数
+ * 按功能权限表与所需权限的声明去掉无权的项，空分组一并去掉（ADMIN-US-242）：没有 manage 的成员「设置」组整组不出现，命令面板读的是同一份菜单。
  * @param grants - 我在工作台的授权（位置信号里的授权快照，`locationGrants()`）。
  * @param translate - 当前应用的翻译函数（协作词条以 `collaboration.` 为前缀）。
  * @returns 菜单树。
@@ -132,21 +142,23 @@ export function buildSpaceMenu(grants: SpaceGrants, translate?: I18n['t']): Menu
         [{ id: `space-${group}`, label: label(spaceMenuGroupLabels[group]), expanded: true, children }]
       : [];
   });
-  const menu: MenuNode<ReactNode>[] = [
-    // 「数据」组（ADMIN-US-238）：工作台库里注册的实体，各一个工作台的实体页地址；徽标是该实体在当前分支上的未推送条数（ADMIN-US-231）
-    {
-      id: 'space-data',
-      label: domain('nav.data'),
-      expanded: true,
-      children: visibleEntityEntries(ENTITIES).map(entry => ({
+  // 实体组（ADMIN-US-238）：命名空间里注册的实体，各一个工作台的实体页地址；徽标是该实体在当前分支上的未推送条数（ADMIN-US-231）
+  const entityGroups = ENTITY_GROUPS.flatMap((group): MenuNode<ReactNode>[] => {
+    const children = visibleEntityEntries(ENTITIES)
+      .filter(entry => entry.namespace === group.namespace)
+      .map(entry => ({
         id: `${SPACE_ENTITY_MENU_PREFIX}${entry.namespace}/${entry.name}`,
         label: entityDisplayName(entry, translate),
         icon: ENTITY_ICONS[entry.name] ?? <Boxes size={16} />,
         route: workbenchPath(`entities/${entry.namespace}/${entry.name}`),
         testId: 'space-entity-nav-link'
-      }))
-    },
+      }));
+    return children.length ? [{ id: group.id, label: domain(group.labelKey), expanded: true, children }] : [];
+  });
+  const menu: MenuNode<ReactNode>[] = [
+    // 概览与「我的修改」排最前，其后是实体组，再后是「协作」「设置」分组
     ...items('top'),
+    ...entityGroups,
     ...groups
   ];
   // 交给外壳之前按功能权限表与所需权限的声明过滤（ADMIN-US-242）：三端同一个函数，空分组一并去掉
@@ -162,9 +174,6 @@ export function buildSpaceMenu(grants: SpaceGrants, translate?: I18n['t']): Menu
 export function useSpaceMenu(location: ShellLocation): MenuNode<ReactNode>[] {
   const { t, locale } = useI18n();
   // 记忆的结果带上建它时的语言：语言是记忆键的一部分
-  const built = useMemo(
-    () => ({ locale, menu: buildSpaceMenu(locationGrants(location), t) }),
-    [location, t, locale]
-  );
+  const built = useMemo(() => ({ locale, menu: buildSpaceMenu(locationGrants(location), t) }), [location, t, locale]);
   return built.menu;
 }

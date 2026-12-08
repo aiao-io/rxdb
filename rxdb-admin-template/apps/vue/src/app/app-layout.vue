@@ -113,10 +113,9 @@ onUnmounted(stopFollow);
         <component
           :is="settingsButton"
           v-if="!settingsOpen"
-        />
-      </div></template
-    >
-    <!-- 工作台菜单（ADMIN-US-231）：「我的修改」入口与「数据」组各实体上的未推送条数 -->
+        /> </div
+    ></template>
+    <!-- 工作台菜单（ADMIN-US-231）：「我的修改」入口与实体组各实体上的未推送条数 -->
     <template #menu-extra="{ node }"
       ><PushableBadge
         v-if="pushableBadgeOf(node.id)"

@@ -311,7 +311,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   root.dataset['testid'] = 'my-changes';
   const top = element('div', '', 'flex min-w-0 flex-col');
   const sidebarTop = element('div', '', 'flex min-w-0 shrink-0 flex-col');
-  const sidebarList = element('div', '', 'min-h-0 min-w-0 flex-1 overflow-y-auto');
+  // 列表收缩包裹（不撑满左栏）：提交没几条时高度跟随真实条数、推送框紧贴内容；多时收缩到可用空间、内部滚动，推送框仍贴底
+  const sidebarList = element('div', '', 'min-h-0 min-w-0 shrink overflow-y-auto');
   sidebarList.dataset['testid'] = 'my-changes-sidebar-list';
   const sidebar = element('aside', '', 'relative flex min-h-0 min-w-0 flex-col bg-base-100');
   sidebar.dataset['testid'] = 'my-changes-sidebar';

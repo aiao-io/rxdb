@@ -28,6 +28,9 @@ export const HIDDEN_WIDGETS: readonly WidgetKey[] = ['language', 'timezone', 'th
 export const SEARCH_PAGE_SIZE_KEY = 'searchPageSize';
 export const DEFAULT_SEARCH_PAGE_SIZE = 20;
 
+/** 顶栏「显示在线成员」开关的偏好键：作为「拓展」偏好注册，协作包的同步槽位按它挂卸在线人数挂件。 */
+export const SHOW_PRESENCE_KEY = 'showPresence';
+
 /** 将持久化偏好归一化为搜索插件可接受的整数范围。 */
 export function normalizeSearchPageSize(value: unknown): number {
   const candidate =
@@ -49,6 +52,15 @@ const EXTENSIONS: readonly PreferenceExtension[] = [
     min: 5,
     max: 50,
     step: 5
+  },
+  {
+    key: SHOW_PRESENCE_KEY,
+    type: 'switch',
+    labelKey: 'workbench.presence.label',
+    hintKey: 'workbench.presence.hint',
+    section: 'header',
+    sectionKey: 'workbench.presence.section',
+    defaultValue: true
   }
 ];
 

@@ -120,7 +120,7 @@ export interface SpaceRoute {
 
 /** 工作台路由清单，按侧栏顺序；`/` 不是清单里的段，落到概览（{@link workbenchHome}，ADMIN-US-247 AC#10）。 */
 export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
-  // 实体页（ADMIN-US-238）：菜单项由应用按工作台库里的实体生成（侧栏的「数据」组），这里不带菜单项
+  // 实体页（ADMIN-US-238）：菜单项由应用按工作台库里的实体生成（侧栏的实体组），这里不带菜单项
   { path: 'entities', section: 'entities', menu: null, feature: 'browse', page: true },
   { path: 'entities/:namespace/:name', section: 'entities', menu: null, feature: 'browse', page: true },
   {
@@ -132,19 +132,19 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
     page: true
   },
   {
-    // ADMIN-US-247：工作台的搜索页，范围是当前分支
-    path: 'search',
-    section: 'search',
-    menu: { key: 'space-search', label: '搜索', icon: 'search', group: 'top' },
-    feature: 'browse',
-    page: true
-  },
-  {
     path: 'my-changes',
     section: 'my-changes',
     menu: { key: 'space-my-changes', label: '我的修改', icon: 'file-diff', group: 'top' },
     feature: 'browse',
     // ADMIN-US-231：页面已交付
+    page: true
+  },
+  {
+    // ADMIN-US-247：工作台的搜索页，范围是当前分支；概览与「我的修改」之后、各分组之前
+    path: 'search',
+    section: 'search',
+    menu: { key: 'space-search', label: '搜索', icon: 'search', group: 'top' },
+    feature: 'browse',
     page: true
   },
   {
@@ -438,7 +438,7 @@ export interface WorkbenchPageEntry {
   readonly menu: { readonly key: string; readonly label: string; readonly group: Exclude<SpaceMenuGroup, 'top'> };
 }
 
-/** 工作台侧栏「数据」组里实体菜单项标识的前缀（ADMIN-US-238）：其后是 `<命名空间>/<实体名>`，即所需权限声明的键。 */
+/** 工作台侧栏实体组里实体菜单项标识的前缀（ADMIN-US-238）：其后是 `<命名空间>/<实体名>`，即所需权限声明的键。 */
 export const spaceEntityMenuPrefix = 'space-entity:';
 
 /** 菜单树的结构部分：三端的 `MenuNode` 都满足它。 */

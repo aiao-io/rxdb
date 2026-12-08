@@ -218,9 +218,9 @@ test(
     await enterWorkbench(yi.page);
     const reviewerPending = await pullableOf(yi.page);
     await land(bing, yi, fixture, '丙的调价', {}, category(randomUUID(), '丙的分类'));
-    // 停在页面上的丙不刷新即看到预览待刷新（列表与页面），合并入口停用并写明原因；停留期间不自动重算，给出「刷新合并预览」
+    // 停在页面上的丙不刷新即看到预览待刷新，合并入口停用并写明原因；停留期间不自动重算，给出「刷新合并预览」。D-33 起详情页上
+    // 没有列表：列表上的标记在下面只读成员打开之前的列表页上看
     await expect(staleMarker(bing.page, request.id, 'page')).toHaveText(t('预览待刷新'), { timeout: 20_000 });
-    await expect(staleMarker(bing.page, request.id, 'list')).toHaveText(t('预览待刷新'));
     await expect(bing.page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
     await expect(bing.page.getByTestId('pr-merge-reason')).toHaveText(t('合并预览待刷新，刷新之后才能批准与合并'));
     await expect(bing.page.getByTestId('preview-refresh')).toBeVisible();
@@ -230,7 +230,10 @@ test(
     const lateMerge = await api(bing.page, space, merging(request));
     expect([lateMerge.status, lateMerge.body['error']]).toEqual([409, 'stale']);
     expect((await previewsOf(page, fixture, request.id)).current).toBe(request.candidateId);
-    // 只读成员打开：不触发重算，写明等待分支所有者、审核者或有合并权的成员打开
+    // 只读成员先看列表：这一条标出预览待刷新；打开不触发重算，写明等待分支所有者、审核者或有合并权的成员打开
+    await enterWorkbench(viewerSide.page);
+    await openView(viewerSide.page, '变更请求');
+    await expect(staleMarker(viewerSide.page, request.id, 'list')).toHaveText(t('预览待刷新'), { timeout: 20_000 });
     await openPr(viewerSide.page, reviewing(request.title));
     await expect(staleMarker(viewerSide.page, request.id, 'page')).toBeVisible();
     await expect(refreshNote(viewerSide.page)).toHaveText(

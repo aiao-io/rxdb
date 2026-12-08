@@ -19,7 +19,7 @@ import { buildSpaceMenu, pushableBadgeOf, useSpaceMenu } from './workbench-menu'
 const grants = (...held: Permission[]) => ({ status: 'known' as const, permissions: ['read', ...held] });
 
 describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没有本机数据的菜单，ADMIN-US-267）', () => {
-  it('「数据」组的实体中英文切换只改变显示名，保持菜单身份与路由；每个实体都带图标，planning 夹具有自己的图标', async () => {
+  it('「资产管理」「项目管理」两组的实体中英文切换只改变显示名，保持菜单身份与路由；每个实体都带图标，planning 夹具有自己的图标', async () => {
     const runtime = new I18n({
       locale: 'en',
       catalogs: [
@@ -30,23 +30,28 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
       ],
       namespace: 'workbench'
     });
-    const data = (translate?: I18n['t']) =>
-      buildSpaceMenu(grants(), translate).find(group => group.id === 'space-data');
-    const english = data(runtime.t)!;
-    expect(english.children?.map(entry => entry.label)).toEqual([
+    const group = (id: string, translate?: I18n['t']) =>
+      buildSpaceMenu(grants(), translate).find(node => node.id === id);
+    const englishAssets = group('space-assets', runtime.t)!;
+    const englishPlanning = group('space-planning', runtime.t)!;
+    expect(englishAssets.children?.map(entry => entry.label)).toEqual([
       'Assets',
       'Asset categories',
-      'Maintenance records',
-      'Milestones',
-      'Projects'
+      'Maintenance records'
     ]);
+    expect(englishPlanning.children?.map(entry => entry.label)).toEqual(['Milestones', 'Projects']);
     await runtime.setLocale('zh-Hans');
-    const chinese = data(runtime.t)!;
-    expect(chinese.children?.map(entry => entry.label)).toEqual(['资产', '资产分类', '维护记录', '里程碑', '项目']);
-    expect(chinese.children?.map(({ id, route }) => ({ id, route }))).toEqual(
-      english.children?.map(({ id, route }) => ({ id, route }))
+    const chineseAssets = group('space-assets', runtime.t)!;
+    const chinesePlanning = group('space-planning', runtime.t)!;
+    expect(chineseAssets.children?.map(entry => entry.label)).toEqual(['资产', '资产分类', '维护记录']);
+    expect(chinesePlanning.children?.map(entry => entry.label)).toEqual(['里程碑', '项目']);
+    expect(chineseAssets.children?.map(({ id, route }) => ({ id, route }))).toEqual(
+      englishAssets.children?.map(({ id, route }) => ({ id, route }))
     );
-    const items = english.children ?? [];
+    expect(chinesePlanning.children?.map(({ id, route }) => ({ id, route }))).toEqual(
+      englishPlanning.children?.map(({ id, route }) => ({ id, route }))
+    );
+    const items = [...(englishAssets.children ?? []), ...(englishPlanning.children ?? [])];
     expect(items.every(item => item.route?.startsWith('/entities/'))).toBe(true);
     expect(items.filter(item => item.icon === undefined).map(item => item.id)).toEqual([]);
     expect(items.find(item => item.id === 'space-entity:planning/Project')?.icon).toMatchObject({ type: FolderKanban });
@@ -54,29 +59,37 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
     runtime.destroy();
   });
 
-  it('工作台菜单：「数据」组是工作台库里的实体，其后按路由清单的已交付段生成、标识与顺序和清单相同，分「协作」「设置」两组；设置组只对持有 manage 的成员出现（ADMIN-US-237、ADMIN-US-238）', () => {
+  it('工作台菜单：概览与「我的修改」排最前，其后是按命名空间分的实体组，再后按路由清单的已交付段生成、标识与顺序和清单相同，分「协作」「设置」两组；设置组只对持有 manage 的成员出现（ADMIN-US-237、ADMIN-US-238）', () => {
     const menu = buildSpaceMenu(grants('edit', 'manage'));
-    // 顶层的概览、搜索（ADMIN-US-247）与「我的修改」（ADMIN-US-231）排在「数据」组之后、各分组之前
     expect(menu.map(group => group.id)).toEqual([
-      'space-data',
       'space-dashboard',
-      'space-search',
       'space-my-changes',
+      'space-search',
+      'space-assets',
+      'space-planning',
       'space-collaboration',
       'space-settings'
     ]);
-    const [data, dashboard, search, myChanges, collaboration, settings] = menu;
+    const [dashboard, myChanges, search, assets, planning, collaboration, settings] = menu;
     expect(dashboard).toMatchObject({ route: '/dashboard', testId: 'space-dashboard' });
     expect(search).toMatchObject({ route: '/search', testId: 'space-search' });
     expect(myChanges).toMatchObject({ route: workbenchPath('my-changes'), testId: 'space-my-changes' });
     for (const item of [dashboard, search, myChanges]) expect(item?.icon).toBeDefined();
-    // 「数据」组（ADMIN-US-238）：工作台库里的实体，各指向站点根下的实体页；就是注册清单（ADMIN-US-246，planning 也在）
-    expect(data?.children?.map(item => item.route)).toEqual(
-      ['assets/Asset', 'assets/AssetCategory', 'assets/AssetEvent', 'planning/Milestone', 'planning/Project'].map(
-        path => workbenchPath(`entities/${path}`)
-      )
+    // 实体组（ADMIN-US-238）：工作台库里的实体按命名空间分成「资产管理」「项目管理」，各指向站点根下的实体页；就是注册清单
+    // （ADMIN-US-246，planning 也在）
+    expect(assets?.label).toBe('资产管理');
+    expect(planning?.label).toBe('项目管理');
+    expect(assets?.children?.map(item => item.route)).toEqual(
+      ['assets/Asset', 'assets/AssetCategory', 'assets/AssetEvent'].map(path => workbenchPath(`entities/${path}`))
     );
-    expect(data?.children?.every(item => item.testId === 'space-entity-nav-link')).toBe(true);
+    expect(planning?.children?.map(item => item.route)).toEqual(
+      ['planning/Milestone', 'planning/Project'].map(path => workbenchPath(`entities/${path}`))
+    );
+    expect(
+      [...(assets?.children ?? []), ...(planning?.children ?? [])].every(
+        item => item.testId === 'space-entity-nav-link'
+      )
+    ).toBe(true);
     const keys = (group: string) =>
       deliveredSpaceRoutes.flatMap(route => (route.menu?.group === group ? [route.menu.key] : []));
     expect(collaboration?.children?.map(item => item.id)).toEqual(keys('collaboration'));
@@ -92,10 +105,11 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
     expect(all.every(item => item.icon !== undefined)).toBe(true);
     // 没有 manage 的成员：设置组整组不出现
     expect(buildSpaceMenu(grants()).map(group => group.id)).toEqual([
-      'space-data',
       'space-dashboard',
-      'space-search',
       'space-my-changes',
+      'space-search',
+      'space-assets',
+      'space-planning',
       'space-collaboration'
     ]);
     // 「协作」组：变更请求、分支（ADMIN-US-253）、审计（ADMIN-US-259）；历史并进「我的修改」页的历史页签（2026-12-08），侧栏不再有历史
@@ -112,19 +126,20 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
     assertSpaceMenuContract('react/shell/workbench-menu.tsx', access => buildSpaceMenu(access));
   });
 
-  it('授权未知时可以浏览：「数据」组、我的修改与协作组照常，「设置」组不出现（ADMIN-US-242 AC#4）', () => {
+  it('授权未知时可以浏览：概览、我的修改、实体组与协作组照常，「设置」组不出现（ADMIN-US-242 AC#4）', () => {
     expect(buildSpaceMenu({ status: 'unknown', permissions: [] }).map(group => group.id)).toEqual([
-      'space-data',
       'space-dashboard',
-      'space-search',
       'space-my-changes',
+      'space-search',
+      'space-assets',
+      'space-planning',
       'space-collaboration'
     ]);
   });
 });
 
 describe('菜单项上的徽标（ADMIN-US-231、ADMIN-US-248）', () => {
-  it('「我的修改」挂 ↑N，「数据」组的实体挂该实体的未推送数，「用量与配额」挂接近上限的标记，其余不挂', () => {
+  it('「我的修改」挂 ↑N，实体组里的实体挂该实体的未推送数，「用量与配额」挂接近上限的标记，其余不挂', () => {
     expect(pushableBadgeOf('space-my-changes')).toEqual({});
     expect(pushableBadgeOf('space-entity:assets/Asset')).toEqual({ entity: 'assets/Asset' });
     expect(pushableBadgeOf('space-usage')).toEqual({ usage: true });
@@ -150,7 +165,10 @@ describe('外壳读的工作台菜单随界面语言重建', () => {
         <I18nProvider value={runtime}>{children}</I18nProvider>
       )
     });
-    const labels = () => result.current.find(group => group.id === 'space-data')?.children?.map(entry => entry.label);
+    const labels = () =>
+      result.current
+        .filter(group => group.id === 'space-assets' || group.id === 'space-planning')
+        .flatMap(group => group.children?.map(entry => entry.label) ?? []);
     expect(labels()).toEqual(['资产', '资产分类', '维护记录', '里程碑', '项目']);
     await act(() => runtime.setLocale('en'));
     expect(labels()).toEqual(['Assets', 'Asset categories', 'Maintenance records', 'Milestones', 'Projects']);

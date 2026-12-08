@@ -169,28 +169,11 @@ function branchPill(name: string): HTMLElement {
   pill.title = name;
   return pill;
 }
-/** 时间线上审核结论的徽章与说法（中文原文：`{v0}` 审核者、`{v1}` 被撤销阻塞意见的审核者、`{v2}` 理由）。 */
-const reviewLooks: Readonly<
-  Record<Review['decision'], { icon: IconName; badge: string; plain: string; reasoned: string }>
-> = {
-  approve: {
-    icon: 'check',
-    badge: 'bg-success text-success-content',
-    plain: '{v0} 批准了',
-    reasoned: '{v0} 批准了：{v2}'
-  },
-  request_changes: {
-    icon: 'circle-alert',
-    badge: 'bg-error text-error-content',
-    plain: '{v0} 退回修改',
-    reasoned: '{v0} 退回修改：{v2}'
-  },
-  dismiss: {
-    icon: 'x',
-    badge: 'bg-base-300 text-base-content',
-    plain: '{v0} 撤销了 {v1} 的阻塞意见',
-    reasoned: '{v0} 撤销了 {v1} 的阻塞意见：{v2}'
-  }
+/** 时间线上审核结论的徽章与说法（中文原文：`{v0}` 审核者、`{v1}` 被撤销阻塞意见的审核者）；理由另起一块，不进这句话。 */
+const reviewLooks: Readonly<Record<Review['decision'], { icon: IconName; badge: string; said: string }>> = {
+  approve: { icon: 'check', badge: 'bg-success text-success-content', said: '{v0} 批准了' },
+  request_changes: { icon: 'circle-alert', badge: 'bg-error text-error-content', said: '{v0} 退回修改' },
+  dismiss: { icon: 'x', badge: 'bg-base-300 text-base-content', said: '{v0} 撤销了 {v1} 的阻塞意见' }
 };
 /**
  * 链接上的普通点击（左键、没有按修饰键）：拦下浏览器的跳转，交给页面内导航；按着修饰键（新窗口、新标签页打开）时照浏览器的做法。
@@ -2950,8 +2933,9 @@ export class PullRequestView {
     return view;
   }
   /**
-   * 时间线上的一次审核结论（`pr-timeline-review`，`data-decision`，GitHub 时间线上的 approved / changes requested）：按结论着色的圆形徽章、谁、
-   * 做了什么（批准、退回修改、撤销谁的阻塞意见，带理由时写出理由）与何时。
+   * 时间线上的一次审核结论（`pr-timeline-review`，`data-decision`，GitHub 时间线上的 approved / changes requested）：按结论着色的圆形徽章，
+   * 一行写谁、做了什么（批准、退回修改、撤销谁的阻塞意见）与何时；带理由时理由另起一块（`pr-timeline-reason`，GitHub 的审核正文），不与合并框里
+   * 「退回修改：〈谁〉 — 〈理由〉」写成同一句。
    */
   private reviewEvent(review: Review): HTMLElement {
     const look = reviewLooks[review.decision];
@@ -2960,11 +2944,20 @@ export class PullRequestView {
     row.dataset['decision'] = review.decision;
     const mark = element('span', '', `grid size-7 shrink-0 place-items-center rounded-full ${look.badge}`);
     mark.append(icon(look.icon, 'size-4'));
-    const values = { v0: this.who(review.reviewerId), v1: this.who(review.dismissedReviewerId), v2: review.reason };
-    const said =
-      review.reason ? withUserContent(look.reasoned, values, 'v2') : element('span', tx(look.plain, values), '', true);
-    const body = element('p', '', 'flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 break-words pt-1');
-    body.append(said, wrap('span', timeElement(review.at), 'text-xs text-base-content/60'));
+    const said = tx(look.said, { v0: this.who(review.reviewerId), v1: this.who(review.dismissedReviewerId) });
+    const line = element('p', '', 'flex flex-wrap items-baseline gap-x-2 break-words');
+    line.append(element('span', said, '', true), wrap('span', timeElement(review.at), 'text-xs text-base-content/60'));
+    const body = element('div', '', 'min-w-0 flex-1 space-y-1.5 pt-1');
+    body.append(line);
+    if (review.reason) {
+      const reason = userElement(
+        'p',
+        review.reason,
+        'whitespace-pre-wrap break-words rounded-box border border-base-300 bg-base-100 px-3 py-2'
+      );
+      reason.dataset['testid'] = 'pr-timeline-reason';
+      body.append(reason);
+    }
     row.append(mark, body);
     return row;
   }

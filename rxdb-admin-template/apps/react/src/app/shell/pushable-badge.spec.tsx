@@ -29,13 +29,15 @@ describe('侧栏菜单上的未推送条数（ADMIN-US-231）', () => {
     mocks.shell.i18n.destroy();
   });
 
-  it('「我的修改」入口挂 ↑N、「数据」组的实体挂该实体的未推送数，其余菜单项不挂', () => {
+  it('「我的修改」入口挂 ↑N、实体组里的实体挂该实体的未推送数，其余菜单项不挂', () => {
     const menu = buildSpaceMenu({ status: 'known', permissions: ['read', 'edit'] });
     const items = menu.flatMap(node => [node, ...(node.children ?? [])]);
     const myChanges = items.find(node => node.id === 'space-my-changes');
     expect(myChanges?.testId).toBe('space-my-changes');
     expect(pushableBadgeOf('space-my-changes')).toEqual({});
-    const entities = menu.find(node => node.id === 'space-data')?.children ?? [];
+    const entities = menu.flatMap(node =>
+      node.id === 'space-assets' || node.id === 'space-planning' ? (node.children ?? []) : []
+    );
     expect(entities.map(node => pushableBadgeOf(node.id))).toEqual([
       { entity: 'assets/Asset' },
       { entity: 'assets/AssetCategory' },
@@ -43,7 +45,7 @@ describe('侧栏菜单上的未推送条数（ADMIN-US-231）', () => {
       { entity: 'planning/Milestone' },
       { entity: 'planning/Project' }
     ]);
-    for (const id of ['space-changes', 'space-data', 'entity:assets/Asset', 'dashboard'])
+    for (const id of ['space-changes', 'space-assets', 'space-planning', 'entity:assets/Asset', 'dashboard'])
       expect(pushableBadgeOf(id)).toBeUndefined();
   });
 

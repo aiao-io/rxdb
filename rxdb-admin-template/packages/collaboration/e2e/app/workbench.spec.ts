@@ -29,7 +29,7 @@ test.describe('模型驱动数据工作台', () => {
     await openApp(page, workbench, '/entities');
     await page.waitForURL('**/entities/assets/Asset');
     const catalog = page.getByTestId('admin-menu');
-    // 工作台菜单「数据」组的实体链接；有未推送的修改时可访问名称后面跟着条数，用子串匹配而非全文精确匹配
+    // 工作台菜单实体组的链接；有未推送的修改时可访问名称后面跟着条数，用子串匹配而非全文精确匹配
     await expect(catalog.getByTestId('space-entity-nav-link')).toContainText(['资产', '资产分类', '维护记录']);
     await catalog.getByRole('link', { name: '资产分类' }).click();
     await page.waitForURL('**/entities/assets/AssetCategory');

@@ -516,6 +516,14 @@ it.each([
   expect(host.querySelector('header')).toBeNull();
 });
 
+it('页面框架的内容宽度取外壳的 CSS 变量：不写死上限，随偏好「内容宽度」变化', async () => {
+  const { host } = setup(member, '/pulls');
+  await settle();
+  const frame = host.firstElementChild as HTMLElement;
+  expect(frame.className).toContain('max-w-[var(--admin-content-max-width)]');
+  expect(frame.className).not.toContain('max-w-[96rem]');
+});
+
 describe('「我的修改」页（ADMIN-US-231）', () => {
   it('地址 /my-changes 挂上页面、不挂工作台的页头；重绘之间是同一个元素、不摘下再插回；页签经路由记进地址；离开分区时卸载', async () => {
     myChangesMounts.length = 0;

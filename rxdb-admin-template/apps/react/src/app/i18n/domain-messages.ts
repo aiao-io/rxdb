@@ -1,9 +1,11 @@
 export const domainZhMessages = {
-  'nav.data': '数据'
+  'nav.assets': '资产管理',
+  'nav.planning': '项目管理'
 };
 
 export const domainEnMessages: Record<keyof typeof domainZhMessages, string> = {
-  'nav.data': 'Data'
+  'nav.assets': 'Asset management',
+  'nav.planning': 'Project management'
 };
 
 export const domainModelZhMessages = {

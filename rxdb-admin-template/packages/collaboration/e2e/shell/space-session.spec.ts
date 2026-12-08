@@ -46,8 +46,8 @@ function tabUrls(page: Page) {
     return urls;
   });
 }
-/** 账号甲打开过的两个工作台页面（历史、变更请求）的页签。 */
-const visitedTabs = (urls: string[]) => urls.filter(url => /\/(history|changes)(\/|$|\?)/.test(url));
+/** 账号甲打开过的两个工作台页面的页签：历史（D-32 起是 `/my-changes?tab=history`）与变更请求（D-33 起是 `/pulls`）。 */
+const visitedTabs = (urls: string[]) => urls.filter(url => /\/(my-changes|pulls)(\/|$|\?)/.test(url));
 
 test(
   '离线：此设备载入过的工作台在新标签页可用、写明离线；已退出时先登录再回到该地址，未推送的修改仍在（AC#5 的第一种与第三种）',
