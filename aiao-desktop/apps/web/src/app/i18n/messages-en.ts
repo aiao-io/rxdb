@@ -1380,6 +1380,7 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'settings.section.general': 'General',
   'settings.section.languageRegion': 'Language & Region',
   'settings.section.network': 'Network',
+  'settings.section.remoteTargets': 'Remote targets',
   'settings.section.notifications': 'Notifications',
   'settings.section.privacy': 'Privacy & Security',
   'settings.section.sound': 'Sound',
@@ -1769,8 +1770,10 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'shell.toast.unlockBeforeExit': 'Return to the desktop to review unsaved changes before quitting.',
   'shell.toast.unableToClose': 'Unable to close: {reason}',
   'shell.toast.unknownApp': 'Unknown app: {app}',
-  'shell.toast.workspaceFileMissing': 'File not found in the local checkout. Fetch and pull the task branch in GitHub Desktop.',
-  'shell.toast.workspaceFileUnavailable': 'Aiao Code could not open the local file. Check that Aiao Code is up to date.',
+  'shell.toast.workspaceFileMissing':
+    'File not found in the local checkout. Fetch and pull the task branch in GitHub Desktop.',
+  'shell.toast.workspaceFileUnavailable':
+    'Aiao Code could not open the local file. Check that Aiao Code is up to date.',
   'shell.wallpaper.aboveClouds': 'Above Clouds',
   'shell.wallpaper.alpineLake': 'Alpine Lake',
   'shell.wallpaper.blueRidges': 'Blue Ridges',

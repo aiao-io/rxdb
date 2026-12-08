@@ -1352,6 +1352,7 @@ export const DESKTOP_MESSAGES_ZH: Readonly<Record<string, string>> = {
   'settings.section.general': '通用',
   'settings.section.languageRegion': '语言与地区',
   'settings.section.network': '网络',
+  'settings.section.remoteTargets': '远程目标',
   'settings.section.notifications': '通知',
   'settings.section.privacy': '隐私与安全性',
   'settings.section.sound': '声音',

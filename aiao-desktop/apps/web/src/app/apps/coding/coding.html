@@ -213,7 +213,9 @@
           } @else {
             <strong>{{ i18n.t('apps.coding.gateway') }}</strong>
           }
-          <span role="status">{{ statusText(chat.status()) }}</span>
+          <span class="endpoint-status" [class.online]="chat.ready()" role="status">
+            {{ statusText(chat.status()) }}
+          </span>
         </div>
         @if (chat.ready()) {
           <button
@@ -254,13 +256,20 @@
           }
           @if (changingEnvironment() || !chat.ready() || (!visibleReplies().length && !chat.selected())) {
             <div class="start-state">
-              <div class="start-card">
+              <div class="start-intro">
                 <div class="mascot" aria-hidden="true"></div>
+                <h1>
+                  {{
+                    i18n.t(
+                      !chat.ready() || changingEnvironment() ?
+                        'apps.coding.chooseEnvironment'
+                      : 'apps.coding.startTitle'
+                    )
+                  }}
+                </h1>
+              </div>
+              <div class="start-card">
                 @if (!chat.ready() || changingEnvironment()) {
-                  <div class="start-heading">
-                    <svg appIcon="g-desktop"></svg>
-                    {{ i18n.t('apps.coding.chooseEnvironment') }}
-                  </div>
                   @if (chat.canReconnect()) {
                     <div class="pairing-form">
                       <button [disabled]="chat.status() === 'connecting'" (click)="chat.reconnect()" type="button">
@@ -334,6 +343,7 @@
                         </button>
                       }
                       <button
+                        class="connect-action"
                         [disabled]="
                           chat.status() === 'connecting' || (changingEnvironment() && !chat.canSwitchSession())
                         "
@@ -341,7 +351,9 @@
                       >
                         {{
                           i18n.t(
-                            chat.environmentSwitch() === 'connecting' ? 'apps.coding.connecting' : 'apps.coding.connect'
+                            chat.status() === 'connecting' || chat.environmentSwitch() === 'connecting' ?
+                              'apps.coding.connecting'
+                            : 'apps.coding.connect'
                           )
                         }}
                       </button>
@@ -350,9 +362,10 @@
                 } @else {
                   <ul class="environment-shortcuts" [attr.aria-label]="i18n.t('apps.coding.environments')" role="list">
                     <li>
-                      <button class="environment-row" aria-current="true" (click)="focusComposer()" type="button">
+                      <button class="environment-row" (click)="focusComposer()" aria-current="true" type="button">
                         <svg appIcon="g-desktop"></svg>
                         <span>{{ target()?.name || i18n.t('apps.coding.localEnvironment') }}</span>
+                        <span class="environment-online" aria-hidden="true"></span>
                       </button>
                     </li>
                     @for (item of suggestedEnvironments(); track item.id) {
@@ -360,10 +373,12 @@
                         <button
                           class="environment-row"
                           #environmentShortcut
-                          [attr.aria-label]="i18n.t('apps.coding.environmentAddress', { name: item.name, address: item.address })"
+                          [attr.aria-label]="
+                            i18n.t('apps.coding.environmentAddress', { name: item.name, address: item.address })
+                          "
+                          [disabled]="!chat.canSwitchSession()"
                           [title]="item.address"
                           [value]="item.id"
-                          [disabled]="!chat.canSwitchSession()"
                           (click)="changeEnvironment('start', item.id)"
                           type="button"
                         >
@@ -739,6 +754,10 @@
                 >
                   <svg appIcon="g-desktop"></svg>
                   {{ i18n.t('apps.coding.changeEnvironment') }}
+                </button>
+                <button class="context-button" (click)="manageRemoteTargets()" type="button">
+                  <svg appIcon="g-gear"></svg>
+                  {{ i18n.t('apps.coding.manageRemoteTargets') }}
                 </button>
               </div>
             </details>

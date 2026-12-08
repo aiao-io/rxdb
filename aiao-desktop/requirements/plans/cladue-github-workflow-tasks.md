@@ -35,7 +35,7 @@
 - 会话标题栏支持重命名。Chromium 回归覆盖键盘进入编辑、Esc 取消并还原焦点、Enter 保存和重新加载会话列表。网关进程重启回归验证标题仍保存在原会话，回放和续聊仍使用同一个会话 ID。[窗口回归](../../gateway/browser/remote-coding.spec.mjs) · [网关重启回归](../../gateway/restart.spec.mjs)
 - 会话搜索按标题查找网关上的历史，每页最多 20 项。Chromium 回归在旧会话之后加入 21 个会话，验证先从普通列表排除旧会话，再搜索标题、打开回放并续聊。进程重启回归也验证了跨页搜索、大小写无关的匹配，以及恢复原会话后模型请求仍带有旧提示。[窗口回归](../../gateway/browser/remote-coding.spec.mjs) · [网关重启回归](../../gateway/restart.spec.mjs)
 - Chromium 回归验证旧会话与新会话各自恢复草稿。通过搜索打开旧会话时也能找回原草稿，发送后新会话草稿仍可恢复。会话单测覆盖网关拒收时保留草稿和续聊目标。[浏览器回归](../../gateway/browser/remote-coding.spec.mjs)
-- 本机 HTTPS 浏览器回归覆盖从 cladue 进入「设置 → 网络」登记目标，从输入区切换环境，以及取消后恢复草稿和键盘焦点。选定第二个网关后发送首条任务，核对第二个网关的模型请求和窗口回复。[远程目标回归](../../gateway/browser/remote-targets.spec.mjs)
+- 本机 HTTPS 浏览器回归覆盖从 cladue 进入「设置 → 远程目标」登记目标，从输入区切换环境，以及取消后恢复草稿和键盘焦点。选定第二个网关后发送首条任务，核对第二个网关的模型请求和窗口回复。[远程目标回归](../../gateway/browser/remote-targets.spec.mjs)
 - Chromium 在 640 px 深色窗口通过键盘打开「文件」、按路径过滤、预览远程工作树的已批准内容，并在 Esc 关闭时恢复入口焦点。随后同一用例核对改动差异、远端提交、GitHub Desktop 拉取及 Aiao Code 内容。网关单测覆盖 Git 索引范围、过期 HEAD、已换分支和不可预览的路径。[浏览器回归](../../gateway/browser/overlay-host/cladue-github.spec.mjs) · [工作树测试](../../gateway/coding-worktree.spec.mjs)
 - 浏览器回归核对从文件预览向当前草稿添加 `@路径`、达到消息上限时禁用按钮，以及发送后 SDK 收到带引用的消息。另用私有 `.env` 配置的模型读取临时 Git 工作树里的引用文件，并返回文件内的标记。
 - Chromium 验证从 cladue 的「更改」打开本地旧版本，远端提交推送后经 GitHub Desktop 拉取，再从「文件」定位到更新后的内容。同一个 Aiao Code 窗口保留了另一个文件的未保存草稿。[浏览器回归](../../gateway/browser/overlay-host/cladue-github.spec.mjs)

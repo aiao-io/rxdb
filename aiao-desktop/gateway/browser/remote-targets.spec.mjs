@@ -36,9 +36,17 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   const coding = win('coding');
   await coding.getByRole('button', { name: 'Manage remote targets', exact: true }).click();
   const settings = win('settings');
+  await expect(settings.locator('[data-sttitle]')).toHaveText('Remote targets');
   const pane = settings.getByRole('region', { name: 'Remote targets' });
+  await expect(pane.getByLabel('Target name')).toHaveCount(0);
+  const add = pane.getByRole('button', { name: 'Add target', exact: true });
+  await add.click();
+  await expect(pane.getByLabel('Target name')).toBeFocused();
+  await pane.getByLabel('Target name').press('Escape');
+  await expect(add).toBeFocused();
   await expect(pane).toContainText('No registered targets');
   async function fill(address) {
+    await add.click();
     await pane.getByLabel('Target name').fill('Build node');
     await pane.getByLabel('Operating system').fill('Linux');
     await pane.getByLabel('Gateway address').fill(address);
@@ -68,6 +76,10 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   await pane.getByLabel('I authorize this target and the selected capabilities').check();
   await pane.getByRole('button', { name: 'Register target' }).click();
   const local = row.filter({ hasText: gateway.url });
+  await expect(local.getByLabel('Pairing code')).toHaveCount(0);
+  const pairButton = local.getByRole('button', { name: 'Pair…', exact: true });
+  await pairButton.click();
+  await expect(local.getByLabel('Pairing code')).toBeFocused();
   const localId = await local.getAttribute('data-target-id');
   assert.notEqual(localId, id);
   async function pair(code) {
@@ -85,6 +97,7 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   await local.getByRole('button', { name: 'Disconnect' }).click();
   await expect(local).toContainText('Disconnected');
   await expect(lease).toHaveCount(0);
+  await pairButton.click();
   await pair(gateway.issue());
   await expect(lease).toBeVisible();
   assert.notEqual(await lease.textContent(), first);

@@ -46,14 +46,15 @@ const usedKeys = (): Set<string> => {
       }
       if (!entry.isFile() || !/\.(ts|html)$/.test(entry.name) || entry.name.endsWith('.spec.ts')) continue;
       const content = readFileSync(path, 'utf8');
-      // 前缀允许 i18n.t / this.t，排除 set( / split( 等子串误匹配。
-      const re = /(?:^|[^A-Za-z0-9_])t\('((?:[^'\\]|\\.)*)'/g;
+      // 只匹配完整的字面量参数，避免把拼接表达式的前缀视为目录键。
+      const re = /(?:^|[^A-Za-z0-9_])t\('((?:[^'\\]|\\.)*)'(?=\s*[,)])/g;
       for (const match of content.matchAll(re)) {
         const key = match[1];
         if (!key || key.length > 90 || /[\\\n\r]/.test(key)) continue;
         keys.add(key);
       }
-      for (const match of content.matchAll(/(?:^|[^A-Za-z0-9_])resolve\('((?:[^'\\]|\\.)*)'/g)) {
+      // resolve 是搜索用的裸回调，排除 Promise 等对象的同名方法。
+      for (const match of content.matchAll(/(?:^|[^.A-Za-z0-9_])resolve\('((?:[^'\\]|\\.)*)'/g)) {
         const key = match[1];
         if (!key || key.length > 90 || /[\\\n\r]/.test(key)) continue;
         keys.add(key);

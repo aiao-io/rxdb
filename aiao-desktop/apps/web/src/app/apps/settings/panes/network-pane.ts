@@ -2,12 +2,10 @@ import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, computed, inject } from '@angular/core';
 
 import { SystemState } from '../../../services/system-state';
-import { RemoteTargetPane } from './remote-target-pane';
 
 /** 网络：几个网络服务的连接状态（静态信息），Wi‑Fi 一行跟着当前网络名走。 */
 @Component({
   selector: 'app-network-pane',
-  imports: [RemoteTargetPane],
   host: { style: 'display: contents' },
   template: `
     <div class="st-group">
@@ -32,7 +30,6 @@ import { RemoteTargetPane } from './remote-target-pane';
         </div>
       </div>
     </div>
-    <app-remote-target-pane />
   `
 })
 export class NetworkPane {

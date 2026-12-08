@@ -39,9 +39,10 @@ async function desktopFixture(t, gatewayAt, certificate) {
   await win('finder').waitFor();
   await launch('Settings');
   const settings = win('settings');
-  await settings.locator('[data-sec="network"]').click();
+  await settings.locator('[data-sec="remote-targets"]').click();
   const pane = settings.getByRole('region', { name: 'Remote targets' });
   const register = async (name, address, capability) => {
+    await pane.getByRole('button', { name: 'Add target', exact: true }).click();
     await pane.getByLabel('Target name').fill(name);
     await pane.getByLabel('Operating system').fill('Linux');
     await pane.getByLabel('Gateway address').fill(address);

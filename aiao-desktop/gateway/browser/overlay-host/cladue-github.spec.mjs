@@ -32,7 +32,7 @@ async function narrowDarkWindow(page, coding) {
   await page.mouse.move(x - window.width + 640, y, { steps: 6 });
   await page.mouse.up();
   await expect(coding).toHaveCSS('width', '640px');
-  await expect(coding.locator('app-remote-coding')).toHaveCSS('background-color', 'rgb(30, 30, 31)');
+  await expect(coding.locator('app-remote-coding')).toHaveCSS('background-color', 'rgb(35, 35, 33)');
   const chrome = coding.locator('.chrome');
   assert.ok(await chrome.evaluate(element => element.scrollWidth <= element.clientWidth));
   await expect(chrome.getByRole('button', { name: 'Back to previous session' })).toBeVisible();

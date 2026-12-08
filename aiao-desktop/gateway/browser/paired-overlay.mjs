@@ -119,8 +119,9 @@ export async function pairedOverlay(
     await expect(origin).toHaveCount(0);
   }
   await launch('Settings');
-  await win('settings').locator('[data-sec="network"]').click();
+  await win('settings').locator('[data-sec="remote-targets"]').click();
   const pane = win('settings').getByRole('region', { name: 'Remote targets' });
+  await pane.getByRole('button', { name: 'Add target', exact: true }).click();
   await pane.getByLabel('Target name').fill('Fixture');
   await pane.getByLabel('Operating system').fill('Linux');
   await pane.getByLabel('Gateway address').fill(gateway.url);
@@ -132,6 +133,7 @@ export async function pairedOverlay(
   const targetId = await row.getAttribute('data-target-id');
   const code = gateway.issue();
   if (taskPairingCode) expect(code).toBe(taskPairingCode);
+  await row.getByRole('button', { name: 'Pair…', exact: true }).click();
   await row.getByLabel('Pairing code').fill(code);
   const exchange = page.waitForResponse(
     response => response.url() === `${gateway.url}/pair` && response.request().method() === 'POST'

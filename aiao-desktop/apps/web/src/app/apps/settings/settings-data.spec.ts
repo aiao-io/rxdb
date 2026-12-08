@@ -15,6 +15,20 @@ describe('filterSettingsGroups', () => {
     expect(groups.flat().map(section => section.id)).toEqual(['network']);
   });
 
+  it('按远程目标的中英文名称和配对别名筛选', () => {
+    for (const [query, translate] of [
+      ['Remote targets', en],
+      ['远程目标', zh],
+      ['配对码', zh]
+    ] as const) {
+      expect(
+        filterSettingsGroups(SETTINGS_GROUPS, query, translate)
+          .flat()
+          .map(section => section.id)
+      ).toEqual(['remote-targets']);
+    }
+  });
+
   it('查询为空时保留原分组', () => {
     expect(filterSettingsGroups(SETTINGS_GROUPS, '  ', en)).toBe(SETTINGS_GROUPS);
   });

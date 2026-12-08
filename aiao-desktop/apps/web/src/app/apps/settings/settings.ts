@@ -21,6 +21,7 @@ import { LanguageRegionPane } from './panes/language-region-pane';
 import { NetworkPane } from './panes/network-pane';
 import { NotificationsPane } from './panes/notifications-pane';
 import { PrivacyPane } from './panes/privacy-pane';
+import { RemoteTargetPane } from './panes/remote-target-pane';
 import { SoundPane } from './panes/sound-pane';
 import { WallpaperPane } from './panes/wallpaper-pane';
 import { WifiPane } from './panes/wifi-pane';
@@ -43,6 +44,7 @@ import { filterSettingsGroups, findSection, SETTINGS_GROUPS } from './settings-d
     NgOptimizedImage,
     NotificationsPane,
     PrivacyPane,
+    RemoteTargetPane,
     SoundPane,
     ResizableSidebar,
     TrafficLights,

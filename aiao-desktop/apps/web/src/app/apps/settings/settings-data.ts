@@ -32,6 +32,13 @@ export const SETTINGS_GROUPS: readonly (readonly SettingsSection[])[] = [
       icon: 'g-network',
       bg: '#0a84ff',
       searchTerms: ['firewall', 'vpn', 'thunderbolt', 'bridge', 'ethernet']
+    },
+    {
+      id: 'remote-targets',
+      name: 'settings.section.remoteTargets',
+      icon: 'g-desktop',
+      bg: '#5865a7',
+      searchTerms: ['gateway', 'pairing code', 'cladue', '网关', '配对码', '远程编码']
     }
   ],
   [

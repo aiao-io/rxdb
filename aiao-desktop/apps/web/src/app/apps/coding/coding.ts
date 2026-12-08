@@ -55,7 +55,14 @@ import { workspaceNameIssue } from './workspace-name';
   providers: [RemoteTargets],
   host: { '(keydown)': 'workspaceKeys($event)' },
   templateUrl: './coding.html',
-  styleUrls: ['./coding.scss', './coding-conversation.scss', './coding-workspace.scss', './coding-file-mention.scss']
+  styleUrls: [
+    './coding-conversation.scss',
+    './coding.scss',
+    './coding-start.scss',
+    './coding-composer.scss',
+    './coding-workspace.scss',
+    './coding-file-mention.scss'
+  ]
 })
 export class RemoteCodingApp {
   private readonly windows = inject(WindowManager);
@@ -82,7 +89,9 @@ export class RemoteCodingApp {
   private readonly environmentChoice = viewChild<ElementRef<HTMLButtonElement>>('environmentChoice');
   private readonly hostProjectButton = viewChild<ElementRef<HTMLButtonElement>>('hostProjectButton');
   private readonly environmentShortcuts = viewChildren<ElementRef<HTMLButtonElement>>('environmentShortcut');
-  private readonly environmentPicker = signal<{ from: 'start' | 'composer' | 'workspace'; shortcut?: string } | null>(null);
+  private readonly environmentPicker = signal<{ from: 'start' | 'composer' | 'workspace'; shortcut?: string } | null>(
+    null
+  );
   private following = true;
   private renderedSession: string | null = null;
   private historyPrepend: { height: number; count: number } | null = null;
@@ -706,7 +715,7 @@ export class RemoteCodingApp {
   }
 
   protected manageRemoteTargets(): void {
-    this.windows.open('settings', { section: 'network' });
+    this.windows.open('settings', { section: 'remote-targets' });
   }
 
   protected async connect(port: HTMLInputElement, code: HTMLInputElement): Promise<void> {
