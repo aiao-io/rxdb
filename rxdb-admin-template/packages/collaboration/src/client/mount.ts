@@ -16,7 +16,7 @@ import {
   type ChangeRequestTab
 } from './change-request-path.js';
 import type { SpaceGate } from './controller.js';
-import type { Disclosures } from './disclosure.js';
+import { isDetails, type Disclosures } from './disclosure.js';
 import { alert, button, closeModals, element, emptyState, loading, modalActions, userElement } from './elements.js';
 import { entityPageNotes } from './entity-notes.js';
 import { FormDrafts } from './form-drafts.js';
@@ -1071,7 +1071,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const selector = `#thread-${CSS.escape(threadId)}`;
     let thread = host.querySelector<HTMLElement>(selector);
     if (!thread) return;
-    if (thread.tagName === 'DETAILS' && !thread.open) {
+    if (isDetails(thread) && !thread.open) {
       // 已解决的讨论折叠着（对话页签）：展开触发 toggle 通知重绘，重绘后渲染完整讨论并恢复展开状态
       thread.open = true;
       thread = host.querySelector<HTMLElement>(selector);

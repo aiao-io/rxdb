@@ -761,6 +761,7 @@ export const collaborationEnglish: Record<string, string> = {
     'The local history does not match the server, so cloud versions cannot be imported',
   确认放弃: 'Discard',
   加载更早的变更请求: 'Load earlier change requests',
+  加载更早的变更请求动态: 'Load earlier change request activity',
   加载更早的通知: 'Load earlier notifications',
   '给每名成员选一个角色，保存前会写明这次改动的后果；移除成员会立即撤销他在工作台的全部权限':
     'Choose a role for each member. The confirmation spells out what the change does. Removing a member immediately revokes all of their permissions in the workbench',
@@ -819,6 +820,8 @@ export const collaborationEnglish: Record<string, string> = {
   '把链接发给 {v0}；对方用这个邮箱登录后即可接受邀请，链接 7 天内有效。':
     'Send this link to {v0}; they can accept after signing in with that email. The link is valid for 7 days.',
   复制链接: 'Copy link',
+  已复制: 'Copied',
+  引用: 'Quote',
   已复制到剪贴板: 'Copied to clipboard',
   '浏览器不允许直接复制，已选中链接，请手动复制': 'The browser blocked copying. The link is selected; copy it manually',
   完成: 'Done',
@@ -1864,6 +1867,9 @@ export const collaborationEnglish: Record<string, string> = {
   '更新后的分支删除了这条记录，我改了下列字段': 'The updated branch deleted this record; I changed the fields below',
   '这条分支更新之前的版本，只读；展开一行可以查看那个版本的改动':
     'Versions of this branch from before the update, read-only. Expand a row to see the changes in that version',
+  展开说明: 'Expand description',
+  收起说明: 'Collapse description',
+  '查看这条讨论的 {v0} 条评论': 'View the {v0} comment(s) in this thread',
   '分支「{v0}」更新之前的版本': 'Versions of branch “{v0}” from before the update',
   '更早：这条分支更新之前的历史': 'Earlier: history of this branch before its previous update',
   这条分支更新之前没有版本: 'This branch had no versions before the update',

@@ -58,7 +58,7 @@ import { draftKey, type DraftScope } from './conflict-plan.js';
 import { openConflictDialog, type ConflictDialog, type ConflictPanelInput } from './conflict-view.js';
 import type { CollaborationController } from './controller.js';
 import { diffTable } from './diff-table.js';
-import { lazyDetails, type Disclosures } from './disclosure.js';
+import { isDetails, lazyDetails, type Disclosures } from './disclosure.js';
 import {
   alert,
   avatar,
@@ -1529,7 +1529,8 @@ export class PullRequestView {
    */
   private needsRefresh(pr: PullRequest, detail: PullRequestDetail): boolean {
     if (pr.status !== 'review') return false;
-    const candidate = pr.candidateId === null ? null : detail.candidates[pr.candidateId];
+    // 详情里还没有这份候选（团队页摘要指向了更新的预览）：同没有预览，待刷新
+    const candidate = pr.candidateId === null ? null : (detail.candidates[pr.candidateId] ?? null);
     return previewState(candidate, this.now(this.taskOf(pr))) !== 'current';
   }
   /**
@@ -2229,7 +2230,7 @@ export class PullRequestView {
   private revealThread(threadId: string): void {
     const find = () => document.getElementById(`thread-${threadId}`);
     const collapsed = find();
-    if (collapsed?.tagName === 'DETAILS' && !collapsed.open) {
+    if (isDetails(collapsed) && !collapsed.open) {
       // 已解决的讨论折叠着：先展开并通知挂载层重绘（重绘前记下展开状态，重绘后渲染完整讨论）
       collapsed.open = true;
       this.disclosures.reveal();

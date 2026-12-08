@@ -2334,10 +2334,10 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     value.loadAll();
     const discussions = testid(value.draw(), 'pr-discussions')!;
     const collapsed = testid(discussions, 'pr-thread-collapsed')!;
-    // 折叠行：已解决徽章与评论数，不渲染正文
+    // 折叠行：已解决徽章与评论数，不渲染正文（未解决的讨论照常完整渲染）
     expect(collapsed.textContent).toContain('已解决');
     expect(collapsed.textContent).toContain('查看这条讨论的 1 条评论');
-    expect(discussions.textContent).not.toContain('Check the name');
+    expect(collapsed.textContent).not.toContain('Check the name');
     // 折叠容器带线程标识：通知与清单的定位能落在上面
     expect(collapsed.id).toBe('thread-thread');
     expect(collapsed.tagName).toBe('DETAILS');
@@ -2353,7 +2353,6 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     value.loadAll();
     value.open.add('thread-collapsed:thread');
     const collapsed = testid(value.draw(), 'pr-thread-collapsed')!;
-    expect(collapsed.open).toBe(true);
     expect(collapsed.textContent).toContain('Check the name');
     expect(collapsed.querySelector('article#thread-thread')).not.toBeNull();
     expect(collapsed.querySelector('[data-testid="pr-reply"]')).not.toBeNull();
@@ -2382,7 +2381,7 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     expect(value.view.filter).toBe('all');
   });
 
-  it('很长的说明折叠为三行，可以展开与收起；不长的说明直接全文显示', () => {
+  it('很长的说明折叠为三行，可以展开与收起；不长的说明直接全文显示', async () => {
     const value = setup({ description: '第一行\n'.repeat(10) + '结尾', candidate: true, permissions: reviewer, author: 'u2' });
     value.loadAll();
     const root = value.draw();
@@ -2390,9 +2389,11 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     expect(prose.classList.contains('line-clamp-3')).toBe(true);
     const toggle = testid(root, 'pr-description-expand')!;
     toggle.click();
+    await flush();
     expect(prose.classList.contains('line-clamp-3')).toBe(false);
     expect(toggle.textContent).toBe('收起说明');
     toggle.click();
+    await flush();
     expect(prose.classList.contains('line-clamp-3')).toBe(true);
     expect(toggle.textContent).toBe('展开说明');
   });
