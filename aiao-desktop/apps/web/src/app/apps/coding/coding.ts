@@ -15,6 +15,15 @@ import {
   viewChild,
   viewChildren
 } from '@angular/core';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectItemIndicator,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue
+} from '@ui-sdk/angular/select';
 import { DesktopData } from '../../data/desktop-data';
 import { useCodingI18n } from '../../i18n/coding-catalog';
 import { ApplicationRegistry } from '../../services/application-registry';
@@ -58,6 +67,13 @@ const MIN_CONTENT_WIDTH = 320;
     CodingSettings,
     CodingTranscriptActivity,
     Icon,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectItemIndicator,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue,
     TrafficLights
   ],
   providers: [RemoteTargets],

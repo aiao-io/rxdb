@@ -1,6 +1,6 @@
 # Aiao Desktop 状态总览
 
-2026-12-08 更新。当前 55 条 Done、8 条 In Progress、1 条 In Review、0 条 Backlog。故事 YAML 记录状态，验收台账记录验证结果。浏览器范围沿用桌面 Chrome，安装版按对应平台故事验收。[浏览器范围](decisions.md#d-19只验收桌面-chrome) · [验收台账](verification-report.md)
+2026-12-08 更新。当前 55 条 Done、8 条 In Progress、1 条 In Review、1 条 Backlog。故事 YAML 记录状态，验收台账记录验证结果。浏览器范围沿用桌面 Chrome，安装版按对应平台故事验收。[浏览器范围](decisions.md#d-19只验收桌面-chrome) · [验收台账](verification-report.md)
 
 2026-11-16 新增 PWA 安装、离线桌面与版本更新的本地正式构建验收已完成（US-009），[证据](evidence/2026-11-16/pwa.md)与既有线上发布分开记录；本次没有生产发布。
 
@@ -11,9 +11,9 @@
 | ✅ Done        | 55   |
 | 🚧 In Progress | 8    |
 | 👀 In Review   | 1    |
-| 📝 Backlog     | 0    |
+| 📝 Backlog     | 1    |
 | 🚫 Blocked     | 0    |
-| **合计**       | 64   |
+| **合计**       | 65   |
 
 ## 自动完成计划
 
@@ -44,6 +44,10 @@ A07 已完成三框架、消费者回归与堆测量。首次工作区通过跨�
 ## 待评审（1 条）
 
 - [ADESK-US-108 无障碍：读屏与纯键盘路径](stories/desktop/ADESK-US-108-accessibility.md)：VoiceOver V01～V14 实际播报验收按用户要求延期，AC#6 保持未验收。
+
+## 待开发（1 条）
+
+- [ADESK-US-218 cladue 记住配对](stories/application/ADESK-US-218-cladue-remember-pairing.md)：本机网关配对成功后记住配对码，重开窗口自动重连；断开即忘记，会话凭据仍限时；记录排除出桌面备份（[D-33](decisions.md#d-33cladue-记住本机配对码)）。
 
 ## 按 Epic 索引
 
@@ -141,3 +145,4 @@ A07 已完成三框架、消费者回归与堆测量。首次工作区通过跨�
 - 🚧 [ADESK-US-214 工作区未提交变更回显与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)
 - 🚧 [ADESK-US-215 远程终端](stories/application/ADESK-US-215-remote-terminal.md)
 - 🚧 [ADESK-US-217 cladue 设置与退出](stories/application/ADESK-US-217-cladue-settings-and-quit.md)
+- ⬜ [ADESK-US-218 cladue 记住配对](stories/application/ADESK-US-218-cladue-remember-pairing.md)

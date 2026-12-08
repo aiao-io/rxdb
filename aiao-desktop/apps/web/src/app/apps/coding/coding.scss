@@ -128,6 +128,79 @@ svg {
   background: transparent;
 }
 
+/* ui-sdk 下拉框：配对表单与检出项目共用。 */
+.pairing-select {
+  display: block;
+  min-width: 0;
+}
+
+.coding-select-trigger {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--surface);
+  color: inherit;
+}
+
+.coding-select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coding-select-trigger[data-placeholder] .coding-select-value {
+  opacity: 0.6;
+}
+
+.coding-select-chev {
+  flex: none;
+  opacity: 0.55;
+}
+
+.coding-select-menu {
+  z-index: 30;
+  min-width: var(--anchor-width);
+  max-height: min(var(--available-height, 300px), 260px);
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--raised);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.16);
+}
+
+.coding-select-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.coding-select-option[data-highlighted] {
+  background: var(--rail);
+}
+
+.coding-select-check {
+  display: inline-flex;
+  width: 14px;
+  flex: none;
+  justify-content: center;
+}
+
+.coding-select-check svg {
+  width: 13px;
+  height: 13px;
+}
+
 .sessions {
   display: flex;
   flex-direction: column;

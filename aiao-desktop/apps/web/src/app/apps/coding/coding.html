@@ -82,21 +82,38 @@
         </div>
       }
       @if (chat.ready()) {
-        <label class="transcript-select icon-button" [title]="i18n.t('apps.coding.transcriptView')">
-          <svg appIcon="g-slider-h"></svg>
-          <select
-            #viewMode
+        <div
+          class="transcript-select"
+          [attr.title]="i18n.t('apps.coding.transcriptView')"
+          [value]="transcriptView()"
+          (valueChange)="selectTranscriptView($event)"
+          uiSelect
+        >
+          <button
+            class="icon-button"
             [attr.aria-label]="i18n.t('apps.coding.transcriptView')"
-            [value]="transcriptView()"
-            (change)="selectTranscriptView(viewMode.value)"
+            type="button"
+            uiSelectTrigger
           >
-            <option value="normal">{{ i18n.t('apps.coding.transcriptNormal') }}</option>
+            <svg appIcon="g-slider-h"></svg>
+          </button>
+          <div class="transcript-select-menu" *uiSelectContent="{ side: 'bottom', align: 'end', sideOffset: 6 }">
+            <div class="transcript-select-option" [value]="'normal'" uiSelectItem>
+              <span class="transcript-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+              <span>{{ i18n.t('apps.coding.transcriptNormal') }}</span>
+            </div>
             @if (hasThinking()) {
-              <option value="thinking">{{ i18n.t('apps.coding.transcriptThinking') }}</option>
+              <div class="transcript-select-option" [value]="'thinking'" uiSelectItem>
+                <span class="transcript-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+                <span>{{ i18n.t('apps.coding.transcriptThinking') }}</span>
+              </div>
             }
-            <option value="verbose">{{ i18n.t('apps.coding.transcriptVerbose') }}</option>
-          </select>
-        </label>
+            <div class="transcript-select-option" [value]="'verbose'" uiSelectItem>
+              <span class="transcript-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+              <span>{{ i18n.t('apps.coding.transcriptVerbose') }}</span>
+            </div>
+          </div>
+        </div>
       }
       @if (chat.canBrowseWorktree()) {
         <button
@@ -341,23 +358,32 @@
                     (submit)="$event.preventDefault(); connect(port, code)"
                   >
                     @if (codingTargets().length) {
-                      <label>
-                        {{ i18n.t('apps.coding.target') }}
-                        <select
-                          #targetChoice
-                          [disabled]="chat.environmentSwitch() === 'connecting'"
-                          (change)="selectedTarget.set(targetChoice.value)"
-                        >
-                          <option [selected]="!selectedTarget()" value="">
-                            {{ i18n.t('apps.coding.localGateway') }}
-                          </option>
+                      <span class="pairing-select" [value]="selectedTarget()" (valueChange)="selectedTarget.set($event)" uiSelect>
+                        <label uiSelectLabel>
+                          <span>{{ i18n.t('apps.coding.target') }}</span>
+                          <button
+                            class="coding-select-trigger"
+                            [disabled]="chat.environmentSwitch() === 'connecting'"
+                            type="button"
+                            uiSelectTrigger
+                          >
+                            <span class="coding-select-value" uiSelectValue></span>
+                            <svg class="coding-select-chev" appIcon="g-chev-d"></svg>
+                          </button>
+                        </label>
+                        <span class="coding-select-menu" *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 4 }">
+                          <span class="coding-select-option" [value]="''" uiSelectItem>
+                            <span class="coding-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+                            <span>{{ i18n.t('apps.coding.localGateway') }}</span>
+                          </span>
                           @for (item of codingTargets(); track item.id) {
-                            <option [selected]="selectedTarget() === item.id" [value]="item.id">
-                              {{ item.name }} · {{ item.address }}
-                            </option>
+                            <span class="coding-select-option" [value]="item.id" uiSelectItem>
+                              <span class="coding-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+                              <span>{{ item.name }} · {{ item.address }}</span>
+                            </span>
                           }
-                        </select>
-                      </label>
+                        </span>
+                      </span>
                     }
                     <label [style.display]="selectedTarget() ? 'none' : null">
                       {{ i18n.t('apps.coding.port') }}
@@ -890,23 +916,37 @@
                 <p class="quiet">{{ i18n.t('apps.coding.gitHandoff') }}</p>
               }
               @if (desktopProjects().length) {
-                <label class="checkout-project-choice">
-                  {{ i18n.t('apps.coding.chooseDesktopProject') }}
-                  <select
-                    #desktopProject
-                    [disabled]="chat.syncingWorktree() || desktopImport() === 'running'"
-                    (change)="selectedDesktopProject.set(desktopProject.value)"
-                  >
-                    <option [selected]="!selectedDesktopProject()" value="">
-                      {{ i18n.t('apps.coding.selectDesktopProject') }}
-                    </option>
+                <span
+                  class="checkout-project-choice"
+                  [value]="selectedDesktopProject()"
+                  (valueChange)="selectedDesktopProject.set($event)"
+                  uiSelect
+                >
+                  <label uiSelectLabel>
+                    <span>{{ i18n.t('apps.coding.chooseDesktopProject') }}</span>
+                    <button
+                      class="coding-select-trigger"
+                      [disabled]="chat.syncingWorktree() || desktopImport() === 'running'"
+                      type="button"
+                      uiSelectTrigger
+                    >
+                      <span class="coding-select-value" uiSelectValue></span>
+                      <svg class="coding-select-chev" appIcon="g-chev-d"></svg>
+                    </button>
+                  </label>
+                  <span class="coding-select-menu" *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 4 }">
+                    <span class="coding-select-option" [value]="''" uiSelectItem>
+                      <span class="coding-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+                      <span>{{ i18n.t('apps.coding.selectDesktopProject') }}</span>
+                    </span>
                     @for (project of desktopProjects(); track project.projectId) {
-                      <option [selected]="project.projectId === selectedDesktopProject()" [value]="project.projectId">
-                        {{ project.rootPath?.join('/') ?? project.name }}
-                      </option>
+                      <span class="coding-select-option" [value]="project.projectId" uiSelectItem>
+                        <span class="coding-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+                        <span>{{ project.rootPath?.join('/') ?? project.name }}</span>
+                      </span>
                     }
-                  </select>
-                </label>
+                  </span>
+                </span>
               }
               <ul>
                 @for (project of visibleDesktopProjects(); track project.projectId) {

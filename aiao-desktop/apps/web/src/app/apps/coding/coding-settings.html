@@ -77,24 +77,48 @@
       <p class="settings-note">{{ i18n.t('apps.coding.modelHint') }}</p>
       @if (chat.ready() && chat.settings(); as choices) {
         <div class="model-card">
-          <label class="field">
-            <span>{{ i18n.t('apps.coding.model') }}</span>
-            <select [value]="choices.model ?? ''" (change)="selectModel($event)">
-              <option value="">{{ i18n.t('apps.coding.defaultModel') }}</option>
+          <span class="field" [value]="choices.model ?? ''" (valueChange)="selectModel($event)" uiSelect>
+            <label uiSelectLabel>
+              <span>{{ i18n.t('apps.coding.model') }}</span>
+              <button class="model-select-trigger" type="button" uiSelectTrigger>
+                <span class="model-select-value" uiSelectValue></span>
+                <svg class="model-select-chev" appIcon="g-chev-d"></svg>
+              </button>
+            </label>
+            <span class="model-select-menu" *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 4 }">
+              <span class="model-select-option" [value]="''" uiSelectItem>
+                <span class="model-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+                <span>{{ i18n.t('apps.coding.defaultModel') }}</span>
+              </span>
               @for (id of choices.models; track id) {
-                <option [value]="id">{{ modelLabel(id) }}</option>
+                <span class="model-select-option" [value]="id" uiSelectItem>
+                  <span class="model-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+                  <span>{{ modelLabel(id) }}</span>
+                </span>
               }
-            </select>
-          </label>
-          <label class="field">
-            <span>{{ i18n.t('apps.coding.effort') }}</span>
-            <select [value]="choices.effort ?? ''" (change)="selectEffort($event)">
-              <option value="">{{ i18n.t('apps.coding.defaultEffort') }}</option>
+            </span>
+          </span>
+          <span class="field" [value]="choices.effort ?? ''" (valueChange)="selectEffort($event)" uiSelect>
+            <label uiSelectLabel>
+              <span>{{ i18n.t('apps.coding.effort') }}</span>
+              <button class="model-select-trigger" type="button" uiSelectTrigger>
+                <span class="model-select-value" uiSelectValue></span>
+                <svg class="model-select-chev" appIcon="g-chev-d"></svg>
+              </button>
+            </label>
+            <span class="model-select-menu" *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 4 }">
+              <span class="model-select-option" [value]="''" uiSelectItem>
+                <span class="model-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+                <span>{{ i18n.t('apps.coding.defaultEffort') }}</span>
+              </span>
               @for (level of choices.efforts; track level) {
-                <option [value]="level">{{ effortLabel(level) }}</option>
+                <span class="model-select-option" [value]="level" uiSelectItem>
+                  <span class="model-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+                  <span>{{ effortLabel(level) }}</span>
+                </span>
               }
-            </select>
-          </label>
+            </span>
+          </span>
         </div>
       } @else {
         <p class="settings-note">{{ i18n.t('apps.coding.modelUnavailable') }}</p>

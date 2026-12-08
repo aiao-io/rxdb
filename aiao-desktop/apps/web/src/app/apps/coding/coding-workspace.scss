@@ -1,6 +1,9 @@
 .transcript-select {
   position: relative;
   display: grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
   place-items: center;
   border-radius: 6px;
 }
@@ -14,12 +17,39 @@
   outline-offset: -2px;
 }
 
-.transcript-select select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
+.transcript-select-menu {
+  z-index: 30;
+  min-width: 190px;
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--raised);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.16);
+}
+
+.transcript-select-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
   cursor: pointer;
+}
+
+.transcript-select-option[data-highlighted] {
+  background: var(--rail);
+}
+
+.transcript-select-check {
+  display: inline-flex;
+  width: 14px;
+  flex: none;
+  justify-content: center;
+}
+
+.transcript-select-check svg {
+  width: 13px;
+  height: 13px;
 }
 
 .repository {
@@ -39,9 +69,10 @@
   margin-block: 8px;
 }
 
-.checkout-project-choice select {
+.checkout-project-choice > label {
+  display: grid;
+  gap: 4px;
   min-width: 0;
-  max-width: 100%;
 }
 
 .repo-heading {
