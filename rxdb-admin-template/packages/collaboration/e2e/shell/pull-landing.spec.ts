@@ -147,8 +147,10 @@ test('当前分支已推送、另一台设备向它又推送了 1 个版本，�
   await expectUnpushed(page, 0);
   await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
   await expect(pullable(page)).toHaveCount(0);
+  // 再检查一次：检查成功不弹结果提示（照 GitHub Desktop 的 Fetch origin），↓ 仍为 0
   await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
-  await expect(page.getByTestId('sync-result')).toContainText(t('已是最新'));
+  await expect(page.getByTestId('sync-result')).toHaveCount(0);
+  await expect(pullable(page)).toHaveCount(0);
 });
 
 test('当前分支已推送、另一台设备向它又推送了 1 个版本，本机有 2 项已保存的修改（其中一条与云端同字段不同值）：拉取不快进、修改原样保留，需要处理里登记一条分叉条目写明两边各有什么与两条出路，↑2 不变；刷新后仍在、再拉取不重复（AC#5 第三种、AC#10）', async ({
@@ -245,7 +247,7 @@ test('当前分支已推送、另一台设备向它又推送了 1 个版本，�
   await expect(divergedItem(page)).toHaveCount(1);
 });
 
-test('有未推送的修改时经下拉「检查更新」：执行一次检查、提示「已是最新」并更新上次检查时间，按钮仍是「推送 ↑1」；实时连接中断期间主干前进 2 个版本，恢复连接后不需操作 ↓ 重算为 2；离线时入口停用，徽标保留上次的数值并标明上次检查时间（AC#6）', async ({
+test('有未推送的修改时检查更新：执行一次检查、不弹结果提示、更新上次检查时间，按钮仍是「推送 ↑1」；实时连接中断期间主干前进 2 个版本，恢复连接后不需操作 ↓ 重算为 2；离线时入口停用，徽标保留上次的数值并标明上次检查时间（AC#6）', async ({
   page,
   browser,
   baseURL
@@ -258,7 +260,7 @@ test('有未推送的修改时经下拉「检查更新」：执行一次检查�
   await createRecord(page, '资产分类', { 分类名: '未推送的' });
   const before = (await syncCheckedAt(page).getAttribute('data-checked-at'))!;
   await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
-  await expect(page.getByTestId('sync-result')).toContainText(t('已是最新'));
+  await expect(page.getByTestId('sync-result')).toHaveCount(0);
   await expect(syncAction(page)).toHaveAttribute('data-action', 'push');
   await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
   await expect.poll(async () => (await syncCheckedAt(page).getAttribute('data-checked-at'))! > before).toBe(true);
@@ -274,11 +276,11 @@ test('有未推送的修改时经下拉「检查更新」：执行一次检查�
   await page.context().setOffline(false);
   await expect(pullable(page)).toHaveText('2', { timeout: 30_000 });
   await expect(syncAction(page)).toHaveAttribute('data-action', 'pull');
-  // 离线：入口停用并写明原因，徽标保留 2，标明上次检查时间
+  // 离线：入口停用并写明原因，徽标保留 2；上次检查时间在底部状态栏（同步按钮的悬停提示只写停用原因）
   await page.context().setOffline(true);
   await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
   await expect(pullable(page)).toHaveText('2');
-  await expect(syncAction(page)).toHaveAttribute('title', new RegExp(t('上次检查：{v0}', { v0: '.+' })));
+  await expect(syncCheckedAt(page)).toHaveText(new RegExp(t('上次检查：{v0}', { v0: '.+' })));
   await page.context().setOffline(false);
 });
 

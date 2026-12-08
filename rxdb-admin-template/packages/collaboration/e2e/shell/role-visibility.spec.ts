@@ -230,7 +230,7 @@ test(
     await openView(page, '分支');
     await expect(page.getByTestId('space-entity-readonly')).toContainText(t('只读成员'));
     await expect(page.getByRole('button', { name: t('+ 新增'), exact: true })).toHaveCount(0);
-    // 顶栏同步按钮：「拉取 ↓M」或「已是最新」，可用，不出现「推送 ↑N」
+    // 顶栏同步按钮：「拉取 ↓M」或「检查更新」，可用，不出现「推送 ↑N」
     await expect(syncAction(page)).not.toHaveAttribute('data-action', 'push');
     await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
     // 「我的修改」页可以打开；页底的推送保留、可聚焦但不可用，读屏读出没有编辑权

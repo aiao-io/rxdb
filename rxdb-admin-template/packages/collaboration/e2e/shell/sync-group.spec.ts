@@ -578,10 +578,11 @@ test(
     await expect(part(page, 'sync-pushable-count')).toHaveText('2');
     await expect(part(page, 'sync-pullable-count')).toHaveCount(0);
 
-    // 推送一轮：成功后变为「同步」，待推送徽标消失
+    // 推送一轮：成功不弹结果提示（只有失败与拉取带来新版本时才有），按钮变为「检查更新」，待推送徽标消失
     const pushed = await pushRound(page);
     await expect(pushed).toHaveAttribute('data-kind', 'success');
-    await expect(pushed).toHaveAttribute('data-source', `sync-round-${first + 3}`);
+    await expect(pushed).toHaveAttribute('data-sync-round', String(first + 3));
+    await expect(page.getByTestId('sync-result')).toHaveCount(0);
     await expect(action(page)).toHaveAttribute('data-action', 'check');
     await expect(action(page)).toContainText(t('检查更新'));
     await expect(part(page, 'sync-pushable-count')).toHaveCount(0);
@@ -700,7 +701,6 @@ test(
     const result = await checkUpdates(page);
     await expect(group(page)).toHaveAttribute('data-sync-round', String(round + 1));
     await expect(result).toHaveAttribute('data-kind', 'success');
-    await expect(result).toHaveAttribute('data-source', `sync-round-${round + 1}`);
     await expect(page.getByTestId('sync-result')).toHaveCount(0);
     await expect
       .poll(async () => (await syncCheckedAt(page).getAttribute('data-checked-at')) !== checkedBefore)

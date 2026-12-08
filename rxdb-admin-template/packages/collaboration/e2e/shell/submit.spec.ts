@@ -192,7 +192,9 @@ test(
       v0: t('当前离线：联网后再试，离线时不会发出请求')
     });
     await expect(page.getByText(unfinished, { exact: true })).toBeVisible(settled);
-    const pushedHead = await page.getByTestId('sync-result').getAttribute('data-branch-head');
+    // 推送那一轮成功、不弹结果提示（送审不计轮次）：这一轮推送确认的分支头在同步组上
+    await expect(syncGroup(page)).toHaveAttribute('data-kind', 'success');
+    const pushedHead = await syncGroup(page).getAttribute('data-branch-head');
     expect(pushedHead).toBeTruthy();
     await expectUnpushed(page, 0);
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
@@ -263,7 +265,7 @@ test(
 );
 
 test(
-  '审核中再推送（AC#5）：推送之前变更请求页写明本机还有 1 项未推送、审核的仍是已推送的版本，推送确认条写明会更新审核中的变更请求；确认之后仍是同一条变更请求，合并预览随这次推送重新生成，结果提示写明变更请求与合并预览已随推送更新，页面上不再有未推送的说明',
+  '审核中再推送（AC#5）：推送之前变更请求页写明本机还有 1 项未推送、审核的仍是已推送的版本，推送确认条写明会更新审核中的变更请求；确认之后仍是同一条变更请求，合并预览随这次推送重新生成，推送成功不弹结果提示，页面上不再有未推送的说明',
   bilingual,
   async ({ page }) => {
     const fixture = await pushedBranch(page, '审核中再推送');
@@ -279,16 +281,17 @@ test(
     );
     const push = syncAction(page);
     await expect(push).toHaveAttribute('data-action', 'push');
+    const round = Number(await syncGroup(page).getAttribute('data-sync-round'));
     await push.click();
     const sheet = page.getByTestId('push-confirm');
     await expect(sheet.getByTestId('push-confirm-review')).toHaveText(
       t('推送会更新审核中的变更请求：合并预览随之重新生成，已有的批准要重新给出')
     );
     await sheet.getByTestId('push-confirm-submit').click();
-    await expect(page.getByTestId('sync-result')).toContainText(
-      t('审核中的变更请求与合并预览已随这次推送更新'),
-      settled
-    );
+    // 推送成功不弹结果提示（只有失败与拉取带来新版本时才有）：等这一轮在同步组上结束
+    await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(round + 1), settled);
+    await expect(syncGroup(page)).toHaveAttribute('data-kind', 'success');
+    await expect(page.getByTestId('sync-result')).toHaveCount(0);
     await expectUnpushed(page, 0);
     await expect(page.getByTestId('pr-unpushed-note')).toHaveCount(0);
     const after = await changeRequestsOf(page, fixture, '审核中再推送');
