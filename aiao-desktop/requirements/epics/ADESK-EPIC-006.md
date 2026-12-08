@@ -31,6 +31,7 @@ Aiao Desktop 作为本地控制面和仿真显示面，让用户在当前桌面�
 - [ADESK-US-213 远程编码客户端](../stories/application/ADESK-US-213-remote-coding-client.md) (High)
 - [ADESK-US-214 工作区未提交变更回显与提交清理](../stories/application/ADESK-US-214-working-tree-overlay-sync.md) (High)
 - [ADESK-US-215 远程终端](../stories/application/ADESK-US-215-remote-terminal.md) (High)
+- [ADESK-US-217 cladue 设置与退出](../stories/application/ADESK-US-217-cladue-settings-and-quit.md) (High)
 
 ## 非目标
 

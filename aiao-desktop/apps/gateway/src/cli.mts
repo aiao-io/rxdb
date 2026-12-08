@@ -2,7 +2,7 @@
 import { join } from 'node:path';
 import { startAdmin } from './admin.mjs';
 import { adminToken, loadConfig, saveConfig, stateDirectory, type Config } from './config.mjs';
-import { modelOptions } from './core/operator-config.mjs';
+import { codingChoices, modelOptions } from './core/operator-config.mjs';
 import { modelBase, operatorGateway, type Gateway } from './core/operator.mjs';
 import { tlsListenerOptions } from './core/tls-listener.mjs';
 
@@ -41,7 +41,7 @@ async function modelSettings(env: NodeJS.ProcessEnv, config: Config) {
   modelBase(model.baseUrl);
   const tls = tlsListenerOptions(env);
   if (tls && !config.origin.startsWith('https://')) throw new Error('LAN connections require an HTTPS desktop origin.');
-  return { model, tls };
+  return { model, tls, choices: codingChoices(env) };
 }
 
 async function serve(env: NodeJS.ProcessEnv): Promise<void> {
@@ -85,7 +85,7 @@ async function serve(env: NodeJS.ProcessEnv): Promise<void> {
   process.once('SIGTERM', stop);
   try {
     try {
-      const { model, tls } = await modelSettings(env, config);
+      const { model, tls, choices } = await modelSettings(env, config);
       modelConfigured = Boolean(model.apiKey || model.authToken);
       if (modelConfigured) {
         gateway = await operatorGateway(config.origin, model.apiKey, {
@@ -95,6 +95,7 @@ async function serve(env: NodeJS.ProcessEnv): Promise<void> {
           historyRoot: config.historyRoot || undefined,
           codingRoot: config.codingRoot || undefined,
           projectsRoot: config.projectsRoot,
+          ...choices,
           overlayRoot: config.codingRoot || undefined,
           loopbackPort
         });

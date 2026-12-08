@@ -1145,8 +1145,8 @@ export const fileManagement = {
     await expect(emptyTrash).toBeEnabled();
     await emptyTrash.click();
     const emptyDialog = page.getByRole('alertdialog', { name: 'Empty Trash?' });
-    await expect(emptyDialog.getByRole('heading')).toHaveCSS('text-align', 'center');
-    await expect(emptyDialog.locator('[data-icon="app-finder"]')).toBeVisible();
+    await expect(emptyDialog.getByRole('heading')).toHaveCSS('text-align', 'start');
+    await expect(emptyDialog.locator('[data-icon="app-trash-full"]')).toBeVisible();
     const cancelEmpty = emptyDialog.getByRole('button', { name: 'Cancel', exact: true });
     const confirmEmpty = emptyDialog.getByRole('button', { name: 'Empty Trash', exact: true });
     await expect(cancelEmpty).toBeFocused();

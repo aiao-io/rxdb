@@ -109,7 +109,7 @@ function connect(socket, authorize, config, writer, terminal) {
       if (lifetime.aborted || lease.aborted) return;
       if (context !== next) swapCoding(next);
       projectId = id;
-      reply({ id, ...codingCapabilities(next) });
+      reply({ id, ...codingCapabilities(next), settings: channel.settings() });
     } catch {
       reply({ error: 'unavailable' });
     } finally {
@@ -185,7 +185,9 @@ function connect(socket, authorize, config, writer, terminal) {
         ...(config.projects && { projectSelection: true }),
         ...(config.historyRetained && { historyRetained: true }),
         ...(config.shellRuntime && { isolatedShell: true }),
-        ...(config.codingDisabled && { codingDisabled: true })
+        ...(config.codingDisabled && { codingDisabled: true }),
+        ...(channel && { settings: channel.settings() }),
+        ...(config.worktreePath && { worktreePath: config.worktreePath })
       })
     );
   });

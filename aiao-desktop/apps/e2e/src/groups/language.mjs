@@ -189,6 +189,16 @@ export const language = {
     const coding = helpers.win('coding').locator('app-remote-coding');
     await expect(coding).toContainText('可能产生费用');
     await expect(coding).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    /* 左下角齿轮打开设置弹窗：工作区（本地 / 远程项目）、模型分区与退出应用；关闭后回到会话视图。 */
+    await coding.getByRole('button', { name: '设置' }).click();
+    const settingsDialog = coding.getByRole('dialog', { name: '设置' });
+    await expect(settingsDialog).toBeVisible();
+    await expect(settingsDialog).toContainText('工作区');
+    await expect(settingsDialog).toContainText('模型');
+    await expect(settingsDialog).toContainText('连接网关后可以选择模型与思考强度');
+    await expect(settingsDialog).toContainText('退出应用');
+    await settingsDialog.getByRole('button', { name: '关闭设置' }).click();
+    await expect(settingsDialog).toBeHidden();
     result.lazyHelpAndCoding = true;
     await helpers.closeAll();
 

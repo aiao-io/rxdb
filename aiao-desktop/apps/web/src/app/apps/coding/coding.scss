@@ -1,5 +1,5 @@
 :host {
-  --surface: light-dark(#faf9f5, #232321);
+  --surface: light-dark(#ffffff, #232321);
   --raised: light-dark(#fffefb, #2b2b28);
   --rail: light-dark(#f1f0eb, #292926);
   --rule: light-dark(#e6e3da, #41413a);
@@ -19,6 +19,7 @@
 }
 
 .cladue {
+  position: relative;
   display: grid;
   grid-template: 46px minmax(0, 1fr) / minmax(0, 1fr);
   height: 100%;
@@ -26,6 +27,31 @@
 
 .cladue.has-sidebar {
   grid-template-columns: var(--rail-width) minmax(0, 1fr);
+}
+
+/* 侧栏分隔条：Finder 式，整条可拖；收起后缩成窗缘把手，拖出即恢复。 */
+.cladue-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: max(5px, var(--rail-width));
+  z-index: 5;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.cladue:not(.has-sidebar) .cladue-divider::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 18px) 4px;
+  border-radius: 2px;
+  background: var(--txt-3);
+  opacity: 0.55;
+}
+
+.cladue-divider:focus-visible {
+  outline-color: var(--txt-2);
 }
 
 .chrome {
@@ -70,27 +96,6 @@
 
 .chrome .tbz {
   flex: none;
-}
-
-.chrome-brand {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 5px;
-  margin-inline-end: 4px;
-  font-size: 12px;
-}
-
-.code-glyph {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 23px;
-  border: 1px solid var(--rule);
-  border-radius: 7px;
-  background: var(--raised);
-  color: var(--accent);
-  font: 600 11px var(--font-mono);
 }
 
 .chrome-session {

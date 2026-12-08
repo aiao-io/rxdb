@@ -42,7 +42,7 @@
         <svg class="gh-toolbar-chevron" [lucideIcon]="ChevronDown" aria-hidden="true" size="12"></svg>
       </button>
 
-      @if (repositoryMenuOpen() && !localRepositoryOpen()) {
+      @if (repositoryMenuOpen() && repositoryPanel() === 'list') {
         <div
           class="gh-menu-overlay"
           [attr.aria-label]="i18n.t('apps.github.closeRepositoryMenu')"
@@ -52,266 +52,107 @@
           role="button"
           tabindex="0"
         ></div>
-        @if (repositoryPanel() === 'list') {
-          <div
-            class="gd-menu gh-repository-menu"
-            [attr.aria-label]="i18n.t('apps.github.repositoryList')"
-            data-github-repository-menu-popup
-            role="dialog"
-          >
-            <div class="gh-foldout-filter">
-              <label class="gh-menu-search">
-                <svg [lucideIcon]="Search" aria-hidden="true" size="13"></svg>
-                <input
-                  #repositoryFilterInput
-                  [attr.aria-label]="i18n.t('apps.github.filterRepositories')"
-                  [placeholder]="i18n.t('apps.github.filter')"
-                  [value]="repositoryFilter()"
-                  (input)="setValue('repositoryFilter', $event)"
-                  type="search"
-                />
-              </label>
-              <button
-                class="gd-btn-secondary"
-                [attr.aria-expanded]="addRepositoryMenuOpen()"
-                (click)="addRepositoryMenuOpen.set(!addRepositoryMenuOpen())"
-                aria-haspopup="menu"
-                type="button"
+        <div
+          class="gd-menu gh-repository-menu"
+          [attr.aria-label]="i18n.t('apps.github.repositoryList')"
+          data-github-repository-menu-popup
+          role="dialog"
+        >
+          <div class="gh-foldout-filter">
+            <label class="gh-menu-search">
+              <svg [lucideIcon]="Search" aria-hidden="true" size="13"></svg>
+              <input
+                #repositoryFilterInput
+                [attr.aria-label]="i18n.t('apps.github.filterRepositories')"
+                [placeholder]="i18n.t('apps.github.filter')"
+                [value]="repositoryFilter()"
+                (input)="setValue('repositoryFilter', $event)"
+                type="search"
+              />
+            </label>
+            <button
+              class="gd-btn-secondary"
+              [attr.aria-expanded]="addRepositoryMenuOpen()"
+              (click)="addRepositoryMenuOpen.set(!addRepositoryMenuOpen())"
+              aria-haspopup="menu"
+              type="button"
+            >
+              {{ i18n.t('apps.github.add') }}
+              <svg [lucideIcon]="ChevronDown" aria-hidden="true" size="12"></svg>
+            </button>
+            @if (addRepositoryMenuOpen()) {
+              <div
+                class="gh-add-repository-menu"
+                [attr.aria-label]="i18n.t('apps.github.addRepositoryMenu')"
+                [modal]="false"
+                [open]="addRepositoryMenuOpen()"
+                (openChange)="addRepositoryMenuOpen.set($event)"
+                role="menu"
+                uiMenu
               >
-                {{ i18n.t('apps.github.add') }}
-                <svg [lucideIcon]="ChevronDown" aria-hidden="true" size="12"></svg>
-              </button>
-              @if (addRepositoryMenuOpen()) {
-                <div
-                  class="gh-add-repository-menu"
-                  [attr.aria-label]="i18n.t('apps.github.addRepositoryMenu')"
-                  role="menu"
+                <button
+                  class="gh-add-repository-row"
+                  [closeOnSelect]="false"
+                  (select)="openRepositoryMenu('clone')"
+                  type="button"
+                  uiMenuItem
+                  value="clone"
                 >
-                  <button class="gd-menu-row" (click)="openRepositoryMenu('clone')" role="menuitem" type="button">
-                    {{ i18n.t('apps.github.cloneRepository') }}
-                  </button>
-                  <button class="gd-menu-row" (click)="openRepositoryMenu('new')" role="menuitem" type="button">
-                    {{ i18n.t('apps.github.createNewRepository') }}
-                  </button>
-                  <button class="gd-menu-row" (click)="openRepositoryMenu('local')" role="menuitem" type="button">
-                    {{ i18n.t('apps.github.addExistingRepository') }}
-                  </button>
-                </div>
-              }
-            </div>
-            <div class="gh-repository-records">
-              @for (group of repositoryGroups(); track group.label) {
-                <div class="gd-menu-header">{{ group.label }}</div>
-                @for (record of group.records; track record.projectId) {
-                  <button
-                    class="gd-menu-row gh-repository-menu-row"
-                    [attr.aria-current]="activeRecord()?.projectId === record.projectId"
-                    [attr.data-project-id]="record.projectId"
-                    [class.gh-repository-menu-row-selected]="activeRecord()?.projectId === record.projectId"
-                    (click)="openStored(record)"
-                    type="button"
-                  >
-                    <svg [lucideIcon]="Monitor" aria-hidden="true" size="16"></svg>
-                    <span class="gh-foldout-name">{{ record.name }}</span>
-                  </button>
-                }
-              } @empty {
-                <p class="gh-menu-empty">
-                  {{
-                    repositoryFilter() ?
-                      i18n.t('apps.github.noMatchingRepositories')
-                    : i18n.t('apps.github.noRepositoriesYet')
-                  }}
-                </p>
-              }
-            </div>
-          </div>
-        } @else {
-          <section
-            class="gd-menu gh-repository-dialog"
-            aria-labelledby="gh-repository-dialog-title"
-            data-github-repository-dialog
-            role="dialog"
-          >
-            <header class="gh-repository-dialog-header">
-              <h2 id="gh-repository-dialog-title">
-                {{
-                  repositoryPanel() === 'new' ?
-                    i18n.t('apps.github.createNewRepositoryTitle')
-                  : i18n.t('apps.github.cloneRepositoryTitle')
-                }}
-              </h2>
-              <button
-                class="gd-btn-ghost"
-                [attr.aria-label]="i18n.t('apps.github.closeRepositoryDialog')"
-                (click)="closeRepositoryMenu()"
-                type="button"
-              >
-                ×
-              </button>
-            </header>
-            @if (repositoryPanel() === 'clone') {
-              @if (searchResults().length) {
-                <div class="gd-menu-divider"></div>
-                <div class="gd-menu-header">{{ i18n.t('apps.github.searchResults') }}</div>
-                @for (result of searchResults(); track result.fullName) {
-                  <button
-                    class="gd-menu-row gh-repository-menu-row"
-                    [attr.data-github-search-result]="result.fullName"
-                    (click)="selectRemoteRepository(result)"
-                    role="menuitem"
-                    type="button"
-                  >
-                    <img alt="" data-github-system-icon src="icons/desktop/app-github.webp" />
-                    <span class="min-w-0 flex-1 truncate text-left">
-                      <strong>{{ result.fullName }}</strong>
-                      <small>
-                        {{
-                          i18n.t(result.isPrivate ? 'apps.github.repositoryPrivate' : 'apps.github.repositoryPublic')
-                        }}
-                        · ★ {{ result.stars }}
-                      </small>
-                    </span>
-                  </button>
-                }
-              }
-
-              <section class="gh-menu-section" [attr.aria-label]="i18n.t('apps.github.remoteRepositoryActions')">
-                <div class="gh-menu-form-row">
-                  <input
-                    [attr.aria-label]="i18n.t('apps.github.searchGithubRepositories')"
-                    [placeholder]="i18n.t('apps.github.searchRepositories')"
-                    [value]="searchValue()"
-                    (input)="setValue('search', $event)"
-                    (keydown.enter)="searchRemoteRepositories()"
-                    data-github-search
-                    type="search"
-                  />
-                  <button
-                    [attr.aria-label]="i18n.t('apps.github.searchRepositories')"
-                    (click)="searchRemoteRepositories()"
-                    data-github-search-submit
-                    type="button"
-                  >
-                    {{ i18n.t('apps.github.search') }}
-                  </button>
-                </div>
-                <input
-                  #repositoryInput
-                  [attr.aria-label]="i18n.t('apps.github.githubRepository')"
-                  [placeholder]="i18n.t('apps.github.ownerRepoOrUrl')"
-                  [value]="repoValue()"
-                  (input)="setValue('repo', $event)"
-                  (keydown.enter)="openRemoteRepository()"
-                  data-github-repository
-                  type="search"
-                />
-                <div class="gh-menu-form-row">
-                  <input
-                    [attr.aria-label]="i18n.t('apps.github.githubBranch')"
-                    [placeholder]="i18n.t('apps.github.branch')"
-                    [value]="branchValue()"
-                    (input)="setValue('branch', $event)"
-                    data-github-branch
-                    type="text"
-                  />
-                  @if (remoteBranches().length) {
-                    <select
-                      [attr.aria-label]="i18n.t('apps.github.githubRemoteBranch')"
-                      [value]="branchValue()"
-                      (change)="selectRemoteBranch($event)"
-                      data-github-remote-branch
-                    >
-                      @for (branch of remoteBranches(); track branch.name) {
-                        <option [selected]="currentBranch() === branch.name" [value]="branch.name">
-                          {{ branch.name }}
-                        </option>
-                      }
-                    </select>
-                  }
-                </div>
-                <div class="gh-menu-actions">
-                  <button [disabled]="busy()" (click)="loadRemoteBranches()" data-github-load-branches type="button">
-                    {{ i18n.t('apps.github.loadBranches') }}
-                  </button>
-                  <button [disabled]="busy()" (click)="openRemoteRepository()" data-github-open-remote type="button">
-                    {{ i18n.t('apps.github.openRemote') }}
-                  </button>
-                </div>
-              </section>
-
-              <section
-                class="gh-menu-section gh-menu-auth"
-                [attr.aria-label]="i18n.t('apps.github.githubAuthentication')"
-              >
-                <div class="gh-menu-section-title">{{ i18n.t('apps.github.githubAccount') }}</div>
-                @if (session(); as account) {
-                  <div class="gh-account-row">
-                    <span class="gh-account" data-github-account>{{ account.login }}</span>
-                    <button class="gd-btn-secondary" [disabled]="authBusy()" (click)="logout()" type="button">
-                      {{ i18n.t('apps.github.signOut') }}
-                    </button>
-                  </div>
-                } @else {
-                  <div class="gh-menu-form-row">
-                    <input
-                      [attr.aria-label]="i18n.t('apps.github.githubPersonalAccessToken')"
-                      [placeholder]="i18n.t('apps.github.personalAccessToken')"
-                      [value]="patValue()"
-                      (input)="setValue('pat', $event)"
-                      data-github-pat
-                      type="password"
-                    />
-                    <button
-                      class="gd-btn-secondary"
-                      [disabled]="authBusy()"
-                      (click)="loginWithPat()"
-                      data-github-pat-login
-                      type="button"
-                    >
-                      {{ i18n.t('apps.github.signIn') }}
-                    </button>
-                  </div>
-                  <button
-                    class="gd-btn-primary"
-                    [disabled]="authBusy()"
-                    (click)="loginWithOAuth()"
-                    data-github-oauth-login
-                    type="button"
-                  >
-                    {{ i18n.t('apps.github.continueWithGithub') }}
-                  </button>
-                  @if (oauthAttempt()) {
-                    <button class="gd-btn-secondary" (click)="cancelOAuth()" tabindex="0" type="button">
-                      {{ i18n.t('apps.github.cancelSignIn') }}
-                    </button>
-                  }
-                }
-                @if (authError(); as failure) {
-                  <p class="gh-preferences-error" data-github-error role="alert">{{ failure }}</p>
-                }
-              </section>
-            } @else {
-              <section class="gh-menu-section">
-                <div class="gh-menu-form-row">
-                  <input
-                    #newRepositoryInput
-                    [attr.aria-label]="i18n.t('apps.github.newRepositoryName')"
-                    [placeholder]="i18n.t('apps.github.namePlaceholder')"
-                    [value]="newRepoValue()"
-                    (input)="setValue('newRepo', $event)"
-                    (keydown.enter)="createRepository()"
-                    data-github-new-repository
-                    type="text"
-                  />
-                  <button [disabled]="busy()" (click)="createRepository()" data-github-create type="button">
-                    {{ i18n.t('apps.github.create') }}
-                  </button>
-                </div>
-              </section>
+                  <svg [lucideIcon]="CloudDownload" aria-hidden="true" size="14"></svg>
+                  {{ i18n.t('apps.github.cloneRepository') }}
+                </button>
+                <button
+                  class="gh-add-repository-row"
+                  [closeOnSelect]="false"
+                  (select)="openRepositoryMenu('new')"
+                  type="button"
+                  uiMenuItem
+                  value="new"
+                >
+                  <svg [lucideIcon]="FolderPlus" aria-hidden="true" size="14"></svg>
+                  {{ i18n.t('apps.github.createNewRepository') }}
+                </button>
+                <button
+                  class="gh-add-repository-row"
+                  [closeOnSelect]="false"
+                  (select)="openRepositoryMenu('local')"
+                  type="button"
+                  uiMenuItem
+                  value="local"
+                >
+                  <svg [lucideIcon]="Folder" aria-hidden="true" size="14"></svg>
+                  {{ i18n.t('apps.github.addExistingRepository') }}
+                </button>
+              </div>
             }
-          </section>
-        }
+          </div>
+          <div class="gh-repository-records">
+            @for (group of repositoryGroups(); track group.label) {
+              <div class="gd-menu-header">{{ group.label }}</div>
+              @for (record of group.records; track record.projectId) {
+                <button
+                  class="gd-menu-row gh-repository-menu-row"
+                  [attr.aria-current]="activeRecord()?.projectId === record.projectId"
+                  [attr.data-project-id]="record.projectId"
+                  [class.gh-repository-menu-row-selected]="activeRecord()?.projectId === record.projectId"
+                  (click)="openStored(record)"
+                  type="button"
+                >
+                  <svg [lucideIcon]="Monitor" aria-hidden="true" size="16"></svg>
+                  <span class="gh-foldout-name">{{ record.name }}</span>
+                </button>
+              }
+            } @empty {
+              <p class="gh-menu-empty">
+                {{
+                  repositoryFilter() ?
+                    i18n.t('apps.github.noMatchingRepositories')
+                  : i18n.t('apps.github.noRepositoriesYet')
+                }}
+              </p>
+            }
+          </div>
+        </div>
       }
     </div>
 
@@ -1565,6 +1406,258 @@
         </form>
       </section>
     </div>
+  }
+  @if (repositoryMenuOpen() && (repositoryPanel() === 'clone' || repositoryPanel() === 'new')) {
+    <ng-container [open]="repositoryMenuOpen()" (openChange)="closeRepositoryMenu()" modal="trap-focus" uiDialog>
+      <div class="gh-modal-layer mac-dialog-backdrop mac-dialog-backdrop--sheet" *uiDialogBackdrop data-nodrag></div>
+      <section
+        class="gh-repository-dialog mac-dialog mac-dialog--sheet"
+        *uiDialogContent="{ initialFocus: 'none' }"
+        data-github-repository-dialog
+      >
+        <header class="gh-repository-dialog-header">
+          <h2 uiDialogTitle>
+            {{
+              repositoryPanel() === 'new' ?
+                i18n.t('apps.github.createNewRepositoryTitle')
+              : i18n.t('apps.github.cloneRepositoryTitle')
+            }}
+          </h2>
+          <button
+            class="gd-btn-ghost"
+            [attr.aria-label]="i18n.t('apps.github.closeRepositoryDialog')"
+            (click)="closeRepositoryMenu()"
+            type="button"
+          >
+            ×
+          </button>
+        </header>
+        @if (repositoryPanel() === 'clone') {
+          <section class="gh-clone-search" [attr.aria-label]="i18n.t('apps.github.remoteRepositoryActions')">
+            <div class="gh-field">
+              <label [for]="githubSearchId">{{ i18n.t('apps.github.searchGithubRepositories') }}</label>
+              <div class="gh-search-box">
+                <svg [lucideIcon]="Search" aria-hidden="true" size="13"></svg>
+                <input
+                  [id]="githubSearchId"
+                  [placeholder]="i18n.t('apps.github.searchRepositories')"
+                  [value]="searchValue()"
+                  (input)="setValue('search', $event)"
+                  (keydown.enter)="searchRemoteRepositories()"
+                  data-github-search
+                  type="search"
+                />
+                <button
+                  class="gh-search-action"
+                  (click)="searchRemoteRepositories()"
+                  data-github-search-submit
+                  type="button"
+                >
+                  {{ i18n.t('apps.github.search') }}
+                </button>
+              </div>
+            </div>
+            @if (searchResults().length) {
+              <div class="gh-clone-results" [attr.aria-label]="i18n.t('apps.github.searchResults')">
+                @for (result of searchResults(); track result.fullName) {
+                  <button
+                    class="gh-clone-result"
+                    [attr.data-github-search-result]="result.fullName"
+                    (click)="selectRemoteRepository(result)"
+                    type="button"
+                  >
+                    <img alt="" data-github-system-icon src="icons/desktop/app-github.webp" />
+                    <span class="gh-clone-result-copy">
+                      <strong>{{ result.fullName }}</strong>
+                      <small>
+                        {{
+                          i18n.t(result.isPrivate ? 'apps.github.repositoryPrivate' : 'apps.github.repositoryPublic')
+                        }}
+                        · ★ {{ result.stars }}
+                      </small>
+                    </span>
+                  </button>
+                }
+              </div>
+            }
+          </section>
+          <form class="gh-repository-form" (submit)="submitRemoteRepository($event)">
+            <div class="gh-repository-fields">
+              <div class="gh-field">
+                <label [for]="githubRepositoryId">{{ i18n.t('apps.github.repositoryUrlLabel') }}</label>
+                <input
+                  class="gh-field-input"
+                  #repositoryInput
+                  [id]="githubRepositoryId"
+                  [placeholder]="i18n.t('apps.github.ownerRepoOrUrl')"
+                  [value]="repoValue()"
+                  (input)="setValue('repo', $event)"
+                  data-github-repository
+                  type="text"
+                />
+              </div>
+              <div class="gh-field">
+                <div class="gh-field-row">
+                  <input
+                    class="gh-field-input"
+                    [attr.aria-label]="i18n.t('apps.github.githubBranch')"
+                    [placeholder]="i18n.t('apps.github.branch')"
+                    [value]="branchValue()"
+                    (input)="setValue('branch', $event)"
+                    data-github-branch
+                    type="text"
+                  />
+                  @if (remoteBranches().length) {
+                    <ng-container
+                      class="gh-branch-select"
+                      [items]="branchItems()"
+                      [value]="branchValue()"
+                      (valueChange)="selectBranch($event)"
+                      uiSelect
+                    >
+                      <button
+                        class="gh-branch-select-trigger"
+                        [attr.aria-label]="i18n.t('apps.github.githubRemoteBranch')"
+                        data-github-remote-branch
+                        type="button"
+                        uiSelectTrigger
+                      >
+                        <svg [lucideIcon]="ChevronsUpDown" aria-hidden="true" size="12"></svg>
+                        <span uiSelectValue></span>
+                      </button>
+                      <div
+                        class="gh-branch-select-menu"
+                        *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 4 }"
+                      >
+                        @for (branch of remoteBranches(); track branch.name) {
+                          <div class="gh-branch-select-option" [value]="branch.name" uiSelectItem>
+                            {{ branch.name }}
+                          </div>
+                        }
+                      </div>
+                    </ng-container>
+                  }
+                  <button
+                    class="gh-field-action"
+                    [disabled]="busy()"
+                    (click)="loadRemoteBranches()"
+                    data-github-load-branches
+                    type="button"
+                  >
+                    {{ i18n.t('apps.github.loadBranches') }}
+                  </button>
+                </div>
+              </div>
+            </div>
+            <section
+              class="gh-menu-section gh-menu-auth"
+              [attr.aria-label]="i18n.t('apps.github.githubAuthentication')"
+            >
+              <div class="gh-menu-section-title">{{ i18n.t('apps.github.githubAccount') }}</div>
+              @if (session(); as account) {
+                <div class="gh-account-row">
+                  <span class="gh-account" data-github-account>{{ account.login }}</span>
+                  <button class="gd-btn-secondary" [disabled]="authBusy()" (click)="logout()" type="button">
+                    {{ i18n.t('apps.github.signOut') }}
+                  </button>
+                </div>
+              } @else {
+                <div class="gh-menu-form-row">
+                  <input
+                    [attr.aria-label]="i18n.t('apps.github.githubPersonalAccessToken')"
+                    [placeholder]="i18n.t('apps.github.personalAccessToken')"
+                    [value]="patValue()"
+                    (input)="setValue('pat', $event)"
+                    data-github-pat
+                    type="password"
+                  />
+                  <button
+                    class="gd-btn-secondary"
+                    [disabled]="authBusy()"
+                    (click)="loginWithPat()"
+                    data-github-pat-login
+                    type="button"
+                  >
+                    {{ i18n.t('apps.github.signIn') }}
+                  </button>
+                </div>
+                <button
+                  class="gd-btn-primary"
+                  [disabled]="authBusy()"
+                  (click)="loginWithOAuth()"
+                  data-github-oauth-login
+                  type="button"
+                >
+                  {{ i18n.t('apps.github.continueWithGithub') }}
+                </button>
+                @if (oauthAttempt()) {
+                  <button class="gd-btn-secondary" (click)="cancelOAuth()" tabindex="0" type="button">
+                    {{ i18n.t('apps.github.cancelSignIn') }}
+                  </button>
+                }
+              }
+              @if (authError(); as failure) {
+                <p class="gh-preferences-error" data-github-error role="alert">{{ failure }}</p>
+              }
+            </section>
+            @if (error(); as failure) {
+              <p class="gh-repository-error" data-github-error role="alert">{{ failure }}</p>
+            }
+            <footer class="mac-dialog-actions gh-repository-actions">
+              <button class="mac-dialog-button" [disabled]="busy()" (click)="closeRepositoryMenu()" type="button">
+                {{ i18n.t('apps.github.cancel') }}
+              </button>
+              <button
+                class="mac-dialog-button mac-dialog-button--primary"
+                [disabled]="busy()"
+                data-github-open-remote
+                type="submit"
+              >
+                {{ i18n.t('apps.github.cloneAction') }}
+              </button>
+            </footer>
+          </form>
+        } @else {
+          <form class="gh-repository-form" (submit)="submitCreateRepository($event)">
+            <div class="gh-repository-fields">
+              <div class="gh-field">
+                <label [for]="newRepositoryId">{{ i18n.t('apps.github.repositoryNameLabel') }}</label>
+                <input
+                  class="gh-field-input"
+                  #newRepositoryInput
+                  [attr.aria-label]="i18n.t('apps.github.newRepositoryName')"
+                  [id]="newRepositoryId"
+                  [placeholder]="i18n.t('apps.github.namePlaceholder')"
+                  [value]="newRepoValue()"
+                  (input)="setValue('newRepo', $event)"
+                  data-github-new-repository
+                  type="text"
+                />
+              </div>
+            </div>
+            @if (error(); as failure) {
+              <p class="gh-repository-error" data-github-error role="alert">{{ failure }}</p>
+            }
+            <footer class="mac-dialog-actions gh-repository-actions">
+              <p class="gh-create-path">
+                {{ i18n.t('apps.github.createRepositoryAtPath', { path: createPathPreview() }) }}
+              </p>
+              <button class="mac-dialog-button" [disabled]="busy()" (click)="closeRepositoryMenu()" type="button">
+                {{ i18n.t('apps.github.cancel') }}
+              </button>
+              <button
+                class="mac-dialog-button mac-dialog-button--primary"
+                [disabled]="busy()"
+                data-github-create
+                type="submit"
+              >
+                {{ i18n.t('apps.github.createRepositoryAction') }}
+              </button>
+            </footer>
+          </form>
+        }
+      </section>
+    </ng-container>
   }
   @if (localRepositoryOpen()) {
     <div class="gh-modal-layer mac-dialog-backdrop mac-dialog-backdrop--sheet" data-nodrag>

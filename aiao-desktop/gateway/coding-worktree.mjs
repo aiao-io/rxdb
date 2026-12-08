@@ -253,6 +253,7 @@ export async function codingWorktree(directory, { project = false } = {}) {
   }
 
   return {
+    path: root,
     selected,
     identity,
     list,

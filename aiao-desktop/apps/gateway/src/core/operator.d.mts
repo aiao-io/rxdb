@@ -17,6 +17,8 @@ export function operatorGateway(
     historyRoot?: string;
     codingRoot?: string;
     projectsRoot?: string;
+    models?: readonly string[];
+    efforts?: readonly string[];
     overlayRoot?: string;
     loopbackPort: number;
     tls?: TlsOptions;

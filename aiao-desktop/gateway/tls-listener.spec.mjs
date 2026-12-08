@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import { request } from 'node:https';
 import { test } from 'node:test';
 import { WebSocket } from 'ws';
+import { CODING_EFFORT_LEVELS, DEFAULT_CODING_MODELS } from './operator-config.mjs';
 import { operatorGateway } from './operator.mjs';
 import { loopbackCertificate } from './test-support/loopback-certificate.mjs';
 import { tlsListenerOptions } from './tls-listener.mjs';
@@ -69,7 +70,8 @@ test('受信证书允许精确来源配对、会话探测与撤销，证书和�
     kind: 'ready',
     sessionRename: true,
     sessionSearch: true,
-    sessionHistoryTail: true
+    sessionHistoryTail: true,
+    settings: { models: DEFAULT_CODING_MODELS, efforts: CODING_EFFORT_LEVELS, model: null, effort: null }
   });
   const closed = once(client, 'close');
   gateway.revoke();

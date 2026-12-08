@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { CODING_EFFORT_LEVELS, DEFAULT_CODING_MODELS } from './operator-config.mjs';
 import { modelFixture, textReply, toolReply } from './test-support/model-fixture.mjs';
 import { turnChannel } from './turn-channel.mjs';
 import { checkTool } from './workspace-check.mjs';
@@ -151,3 +152,78 @@ for (const outcome of ['cancelled', 'failed']) {
     }
   });
 }
+
+test('settings 帧只接受白名单内的模型与强度，逐字段回显快照', async () => {
+  const events = [];
+  const channel = turnChannel({ models: ['claude-opus-5-5'], efforts: ['high', 'max'] }, frame => events.push(frame));
+  channel.command({ kind: 'settings', model: 'claude-opus-5-5' });
+  channel.command({ kind: 'settings', effort: 'max' });
+  channel.command({ kind: 'settings', model: 'claude-sonnet-5-5', effort: 'low' });
+  channel.command({ kind: 'settings', model: 'not-a-model', effort: 'bogus' });
+  channel.command({ kind: 'settings', model: null, effort: null });
+  assert.deepEqual(events, [
+    {
+      kind: 'settings_changed',
+      models: ['claude-opus-5-5'],
+      efforts: ['high', 'max'],
+      model: 'claude-opus-5-5',
+      effort: null
+    },
+    {
+      kind: 'settings_changed',
+      models: ['claude-opus-5-5'],
+      efforts: ['high', 'max'],
+      model: 'claude-opus-5-5',
+      effort: 'max'
+    },
+    {
+      kind: 'settings_changed',
+      models: ['claude-opus-5-5'],
+      efforts: ['high', 'max'],
+      model: 'claude-opus-5-5',
+      effort: 'max'
+    },
+    {
+      kind: 'settings_changed',
+      models: ['claude-opus-5-5'],
+      efforts: ['high', 'max'],
+      model: 'claude-opus-5-5',
+      effort: 'max'
+    },
+    { kind: 'settings_changed', models: ['claude-opus-5-5'], efforts: ['high', 'max'], model: null, effort: null }
+  ]);
+  assert.deepEqual(channel.settings(), {
+    models: ['claude-opus-5-5'],
+    efforts: ['high', 'max'],
+    model: null,
+    effort: null
+  });
+});
+
+test('未指定白名单时使用默认模型家族与五档强度', () => {
+  const channel = turnChannel({}, () => undefined);
+  assert.deepEqual(channel.settings(), {
+    models: DEFAULT_CODING_MODELS,
+    efforts: CODING_EFFORT_LEVELS,
+    model: null,
+    effort: null
+  });
+});
+
+test('选定的模型与强度进入下一次 SDK 请求', { timeout: 20000 }, async t => {
+  const config = await modelFixture(t, textReply);
+  const done = Promise.withResolvers();
+  const channel = turnChannel(config, frame => {
+    if (frame.kind === 'complete') return done.resolve();
+    if (frame.kind === 'failed' || frame.kind === 'error') done.reject(new Error(JSON.stringify(frame)));
+  });
+  try {
+    channel.command({ kind: 'settings', model: 'claude-opus-5-5', effort: 'max' });
+    channel.command({ kind: 'prompt', text: 'Reply with the fixture text.' });
+    await done.promise;
+    assert.equal(config.requests[0].model, 'claude-opus-5-5');
+    assert.equal(config.requests[0].output_config?.effort, 'max');
+  } finally {
+    await channel.cancel();
+  }
+});

@@ -19,10 +19,12 @@ import { DesktopData } from '../../data/desktop-data';
 import { useCodingI18n } from '../../i18n/coding-catalog';
 import { ApplicationRegistry } from '../../services/application-registry';
 import { DesktopAppServices } from '../../services/desktop-app-services';
+import { DesktopWindow } from '../../services/desktop-window';
 import { GithubRepositoryStore } from '../../services/github-repository';
 import { OverlayBindings } from '../../services/overlay-bindings';
 import { RemoteTargets } from '../../services/remote-targets';
 import { WindowManager } from '../../services/window-manager';
+import { CollapsibleSidebar } from '../../shared/collapsible-sidebar';
 import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { CodingChanges } from './coding-changes';
@@ -33,12 +35,17 @@ import { CodingFiles } from './coding-files';
 import { CodingReplyText } from './coding-reply-text';
 import { CODING_PROMPT_LIMIT, CODING_SESSION, type WorktreeSyncFailure } from './coding-session';
 import { CodingSessionTitle } from './coding-session-title';
+import { CodingSettings } from './coding-settings';
 import { CodingTranscriptActivity } from './coding-transcript-activity';
 import { committedOverlayVersions } from './overlay-cleanup';
 import { OVERLAY_PREVIEW_BYTES, readOverlayContent } from './overlay-content';
 import { overlayChanges } from './overlay-protocol';
 import { overlayDatabase, type OverlayRow, type SavedCheckout } from './overlay-store';
 import { workspaceNameIssue } from './workspace-name';
+
+/** 会话侧栏初宽与主工作区（对话 + 文件面板）的最小宽。 */
+const RAIL_DEFAULT_WIDTH = 220;
+const MIN_CONTENT_WIDTH = 320;
 
 @Component({
   selector: 'app-remote-coding',
@@ -48,6 +55,7 @@ import { workspaceNameIssue } from './workspace-name';
     CodingFiles,
     CodingReplyText,
     CodingSessionTitle,
+    CodingSettings,
     CodingTranscriptActivity,
     Icon,
     TrafficLights
@@ -66,6 +74,9 @@ import { workspaceNameIssue } from './workspace-name';
 })
 export class RemoteCodingApp {
   private readonly windows = inject(WindowManager);
+  private readonly win = inject(DesktopWindow);
+  private readonly layout = viewChild.required<ElementRef<HTMLElement>>('layout');
+  private readonly layoutWidth = signal(this.win.initialBox.width);
   private readonly injector = inject(Injector);
   private readonly base = inject(PlatformLocation).getBaseHrefFromDOM();
   private readonly data = inject(DesktopData);
@@ -85,6 +96,7 @@ export class RemoteCodingApp {
   private readonly filesButton = viewChild<ElementRef<HTMLButtonElement>>('filesButton');
   private readonly changesButton = viewChild<ElementRef<HTMLButtonElement>>('changesButton');
   private readonly pairingForm = viewChild<ElementRef<HTMLFormElement>>('pairingForm');
+  private readonly settingsButton = viewChild<ElementRef<HTMLButtonElement>>('settingsButton');
   private readonly environmentInfo = viewChild<ElementRef<HTMLDetailsElement>>('environmentInfo');
   private readonly environmentChoice = viewChild<ElementRef<HTMLButtonElement>>('environmentChoice');
   private readonly hostProjectButton = viewChild<ElementRef<HTMLButtonElement>>('hostProjectButton');
@@ -143,7 +155,9 @@ export class RemoteCodingApp {
     this.mentionChoices();
     return -1;
   });
-  protected readonly sidebarVisible = signal(true);
+  /** 会话侧栏宽度：Finder 式拖拽调宽、snap 收起与窗缘拖出。 */
+  protected readonly sidebar = new CollapsibleSidebar(this.layoutWidth, MIN_CONTENT_WIDTH, RAIL_DEFAULT_WIDTH);
+  protected readonly settingsVisible = signal(false);
   protected readonly sidePanel = signal<'workspace' | 'changes' | 'files' | null>('workspace');
   protected readonly inspectorExpanded = linkedSignal(() => {
     this.sidePanel();
@@ -247,8 +261,10 @@ export class RemoteCodingApp {
       const selected = previous?.value;
       if (
         previous?.source.connection === current.connection &&
-        selected && current.projects.some(project => project.projectId === selected)
-      ) return selected;
+        selected &&
+        current.projects.some(project => project.projectId === selected)
+      )
+        return selected;
       return current.matching[0]?.projectId ?? '';
     }
   });
@@ -376,11 +392,19 @@ export class RemoteCodingApp {
       const form = this.pairingForm()?.nativeElement;
       if (!picker || !form) return;
       const field =
-        picker.shortcut ? 'input[type="password"]:enabled, button[type="submit"]:enabled'
+        picker.shortcut ?
+          'input[type="password"]:enabled, button[type="submit"]:enabled'
         : 'select:enabled, input[inputmode="numeric"]:enabled';
       form.querySelector<HTMLElement>(field)?.focus();
     });
-    inject(DestroyRef).onDestroy(() => {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const layout = this.layout().nativeElement;
+      const layoutObserver = new ResizeObserver(() => this.layoutWidth.set(layout.clientWidth));
+      layoutObserver.observe(layout);
+      destroyRef.onDestroy(() => layoutObserver.disconnect());
+    });
+    destroyRef.onDestroy(() => {
       this.stopOverlayBinding();
       this.chat.searchSessions('');
       this.chat.cancelEnvironmentSwitch();
@@ -407,7 +431,8 @@ export class RemoteCodingApp {
   protected async syncDesktopProject(projectId: string): Promise<void> {
     const repository = this.chat.repository();
     const checkout = this.checkoutHeads().get(projectId);
-    if (!repository || !checkout?.upstream || !this.matchingProjects().some(project => project.projectId === projectId)) return;
+    if (!repository || !checkout?.upstream || !this.matchingProjects().some(project => project.projectId === projectId))
+      return;
     this.worktreeSyncResult.set(null);
     const connection = this.chat.connectionId();
     const result = await this.chat.syncWorktree(repository, checkout.upstream);
@@ -516,7 +541,7 @@ export class RemoteCodingApp {
 
   protected toggleSearch(): void {
     if (this.searchVisible()) return this.closeSearch();
-    this.sidebarVisible.set(true);
+    if (this.sidebar.width() === 0) this.sidebar.toggle();
     this.searchVisible.set(true);
     if (!this.chat.sessions()) this.chat.listSessions();
   }
@@ -714,8 +739,20 @@ export class RemoteCodingApp {
     });
   }
 
-  protected manageRemoteTargets(): void {
-    this.windows.open('settings', { section: 'remote-targets' });
+  /** 打开应用内设置页：取消进行中的环境切换，窗口侧栏状态原样保留。 */
+  protected openSettings(): void {
+    if (this.changingEnvironment()) this.cancelEnvironmentChange();
+    this.settingsVisible.set(true);
+  }
+
+  protected toggleSettings(): void {
+    if (this.settingsVisible()) this.closeSettings();
+    else this.openSettings();
+  }
+
+  protected closeSettings(): void {
+    this.settingsVisible.set(false);
+    afterNextRender(() => this.settingsButton()?.nativeElement.focus(), { injector: this.injector });
   }
 
   protected async connect(port: HTMLInputElement, code: HTMLInputElement): Promise<void> {

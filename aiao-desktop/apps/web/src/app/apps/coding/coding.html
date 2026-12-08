@@ -1,12 +1,18 @@
-<section class="cladue" [attr.aria-label]="i18n.t('apps.coding.name')" [class.has-sidebar]="sidebarVisible()">
+<section
+  class="cladue"
+  #layout
+  [attr.aria-label]="i18n.t('apps.coding.name')"
+  [class.has-sidebar]="sidebar.visible()"
+  [style.--rail-width]="sidebar.width() + 'px'"
+>
   <header class="chrome tb" data-drag>
     <div class="chrome-leading">
       <div class="tbz"><app-traffic-lights /></div>
       <button
         class="icon-button sidebar-toggle"
-        [attr.aria-expanded]="sidebarVisible()"
+        [attr.aria-expanded]="sidebar.visible()"
         [attr.aria-label]="i18n.t('apps.coding.sidebar')"
-        (click)="sidebarVisible.set(!sidebarVisible())"
+        (click)="sidebar.toggle()"
         type="button"
       >
         <svg appIcon="g-sidebar"></svg>
@@ -15,8 +21,8 @@
         <button
           class="icon-button"
           [attr.aria-label]="i18n.t('apps.coding.sessionBack')"
-          [title]="i18n.t('apps.coding.sessionBack')"
           [disabled]="changingEnvironment() || !chat.canNavigateBack()"
+          [title]="i18n.t('apps.coding.sessionBack')"
           (click)="navigateSession(-1)"
           type="button"
         >
@@ -25,17 +31,13 @@
         <button
           class="icon-button"
           [attr.aria-label]="i18n.t('apps.coding.sessionForward')"
-          [title]="i18n.t('apps.coding.sessionForward')"
           [disabled]="changingEnvironment() || !chat.canNavigateForward()"
+          [title]="i18n.t('apps.coding.sessionForward')"
           (click)="navigateSession(1)"
           type="button"
         >
           <svg appIcon="g-chev-r"></svg>
         </button>
-      </div>
-      <div class="chrome-brand">
-        <span class="code-glyph" aria-hidden="true">&lt;/&gt;</span>
-        <b>cladue</b>
       </div>
     </div>
     <app-coding-session-title
@@ -125,12 +127,14 @@
       @if (filesVisible() || changesVisible()) {
         <button
           class="icon-button inspector-size"
-          [attr.aria-label]="i18n.t(inspectorExpanded() ? 'apps.coding.restoreInspector' : 'apps.coding.expandInspector')"
-          [title]="i18n.t(inspectorExpanded() ? 'apps.coding.restoreInspector' : 'apps.coding.expandInspector')"
+          [attr.aria-label]="
+            i18n.t(inspectorExpanded() ? 'apps.coding.restoreInspector' : 'apps.coding.expandInspector')
+          "
           [disabled]="!!chat.pending()"
-          aria-controls="cladue-inspector"
-          (keydown.escape)="closeInspector($event)"
+          [title]="i18n.t(inspectorExpanded() ? 'apps.coding.restoreInspector' : 'apps.coding.expandInspector')"
           (click)="toggleInspectorSize()"
+          (keydown.escape)="closeInspector($event)"
+          aria-controls="cladue-inspector"
           type="button"
         >
           <span aria-hidden="true">{{ inspectorExpanded() ? '⤡' : '⤢' }}</span>
@@ -149,7 +153,7 @@
       }
     </div>
   </header>
-  @if (sidebarVisible()) {
+  @if (sidebar.visible()) {
     <aside class="sessions" [attr.aria-label]="i18n.t('apps.coding.sidebar')">
       <nav class="session-actions" [attr.aria-label]="i18n.t('apps.coding.sessions')">
         <button
@@ -252,20 +256,38 @@
             {{ statusText(chat.status()) }}
           </span>
         </div>
-        @if (chat.ready()) {
-          <button
-            class="icon-button"
-            [attr.aria-label]="i18n.t('apps.coding.disconnect')"
-            [title]="i18n.t('apps.coding.disconnect')"
-            (click)="chat.disconnect()"
-            type="button"
-          >
-            <svg appIcon="g-power"></svg>
-          </button>
-        }
+        <button
+          class="icon-button"
+          #settingsButton
+          [attr.aria-expanded]="settingsVisible()"
+          [attr.aria-label]="i18n.t('apps.coding.settings')"
+          [title]="i18n.t('apps.coding.settings')"
+          (click)="toggleSettings()"
+          type="button"
+        >
+          <svg appIcon="g-gear"></svg>
+        </button>
       </div>
     </aside>
   }
+  <div
+    class="cladue-divider"
+    [attr.aria-label]="i18n.t('apps.coding.sidebar')"
+    [attr.aria-valuemax]="sidebar.maxWidth()"
+    [attr.aria-valuenow]="sidebar.width()"
+    [attr.aria-valuetext]="
+      sidebar.visible() ?
+        i18n.t('apps.coding.sidebarWidthPixels', { width: sidebar.width() })
+      : i18n.t('apps.coding.sidebarCollapsed')
+    "
+    (keydown)="sidebar.key($event)"
+    (pointerdown)="sidebar.drag($event)"
+    aria-orientation="vertical"
+    aria-valuemin="0"
+    data-nodrag
+    role="separator"
+    tabindex="0"
+  ></div>
   <div
     class="workspace"
     [class.has-file-panel]="changesVisible() || filesVisible()"
@@ -273,7 +295,7 @@
     [class.inspector-expanded]="inspectorExpanded() && (filesVisible() || changesVisible())"
   >
     <div class="session-view">
-      @if (!sidebarVisible()) {
+      @if (!sidebar.visible()) {
         <span class="compact-status" role="status">{{ statusText(chat.status()) }}</span>
       }
       <div
@@ -364,10 +386,6 @@
                       }
                     }
                     <div class="environment-actions">
-                      <button class="manage-targets" (click)="manageRemoteTargets()" type="button">
-                        <svg appIcon="g-gear"></svg>
-                        {{ i18n.t('apps.coding.manageRemoteTargets') }}
-                      </button>
                       @if (changingEnvironment()) {
                         <button
                           [attr.aria-label]="i18n.t('apps.coding.cancelEnvironmentChange')"
@@ -536,9 +554,9 @@
                 class="approval-card"
                 id="cladue-approval"
                 #choices
+                (submit)="$event.preventDefault(); submitFile(choices)"
                 aria-labelledby="cladue-approval-title"
                 tabindex="-1"
-                (submit)="$event.preventDefault(); submitFile(choices)"
               >
                 <fieldset>
                   <legend id="cladue-approval-title">
@@ -620,8 +638,8 @@
                 id="cladue-approval"
                 #choices
                 [attr.aria-label]="i18n.t('apps.coding.pendingQuestion')"
-                tabindex="-1"
                 (submit)="$event.preventDefault(); answer(choices)"
+                tabindex="-1"
               >
                 <p>{{ i18n.t('apps.coding.questionTimeout') }}</p>
                 @for (q of pending.questions; track $index; let qi = $index) {
@@ -719,12 +737,7 @@
             }
             <div class="composer-controls">
               @if (chat.pending(); as pending) {
-                <button
-                  class="turn-approval"
-                  aria-controls="cladue-approval"
-                  (click)="focusApproval()"
-                  type="button"
-                >
+                <button class="turn-approval" (click)="focusApproval()" aria-controls="cladue-approval" type="button">
                   {{
                     i18n.t(
                       pending.file?.operation === 'worktree' ? 'apps.coding.reviewRequestedEdit'
@@ -790,9 +803,9 @@
                   <svg appIcon="g-desktop"></svg>
                   {{ i18n.t('apps.coding.changeEnvironment') }}
                 </button>
-                <button class="context-button" (click)="manageRemoteTargets()" type="button">
+                <button class="context-button" (click)="openSettings()" type="button">
                   <svg appIcon="g-gear"></svg>
-                  {{ i18n.t('apps.coding.manageRemoteTargets') }}
+                  {{ i18n.t('apps.coding.settings') }}
                 </button>
               </div>
             </details>
@@ -809,9 +822,9 @@
     @if (filesVisible()) {
       <aside class="repository" id="cladue-inspector" (keydown.escape)="closeInspector($event)" tabindex="-1">
         <app-coding-files
+          [checkoutVersion]="localFileCheckout()"
           [composerAvailable]="composerAvailable()"
           [localCheckoutAvailable]="matchingProjects().length === 1"
-          [checkoutVersion]="localFileCheckout()"
           (checkoutRequested)="openFileCheckout()"
           (localFileRequested)="openLocalFile($event)"
           (referenceAdded)="addFileReference($event)"
@@ -820,8 +833,8 @@
     } @else if (changesVisible()) {
       <aside class="repository" id="cladue-inspector" (keydown.escape)="closeInspector($event)" tabindex="-1">
         <app-coding-changes
-          [localCheckoutAvailable]="matchingProjects().length === 1"
           [checkoutVersion]="localFileCheckout()"
+          [localCheckoutAvailable]="matchingProjects().length === 1"
           (checkoutRequested)="openFileCheckout()"
           (localFileRequested)="openLocalFile($event)"
         />
@@ -850,7 +863,12 @@
         }
         @if (chat.canInspect()) {
           @if (chat.taskWorktree()) {
-            <button #hostProjectButton [disabled]="!chat.canSwitchSession()" (click)="changeEnvironment('workspace')" type="button">
+            <button
+              #hostProjectButton
+              [disabled]="!chat.canSwitchSession()"
+              (click)="changeEnvironment('workspace')"
+              type="button"
+            >
               {{ i18n.t('apps.coding.chooseHostProject') }}
             </button>
           }
@@ -879,9 +897,11 @@
                     [disabled]="chat.syncingWorktree() || desktopImport() === 'running'"
                     (change)="selectedDesktopProject.set(desktopProject.value)"
                   >
-                    <option [selected]="!selectedDesktopProject()" value="">{{ i18n.t('apps.coding.selectDesktopProject') }}</option>
+                    <option [selected]="!selectedDesktopProject()" value="">
+                      {{ i18n.t('apps.coding.selectDesktopProject') }}
+                    </option>
                     @for (project of desktopProjects(); track project.projectId) {
-                      <option [value]="project.projectId" [selected]="project.projectId === selectedDesktopProject()">
+                      <option [selected]="project.projectId === selectedDesktopProject()" [value]="project.projectId">
                         {{ project.rootPath?.join('/') ?? project.name }}
                       </option>
                     }
@@ -911,7 +931,9 @@
                           }
                         }
                         <p class="quiet">
-                          {{ i18n.t(checkoutVersionKey(repository.baseCommit, checkoutHeads().get(project.projectId))) }}
+                          {{
+                            i18n.t(checkoutVersionKey(repository.baseCommit, checkoutHeads().get(project.projectId)))
+                          }}
                         </p>
                       </div>
                     }
@@ -920,7 +942,11 @@
                     </button>
                     @if (chat.taskWorktree()) {
                       <button
-                        [disabled]="desktopImport() === 'running' || chat.syncingWorktree() || checkoutHeads().get(project.projectId)?.upstream === repository.baseCommit"
+                        [disabled]="
+                          desktopImport() === 'running' ||
+                          chat.syncingWorktree() ||
+                          checkoutHeads().get(project.projectId)?.upstream === repository.baseCommit
+                        "
                         (click)="pullHostProject(project.projectId)"
                         type="button"
                       >
@@ -930,7 +956,11 @@
                     @if (chat.canSyncWorktree()) {
                       @if (checkoutHeads().get(project.projectId)?.upstream; as upstream) {
                         <button
-                          [disabled]="!chat.canSwitchSession() || desktopImport() === 'running' || upstream === repository.baseCommit"
+                          [disabled]="
+                            !chat.canSwitchSession() ||
+                            desktopImport() === 'running' ||
+                            upstream === repository.baseCommit
+                          "
                           (click)="syncDesktopProject(project.projectId)"
                           type="button"
                         >
@@ -1012,4 +1042,7 @@
       </aside>
     }
   </div>
+  @if (settingsVisible()) {
+    <app-coding-settings (back)="closeSettings()" />
+  }
 </section>

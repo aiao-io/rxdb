@@ -258,6 +258,66 @@ it('同一回合的思考分块追加，重复使用块序号或旧回合事件�
   });
 });
 
+it('配对后按网关白名单展示模型与强度，选择只发送白名单内的值', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(tokenReply()));
+  vi.stubGlobal('WebSocket', Socket);
+  const session = new CodingSession();
+  await session.connect('1234', 'code');
+  const socket = Socket.latest;
+  socket.dispatchEvent(new Event('open'));
+  socket.frame({
+    kind: 'ready',
+    settings: { models: ['claude-opus-5-5'], efforts: ['low', 'max'], model: null, effort: 'low' },
+    worktreePath: '/srv/notebook'
+  });
+  expect(session.settings()).toEqual({
+    models: ['claude-opus-5-5'],
+    efforts: ['low', 'max'],
+    model: null,
+    effort: 'low'
+  });
+  expect(session.worktreePath()).toBe('/srv/notebook');
+  session.selectModel('claude-sonnet-5-5');
+  session.selectModel('claude-opus-5-5');
+  session.selectModel('claude-opus-5-5');
+  session.selectEffort('max');
+  expect(socket.send.mock.calls.map(call => JSON.parse(call[0])).slice(-2)).toEqual([
+    { kind: 'settings', model: 'claude-opus-5-5' },
+    { kind: 'settings', effort: 'max' }
+  ]);
+  socket.frame({
+    kind: 'settings_changed',
+    models: ['claude-opus-5-5'],
+    efforts: ['low', 'max'],
+    model: 'claude-opus-5-5',
+    effort: 'max'
+  });
+  expect(session.settings()?.model).toBe('claude-opus-5-5');
+  expect(session.settings()?.effort).toBe('max');
+  session.disconnect();
+  expect(session.settings()).toBeNull();
+  expect(session.worktreePath()).toBeNull();
+});
+
+it('非法设置帧与非法工作树路径不进入界面状态', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(tokenReply()));
+  vi.stubGlobal('WebSocket', Socket);
+  const session = new CodingSession();
+  await session.connect('1234', 'code');
+  const socket = Socket.latest;
+  socket.dispatchEvent(new Event('open'));
+  socket.frame({
+    kind: 'ready',
+    settings: { models: [42], efforts: ['extreme'], model: 'x', effort: 'y' },
+    worktreePath: 'srv\nnotebook'
+  });
+  expect(session.settings()).toBeNull();
+  expect(session.worktreePath()).toBeNull();
+  session.selectModel('claude-opus-5-5');
+  session.selectEffort('high');
+  expect(socket.send.mock.calls.every(call => JSON.parse(call[0]).kind !== 'settings')).toBe(true);
+});
+
 async function pairedSession() {
   vi.stubGlobal('fetch', vi.fn().mockImplementation(tokenReply));
   vi.stubGlobal('WebSocket', Socket);
@@ -987,7 +1047,13 @@ it('新建页发出首条消息后，前进会重新打开已保存的会话', a
   socket.frame({ kind: 'started', turnId: 'turn', sessionId: 'created' });
   expect(session.canNavigateBack()).toBe(false);
   expect(session.navigateSession(-1)).toBe(false);
-  socket.frame({ kind: 'complete', turnId: 'turn', text: 'Done', usage: { input: 1, output: 1 }, sessionId: 'created' });
+  socket.frame({
+    kind: 'complete',
+    turnId: 'turn',
+    text: 'Done',
+    usage: { input: 1, output: 1 },
+    sessionId: 'created'
+  });
   session.setDraft('Follow-up draft');
   expect(session.navigateSession(-1)).toBe(true);
   socket.frame({ kind: 'messages', id: 'existing', offset: 0, rows: [] });
@@ -1148,7 +1214,13 @@ it('项目模式在选择后才发送请求，切换后按项目加载历史并�
     const request: unknown = JSON.parse(ws.send.mock.lastCall?.[0] ?? 'null');
     expect(request).toMatchObject({ kind: 'project_select', id });
     if (!request || typeof request !== 'object' || !('requestId' in request)) throw new Error('Missing request id');
-    ws.frame({ kind: 'project_selected', id, requestId: request.requestId, taskWorktree: true });
+    ws.frame({
+      kind: 'project_selected',
+      id,
+      requestId: request.requestId,
+      taskWorktree: true,
+      settings: { models: ['fixture-model'], efforts: ['high'], model: null, effort: null }
+    });
     expect(JSON.parse(ws.send.mock.lastCall?.[0] ?? 'null')).toMatchObject({ kind: 'sessions', project: id });
     ws.frame({ kind: 'sessions', rows: [], more: false });
   };
@@ -1157,6 +1229,9 @@ it('项目模式在选择后才发送请求，切换后按项目加载历史并�
   select(beta.id);
   expect(session.draft()).toBe('');
   expect(session.projectId()).toBe(beta.id);
+  expect(session.settings()?.models).toEqual(['fixture-model']);
+  session.selectEffort('high');
+  expect(ws.send).toHaveBeenLastCalledWith(JSON.stringify({ kind: 'settings', effort: 'high', project: beta.id }));
   select(alpha.id);
   expect(session.draft()).toBe('alpha draft');
   select(beta.id);
