@@ -40,7 +40,7 @@
 | 7 工作台增强与本机库下线   | 246 步骤二（客户端判定）、步骤三（部署升级脚本的演练与登记）、步骤四（planning 文档）；248 规模、配额与保留（`/usage`）；247 工作台的搜索、概览与命令面板（开工前核对根 US-326 与缺口 22「搜索存量回填阻塞连接」是否挡路）；268 未推送修改的可读导出与从云端重建；267 撤下 `/local/*` 与账号菜单入口，三端应用用例改跑全栈基座，退役模拟认证服务（D-10 第 5 条） | 批次 2、3（247 另等 256、265）   | 246、247、248、268、267 `Done`；切换验收表「发布改变数据模式的版本」「下线本机工作台库」两行有证据                     |
 | 8 收尾                     | 228 停用词走查与英文一遍；三端全量 CI 通过；按依赖链级联 `Done`；ADMIN-EPIC-006～010 改 `Done`；根 US-545 状态栏插槽补齐证据；README、状态总览与验收台账同步                                                                                                                                                                                                     | 批次 1～7                        | 本轮范围内的故事全部 `Done`，产品门禁、根一致性门禁与 CI 全过                                                          |
 
-批次 3～7 在各自前置满足后可以交错进行；同一批里的故事按上表列出的先后。2026-12-08 新增的 ADMIN-US-276（[D-32](decisions.md#d-32协作三页照-github-desktop-与-github-改版我的修改与历史合成一页审计照拉取请求分支页照-branches)）只改三页的呈现与入口位置，不改规则与数据，随受影响用例的 React 全栈运行收口，排在批次 8 之前。批次 1 的 D-29 改动会动 `controller.ts` 等枢纽文件，它落地之前其他批次不改这些文件。
+批次 3～7 在各自前置满足后可以交错进行；同一批里的故事按上表列出的先后。2026-12-08 新增的 ADMIN-US-276（[D-32](decisions.md#d-32协作三页照-github-desktop-与-github-改版我的修改与历史合成一页审计照拉取请求分支页照-branches)）只改三页的呈现与入口位置，不改规则与数据，随受影响用例的 React 全栈运行收口，排在批次 8 之前；同日新增的 ADMIN-US-277（[D-33](decisions.md#d-33变更请求照-github-的拉取请求改版列表-pulls-与详情-pullid-分三个页签分支页可以新建变更请求)）同理，只改变更请求页的呈现、地址与新建入口。批次 1 的 D-29 改动会动 `controller.ts` 等枢纽文件，它落地之前其他批次不改这些文件。
 
 ### 工作方式
 
@@ -54,7 +54,7 @@
 
 ## 同步、空间与分支体验重做
 
-方向见 [D-14～D-24](decisions.md#d-14单一数据通道)（「先定的方向」八项已于 2026-11-30 按推荐确认），方案比较、信息架构、旧故事处置、平台缺口与待产品负责人确认的决策见[实施计划](plans/sync-workbench-redesign-tasks.md)，归属 [ADMIN-EPIC-006](epics/ADMIN-EPIC-006.md)～[ADMIN-EPIC-010](epics/ADMIN-EPIC-010.md)。全产品只走提交交换加服务端权威合并一条通道；向 dev-rxdb-supabase 对齐的是顶栏「拉取 ↓N / 推送 ↑N / 同步中心」的交互形态，不是数据通道。共用规则见[共享契约的下一版规则](collaboration-contract.md#下一版规则)。51 条故事（含 2026-12-01 新增的 ADMIN-US-275 与 2026-12-08 新增的 ADMIN-US-276，其中 ADMIN-US-244、261、266、271 按 D-25 不交付）按下面的阶段顺序交付（进度见[状态总览](status-overview.md)）；同一阶段内的先后以[实施计划「分阶段交付」](plans/sync-workbench-redesign-tasks.md#分阶段交付)的依赖序为准，下列各阶段的排列不表示开工顺序。阶段 1～6 不依赖平台新能力，工作树按 D-22 的三项前置决定去留；阶段 0 的技术验证决定各故事按原设计交付、改做法还是改 Blocked，开工以验证为前提的故事在结论出来之前保持 Backlog（D-23）。2026-12-01 的 D-25、D-26 改了这一批的方向：取消空间、个人空间与直接推送，改为压缩合并，外壳减负。受影响故事的处置与新的实施顺序见[统一工作台改动清单](plans/unified-workbench-tasks.md)，下列阶段在故事改写之后再调整。
+方向见 [D-14～D-24](decisions.md#d-14单一数据通道)（「先定的方向」八项已于 2026-11-30 按推荐确认），方案比较、信息架构、旧故事处置、平台缺口与待产品负责人确认的决策见[实施计划](plans/sync-workbench-redesign-tasks.md)，归属 [ADMIN-EPIC-006](epics/ADMIN-EPIC-006.md)～[ADMIN-EPIC-010](epics/ADMIN-EPIC-010.md)。全产品只走提交交换加服务端权威合并一条通道；向 dev-rxdb-supabase 对齐的是顶栏「拉取 ↓N / 推送 ↑N / 同步中心」的交互形态，不是数据通道。共用规则见[共享契约的下一版规则](collaboration-contract.md#下一版规则)。52 条故事（含 2026-12-01 新增的 ADMIN-US-275 与 2026-12-08 新增的 ADMIN-US-276、ADMIN-US-277，其中 ADMIN-US-244、261、266、271 按 D-25 不交付）按下面的阶段顺序交付（进度见[状态总览](status-overview.md)）；同一阶段内的先后以[实施计划「分阶段交付」](plans/sync-workbench-redesign-tasks.md#分阶段交付)的依赖序为准，下列各阶段的排列不表示开工顺序。阶段 1～6 不依赖平台新能力，工作树按 D-22 的三项前置决定去留；阶段 0 的技术验证决定各故事按原设计交付、改做法还是改 Blocked，开工以验证为前提的故事在结论出来之前保持 Backlog（D-23）。2026-12-01 的 D-25、D-26 改了这一批的方向：取消空间、个人空间与直接推送，改为压缩合并，外壳减负。受影响故事的处置与新的实施顺序见[统一工作台改动清单](plans/unified-workbench-tasks.md)，下列阶段在故事改写之后再调整。
 
 2026-12-03 确认按线上同步交付共享工作台。实体页减负与撤下本机数据导入排在阶段 1，在线人数进 Header 在阶段 6 评估。相关故事随交付更新。[D-28](decisions.md#d-28线上同步与实体页减负)
 
@@ -130,6 +130,7 @@ ADMIN-US-260 按 D-22 的三项前置（ADMIN-US-226 的 V10）决定去留，�
 - [ADMIN-US-265](stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md) 变更请求收件箱与通知进入外壳，评估把「N 人在线」放到 Header
 - [ADMIN-US-264](stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md) 主干无冲突前进时保留已有批准（空间开关）
 - [ADMIN-US-275](stories/collaboration/ADMIN-US-275-squash-merge-single-parent-main.md) 压缩合并：每次合并在主干上只留一个单父版本（开工前先核实服务端现状）
+- [ADMIN-US-277](stories/collaboration/ADMIN-US-277-github-style-change-requests.md) 变更请求照 GitHub 的拉取请求：列表 /pulls、详情 /pull/:id 分三个页签，分支页可以新建变更请求（[D-33](decisions.md#d-33变更请求照-github-的拉取请求改版列表-pulls-与详情-pullid-分三个页签分支页可以新建变更请求)，2026-12-08 新增）
 
 ### 阶段 7：空间增强
 

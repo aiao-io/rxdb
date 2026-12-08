@@ -901,7 +901,7 @@ export class PullRequestView {
       icon('arrow-right', 'size-3.5 text-base-content/50'),
       element('span', '主干', branchPillClass)
     );
-    const link = element('a', '在分支页查看', 'link link-hover text-xs');
+    const link = element('a', '在分支页查看', 'link link-primary text-xs');
     link.href = workbenchPath('branches');
     link.addEventListener('click', event => {
       if (plainClick(event)) this.navigate(workbenchPath('branches'));

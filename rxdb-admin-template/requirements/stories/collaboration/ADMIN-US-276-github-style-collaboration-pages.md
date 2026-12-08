@@ -39,7 +39,7 @@ capabilities: []
 - GitHub Desktop 的选择性提交、单独的「提交」动词与按文件比差异（D-26 已裁决）
 - 审计的全文搜索与排序（服务端只按类别与操作者筛）
 - 分支页的检查状态（Check status）：工作台没有 CI 检查
-- 变更请求页（`/changes`）的改版
+- 变更请求页（`/changes`）的改版（随后由 [ADMIN-US-277](ADMIN-US-277-github-style-change-requests.md) 照 GitHub 的拉取请求改版，见 D-33）
 
 ## 验收标准
 
