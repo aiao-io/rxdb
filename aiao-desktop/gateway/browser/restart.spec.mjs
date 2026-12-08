@@ -77,8 +77,10 @@ test('桌面重新配对后区分主动取消、模型拒绝与网关意外退�
   }
   await expect(replay).toContainText('桌面');
   const summary = replay.locator('details');
+  await expect(summary).toHaveCount(0);
+  const view = app.getByRole('combobox', { name: 'Transcript view', exact: true });
+  await view.press('Control+o');
   await expect(summary).toHaveCount(1);
-  await summary.locator('summary').press('Enter');
   await expect(summary.locator('pre')).toBeVisible();
   await expect(summary.locator('pre')).toHaveText('Comparing the options.');
   await expect(replay).not.toContainText('fixture-opaque');

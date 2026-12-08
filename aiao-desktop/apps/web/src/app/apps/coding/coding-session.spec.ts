@@ -436,6 +436,8 @@ describe('本机编码窗口', () => {
     ws.frame({ kind: 'ready' });
     const environment = {
       cwd: '/work/notebook',
+      projectPath: '/projects/notebook',
+      branch: 'feature/notebook',
       model: 'claude-opus-5-5',
       version: '2.1.333',
       permissionMode: 'default',

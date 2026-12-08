@@ -37,16 +37,37 @@ test('Claude Desktop DeepSeek 交互：会话右栏和原序对话在回放时�
   await app.getByLabel('Message').fill(prompt);
   await app.getByRole('button', { name: 'Send', exact: true }).click();
   const rail = app.getByRole('region', { name: 'Session details' });
+  const context = rail.locator('summary').filter({ hasText: /^Context$/u });
+  const contextButton = app.getByRole('button', { name: /^Context (usage|\d+(?:\.\d+)?% used)$/u });
   await expect(rail.getByText('Environment', { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(rail.getByText('This computer', { exact: true })).toBeVisible();
+  const runtime = rail.locator('summary').filter({ hasText: /^Runtime details$/u });
+  await runtime.press('Enter');
   await expect(rail.getByText(model, { exact: true })).toBeVisible();
+  await runtime.press('Enter');
   await expect(rail).toContainText('The breakdown loads when this turn ends.');
   await app.getByRole('radio', { name: 'Dark', exact: true }).check();
   await app.getByRole('button', { name: 'Answer', exact: true }).press('Enter');
   const turns = app.locator('article');
   const visibleOrder = root =>
     root.locator('app-coding-transcript-activity app-coding-reply-text, app-coding-transcript-activity summary');
-  const order = ['I will ask which theme.', 'Ask a question · Completed', 'Thinking summary', 'The theme is dark.'];
+  const order = ['I will ask which theme.', 'Ask a question · Completed', 'The theme is dark.'];
   await expect(visibleOrder(turns)).toHaveText(order, { timeout: 20_000 });
+  const transcriptView = app.getByRole('combobox', { name: 'Transcript view', exact: true });
+  await transcriptView.click();
+  await page.getByRole('option', { name: 'Thinking', exact: true }).click();
+  await expect(visibleOrder(turns)).toHaveText([...order.slice(0, 2), 'Thinking summary', order[2]]);
+  await transcriptView.click();
+  await page.getByRole('option', { name: 'Normal', exact: true }).click();
+  await expect(visibleOrder(turns)).toHaveText(order);
+  const copy = turns.getByRole('button', { name: 'Copy response', exact: true });
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: desktop.origin });
+  await copy.press('Enter');
+  await expect(turns.locator('.response-actions [aria-live="polite"]')).toHaveText('Copied response');
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    'I will ask which theme.\n\nThe theme is dark.'
+  );
   const meter = rail.getByRole('meter', { name: 'Context usage' });
   await expect(meter).toBeVisible();
   const usage = await meter.getAttribute('value');
@@ -60,12 +81,15 @@ test('Claude Desktop DeepSeek 交互：会话右栏和原序对话在回放时�
   const toggle = app.getByRole('button', { name: 'Session details' });
   await toggle.press('Enter');
   await expect(rail).toHaveCount(0);
-  await toggle.press('Enter');
+  await contextButton.press('Enter');
+  await expect(context).toBeFocused();
   await expect(rail).toBeVisible();
   await app.getByRole('button', { name: 'Session history' }).click();
   await app.getByRole('button', { name: prompt, exact: true }).click();
   const history = app.getByRole('region', { name: 'Conversation history' });
   await expect(visibleOrder(history)).toHaveText(order);
+  await expect(history.locator('p.user-message')).toHaveText(prompt);
+  await expect(history.getByRole('button', { name: 'Copy response', exact: true }).last()).toBeVisible();
   await expect(meter).toHaveAttribute('value', usage);
   await expect(meter).toHaveAttribute('max', limit);
 });

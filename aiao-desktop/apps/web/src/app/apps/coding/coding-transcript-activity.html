@@ -4,19 +4,29 @@
       <app-coding-reply-text [attr.data-reply]="historical() ? null : ''" [text]="block.text" />
     }
     @case ('thinking') {
-      <details [open]="view() !== 'normal'">
-        <summary tabindex="0">{{ i18n.t('apps.coding.thinking') }}</summary>
-        <pre>{{ block.text }}</pre>
-      </details>
+      @if (view() !== 'normal') {
+        <details class="activity-row" open>
+          <summary tabindex="0">{{ i18n.t('apps.coding.thinking') }}</summary>
+          <pre>{{ block.text }}</pre>
+        </details>
+      }
     }
     @case ('tool') {
       @let tool = block.tool;
       <details
+        class="activity-row"
         [attr.data-history-tool]="historical() ? '' : null"
         [attr.data-tool]="historical() ? null : ''"
+        [class.running]="tool.status === 'toolRunning'"
         [open]="view() === 'verbose'"
       >
-        <summary tabindex="0">{{ toolLabel(tool.name) }} · {{ i18n.t(toolStatusLabels[tool.status]) }}</summary>
+        <summary tabindex="0">
+          @if (tool.name === 'mcp__workspace__list_files' && tool.status === 'toolDone') {
+            {{ i18n.t('apps.coding.toolListDone') }}
+          } @else {
+            {{ toolLabel(tool.name) }} · {{ i18n.t(toolStatusLabels[tool.status]) }}
+          }
+        </summary>
         <dl>
           <dt>{{ i18n.t('apps.coding.toolName') }}</dt>
           <dd>
@@ -34,4 +44,22 @@
       </details>
     }
   }
+}
+@if ((historical() || settled()) && response()) {
+  <div class="response-actions">
+    <button
+      [attr.aria-label]="i18n.t('apps.coding.copyResponse')"
+      [title]="i18n.t('apps.coding.copyResponse')"
+      (click)="copyResponse()"
+      tabindex="0"
+      type="button"
+    >
+      <svg appIcon="g-docs"></svg>
+    </button>
+    <span aria-live="polite">
+      @if (copyStatus() !== 'idle') {
+        {{ i18n.t(copyStatus() === 'copied' ? 'apps.coding.responseCopied' : 'apps.coding.responseCopyFailed') }}
+      }
+    </span>
+  </div>
 }

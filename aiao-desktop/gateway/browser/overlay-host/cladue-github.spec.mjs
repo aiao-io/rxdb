@@ -58,6 +58,7 @@ test('cladue continues a cancelled worktree turn while New starts with a separat
     taskPairingCode: 'cladue-fixture-fixed-02',
     taskTls: true
   });
+  await coding.getByRole('button', { name: 'Close workspace' }).click();
   const composer = coding.getByRole('textbox', { name: 'Message' });
   const send = coding.getByRole('button', { name: 'Send', exact: true });
   await composer.fill(original);
@@ -99,7 +100,13 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
     if (results.length === 1) {
       const version = JSON.stringify(results[0]).match(/[a-f0-9]{64}/u)?.[0];
       void continueToApproval.promise.then(() =>
-        toolReply(body, res, 'mcp__workspace__write_file', { name: 'edit.txt', version, content: proposed }, 'toolu_write')
+        toolReply(
+          body,
+          res,
+          'mcp__workspace__write_file',
+          { name: 'edit.txt', version, content: proposed },
+          'toolu_write'
+        )
       );
       return;
     }
@@ -159,11 +166,16 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   await expect(localHead).toHaveAttribute('title', /^[a-f0-9]{40}$/u);
   const localBase = await localHead.getAttribute('title');
   await launch('cladue');
-  const workspacePanel = coding.getByRole('complementary', { name: 'Workspace', exact: true });
-  await workspacePanel.getByRole('button', { name: 'Check repository pairing' }).click();
+  const workspace = coding.locator('.composer-footer').getByRole('button', { name: 'Workspace', exact: true });
+  const workspacePanel = coding.getByRole('dialog', { name: 'Workspace', exact: true });
+  const closeWorkspace = workspacePanel.getByRole('button', { name: 'Close workspace' });
+  const checkRepository = workspacePanel.getByRole('button', { name: 'Check repository pairing' });
+  await checkRepository.click();
   const checkoutStatus = workspacePanel.getByRole('group', { name: 'Local checkout version' });
   await expect(checkoutStatus.getByText('Remote commit integrated')).toBeVisible();
-  await expect(workspacePanel.getByRole('combobox', { name: 'Web desktop Git directory' })).not.toHaveValue('');
+  await expect(workspacePanel.getByRole('combobox', { name: 'Web desktop Git directory' })).toHaveText(
+    /Documents\/GitHub\/[^/]+$/u
+  );
   const chooseHost = workspacePanel.getByRole('button', { name: 'Choose host project', exact: true });
   await chooseHost.click();
   const target = coding.getByRole('combobox', { name: 'Target', exact: true });
@@ -178,7 +190,9 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   await github.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(github).toHaveCount(0);
   await launch('cladue');
-  await expect(workspacePanel.getByText('Choose a host project with the same GitHub repository and branch.')).toBeVisible();
+  await expect(
+    workspacePanel.getByText('Choose a host project with the same GitHub repository and branch.')
+  ).toBeVisible();
   await expect(
     workspacePanel.getByRole('button', { name: 'Pull host commit into this desktop project', exact: true })
   ).toHaveCount(0);
@@ -186,8 +200,19 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   await launch('cladue');
   await expect(checkoutStatus.getByText('Remote commit integrated')).toBeVisible();
   await expect(coding.getByRole('checkbox', { name: 'Live updates' })).toHaveCount(0);
+  await closeWorkspace.click();
   await expect(coding.getByText('No saved conversations', { exact: true })).toBeVisible();
   await narrowDarkWindow(page, coding);
+  await workspace.press('Enter');
+  await expect(closeWorkspace).toBeFocused();
+  assert.ok(
+    await workspacePanel.locator('.workspace-dialog-content').evaluate(node => node.scrollWidth <= node.clientWidth)
+  );
+  await expect(checkRepository).toBeEnabled();
+  await checkRepository.press('Enter');
+  await expect(checkoutStatus).toBeVisible();
+  await closeWorkspace.press('Escape');
+  await expect(workspace).toBeFocused();
   const composer = coding.getByRole('textbox', { name: 'Message' });
   const filesButton = coding.getByRole('button', { name: 'Files', exact: true });
   const expandInspector = coding.getByRole('button', { name: 'Expand inspection panel', exact: true });
@@ -284,14 +309,17 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   const session = coding.getByRole('button', { name: prompt, exact: true });
   await expect(session).toHaveAttribute('aria-current', 'page');
   await composer.press('ControlOrMeta+k');
-  const search = coding.getByRole('searchbox', { name: 'Search', exact: true });
+  const searchDialog = coding.getByRole('dialog', { name: 'Search sessions', exact: true });
+  const search = searchDialog.getByRole('searchbox', { name: 'Search session titles', exact: true });
+  const match = searchDialog.getByRole('button', { name: prompt, exact: true });
   await expect(search).toBeFocused();
   await search.fill('No matching title');
-  await expect(session).toHaveCount(0);
+  await expect(match).toHaveCount(0);
   await search.fill('task file');
-  await expect(session).toBeVisible();
+  await expect(match).toBeVisible();
   await search.press('Escape');
-  await expect(search).toHaveCount(0);
+  await expect(searchDialog).toHaveCount(0);
+  await expect(composer).toBeFocused();
   await coding.getByRole('button', { name: 'New', exact: true }).click();
   await expect(composer).toBeFocused();
   await session.click();
@@ -367,7 +395,9 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
   await expect(changes.getByRole('button', { name: /edit\.txt/u })).toHaveAttribute('aria-pressed', 'true');
   await expect(changes.locator('[data-edit-line="added"] code')).toHaveText(finalText.trim());
   const openLocalFile = 'Open local file in Aiao Code';
-  await expect(changes.getByRole('group', { name: 'Preview and checkout versions' })).toContainText('Remote commit integrated');
+  await expect(changes.getByRole('group', { name: 'Preview and checkout versions' })).toContainText(
+    'Remote commit integrated'
+  );
   await changes.getByRole('button', { name: openLocalFile }).click();
   const workbench = win('vscode').frameLocator('iframe');
   const edit = workbench.locator('[data-editor-path="edit.txt"] .cm-content:visible');
@@ -382,33 +412,40 @@ test('cladue edits the selected worktree and GitHub Desktop pulls the pushed com
 
   const remoteHead = await commit('edit.txt', 'Update task file');
   assert.notEqual((await upstream('rev-parse', `refs/heads/${taskBranch}`)).trim(), remoteHead);
-  await coding.getByRole('button', { name: 'Workspace', exact: true }).click();
+  await workspace.click();
   const pullHost = coding.getByRole('button', { name: 'Pull host commit into this desktop project', exact: true });
   await expect(workspacePanel.locator('.repo-identity code')).toHaveAttribute('title', remoteHead);
   await pullHost.click();
-  await expect(workspacePanel.getByText('Push the checked-out host commit to GitHub before pulling it here.')).toBeVisible();
-  await coding.getByRole('button', { name: 'Changes', exact: true }).click();
+  await expect(
+    workspacePanel.getByText('Push the checked-out host commit to GitHub before pulling it here.')
+  ).toBeVisible();
+  await closeWorkspace.click();
+  await expect(changes).toBeVisible();
   await publish();
   assert.equal((await upstream('rev-parse', `refs/heads/${taskBranch}`)).trim(), remoteHead);
   await changes.getByRole('button', { name: 'Refresh changes', exact: true }).click();
   await expect(changes.getByText('No uncommitted changes', { exact: true })).toBeVisible();
   await expect(changes.getByRole('heading', { name: 'edit.txt', exact: true })).toHaveCount(0);
-  await coding.getByRole('button', { name: 'Workspace', exact: true }).click();
+  await workspace.click();
   await expect(workspacePanel.locator('.repo-identity code')).toHaveAttribute('title', remoteHead);
   await expect(checkoutStatus.getByText('Remote commit differs from the last integrated version')).toBeVisible();
   await expect(checkoutStatus.locator('code').last()).toHaveAttribute('title', remoteBase);
+  await closeWorkspace.click();
   await filesButton.click();
   await file.click();
   const versions = files.getByRole('group', { name: 'Preview and checkout versions' });
   await expect(versions.getByText('Remote commit differs from the last integrated version')).toBeVisible();
   await versions.getByText('Remote commit differs from the last integrated version').click();
-  await expect(versions.getByText('Preview uses the remote working tree. Aiao Code opens the local checkout.')).toBeVisible();
+  await expect(
+    versions.getByText('Preview uses the remote working tree. Aiao Code opens the local checkout.')
+  ).toBeVisible();
   await expect(versions.locator('code').first()).toHaveAttribute('title', remoteHead);
   await expect(versions.locator('code').last()).toHaveAttribute('title', remoteBase);
-  await coding.getByRole('button', { name: 'Workspace', exact: true }).click();
+  await workspace.click();
   await pullHost.click();
   await expect(workspacePanel.getByText('The desktop integrated the selected host commit.')).toBeVisible();
-  await filesButton.click();
+  await closeWorkspace.click();
+  await expect(files).toBeVisible();
   await file.click();
   await versions.locator('summary').click();
   await expect(versions.getByText('Remote commit integrated', { exact: true })).toBeVisible();

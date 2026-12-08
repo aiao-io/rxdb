@@ -30,8 +30,15 @@ function resultEvent(message, deliveredText) {
   return { kind: 'complete', text: deliveredText || message.result, usage };
 }
 
-function environmentOf({ cwd, claude_code_version: version, model, permissionMode, tools }, projectPath) {
-  return { cwd, version, model, permissionMode, tools, ...(projectPath && { projectPath }) };
+function environmentOf({ cwd, claude_code_version: version, model, permissionMode, tools }, worktree) {
+  return {
+    cwd,
+    version,
+    model,
+    permissionMode,
+    tools,
+    ...(worktree && { projectPath: worktree.path, branch: worktree.selected.branch })
+  };
 }
 
 const contextKinds = new Set(['used', 'free', 'buffer', 'deferred']);
@@ -197,7 +204,7 @@ export async function* runTextTurn({
       const { value: message, done } = messageResult;
       if (done) break;
       if (message.type === 'system' && message.subtype === 'init') {
-        emit({ kind: 'environment', environment: environmentOf(message, worktree?.path) });
+        emit({ kind: 'environment', environment: environmentOf(message, worktree) });
         continue;
       }
       if (message.type === 'result') {

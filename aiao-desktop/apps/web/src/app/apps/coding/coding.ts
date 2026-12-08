@@ -37,6 +37,7 @@ import { OverlayBindings } from '../../services/overlay-bindings';
 import { RemoteTargets } from '../../services/remote-targets';
 import { WindowManager } from '../../services/window-manager';
 import { CollapsibleSidebar } from '../../shared/collapsible-sidebar';
+import { FocusTrap } from '../../shared/focus-trap';
 import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { CodingChanges } from './coding-changes';
@@ -56,6 +57,7 @@ import { CodingSessionTitle } from './coding-session-title';
 import { CodingSettings } from './coding-settings';
 import { CodingTranscriptActivity } from './coding-transcript-activity';
 import { CodingTurnDetails } from './coding-turn-details';
+import { contextPercent } from './coding-turn-info';
 import { committedOverlayVersions } from './overlay-cleanup';
 import { OVERLAY_PREVIEW_BYTES, readOverlayContent } from './overlay-content';
 import { overlayChanges } from './overlay-protocol';
@@ -83,6 +85,7 @@ const hasPreferenceValue = (value: unknown): value is unknown => value !== undef
     CodingSettings,
     CodingTranscriptActivity,
     CodingTurnDetails,
+    FocusTrap,
     Icon,
     Select,
     SelectContent,
@@ -102,6 +105,7 @@ const hasPreferenceValue = (value: unknown): value is unknown => value !== undef
     './coding-start.scss',
     './coding-composer.scss',
     './coding-workspace.scss',
+    './coding-workspace-dialog.scss',
     './coding-file-mention.scss'
   ]
 })
@@ -136,6 +140,9 @@ export class RemoteCodingApp {
   } | null>(null);
   private readonly transcript = viewChild<ElementRef<HTMLDivElement>>('transcript');
   private readonly message = viewChild<ElementRef<HTMLTextAreaElement>>('message');
+  private readonly turnDetails = viewChild(CodingTurnDetails);
+  private readonly contextButton = viewChild<ElementRef<HTMLButtonElement>>('contextButton');
+  private readonly sessionRailButton = viewChild<ElementRef<HTMLButtonElement>>('sessionRailButton');
   private searchOpener?: HTMLElement;
   private readonly filesButton = viewChild<ElementRef<HTMLButtonElement>>('filesButton');
   private readonly changesButton = viewChild<ElementRef<HTMLButtonElement>>('changesButton');
@@ -143,7 +150,7 @@ export class RemoteCodingApp {
   private readonly settingsButton = viewChild<ElementRef<HTMLButtonElement>>('settingsButton');
   private readonly environmentInfo = viewChild<ElementRef<HTMLDetailsElement>>('environmentInfo');
   private readonly environmentChoice = viewChild<ElementRef<HTMLButtonElement>>('environmentChoice');
-  private readonly hostProjectButton = viewChild<ElementRef<HTMLButtonElement>>('hostProjectButton');
+  private readonly workspaceButton = viewChild<ElementRef<HTMLButtonElement>>('workspaceButton');
   private readonly environmentShortcuts = viewChildren<ElementRef<HTMLButtonElement>>('environmentShortcut');
   private readonly environmentPicker = signal<{ from: 'start' | 'composer' | 'workspace'; shortcut?: string } | null>(
     null
@@ -210,40 +217,39 @@ export class RemoteCodingApp {
   protected readonly sidebar = new CollapsibleSidebar(this.layoutWidth, MIN_CONTENT_WIDTH, RAIL_DEFAULT_WIDTH);
   protected readonly settingsVisible = signal(false);
   protected readonly environmentDialog = signal(false);
-  protected readonly sidePanel = signal<'auto' | 'workspace' | 'changes' | 'files' | null>('auto');
+  protected readonly workspaceAvailable = computed(() => this.chat.canInspect() || this.savedCheckouts().length > 0);
+  protected readonly workspaceEntry = linkedSignal<'workspace' | 'hostProject' | null>(() => {
+    this.chat.connectionId();
+    return null;
+  });
+  protected readonly workspaceVisible = computed(() => this.workspaceEntry() !== null);
+  protected readonly sidePanel = signal<'auto' | 'session' | 'changes' | 'files' | null>('auto');
   protected readonly inspectorExpanded = linkedSignal(() => {
     this.sidePanel();
     this.chat.connectionId();
     this.chat.pending();
     return false;
   });
-  protected readonly repositoryVisible = computed(() => {
-    const panel = this.sidePanel();
-    return panel === 'workspace' || (panel === 'auto' && !this.newSessionView());
-  });
   protected readonly changesVisible = computed(() => this.chat.canReviewWorktree() && this.sidePanel() === 'changes');
   protected readonly filesVisible = computed(() => this.chat.canBrowseWorktree() && this.sidePanel() === 'files');
-  protected readonly sessionInfo = computed<Pick<CodingReply, 'environment' | 'context'> | undefined>(() => {
-    const row =
-      this.chat.visibleReplies().at(-1) ?? this.chat.playback().findLast(message => message.role === 'assistant');
-    return row?.environment || row?.context ? row : undefined;
-  });
-  protected readonly sessionRailOpen = signal(true);
-  protected readonly sessionRailVisible = computed(
-    () => this.repositoryVisible() && this.sessionRailOpen() && !!this.sessionInfo()
+  protected readonly hasConversation = computed(() => !!this.chat.selected() || this.visibleReplies().length > 0);
+  protected readonly sessionInfo = computed<Pick<CodingReply, 'environment' | 'context'> | undefined>(
+    () => this.visibleReplies().at(-1) ?? this.chat.playback().findLast(message => message.role === 'assistant')
   );
+  protected readonly contextPercent = computed(() => contextPercent(this.sessionInfo()?.context));
+  protected readonly sessionRailVisible = computed(() => {
+    const panel = this.sidePanel();
+    return !this.changingEnvironment() && (panel === 'session' || (panel === 'auto' && this.hasConversation()));
+  });
   protected readonly hasSidePanel = computed(
-    () =>
-      this.sessionRailVisible() ||
-      this.changesVisible() ||
-      this.filesVisible() ||
-      (this.repositoryVisible() && (this.chat.canInspect() || this.savedCheckouts().length > 0))
+    () => this.sessionRailVisible() || this.changesVisible() || this.filesVisible()
   );
   protected readonly searchVisible = signal(false);
+  protected readonly appModalVisible = computed(() => this.searchVisible() || this.workspaceVisible());
   protected readonly proposedContent = linkedSignal(() => this.chat.pending()?.file?.content ?? '');
   protected readonly visibleReplies = this.chat.visibleReplies;
   protected readonly newSessionView = computed(
-    () => this.chat.ready() && !this.changingEnvironment() && !this.chat.selected() && !this.visibleReplies().length
+    () => this.chat.ready() && !this.changingEnvironment() && !this.hasConversation()
   );
   protected readonly hasThinking = computed(
     () =>
@@ -696,6 +702,7 @@ export class RemoteCodingApp {
 
   protected newSession(): void {
     if (!this.chat.newSession()) return;
+    this.sidePanel.set('auto');
     this.inspectorExpanded.set(false);
     this.mention.set(null);
     this.historyPrepend = null;
@@ -738,20 +745,36 @@ export class RemoteCodingApp {
     button?.nativeElement.focus();
   }
 
-  protected toggleRepository(): void {
-    if (this.repositoryVisible()) this.sidePanel.set(null);
-    else this.openRepository();
-  }
-
   protected toggleSessionRail(): void {
-    const open = !this.sessionRailVisible();
-    this.sessionRailOpen.set(open);
-    if (open) this.sidePanel.set('workspace');
+    if (this.sessionRailVisible()) this.dismissSessionRail();
+    else this.sidePanel.set('session');
   }
 
-  protected openRepository(): void {
-    this.sidePanel.set('workspace');
+  protected openContext(): void {
+    const details = this.turnDetails();
+    if (details) return details.focusContext();
+    this.sidePanel.set('session');
+    afterNextRender(() => this.turnDetails()?.focusContext(), { injector: this.injector });
+  }
+
+  protected closeSessionRail(): void {
+    this.dismissSessionRail();
+    (this.contextButton() ?? this.sessionRailButton())?.nativeElement.focus();
+  }
+
+  protected openWorkspace(): void {
+    this.workspaceEntry.set('workspace');
     if (this.chat.taskWorktree() || !this.chat.repository()) this.chat.inspectRepository();
+  }
+
+  protected closeWorkspace(event: Event): void {
+    if (event instanceof KeyboardEvent && event.isComposing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.workspaceEntry.set(null);
+    afterNextRender(() => this.workspaceButton()?.nativeElement.focus({ preventScroll: true }), {
+      injector: this.injector
+    });
   }
 
   protected trackScroll(area: HTMLDivElement): void {
@@ -765,7 +788,7 @@ export class RemoteCodingApp {
   }
 
   protected workspaceKeys(event: KeyboardEvent): void {
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || event.isComposing || this.workspaceVisible()) return;
     if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.repeat) return;
     const key = event.key.toLowerCase();
     if (key === 'o' && event.ctrlKey && !event.metaKey && this.chat.ready()) {
@@ -844,6 +867,7 @@ export class RemoteCodingApp {
     if (!this.chat.ready() || !this.chat.canSwitchSession()) return;
     const environment = this.environmentInfo()?.nativeElement;
     if (environment) environment.open = false;
+    this.workspaceEntry.set(null);
     this.chat.cancelEnvironmentSwitch();
     this.selectedTarget.set(shortcut ?? this.chat.targetId() ?? '');
     this.environmentPicker.set({ from, shortcut });
@@ -893,6 +917,10 @@ export class RemoteCodingApp {
     this.chat.cancelEnvironmentSwitch();
     this.environmentPicker.set(null);
     this.selectedTarget.set(this.chat.targetId() ?? '');
+    if (event && picker?.from === 'workspace') {
+      this.workspaceEntry.set('hostProject');
+      return;
+    }
     afterNextRender(() => (event ? this.restoreEnvironmentFocus(picker) : this.focusComposer()), {
       injector: this.injector
     });
@@ -995,6 +1023,10 @@ export class RemoteCodingApp {
     this.chat.answer({ action: 'allow', name, content, remember: data.get('remember') === 'on' });
   }
 
+  private dismissSessionRail(): void {
+    this.sidePanel.set(this.hasConversation() ? null : 'auto');
+  }
+
   private prepareSessionView(): void {
     this.inspectorExpanded.set(false);
     this.mention.set(null);
@@ -1008,10 +1040,6 @@ export class RemoteCodingApp {
     if (picker?.from === 'start') {
       const shortcut = this.environmentShortcuts().find(button => button.nativeElement.value === picker.shortcut);
       (shortcut ?? this.environmentChoice())?.nativeElement.focus();
-      return;
-    }
-    if (picker?.from === 'workspace') {
-      this.hostProjectButton()?.nativeElement.focus();
       return;
     }
     this.environmentInfo()?.nativeElement.querySelector('summary')?.focus();

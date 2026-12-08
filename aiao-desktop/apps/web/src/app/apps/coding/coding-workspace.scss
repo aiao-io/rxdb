@@ -79,66 +79,22 @@
   min-width: 0;
 }
 
-.repo-heading {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding-block: 0 6px;
-}
-
-.repo-heading h2,
-.repository h3 {
-  font-size: 12px;
-  margin: 0;
-}
-.repo-identity {
-  display: grid;
-  gap: 5px;
-}
-.repository ul {
-  padding-inline-start: 16px;
-}
-.repository button {
-  margin-block: 4px;
-}
-.repository code {
-  font: 11px var(--font-mono);
-}
-.repo-body {
-  margin-block-start: 8px;
-}
-.checkout-heads {
-  margin-block: 5px;
-  padding-inline-start: 7px;
-  border-inline-start: 1px solid var(--rule);
-}
-.checkout-heads p {
-  margin-block: 3px;
-}
-[data-overlay-preview] {
-  padding: 8px;
-  background: var(--rail);
-}
-
 .workspace.has-file-panel {
   grid-template-columns: minmax(0, 1fr) clamp(300px, 40cqi, 540px);
 }
 
 @container (max-width: 720px) {
-  .workspace.has-repository {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .repository {
     border-block-start: 1px solid var(--rule);
     border-inline-start: 0;
     max-height: 34cqh;
   }
-  .workspace.has-repository {
-    grid-template-rows: minmax(0, 1fr) minmax(68px, 30%);
+  .workspace.has-side-panel {
+    grid-template: minmax(0, 1fr) minmax(68px, 30%) / minmax(0, 1fr);
   }
 }
 
-.workspace.has-repository.inspector-expanded {
+.workspace.has-side-panel.inspector-expanded {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 

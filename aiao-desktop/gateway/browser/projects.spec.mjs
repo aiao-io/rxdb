@@ -7,7 +7,7 @@ import { chromium, expect } from 'playwright/test';
 import { startDesktopServer } from '../../apps/e2e/src/desktop-server.mjs';
 import { createHelpers } from '../../apps/e2e/src/harness/helpers.mjs';
 import { operatorGateway } from '../operator.mjs';
-import { modelFixture, textReply } from '../test-support/model-fixture.mjs';
+import { modelFixture, textReply, toolReply } from '../test-support/model-fixture.mjs';
 
 async function project(root, name) {
   const path = join(root, name);
@@ -36,10 +36,19 @@ test('Code 新会话在输入区选文件夹，按文件夹保留草稿与历史
   const desktop = await startDesktopServer();
   resources.defer(() => desktop.close());
   const model = 'deepseek-v4-pro';
-  const fixture = await modelFixture(t, textReply, {
-    listModels: (_req, res) =>
-      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ data: [{ id: model }] }))
-  });
+  const prompt = '这个项目有什么文件';
+  const fixture = await modelFixture(
+    t,
+    (body, res) => {
+      const listed = body.messages.flatMap(message => message.content).some(block => block.type === 'tool_result');
+      if (!listed) return toolReply(body, res, 'mcp__workspace__list_files', {}, 'toolu_list');
+      return textReply(body, res, true, false, ['## 项目文件\n\n- `file.txt` — 示例文件']);
+    },
+    {
+      listModels: (_req, res) =>
+        res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ data: [{ id: model }] }))
+    }
+  );
   const gateway = await operatorGateway(desktop.origin, fixture.env.ANTHROPIC_API_KEY, {
     baseUrl: fixture.env.ANTHROPIC_BASE_URL,
     pairingCode: 'fixture-cladue-projects',
@@ -80,7 +89,10 @@ test('Code 新会话在输入区选文件夹，按文件夹保留草稿与历史
   await expect(message).toBeDisabled();
   await chooseFolder('alpha');
   await expect(message).toBeFocused();
-  await expect(app.getByRole('button', { name: 'Workspace', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  const workspace = app.locator('.composer-footer').getByRole('button', { name: 'Workspace', exact: true });
+  const workspaceDialog = app.getByRole('dialog', { name: 'Workspace', exact: true });
+  await expect(workspace).toHaveAttribute('aria-expanded', 'false');
+  await expect(app.locator('.chrome').getByRole('button', { name: 'Workspace', exact: true })).toHaveCount(0);
   await message.fill('alpha draft');
   await chooseFolder('team/beta');
   await expect(message).toBeEnabled();
@@ -92,11 +104,31 @@ test('Code 新会话在输入区选文件夹，按文件夹保留草稿与历史
   await menu.getByRole('menuitemcheckbox', { name: 'alpha', exact: true }).press('Enter');
   await expect(message).toHaveValue('alpha draft');
 
-  const prompt = 'Alpha workspace theme conversation';
   const row = scope => scope.getByRole('button', { name: prompt, exact: true });
   await message.fill(prompt);
   await app.getByRole('button', { name: 'Send', exact: true }).click();
-  await expect(app.locator('[data-reply]')).toHaveText('桌面', { timeout: 20_000 });
+  const reply = app.locator('[data-reply]');
+  const activity = app.locator('[data-tool]');
+  await expect(activity.locator('summary')).toHaveText('Project files listed', { timeout: 20_000 });
+  await expect(activity.locator('dl')).toBeHidden();
+  await expect(reply.getByRole('heading', { name: '项目文件' })).toBeVisible();
+  await expect(reply.getByRole('listitem').locator('code')).toHaveText('file.txt');
+  const rail = app.getByRole('region', { name: 'Session details' });
+  await expect(rail.getByText('main', { exact: true })).toBeVisible();
+  const transcriptBox = await app.locator('.transcript').boundingBox();
+  await workspace.press('Enter');
+  await expect(workspaceDialog.getByRole('link', { name: 'https://github.com/example/alpha' })).toBeVisible();
+  expect(await app.locator('.transcript').boundingBox()).toEqual(transcriptBox);
+  await page.keyboard.press('Escape');
+  await expect(workspaceDialog).toHaveCount(0);
+  await expect(workspace).toBeFocused();
+  await expect(rail).toBeVisible();
+  await expect(message).toHaveValue('');
+  await workspace.click();
+  await expect(workspaceDialog).toBeVisible();
+  await app.locator('.workspace-backdrop').click({ position: { x: 40, y: 64 }, timeout: 5000 });
+  await expect(workspaceDialog).toHaveCount(0);
+  await expect(workspace).toBeFocused();
   await expect(row(app)).toBeVisible();
   await chooseFolder('team/beta');
   await expect(row(app)).toHaveCount(0);
@@ -121,11 +153,14 @@ test('Code 新会话在输入区选文件夹，按文件夹保留草稿与历史
   await expect(folder).toHaveText('alpha');
   await expect(row(app)).toBeVisible();
   await message.press('Control+k');
-  await search.fill('workspace theme');
+  await search.fill('项目有什么文件');
   await row(dialog).waitFor();
   await search.press('Enter');
   await expect(dialog).toHaveCount(0);
-  await expect(app.getByRole('region', { name: 'Conversation history' })).toContainText(prompt);
+  const replay = app.getByRole('region', { name: 'Conversation history' });
+  await expect(replay.locator('.user-message')).toHaveText(prompt);
+  await expect(replay.locator('[data-history-tool] summary')).toHaveText('Project files listed');
+  await expect(replay.getByRole('listitem').locator('code')).toHaveText('file.txt');
   await app.getByRole('button', { name: 'New', exact: true }).click();
   await expect(message).toBeFocused();
   await expect(message).toHaveValue('');

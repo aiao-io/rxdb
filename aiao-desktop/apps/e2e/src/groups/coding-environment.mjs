@@ -92,12 +92,31 @@ export async function checkCodingModelsAccessibility({ page, helpers, origin }) 
             kind: 'project_selected',
             id: project.id,
             requestId: frame.requestId,
+            taskWorktree: true,
+            repositoryInspection: true,
             settings: { ...choices, modelCatalog: 'idle' }
           })
         );
       }
+      if (frame.kind === 'repository') {
+        socket.send(JSON.stringify({ kind: 'repository', identity: null }));
+      }
       if (frame.kind === 'sessions') {
         socket.send(JSON.stringify({ kind: 'sessions', offset: frame.offset, rows: completed ? [history] : [] }));
+      }
+      if (frame.kind === 'prompt' && completed) {
+        const turnId = 'fixture-older-turn';
+        socket.send(JSON.stringify({ kind: 'started', turnId, sessionId: history.id }));
+        socket.send(
+          JSON.stringify({
+            kind: 'complete',
+            turnId,
+            sessionId: history.id,
+            text: 'Message from an earlier gateway.',
+            usage: { input: 5, output: 4 }
+          })
+        );
+        return;
       }
       if (frame.kind === 'prompt') {
         const turnId = 'fixture-turn';
@@ -125,9 +144,9 @@ export async function checkCodingModelsAccessibility({ page, helpers, origin }) 
             usage: { input: 8, output: 3 },
             context: {
               model: choices.model,
-              used: 1230,
+              used: 230,
               limit: 100_000,
-              categories: [{ name: 'Messages', kind: 'used', tokens: 1230 }]
+              categories: [{ name: 'Messages', kind: 'used', tokens: 230 }]
             }
           })
         );
@@ -146,6 +165,11 @@ export async function checkCodingModelsAccessibility({ page, helpers, origin }) 
     await app.getByLabel('Pairing code').fill('cladue-model-fixture');
     await app.getByRole('button', { name: 'Connect', exact: true }).click();
     const composer = app.locator('.composer');
+    const contextButton = composer.getByRole('button', { name: /^Context (usage|\d+(?:\.\d+)?% used)$/u });
+    const rail = app.getByRole('region', { name: 'Session details' });
+    const toggleRail = app.getByRole('button', { name: 'Session details' });
+    const context = rail.locator('summary').filter({ hasText: /^Context$/u });
+    const meter = rail.getByRole('meter', { name: 'Context usage' });
     const message = composer.getByRole('textbox', { name: 'Message' });
     const folder = app.getByRole('button', { name: /^Working folder: /u });
     await expect(folder).toBeEnabled();
@@ -160,6 +184,31 @@ export async function checkCodingModelsAccessibility({ page, helpers, origin }) 
     await expect(folderChoice).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(message).toBeFocused();
+    await expect(contextButton).toBeVisible();
+    await contextButton.press('Enter');
+    await expect(context).toBeFocused();
+    await expect(rail).toContainText('Send a message to see context usage.');
+    await expect(rail.getByText('This computer', { exact: true })).toBeVisible();
+    await context.press('Escape');
+    await expect(rail).toHaveCount(0);
+    await expect(contextButton).toBeFocused();
+    const workspace = app.locator('.composer-footer').getByRole('button', { name: 'Workspace', exact: true });
+    const workspaceDialog = app.getByRole('dialog', { name: 'Workspace', exact: true });
+    const closeWorkspace = workspaceDialog.getByRole('button', { name: 'Close workspace' });
+    await folder.focus();
+    await page.keyboard.press('Tab');
+    await expect(workspace).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(workspaceDialog).toHaveAttribute('aria-modal', 'true');
+    await expect(closeWorkspace).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(workspaceDialog.getByRole('button', { name: 'Check repository pairing' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(closeWorkspace).toBeFocused();
+    const workspaceAxe = await new AxeBuilder({ page }).include('#cladue-workspace-dialog').analyze();
+    await page.keyboard.press('Escape');
+    await expect(workspaceDialog).toHaveCount(0);
+    await expect(workspace).toBeFocused();
     const model = composer.getByRole('combobox', { name: /^Model:/u });
     const effort = composer.getByRole('combobox', { name: /^Effort:/u });
     await expect(model).toBeEnabled();
@@ -185,12 +234,16 @@ export async function checkCodingModelsAccessibility({ page, helpers, origin }) 
     await expect(composer.getByRole('button', { name: 'Refresh model list' })).toBeFocused();
     await message.fill('Notebook');
     await message.press('Enter');
-    const rail = app.getByRole('region', { name: 'Session details' });
-    const toggleRail = app.getByRole('button', { name: 'Session details' });
+    await expect(contextButton).toHaveText('Context 0.2%');
+    await contextButton.press('Enter');
+    await expect(context).toBeFocused();
     await expect(rail.getByText('/projects/notebook', { exact: true })).toBeVisible();
-    const context = rail.locator('summary').filter({ hasText: /^Context$/u });
-    const meter = rail.getByRole('meter', { name: 'Context usage' });
-    await expect(meter).toHaveAttribute('value', '1230');
+    await expect(rail.getByText('/agent/workspace', { exact: true })).toBeHidden();
+    const runtime = rail.locator('summary').filter({ hasText: /^Runtime details$/u });
+    await runtime.press('Enter');
+    await expect(rail.getByText('/agent/workspace', { exact: true })).toBeVisible();
+    await runtime.press('Enter');
+    await expect(meter).toHaveAttribute('value', '230');
     await context.press('Enter');
     await expect(meter).toBeHidden();
     await context.press('Enter');
@@ -203,6 +256,7 @@ export async function checkCodingModelsAccessibility({ page, helpers, origin }) 
     const axe = await new AxeBuilder({ page })
       .include('app-coding-folder-picker')
       .include('app-coding-model-controls')
+      .include('.context-trigger')
       .include('#cladue-session-details')
       .analyze();
     const searchButton = app.getByRole('button', { name: 'Search', exact: true });
@@ -216,7 +270,16 @@ export async function checkCodingModelsAccessibility({ page, helpers, origin }) 
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(searchButton).toBeFocused();
-    return { keyboardControls: [], noViolations: [...axe.violations, ...historyAxe.violations].map(item => item.id) };
+    await message.fill('Older gateway');
+    await message.press('Enter');
+    await expect(app.locator('[data-reply]').last()).toHaveText('Message from an earlier gateway.');
+    await expect(contextButton).toHaveText('Context');
+    await expect(rail).toContainText('No context snapshot available.');
+    await expect(meter).toHaveCount(0);
+    return {
+      keyboardControls: [],
+      noViolations: [...axe.violations, ...historyAxe.violations, ...workspaceAxe.violations].map(item => item.id)
+    };
   } finally {
     await page.unroute(pair);
     await app.locator('.tl .c').click();

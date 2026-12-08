@@ -117,9 +117,9 @@ test('已授权目标按实际 GitHub origin 和检出分支匹配本地工作�
   await git('switch', '-c', 'feature/other');
   await inspect.click();
   await expect(coding).toContainText('feature/other');
-  await expect(
-    coding.getByRole('complementary', { name: 'Workspace', exact: true }).getByRole('listitem')
-  ).toContainText('Choose a host project with the same GitHub repository and branch.');
+  await expect(coding.getByRole('dialog', { name: 'Workspace', exact: true }).getByRole('listitem')).toContainText(
+    'Choose a host project with the same GitHub repository and branch.'
+  );
   await coding.getByRole('button', { name: 'Open clone dialog' }).click();
   const clone = page.getByRole('dialog', { name: 'Clone a Repository' });
   await expect(clone.locator('[data-github-repository]')).toHaveValue('example/notebook');

@@ -149,13 +149,13 @@ export async function pairedOverlay(
   const coding = win('coding');
   const workspace = coding.getByRole('button', { name: 'Workspace', exact: true });
   await workspace.waitFor();
-  if ((await workspace.getAttribute('aria-expanded')) === 'false') await workspace.click();
+  await workspace.click();
   const inspect = coding.getByRole('button', { name: 'Check repository pairing' });
   if (!taskModel) await inspect.click();
   if (seedRepository && seedLocal && taskBranch === 'main')
-    await expect(
-      coding.getByRole('complementary', { name: 'Workspace', exact: true }).getByRole('listitem')
-    ).toContainText('Overlay Local');
+    await expect(coding.getByRole('dialog', { name: 'Workspace', exact: true }).getByRole('listitem')).toContainText(
+      'Overlay Local'
+    );
   return {
     root,
     git,

@@ -70,9 +70,10 @@ test('本机 SDK 收到连续 30 个增量到对应 DOM 更新的 P95 在 200ms 
   await expect(app.getByRole('status')).toHaveText('Connected');
   assert.equal(events.length, 30);
   const details = app.locator('article details');
+  const view = app.getByRole('combobox', { name: 'Transcript view', exact: true });
+  await expect(details).toHaveCount(0);
+  await view.press('Control+o');
   await expect(details.locator('summary')).toHaveText('Thinking summary');
-  await expect(details.locator('pre')).toBeHidden();
-  await details.locator('summary').press('Enter');
   await expect(details.locator('pre')).toBeVisible();
   await expect(details.locator('pre')).toHaveText('Comparing the options.');
   await details.locator('summary').press('Space');
@@ -104,13 +105,13 @@ test('本机 SDK 收到连续 30 个增量到对应 DOM 更新的 P95 在 200ms 
   );
   assert.ok(samplesMs.every(ms => ms >= 0));
   assert.ok(p95Ms <= 200);
+  await view.click();
+  await page.getByRole('option', { name: 'Normal', exact: true }).click();
   await app.getByRole('button', { name: 'Session history' }).click();
   await app.getByRole('button', { name: 'Stream the sample.', exact: true }).click();
   const replay = app.getByRole('region', { name: 'Conversation history' });
   const saved = replay.locator('details');
-  await expect(saved.locator('summary')).toHaveText('Thinking summary');
-  await expect(saved.locator('pre')).toBeHidden();
-  const view = app.getByRole('combobox', { name: 'Transcript view', exact: true });
+  await expect(saved).toHaveCount(0);
   await view.click();
   await page.getByRole('option', { name: 'Thinking', exact: true }).click();
   await expect(saved.locator('pre')).toBeVisible();
@@ -121,7 +122,7 @@ test('本机 SDK 收到连续 30 个增量到对应 DOM 更新的 P95 在 200ms 
     await expect(page.getByRole('option', { name, exact: true, selected: true })).toBeVisible();
     await page.keyboard.press('Escape');
   }
-  await expect(saved.locator('pre')).toBeHidden();
+  await expect(saved).toHaveCount(0);
   await expect(replay.locator('app-coding-reply-text').filter({ hasText: alphabet })).toHaveText(alphabet);
   await expect(replay).not.toContainText('fixture-opaque');
 });

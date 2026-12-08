@@ -1,6 +1,7 @@
 export interface CodingEnvironmentInfo {
   readonly cwd: string;
   readonly projectPath?: string;
+  readonly branch?: string;
   readonly version: string;
   readonly model: string;
   readonly permissionMode: string;
@@ -26,7 +27,7 @@ const count = (v: unknown): v is number => typeof v === 'number' && Number.isSaf
 
 export function readTurnEnvironment(value: unknown): CodingEnvironmentInfo | undefined {
   if (!record(value)) return;
-  const { cwd, projectPath, version, model, permissionMode, tools } = value;
+  const { cwd, projectPath, branch, version, model, permissionMode, tools } = value;
   if (
     !label(cwd, 8192) ||
     !label(version) ||
@@ -37,7 +38,15 @@ export function readTurnEnvironment(value: unknown): CodingEnvironmentInfo | und
     !tools.every((tool: unknown) => label(tool))
   )
     return;
-  return { cwd, version, model, permissionMode, tools, ...(label(projectPath, 8192) && { projectPath }) };
+  return {
+    cwd,
+    version,
+    model,
+    permissionMode,
+    tools,
+    ...(label(projectPath, 8192) && { projectPath }),
+    ...(label(branch, 1024) && { branch })
+  };
 }
 
 function isCategory(value: unknown): value is ContextCategory {
@@ -62,4 +71,10 @@ export function readContextSnapshot(value: unknown): CodingContextSnapshot | und
   )
     return;
   return { model, used, limit, categories: categories.map(({ name, kind, tokens }) => ({ name, kind, tokens })) };
+}
+
+export function contextPercent(context: CodingContextSnapshot | undefined): number | null {
+  if (!context) return null;
+  const percent = (context.used / context.limit) * 100;
+  return Number(percent.toFixed(percent < 1 ? 1 : 0));
 }

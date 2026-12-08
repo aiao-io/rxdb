@@ -325,7 +325,7 @@ function main() {
         /* 先让会话加载远程仓库身份，本地配对仓库匹配上后 Live updates 复选框才渲染。 */
         await coding.getByRole('button', { name: 'Check repository pairing' }).click();
         await expect(
-          coding.getByRole('complementary', { name: 'Workspace', exact: true }).getByRole('listitem')
+          coding.getByRole('dialog', { name: 'Workspace', exact: true }).getByRole('listitem')
         ).toContainText('Overlay LAN');
         await coding.getByRole('checkbox', { name: 'Live updates' }).check();
         const row = coding.locator('[data-overlay-path="edit.txt"]');

@@ -58,3 +58,17 @@ AC#15 本机 HTTP 和 WebSocket 均已验收。已配对长连接在租期结束
 cladue 采用相同的入口位置，新会话默认收起仓库详情。工作文件夹菜单只列网关授权的 Git 仓库，不能用浏览器打开任意宿主机路径；任务工作树仍由网关隔离。侧栏与独立搜索面板以当前文件夹为准，搜索按标题，更新时间来自网关的历史记录；不混入其他文件夹或原生 Claude Desktop 会话。
 
 用正式构建和隔离网关选原有 `rxdb-012-web-desktop-product`，实发 `deepseek-v4-pro`（High）：选 Dark 收到 `You chose the Dark theme.`；刷新后自动配对并恢复文件夹，不点刷新历史即可看到会话，按标题检索、打开后找回原提问与回答。点 New 回到同一文件夹，既有记录仍留在侧栏。[多文件夹专项回归](../../gateway/browser/projects.spec.mjs) 使用真实 SDK 与本机替身模型，另验草稿和记录不串、键盘选择、搜索焦点及回放。
+
+### 会话内的环境、上下文和正文
+
+2026-12-09 用本机 Claude Desktop `18.35363.2` 的 Code 无障碍树核对了会话布局。Environment 主区显示机器、目录和分支，Context 在右栏提供用量和分类，同时可从输入框旁进入。cladue 的会话详情与仓库工具各有入口。运行时信息可在 Environment 内展开，输入区的 Context 可聚焦右栏明细。首轮前、运行中、历史没有快照分别有明确状态。
+
+用正式构建和隔离网关在 `rxdb-012-web-desktop-product` 实发 `deepseek-v4-pro`（High），验证 Markdown 标题、列表、JSON 代码块、主题选择题与最终回答。Context 显示 2,425 / 1,000,000（0.2%），和发送按钮同排。刷新并打开历史，目录、分支、正文顺序和 Context 数值一致。
+
+[键盘和 Axe 回归](../../apps/e2e/src/groups/coding-environment.mjs)覆盖首轮前打开 Context、Esc 回焦、折叠运行时明细，以及旧网关缺快照时清除上一轮用量。[网关浏览器回归](../../gateway/browser/remote-coding.spec.mjs)用真实 SDK 和替身模型验证工具与正文的顺序、剪贴板及会话回放。
+
+### 工作区浮层与项目文件清单
+
+2026-12-09 在本机 Claude Desktop Code 和 cladue 选择 `rxdb-012-web-desktop-product`，用 `deepseek-v4-pro`（High）实发同一句「这个项目有什么文件」。Claude Desktop 的无障碍树显示列目录的折叠活动摘要在正文前。cladue 的普通视图把文件枚举收成可展开的「已列出项目文件」，下方显示 Markdown 标题、列表和行内文件名。刷新并自动配对后可以打开历史，找回原提问和文件清单。
+
+工作区从输入框下方的工作文件夹旁打开，仓库地址、分支、检出和同步操作集中在浮层。实发会话中打开前后的对话宽度一致。[多文件夹回归](../../gateway/browser/projects.spec.mjs)覆盖同题的工具摘要、文件列表与历史回放，并验证 Esc、点空白关闭及焦点返回。[键盘与 Axe 检查](../../apps/e2e/src/groups/coding-environment.mjs)覆盖键盘打开和 Tab 循环。[宿主项目回归](../../gateway/browser/overlay-host/cladue-github.spec.mjs)覆盖窄窗口、切换宿主项目以及检出和同步。

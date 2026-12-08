@@ -283,7 +283,7 @@ svg {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.workspace.has-repository {
+.workspace.has-side-panel {
   grid-template-columns: minmax(0, 1fr) clamp(194px, 26cqi, 306px);
 }
 
