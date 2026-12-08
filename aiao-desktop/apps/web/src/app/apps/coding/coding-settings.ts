@@ -1,4 +1,13 @@
 import { Component, computed, inject, output } from '@angular/core';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectItemIndicator,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue
+} from '@ui-sdk/angular/select';
 
 import { useCodingI18n } from '../../i18n/coding-catalog';
 import { DesktopWindow } from '../../services/desktop-window';
@@ -8,15 +17,10 @@ import { Icon } from '../../shared/icon';
 import { RemoteTargetPane } from '../settings/panes/remote-target-pane';
 import { CODING_SESSION } from './coding-session';
 
-function readSelectValue(event: Event): string | null {
-  const value = (event.target as HTMLSelectElement | null)?.value ?? '';
-  return value || null;
-}
-
 /** cladue 的应用内设置页：配置本地 / 远程项目（工作区）、模型与思考强度，并退出应用。 */
 @Component({
   selector: 'app-coding-settings',
-  imports: [Icon, RemoteTargetPane],
+  imports: [Icon, RemoteTargetPane, Select, SelectContent, SelectItem, SelectItemIndicator, SelectLabel, SelectTrigger, SelectValue],
   host: { '(keydown)': 'onKeydown($event)' },
   templateUrl: './coding-settings.html',
   styleUrl: './coding-settings.scss'
@@ -55,12 +59,12 @@ export class CodingSettings {
     return this.i18n.t(`apps.coding.effort${level[0].toUpperCase()}${level.slice(1)}`);
   }
 
-  protected selectModel(event: Event): void {
-    this.chat.selectModel(readSelectValue(event));
+  protected selectModel(value: string): void {
+    this.chat.selectModel(value || null);
   }
 
-  protected selectEffort(event: Event): void {
-    this.chat.selectEffort(readSelectValue(event));
+  protected selectEffort(value: string): void {
+    this.chat.selectEffort(value || null);
   }
 
   protected disconnect(): void {

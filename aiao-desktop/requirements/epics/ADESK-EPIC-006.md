@@ -32,6 +32,7 @@ Aiao Desktop 作为本地控制面和仿真显示面，让用户在当前桌面�
 - [ADESK-US-214 工作区未提交变更回显与提交清理](../stories/application/ADESK-US-214-working-tree-overlay-sync.md) (High)
 - [ADESK-US-215 远程终端](../stories/application/ADESK-US-215-remote-terminal.md) (High)
 - [ADESK-US-217 cladue 设置与退出](../stories/application/ADESK-US-217-cladue-settings-and-quit.md) (High)
+- [ADESK-US-218 cladue 记住配对](../stories/application/ADESK-US-218-cladue-remember-pairing.md) (Medium)
 
 ## 非目标
 

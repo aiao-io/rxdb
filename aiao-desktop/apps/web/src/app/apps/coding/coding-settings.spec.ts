@@ -155,7 +155,7 @@ it('退出应用：断开网关并关闭窗口', async () => {
 it('未连接时模型分区显示不可用提示，不渲染下拉框', async () => {
   const { root } = await render();
   expect(root.textContent).toContain('apps.coding.modelUnavailable');
-  expect(root.querySelector('select')).toBeNull();
+  expect(root.querySelector('[uiSelect]')).toBeNull();
 });
 
 it('连接后按网关白名单渲染模型与强度选项，选择时逐字段发送', async () => {
@@ -169,24 +169,23 @@ it('连接后按网关白名单渲染模型与强度选项，选择时逐字段�
   });
   await settle();
   expect(root.textContent).not.toContain('apps.coding.modelUnavailable');
-  const selects = Array.from(root.querySelectorAll('select'));
-  expect(selects).toHaveLength(2);
-  expect(Array.from(selects[0].options).map(option => [option.value, option.textContent])).toEqual([
-    ['', 'apps.coding.defaultModel'],
-    ['claude-opus-5-5', 'Opus 5.5'],
-    ['claude-haiku-5-5', 'Haiku 5.5']
-  ]);
-  expect(Array.from(selects[1].options).map(option => [option.value, option.textContent])).toEqual([
-    ['', 'apps.coding.defaultEffort'],
-    ['low', 'apps.coding.effortLow'],
-    ['max', 'apps.coding.effortMax']
-  ]);
-  selects[0].value = 'claude-opus-5-5';
-  selects[0].dispatchEvent(new Event('change', { bubbles: true }));
+  const triggers = () => Array.from(root.querySelectorAll<HTMLButtonElement>('[uiSelectTrigger]'));
+  const pick = (text: string): HTMLElement => {
+    const option = Array.from(root.querySelectorAll<HTMLElement>('[uiSelectItem]')).find(item =>
+      item.textContent?.includes(text)
+    );
+    expect(option, text).toBeDefined();
+    return option!;
+  };
+  expect(triggers()).toHaveLength(2);
+  triggers()[0].click();
+  await settle();
+  pick('Opus 5.5').click();
   await settle();
   expect(chat.selectModel).toHaveBeenCalledWith('claude-opus-5-5');
-  selects[1].value = '';
-  selects[1].dispatchEvent(new Event('change', { bubbles: true }));
+  triggers()[1].click();
+  await settle();
+  pick('apps.coding.defaultEffort').click();
   await settle();
   expect(chat.selectEffort).toHaveBeenCalledWith(null);
 });
