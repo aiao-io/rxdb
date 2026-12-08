@@ -252,22 +252,10 @@ svg {
   font-weight: 600;
 }
 
-.session-row {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 .sidebar-note {
   padding: 0 10px;
   color: var(--muted);
   font-size: 12px;
-}
-
-.search-input {
-  width: 100%;
-  margin-block-start: 4px;
 }
 
 .endpoint {

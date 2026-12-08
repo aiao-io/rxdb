@@ -1,6 +1,6 @@
 import { Component, computed, inject, output } from '@angular/core';
 import { useCodingI18n } from '../../i18n/coding-catalog';
-import { CladuePairing, type CladuePairingRecord } from '../../services/cladue-pairing';
+import { CladuePairing, type LocalCladuePairingRecord } from '../../services/cladue-pairing';
 import { DesktopWindow } from '../../services/desktop-window';
 import { RemoteTargets } from '../../services/remote-targets';
 import { WindowManager } from '../../services/window-manager';
@@ -41,8 +41,7 @@ export class CodingSettings {
   }
 
   protected disconnect(): void {
-    void this.pairing.clear(this.chat.localPort() || undefined);
-    this.chat.disconnect();
+    this.chat.disconnectAndForget();
   }
 
   /** 本地项目连接：未连接时直接配对本机网关，已连远程目标时走环境切换。 */
@@ -53,7 +52,7 @@ export class CodingSettings {
     this.connectSavedRuntime({ port: port.value, code: value });
   }
 
-  protected connectSavedRuntime({ port, code }: CladuePairingRecord): void {
+  protected connectSavedRuntime({ port, code }: LocalCladuePairingRecord): void {
     if (
       !this.chat.canSwitchSession() ||
       this.chat.status() === 'connecting' ||

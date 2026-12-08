@@ -334,6 +334,7 @@ test('revoking a paired client cuts off an active SDK stream at the model endpoi
   const client = await accept(t, gateway);
   client.send({ kind: 'prompt', text: 'Keep streaming' });
   assert.equal((await client.read()).kind, 'started');
+  assert.equal((await client.read()).kind, 'environment');
   assert.equal((await client.read()).kind, 'text');
   const closed = once(client.socket, 'close', { signal: AbortSignal.timeout(3000) });
   gateway.revoke();

@@ -65,9 +65,9 @@
             <p class="settings-note" role="status">{{ i18n.t('apps.coding.pairingRemembered') }}</p>
           }
         }
-        @if (pairing.records().length) {
+        @if (pairing.localRecords().length) {
           <ul class="saved-runtimes" [attr.aria-label]="i18n.t('apps.coding.savedRuntimes')" role="list">
-            @for (runtime of pairing.records(); track runtime.port) {
+            @for (runtime of pairing.localRecords(); track runtime.port) {
               <li>
                 <button
                   class="control"

@@ -63,6 +63,10 @@
   user-select: text;
 }
 
+.session-rail-toggle svg {
+  transform: scaleX(-1);
+}
+
 .checkout-project-choice {
   display: grid;
   gap: 4px;

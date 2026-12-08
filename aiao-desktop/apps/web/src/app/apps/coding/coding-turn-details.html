@@ -1,0 +1,77 @@
+@if (environment(); as info) {
+  <details class="session-card" open>
+    <summary tabindex="0">{{ i18n.t('apps.coding.turnEnvironment') }}</summary>
+    <p class="target">{{ target() }}</p>
+    <dl>
+      @if (info.projectPath; as project) {
+        <dt>{{ i18n.t('apps.coding.turnProject') }}</dt>
+        <dd>
+          <code>{{ project }}</code>
+        </dd>
+      }
+      <dt>{{ i18n.t('apps.coding.workingDirectory') }}</dt>
+      <dd>
+        <code>{{ info.cwd }}</code>
+      </dd>
+      <dt>{{ i18n.t('apps.coding.model') }}</dt>
+      <dd>
+        <code>{{ info.model }}</code>
+      </dd>
+      <dt>{{ i18n.t('apps.coding.permissionMode') }}</dt>
+      <dd>
+        <code>{{ info.permissionMode }}</code>
+      </dd>
+      <dt>Claude Code</dt>
+      <dd>{{ info.version }}</dd>
+      @if (info.tools.length) {
+        <dt>{{ i18n.t('apps.coding.availableTools') }}</dt>
+        <dd>
+          <code>{{ info.tools.join(', ') }}</code>
+        </dd>
+      }
+    </dl>
+  </details>
+}
+<details class="session-card" open>
+  <summary tabindex="0">{{ i18n.t('apps.coding.turnContext') }}</summary>
+  @if (context(); as snapshot) {
+    <div class="context-header">
+      <span>{{ i18n.t('apps.coding.contextPercent', { percent: usedPercent() ?? 0 }) }}</span>
+      <span>
+        {{
+          i18n.t('apps.coding.contextTokens', {
+            used: (snapshot.used | number) ?? '',
+            limit: (snapshot.limit | number) ?? ''
+          })
+        }}
+      </span>
+    </div>
+    <meter
+      [attr.aria-label]="i18n.t('apps.coding.contextUsage')"
+      [max]="snapshot.limit"
+      [value]="snapshot.used > snapshot.limit ? snapshot.limit : snapshot.used"
+    ></meter>
+    @if (snapshot.categories.length) {
+      <table [attr.aria-label]="i18n.t('apps.coding.contextUsage')">
+        <tbody>
+          @for (category of snapshot.categories; track $index) {
+            <tr>
+              <th scope="row">
+                <span [attr.data-kind]="category.kind"></span>
+                {{ category.name }}
+              </th>
+              <td>{{ category.tokens | number }}</td>
+              <td>{{ category.tokens / snapshot.limit | percent: '1.1-1' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+    <p class="quiet">
+      {{ i18n.t('apps.coding.contextSnapshot') }} ·
+      <code>{{ snapshot.model }}</code>
+    </p>
+  } @else {
+    <p class="quiet">{{ i18n.t(busy() ? 'apps.coding.contextPending' : 'apps.coding.contextUnavailable') }}</p>
+  }
+</details>

@@ -1,6 +1,7 @@
-import { booleanAttribute, Component, input } from '@angular/core';
+import { booleanAttribute, Component, computed, input } from '@angular/core';
 import { useCodingI18n } from '../../i18n/coding-catalog';
-import type { CodingToolCall } from './coding-session';
+import { CodingReplyText } from './coding-reply-text';
+import { transcriptBlocks, type CodingToolCall, type CodingTranscript } from './coding-transcript';
 
 const toolLabels = new Map([
   ['AskUserQuestion', 'apps.coding.toolAsk'],
@@ -13,6 +14,7 @@ const toolLabels = new Map([
 
 @Component({
   selector: 'app-coding-transcript-activity',
+  imports: [CodingReplyText],
   templateUrl: './coding-transcript-activity.html',
   styleUrl: './coding-transcript-activity.scss'
 })
@@ -24,9 +26,9 @@ export class CodingTranscriptActivity {
     toolFailed: 'apps.coding.toolFailed',
     toolInterrupted: 'apps.coding.toolInterrupted'
   } satisfies Record<CodingToolCall['status'], string>;
+  protected readonly blocks = computed(() => transcriptBlocks(this.content()));
   readonly view = input.required<'normal' | 'thinking' | 'verbose'>();
-  readonly thinking = input<readonly string[]>();
-  readonly tools = input<readonly CodingToolCall[]>();
+  readonly content = input.required<CodingTranscript>();
   readonly historical = input(false, { transform: booleanAttribute });
 
   protected toolLabel(name: string): string {

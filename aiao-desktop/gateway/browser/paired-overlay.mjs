@@ -147,6 +147,9 @@ export async function pairedOverlay(
   };
   await launch('cladue');
   const coding = win('coding');
+  const workspace = coding.getByRole('button', { name: 'Workspace', exact: true });
+  await workspace.waitFor();
+  if ((await workspace.getAttribute('aria-expanded')) === 'false') await workspace.click();
   const inspect = coding.getByRole('button', { name: 'Check repository pairing' });
   if (!taskModel) await inspect.click();
   if (seedRepository && seedLocal && taskBranch === 'main')

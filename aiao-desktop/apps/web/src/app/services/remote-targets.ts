@@ -21,12 +21,21 @@ interface Registration {
 const capability = (value: unknown): value is TargetCapability => TARGET_CAPABILITIES.some(item => item === value);
 const label = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0 && value.length <= 100;
+const loopbackHosts = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+/** 只接受已规范化的 HTTP(S) 回环来源，不把局域网地址当成本机。 */
+export function isLoopbackGatewayOrigin(origin: string): boolean {
+  const url = URL.parse(origin);
+  return (
+    !!url && url.origin === origin && ['http:', 'https:'].includes(url.protocol) && loopbackHosts.has(url.hostname)
+  );
+}
 
 function gatewayOrigin(address: string): string {
   const url = URL.parse(address);
   if (!url || url.username || url.password || url.pathname !== '/' || url.search || url.hash)
     throw new Error('address');
-  const local = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+  const local = loopbackHosts.has(url.hostname);
   if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) throw new Error('address');
   return url.origin;
 }

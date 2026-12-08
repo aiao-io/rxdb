@@ -321,6 +321,7 @@ function main() {
         await edit('lan prime');
         await launch('cladue');
         const coding = win('coding');
+        await coding.getByRole('button', { name: 'Workspace', exact: true }).click();
         /* 先让会话加载远程仓库身份，本地配对仓库匹配上后 Live updates 复选框才渲染。 */
         await coding.getByRole('button', { name: 'Check repository pairing' }).click();
         await expect(

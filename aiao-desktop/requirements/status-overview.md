@@ -27,7 +27,7 @@ A07 已完成三框架、消费者回归与堆测量。首次工作区通过跨�
 
 ## 进行中（9 条）
 
-- [ADESK-US-218 cladue 记住配对](stories/application/ADESK-US-218-cladue-remember-pairing.md)：本机网关配对成功后记住配对码（`cladue.pairing.v1`，备份前摘除），重开窗口自动重连，断开即忘记、401 自动清除；单测已绿，冒烟检查项待补（[D-33](decisions.md#d-33cladue-记住本机配对码)）。
+- [ADESK-US-218 cladue 记住配对](stories/application/ADESK-US-218-cladue-remember-pairing.md)：直接或经登记配对的回环网关都能自动重连；断开或 401 清除对应配对码（`cladue.pairing.v1`，备份前摘除）。Chromium 回归覆盖刷新、重开及断开；备份解包的浏览器验收待补（[D-33](decisions.md#d-33cladue-记住本机配对码)）。
 - [ADESK-US-217 cladue 设置与退出](stories/application/ADESK-US-217-cladue-settings-and-quit.md)：左下角齿轮打开设置弹窗（工作区配置本地 / 远程项目 + 退出应用），选择项目界面只保留选择与连接；浅色内容区纯白背景。
 - [ADESK-US-210 远程目标登记、能力声明与连接会话](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)：登记授权目标、能力声明与连接会话，供远程应用共用。
 - [ADESK-US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)已通过本机阶段 A。跨机连接和断线追赶继续验收。[阶段 A 回归](evidence/2026-12-02/coding-stage-a.txt)

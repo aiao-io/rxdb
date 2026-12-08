@@ -29,13 +29,14 @@ test('桌面重新配对后区分主动取消、模型拒绝与网关意外退�
   await win('finder').waitFor();
   await launch('cladue');
   const app = win('coding');
+  const connectionStatus = app.locator('.endpoint').getByRole('status');
   async function pair() {
     const gateway = await forkGateway(t, desktop.origin, fixture);
     allowed.add(gateway.url);
     await app.getByLabel('Gateway port').fill(new URL(gateway.url).port);
     await app.getByLabel('Pairing code').fill(gateway.code);
     await app.getByRole('button', { name: 'Connect', exact: true }).click();
-    await expect(app.getByRole('status')).toHaveText('Connected');
+    await expect(connectionStatus).toHaveText('Connected');
     await expect(app).toContainText('This gateway keeps conversations on disk after it stops.');
     return gateway;
   }
@@ -47,17 +48,17 @@ test('桌面重新配对后区分主动取消、模型拒绝与网关意外退�
   await submit('Cancel this request.');
   await expect(app.locator('[data-reply]').last()).toHaveText('桌面', { timeout: 20_000 });
   await app.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await expect(app.getByRole('status')).toHaveText('Cancelled');
+  await expect(connectionStatus).toHaveText('Cancelled');
   reject = true;
   await submit('Reject this request.');
-  await expect(app.getByRole('status')).toHaveText('Request failed');
+  await expect(connectionStatus).toHaveText('Request failed');
   reject = false;
   await submit('Keep this partial answer.');
   await expect(
     app.locator('article').filter({ hasText: 'Keep this partial answer.' }).locator('[data-reply]')
   ).toHaveText('桌面', { timeout: 20_000 });
   await first.kill();
-  await expect(app.getByRole('status')).toHaveText('Disconnected');
+  await expect(connectionStatus).toHaveText('Disconnected');
   const second = await pair();
   await app.getByRole('button', { name: 'Session history' }).click();
   const replay = app.getByRole('region', { name: 'Conversation history' });
@@ -85,7 +86,7 @@ test('桌面重新配对后区分主动取消、模型拒绝与网关意外退�
   await submit('Draft a file.');
   await expect(app.getByLabel('File name', { exact: true })).toHaveValue('pending.txt', { timeout: 20_000 });
   await second.kill();
-  await expect(app.getByRole('status').first()).toHaveText('Disconnected');
+  await expect(connectionStatus).toHaveText('Disconnected');
   await pair();
   await app.getByRole('button', { name: 'Session history' }).click();
   await app.getByRole('button', { name: 'Draft a file.', exact: true }).click();

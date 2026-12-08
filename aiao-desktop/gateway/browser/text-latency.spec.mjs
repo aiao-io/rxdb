@@ -110,15 +110,17 @@ test('本机 SDK 收到连续 30 个增量到对应 DOM 更新的 P95 在 200ms 
   const saved = replay.locator('details');
   await expect(saved.locator('summary')).toHaveText('Thinking summary');
   await expect(saved.locator('pre')).toBeHidden();
-  const view = app.getByLabel('Transcript view', { exact: true });
-  await expect(view.locator('option[value="thinking"]')).toBeAttached();
-  await view.selectOption('thinking');
+  const view = app.getByRole('combobox', { name: 'Transcript view', exact: true });
+  await view.click();
+  await page.getByRole('option', { name: 'Thinking', exact: true }).click();
   await expect(saved.locator('pre')).toBeVisible();
   await expect(saved.locator('pre')).toHaveText('Comparing the options.');
-  await view.press('Control+o');
-  await expect(view).toHaveValue('verbose');
-  await view.press('Control+o');
-  await expect(view).toHaveValue('normal');
+  for (const name of ['Verbose', 'Normal']) {
+    await view.press('Control+o');
+    await view.click();
+    await expect(page.getByRole('option', { name, exact: true, selected: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+  }
   await expect(saved.locator('pre')).toBeHidden();
   await expect(replay.locator('app-coding-reply-text').filter({ hasText: alphabet })).toHaveText(alphabet);
   await expect(replay).not.toContainText('fixture-opaque');

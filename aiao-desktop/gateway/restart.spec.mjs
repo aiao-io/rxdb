@@ -71,11 +71,19 @@ test('网关被终止后新进程重新配对、回放并续聊已完成的会�
   const recent = (await second.until('sessions')).rows;
   assert.equal(recent.length, 20);
   assert.ok(recent.every(row => row.id !== sessionId));
+  assert.ok(recent.every(row => Number.isSafeInteger(row.updatedAt) && row.updatedAt > 0));
+  assert.deepEqual(
+    recent.map(row => row.updatedAt),
+    recent.map(row => row.updatedAt).sort((a, b) => b - a)
+  );
   second.send({ kind: 'session_search', requestId: 'search-1', query: ' NOTEBOOK ', offset: 0 });
-  assert.deepEqual(await second.until('session_search_results'), {
+  const found = await second.until('session_search_results');
+  const [{ updatedAt }] = found.rows;
+  assert.ok(Number.isSafeInteger(updatedAt) && updatedAt > 0);
+  assert.deepEqual(found, {
     kind: 'session_search_results',
     requestId: 'search-1',
-    rows: [{ id: sessionId, title: 'Notebook session' }],
+    rows: [{ id: sessionId, title: 'Notebook session', updatedAt }],
     more: false
   });
   second.send({ kind: 'session_search', requestId: 'search-2', query: 'later task', offset: 0 });

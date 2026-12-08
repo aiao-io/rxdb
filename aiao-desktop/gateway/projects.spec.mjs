@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { on, once } from 'node:events';
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { test } from 'node:test';
 import WebSocket from 'ws';
 import { operatorGateway } from './operator.mjs';
+import { projectCatalog } from './projects.mjs';
 import { modelFixture, textReply } from './test-support/model-fixture.mjs';
 
 const origin = 'http://127.0.0.1:4411';
@@ -24,6 +25,16 @@ async function repository(root, name) {
   git(directory, '-c', 'user.email=fixture@example.com', '-c', 'user.name=fixture', 'commit', '-qm', 'fixture');
   return directory;
 }
+
+test('根目录本身就是现有仓库时，使用仓库文件夹名而非点号', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'adesk-root-project-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const path = await repository(directory, 'existing-project');
+  const catalog = await projectCatalog(path);
+  const [project] = await catalog.list();
+  assert.equal(project.name, basename(path));
+  assert.equal(await catalog.resolve(project.id), await realpath(path));
+});
 
 test('网关按项目限制工作树和历史，支持多层目录及没有远端的仓库', { timeout: 20_000 }, async t => {
   const model = await modelFixture(t, textReply);

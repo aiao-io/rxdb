@@ -5,7 +5,7 @@
   [class.has-sidebar]="sidebar.visible()"
   [style.--rail-width]="sidebar.width() + 'px'"
 >
-  <header class="chrome tb" data-drag>
+  <header class="chrome tb" [inert]="searchVisible()" data-drag>
     <div class="chrome-leading">
       <div class="tbz"><app-traffic-lights /></div>
       <button
@@ -40,47 +40,16 @@
         </button>
       </div>
     </div>
-    <app-coding-session-title
-      class="chrome-session"
-      [sessionId]="activeSession()"
-      [title]="sessionTitle() || i18n.t('apps.coding.newSession')"
-    />
+    @if (newSessionView()) {
+      <h1 class="chrome-session new-session-title">{{ i18n.t('apps.coding.newSession') }}</h1>
+    } @else {
+      <app-coding-session-title
+        class="chrome-session"
+        [sessionId]="activeSession()"
+        [title]="sessionTitle() || i18n.t('apps.coding.newSession')"
+      />
+    }
     <div class="chrome-actions">
-      @if (chat.projectSelection()) {
-        <div class="gateway-project-picker">
-          <select
-            #gatewayProject
-            [attr.aria-label]="i18n.t('apps.coding.gatewayProject')"
-            [disabled]="!chat.canSwitchSession() || chat.projectStatus() === 'loading'"
-            (change)="chat.selectProject(gatewayProject.value); gatewayProject.value = chat.projectId() ?? ''"
-          >
-            <option [selected]="!chat.projectId()" disabled value="">{{ i18n.t('apps.coding.gatewayProject') }}</option>
-            @for (project of chat.projects(); track project.id) {
-              <option [selected]="project.id === chat.projectId()" [value]="project.id">{{ project.name }}</option>
-            }
-          </select>
-          <button
-            class="icon-button"
-            [attr.aria-label]="i18n.t('apps.coding.gatewayProjectsRefresh')"
-            [title]="i18n.t('apps.coding.gatewayProjectsRefresh')"
-            (click)="chat.refreshProjects()"
-            type="button"
-          >
-            ↻
-          </button>
-          @if (chat.projectStatus() === 'unavailable' || (!chat.projectStatus() && !chat.projects().length)) {
-            <span class="project-status" role="status">
-              {{
-                i18n.t(
-                  chat.projectStatus() === 'unavailable' ?
-                    'apps.coding.gatewayProjectUnavailable'
-                  : 'apps.coding.gatewayProjectsEmpty'
-                )
-              }}
-            </span>
-          }
-        </div>
-      }
       @if (chat.ready()) {
         <div
           class="transcript-select"
@@ -157,6 +126,20 @@
           <span aria-hidden="true">{{ inspectorExpanded() ? '⤡' : '⤢' }}</span>
         </button>
       }
+      @if (sessionInfo()) {
+        <button
+          class="icon-button session-rail-toggle"
+          [attr.aria-controls]="sessionRailVisible() ? 'cladue-session-details' : null"
+          [attr.aria-expanded]="sessionRailVisible()"
+          [attr.aria-label]="i18n.t('apps.coding.sessionRail')"
+          [title]="i18n.t('apps.coding.sessionRail')"
+          (click)="toggleSessionRail()"
+          tabindex="0"
+          type="button"
+        >
+          <svg appIcon="g-sidebar"></svg>
+        </button>
+      }
       @if (chat.canInspect() || savedCheckouts().length) {
         <button
           class="icon-button"
@@ -171,13 +154,14 @@
     </div>
   </header>
   @if (sidebar.visible()) {
-    <aside class="sessions" [attr.aria-label]="i18n.t('apps.coding.sidebar')">
+    <aside class="sessions" [attr.aria-label]="i18n.t('apps.coding.sidebar')" [inert]="searchVisible()">
       <nav class="session-actions" [attr.aria-label]="i18n.t('apps.coding.sessions')">
         <button
           class="nav-button"
           [attr.aria-current]="sessionTitle() ? null : 'page'"
           [disabled]="!chat.canSwitchSession()"
           (click)="newSession()"
+          tabindex="0"
           type="button"
         >
           <svg appIcon="g-plus"></svg>
@@ -186,76 +170,60 @@
         @if (chat.ready()) {
           <button
             class="nav-button"
-            #searchButton
-            [attr.aria-expanded]="searchVisible()"
             (click)="toggleSearch()"
+            aria-haspopup="dialog"
             aria-keyshortcuts="Meta+K Control+K"
+            tabindex="0"
             type="button"
           >
             <svg appIcon="g-search"></svg>
             {{ i18n.t('apps.coding.search') }}
           </button>
-          @if (searchVisible()) {
-            <input
-              class="search-input"
-              #searchBox
-              [attr.aria-label]="i18n.t('apps.coding.search')"
-              [placeholder]="i18n.t('apps.coding.searchPlaceholder')"
-              [value]="searchQuery()"
-              (input)="searchQuery.set(searchBox.value)"
-              maxlength="240"
-              type="search"
-            />
-          }
         }
       </nav>
       <div class="session-list">
         @if (chat.ready()) {
           <button
             class="nav-button list-heading"
-            [disabled]="chat.loadingHistory()"
+            [disabled]="chat.loadingHistory() || !chat.canSubmitToProject()"
             (click)="chat.listSessions()"
             type="button"
           >
             {{ i18n.t('apps.coding.sessions') }}
             <svg appIcon="g-reload"></svg>
           </button>
-          @let searchResults = chat.searchResults();
-          @if (searchingAllSessions() && searchResults.loading && !searchResults.rows.length) {
-            <p class="sidebar-note" aria-live="polite">{{ i18n.t('apps.coding.searchingSessions') }}</p>
-          } @else if (searchingAllSessions() || chat.sessions()) {
-            @for (session of listedSessions(); track session.id) {
-              <button
-                class="nav-button session-row"
-                [attr.aria-current]="activeSession() === session.id ? 'page' : null"
-                [disabled]="!chat.canSwitchSession()"
-                [title]="session.title"
-                (click)="openSession(session.id)"
-                type="button"
-              >
-                {{ session.title }}
-              </button>
-            } @empty {
-              @if (!searchingAllSessions() || !searchResults.error) {
-                <p class="sidebar-note">
-                  {{ i18n.t(searchQuery().trim() ? 'apps.coding.noMatchingSessions' : 'apps.coding.empty') }}
-                </p>
+          @if (chat.canSubmitToProject()) {
+            <p class="sidebar-folder" [title]="workingFolder()">
+              <svg appIcon="g-folder-g"></svg>
+              <span>{{ workingFolder() }}</span>
+            </p>
+            @if (chat.sessions(); as sessions) {
+              @if (sessions.length) {
+                <app-coding-session-list
+                  [current]="activeSession()"
+                  [disabled]="!chat.canSwitchSession() || changingEnvironment()"
+                  [label]="i18n.t('apps.coding.recentSessions')"
+                  [rows]="sessions"
+                  (opened)="openSession($event)"
+                />
+              } @else {
+                <p class="sidebar-note">{{ i18n.t('apps.coding.empty') }}</p>
               }
+              @if (chat.moreSessions()) {
+                <button
+                  class="nav-button"
+                  [disabled]="chat.loadingHistory()"
+                  (click)="loadMoreSessions()"
+                  type="button"
+                >
+                  {{ i18n.t('apps.coding.more') }}
+                </button>
+              }
+            } @else if (chat.loadingHistory()) {
+              <p class="sidebar-note" aria-live="polite">{{ i18n.t('apps.coding.searchingSessions') }}</p>
             }
-            @if (searchingAllSessions() && searchResults.error) {
-              <button class="nav-button" (click)="loadMoreSessions()" type="button">
-                {{ i18n.t('apps.coding.retrySessionSearch') }}
-              </button>
-            } @else if (searchingAllSessions() ? searchResults.more : chat.moreSessions()) {
-              <button
-                class="nav-button"
-                [disabled]="searchingAllSessions() ? searchResults.loading : chat.loadingHistory()"
-                (click)="loadMoreSessions()"
-                type="button"
-              >
-                {{ i18n.t('apps.coding.more') }}
-              </button>
-            }
+          } @else {
+            <p class="sidebar-note">{{ i18n.t('apps.coding.historyChooseFolder') }}</p>
           }
         }
       </div>
@@ -293,6 +261,7 @@
         i18n.t('apps.coding.sidebarWidthPixels', { width: sidebar.width() })
       : i18n.t('apps.coding.sidebarCollapsed')
     "
+    [inert]="searchVisible()"
     (keydown)="sidebar.key($event)"
     (pointerdown)="sidebar.drag($event)"
     aria-orientation="vertical"
@@ -306,8 +275,9 @@
     [class.has-file-panel]="changesVisible() || filesVisible()"
     [class.has-repository]="hasSidePanel()"
     [class.inspector-expanded]="inspectorExpanded() && (filesVisible() || changesVisible())"
+    [inert]="searchVisible()"
   >
-    <div class="session-view">
+    <div class="session-view" [class.is-new-session]="newSessionView()">
       @if (!sidebar.visible()) {
         <span class="compact-status" role="status">{{ statusText(chat.status()) }}</span>
       }
@@ -324,22 +294,16 @@
           @if (chat.historyError()) {
             <p role="alert">{{ i18n.t('apps.coding.historyError') }}</p>
           }
-          @if (changingEnvironment() || !chat.ready() || (!visibleReplies().length && !chat.selected())) {
+          @if (changingEnvironment() || !chat.ready() || newSessionView()) {
             <div class="start-state">
               <div class="start-intro">
                 <div class="mascot" aria-hidden="true"></div>
-                <h1>
-                  {{
-                    i18n.t(
-                      !chat.ready() || changingEnvironment() ?
-                        'apps.coding.chooseEnvironment'
-                      : 'apps.coding.startTitle'
-                    )
-                  }}
-                </h1>
+                @if (!newSessionView()) {
+                  <h1>{{ i18n.t('apps.coding.chooseEnvironment') }}</h1>
+                }
               </div>
-              <div class="start-card">
-                @if (!chat.ready() || changingEnvironment()) {
+              @if (!newSessionView()) {
+                <div class="start-card">
                   @if (chat.canReconnect()) {
                     <div class="pairing-form">
                       <button [disabled]="chat.status() === 'connecting'" (click)="chat.reconnect()" type="button">
@@ -454,13 +418,20 @@
                         )
                       }}
                     </p>
-                    @if (chat.status() === 'unreachable' || chat.status() === 'disconnected') {
+                    @if (
+                      !chat.canReconnect() && (chat.status() === 'unreachable' || chat.status() === 'disconnected')
+                    ) {
                       <button class="pairing-retry" (click)="retryAutoConnect()" type="button">
                         {{ i18n.t('apps.coding.reconnect') }}
                       </button>
                     }
                   }
-                } @else {
+                </div>
+                <p class="start-note">
+                  {{ i18n.t(selectedTarget() ? 'apps.coding.registeredScope' : 'apps.coding.scope') }}
+                </p>
+              } @else {
+                <div class="start-card">
                   <ul class="environment-shortcuts" [attr.aria-label]="i18n.t('apps.coding.environments')" role="list">
                     <li>
                       <button class="environment-row" (click)="focusComposer()" aria-current="true" type="button">
@@ -502,12 +473,7 @@
                     {{ i18n.t('apps.coding.chooseEnvironment') }}
                     <svg appIcon="g-chev-d"></svg>
                   </button>
-                }
-              </div>
-              @if (!chat.ready() || changingEnvironment()) {
-                <p class="start-note">
-                  {{ i18n.t(selectedTarget() ? 'apps.coding.registeredScope' : 'apps.coding.scope') }}
-                </p>
+                </div>
               }
             </div>
           }
@@ -519,14 +485,8 @@
                 </button>
               }
               @for (row of chat.playback(); track row) {
-                <app-coding-transcript-activity
-                  [thinking]="row.thinking"
-                  [tools]="row.tools"
-                  [view]="transcriptView()"
-                  historical
-                />
                 @if (row.role === 'assistant') {
-                  <app-coding-reply-text [text]="row.text" />
+                  <app-coding-transcript-activity [content]="row" [view]="transcriptView()" historical />
                 } @else {
                   <pre [class.user-message]="row.role === 'user'">{{ row.text }}</pre>
                 }
@@ -567,12 +527,7 @@
           @for (reply of visibleReplies(); track $index) {
             <article>
               <p class="user-message">{{ reply.prompt }}</p>
-              <app-coding-transcript-activity
-                [thinking]="reply.thinking"
-                [tools]="reply.tools"
-                [view]="transcriptView()"
-              />
-              <app-coding-reply-text [text]="reply.text" data-reply />
+              <app-coding-transcript-activity [content]="reply" [view]="transcriptView()" />
               @if (reply.usage) {
                 <small data-usage>
                   {{ i18n.t('apps.coding.usage', { input: reply.usage.input, output: reply.usage.output }) }}
@@ -718,6 +673,19 @@
       </div>
       @if (chat.ready()) {
         <footer class="composer-area">
+          @if (chat.projectSelection() && (chat.projectStatus() || chat.projectSwitching() || !chat.projectId())) {
+            <p class="folder-status" role="status">
+              {{
+                i18n.t(
+                  chat.projectSwitching() ? 'apps.coding.openingFolder'
+                  : chat.projectStatus() === 'loading' ? 'apps.coding.loadingFolders'
+                  : chat.projectStatus() === 'unavailable' ? 'apps.coding.gatewayProjectUnavailable'
+                  : chat.projects().length ? 'apps.coding.chooseFolderToStart'
+                  : 'apps.coding.gatewayProjectsEmpty'
+                )
+              }}
+            </p>
+          }
           <form class="composer" (submit)="$event.preventDefault(); send(message)">
             <textarea
               #message
@@ -823,6 +791,7 @@
                     changingEnvironment() ||
                     chat.syncingWorktree() ||
                     chat.renaming() ||
+                    !chat.canSubmitToProject() ||
                     !chat.canSubmitToModel() ||
                     (chat.selected() !== null && (chat.loadingHistory() || !chat.selectedCanResume()))
                   "
@@ -863,7 +832,20 @@
                 </button>
               </div>
             </details>
-            @if (chat.repository(); as repository) {
+            <app-coding-folder-picker
+              [disabled]="changingEnvironment()"
+              [label]="workingFolder()"
+              [path]="chat.worktreePath()"
+              [recent]="recentFolders()"
+              (chosen)="chooseFolder($event)"
+            />
+            @if (newSessionView() && chat.taskWorktree()) {
+              <span class="worktree-indicator" [title]="i18n.t('apps.coding.worktreeScope')">
+                <svg appIcon="g-lock"></svg>
+                {{ i18n.t('apps.coding.worktreeInfo') }}
+              </span>
+            }
+            @if (!newSessionView() && chat.repository(); as repository) {
               <button class="context-button" (click)="openRepository()" type="button">
                 <svg appIcon="g-folder-g"></svg>
                 {{ repository.branch }}
@@ -895,10 +877,24 @@
       </aside>
     } @else if (repositoryVisible() && hasSidePanel()) {
       <aside class="repository" [attr.aria-label]="i18n.t('apps.coding.workspace')">
-        <div class="repo-heading">
-          <svg appIcon="g-folder-g"></svg>
-          <h2>{{ i18n.t('apps.coding.workspace') }}</h2>
-        </div>
+        @if (sessionRailVisible()) {
+          @if (sessionInfo(); as info) {
+            <section id="cladue-session-details" [attr.aria-label]="i18n.t('apps.coding.sessionRail')">
+              <app-coding-turn-details
+                [busy]="chat.busy()"
+                [context]="info.context"
+                [environment]="info.environment"
+                [target]="target()?.name || i18n.t('apps.coding.localEnvironment')"
+              />
+            </section>
+          }
+        }
+        @if (chat.canInspect() || savedCheckouts().length) {
+          <div class="repo-heading">
+            <svg appIcon="g-folder-g"></svg>
+            <h2>{{ i18n.t('apps.coding.workspace') }}</h2>
+          </div>
+        }
         @if (checkoutReadError()) {
           <p role="alert">{{ i18n.t('apps.coding.checkoutReadError') }}</p>
         }
@@ -1110,6 +1106,14 @@
       </aside>
     }
   </div>
+  @if (searchVisible()) {
+    <app-coding-history-search
+      [current]="activeSession()"
+      [folder]="workingFolder()"
+      (closed)="closeSearch()"
+      (opened)="openSession($event)"
+    />
+  }
   @if (settingsVisible()) {
     <app-coding-settings (back)="closeSettings()" />
   }

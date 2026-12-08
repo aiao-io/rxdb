@@ -16,19 +16,37 @@ function beforePage(rows, before) {
   return { offset: start, rows: rows.slice(start, end) };
 }
 
-function blockText(block) {
-  if (block.type === 'text') return block.text;
-  return toolDescription(block);
-}
-
-function publicRow({ type, message }) {
-  const content = message.content;
-  const text = typeof content === 'string' ? content : content.map(blockText).filter(Boolean).join('\n');
-  const thinking =
-    type === 'assistant' && Array.isArray(content) ?
-      content.filter(block => block.type === 'thinking' && block.thinking).map(block => block.thinking)
-    : [];
-  return { role: type, text, ...(thinking.length && { thinking }) };
+function publicRow({ type, message }, calls, placed) {
+  const content = message?.content;
+  const row = { role: type, text: typeof content === 'string' ? content : '' };
+  if (!Array.isArray(content)) return row;
+  function mark(marker) {
+    (row.order ??= []).push({ ...marker, at: row.text.length });
+  }
+  for (const block of content) {
+    if (type === 'assistant' && block.type === 'thinking' && block.thinking) {
+      const thinking = (row.thinking ??= []);
+      mark({ kind: 'thinking', index: thinking.length });
+      thinking.push(block.thinking);
+      continue;
+    }
+    if (block.type === 'tool_result' && calls?.has(block.tool_use_id)) continue;
+    if (block.type === 'tool_use' && calls?.has(block.id)) {
+      if (placed.has(block.id)) continue;
+      placed.add(block.id);
+      mark({ kind: 'tool', id: block.id });
+      (row.tools ??= []).push(calls.get(block.id));
+      continue;
+    }
+    if (type === 'assistant' && block.type === 'text' && block.text) {
+      if (row.text) mark({ kind: 'text' });
+      row.text += block.text;
+      continue;
+    }
+    const text = block.type === 'text' ? block.text : toolDescription(block);
+    if (text) row.text += row.text ? `\n${text}` : text;
+  }
+  return row;
 }
 
 function replay(messages, interrupted, receipts) {
@@ -36,27 +54,42 @@ function replay(messages, interrupted, receipts) {
   const rows = [];
   let turn;
   let receipt;
+  let calls;
+  const placed = new Set();
   let delivered = '';
   let thinkingCount = 0;
   function finish() {
-    if (receipt && rows.at(-1)?.role === 'assistant') Object.assign(rows.at(-1), receipt);
+    const missingTools = calls && [...calls.values()].filter(call => !placed.has(call.id));
+    if (receipt) {
+      const { context, environment, outcome, usage } = receipt;
+      if (rows.at(-1)?.role !== 'assistant' || missingTools?.length)
+        rows.push({ role: 'assistant', text: '', ...(missingTools?.length && { tools: missingTools }) });
+      Object.assign(rows.at(-1), {
+        outcome,
+        ...(context && { context }),
+        ...(environment && { environment }),
+        ...(usage && { usage })
+      });
+    }
     if (!turn) return;
     const tail = turn.text.startsWith(delivered) ? turn.text.slice(delivered.length) : turn.text;
-    rows.push(replayOutcome(turn, tail, turn.thinking?.slice(thinkingCount)));
+    rows.push(replayOutcome(turn, tail, turn.thinking?.slice(thinkingCount), missingTools));
   }
   for (const message of messages) {
-    const row = publicRow(message);
     const userPrompt =
-      message.type === 'user' && !message.message.content?.some?.(block => block.type === 'tool_result');
+      message.type === 'user' && !message.message?.content?.some?.(block => block.type === 'tool_result');
     if (userPrompt) {
       finish();
       receipt = receipts.get(message.uuid);
       turn = turns.get(message.uuid);
       turns.delete(message.uuid);
+      calls = new Map((receipt?.tools ?? turn?.tools ?? []).map(call => [call.id, call]));
+      placed.clear();
       delivered = '';
       thinkingCount = 0;
     }
-    if (turn && message.type === 'assistant' && Array.isArray(message.message.content)) {
+    const row = publicRow(message, calls, placed);
+    if (turn && message.type === 'assistant' && Array.isArray(message.message?.content)) {
       delivered += message.message.content
         .filter(block => block.type === 'text')
         .map(block => block.text)
@@ -67,7 +100,7 @@ function replay(messages, interrupted, receipts) {
           return journal?.startsWith(summary) ? journal : summary;
         });
     }
-    rows.push(row);
+    if (row.text || row.thinking || row.tools || userPrompt) rows.push(row);
   }
   finish();
   for (const missing of turns.values()) {
@@ -76,12 +109,13 @@ function replay(messages, interrupted, receipts) {
   return rows;
 }
 
-function replayOutcome(turn, text, thinking) {
+function replayOutcome(turn, text, thinking, tools = turn.tools) {
   return {
     role: 'assistant',
     text,
-    ...(turn.tools && { tools: turn.tools }),
+    ...(tools?.length && { tools }),
     ...(turn.usage && { usage: turn.usage }),
+    ...(turn.environment && { environment: turn.environment }),
     ...(turn.reason && { reason: turn.reason }),
     ...(thinking?.length && { thinking }),
     ...(turn.outcome ? { outcome: turn.outcome } : { interrupted: true })
@@ -118,7 +152,11 @@ if (request.kind === 'has_transcript') {
     });
   }
   const ordered = [...entries.values()].sort((a, b) => b.at - a.at);
-  const publicEntry = ({ id, title, canResume }) => ({ id, title, ...(request.withResume && { canResume }) });
+  const publicEntry = ({ id, title, at, canResume }) => ({
+    id,
+    title,
+    ...(request.withResume && { canResume, updatedAt: at })
+  });
   if (request.kind === 'search') {
     const matches = ordered.filter(row => row.title.normalize('NFC').toLowerCase().includes(request.query));
     const rows = matches.slice(offset, offset + pageSize).map(publicEntry);
@@ -144,6 +182,6 @@ if (request.kind === 'has_transcript') {
       : { ...beforePage(rows, before), canResume: messages.length > 0 }
     );
   } else {
-    parentPort.postMessage((await getSessionMessages(request.id, options)).map(publicRow));
+    parentPort.postMessage((await getSessionMessages(request.id, options)).map(message => publicRow(message)));
   }
 }

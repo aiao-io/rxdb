@@ -72,6 +72,9 @@ export async function checkCodingModelsAccessibility({ page, helpers, origin }) 
   const pair = 'http://127.0.0.1:45137/pair';
   const websocket = 'ws://127.0.0.1:45137/chat';
   const choices = { models: ['fixture-model'], efforts: ['high'], model: null, effort: null };
+  const project = { id: 'a'.repeat(64), name: 'notebook' };
+  const history = { id: 'fixture-session', title: 'Notebook', updatedAt: Date.UTC(2026, 11, 8) };
+  let completed = false;
   await page.route(pair, route =>
     route.fulfill({
       headers: { 'access-control-allow-origin': origin, 'access-control-allow-headers': 'authorization' },
@@ -81,8 +84,55 @@ export async function checkCodingModelsAccessibility({ page, helpers, origin }) 
   await page.routeWebSocket(websocket, socket =>
     socket.onMessage(message => {
       const frame = JSON.parse(String(message));
-      if (frame.kind === 'auth')
-        socket.send(JSON.stringify({ kind: 'ready', settings: { ...choices, modelCatalog: 'idle' } }));
+      if (frame.kind === 'auth') socket.send(JSON.stringify({ kind: 'ready', projectSelection: true }));
+      if (frame.kind === 'projects') socket.send(JSON.stringify({ kind: 'projects', rows: [project] }));
+      if (frame.kind === 'project_select' && frame.id === project.id) {
+        socket.send(
+          JSON.stringify({
+            kind: 'project_selected',
+            id: project.id,
+            requestId: frame.requestId,
+            settings: { ...choices, modelCatalog: 'idle' }
+          })
+        );
+      }
+      if (frame.kind === 'sessions') {
+        socket.send(JSON.stringify({ kind: 'sessions', offset: frame.offset, rows: completed ? [history] : [] }));
+      }
+      if (frame.kind === 'prompt') {
+        const turnId = 'fixture-turn';
+        socket.send(JSON.stringify({ kind: 'started', turnId, sessionId: history.id }));
+        socket.send(
+          JSON.stringify({
+            kind: 'environment',
+            turnId,
+            environment: {
+              cwd: '/agent/workspace',
+              projectPath: '/projects/notebook',
+              model: choices.model,
+              version: '2.1.333',
+              permissionMode: 'default',
+              tools: []
+            }
+          })
+        );
+        socket.send(
+          JSON.stringify({
+            kind: 'complete',
+            turnId,
+            sessionId: history.id,
+            text: 'The notebook is violet.',
+            usage: { input: 8, output: 3 },
+            context: {
+              model: choices.model,
+              used: 1230,
+              limit: 100_000,
+              categories: [{ name: 'Messages', kind: 'used', tokens: 1230 }]
+            }
+          })
+        );
+        completed = true;
+      }
       if (frame.kind !== 'settings') return;
       if ('model' in frame) choices.model = frame.model;
       if ('effort' in frame) choices.effort = frame.effort;
@@ -96,6 +146,20 @@ export async function checkCodingModelsAccessibility({ page, helpers, origin }) 
     await app.getByLabel('Pairing code').fill('cladue-model-fixture');
     await app.getByRole('button', { name: 'Connect', exact: true }).click();
     const composer = app.locator('.composer');
+    const message = composer.getByRole('textbox', { name: 'Message' });
+    const folder = app.getByRole('button', { name: /^Working folder: /u });
+    await expect(folder).toBeEnabled();
+    await folder.press('Enter');
+    const folderChoice = page
+      .getByRole('menu', { name: 'Working folders' })
+      .getByRole('menuitemcheckbox', { name: 'notebook' });
+    await expect(folderChoice).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(folder).toBeFocused();
+    await folder.press('Enter');
+    await expect(folderChoice).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(message).toBeFocused();
     const model = composer.getByRole('combobox', { name: /^Model:/u });
     const effort = composer.getByRole('combobox', { name: /^Effort:/u });
     await expect(model).toBeEnabled();
@@ -119,8 +183,40 @@ export async function checkCodingModelsAccessibility({ page, helpers, origin }) 
     await expect(effort).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(composer.getByRole('button', { name: 'Refresh model list' })).toBeFocused();
-    const axe = await new AxeBuilder({ page }).include('app-coding-model-controls').analyze();
-    return { keyboardControls: [], noViolations: axe.violations.map(item => item.id) };
+    await message.fill('Notebook');
+    await message.press('Enter');
+    const rail = app.getByRole('region', { name: 'Session details' });
+    const toggleRail = app.getByRole('button', { name: 'Session details' });
+    await expect(rail.getByText('/projects/notebook', { exact: true })).toBeVisible();
+    const context = rail.locator('summary').filter({ hasText: /^Context$/u });
+    const meter = rail.getByRole('meter', { name: 'Context usage' });
+    await expect(meter).toHaveAttribute('value', '1230');
+    await context.press('Enter');
+    await expect(meter).toBeHidden();
+    await context.press('Enter');
+    await expect(meter).toBeVisible();
+    await toggleRail.press('Enter');
+    await expect(rail).toHaveCount(0);
+    await toggleRail.press('Enter');
+    await expect(toggleRail).toBeFocused();
+    await expect(rail).toBeVisible();
+    const axe = await new AxeBuilder({ page })
+      .include('app-coding-folder-picker')
+      .include('app-coding-model-controls')
+      .include('#cladue-session-details')
+      .analyze();
+    const searchButton = app.getByRole('button', { name: 'Search', exact: true });
+    await searchButton.press('Enter');
+    const dialog = app.getByRole('dialog', { name: 'Search sessions' });
+    const search = dialog.getByRole('searchbox', { name: 'Search session titles' });
+    await expect(search).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(dialog.getByRole('button', { name: 'Notebook', exact: true })).toBeFocused();
+    const historyAxe = await new AxeBuilder({ page }).include('app-coding-history-search').analyze();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(searchButton).toBeFocused();
+    return { keyboardControls: [], noViolations: [...axe.violations, ...historyAxe.violations].map(item => item.id) };
   } finally {
     await page.unroute(pair);
     await app.locator('.tl .c').click();

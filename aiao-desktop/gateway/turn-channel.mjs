@@ -66,6 +66,7 @@ export function turnChannel({ cwd, env, worktree, readRepository, capture, mintH
       });
       for await (const event of stream) {
         const frame = { ...event, turnId: turn.id };
+        if (event.kind === 'environment') delivery.environment(event.environment);
         if (event.kind === 'tool_use' || event.kind === 'tool_result') delivery.tool(event);
         if (event.kind === 'text') delivery.append(event.text);
         if (event.kind === 'thinking') delivery.appendThinking(event.text, event.start);
@@ -117,10 +118,10 @@ export function turnChannel({ cwd, env, worktree, readRepository, capture, mintH
   }
 
   function rememberSessions(rows) {
-    return rows.map(({ id, title, canResume }) => {
+    return rows.map(({ id, title, updatedAt, canResume }) => {
       knownSessions.add(id);
       if (canResume) resumable.add(id);
-      return { id, title };
+      return { id, title, updatedAt };
     });
   }
 

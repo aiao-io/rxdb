@@ -7,6 +7,7 @@ import { chromium, expect } from 'playwright/test';
 import { startDesktopServer } from '../../apps/e2e/src/desktop-server.mjs';
 import { createHelpers } from '../../apps/e2e/src/harness/helpers.mjs';
 import { operatorGateway } from '../operator.mjs';
+import { modelFixture, textReply } from '../test-support/model-fixture.mjs';
 
 async function project(root, name) {
   const path = join(root, name);
@@ -18,15 +19,32 @@ async function project(root, name) {
   git('-c', 'user.name=fixture', '-c', 'user.email=fixture@example.com', 'commit', '-qm', 'fixture');
 }
 
-test('cladue 连接网关后选择项目并保留每个项目的草稿', { timeout: 40_000 }, async () => {
+test('Code 新会话在输入区选文件夹，按文件夹保留草稿与历史并支持刷新找回', { timeout: 60_000 }, async t => {
   await using resources = new AsyncDisposableStack();
   const projectsRoot = await mkdtemp(join(tmpdir(), 'adesk-projects-browser-'));
   resources.defer(() => rm(projectsRoot, { recursive: true, force: true }));
   await project(projectsRoot, 'alpha');
+  execFileSync('git', [
+    '-C',
+    join(projectsRoot, 'alpha'),
+    'remote',
+    'add',
+    'origin',
+    'https://github.com/example/alpha'
+  ]);
   await project(projectsRoot, 'team/beta');
   const desktop = await startDesktopServer();
   resources.defer(() => desktop.close());
-  const gateway = await operatorGateway(desktop.origin, 'fixture', { projectsRoot });
+  const model = 'deepseek-v4-pro';
+  const fixture = await modelFixture(t, textReply, {
+    listModels: (_req, res) =>
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ data: [{ id: model }] }))
+  });
+  const gateway = await operatorGateway(desktop.origin, fixture.env.ANTHROPIC_API_KEY, {
+    baseUrl: fixture.env.ANTHROPIC_BASE_URL,
+    pairingCode: 'fixture-cladue-projects',
+    projectsRoot
+  });
   resources.defer(() => gateway.close());
   const browser = await chromium.launch();
   resources.defer(() => browser.close());
@@ -46,15 +64,70 @@ test('cladue 连接网关后选择项目并保留每个项目的草稿', { timeo
   await app.getByLabel('Gateway port').fill(new URL(gateway.url).port);
   await app.getByLabel('Pairing code').fill(gateway.issue());
   await app.getByRole('button', { name: 'Connect', exact: true }).click();
-  const projects = app.getByRole('combobox', { name: 'Select Git project' });
+  const folder = app.getByRole('button', { name: /^Working folder: /u });
+  const menu = page.getByRole('menu', { name: 'Working folders', exact: true });
+  async function chooseFolder(name) {
+    await expect(folder).toBeEnabled();
+    await folder.press('Enter');
+    const choice = menu.getByRole('menuitemcheckbox', { name, exact: true });
+    await expect(choice).toBeVisible();
+    await choice.press('Enter');
+    await expect(folder).toHaveText(name);
+  }
   const message = app.getByRole('textbox', { name: 'Message' });
+  await expect(app.getByRole('heading', { name: 'New session', exact: true })).toBeVisible();
+  await expect(folder).toHaveText('Choose folder');
   await expect(message).toBeDisabled();
-  await projects.selectOption({ label: 'alpha' });
+  await chooseFolder('alpha');
+  await expect(message).toBeFocused();
+  await expect(app.getByRole('button', { name: 'Workspace', exact: true })).toHaveAttribute('aria-expanded', 'false');
   await message.fill('alpha draft');
-  await projects.selectOption({ label: 'team/beta' });
+  await chooseFolder('team/beta');
   await expect(message).toBeEnabled();
   await expect(message).toHaveValue('');
   await message.fill('beta draft');
-  await projects.selectOption({ label: 'alpha' });
+  await expect(folder).toBeEnabled();
+  await folder.press('Enter');
+  await expect(menu.getByText('Recent folders', { exact: true })).toBeVisible();
+  await menu.getByRole('menuitemcheckbox', { name: 'alpha', exact: true }).press('Enter');
   await expect(message).toHaveValue('alpha draft');
+
+  const prompt = 'Alpha workspace theme conversation';
+  const row = scope => scope.getByRole('button', { name: prompt, exact: true });
+  await message.fill(prompt);
+  await app.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(app.locator('[data-reply]')).toHaveText('桌面', { timeout: 20_000 });
+  await expect(row(app)).toBeVisible();
+  await chooseFolder('team/beta');
+  await expect(row(app)).toHaveCount(0);
+  await expect(message).toHaveValue('beta draft');
+  await chooseFolder('alpha');
+  await expect(row(app)).toBeVisible();
+
+  const dialog = app.getByRole('dialog', { name: 'Search sessions' });
+  const search = dialog.getByRole('searchbox', { name: 'Search session titles' });
+  const searchButton = app.getByRole('button', { name: 'Search', exact: true });
+  await searchButton.press('Enter');
+  await expect(search).toBeFocused();
+  await expect(dialog.getByText('Recent sessions', { exact: true })).toBeVisible();
+  await expect(dialog.locator('time[datetime]').first()).toBeVisible();
+  await search.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(searchButton).toBeFocused();
+
+  await page.reload();
+  await win('finder').waitFor();
+  await launch('cladue');
+  await expect(folder).toHaveText('alpha');
+  await expect(row(app)).toBeVisible();
+  await message.press('Control+k');
+  await search.fill('workspace theme');
+  await row(dialog).waitFor();
+  await search.press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await expect(app.getByRole('region', { name: 'Conversation history' })).toContainText(prompt);
+  await app.getByRole('button', { name: 'New', exact: true }).click();
+  await expect(message).toBeFocused();
+  await expect(message).toHaveValue('');
+  await expect(row(app)).toBeVisible();
 });

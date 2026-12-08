@@ -39,6 +39,15 @@ const remoteRegistry = () => ({
     }
   ]
 });
+const registeredLocal = {
+  id: 'local-1',
+  name: 'Local gateway',
+  system: 'macOS',
+  address: 'http://127.0.0.1:4413',
+  capabilities: ['coding', 'overlay'] as const
+};
+const localRegistry = { entries: () => [registeredLocal] };
+const registeredPairing = { targetId: registeredLocal.id, origin: registeredLocal.address, code: 'fixed-code' };
 
 describe('记住配对（ADESK-US-218）', () => {
   it('本机配对成功后记住配对码', async () => {
@@ -49,7 +58,7 @@ describe('记住配对（ADESK-US-218）', () => {
     await session.connect('1234', 'code');
     Socket.latest.dispatchEvent(new Event('open'));
     Socket.latest.frame({ kind: 'ready' });
-    expect(pairing.remember).toHaveBeenCalledWith('1234', 'code');
+    expect(pairing.remember).toHaveBeenCalledWith({ port: '1234', code: 'code' });
   });
   it('配对被拒时清除记住的配对码', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
@@ -78,6 +87,72 @@ describe('记住配对（ADESK-US-218）', () => {
     Socket.latest.dispatchEvent(new Event('open'));
     Socket.latest.frame({ kind: 'ready' });
     expect(pairing.remember).not.toHaveBeenCalled();
+  });
+  it('已登记的回环网关验证成功后记住原登记，主动断开时忘记', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(tokenReply()));
+    vi.stubGlobal('WebSocket', Socket);
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connectTarget(localRegistry, registeredLocal.id, registeredPairing.code);
+    expect(pairing.remember).not.toHaveBeenCalled();
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    expect(pairing.remember).toHaveBeenCalledExactlyOnceWith(registeredPairing);
+    session.disconnectAndForget();
+    expect(pairing.clear).toHaveBeenCalledExactlyOnceWith({
+      targetId: registeredLocal.id,
+      origin: registeredLocal.address
+    });
+    expect(session.ready()).toBe(false);
+  });
+  it('自动连接已登记的回环网关时保留原授权', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(tokenReply()));
+    vi.stubGlobal('WebSocket', Socket);
+    const session = new CodingSession(new GatewayConnections(), pairingStore());
+    await session.connectRememberedPairing(localRegistry, registeredPairing);
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready', repositoryInspection: true });
+    expect(session.targetId()).toBe(registeredLocal.id);
+    expect(session.canInspect()).toBe(true);
+  });
+  it('已登记的回环网关拒绝配对时只清除该登记的码', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connectRememberedPairing(localRegistry, registeredPairing);
+    expect(session.status()).toBe('rejected');
+    expect(pairing.remember).not.toHaveBeenCalled();
+    expect(pairing.clear).toHaveBeenCalledExactlyOnceWith(registeredPairing, registeredPairing.code);
+  });
+  it('切换为已登记的回环网关时只在新连接就绪后记住配对码', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(tokenReply()))
+    );
+    vi.stubGlobal('WebSocket', Socket);
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connectTarget(remoteRegistry(), 'remote-1', 'code');
+    Socket.latest.frame({ kind: 'ready' });
+    const switching = session.switchEnvironment(localRegistry, registeredLocal.id, '', registeredPairing.code);
+    await vi.waitFor(() => expect(Socket.latest.url).toContain('4413'));
+    expect(pairing.remember).not.toHaveBeenCalled();
+    Socket.latest.frame({ kind: 'ready' });
+    await expect(switching).resolves.toBe(true);
+    expect(pairing.remember).toHaveBeenCalledExactlyOnceWith(registeredPairing);
+  });
+  it.each([
+    { ...registeredLocal, id: 'different-id' },
+    { ...registeredLocal, address: 'http://127.0.0.1:4414' },
+    { ...registeredLocal, capabilities: ['overlay'] as const }
+  ])('登记 ID、地址或授权不匹配时不发送保存的码', async target => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connectRememberedPairing({ entries: () => [target] }, registeredPairing);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(pairing.clear).toHaveBeenCalledExactlyOnceWith(registeredPairing, registeredPairing.code);
   });
   it('远程目标配对被拒不清除已记住的本机配对码', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
@@ -202,7 +277,7 @@ describe('记住配对（ADESK-US-218）', () => {
     Socket.latest.dispatchEvent(new Event('open'));
     Socket.latest.frame({ kind: 'ready' });
     await expect(switching).resolves.toBe(true);
-    expect(pairing.remember).toHaveBeenCalledWith('4321', 'codeB');
+    expect(pairing.remember).toHaveBeenCalledWith({ port: '4321', code: 'codeB' });
   });
   it('已就绪 transport 的重放帧不会误记配对码（其他通道先占住网关）', async () => {
     vi.stubGlobal(
@@ -261,7 +336,7 @@ describe('记住配对（ADESK-US-218）', () => {
     Socket.latest.dispatchEvent(new CloseEvent('close', { code: 1008 }));
     expect(pairing.clear).not.toHaveBeenCalled();
     await session.connect('1234', 'code');
-    expect(pairing.clear).toHaveBeenCalledExactlyOnceWith('1234', 'code');
+    expect(pairing.clear).toHaveBeenCalledExactlyOnceWith({ port: '1234', code: 'code' }, 'code');
   });
 });
 
@@ -284,7 +359,7 @@ describe('CODING_SESSION 工厂接线（ADESK-US-218）', () => {
     await session.connect('1234', 'code');
     Socket.latest.dispatchEvent(new Event('open'));
     Socket.latest.frame({ kind: 'ready' });
-    expect(pairing.remember).toHaveBeenCalledWith('1234', 'code');
+    expect(pairing.remember).toHaveBeenCalledWith({ port: '1234', code: 'code' });
   });
 });
 
@@ -349,6 +424,43 @@ describe('本机编码窗口', () => {
     expect(session.replies()).toEqual([
       { prompt: 'hello', text: 'ab', result: 'complete', usage: { input: 1, output: 2 } }
     ]);
+    session.disconnect();
+  });
+
+  it('运行环境和上下文属于特定回合，缺失数据不沿用上一轮或外来值', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(tokenReply()));
+    vi.stubGlobal('WebSocket', Socket);
+    const session = new CodingSession();
+    await session.connect('1234', 'code');
+    const ws = Socket.latest;
+    ws.frame({ kind: 'ready' });
+    const environment = {
+      cwd: '/work/notebook',
+      model: 'claude-opus-5-5',
+      version: '2.1.333',
+      permissionMode: 'default',
+      tools: ['AskUserQuestion']
+    };
+    const context = {
+      model: 'claude-opus-5-5',
+      used: 190_000,
+      limit: 200_000,
+      categories: [{ name: 'Messages', tokens: 190_000, kind: 'used' }]
+    };
+    const live = { kind: 'complete', text: 'Answer', usage: { input: 34, output: 6 } };
+    session.submit('First');
+    ws.frame({ kind: 'started', turnId: 'one' });
+    ws.frame({ kind: 'environment', turnId: 'stale', environment: { ...environment, cwd: '/elsewhere' } });
+    expect(session.replies().at(-1)).not.toHaveProperty('environment');
+    ws.frame({ kind: 'environment', turnId: 'one', environment: { ...environment, apiKey: 'never-display' } });
+    ws.frame({ ...live, turnId: 'one', context });
+    expect(session.replies().at(-1)).toMatchObject({ environment, context });
+    expect(session.replies().at(-1)?.environment).toEqual(environment);
+    session.submit('Second');
+    ws.frame({ kind: 'started', turnId: 'two' });
+    ws.frame({ ...live, turnId: 'two', context: { ...context, limit: 0 } });
+    expect(session.replies().at(-1)).not.toHaveProperty('environment');
+    expect(session.replies().at(-1)).not.toHaveProperty('context');
     session.disconnect();
   });
 });
@@ -699,6 +811,18 @@ it('列表和回放各自分页，读取途中重复点击只发送一次，换�
   expect(session.moreMessages()).toBe(false);
   session.readSession('last');
   expect(session.playback()).toEqual([]);
+  session.disconnect();
+});
+
+it('会话列表保留实际更新时间，旧网关和无效时间不显示伪造日期', async () => {
+  const { session, socket } = await pairedSession();
+  const updatedAt = Date.UTC(2026, 11, 8);
+  const older = { id: 'older', title: 'Older' };
+  const fresh = { id: 'fresh', title: 'Fresh', updatedAt };
+  const invalid = { id: 'invalid', title: 'Invalid' };
+  session.listSessions();
+  socket.frame({ kind: 'sessions', offset: 0, rows: [fresh, older, { ...invalid, updatedAt: 9e15 }] });
+  expect(session.sessions()).toEqual([fresh, older, invalid]);
   session.disconnect();
 });
 

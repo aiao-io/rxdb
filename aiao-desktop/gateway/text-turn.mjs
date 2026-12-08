@@ -1,5 +1,6 @@
 import { query } from '@anthropic-ai/claude-agent-sdk';
 import { channel } from 'node:diagnostics_channel';
+import { setTimeout as delay } from 'node:timers/promises';
 import { worktreeTools } from './coding-worktree.mjs';
 import { checkTool } from './workspace-check.mjs';
 import { fileTool } from './workspace-file.mjs';
@@ -12,7 +13,7 @@ const textDelta = channel('aiao.desktop.gateway.text-delta');
 /** 思考增量在网关侧按窗口合并：真机端点逐 token 流式思考时会刷出每秒数十帧，逐帧转发会压垮日志与客户端渲染。 */
 const THINKING_WINDOW_MS = 100;
 
-function resultEvent(message) {
+function resultEvent(message, deliveredText) {
   const { input_tokens: input, output_tokens: output } = message.usage;
   const usage = { input, output };
   if (message.subtype !== 'success' || message.is_error) {
@@ -26,7 +27,38 @@ function resultEvent(message) {
       ...(detail !== undefined && { detail })
     };
   }
-  return { kind: 'complete', text: message.result, usage };
+  return { kind: 'complete', text: deliveredText || message.result, usage };
+}
+
+function environmentOf({ cwd, claude_code_version: version, model, permissionMode, tools }, projectPath) {
+  return { cwd, version, model, permissionMode, tools, ...(projectPath && { projectPath }) };
+}
+
+const contextKinds = new Set(['used', 'free', 'buffer', 'deferred']);
+const tokens = value => Number.isSafeInteger(value) && value >= 0;
+
+/** 转发 CLI 快照中的用量，不读取提示词、记忆文件路径或连接配置。 */
+async function contextSnapshot(session) {
+  const timeout = new AbortController();
+  try {
+    const data = await Promise.race([
+      session.getContextUsage({ detail: 'summary' }),
+      delay(750, undefined, { ref: false, signal: timeout.signal })
+    ]);
+    if (!data || !tokens(data.totalTokens) || !tokens(data.rawMaxTokens) || !data.rawMaxTokens || !data.model) return;
+    return {
+      model: data.model,
+      used: data.totalTokens,
+      limit: data.rawMaxTokens,
+      categories: data.categories
+        .filter(category => contextKinds.has(category.kind) && tokens(category.tokens))
+        .map(({ name, kind, tokens }) => ({ name, kind, tokens }))
+    };
+  } catch {
+    return undefined;
+  } finally {
+    timeout.abort();
+  }
 }
 
 async function* singlePrompt(text, closed, uuid) {
@@ -140,6 +172,16 @@ export async function* runTextTurn({
       thinkingTimer = setTimeout(flushThinking, THINKING_WINDOW_MS);
       thinkingTimer.unref?.();
     };
+    let deliveredText = '';
+    let textBlock = '';
+    const emitText = text => {
+      if (!text) return;
+      flushThinking();
+      if (textDelta.hasSubscribers) textDelta.publish();
+      emit({ kind: 'text', text, ...(!textBlock && { start: true }) });
+      deliveredText += text;
+      textBlock += text;
+    };
     const stream = session[Symbol.asyncIterator]();
     let nextMessage;
     let ended = false;
@@ -154,19 +196,37 @@ export async function* runTextTurn({
       nextMessage = undefined;
       const { value: message, done } = messageResult;
       if (done) break;
+      if (message.type === 'system' && message.subtype === 'init') {
+        emit({ kind: 'environment', environment: environmentOf(message, worktree?.path) });
+        continue;
+      }
       if (message.type === 'result') {
         ended = true;
         flushThinking();
-        emit(resultEvent(message));
+        const result = resultEvent(message, deliveredText);
+        const context = result.kind === 'complete' ? await contextSnapshot(session) : undefined;
+        emit({ ...result, ...(context && { context }) });
         break;
       }
       if (message.type !== 'stream_event' || message.parent_tool_use_id !== null) {
+        if (message.type === 'assistant' && message.parent_tool_use_id == null && !message.error) {
+          for (const block of message.message.content) {
+            if (block.type !== 'text') continue;
+            if (block.text.startsWith(textBlock)) emitText(block.text.slice(textBlock.length));
+            textBlock = '';
+          }
+        }
         const events = [...toolEvents(message, pendingTools)];
         if (events.length) flushThinking();
         for (const event of events) emit(event);
         continue;
       }
       const event = message.event;
+      if (event.type === 'content_block_start' && event.content_block.type === 'text') {
+        textBlock = '';
+        emitText(event.content_block.text);
+        continue;
+      }
       if (event.type === 'content_block_start' && event.content_block.type === 'thinking') {
         thinkingIndex = event.index;
         firstThinkingDelta = !event.content_block.thinking;
@@ -198,9 +258,7 @@ export async function* runTextTurn({
         continue;
       }
       if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
-        flushThinking();
-        if (textDelta.hasSubscribers) textDelta.publish();
-        emit({ kind: 'text', text: event.delta.text });
+        emitText(event.delta.text);
       }
     }
     flushThinking();

@@ -35,3 +35,26 @@ AC#15 本机 HTTP 和 WebSocket 均已验收。已配对长连接在租期结束
 [阶段 A 驱动记录](../evidence/2026-12-02/claude-driver-test.txt)验证真实 SDK 子进程的文本增量、提问应答或拒绝、工具事件配对、用量、失败和取消；模型端为回环夹具，不是桌面端到端证据。[阶段 A 本机配对记录](../evidence/2026-12-02/gateway-test.txt)只覆盖 HTTP 配对与会话探测，不证明浏览器或引擎已接通；阶段 B 的远程验收在真实远程目标上执行，不以本机模拟代替。
 
 2026-12-05 用同机回环完整跑通 LAN 套件：SDK 文本和文件许可各 30 个样本，P95 分别为 4.99 ms 和 21.25 ms；前后合计 16 次校时，采用 3 ms 偏差上界。模型为替身；AC#14、#16 仍需异机局域网实测。[原始样本与校时](../evidence/2026-12-05/lan-latency-loopback-onrender.json)
+
+## Claude Desktop Code 交互对照
+
+2026-12-08，两端均选择现有 `rxdb-012-web-desktop-product` 仓库，不新建项目或工作树。都用 `deepseek-v4-pro`、High 发起主题选择题，未要求读取或修改项目文件。
+
+| 观察项      | 本机 Claude Desktop `18.35363.2` → Code                  | 本机 cladue 正式构建 + 隔离网关                                                       |
+| ----------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Environment | Local，显示项目目录；未勾选 Worktree，权限为 Manual      | 显示同一项目路径、实际隔离工作目录、模型、权限模式和 Claude Code 版本；不扩大工具权限 |
+| Context     | 请求中约 70K / 400K，结束后约 81.6K / 400K，展开可看分类 | 运行中等待明细，结束后 SDK 快照为 2,425 / 1,000,000；回放显示同一快照                 |
+| 对话        | 在选择题中选 Dark，回复 `You chose the Dark theme.`      | 真模型同样请求 Light / Dark；选 Dark 得到相同回复，回放包含提问和回答                 |
+| 刷新        | 不比较原生登录机制                                       | 没有重新输入配对码；刷新后自动配对并成功打开原对话                                    |
+
+两边的模型请求均为实发；cladue 使用仓库已有的 Anthropic 兼容模型配置，不借用 Claude Desktop 的会话、设置或登录凭据。快照取 Agent SDK `getContextUsage({ detail: 'summary' })`，分类为估算，不触发额外的 token-count 请求。两端加载的工具与系统上下文不同，窗口上限以各自运行时报告为准。没有快照时界面不复用上一回合的数值。
+
+自动回归与实测分开：[Chromium 对话与详情回放](../../gateway/browser/remote-coding.spec.mjs) 使用真实 SDK 与本机替身模型，验证工具前后正文、公开思考摘要与工具卡的顺序，并比对回放的 Context。[键盘与 Axe 检查](../../apps/e2e/src/groups/coding-environment.mjs) 覆盖右栏展开、收起及焦点。
+
+### 新会话、工作文件夹与历史
+
+在同一版本的 Claude Desktop Code 实际打开 New、Folder 和 Search：新会话标题在顶栏，最近环境在主区，环境与文件夹在底部输入区；Folder 菜单有 Recent 和 Open folder…；Search 在独立面板里展示最近会话，侧栏可按 Folder 分组。
+
+cladue 采用相同的入口位置，新会话默认收起仓库详情。工作文件夹菜单只列网关授权的 Git 仓库，不能用浏览器打开任意宿主机路径；任务工作树仍由网关隔离。侧栏与独立搜索面板以当前文件夹为准，搜索按标题，更新时间来自网关的历史记录；不混入其他文件夹或原生 Claude Desktop 会话。
+
+用正式构建和隔离网关选原有 `rxdb-012-web-desktop-product`，实发 `deepseek-v4-pro`（High）：选 Dark 收到 `You chose the Dark theme.`；刷新后自动配对并恢复文件夹，不点刷新历史即可看到会话，按标题检索、打开后找回原提问与回答。点 New 回到同一文件夹，既有记录仍留在侧栏。[多文件夹专项回归](../../gateway/browser/projects.spec.mjs) 使用真实 SDK 与本机替身模型，另验草稿和记录不串、键盘选择、搜索焦点及回放。

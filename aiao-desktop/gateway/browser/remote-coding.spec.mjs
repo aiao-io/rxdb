@@ -5,7 +5,70 @@ import { chromium, expect } from 'playwright/test';
 import { startDesktopServer } from '../../apps/e2e/src/desktop-server.mjs';
 import { createHelpers } from '../../apps/e2e/src/harness/helpers.mjs';
 import { beginDelivery } from '../delivery-journal.mjs';
-import { modelGateway, questionReply, textReply } from '../test-support/model-fixture.mjs';
+import { modelGateway, questionReply, textReply, transcriptReply } from '../test-support/model-fixture.mjs';
+
+test('Claude Desktop DeepSeek 交互：会话右栏和原序对话在回放时保持一致', async t => {
+  const desktop = await startDesktopServer();
+  t.after(() => desktop.close());
+  const model = 'deepseek-v4-pro';
+  const { gateway, requests } = await modelGateway(t, desktop.origin, transcriptReply, undefined, {
+    listModels: (_req, res) =>
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ data: [{ id: model }] }))
+  });
+  const browser = await chromium.launch({ args: ['--disable-gpu'] });
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    locale: 'en-US',
+    serviceWorkers: 'block'
+  });
+  await page.route('**/*', route =>
+    [desktop.origin, gateway.url].includes(new URL(route.request().url()).origin) ? route.continue() : route.abort()
+  );
+  const { launch, win } = createHelpers(page);
+  await page.goto(desktop.origin + '/?boot=0');
+  await win('finder').waitFor();
+  await launch('cladue');
+  const app = win('coding');
+  await app.getByLabel('Gateway port').fill(new URL(gateway.url).port);
+  await app.getByLabel('Pairing code').fill(gateway.issue());
+  await app.getByRole('button', { name: 'Connect', exact: true }).click();
+  const prompt = 'DeepSeek test: ask me which theme.';
+  await app.getByLabel('Message').fill(prompt);
+  await app.getByRole('button', { name: 'Send', exact: true }).click();
+  const rail = app.getByRole('region', { name: 'Session details' });
+  await expect(rail.getByText('Environment', { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(rail.getByText(model, { exact: true })).toBeVisible();
+  await expect(rail).toContainText('The breakdown loads when this turn ends.');
+  await app.getByRole('radio', { name: 'Dark', exact: true }).check();
+  await app.getByRole('button', { name: 'Answer', exact: true }).press('Enter');
+  const turns = app.locator('article');
+  const visibleOrder = root =>
+    root.locator('app-coding-transcript-activity app-coding-reply-text, app-coding-transcript-activity summary');
+  const order = ['I will ask which theme.', 'Ask a question · Completed', 'Thinking summary', 'The theme is dark.'];
+  await expect(visibleOrder(turns)).toHaveText(order, { timeout: 20_000 });
+  const meter = rail.getByRole('meter', { name: 'Context usage' });
+  await expect(meter).toBeVisible();
+  const usage = await meter.getAttribute('value');
+  const limit = await meter.getAttribute('max');
+  assert.ok(Number(usage) > 0 && Number(limit) > 0);
+  assert.deepEqual(
+    requests.map(request => request.model),
+    [model, model]
+  );
+
+  const toggle = app.getByRole('button', { name: 'Session details' });
+  await toggle.press('Enter');
+  await expect(rail).toHaveCount(0);
+  await toggle.press('Enter');
+  await expect(rail).toBeVisible();
+  await app.getByRole('button', { name: 'Session history' }).click();
+  await app.getByRole('button', { name: prompt, exact: true }).click();
+  const history = app.getByRole('region', { name: 'Conversation history' });
+  await expect(visibleOrder(history)).toHaveText(order);
+  await expect(meter).toHaveAttribute('value', usage);
+  await expect(meter).toHaveAttribute('max', limit);
+});
 
 test('Launchpad → pair → ask and answer → usage → cancel → revoke', async t => {
   const desktop = await startDesktopServer();
@@ -81,15 +144,15 @@ test('Launchpad → pair → ask and answer → usage → cancel → revoke', as
   await expect(app.locator('[data-usage]')).toHaveText('Tokens: 34 in / 6 out');
   await expect(pendingQuestion).toHaveCount(0);
   await expect(tool.locator('summary')).toHaveText('Ask a question · Completed');
-  const view = app.getByLabel('Transcript view', { exact: true });
-  await expect(view).toHaveValue('normal');
-  await expect(view.locator('option[value="thinking"]')).toHaveCount(0);
+  const view = app.getByRole('combobox', { name: 'Transcript view', exact: true });
+  await view.click();
+  await expect(page.getByRole('option', { name: 'Normal', exact: true, selected: true })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Thinking', exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await app.getByLabel('Message').press('Control+o');
-  await expect(view).toHaveValue('verbose');
   await expect(tool.locator('dl')).toBeVisible();
   await expect(tool.locator('dd')).toHaveText(['AskUserQuestion', 'Which theme?', /Dark/u]);
   await app.getByLabel('Message').press('Control+o');
-  await expect(view).toHaveValue('normal');
   await expect(tool.locator('dl')).toBeHidden();
   assert.match(JSON.stringify(requests.at(-1).messages), /Dark/u);
   await app.getByRole('button', { name: 'Continue this conversation' }).click();
@@ -119,11 +182,12 @@ test('Launchpad → pair → ask and answer → usage → cancel → revoke', as
   await expect.poll(() => stopped).toBe(true);
   await expect(app.getByRole('button', { name: 'Cancel', exact: true })).toHaveCount(0);
   gateway.revoke();
-  await expect(app.getByRole('status')).toHaveText('Disconnected');
+  const connectionStatus = app.locator('.endpoint').getByRole('status');
+  await expect(connectionStatus).toHaveText('Disconnected');
   await app.locator('.tl .c').click();
   await expect(app).toHaveCount(0);
   await launch('cladue');
-  await expect(app.getByRole('status')).toHaveText('Disconnected');
+  await expect(connectionStatus).toHaveText('Pairing rejected');
   await expect(app.locator('[data-usage]').first()).toHaveText('Tokens: 34 in / 6 out');
   await expect(app.getByRole('button', { name: 'Continue this conversation' })).toHaveCount(0);
   await app.getByLabel('Gateway port').fill(new URL(gateway.url).port);
@@ -144,7 +208,8 @@ test('Launchpad → pair → ask and answer → usage → cancel → revoke', as
   await expect(savedTool).toHaveCount(1);
   await expect(savedTool.locator('summary')).toHaveText('Ask a question · Completed');
   await expect(savedTool.locator('dl')).toBeHidden();
-  await view.selectOption('verbose');
+  await view.click();
+  await page.getByRole('option', { name: 'Verbose', exact: true }).click();
   await expect(savedTool.locator('dl')).toBeVisible();
   await expect(savedTool.locator('dl')).toContainText('Dark');
   await playback.getByRole('button', { name: 'Continue this conversation' }).click();
@@ -161,6 +226,7 @@ test('Launchpad → pair → ask and answer → usage → cancel → revoke', as
   await expect(playback).toContainText('Remember my theme?');
   await expect(app.getByLabel('Message')).toHaveValue('Draft while away');
   const rename = app.getByRole('button', { name: 'Rename session', exact: true });
+  await expect(rename).toBeEnabled();
   await rename.press('Enter');
   const title = app.getByRole('textbox', { name: 'Session title', exact: true });
   await expect(title).toBeFocused();
@@ -201,13 +267,14 @@ test('Launchpad → pair → ask and answer → usage → cancel → revoke', as
   await expect(app.getByRole('button', { name: 'Later conversation 20', exact: true })).toBeVisible();
   await expect(renamedSession).toHaveCount(0);
   await app.getByLabel('Message').press('ControlOrMeta+k');
-  const search = app.getByRole('searchbox', { name: 'Search', exact: true });
+  const searchDialog = app.getByRole('dialog', { name: 'Search sessions' });
+  const search = searchDialog.getByRole('searchbox', { name: 'Search session titles' });
   await expect(search).toBeFocused();
   await search.fill('THEME INVESTIGATION');
-  await renamedSession.click();
+  await searchDialog.getByRole('button', { name: 'Theme investigation', exact: true }).click();
   await expect(playback).toContainText('Remember my theme?');
   await expect(message).toHaveValue('Draft while away');
-  await search.press('Escape');
+  await expect(searchDialog).toHaveCount(0);
   await expect(rename).toHaveText('Theme investigation');
   await expect(renamedSession).toHaveCount(0);
   await playback.getByRole('button', { name: 'Continue this conversation' }).click();
@@ -310,7 +377,7 @@ test(
     assert.ok(browserSocket && upstream);
     await upstream.close({ code: 4001 });
     await browserSocket.close({ code: 4001 });
-    await expect(app.getByRole('status')).toHaveText('Disconnected');
+    await expect(app.locator('.endpoint').getByRole('status')).toHaveText('Disconnected');
     await stopped.promise;
     await app.getByRole('button', { name: 'Reconnect', exact: true }).click();
     const history = app.getByRole('region', { name: 'Conversation history' });

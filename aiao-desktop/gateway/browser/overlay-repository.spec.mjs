@@ -18,7 +18,6 @@ test('已授权目标按实际 GitHub origin 和检出分支匹配本地工作�
     openTerminal,
     runInShell,
     xtermText,
-    targetId,
     coding,
     inspect,
     sampleClock
@@ -93,9 +92,11 @@ test('已授权目标按实际 GitHub origin 和检出分支匹配本地工作�
   await page.reload();
   await win('coding').waitFor();
   const restored = win('coding');
-  await restored.getByRole('combobox').selectOption(targetId);
+  await restored.getByRole('combobox', { name: 'Target', exact: true }).click();
+  await page.getByRole('option').filter({ hasText: gateway.url }).click();
   await restored.locator('input[type="password"]').fill(gateway.issue());
   await restored.getByRole('button', { name: 'Connect', exact: true }).click();
+  await restored.getByRole('button', { name: 'Workspace', exact: true }).click();
   await inspect.click();
   await sync.click();
   await expect(overlay).toContainText('Gone from the remote working tree');
@@ -118,7 +119,7 @@ test('已授权目标按实际 GitHub origin 和检出分支匹配本地工作�
   await expect(coding).toContainText('feature/other');
   await expect(
     coding.getByRole('complementary', { name: 'Workspace', exact: true }).getByRole('listitem')
-  ).toHaveText('No matching local checkout.');
+  ).toContainText('Choose a host project with the same GitHub repository and branch.');
   await coding.getByRole('button', { name: 'Open clone dialog' }).click();
   const clone = page.getByRole('dialog', { name: 'Clone a Repository' });
   await expect(clone.locator('[data-github-repository]')).toHaveValue('example/notebook');

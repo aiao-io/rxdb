@@ -1,12 +1,64 @@
 import assert from 'node:assert/strict';
-import { writeFile } from 'node:fs/promises';
+import { realpath, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { readHistory } from './history-reader.mjs';
 import { CODING_EFFORT_LEVELS } from './operator-config.mjs';
-import { modelFixture, textReply, toolReply } from './test-support/model-fixture.mjs';
+import { modelFixture, textReply, toolReply, transcriptReply } from './test-support/model-fixture.mjs';
 import { turnChannel } from './turn-channel.mjs';
 import { checkTool } from './workspace-check.mjs';
 import { privateWorkspace } from './workspace-path.mjs';
+
+test('真实 SDK 的运行环境、上下文快照与工具前后的对话可按原序回放', { timeout: 20_000 }, async t => {
+  const config = await modelFixture(t, transcriptReply);
+  const events = [];
+  const done = Promise.withResolvers();
+  const channel = turnChannel(config, frame => {
+    events.push(frame);
+    if (frame.kind === 'question') channel.command({ ...frame, kind: 'answer', answers: { 'Which theme?': 'Dark' } });
+    if (frame.kind === 'complete') done.resolve(frame);
+    if (frame.kind === 'failed' || frame.kind === 'error') done.reject(new Error(JSON.stringify(events)));
+  });
+  try {
+    channel.command({ kind: 'prompt', text: 'Ask me which theme.' });
+    const complete = await done.promise;
+    assert.deepEqual(
+      events.map(frame => frame.kind).filter(kind => kind !== 'question'),
+      ['started', 'environment', 'text', 'tool_use', 'tool_result', 'thinking', 'text', 'complete']
+    );
+    assert.equal(complete.text, 'I will ask which theme.The theme is dark.');
+    const { environment } = events.find(frame => frame.kind === 'environment');
+    assert.equal(environment.cwd, await realpath(config.cwd));
+    assert.equal(environment.model, 'claude-opus-5-5');
+    assert.equal(environment.permissionMode, 'default');
+    assert.match(environment.version, /^2\./u);
+    assert.ok(environment.tools.includes('AskUserQuestion'));
+    assert.ok(complete.context.used > 0 && complete.context.limit >= complete.context.used);
+    assert.equal(complete.context.model, environment.model);
+    assert.notEqual(complete.context.used, complete.usage.input);
+    assert.ok(complete.context.categories.some(category => category.kind === 'free'));
+    assert.doesNotMatch(JSON.stringify(events), /fixture-not-a-credential|fixture-opaque|messaging_socket_path/u);
+    assert.equal(config.requests.length, 2);
+
+    const { rows } = await readHistory(config, { kind: 'messages', id: complete.sessionId, before: 'latest' });
+    assert.deepEqual(rows.map(row => row.text).filter(Boolean), [
+      'Ask me which theme.',
+      'I will ask which theme.',
+      'The theme is dark.'
+    ]);
+    const toolRow = rows.findIndex(row => row.tools?.length);
+    assert.equal(rows[toolRow - 1].text, 'I will ask which theme.');
+    assert.deepEqual(
+      rows[toolRow].tools.map(({ name, status }) => [name, status]),
+      [['AskUserQuestion', 'toolDone']]
+    );
+    assert.ok(rows.findIndex(row => row.thinking?.length) > toolRow);
+    assert.deepEqual(rows.at(-1).context, complete.context);
+    assert.deepEqual(rows.at(-1).environment, environment);
+  } finally {
+    await channel.cancel();
+  }
+});
 
 test('收到完成事件即可立即提交下个回合', { timeout: 20000 }, async t => {
   const config = await modelFixture(t, textReply);

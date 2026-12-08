@@ -5,9 +5,16 @@
 }
 
 .composer,
-.composer-footer {
+.composer-footer,
+.folder-status {
   max-width: 720px;
   margin-inline: auto;
+}
+
+.folder-status {
+  margin-block: 0 5px;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .composer {
@@ -115,11 +122,28 @@ button.send-button:hover:not(:disabled),
 
 .composer-footer {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   margin-block-start: 4px;
   color: var(--muted);
   font-size: 11px;
+}
+
+.composer-footer app-coding-folder-picker {
+  max-inline-size: min(100%, 22rem);
+}
+
+.worktree-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.worktree-indicator svg {
+  width: 12px;
+  height: 12px;
+  flex-basis: 12px;
 }
 
 .context-button,

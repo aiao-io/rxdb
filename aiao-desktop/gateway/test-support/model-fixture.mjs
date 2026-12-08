@@ -112,7 +112,7 @@ export function textReply(body, res, finish = true, withThinking = false, chunks
   res.end();
 }
 
-export function questionReply(body, res) {
+export function questionReply(body, res, preamble) {
   const questions = [
     {
       header: 'Theme',
@@ -124,23 +124,35 @@ export function questionReply(body, res) {
       ]
     }
   ];
-  return toolReply(body, res, 'AskUserQuestion', { questions });
+  return toolReply(body, res, 'AskUserQuestion', { questions }, 'toolu_theme', preamble);
 }
 
-export function toolReply(body, res, name, input, id = 'toolu_theme') {
+export function toolReply(body, res, name, input, id = 'toolu_theme', preamble) {
   const send = startReply(body, res);
+  const index = preamble ? 1 : 0;
+  if (preamble) {
+    send({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } });
+    send({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: preamble } });
+    send({ type: 'content_block_stop', index: 0 });
+  }
   send({
     type: 'content_block_start',
-    index: 0,
+    index,
     content_block: { type: 'tool_use', id, name, input: {} }
   });
   send({
     type: 'content_block_delta',
-    index: 0,
+    index,
     delta: { type: 'input_json_delta', partial_json: JSON.stringify(input) }
   });
-  send({ type: 'content_block_stop', index: 0 });
+  send({ type: 'content_block_stop', index });
   send({ type: 'message_delta', delta: { stop_reason: 'tool_use', stop_sequence: null }, usage: { output_tokens: 4 } });
   send({ type: 'message_stop' });
   res.end();
+}
+
+export function transcriptReply(body, res) {
+  if (body.messages.at(-1).content.some(block => block.type === 'tool_result'))
+    return textReply(body, res, true, true, ['The theme is dark.']);
+  return questionReply(body, res, 'I will ask which theme.');
 }

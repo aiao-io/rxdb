@@ -43,6 +43,7 @@ function fakeChat() {
     selectModel: vi.fn(),
     selectEffort: vi.fn(),
     disconnect: vi.fn(),
+    disconnectAndForget: vi.fn(),
     connect: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
     switchEnvironment: vi.fn<() => Promise<boolean>>().mockResolvedValue(true)
   };
@@ -54,8 +55,7 @@ async function render(remembered: { port: string; code: string } | null = null) 
   const back = vi.fn();
   const pairing = {
     record: signal<{ port: string; code: string } | null>(remembered),
-    records: signal(remembered ? [remembered] : []),
-    clear: vi.fn<() => Promise<unknown>>().mockResolvedValue(undefined)
+    localRecords: signal(remembered ? [remembered] : [])
   };
   configureServices([
     { provide: DOCUMENT, useValue: document },
@@ -149,19 +149,18 @@ it('未连接时本地项目卡提供端口与配对码并连接本机网关', a
 });
 
 it('本机网关已连接时显示断开连接按钮，点断开同时清除记住的配对码', async () => {
-  const { chat, pairing, root, settle, pressText } = await render({ port: '4411', code: 'abc123-EFG' });
+  const { chat, root, settle, pressText } = await render({ port: '4411', code: 'abc123-EFG' });
   chat.ready.set(true);
   chat.status.set('connected');
   await settle();
   expect(root.querySelector('input[inputmode="numeric"]')).toBeNull();
   await pressText('apps.coding.disconnect');
-  expect(chat.disconnect).toHaveBeenCalledTimes(1);
-  expect(pairing.clear).toHaveBeenCalledTimes(1);
+  expect(chat.disconnectAndForget).toHaveBeenCalledTimes(1);
 });
 
 it('可从已保存的运行时直接连接对应端口', async () => {
   const { chat, pairing, pressText, settle } = await render({ port: '4411', code: 'first-code' });
-  pairing.records.set([
+  pairing.localRecords.set([
     { port: '4411', code: 'first-code' },
     { port: '4414', code: 'second-code' }
   ]);
@@ -181,9 +180,10 @@ it('没有记住的配对码时不显示自动连接说明', async () => {
 });
 
 it('退出应用保留已经记住的配对码', async () => {
-  const { pairing, pressText } = await render({ port: '4411', code: 'abc123-EFG' });
+  const { chat, pressText } = await render({ port: '4411', code: 'abc123-EFG' });
   await pressText('apps.coding.quitApp');
-  expect(pairing.clear).not.toHaveBeenCalled();
+  expect(chat.disconnect).toHaveBeenCalledTimes(1);
+  expect(chat.disconnectAndForget).not.toHaveBeenCalled();
 });
 
 it('已连接远程目标时，本地项目卡改用切换环境连接', async () => {

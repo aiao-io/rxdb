@@ -3,6 +3,7 @@ import { Button } from '@ui-sdk/angular/button';
 
 import { useCodingI18n } from '../../../i18n/coding-catalog';
 import { useTargetCatalog } from '../../../i18n/targets-catalog';
+import { CladuePairing } from '../../../services/cladue-pairing';
 import { RemoteTargets, TARGET_CAPABILITIES } from '../../../services/remote-targets';
 import { Icon } from '../../../shared/icon';
 import { CODING_SESSION } from '../../coding/coding-session';
@@ -10,7 +11,7 @@ import { CODING_SESSION } from '../../coding/coding-session';
 @Component({
   selector: 'app-remote-target-pane',
   imports: [Button, Icon],
-  providers: [RemoteTargets],
+  providers: [RemoteTargets, CladuePairing],
   templateUrl: './remote-target-pane.html',
   styleUrl: './remote-target-pane.scss'
 })
@@ -19,6 +20,7 @@ export class RemoteTargetPane {
   private readonly targetName = viewChild<ElementRef<HTMLInputElement>>('targetName');
   private readonly pairCode = viewChild<ElementRef<HTMLInputElement>>('pairCode');
   private readonly addButton = viewChild<ElementRef<HTMLButtonElement>>('addButton');
+  private readonly pairing = inject(CladuePairing);
 
   protected readonly i18n = useTargetCatalog();
   protected readonly coding = useCodingI18n();
@@ -57,12 +59,13 @@ export class RemoteTargetPane {
     const code = input.value.trim();
     if (!code) return;
     input.value = '';
+    this.chat.attachPairing(this.pairing);
     void this.chat.connectTarget(this.registry, id, code);
   }
 
   protected disconnect(): void {
     this.pairingTarget.set(null);
-    this.chat.disconnect();
+    this.chat.disconnectAndForget();
   }
 
   protected async register(form: HTMLFormElement): Promise<void> {
