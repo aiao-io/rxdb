@@ -41,7 +41,7 @@ pnpm nx dev aiao-desktop
 
 开发服务器与正式构建预览都返回跨源隔离所需的 COOP / COEP（终端才能启动 Vivari）；正式构建预览还返回与生产一致的防嵌入 `X-Frame-Options: SAMEORIGIN`，开发服务器不带它（IDE 内置预览用 iframe 打开 localhost）；开发服务器的 production 配置两者都不带。开发导航只监听 `127.0.0.1`，仅接受本机 Host，独立于 Web 构建产物。
 
-网关读取仓库根目录私有 `.env` 中的 `BASE_URL`、`KEY` 和 `AIAO_GATEWAY_PAIRING_CODE`，也支持 `AIAO_CODING_MODEL_ENV` 指定的配置文件或操作者终端中的模型环境变量。默认使用当前 GitHub 工作树，可通过 `AIAO_CODING_WORKTREE` 指定另一个绝对路径。配对码在开发导航中按需显示和复制。打开 Web 桌面的「设置 → 网络」，登记网关地址并授权「编码」与「工作树回显」，再回到 cladue 连接。同仓库同分支配对后，在「工作区」开启「实时更新」。
+网关读取仓库根目录私有 `.env` 中的 `BASE_URL`、`KEY` 和 `AIAO_GATEWAY_PAIRING_CODE`，也支持 `AIAO_CODING_MODEL_ENV` 指定的配置文件或操作者终端中的模型环境变量。开发网关默认在 `~/Documents/GitHub` 中发现 Git 项目，目录不存在时会自动创建。需要连接单个工作树时，通过 `AIAO_CODING_WORKTREE` 指定绝对路径。配对码在开发导航中按需显示和复制。打开 Web 桌面的「设置 → 网络」，登记网关地址并授权「编码」与「工作树回显」，再回到 cladue 连接。配对后在窗口顶部选择 Git 项目。同仓库同分支配对后，在「工作区」开启「实时更新」。
 
 终端资源随构建发布：构建和启动开发服务器会先运行 `aiao-desktop-web:prepare-vendor`，准备 npm/npx、pnpm、Yarn、Corepack、TypeScript 7、Python 3.14 / pip、Ruff 与 SQLite。Python 常用库与传递依赖同源托管，首次命令或 import 时加载，不进入桌面首屏。首次准备需要 npm registry、Pyodide CDN、PyPI 文件服务网络和宿主 `tar`；后续校验并复用 `node_modules/.cache/aiao-desktop/vivari/vendor`。版本、资源格式与兼容边界见[终端资源说明](scripts/vivari/README.md)。Yarn 的 `--version` 存在 Vivari 上游退出日志问题，版本查询可用 `yarn versions --json`。
 

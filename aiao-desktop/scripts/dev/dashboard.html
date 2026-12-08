@@ -505,7 +505,7 @@
             <button id="gateway-copy" type="button" hidden>复制</button>
           </div>
         </div>
-        <p class="note" id="gateway-worktree"></p>
+        <p class="note" id="gateway-directory"></p>
         <p class="note">在 Web 桌面的「设置 → 网络」登记网关地址，授权编码和工作树回显。回到 cladue 选中目标并输入固定配对码。</p>
       </section>
 
@@ -699,7 +699,8 @@
         }
         pairingRow.hidden = !status.gateway?.up;
         if (pairingRow.hidden) setCode('');
-        document.getElementById('gateway-worktree').textContent = status.gateway?.worktree ?? status.gateway?.message ?? '';
+        document.getElementById('gateway-directory').textContent =
+          status.gateway?.projectsRoot ?? status.gateway?.worktree ?? status.gateway?.message ?? '';
         for (const [id, service] of Object.entries(status)) {
           for (const badge of document.querySelectorAll(`[data-status="${id}"]`)) {
             badge.textContent = service.up ? '运行中' : service.message ?? badge.dataset.down;

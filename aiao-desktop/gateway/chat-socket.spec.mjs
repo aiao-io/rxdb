@@ -137,7 +137,7 @@ test('配对后可从会话末尾向前分页，旧请求仍从开头读取', as
 });
 
 for (const header of ['x-api-key', 'authorization']) {
-  test(`操作者网关用 ${header} 连接自定义模型端点并向桌面转发真实 SDK 流`, async t => {
+  test(`操作者网关用 ${header} 连接自定义模型端点并向桌面转发真实    流`, async t => {
     const credential = 'fixture-not-a-credential';
     const { env, requests, authHeaders } = await modelFixture(t, textReply, { prefix: '/anthropic' });
     const usesKey = header === 'x-api-key';

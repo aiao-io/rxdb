@@ -5,7 +5,7 @@ status: Done
 priority: Medium
 epic: ADESK-EPIC-001
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-12-08
 tags: [tooling, dev, nx]
 dependsOn: [ADESK-US-001]
 capabilities: []
@@ -26,6 +26,7 @@ capabilities: []
 - 产品根的 `dev` 目标：先检查固定端口，再启动 web 的开发服务器与开发导航并等它们就绪，最后打开浏览器（`AIAO_DEV_OPEN=false` 可关）。做法参考 aiao-media 的开发入口。
 - 固定端口：Web 开发服务器 `localhost:4410`、正式构建预览 `127.0.0.1:4411`、开发导航 `127.0.0.1:4412`；被占用即报错，不换号，不停止占用者。
 - 开发导航：服务入口与实时状态（是否运行、跨源隔离响应头是否齐全）、常用命令一键复制、在 VS Code 中打开的文档与源码、当前检出位与分支。
+- 开发网关默认从 `~/Documents/GitHub` 发现 Git 项目，目录不存在时自动创建，导航显示实际项目目录。显式配置 `AIAO_CODING_WORKTREE` 时连接该工作树。
 - 正式构建预览改为常驻服务，打出就绪行后不再被 Nx 当作任务完成而停掉。
 
 ### Out of Scope
@@ -50,6 +51,8 @@ capabilities: []
 | 10  | 本地                  | 执行 `aiao-desktop:dev-test`                        | 端口登记与各 Nx 目标一致、端口检查、导航渲染与转义、请求处理、状态探测、打开浏览器的测试全部通过；随产品根的 `test` 进 CI                | ✅   |
 
 验收证据：#10 是 [services.spec.mjs](../../../scripts/dev/services.spec.mjs)、[check-ports.spec.mjs](../../../scripts/dev/check-ports.spec.mjs)、[dashboard.spec.mjs](../../../scripts/dev/dashboard.spec.mjs) 与 [open-dashboard.spec.mjs](../../../scripts/dev/open-dashboard.spec.mjs)；#1～#9 在本机实跑，导航页由 Chromium 驱动，记录见[验收台账](../../verification-report.md#本地开发入口)。
+
+`dev-test` 覆盖开发网关首次创建 GitHub 默认克隆目录和显式指定单个工作树两种启动方式。见 [gateway.spec.mjs](../../../scripts/dev/gateway.spec.mjs)。
 
 ## 技术笔记
 
