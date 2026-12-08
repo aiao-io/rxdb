@@ -10,6 +10,7 @@ import {
 } from '@ui-sdk/angular/select';
 
 import { useCodingI18n } from '../../i18n/coding-catalog';
+import { CladuePairing } from '../../services/cladue-pairing';
 import { DesktopWindow } from '../../services/desktop-window';
 import { RemoteTargets } from '../../services/remote-targets';
 import { WindowManager } from '../../services/window-manager';
@@ -20,7 +21,17 @@ import { CODING_SESSION } from './coding-session';
 /** cladue 的应用内设置页：配置本地 / 远程项目（工作区）、模型与思考强度，并退出应用。 */
 @Component({
   selector: 'app-coding-settings',
-  imports: [Icon, RemoteTargetPane, Select, SelectContent, SelectItem, SelectItemIndicator, SelectLabel, SelectTrigger, SelectValue],
+  imports: [
+    Icon,
+    RemoteTargetPane,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectItemIndicator,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue
+  ],
   host: { '(keydown)': 'onKeydown($event)' },
   templateUrl: './coding-settings.html',
   styleUrl: './coding-settings.scss'
@@ -31,7 +42,9 @@ export class CodingSettings {
   protected readonly i18n = useCodingI18n();
   protected readonly chat = inject(CODING_SESSION);
   protected readonly registry = inject(RemoteTargets);
+  protected readonly pairing = inject(CladuePairing);
   protected readonly localConnected = computed(() => this.chat.targetId() === null && this.chat.ready());
+  protected readonly rememberedPairing = this.pairing.record;
   readonly back = output<void>();
 
   protected statusText(status: string): string {
@@ -69,6 +82,7 @@ export class CodingSettings {
 
   protected disconnect(): void {
     this.chat.disconnect();
+    void this.pairing.clear();
   }
 
   /** 本地项目连接：未连接时直接配对本机网关，已连远程目标时走环境切换。 */
@@ -81,7 +95,7 @@ export class CodingSettings {
   }
 
   protected quitApp(): void {
-    this.chat.disconnect();
+    this.disconnect();
     this.windows.close(this.win.id);
   }
 }

@@ -1,5 +1,12 @@
+// @vitest-environment happy-dom
+
+import '@angular/compiler';
+
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { CODING_PROMPT_LIMIT, CodingSession, draftWithFileReference } from './coding-session';
+import { GatewayConnections } from '../../services/gateway-connections';
+import { configureServices } from '../../testing/angular';
+import { CODING_PROMPT_LIMIT, CODING_SESSION, CodingSession, draftWithFileReference } from './coding-session';
 
 class Socket extends EventTarget {
   static readonly OPEN = 1;
@@ -16,6 +23,265 @@ class Socket extends EventTarget {
   }
 }
 const tokenReply = () => new Response(JSON.stringify({ token: 'synthetic-value' }));
+const pairingStore = () => ({
+  remember: vi.fn<() => Promise<unknown>>().mockResolvedValue(undefined),
+  clear: vi.fn<() => Promise<unknown>>().mockResolvedValue(undefined)
+});
+
+const remoteRegistry = () => ({
+  entries: () => [
+    {
+      id: 'remote-1',
+      name: 'Remote',
+      system: 'linux',
+      address: 'https://remote.example',
+      capabilities: ['coding'] as const
+    }
+  ]
+});
+
+describe('记住配对（ADESK-US-218）', () => {
+  it('本机配对成功后记住配对码', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(tokenReply()));
+    vi.stubGlobal('WebSocket', Socket);
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connect('1234', 'code');
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    expect(pairing.remember).toHaveBeenCalledWith('1234', 'code');
+  });
+  it('配对被拒时清除记住的配对码', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
+    vi.stubGlobal('WebSocket', Socket);
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connect('1234', 'code');
+    expect(pairing.remember).not.toHaveBeenCalled();
+    expect(pairing.clear).toHaveBeenCalledTimes(1);
+  });
+  it('网关不可达时不清除也不记住', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
+    vi.stubGlobal('WebSocket', Socket);
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connect('1234', 'code');
+    expect(pairing.remember).not.toHaveBeenCalled();
+    expect(pairing.clear).not.toHaveBeenCalled();
+  });
+  it('远程目标配对成功不记住本机配对码', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(tokenReply()));
+    vi.stubGlobal('WebSocket', Socket);
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connectTarget(remoteRegistry(), 'remote-1', 'code');
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    expect(pairing.remember).not.toHaveBeenCalled();
+  });
+  it('远程目标配对被拒不清除已记住的本机配对码', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
+    vi.stubGlobal('WebSocket', Socket);
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connectTarget(remoteRegistry(), 'remote-1', 'code');
+    expect(pairing.remember).not.toHaveBeenCalled();
+    expect(pairing.clear).not.toHaveBeenCalled();
+  });
+  it('网关拒收 coding 通道时不记住配对码', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(tokenReply()));
+    vi.stubGlobal('WebSocket', Socket);
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connect('1234', 'code');
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready', codingDisabled: true });
+    expect(pairing.remember).not.toHaveBeenCalled();
+  });
+  it('本机连接拿不到新连接后，稍后远程配对成功不会误记失败的本机码', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(tokenReply()))
+    );
+    vi.stubGlobal('WebSocket', Socket);
+    const gateways = new GatewayConnections();
+    const pairing = pairingStore();
+    const session = new CodingSession(gateways, pairing);
+    /* 另一个会话先占住本机网关：同源 join(reuse=false) 直接失败 */
+    const occupied = new CodingSession(gateways);
+    await occupied.connect('1234', 'code');
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    await session.connect('1234', 'code');
+    expect(pairing.remember).not.toHaveBeenCalled();
+    /* 之后远程配对成功：ready 帧只属于远程这条连接 */
+    await session.connectTarget(remoteRegistry(), 'remote-1', 'code');
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    expect(pairing.remember).not.toHaveBeenCalled();
+  });
+  it('本机环境切换失败后，稍后远程成功不会误记切换时的码', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) =>
+        String(input).includes('4321') ? Promise.reject(new TypeError('offline')) : Promise.resolve(tokenReply())
+      )
+    );
+    vi.stubGlobal('WebSocket', Socket);
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connect('1234', 'code');
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    expect(pairing.remember).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(session.canSwitchSession()).toBe(true));
+    expect(await session.switchEnvironment(remoteRegistry(), null, '4321', 'codeB')).toBe(false);
+    expect(session.environmentSwitch()).toBe('unreachable');
+    await session.connectTarget(remoteRegistry(), 'remote-1', 'code');
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    expect(pairing.remember).toHaveBeenCalledTimes(1);
+  });
+  it('本机环境切换被拒(401)时清除记住的配对码，原会话保留', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) =>
+        String(input).includes('4321') ?
+          Promise.resolve(new Response(null, { status: 401 }))
+        : Promise.resolve(tokenReply())
+      )
+    );
+    vi.stubGlobal('WebSocket', Socket);
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connect('1234', 'code');
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    expect(pairing.remember).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(session.canSwitchSession()).toBe(true));
+    expect(await session.switchEnvironment(remoteRegistry(), null, '4321', 'codeB')).toBe(false);
+    expect(session.environmentSwitch()).toBe('rejected');
+    expect(pairing.clear).toHaveBeenCalledTimes(1);
+    expect(session.ready()).toBe(true);
+  });
+  it('取消本机环境切换后，稍后远程成功不会误记切换时的码', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(tokenReply()))
+    );
+    vi.stubGlobal('WebSocket', Socket);
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connect('1234', 'code');
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    await vi.waitFor(() => expect(session.canSwitchSession()).toBe(true));
+    const switching = session.switchEnvironment(remoteRegistry(), null, '4321', 'codeB');
+    session.cancelEnvironmentSwitch();
+    await expect(switching).resolves.toBe(false);
+    await session.connectTarget(remoteRegistry(), 'remote-1', 'code');
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    expect(pairing.remember).toHaveBeenCalledTimes(1);
+  });
+  it('从远程切换到本机网关成功时记住新的配对码', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(tokenReply()))
+    );
+    vi.stubGlobal('WebSocket', Socket);
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connectTarget(remoteRegistry(), 'remote-1', 'code');
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    expect(pairing.remember).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(session.canSwitchSession()).toBe(true));
+    const switching = session.switchEnvironment(remoteRegistry(), null, '4321', 'codeB');
+    await vi.waitFor(() => expect(Socket.latest.url).toContain('4321'));
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    await expect(switching).resolves.toBe(true);
+    expect(pairing.remember).toHaveBeenCalledWith('4321', 'codeB');
+  });
+  it('已就绪 transport 的重放帧不会误记配对码（其他通道先占住网关）', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(tokenReply()))
+    );
+    vi.stubGlobal('WebSocket', Socket);
+    const gateways = new GatewayConnections();
+    /* 终端通道先配对本机网关：同一 transport 已就绪，coding 通道仍空闲 */
+    gateways.join(
+      'http://127.0.0.1:1234',
+      'code',
+      'terminal',
+      { receive: () => undefined, lost: () => undefined },
+      false
+    );
+    await vi.waitFor(() => expect(Socket.latest.url).toContain('1234'));
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    /* coding 通道复用已就绪 transport：收到的 ready 是重放帧，不是本次码的验证结果 */
+    const pairing = pairingStore();
+    const session = new CodingSession(gateways, pairing);
+    await session.connectTarget(
+      {
+        entries: () => [
+          {
+            id: 'remote-1',
+            name: 'Remote',
+            system: 'linux',
+            address: 'http://127.0.0.1:1234',
+            capabilities: ['coding']
+          }
+        ]
+      },
+      'remote-1',
+      'code'
+    );
+    expect(session.ready()).toBe(true);
+    expect(pairing.remember).not.toHaveBeenCalled();
+  });
+  it('连接成功后网关轮换配对码，连接以 1008 被拒时清除记住的码', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(tokenReply()))
+    );
+    vi.stubGlobal('WebSocket', Socket);
+    const pairing = pairingStore();
+    const session = new CodingSession(new GatewayConnections(), pairing);
+    await session.connect('1234', 'code');
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    expect(pairing.remember).toHaveBeenCalledTimes(1);
+    Socket.latest.dispatchEvent(new CloseEvent('close', { code: 1008 }));
+    expect(pairing.clear).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('CODING_SESSION 工厂接线（ADESK-US-218）', () => {
+  it('root 注入器解析真实工厂；未绑定配对记录器时连接安全，绑定后配对照常记住', async () => {
+    configureServices([]);
+    const session = TestBed.inject(CODING_SESSION);
+    expect(session).toBeInstanceOf(CodingSession);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(tokenReply()))
+    );
+    vi.stubGlobal('WebSocket', Socket);
+    /* 环境级消费者（如设置里的远程目标分区）会先拿到未绑定的会话，连接不能依赖配对记录器 */
+    await session.connect('1234', 'code');
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    const pairing = pairingStore();
+    session.attachPairing(pairing);
+    await session.connect('1234', 'code');
+    Socket.latest.dispatchEvent(new Event('open'));
+    Socket.latest.frame({ kind: 'ready' });
+    expect(pairing.remember).toHaveBeenCalledWith('1234', 'code');
+  });
+});
 
 it('文件引用保留已有草稿和换行，并遵守消息长度限制', () => {
   expect(draftWithFileReference('', 'src/app.ts')).toBe('@src/app.ts ');

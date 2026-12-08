@@ -1192,6 +1192,7 @@ export const DESKTOP_MESSAGES_ZH: Readonly<Record<string, string>> = {
   'error.backup.firstAidFirst': '导出前请先运行急救：{issues}',
   'error.backup.repairStopped': '修复已停止，因为文件引用已损坏。请先恢复一个已知完好的备份。',
   'error.backup.tooLarge': '桌面备份限制为 256 MiB。请缩小备份后重试。',
+  'error.backup.pairingRestore': '备份快照后未能写回 cladue 配对码。下次打开 cladue 时请重新配对。',
   'error.calendar.calendar': '此日历已不可用。请在存储前选择另一个日历。',
   'error.calendar.chooseCalendar': '请选取一个日历。',
   'error.calendar.conflict': '此事件已在另一个窗口被更改。请先存储副本或放弃更改，再重新打开。',

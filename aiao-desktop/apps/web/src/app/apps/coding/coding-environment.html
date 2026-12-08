@@ -1,0 +1,16 @@
+<button
+  class="env"
+  #trigger
+  [attr.aria-expanded]="menuOpen()"
+  aria-haspopup="menu"
+  [title]="title()"
+  (click)="toggleMenu(trigger)"
+  type="button"
+>
+  <span class="env-icon"><svg appIcon="g-desktop"></svg></span>
+  <span class="env-label">
+    <strong>{{ label() }}</strong>
+    <span class="env-status" [class.online]="ready()" role="status">{{ status() }}</span>
+  </span>
+  <svg class="env-chev" appIcon="g-chev-d"></svg>
+</button>

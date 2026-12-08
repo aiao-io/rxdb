@@ -10,7 +10,7 @@ import {
   decodeDesktopBackup,
   encodeDesktopBackup
 } from '../data/desktop-backup-archive';
-import { DesktopData } from '../data/desktop-data';
+import { DesktopData, keyIs } from '../data/desktop-data';
 import { dataLocation } from '../data/desktop-data-location';
 import {
   createDesktopDatabase,
@@ -26,7 +26,9 @@ import { DesktopStorageAudit, assertCompletedDiskState, auditDesktopStorage } fr
 import { collectDesktopBodies, storageInventory } from '../data/desktop-storage-io';
 import { DESKTOP_SCHEMA_VERSION } from '../data/schema-version';
 import { SystemPreference } from '../data/system-preference.entity';
+import { PREFERENCES_LOCK } from '../data/tab-sync';
 import { DesktopFile } from '../disk/desktop-file.entity';
+import { CLADUE_PAIRING_KEY } from './cladue-pairing';
 import { FileSystem } from './file-system';
 
 const ALL = { combinator: 'and' as const, rules: [] };
@@ -71,16 +73,50 @@ export class DesktopBackup {
         const adapter = requireSqliteAdapter(found, this.t('error.backup.adapterUnavailable'));
         const chunks: Uint8Array<ArrayBuffer>[] = [];
         let size = 0;
-        await adapter.backup(
-          new WritableStream({
-            write: chunk => {
-              size += chunk.byteLength;
-              if (size > MAX_DESKTOP_BACKUP_BYTES)
-                throw new DesktopBackupError('too_large', this.t('error.backup.tooLarge'));
-              chunks.push(chunk.slice());
+        const sink = new WritableStream({
+          write: chunk => {
+            size += chunk.byteLength;
+            if (size > MAX_DESKTOP_BACKUP_BYTES)
+              throw new DesktopBackupError('too_large', this.t('error.backup.tooLarge'));
+            chunks.push(chunk.slice());
+          }
+        });
+        /* D-31/D-33：本机配对码不进桌面备份——在偏好写锁内先摘除该行，快照后原样写回。 */
+        let pairingRestoreError: unknown;
+        try {
+          await this.data.tabs.exclusive(async () => {
+            const preferences = await this.data.repository(SystemPreference);
+            const [existing] = await preferences.find({ where: keyIs(CLADUE_PAIRING_KEY), limit: 1 });
+            if (existing) await preferences.remove(existing);
+            try {
+              await adapter.backup(sink);
+            } finally {
+              if (existing) {
+                try {
+                  await preferences.create(
+                    this.data.instantiate(SystemPreference, { key: CLADUE_PAIRING_KEY, value: existing.value })
+                  );
+                } catch (error: unknown) {
+                  pairingRestoreError = error;
+                }
+              }
             }
-          })
-        );
+          }, PREFERENCES_LOCK);
+        } catch (error: unknown) {
+          /* 快照与写回同时失败：备份错误原样传播，写回失败只能记录——配对行已随摘除消失，用户会再次被要求配对。 */
+          if (pairingRestoreError !== undefined)
+            console.error('Failed to restore cladue pairing row after backup snapshot', pairingRestoreError);
+          throw error;
+        }
+        /* 摘除后写回失败：配对记录已从库里消失。快照本身完整，但要向调用方报清楚需要重新配对。 */
+        if (pairingRestoreError !== undefined) {
+          throw new Error(
+            `${this.t('error.backup.pairingRestore')}${
+              pairingRestoreError instanceof Error ? `: ${pairingRestoreError.message}` : ''
+            }`,
+            { cause: pairingRestoreError }
+          );
+        }
         const { metas, files } = await collectDesktopBodies(
           this.data.database.storage,
           MAX_DESKTOP_BACKUP_BYTES - size

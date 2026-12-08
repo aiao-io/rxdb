@@ -61,6 +61,9 @@
               {{ i18n.t(chat.status() === 'connecting' ? 'apps.coding.connecting' : 'apps.coding.connect') }}
             </button>
           </form>
+          @if (rememberedPairing()) {
+            <p class="settings-note" role="status">{{ i18n.t('apps.coding.pairingRemembered') }}</p>
+          }
         }
       </div>
       <app-remote-target-pane />
@@ -78,13 +81,13 @@
       @if (chat.ready() && chat.settings(); as choices) {
         <div class="model-card">
           <span class="field" [value]="choices.model ?? ''" (valueChange)="selectModel($event)" uiSelect>
-            <label uiSelectLabel>
+            <span class="field-label" uiSelectLabel>
               <span>{{ i18n.t('apps.coding.model') }}</span>
               <button class="model-select-trigger" type="button" uiSelectTrigger>
                 <span class="model-select-value" uiSelectValue></span>
                 <svg class="model-select-chev" appIcon="g-chev-d"></svg>
               </button>
-            </label>
+            </span>
             <span class="model-select-menu" *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 4 }">
               <span class="model-select-option" [value]="''" uiSelectItem>
                 <span class="model-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
@@ -99,13 +102,13 @@
             </span>
           </span>
           <span class="field" [value]="choices.effort ?? ''" (valueChange)="selectEffort($event)" uiSelect>
-            <label uiSelectLabel>
+            <span class="field-label" uiSelectLabel>
               <span>{{ i18n.t('apps.coding.effort') }}</span>
               <button class="model-select-trigger" type="button" uiSelectTrigger>
                 <span class="model-select-value" uiSelectValue></span>
                 <svg class="model-select-chev" appIcon="g-chev-d"></svg>
               </button>
-            </label>
+            </span>
             <span class="model-select-menu" *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 4 }">
               <span class="model-select-option" [value]="''" uiSelectItem>
                 <span class="model-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>

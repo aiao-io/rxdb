@@ -14,7 +14,7 @@ import { tabTarget } from '../../services/focus-order';
 import { PopoverContent, PopoverEntry, PopoverOptions, PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { tabbablesIn } from '../../shared/focus-trap';
-import { clamp } from '../../shared/format';
+import { popoverPlacement } from '../../shared/popover-placement';
 import { MenuList } from '../../shared/menu-list';
 
 /**
@@ -92,9 +92,13 @@ export class PopoverEntryView implements OnInit {
 
   private position(node: HTMLElement, options: PopoverOptions): void {
     const rect = node.getBoundingClientRect();
-    const left = clamp(options.right ? options.x - rect.width : options.x, 6, innerWidth - rect.width - 6);
+    const { left, top } = popoverPlacement(
+      { width: rect.width, height: rect.height },
+      options,
+      { width: innerWidth, height: innerHeight }
+    );
     node.style.left = `${left}px`;
-    node.style.top = `${clamp(options.y, 4, innerHeight - rect.height - 8)}px`;
+    node.style.top = `${top}px`;
     if (options.origin) node.style.transformOrigin = options.origin;
   }
 

@@ -42,6 +42,8 @@ export interface PopoverOptions {
   readonly x: number;
   readonly y: number;
   readonly right?: boolean;
+  /** 贴底锚点（侧栏底部、Dock 外的面板行）：菜单底边贴在锚点上方 4px，向上展开。 */
+  readonly above?: boolean;
   readonly sheetAnchor?: HTMLElement;
   readonly origin?: string;
   /**

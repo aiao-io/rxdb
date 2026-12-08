@@ -134,6 +134,12 @@ svg {
   min-width: 0;
 }
 
+.pairing-label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+
 .coding-select-trigger {
   display: flex;
   width: 100%;
@@ -272,48 +278,14 @@ svg {
   border-block-start: 1px solid var(--rule);
 }
 
-.endpoint-icon {
-  display: grid;
-  flex: 0 0 25px;
-  width: 25px;
-  height: 25px;
-  place-items: center;
-  border-radius: 8px;
-  background: var(--active-row);
-}
-
-.endpoint-label {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  font-size: 11px;
-}
-
-.endpoint-label > * {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.endpoint .icon-button {
+  flex: none;
 }
 
 .endpoint-label span,
 .quiet,
 .compact-status {
   color: var(--muted);
-}
-
-.endpoint-status::before {
-  content: '';
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin-inline-end: 5px;
-  border-radius: 50%;
-  vertical-align: 2px;
-  background: currentColor;
-}
-
-.endpoint-status.online::before {
-  background: var(--online);
 }
 
 .workspace {

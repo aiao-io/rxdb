@@ -27,6 +27,7 @@ import {
 import { DesktopData } from '../../data/desktop-data';
 import { useCodingI18n } from '../../i18n/coding-catalog';
 import { ApplicationRegistry } from '../../services/application-registry';
+import { autoConnectWithRememberedPairing, CladuePairing } from '../../services/cladue-pairing';
 import { DesktopAppServices } from '../../services/desktop-app-services';
 import { DesktopWindow } from '../../services/desktop-window';
 import { GithubRepositoryStore } from '../../services/github-repository';
@@ -38,6 +39,8 @@ import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { CodingChanges } from './coding-changes';
 import { CodingEditReview } from './coding-edit-review';
+import { CodingEnvironment } from './coding-environment';
+import { CodingEnvironmentDialog } from './coding-environment-dialog';
 import { checkoutVersionKey, type CheckoutVersion } from './coding-file-checkout';
 import { fileMentionAt, matchingFileMentions, replaceFileMention, type FileMention } from './coding-file-mention';
 import { CodingFiles } from './coding-files';
@@ -61,6 +64,8 @@ const MIN_CONTENT_WIDTH = 320;
   imports: [
     CodingChanges,
     CodingEditReview,
+    CodingEnvironment,
+    CodingEnvironmentDialog,
     CodingFiles,
     CodingReplyText,
     CodingSessionTitle,
@@ -76,7 +81,7 @@ const MIN_CONTENT_WIDTH = 320;
     SelectValue,
     TrafficLights
   ],
-  providers: [RemoteTargets],
+  providers: [RemoteTargets, CladuePairing],
   host: { '(keydown)': 'workspaceKeys($event)' },
   templateUrl: './coding.html',
   styleUrls: [
@@ -149,12 +154,19 @@ export class RemoteCodingApp {
     this.result()?.scope === this.scope() ? (this.result()?.rows ?? []) : []
   );
   protected readonly registry = inject(RemoteTargets);
+  protected readonly pairing = inject(CladuePairing);
   protected readonly i18n = useCodingI18n();
   protected readonly chat = inject(CODING_SESSION);
+  protected readonly rememberedPairing = this.pairing.record;
   protected readonly selectedTarget = linkedSignal(() => this.chat.targetId() ?? '');
   protected readonly changingEnvironment = computed(() => this.environmentPicker() !== null);
   protected readonly composerAvailable = computed(
-    () => this.chat.ready() && this.chat.canSubmitToProject() && !this.chat.busy() && !this.chat.syncingWorktree() && !this.changingEnvironment()
+    () =>
+      this.chat.ready() &&
+      this.chat.canSubmitToProject() &&
+      !this.chat.busy() &&
+      !this.chat.syncingWorktree() &&
+      !this.changingEnvironment()
   );
   protected readonly promptLimit = CODING_PROMPT_LIMIT;
   protected readonly mention = signal<FileMention | null>(null);
@@ -174,6 +186,7 @@ export class RemoteCodingApp {
   /** 会话侧栏宽度：Finder 式拖拽调宽、snap 收起与窗缘拖出。 */
   protected readonly sidebar = new CollapsibleSidebar(this.layoutWidth, MIN_CONTENT_WIDTH, RAIL_DEFAULT_WIDTH);
   protected readonly settingsVisible = signal(false);
+  protected readonly environmentDialog = signal(false);
   protected readonly sidePanel = signal<'workspace' | 'changes' | 'files' | null>('workspace');
   protected readonly inspectorExpanded = linkedSignal(() => {
     this.sidePanel();
@@ -299,6 +312,14 @@ export class RemoteCodingApp {
   });
 
   constructor() {
+    /* CODING_SESSION 是环境级单例、工厂看不到组件层的配对记录器：窗口构造时绑定一次。 */
+    this.chat.attachPairing(this.pairing);
+    /* connecting 也算占用：多窗口（会话恢复/连开两窗）都跑自动连接时，后开的窗口不拆前一窗口在途的配对。 */
+    autoConnectWithRememberedPairing(
+      this.pairing,
+      () => this.chat.ready() || this.chat.status() === 'connecting',
+      (port, code) => void this.chat.connect(port, code)
+    );
     effect(onCleanup => {
       const open = this.mentionOpen();
       this.chat.connectionId();
@@ -742,6 +763,41 @@ export class RemoteCodingApp {
     this.environmentPicker.set({ from, shortcut });
   }
 
+  /** 环境菜单选中：本机（null）聚焦输入或切回本机选项，远程目标进入配对流程。 */
+  protected environmentChosen(id: string | null): void {
+    if (id === null) {
+      if (this.chat.ready()) this.focusComposer();
+      else this.selectedTarget.set('');
+      return;
+    }
+    if (this.chat.ready()) this.changeEnvironment('start', id);
+    else this.selectedTarget.set(id);
+  }
+
+  /** 「新建环境」里选择使用这台电脑：已在本机就聚焦输入，否则切换到本机网关配对。 */
+  protected useLocalEnvironment(): void {
+    if (this.chat.ready()) {
+      if (this.chat.targetId() === null) this.focusComposer();
+      else this.changeEnvironment('start');
+    } else {
+      this.selectedTarget.set('');
+    }
+  }
+
+  /** 「新建环境」对话框选择使用这台电脑：收起对话框再走本机流程。 */
+  protected chooseLocalEnvironment(): void {
+    this.environmentDialog.set(false);
+    this.useLocalEnvironment();
+  }
+
+  protected openEnvironmentDialog(): void {
+    this.environmentDialog.set(true);
+  }
+
+  protected closeEnvironmentDialog(): void {
+    this.environmentDialog.set(false);
+  }
+
   protected cancelEnvironmentChange(event?: Event): void {
     if (event instanceof KeyboardEvent && event.isComposing) return;
     event?.preventDefault();
@@ -753,6 +809,16 @@ export class RemoteCodingApp {
     afterNextRender(() => (event ? this.restoreEnvironmentFocus(picker) : this.focusComposer()), {
       injector: this.injector
     });
+  }
+
+  /**
+   * 配对表单里的 Escape：取消进行中的环境切换；目标下拉用 Escape 关闭后触发器仍持焦点，
+   * @ui-sdk 会继续拦截它之外的下一次按压（click 被捕获阶段吞掉），这里让触发器失焦释放拦截。
+   */
+  protected escapeOnPairingForm(event: Event): void {
+    if (this.changingEnvironment()) this.cancelEnvironmentChange(event);
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active.classList.contains('coding-select-trigger')) active.blur();
   }
 
   /** 打开应用内设置页：取消进行中的环境切换，窗口侧栏状态原样保留。 */
@@ -782,6 +848,13 @@ export class RemoteCodingApp {
     this.environmentPicker.set(null);
     if (id) void this.chat.connectTarget(this.registry, id, value);
     else void this.chat.connect(port.value, value);
+  }
+
+  /** 网关未运行时，用记住的配对码重试自动连接。 */
+  protected retryAutoConnect(): void {
+    const record = this.pairing.record();
+    if (!record || this.chat.ready()) return;
+    void this.chat.connect(record.port, record.code);
   }
 
   protected focusApproval(): void {

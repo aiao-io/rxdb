@@ -5,7 +5,17 @@ import '@angular/compiler';
 import { DOCUMENT } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectItemIndicator,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue
+} from '@ui-sdk/angular/select';
 import { expect, it, vi } from 'vitest';
+import { CladuePairing } from '../../services/cladue-pairing';
 import { DesktopWindow } from '../../services/desktop-window';
 import { RemoteTargets } from '../../services/remote-targets';
 import { WindowManager } from '../../services/window-manager';
@@ -39,19 +49,39 @@ function fakeChat() {
   };
 }
 
-async function render() {
+async function render(remembered: { port: string; code: string } | null = null) {
   const chat = fakeChat();
   const windows = { close: vi.fn() };
   const back = vi.fn();
+  const pairing = {
+    record: signal<{ port: string; code: string } | null>(remembered),
+    clear: vi.fn<() => Promise<unknown>>().mockResolvedValue(undefined)
+  };
   configureServices([
     { provide: DOCUMENT, useValue: document },
     { provide: CODING_SESSION, useValue: chat },
     { provide: WindowManager, useValue: windows },
     { provide: DesktopWindow, useValue: { id: 'coding-window' } },
-    { provide: RemoteTargets, useValue: { entries: () => [] } }
+    { provide: RemoteTargets, useValue: { entries: () => [] } },
+    { provide: CladuePairing, useValue: pairing }
   ]);
   TestBed.overrideComponent(CodingSettings, {
-    set: { imports: [RemoteTargetPaneStub], template, templateUrl: undefined, styleUrl: undefined }
+    set: {
+      // Icon 不注册：JIT 下它的必需 signal input 会抛 NG0950，模板里的 appIcon 保持普通属性即可。
+      imports: [
+        RemoteTargetPaneStub,
+        Select,
+        SelectContent,
+        SelectItem,
+        SelectItemIndicator,
+        SelectLabel,
+        SelectTrigger,
+        SelectValue
+      ],
+      template,
+      templateUrl: undefined,
+      styleUrl: undefined
+    }
   });
   const fixture = TestBed.createComponent(CodingSettings);
   fixture.componentInstance.back.subscribe(back);
@@ -79,7 +109,7 @@ async function render() {
     root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     await settle();
   };
-  return { chat, windows, back, root, settle, buttons, pressText, pressLabel, escape };
+  return { chat, windows, back, pairing, root, settle, buttons, pressText, pressLabel, escape };
 }
 
 it('渲染设置弹窗：对话框、工作区、本地项目卡、远程项目配置与退出', async () => {
@@ -119,14 +149,31 @@ it('未连接时本地项目卡提供端口与配对码并连接本机网关', a
   expect(chat.connect).toHaveBeenCalledWith('3789', 'pair-code');
 });
 
-it('本机网关已连接时显示断开连接按钮', async () => {
-  const { chat, root, settle, pressText } = await render();
+it('本机网关已连接时显示断开连接按钮，点断开同时清除记住的配对码', async () => {
+  const { chat, pairing, root, settle, pressText } = await render({ port: '4411', code: 'abc123-EFG' });
   chat.ready.set(true);
   chat.status.set('connected');
   await settle();
   expect(root.querySelector('input[inputmode="numeric"]')).toBeNull();
   await pressText('apps.coding.disconnect');
   expect(chat.disconnect).toHaveBeenCalledTimes(1);
+  expect(pairing.clear).toHaveBeenCalledTimes(1);
+});
+
+it('已记住本机配对码时工作区卡片显示自动连接说明', async () => {
+  const { root } = await render({ port: '4411', code: 'abc123-EFG' });
+  expect(root.textContent).toContain('apps.coding.pairingRemembered');
+});
+
+it('没有记住的配对码时不显示自动连接说明', async () => {
+  const { root } = await render();
+  expect(root.textContent).not.toContain('apps.coding.pairingRemembered');
+});
+
+it('退出应用时清除记住的配对码', async () => {
+  const { pairing, pressText } = await render({ port: '4411', code: 'abc123-EFG' });
+  await pressText('apps.coding.quitApp');
+  expect(pairing.clear).toHaveBeenCalledTimes(1);
 });
 
 it('已连接远程目标时，本地项目卡改用切换环境连接', async () => {
@@ -170,9 +217,10 @@ it('连接后按网关白名单渲染模型与强度选项，选择时逐字段�
   await settle();
   expect(root.textContent).not.toContain('apps.coding.modelUnavailable');
   const triggers = () => Array.from(root.querySelectorAll<HTMLButtonElement>('[uiSelectTrigger]'));
+  /* 弹出菜单挂在组件根之外，且未打开的下拉以 `hidden` 留在文档里，按可见项找。 */
   const pick = (text: string): HTMLElement => {
-    const option = Array.from(root.querySelectorAll<HTMLElement>('[uiSelectItem]')).find(item =>
-      item.textContent?.includes(text)
+    const option = Array.from(document.querySelectorAll<HTMLElement>('[uiSelectItem]')).find(
+      item => item.textContent?.includes(text) && !item.closest('[hidden]')
     );
     expect(option, text).toBeDefined();
     return option!;

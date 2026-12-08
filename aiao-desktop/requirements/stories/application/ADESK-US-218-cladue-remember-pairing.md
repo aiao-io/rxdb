@@ -1,7 +1,7 @@
 ---
 id: ADESK-US-218
 title: cladue 记住配对
-status: Backlog
+status: In Progress
 priority: Medium
 epic: ADESK-EPIC-006
 created: 2026-12-08
@@ -56,22 +56,25 @@ capabilities: []
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（计划）：前端单测 `cladue-pairing.spec.ts`（记住、自动连接、401 清除、断开即忘记、替换）；`coding-session.spec.ts`（打开自动连接、网关未运行提示、断开清除）；备份归档单测断言归档不含该 Preferences 键且恢复不还原；冒烟 `apps/e2e/src/groups/` 对应检查项（打开自动连接、断开即忘记、备份解包不含配对码）；正式构建浏览器冒烟加真实本机网关人工回归。
+验收证据（进行中）：前端单测 `cladue-pairing.spec.ts`（记录格式、自动连接、记住/清除/覆盖，7 用例）、`coding-session.spec.ts`「记住配对」13 用例（成功记住、本机 401 清除、不可达不清除、远程成功不记住、远程 401 不清本机记录、codingDisabled 不记住、本机失败/切换失败/取消切换后远程成功不误记、本机切换 401 清除且原会话保留、切换到本机成功记住、重放帧不误记、轮换码 1008 清除）与「CODING_SESSION 工厂接线」1 用例（root 注入器解析真实工厂、未绑定连接安全、绑定后配对照常记住，钉死 NG0201 回归）、`coding-settings.spec.ts`（已记住提示、断开按钮与退出各自清除）与 `desktop-backup.spec.ts`（快照摘除与写回、失败仍写回、写回失败报错说明、非 Error 原因不带后缀、双失败时备份错误优先并记录写回失败）已绿，覆盖率过 80 门槛；冒烟检查项（打开自动连接、断开即忘记、备份解包不含配对码）待语言组全量冒烟收口后补进 `apps/e2e/src/groups/`。
 
 ## 技术笔记
 
 - 持久化对象只有配对码，不是会话凭据：`gateway/pairing.mjs` 的 1 小时 session token 与前端 `GatewayTransport` 的 token 仍只存内存，不落盘；D-31 的会话凭据模型不变。
-- 存储：新建 `CladuePairing` 服务（参照 `remote-targets.ts` 的 Preferences 键模式），键 `cladue.pairing.v1`，值含网关 origin 与端口；只接受回环/本机地址（`127.0.0.1`、`localhost`、`[::1]` 等），远程目标地址不写。
-- 自动连接：`CodingSession` 在未连接初始化时读取记住的记录，走现有 `connect(port, code)` 路径；401 → 清记录 + 提示重新输入；unreachable → 保留记录 + 可操作提示（沿用现有 `reconnect` 入口）。
-- 断开即忘记：`CodingSession.disconnect()` 同时清除记住的记录。
-- 备份排除：`data/desktop-backup-archive.ts` 编码处过滤该 Preferences 键，解码/恢复时不还原。
+- 存储：新建 `CladuePairing` 服务（参照 `remote-targets.ts` 的 Preferences 键模式），键 `cladue.pairing.v1`，值为本机网关端口与配对码；只接受回环端口（1–65535）与 8–64 位配对码，远程目标地址不写。
+- 自动连接：打开 cladue 窗口时读记住的记录走现有 `connect(port, code)` 路径；401 → 清记录 + 提示重新输入；unreachable → 保留记录 + 可操作提示（沿用现有 `reconnect` 入口）。
+- 记住/清除只认连接自己的生命周期：每次 join 的监听器闭包消费本次本机尝试的码（ready 帧成功才写），401 只清本机连接的记录，取消、失败、断开或换连远程都不会让未验证的码落到库里。
+- 待记码必不复用 transport：`pair()` 以 `pending` 的存在与否推导 `reuse`（本机配对不复用、远程目标复用），因此重放帧（对已就绪 transport 的新监听者重放 ready）不可能命中待验证的码。
+- 断开即忘记：设置弹窗断开连接与退出应用都清除记住的记录。
+- 接线：`CODING_SESSION` 是环境级单例、工厂在 root 注入器执行看不到组件层服务，由打开 cladue 窗口的组件构造时 `attachPairing` 绑定一次；多窗口重复绑定无害（CladuePairing 无状态、委托同一个 Preferences），自动连接以「已连接或连接中」为守卫避免多窗口互拆。
+- 备份排除：`desktop-backup.ts` 快照前摘除该 Preferences 键、快照后写回；写回失败时报错说明需要重新配对；快照与写回同时失败时备份错误优先传播、写回失败记录到控制台。
 - 只记最近一次成功配对的本机网关；新配对成功即替换。
 
 ## 实现文件
 
 - `aiao-desktop/apps/web/src/app/services/cladue-pairing.ts`（新建，含 spec）
 - `aiao-desktop/apps/web/src/app/apps/coding/coding-session.ts` / `coding.ts` / `coding.html` / `coding-settings.ts`
-- `aiao-desktop/apps/web/src/app/services/desktop-backup.ts` / `data/desktop-backup-archive.ts`
+- `aiao-desktop/apps/web/src/app/services/desktop-backup.ts`（快照摘除/写回；归档格式本身不变）
 - `aiao-desktop/apps/web/src/app/i18n/coding-catalog.ts` / `messages-zh.ts` / `messages-en.ts`
 - `aiao-desktop/apps/e2e/src/groups/`（冒烟检查项）
 - `aiao-desktop/gateway/pairing.mjs`（仅当 401 语义需要区分时）

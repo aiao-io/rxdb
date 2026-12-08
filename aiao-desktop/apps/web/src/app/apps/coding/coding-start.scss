@@ -175,6 +175,21 @@ button.connect-action:hover:not(:disabled) {
   justify-self: end;
 }
 
+.pairing-remembered {
+  margin: 4px 14px 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.pairing-retry {
+  margin: 4px 14px 0;
+  justify-self: start;
+  border-color: transparent;
+  color: var(--muted);
+  background: transparent;
+  padding-inline: 0;
+}
+
 .environment-actions {
   display: flex;
   flex-wrap: wrap;

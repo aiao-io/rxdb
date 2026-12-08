@@ -199,6 +199,12 @@ const initialNavigation: { readonly pages: readonly SessionPage[]; readonly posi
   position: 0
 };
 
+/** 记住配对的最小接口（ADESK-US-218）：配对成功时记住，配对被拒或用户断开时清除。 */
+interface PairingStore {
+  remember(port: string, code: string): Promise<unknown>;
+  clear(): Promise<unknown>;
+}
+
 /** 本页只在内存中保留对话视图；不持久化网关凭据、问题或模型输出。 */
 export class CodingSession {
   private connection?: GatewayConnection;
@@ -318,7 +324,18 @@ export class CodingSession {
     return this.ready() && this.canSwitchSession() && position + 1 < pages.length;
   });
 
-  constructor(private readonly gateways: GatewayConnections = new GatewayConnections()) {}
+  constructor(
+    private readonly gateways: GatewayConnections = new GatewayConnections(),
+    private pairing?: PairingStore
+  ) {}
+
+  /**
+   * 接上配对记录器（ADESK-US-218）。会话是环境级单例（见 {@link CODING_SESSION} 工厂），
+   * 工厂在 root 注入器执行、看不到组件层的 CladuePairing，因此由打开 cladue 窗口的组件在构造时绑定一次。
+   */
+  attachPairing(pairing: PairingStore): void {
+    this.pairing = pairing;
+  }
 
   canReuse(origin: string): boolean {
     return this.gateways.isPaired(origin);
@@ -563,7 +580,7 @@ export class CodingSession {
     this.localPort.set(port);
     const origin = `http://127.0.0.1:${port}`;
     this.selectTarget(null, origin);
-    return this.pair(origin, code, false);
+    return this.pair(origin, code, { port, code });
   }
 
   async connectTarget(registry: { entries(): readonly RemoteTarget[] }, id: string, code: string): Promise<void> {
@@ -575,7 +592,7 @@ export class CodingSession {
       return;
     }
     this.overlayAuthorized = target.capabilities.includes('overlay');
-    return this.pair(target.address, code, true);
+    return this.pair(target.address, code);
   }
 
   async switchEnvironment(
@@ -603,6 +620,7 @@ export class CodingSession {
     const attempt: EnvironmentAttempt = { finish: result.resolve };
     this.environmentAttempt = attempt;
     this.environmentSwitch.set('connecting');
+    let unverified = target ? undefined : { port, code };
     const fail = (reason: SwitchFailure) => {
       if (this.environmentAttempt === attempt) this.finishEnvironmentAttempt(reason);
     };
@@ -615,6 +633,11 @@ export class CodingSession {
           if (this.environmentAttempt === attempt) {
             if (frame.kind !== 'ready') return;
             if (frame['codingDisabled'] === true) return fail('targetDenied');
+            if (unverified) {
+              const record = unverified;
+              unverified = undefined;
+              void this.pairing?.remember(record.port, record.code);
+            }
             this.environmentAttempt = undefined;
             this.disconnect();
             if (!target) this.localPort.set(port);
@@ -629,6 +652,7 @@ export class CodingSession {
           if (attempt.connection && this.connection === attempt.connection) this.receive(frame);
         },
         lost: reason => {
+          if (!target && reason === 'rejected') void this.pairing?.clear();
           if (this.environmentAttempt === attempt) fail(reason);
           else if (attempt.connection && this.connection === attempt.connection) this.lost(reason);
         }
@@ -820,16 +844,32 @@ export class CodingSession {
     this.targetId.set(id);
   }
 
-  private async pair(origin: string, code: string, reuse: boolean): Promise<void> {
+  private async pair(origin: string, code: string, pending?: { port: string; code: string }): Promise<void> {
     this.status.set('connecting');
     this.gatewayOrigin = origin;
+    /* pending 的存在与否同时决定 reuse：本机配对不复用既有 transport、远程目标复用。
+       由此「待记码的连接不可能收到重放帧」——重放（对已就绪 transport 的新监听者重放 ready）
+       只发生在无 pending 的复用连接上。 */
+    const reuse = pending === undefined;
+    /* 记住/清除只认这条连接自己的生命周期：ready 帧消费本次尝试的码，401 只清本机连接的记录。 */
+    let unverified = pending;
     const connection = this.gateways.join(
       origin,
       code,
       'coding',
       {
-        receive: frame => this.receive(frame),
-        lost: reason => this.lost(reason)
+        receive: frame => {
+          if (unverified && frame.kind === 'ready') {
+            const record = unverified;
+            unverified = undefined;
+            if (frame['codingDisabled'] !== true) void this.pairing?.remember(record.port, record.code);
+          }
+          this.receive(frame);
+        },
+        lost: reason => {
+          if (!reuse && reason === 'rejected') void this.pairing?.clear();
+          this.lost(reason);
+        }
       },
       reuse
     );
@@ -1354,6 +1394,7 @@ export class CodingSession {
   }
 }
 
+/** 环境级单例：工厂在 root 注入器执行，只能依赖 root 可见的服务；配对记录器由打开 cladue 窗口的组件绑定。 */
 export const CODING_SESSION = new InjectionToken('CodingSession', {
   factory: () => new CodingSession(inject(GatewayConnections))
 });

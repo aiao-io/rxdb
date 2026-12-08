@@ -34,8 +34,14 @@
 }
 
 .mac-alert {
+  /* 命名区域显式指定布局：`grid-row: 1 / -1` 在无显式行的网格里只占一行，
+     自动布局会把消息排到图标下方、按钮挤进窄列。 */
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'icon title'
+    'icon message'
+    'icon actions';
   gap: 8px 12px;
   align-items: start;
   justify-items: start;
@@ -48,9 +54,17 @@
 
 .mac-alert-icon {
   display: block;
-  grid-row: 1 / -1;
+  grid-area: icon;
   inline-size: 32px;
   block-size: 32px;
+}
+
+.mac-alert > .mac-dialog-title {
+  grid-area: title;
+}
+
+.mac-alert > .mac-dialog-message {
+  grid-area: message;
 }
 
 .mac-dialog-title {
@@ -79,7 +93,7 @@
 }
 
 .mac-alert > .mac-dialog-actions {
-  grid-column: 2;
+  grid-area: actions;
   inline-size: 100%;
   margin-block-start: 12px;
 }

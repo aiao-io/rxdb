@@ -1205,6 +1205,8 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'error.backup.repairStopped':
     'Repair stopped because file references are damaged. Restore a known-good backup first.',
   'error.backup.tooLarge': 'Desktop backups are limited to 256 MiB. Reduce the backup size and try again.',
+  'error.backup.pairingRestore':
+    'The cladue pairing code could not be restored after the backup snapshot. Pair cladue again next time you open it.',
   'error.calendar.calendar': 'This calendar is no longer available. Choose another calendar before saving.',
   'error.calendar.chooseCalendar': 'Choose a calendar.',
   'error.calendar.conflict':

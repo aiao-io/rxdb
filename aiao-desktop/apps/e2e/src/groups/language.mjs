@@ -27,7 +27,8 @@ async function verifyLocalizedSettings(win, page) {
     ['displays', '显示器', ['亮度', '自动调节亮度', '原彩显示', '色彩描述文件', '夜览']],
     ['wifi', 'Wi‑Fi', ['已知网络', '已连接 · 1.2 Gbps', '详细信息…', '其他网络']],
     ['bluetooth', '蓝牙', ['我的设备', '已连接 · 92%', '未连接']],
-    ['network', '网络', ['雷雳网桥', '未连接', '防火墙', '远程目标']],
+    ['network', '网络', ['雷雳网桥', '未连接', '防火墙']],
+    ['remote-targets', '远程目标', ['已保存的目标', '添加目标']],
     ['general', '通用', ['关于本机', '更多信息', '网页版']],
     ['language-region', '语言与地区', ['简体中文']],
     ['wallpaper', '墙纸', ['桌面图片', '蓝色山脊']],
@@ -189,6 +190,9 @@ export const language = {
     const coding = helpers.win('coding').locator('app-remote-coding');
     await expect(coding).toContainText('可能产生费用');
     await expect(coding).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    /* AC8：开始卡片只保留环境选择与连接，不再有内联管理入口。 */
+    await expect(coding).toContainText('选择运行环境');
+    await expect(coding).not.toContainText('管理远程目标');
     /* 左下角齿轮打开设置弹窗：工作区（本地 / 远程项目）、模型分区与退出应用；关闭后回到会话视图。 */
     await coding.getByRole('button', { name: '设置' }).click();
     const settingsDialog = coding.getByRole('dialog', { name: '设置' });
@@ -199,6 +203,7 @@ export const language = {
     await expect(settingsDialog).toContainText('退出应用');
     await settingsDialog.getByRole('button', { name: '关闭设置' }).click();
     await expect(settingsDialog).toBeHidden();
+    await expect(coding.getByRole('button', { name: '设置' })).toBeFocused();
     result.lazyHelpAndCoding = true;
     await helpers.closeAll();
 

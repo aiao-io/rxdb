@@ -84,15 +84,34 @@ function setup(native = false) {
     })
   };
   const finishStartup = vi.fn(async () => undefined);
+  const preferenceRows: { key: string; value: unknown }[] = [
+    { key: 'seed:disk', value: { version: 1, seededAt: 0 } },
+    { key: 'cladue.pairing.v1', value: { port: '4411', code: 'fixed-code-1' } }
+  ];
+  const preferences = {
+    find: vi.fn(async (query?: { where?: unknown }) => {
+      const rules = (query?.where as { rules?: { field: string; operator: string; value: unknown }[] } | undefined)
+        ?.rules;
+      const keyRule = rules?.find(rule => rule.field === 'key' && rule.operator === '=');
+      return keyRule ? preferenceRows.filter(row => row.key === keyRule.value) : [...preferenceRows];
+    }),
+    remove: vi.fn(async (row: { key: string }) => {
+      order.push('pairing-removed');
+      const index = preferenceRows.findIndex(item => item.key === row.key);
+      if (index >= 0) preferenceRows.splice(index, 1);
+    }),
+    create: vi.fn(async (row: { key: string; value: unknown }) => {
+      order.push('pairing-restored');
+      preferenceRows.push(row);
+    })
+  };
   const data = {
     database,
     get ready() {
       return finishStartup();
     },
-    repository: async (type: unknown) =>
-      type === SystemPreference ?
-        { find: async () => [{ key: 'seed:disk', value: { version: 1, seededAt: 0 } }] }
-      : repository,
+    repository: async (type: unknown) => (type === SystemPreference ? preferences : repository),
+    instantiate: (_type: unknown, value: unknown) => value,
     locationGuard: new DesktopLocationGuard(localStorage),
     tabs: { exclusive: async <T>(task: () => Promise<T>) => task() }
   };
@@ -156,7 +175,9 @@ function setup(native = false) {
     filesystem,
     localStorage,
     database,
-    repository
+    repository,
+    preferences,
+    preferenceRows
   };
 }
 
@@ -170,11 +191,58 @@ describe('桌面完整备份服务', () => {
     const { backup, order } = setup();
     const blob = await backup.export();
     const decoded = await decodeDesktopBackup(blob, DESKTOP_SCHEMA_VERSION);
-    expect(order).toEqual(['disk-lock', 'storage-lock', 'database-snapshot']);
+    expect(order).toEqual(['disk-lock', 'storage-lock', 'pairing-removed', 'database-snapshot', 'pairing-restored']);
     expect(decoded.manifest.sourceOrigin).toBe('https://desktop.example');
     expect(await decoded.database.text()).toBe('database bytes');
     expect(decoded.files.length).toBe(2);
     expect((await backup.inspect(blob)).manifest.schema).toBe(DESKTOP_SCHEMA_VERSION);
+  });
+
+  it('导出时摘除本机配对凭据行再快照，快照后原样写回', async () => {
+    const { backup, preferenceRows, preferences } = setup();
+    await backup.export();
+    const restored = preferenceRows.find(row => row.key === 'cladue.pairing.v1');
+    expect(restored).toEqual({ key: 'cladue.pairing.v1', value: { port: '4411', code: 'fixed-code-1' } });
+    expect(preferences.remove).toHaveBeenCalledTimes(1);
+    expect(preferences.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('数据库快照失败时配对凭据行仍写回，不留在备份外的中间状态', async () => {
+    const { backup, adapter, preferenceRows } = setup();
+    vi.mocked(adapter.backup).mockRejectedValueOnce(new Error('disk full'));
+    await expect(backup.export()).rejects.toThrow('disk full');
+    expect(preferenceRows.some(row => row.key === 'cladue.pairing.v1')).toBe(true);
+  });
+
+  it('快照后写回配对凭据失败时导出报错说明，不再静默丢失', async () => {
+    const { backup, preferences, preferenceRows } = setup();
+    vi.mocked(preferences.create).mockRejectedValueOnce(new Error('quota'));
+    await expect(backup.export()).rejects.toThrow('could not be restored');
+    expect(preferenceRows.some(row => row.key === 'cladue.pairing.v1')).toBe(false);
+  });
+
+  it('写回失败为非 Error 值时错误消息不带原因后缀', async () => {
+    const { backup, preferences } = setup();
+    vi.mocked(preferences.create).mockRejectedValueOnce('quota exhausted');
+    await expect(backup.export()).rejects.toThrow(
+      /The cladue pairing code could not be restored after the backup snapshot\. Pair cladue again next time you open it\.$/
+    );
+  });
+
+  it('快照与写回同时失败时备份错误优先传播，写回失败记录到控制台', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const { backup, adapter, preferences } = setup();
+      vi.mocked(adapter.backup).mockRejectedValueOnce(new Error('disk full'));
+      vi.mocked(preferences.create).mockRejectedValueOnce(new Error('quota'));
+      await expect(backup.export()).rejects.toThrow('disk full');
+      expect(consoleError).toHaveBeenCalledWith(
+        'Failed to restore cladue pairing row after backup snapshot',
+        expect.any(Error)
+      );
+    } finally {
+      consoleError.mockRestore();
+    }
   });
 
   it('安装版等宿主确认落盘后才报告字节数；取消不报成功，失败不回退下载', async () => {

@@ -260,19 +260,15 @@
         }
       </div>
       <div class="endpoint">
-        <span class="endpoint-icon"><svg appIcon="g-desktop"></svg></span>
-        <div class="endpoint-label">
-          @if (target(); as current) {
-            <strong [title]="current.name + ' · ' + current.system + ' · ' + current.address" data-connected-target>
-              {{ current.name }} · {{ current.system }} · {{ current.address }}
-            </strong>
-          } @else {
-            <strong>{{ i18n.t('apps.coding.gateway') }}</strong>
-          }
-          <span class="endpoint-status" [class.online]="chat.ready()" role="status">
-            {{ statusText(chat.status()) }}
-          </span>
-        </div>
+        <app-coding-environment
+          [targets]="codingTargets()"
+          [currentId]="chat.targetId()"
+          [ready]="chat.ready()"
+          [status]="statusText(chat.status())"
+          [canSwitch]="chat.canSwitchSession()"
+          (chosen)="environmentChosen($event)"
+          (newEnvironment)="openEnvironmentDialog()"
+        />
         <button
           class="icon-button"
           #settingsButton
@@ -354,12 +350,17 @@
                   <form
                     class="pairing-form"
                     #pairingForm
-                    (keydown.escape)="changingEnvironment() && cancelEnvironmentChange($event)"
+                    (keydown.escape)="escapeOnPairingForm($event)"
                     (submit)="$event.preventDefault(); connect(port, code)"
                   >
                     @if (codingTargets().length) {
-                      <span class="pairing-select" [value]="selectedTarget()" (valueChange)="selectedTarget.set($event)" uiSelect>
-                        <label uiSelectLabel>
+                      <span
+                        class="pairing-select"
+                        [value]="selectedTarget()"
+                        (valueChange)="selectedTarget.set($event)"
+                        uiSelect
+                      >
+                        <span class="pairing-label" uiSelectLabel>
                           <span>{{ i18n.t('apps.coding.target') }}</span>
                           <button
                             class="coding-select-trigger"
@@ -370,15 +371,22 @@
                             <span class="coding-select-value" uiSelectValue></span>
                             <svg class="coding-select-chev" appIcon="g-chev-d"></svg>
                           </button>
-                        </label>
-                        <span class="coding-select-menu" *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 4 }">
+                        </span>
+                        <span
+                          class="coding-select-menu"
+                          *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 4 }"
+                        >
                           <span class="coding-select-option" [value]="''" uiSelectItem>
-                            <span class="coding-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+                            <span class="coding-select-check" *uiSelectItemIndicator>
+                              <svg appIcon="g-check"></svg>
+                            </span>
                             <span>{{ i18n.t('apps.coding.localGateway') }}</span>
                           </span>
                           @for (item of codingTargets(); track item.id) {
                             <span class="coding-select-option" [value]="item.id" uiSelectItem>
-                              <span class="coding-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
+                              <span class="coding-select-check" *uiSelectItemIndicator>
+                                <svg appIcon="g-check"></svg>
+                              </span>
                               <span>{{ item.name }} · {{ item.address }}</span>
                             </span>
                           }
@@ -438,6 +446,20 @@
                       </button>
                     </div>
                   </form>
+                  @if (rememberedPairing()) {
+                    <p class="pairing-remembered" role="status">
+                      {{
+                        i18n.t(
+                          chat.status() === 'unreachable' ? 'apps.coding.unreachable' : 'apps.coding.pairingRemembered'
+                        )
+                      }}
+                    </p>
+                    @if (chat.status() === 'unreachable') {
+                      <button class="pairing-retry" (click)="retryAutoConnect()" type="button">
+                        {{ i18n.t('apps.coding.reconnect') }}
+                      </button>
+                    }
+                  }
                 } @else {
                   <ul class="environment-shortcuts" [attr.aria-label]="i18n.t('apps.coding.environments')" role="list">
                     <li>
@@ -922,7 +944,7 @@
                   (valueChange)="selectedDesktopProject.set($event)"
                   uiSelect
                 >
-                  <label uiSelectLabel>
+                  <span class="checkout-label" uiSelectLabel>
                     <span>{{ i18n.t('apps.coding.chooseDesktopProject') }}</span>
                     <button
                       class="coding-select-trigger"
@@ -933,7 +955,7 @@
                       <span class="coding-select-value" uiSelectValue></span>
                       <svg class="coding-select-chev" appIcon="g-chev-d"></svg>
                     </button>
-                  </label>
+                  </span>
                   <span class="coding-select-menu" *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 4 }">
                     <span class="coding-select-option" [value]="''" uiSelectItem>
                       <span class="coding-select-check" *uiSelectItemIndicator><svg appIcon="g-check"></svg></span>
@@ -1084,5 +1106,8 @@
   </div>
   @if (settingsVisible()) {
     <app-coding-settings (back)="closeSettings()" />
+  }
+  @if (environmentDialog()) {
+    <app-coding-environment-dialog (back)="closeEnvironmentDialog()" (localChosen)="chooseLocalEnvironment()" />
   }
 </section>

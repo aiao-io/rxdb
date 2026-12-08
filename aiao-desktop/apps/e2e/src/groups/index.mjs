@@ -13,6 +13,7 @@ import { browserSessionRestore } from './browser-session-restore.mjs';
 import { calculatorInput } from './calculator-input.mjs';
 import { calendarDrafts } from './calendar-drafts.mjs';
 import { clockAlarms } from './clock-alarms.mjs';
+import { codingEnvironment } from './coding-environment.mjs';
 import { codingSidebarResize } from './coding-sidebar-resize.mjs';
 import { contacts } from './contacts.mjs';
 import { contentActions } from './content-actions.mjs';
@@ -114,6 +115,7 @@ export const GROUPS = [
   { ...imageThumbnails, weight: 25 },
   { ...finderSidebarResize, weight: 10 },
   { ...codingSidebarResize, weight: 10 },
+  { ...codingEnvironment, weight: 10 },
   { ...sidebarPanes, weight: 20 },
   { ...overlappingSidebarPanes, weight: 7 },
   { ...scrollingHeaders, weight: 10 },

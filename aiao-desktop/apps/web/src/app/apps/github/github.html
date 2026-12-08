@@ -1411,8 +1411,8 @@
     <ng-container [open]="repositoryMenuOpen()" (openChange)="closeRepositoryMenu()" modal="trap-focus" uiDialog>
       <div class="gh-modal-layer mac-dialog-backdrop mac-dialog-backdrop--sheet" *uiDialogBackdrop data-nodrag></div>
       <section
-        class="gh-repository-dialog mac-dialog mac-dialog--sheet"
-        *uiDialogContent="{ initialFocus: 'none' }"
+        class="gh-modal-layer gh-repository-dialog mac-dialog mac-dialog--sheet"
+        *uiDialogContent="{ initialFocus: 'none', inline: true }"
         data-github-repository-dialog
       >
         <header class="gh-repository-dialog-header">
