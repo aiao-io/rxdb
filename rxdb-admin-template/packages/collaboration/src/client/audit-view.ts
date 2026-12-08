@@ -160,10 +160,11 @@ const feedFilterOf = (filter: AuditFilter): AuditFeedFilter => ({
  * 联网；这组条件本次没读到过任何条目（含离线冷启动）时写明查看审计需要联网，不显示空列表。合并与一键合并的条目另有收起的「合并追溯」
  * （AC#5，见 {@link mergeTrace}），展开才读，读到之前各部分显示占位，不挡列表。
  *
- * 呈现照 GitHub 拉取请求的列表与对话时间线（2026-12-08）：页头是一条顶栏（照实体页的工具条）——左边标题与一行说明，右边类别
- * （`audit-filter-category`，「全部」加六个类别）与操作者（`audit-filter-actor`，「全部成员」加工作台的有效成员）两个无边框的下拉；主体是
- * 一个圆角描边的 Box——表头行（类别的快捷切换）、按天分组的条目（组头「今天」「昨天」或日期，组内新的在上）与底部的分页区（加载更早 /
- * 没有更早）。大屏时类别的快捷切换是左侧栏的竖排菜单（吸顶，不随列表滚动），条目列表在右侧（`audit-columns`）。每条
+ * 呈现照 GitHub 拉取请求的列表与对话时间线（2026-12-08）：页头是一条顶栏（照实体页的工具条）——左边标题，右边类别
+ * （`audit-filter-category`，「全部」加六个类别）与操作者（`audit-filter-actor`，「全部成员」加工作台的有效成员）两个无边框的下拉；顶栏
+ * 吸顶固定在滚动容器顶，下面内容滚动，页面左右全宽。主体是一个圆角描边的 Box——表头行（类别的快捷切换）、按天分组的条目（组头「今天」
+ * 「昨天」或日期，组内新的在上）与底部的分页区（加载更早 / 没有更早）。大屏时类别的快捷切换是左侧栏的竖排菜单（吸顶在顶栏之下，不随
+ * 列表滚动），条目列表在右侧（`audit-columns`）。每条
  * 左边是按动作着色的圆形图标徽章（{@link auditBadgeOf}），同一天里相邻的条用竖线串起来；右边第一行是头像、操作者与句子，第二行是相对时间、
  * 类别名与收起的技术详情。进入主干的条目整行紫色强调，合并追溯展开成 GitHub 详情页头式的卡片。
  *
@@ -191,7 +192,7 @@ export function auditView(
     if (!wide) return box(filterBar(controller, filter, options), ...parts);
     const columns = element('div', '', 'grid min-w-0 items-start gap-4 md:grid-cols-[13rem_minmax(0,1fr)]');
     columns.dataset['testid'] = 'audit-columns';
-    const aside = element('aside', '', 'md:sticky md:top-4');
+    const aside = element('aside', '', 'md:sticky md:top-14');
     aside.append(categoryTabs(filter, options, controller.online, true));
     columns.append(aside, box(...parts));
     return columns;
@@ -233,24 +234,18 @@ interface EntryView {
 }
 
 /**
- * 页头（照实体页的工具条）：左边标题与一行说明，右边类别与操作者两个无边框的下拉（{@link filterFields}）。
+ * 页头（照实体页的工具条）：左边标题，右边类别与操作者两个无边框的下拉（{@link filterFields}）；顶栏吸顶固定在滚动容器顶，下面内容滚动。
  */
 function pageHeader(controller: AuditViewSource, filter: AuditFilter, options: AuditViewOptions): HTMLElement {
   const header = element(
     'header',
     '',
-    'border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1'
+    'border-base-300 sticky top-0 z-20 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-base-100 px-4 py-1'
   );
-  const title = element('div', '', 'flex min-w-0 flex-col gap-0.5');
-  title.append(
+  header.append(
     element('h1', '审计', 'text-sm font-medium'),
-    element(
-      'p',
-      '工作台里谁在何时对什么做了什么，新的在上；展开「技术详情」查看事件、操作与对象的标识',
-      'text-xs text-base-content/70'
-    )
+    filterFields(controller, filter, options, controller.online)
   );
-  header.append(title, filterFields(controller, filter, options, controller.online));
   return header;
 }
 

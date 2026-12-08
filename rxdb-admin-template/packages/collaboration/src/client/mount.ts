@@ -238,11 +238,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const formDrafts = new FormDrafts(host);
   host.addEventListener('input', formDrafts.remember);
   host.addEventListener('change', formDrafts.remember);
-  const frame = element(
-    'div',
-    '',
-    'mx-auto flex w-full max-w-[var(--admin-content-max-width)] flex-col gap-4 px-4 pb-6 md:px-6'
-  );
+  const frame = element('div', '', 'flex w-full flex-col gap-4 pb-6');
   const top = element('div');
   const alerts = element('div', '', 'flex flex-col gap-3 empty:hidden');
   const body = element('div');
@@ -811,7 +807,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       : 'collaboration page-host group overflow-auto';
     host.dataset['section'] = contextArea ? 'entities' : view;
     top.className =
-      'sticky top-0 z-20 -mx-4 flex flex-col gap-3 border-b border-base-300 bg-base-100/95 px-4 py-4 backdrop-blur md:-mx-6 md:px-6';
+      'sticky top-0 z-20 flex flex-col gap-3 border-b border-base-300 bg-base-100/95 px-4 py-4 backdrop-blur md:px-6';
     top.replaceChildren(...layout.top);
     top.hidden = !layout.top.length;
     alerts.replaceChildren(...notices());
@@ -820,10 +816,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (!sameChildren(mainTop, layout.main)) mainTop.replaceChildren(...layout.main);
     // 实体页上方没有要说明的事（D-28）：整块不占位
     frame.hidden = !!layout.context && !layout.main.length && !alerts.childElementCount;
-    frame.classList.toggle(
-      'max-w-[var(--admin-content-max-width)]',
-      !branchChanges || !layout.main.includes(branchChanges.node)
-    );
     const filled = !!myChanges && layout.main.includes(myChanges.node) && !options.mobile?.value;
     if (myChanges && !layout.main.includes(myChanges.node)) dropMyChanges();
     if (branches && !layout.main.includes(branches.node)) dropBranches();

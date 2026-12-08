@@ -10,7 +10,9 @@ import {
   normalizeSearchPageSize,
   readLegacyPreferences,
   SEARCH_PAGE_SIZE_KEY,
+  SHOW_BELL_KEY,
   SHOW_PRESENCE_KEY,
+  SHOW_SYNC_KEY,
   WORKBENCH_STORAGE_PREFIX,
   workbenchShell
 } from './workbench-shell';
@@ -171,9 +173,11 @@ describe('workbench-shell', () => {
     }
   });
 
-  it('外壳带搜索条数扩展，默认 20；顶栏在线成员默认显示；手风琴默认关闭以保持两组始终展开', () => {
+  it('外壳带搜索条数扩展，默认 20；顶栏在线成员、同步按钮与通知铃铛默认显示；手风琴默认关闭以保持两组始终展开', () => {
     expect(workbenchShell.preferences.value.extension[SEARCH_PAGE_SIZE_KEY]).toBe(20);
     expect(workbenchShell.preferences.value.extension[SHOW_PRESENCE_KEY]).toBe(true);
+    expect(workbenchShell.preferences.value.extension[SHOW_SYNC_KEY]).toBe(true);
+    expect(workbenchShell.preferences.value.extension[SHOW_BELL_KEY]).toBe(true);
     expect(workbenchShell.preferences.value.navigation.accordion).toBe(false);
   });
 

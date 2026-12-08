@@ -112,6 +112,52 @@ describe('同步部件的槽位（ADMIN-US-227；ADMIN-US-249 候选阶段 D：�
     dispose();
   });
 
+  it('偏好关闭「显示同步按钮」时不挂同步组、在线人数不受影响；偏好变化随订阅挂卸', async () => {
+    let shown = false;
+    const listeners = new Set<() => void>();
+    const { signal, module, unmountGroup, dispose } = setup(mountSyncSlot, {
+      showSync: () => shown,
+      subscribePreferences: listener => {
+        listeners.add(listener);
+        return () => void listeners.delete(listener);
+      }
+    });
+    signal.set(space);
+    await flush();
+    expect(module.mountSyncGroup).not.toHaveBeenCalled();
+    expect(module.mountPresence).toHaveBeenCalledOnce();
+    shown = true;
+    for (const listener of [...listeners]) listener();
+    expect(module.mountSyncGroup).toHaveBeenCalledOnce();
+    shown = false;
+    for (const listener of [...listeners]) listener();
+    expect(unmountGroup).toHaveBeenCalledOnce();
+    expect(module.mountPresence).toHaveBeenCalledOnce();
+    dispose();
+  });
+
+  it('偏好关闭「显示通知铃铛」时不挂铃铛；偏好变化随订阅挂卸', async () => {
+    let shown = false;
+    const listeners = new Set<() => void>();
+    const { signal, module, unmountBell, dispose } = setup(mountNotificationsSlot, {
+      showBell: () => shown,
+      subscribePreferences: listener => {
+        listeners.add(listener);
+        return () => void listeners.delete(listener);
+      }
+    });
+    signal.set(space);
+    await flush();
+    expect(module.mountNotifications).not.toHaveBeenCalled();
+    shown = true;
+    for (const listener of [...listeners]) listener();
+    expect(module.mountNotifications).toHaveBeenCalledOnce();
+    shown = false;
+    for (const listener of [...listeners]) listener();
+    expect(unmountBell).toHaveBeenCalledOnce();
+    dispose();
+  });
+
   it('状态栏左侧槽位挂分支芯片，右侧槽位挂状态标识与上次检查时间；同样只在工作台里', async () => {
     const branch = setup(mountBranchSlot);
     const status = setup(mountStatusSlot);

@@ -23,7 +23,7 @@ owner: jimmy
 - [x] 审核者一屏完成：合并条件清单、批准并合并、自动合并，批准由服务端归入阶段（[ADMIN-US-263](../stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)）
 - [x] 由管理员决定主干无冲突前进后是否保留已有批准；默认关闭，接替与策略修订之后不适用（[ADMIN-US-264](../stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md)）
 - [x] 通知铃铛进顶栏，变更请求收件箱与在线成员在变更请求页（[ADMIN-US-265](../stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)）
-- [ ] 变更请求照 GitHub 的拉取请求：列表 `/pulls` 与详情 `/pull/:id`，详情分对话、版本、改动三个页签（接替 ADMIN-US-263 的一屏），分支页与列表页都能新建变更请求（[ADMIN-US-277](../stories/collaboration/ADMIN-US-277-github-style-change-requests.md)，[D-33](../decisions.md#d-33变更请求照-github-的拉取请求改版列表-pulls-与详情-pullid-分三个页签分支页可以新建变更请求)）
+- [x] 变更请求照 GitHub 的拉取请求：列表 `/pulls` 与详情 `/pull/:id`，详情分对话、版本、改动三个页签（接替 ADMIN-US-263 的一屏），分支页与列表页都能新建变更请求（[ADMIN-US-277](../stories/collaboration/ADMIN-US-277-github-style-change-requests.md)，[D-33](../decisions.md#d-33变更请求照-github-的拉取请求改版列表-pulls-与详情-pullid-分三个页签分支页可以新建变更请求)）
 
 ## 故事
 

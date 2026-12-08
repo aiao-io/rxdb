@@ -993,6 +993,7 @@ describe('页签与搜索（照 GitHub 的 branches 页）', () => {
     const pageNode = node.querySelector<HTMLElement>('[data-testid="branches-page"]')!;
     const header = pageNode.querySelector<HTMLElement>(':scope > header')!;
     expect(header.querySelector('h1')!.textContent).toBe('分支');
+    expect(header.className).toContain('sticky');
     const searchInput = node.querySelector<HTMLInputElement>('[data-testid="branches-search"]')!;
     expect(header.contains(searchInput)).toBe(true);
     const columns = pageNode.querySelector<HTMLElement>(':scope > div:last-child')!;
@@ -1000,12 +1001,13 @@ describe('页签与搜索（照 GitHub 的 branches 页）', () => {
     expect(columns.className).toContain('md:grid-cols-[13rem_minmax(0,1fr)]');
     const tablist = node.querySelector<HTMLElement>('[role="tablist"]')!;
     expect(tablist.getAttribute('aria-orientation')).toBe('vertical');
-    // 页签组在 tabsHost 里，tabsHost 是左栏 aside 的唯一内容，左栏吸顶不随右栏滚动
+    // 页签组在 tabsHost 里，tabsHost 是左栏 aside 的唯一内容，左栏吸顶在顶栏之下、不随右栏滚动
     const aside = tablist.parentElement!.parentElement!;
     expect(aside.tagName).toBe('ASIDE');
     expect(aside.children[0]).toBe(tablist.parentElement);
     expect(aside.contains(searchInput)).toBe(false);
     expect(aside.className).toContain('md:sticky');
+    expect(aside.className).toContain('md:top-14');
     // 右栏是分区内容面板，列在 aside 之后
     expect(columns.children[0]).toBe(aside);
     expect(columns.children[1]).toBe(node.querySelector('[role="tabpanel"]'));

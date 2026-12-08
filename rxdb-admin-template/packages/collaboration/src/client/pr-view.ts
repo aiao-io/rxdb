@@ -287,8 +287,8 @@ const resolutionOutlet = '分支所有者或有合并权的成员重新处理这
  *
  * @remarks
  * 列表页：顶栏（照实体页的工具条，2026-12-08 用户拍板）——左边标题「变更请求」，右边依次是搜索框（按标题筛选）、状态切换（打开的 /
- * 已关闭的，GitHub 的 Open / Closed）、三组（全部、我发起的、待我审核，ADMIN-US-265）与「新建变更请求」；下面是一个圆角 Box，每一行是
- * 状态图标、标题（链到详情）与一行说明。状态与分组写在地址的查询里（`change-request-path.ts`）。
+ * 已关闭的，GitHub 的 Open / Closed）、三组（全部、我发起的、待我审核，ADMIN-US-265）与「新建变更请求」；顶栏吸顶固定在滚动容器顶，下面
+ * 内容滚动。下面是一个圆角 Box，每一行是状态图标、标题（链到详情）与一行说明。状态与分组写在地址的查询里（`change-request-path.ts`）。
  *
  * 详情页：页头（标题与状态操作，状态胶囊与「谁请求把哪条分支合并进主干」，本机未推送与离线说明）下面是三个页签（GitHub 的 Conversation /
  * Commits / Files changed，页签写在地址的查询里）：对话——说明、讨论与审核结论的时间线、合并框（合并条件清单与结论动作，ADMIN-US-263）与整条
@@ -441,7 +441,7 @@ export class PullRequestView {
   /**
    * 顶栏（照实体页的工具条，`pulls-page` 里的页头）：左边标题「变更请求」，右边依次是搜索框（`pulls-search`）、状态切换（`pulls-state`）、
    * 三组（`change-request-group`）与绿色的「新建变更请求」（`pulls-new`，GitHub 的 New pull request；功能权限表放行 `create-change-request`
-   * 时才有）。
+   * 时才有）；顶栏吸顶固定在滚动容器顶，下面内容滚动。
    */
   private listHeader(
     rows: readonly PullRequest[] | null,
@@ -450,7 +450,7 @@ export class PullRequestView {
     const header = element(
       'header',
       '',
-      'border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1'
+      'border-base-300 sticky top-0 z-20 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-base-100 px-4 py-1'
     );
     header.append(element('h1', '变更请求', 'font-medium'));
     const controls = element('div', '', 'flex flex-wrap items-center gap-x-3 gap-y-2');

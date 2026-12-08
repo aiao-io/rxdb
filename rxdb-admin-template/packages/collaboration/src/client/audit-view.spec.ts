@@ -511,6 +511,9 @@ describe('审计页的呈现：照 GitHub 拉取请求的列表与对话时间�
     const aside = columns.children[0] as HTMLElement;
     expect(aside.tagName).toBe('ASIDE');
     expect(aside.className).toContain('md:sticky');
+    expect(aside.className).toContain('md:top-14');
+    const header = root.querySelector<HTMLElement>(':scope > header')!;
+    expect(header.className).toContain('sticky');
     const menu = part(root, 'audit-category-menu')!;
     expect(menu.getAttribute('aria-label')).toBe('按类别查看');
     expect(menu.classList.contains('flex-col')).toBe(true);

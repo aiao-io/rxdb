@@ -3,7 +3,8 @@
  * 由协作界面按分区挂载。
  *
  * @remarks
- * 照 GitHub Desktop 的仓库窗口：没有页头栏（2026-12-08 用户拍板：当前分支与上次检查时间不占页头，分支状态在分支菜单里，历史页签写检查时间）；
+ * 照 GitHub Desktop 的仓库窗口：没有页头栏（2026-12-08 用户拍板：当前分支与上次检查时间不占页头，分支状态在分支菜单里，历史页签写检查时间），
+ * 内容也不套一层圆角框、直接铺在页面上（2026-12-08 用户拍板：像是切入到整体一样）；
  * 有需要处理的条目时上面是需要处理（标题与数量、条目卡片与最近一个动作的结果，没有条目时整块不出现），下面是左右两栏。左栏上方是
  * 「修改」「历史」两个页签（`role="tablist"`，方向键切换，当前页签记在地址查询参数 `tab` 里）：修改页签是筛选框、「N 项修改」表头（导出与放弃）、
  * 按实体分组的记录列表与底部的推送框（推送说明与按钮，与顶栏同一个判定）；历史页签是当前分支的版本（`my-changes-history.ts`，取代单独的历史页）。
@@ -350,10 +351,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     const focus = focusKeyIn(root);
     const narrow = compact();
     root.dataset['tab'] = view.tab;
-    root.className =
-      narrow ?
-        'mt-3 flex min-w-0 flex-col overflow-hidden rounded-box border border-base-300'
-      : 'mt-3 flex h-full min-h-[32rem] min-w-0 flex-col overflow-hidden rounded-box border border-base-300';
+    root.className = narrow ? 'flex min-w-0 flex-col' : 'flex h-full min-h-[32rem] min-w-0 flex-col';
     const attention = attentionView(state);
     top.replaceChildren(...(attention ? [attention] : []));
     columns.className =

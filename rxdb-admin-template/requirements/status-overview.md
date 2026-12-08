@@ -8,16 +8,14 @@
 
 | 状态           | 数量 |
 | -------------- | ---: |
-| ✅ Done        |   74 |
-| 🚧 In Progress |    1 |
+| ✅ Done        |   75 |
+| 🚧 In Progress |    0 |
 | 👀 In Review   |    0 |
 | 📝 Backlog     |    1 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   81 |
 
-## 进行中（1 条）
-
-- [ADMIN-US-277 变更请求照 GitHub 的拉取请求：列表 /pulls、详情 /pull/:id 分三个页签，分支页可以新建变更请求](stories/collaboration/ADMIN-US-277-github-style-change-requests.md) 实现与单测已完成，React 全栈用例在跑（✅ 0 / ⚠️ 0 / ⬜ 8）
+## 进行中（0 条）
 
 ## 待评审（0 条）
 
@@ -125,7 +123,7 @@
 - ✅ [ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)
 - ✅ [ADMIN-US-264 主干无冲突前进时保留已有批准（空间开关）](stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md)
 - ✅ [ADMIN-US-275 压缩合并：每次合并在主干上只留一个单父版本](stories/collaboration/ADMIN-US-275-squash-merge-single-parent-main.md)
-- 🚧 [ADMIN-US-277 变更请求照 GitHub 的拉取请求：列表 /pulls、详情 /pull/:id 分三个页签，分支页可以新建变更请求](stories/collaboration/ADMIN-US-277-github-style-change-requests.md)
+- ✅ [ADMIN-US-277 变更请求照 GitHub 的拉取请求：列表 /pulls、详情 /pull/:id 分三个页签，分支页可以新建变更请求](stories/collaboration/ADMIN-US-277-github-style-change-requests.md)
 - ✅ [ADMIN-US-265 变更请求收件箱、通知与在线成员进入外壳](stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)
 
 ### ADMIN-EPIC-010 本机工作台库下线

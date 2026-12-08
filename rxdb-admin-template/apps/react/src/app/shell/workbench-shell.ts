@@ -31,6 +31,12 @@ export const DEFAULT_SEARCH_PAGE_SIZE = 20;
 /** 顶栏「显示在线成员」开关的偏好键：作为「拓展」偏好注册，协作包的同步槽位按它挂卸在线人数挂件。 */
 export const SHOW_PRESENCE_KEY = 'showPresence';
 
+/** 顶栏「显示同步按钮」开关的偏好键（2026-12-08 用户拍板：顶栏按钮都能在偏好里配置）；同步槽位按它挂卸同步组。 */
+export const SHOW_SYNC_KEY = 'showSync';
+
+/** 顶栏「显示通知铃铛」开关的偏好键（同 2026-12-08 拍板）；同步槽位按它挂卸铃铛。 */
+export const SHOW_BELL_KEY = 'showBell';
+
 /** 将持久化偏好归一化为搜索插件可接受的整数范围。 */
 export function normalizeSearchPageSize(value: unknown): number {
   const candidate =
@@ -58,6 +64,24 @@ const EXTENSIONS: readonly PreferenceExtension[] = [
     type: 'switch',
     labelKey: 'workbench.presence.label',
     hintKey: 'workbench.presence.hint',
+    section: 'header',
+    sectionKey: 'workbench.presence.section',
+    defaultValue: true
+  },
+  {
+    key: SHOW_SYNC_KEY,
+    type: 'switch',
+    labelKey: 'workbench.sync.label',
+    hintKey: 'workbench.sync.hint',
+    section: 'header',
+    sectionKey: 'workbench.presence.section',
+    defaultValue: true
+  },
+  {
+    key: SHOW_BELL_KEY,
+    type: 'switch',
+    labelKey: 'workbench.bell.label',
+    hintKey: 'workbench.bell.hint',
     section: 'header',
     sectionKey: 'workbench.presence.section',
     defaultValue: true

@@ -80,11 +80,12 @@ function mount(patch: Partial<WorkbenchDashboardData> = {}) {
 }
 
 describe('工作台的概览 /dashboard（ADMIN-US-247）', () => {
-  it('ADMIN-US-267 既有用例：概览标题旁不显示连接提示；统计卡下给出记录总数，副本打开前不给总数', () => {
+  it('ADMIN-US-267 既有用例：不显示连接提示与自己的「概览」标题（外壳页签栏已有）；统计卡下给出记录总数，副本打开前不给总数', () => {
     const page = mount();
     const status = () => page.host.querySelector('[data-testid="dashboard-connection-status"]');
     const total = () => page.host.querySelector('[data-testid="dashboard-total"]')?.textContent;
     expect(status()).toBeNull();
+    expect(page.host.querySelector('h1')).toBeNull();
     // 三个实体的初值是实体名的长度：Asset 5、AssetCategory 13、AssetEvent 10
     expect(total()).toBe('记录总数：28');
     page.counts.get('Asset')!.next(0);

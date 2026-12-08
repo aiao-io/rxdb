@@ -74,6 +74,11 @@
       "name": "dev-rxdb-angular-attach",
       "url": "http://localhost:4200",
       "port": 4200
+    },
+    {
+      "name": "admin-template-angular-4207-attach",
+      "url": "http://127.0.0.1:4207",
+      "port": 4207
     }
   ],
   "version": "0.0.1"

@@ -41,7 +41,11 @@ const extensionMessages: MessageCatalog[] = [
       'workbench.search.section': '全文搜索',
       'workbench.presence.label': '显示在线成员',
       'workbench.presence.hint': '顶栏同步按钮旁显示在线成员与人数，关闭后不显示',
-      'workbench.presence.section': '顶栏'
+      'workbench.presence.section': '顶栏',
+      'workbench.sync.label': '显示同步按钮',
+      'workbench.sync.hint': '顶栏的推送与拉取按钮，关闭后从「我的修改」页与分支菜单同步',
+      'workbench.bell.label': '显示通知铃铛',
+      'workbench.bell.hint': '顶栏的通知铃铛（变更请求的动态通知），关闭后不显示'
     }
   },
   {
@@ -53,7 +57,11 @@ const extensionMessages: MessageCatalog[] = [
       'workbench.search.section': 'Full-text search',
       'workbench.presence.label': 'Show online members',
       'workbench.presence.hint': 'Show online members and the count next to the sync button in the header.',
-      'workbench.presence.section': 'Header'
+      'workbench.presence.section': 'Header',
+      'workbench.sync.label': 'Show sync button',
+      'workbench.sync.hint': 'The push/pull button in the header. When off, sync from My changes or the branch menu.',
+      'workbench.bell.label': 'Show notification bell',
+      'workbench.bell.hint': 'The notification bell in the header (change request notifications).'
     }
   }
 ];

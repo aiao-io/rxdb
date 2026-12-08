@@ -8,6 +8,7 @@
  * 统计卡是当前分支工作树的记录数，含未推送的修改，与主干不同是预期；只列侧栏出现的实体。分支状态不自己发请求、不另算口径：取同步
  * 工作台内核的当前分支、↑N、↓N 与上次检查时间，待我审核取变更请求收件箱（ADMIN-US-265，`pendingReviewCount()`），点开进入变更请求列表的「待我审核」分组（`/pulls?group=review`）。
  * 离线时待拉取与待我审核显示上次读到的值并标明离线。工作台的概览不显示操作级的「最近活动」（主干的变化在历史页，推拉记录在「我的修改」页）。
+ * 页面不写自己的「概览」标题（2026-12-08 用户拍板：外壳页签栏已经有「概览」，页内再写一遍是重复）。
  */
 import { Subscription, type Observable } from 'rxjs';
 import { changeRequestsPath } from './change-request-path.js';
@@ -103,7 +104,7 @@ export function mountWorkbenchDashboard(host: HTMLElement, options: WorkbenchDas
     const focused = host.querySelector<HTMLElement>(':focus')?.dataset['focusKey'];
     const page = element('div', '', 'flex flex-col gap-6');
     page.dataset['testid'] = 'dashboard-page';
-    page.append(element('h1', '概览', 'text-xl font-semibold'), metrics(data), statusSection(data), quickActions());
+    page.append(metrics(data), statusSection(data), quickActions());
     host.replaceChildren(page);
     if (focused) host.querySelector<HTMLElement>(`[data-focus-key="${focused}"]`)?.focus();
   }

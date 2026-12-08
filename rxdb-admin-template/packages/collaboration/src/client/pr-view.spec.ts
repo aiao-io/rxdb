@@ -2940,9 +2940,10 @@ describe('变更请求列表页（D-33，照 GitHub 的 /pulls）', () => {
     return value;
   };
 
-  it('顶栏是标题、「新建变更请求」（有新建变更请求的权限才有）、搜索框、状态切换（左边打开/已关闭）与三组；下面是列出各行的框', () => {
+  it('顶栏是标题、「新建变更请求」（有新建变更请求的权限才有）、搜索框、状态切换（左边打开/已关闭）与三组，吸顶固定在滚动容器顶；下面是列出各行的框', () => {
     const root = list().draw();
     const header = root.querySelector('header')!;
+    expect(header.className).toContain('sticky');
     expect(header.querySelector('h1')!.textContent).toBe('变更请求');
     expect(testid(root, 'pulls-new')!.textContent).toBe('新建变更请求');
     expect(testid(root, 'pulls-search')!.getAttribute('aria-label')).toBe('搜索变更请求');

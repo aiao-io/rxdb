@@ -516,12 +516,11 @@ it.each([
   expect(host.querySelector('header')).toBeNull();
 });
 
-it('页面框架的内容宽度取外壳的 CSS 变量：不写死上限，随偏好「内容宽度」变化', async () => {
+it('页面框架全宽：不套内边距与最大宽（2026-12-08 用户拍板：内页左右不要有空隙）', async () => {
   const { host } = setup(member, '/pulls');
   await settle();
   const frame = host.firstElementChild as HTMLElement;
-  expect(frame.className).toContain('max-w-[var(--admin-content-max-width)]');
-  expect(frame.className).not.toContain('max-w-[96rem]');
+  expect(frame.className).toBe('flex w-full flex-col gap-4 pb-6');
 });
 
 describe('「我的修改」页（ADMIN-US-231）', () => {

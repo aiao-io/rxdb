@@ -37,7 +37,11 @@ export interface SyncSlotOptions {
   readonly load?: () => Promise<SyncSlotModule>;
   /** 外壳偏好「显示在线成员」的取值；不给时始终显示（在线人数挂件随它挂卸） */
   readonly showPresence?: () => boolean;
-  /** 订阅偏好变化（在线人数挂件随偏好挂卸） */
+  /** 外壳偏好「显示同步按钮」的取值；不给时始终显示（同步组随它挂卸，2026-12-08 用户拍板：顶栏按钮都能在偏好里配置） */
+  readonly showSync?: () => boolean;
+  /** 外壳偏好「显示通知铃铛」的取值；不给时始终显示（铃铛随它挂卸，同 2026-12-08 拍板） */
+  readonly showBell?: () => boolean;
+  /** 订阅偏好变化（在线人数、同步组与铃铛随偏好挂卸） */
   readonly subscribePreferences?: (listener: () => void) => () => void;
 }
 
@@ -45,8 +49,8 @@ export interface SyncSlotOptions {
 type MountPart = (module: SyncSlotModule, host: HTMLElement, options: SyncSlotOptions) => () => void;
 
 /**
- * 挂载顶栏的同步组与右侧在线成员。在线成员默认显示；外壳给了「显示在线成员」的偏好取值（`showPresence`）与订阅
- * （`subscribePreferences`）时随它挂卸。
+ * 挂载顶栏的同步组与右侧在线成员。同步组默认显示、在线成员默认显示；外壳给了「显示同步按钮」（`showSync`）、「显示在线成员」
+ * （`showPresence`）的偏好取值与订阅（`subscribePreferences`）时各自随它挂卸，互不影响。
  *
  * @param host - 容器元素（外壳顶栏 `headerEnd`，账号菜单之前）
  * @param options - 翻译、语言订阅、移动端判定与导航
@@ -56,36 +60,50 @@ export function mountSyncSlot(host: HTMLElement, options: SyncSlotOptions = {}):
   return lazySlot(
     host,
     options,
-    (module, target, { translate, subscribeLanguage, mobile, navigate, showPresence, subscribePreferences }) => {
+    (
+      module,
+      target,
+      { translate, subscribeLanguage, mobile, navigate, showPresence, showSync, subscribePreferences }
+    ) => {
       const workbench = module.defaultSyncWorkbench();
       const sync = document.createElement('div');
       const presence = document.createElement('div');
       sync.className = presence.className = 'contents';
       target.append(sync, presence);
-      const disposeSync = module.mountSyncGroup(sync, { workbench, translate, subscribeLanguage, mobile, navigate });
-      // 在线人数随外壳偏好「显示在线成员」挂卸：关闭时不挂，偏好变化经订阅即时跟上
+      let disposeSync: (() => void) | undefined;
       let disposePresence: (() => void) | undefined;
-      const renderPresence = (): void => {
+      // 同步组随偏好「显示同步按钮」、在线人数随偏好「显示在线成员」各自挂卸：偏好变化经订阅即时跟上
+      const render = (): void => {
+        const syncShown = showSync?.() ?? true;
+        if (syncShown !== (disposeSync !== undefined)) {
+          if (syncShown) {
+            disposeSync = module.mountSyncGroup(sync, { workbench, translate, subscribeLanguage, mobile, navigate });
+          } else {
+            disposeSync?.();
+            disposeSync = undefined;
+          }
+        }
         const shown = showPresence?.() ?? true;
-        if (shown === (disposePresence !== undefined)) return;
-        if (shown) {
-          disposePresence = module.mountPresence(presence, {
-            controller: workbench.controller(),
-            translate,
-            subscribeLanguage,
-            mobile
-          });
-        } else {
-          disposePresence?.();
-          disposePresence = undefined;
+        if (shown !== (disposePresence !== undefined)) {
+          if (shown) {
+            disposePresence = module.mountPresence(presence, {
+              controller: workbench.controller(),
+              translate,
+              subscribeLanguage,
+              mobile
+            });
+          } else {
+            disposePresence?.();
+            disposePresence = undefined;
+          }
         }
       };
-      const unsubscribePreferences = subscribePreferences?.(renderPresence);
-      renderPresence();
+      const unsubscribePreferences = subscribePreferences?.(render);
+      render();
       return () => {
         unsubscribePreferences?.();
         disposePresence?.();
-        disposeSync();
+        disposeSync?.();
       };
     }
   );
@@ -146,22 +164,46 @@ export function mountStatusSlot(host: HTMLElement, options: SyncSlotOptions = {}
 }
 
 /**
- * 挂载顶栏的通知铃铛槽位（ADMIN-US-265）：只在工作台的页面上、首次载入完成之后挂上，本机数据的页面上没有铃铛。
+ * 挂载顶栏的通知铃铛槽位（ADMIN-US-265）：只在工作台的页面上、首次载入完成之后挂上，本机数据的页面上没有铃铛。外壳给了「显示通知
+ * 铃铛」的偏好取值（`showBell`）与订阅时，关闭时不挂、偏好变化经订阅即时跟上。
  *
  * @param host - 容器元素（外壳顶栏 `headerEnd`，同步组之后、账号菜单之前）
  * @param options - 翻译、语言订阅与导航（点开通知到达去向）
  * @returns 卸载函数
  */
 export function mountNotificationsSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
-  return lazySlot(host, options, (module, target, { translate, subscribeLanguage, navigate }) => {
-    const workbench = module.defaultSyncWorkbench();
-    return module.mountNotifications(target, {
-      workbench: { controller: () => workbench.controller(), subscribe: listener => workbench.subscribe(listener) },
-      translate,
-      subscribeLanguage,
-      navigate
-    });
-  });
+  return lazySlot(
+    host,
+    options,
+    (module, target, { translate, subscribeLanguage, navigate, showBell, subscribePreferences }) => {
+      const workbench = module.defaultSyncWorkbench();
+      let disposeBell: (() => void) | undefined;
+      const render = (): void => {
+        const shown = showBell?.() ?? true;
+        if (shown === (disposeBell !== undefined)) return;
+        if (shown) {
+          disposeBell = module.mountNotifications(target, {
+            workbench: {
+              controller: () => workbench.controller(),
+              subscribe: listener => workbench.subscribe(listener)
+            },
+            translate,
+            subscribeLanguage,
+            navigate
+          });
+        } else {
+          disposeBell?.();
+          disposeBell = undefined;
+        }
+      };
+      const unsubscribePreferences = subscribePreferences?.(render);
+      render();
+      return () => {
+        unsubscribePreferences?.();
+        disposeBell?.();
+      };
+    }
+  );
 }
 
 /**
