@@ -151,7 +151,7 @@ async function branchVersionCount(page: Page, fixture: RoleFixture, name: string
   return count;
 }
 
-test('侧栏点「我的修改」进入 /my-changes：入口上的未推送条数为 2，页头写明分支、状态与上次检查时间，需要处理在页签之上，默认在「修改」页签、左列表右详情，页底是说明与按钮、「放弃修改」可用；没有勾选框与「提交」，顶栏没有同步中心开关（AC#1）', async ({
+test('侧栏点「我的修改」进入 /my-changes：入口上的未推送条数为 2，没有页头栏，默认在「修改」页签、左列表右详情，页底是说明与按钮、「放弃修改」可用；没有勾选框与「提交」，顶栏没有同步中心开关（AC#1）', async ({
   page
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -162,24 +162,9 @@ test('侧栏点「我的修改」进入 /my-changes：入口上的未推送条�
   await navLink(page).click();
   await expect(page).toHaveURL(/\/my-changes$/);
   await expect(page$(page)).toHaveAttribute('data-tab', 'changes');
-  await expect(page$(page).getByTestId('my-changes-branch')).toHaveText('核对修改');
-  await expect(page$(page).getByTestId('my-changes-branch')).toHaveAttribute(
-    'data-branch-state',
-    (await branchChip(page).getAttribute('data-branch-state'))!
-  );
-  await expect(page$(page).getByTestId('my-changes-checked-at')).toContainText('上次检查：');
-  // 需要处理在页签之上，数量等于条目数
-  const attention = page$(page).getByTestId('my-changes-attention');
-  await expect(attention).toBeVisible();
-  const items = await attention.getByTestId('attention-item').count();
-  await expect(attention.getByTestId('my-changes-attention-count')).toHaveText(String(items));
-  expect(
-    await page$(page).evaluate(root => {
-      const block = root.querySelector('[data-testid="my-changes-attention"]')!;
-      const tabs = root.querySelector('[role="tablist"]')!;
-      return !!(block.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING);
-    })
-  ).toBe(true);
+  // 2026-12-08 用户拍板：页头栏去掉，不再写当前分支与上次检查时间
+  await expect(page$(page).getByTestId('my-changes-header')).toHaveCount(0);
+  await expect(page$(page).getByTestId('my-changes-branch')).toHaveCount(0);
   await expect(tabOf(page, 'changes')).toHaveAttribute('aria-selected', 'true');
   await expect(rowsOf(page)).toHaveCount(2);
   await expect(detail(page)).toBeVisible();
@@ -455,8 +440,6 @@ test('离线：页头写明离线与上次检查时间；修改与字段的改�
   await tabOf(page, 'changes').click();
   const sent = cloudRequests(page);
   await page.context().setOffline(true);
-  await expect(page$(page).getByTestId('my-changes-offline')).toHaveText('离线');
-  await expect(page$(page).getByTestId('my-changes-checked-at')).toContainText('上次检查：');
   await expect(rowsOf(page)).toHaveCount(2);
   await rowsOf(page).first().click();
   // 新增的记录列出全部字段（含空的说明）：只看名称这一项；分类名的显示名由应用的协作标签给成「名称」

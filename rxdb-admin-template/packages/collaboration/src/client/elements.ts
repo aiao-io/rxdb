@@ -484,41 +484,57 @@ export interface TabItem<T extends string> {
   quietCount?: boolean;
 }
 
-/** 页签组的键盘移动：左右方向键首尾相接，Home / End 到首尾；其余按键返回 -1，不处理。 */
-function movedPosition(key: string, position: number, count: number): number {
-  if (key === 'ArrowRight') return (position + 1) % count;
-  if (key === 'ArrowLeft') return (position + count - 1) % count;
+/** 页签组的键盘移动：左右（竖排时上下）方向键首尾相接，Home / End 到首尾；其余按键返回 -1，不处理。 */
+function movedPosition(key: string, position: number, count: number, vertical = false): number {
+  if (vertical) {
+    if (key === 'ArrowDown') return (position + 1) % count;
+    if (key === 'ArrowUp') return (position + count - 1) % count;
+  } else {
+    if (key === 'ArrowRight') return (position + 1) % count;
+    if (key === 'ArrowLeft') return (position + count - 1) % count;
+  }
   if (key === 'Home') return 0;
   if (key === 'End') return count - 1;
   return -1;
 }
 
 /**
- * WAI-ARIA 页签组：只有选中的页签在 Tab 序列里，左右方向键与 Home / End 在页签间移动。
+ * WAI-ARIA 页签组：只有选中的页签在 Tab 序列里，方向键与 Home / End 在页签间移动。竖排（`vertical`）时是左侧菜单样式的一列
+ * （`aria-orientation="vertical"`，上下方向键），横排是下划线式页签条。
  * 页签 ID 为 `<prefix>-tab-<id>`，面板 ID 为 `<prefix>-panel`（见 {@link tabPanel}）。
  * @param label 页签组的可访问名称（产品文案）。
  * @param prefix 页签与面板的 ID 前缀，同一页面里唯一。
  * @param items 页签。
  * @param current 选中的页签。
  * @param choose 选中页签：`focus` 为 true 表示由键盘移动触发，调用方重绘后把焦点移到新页签上。
+ * @param vertical 竖排页签组（大屏左侧菜单）
  */
 export function tabList<T extends string>(
   label: string,
   prefix: string,
   items: readonly TabItem<T>[],
   current: T,
-  choose: (id: T, focus: boolean) => void
+  choose: (id: T, focus: boolean) => void,
+  vertical = false
 ): HTMLElement {
-  const list = element('div', '', 'tabs tabs-border flex-nowrap overflow-x-auto');
+  const list = element(
+    'div',
+    '',
+    vertical ? 'flex min-w-0 flex-col gap-0.5' : 'tabs tabs-border flex-nowrap overflow-x-auto'
+  );
   list.setAttribute('role', 'tablist');
   list.setAttribute('aria-label', tx(label));
+  if (vertical) list.setAttribute('aria-orientation', 'vertical');
   items.forEach((item, index) => {
     const selected = item.id === current;
     const tab = element(
       'button',
       '',
-      selected ?
-        'tab shrink-0 gap-2 whitespace-nowrap text-base-content'
+      vertical ?
+        selected ?
+          'flex min-w-0 items-center gap-2 whitespace-nowrap rounded-field bg-base-200 px-2 py-1.5 text-sm font-semibold text-base-content'
+        : 'flex min-w-0 items-center gap-2 whitespace-nowrap rounded-field px-2 py-1.5 text-sm text-base-content/70 hover:bg-base-200/50 hover:text-base-content'
+      : selected ? 'tab shrink-0 gap-2 whitespace-nowrap text-base-content'
       : 'tab shrink-0 gap-2 whitespace-nowrap text-base-content/70'
     );
     tab.type = 'button';
@@ -536,7 +552,7 @@ export function tabList<T extends string>(
     }
     tab.addEventListener('click', () => choose(item.id, false));
     tab.addEventListener('keydown', event => {
-      const next = movedPosition(event.key, index, items.length);
+      const next = movedPosition(event.key, index, items.length, vertical);
       if (next < 0) return;
       event.preventDefault();
       choose(items[next].id, true);

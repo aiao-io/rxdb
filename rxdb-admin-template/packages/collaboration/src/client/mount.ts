@@ -582,12 +582,13 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       // 站内跳转只换了查询（侧栏点「我的修改」回到修改页签、带版本的历史地址）也跟着换页签与选中的版本（D-32）
       address: options.route,
       mobile: options.mobile,
-      // 页底推送按钮旁的主动作（ADMIN-US-262）：与分支菜单里的同一个判定与执行
+      // 页底推送按钮旁的主动作（ADMIN-US-262）：与分支菜单里的同一个判定与执行；「合并到主干」不在这里挂（用户 2026-12-08 拍板）
       mainActions: target =>
         mountMainAction(target, {
           workbench,
           navigate: path => options.route.navigate(path),
           testid: 'my-changes-main-action',
+          exclude: ['merge-to-main'],
           translate: options.translate,
           subscribeLanguage: options.subscribeLanguage
         }),
@@ -614,6 +615,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       perform,
       navigate: path => options.route.navigate(path),
       openChanges: options.mountBranchChanges ? branch => options.route.navigate(branchChangesPath(branch)) : undefined,
+      mobile: options.mobile,
       translate: options.translate,
       subscribeLanguage: options.subscribeLanguage
     });
@@ -921,7 +923,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       audit: () =>
         auditView(controller, perform, disclosures, {
           navigate: path => options.route.navigate(path),
-          search: route.search
+          search: route.search,
+          mobile: options.mobile
         }),
       protection: () => protectionView(controller, perform, { navigate: path => options.route.navigate(path) }),
       usage: () => usagePage(usageInput())
@@ -1002,7 +1005,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         main: [
           auditView(controller, perform, disclosures, {
             navigate: path => options.route.navigate(path),
-            search: route.search
+            search: route.search,
+            mobile: options.mobile
           })
         ]
       };
@@ -1489,6 +1493,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     render();
   });
   const unsubscribeRoute = options.route.subscribe(applyRoute);
+  // 移动端判定翻转时整体重绘：审计页等按宽窄取版式的分区跟着换版式
+  const unsubscribeMobile = options.mobile?.subscribe(render);
   // 离开工作台（去本机数据、后退）之前：编辑界面还有未保存的输入就拦下，提示先保存或取消并把焦点放回表单
   const unregisterLeave = registerSpaceLeaveGuard(pathname => {
     // 有未保存的输入时只放行留在那个实体页上的导航（只换查询参数）；去别的页面一律拦下，焦点回到打开着的表单。会话已失效（身份已清掉）
@@ -1506,6 +1512,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     closeGate();
     unsubscribeLanguage?.();
     unsubscribeRoute();
+    unsubscribeMobile?.();
     unregisterLeave();
     dropUnavailable();
     dropMyChanges();

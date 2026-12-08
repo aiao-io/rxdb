@@ -87,12 +87,20 @@ const members = [
 ];
 const readAt = Date.UTC(2026, 11, 1, 11, 30);
 
-function setup(options: { online?: boolean; events?: Audit[] | undefined; earlier?: boolean; search?: string } = {}) {
+function setup(
+  options: { online?: boolean; events?: Audit[] | undefined; earlier?: boolean; search?: string; mobile?: boolean } = {}
+) {
   const calls: (AuditFeedFilter | 'earlier')[] = [];
   const failures: unknown[] = [];
   const open = new Set<string>();
   const reveal = vi.fn();
   const navigate = vi.fn();
+  const mobileListeners = new Set<() => void>();
+  // 缺省按窄屏（原用例描述的版式）；大屏版式单独画
+  const mobile = {
+    value: options.mobile ?? true,
+    subscribe: (listener: () => void) => (mobileListeners.add(listener), () => mobileListeners.delete(listener))
+  };
   const state = {
     online: options.online ?? true,
     events: 'events' in options ? options.events : events,
@@ -129,10 +137,10 @@ function setup(options: { online?: boolean; events?: Audit[] | undefined; earlie
     }
   };
   const disclosures: Disclosures = { isOpen: key => open.has(key), reveal };
-  const draw = () => auditView(controller, perform, disclosures, { navigate, search: state.search });
+  const draw = () => auditView(controller, perform, disclosures, { navigate, search: state.search, mobile });
   const entries = (root: Element) => [...root.querySelectorAll<HTMLElement>('[data-testid="audit-entry"]')];
   const part = (root: Element, testid: string) => root.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
-  return { controller, draw, entries, part, open, reveal, calls, failures, state, navigate };
+  return { controller, draw, entries, part, open, reveal, calls, failures, state, navigate, mobile, mobileListeners };
 }
 
 describe('审计页（ADMIN-US-259 步骤一）', () => {
@@ -490,6 +498,34 @@ describe('审计页的呈现：照 GitHub 拉取请求的列表与对话时间�
     expect(box.contains(part(root, 'audit-filters'))).toBe(true);
     expect(box.contains(root.querySelector('ol'))).toBe(true);
     expect(box.contains(part(root, 'audit-end'))).toBe(true);
+  });
+
+  it('大屏：类别快捷切换是左侧栏竖排菜单（audit-category-menu），下拉条与列表在右侧 Box（audit-columns）；窄屏：回到 Box 表头行的横排菜单', () => {
+    const { draw, part, mobile, mobileListeners } = setup({ mobile: false });
+    const root = draw();
+    const columns = part(root, 'audit-columns')!;
+    expect(columns.className).toContain('grid');
+    expect(columns.className).toContain('md:grid-cols-[13rem_minmax(0,1fr)]');
+    const menu = part(root, 'audit-category-menu')!;
+    expect(menu.getAttribute('aria-label')).toBe('按类别查看');
+    expect(menu.classList.contains('flex-col')).toBe(true);
+    expect(columns.children[0]).toBe(menu);
+    const box = part(root, 'audit-box')!;
+    expect(columns.children[1]).toBe(box);
+    expect(box.contains(part(root, 'audit-filter-fields'))).toBe(true);
+    expect(box.contains(root.querySelector('ol'))).toBe(true);
+    expect(box.contains(part(root, 'audit-end'))).toBe(true);
+    // 窄屏：没有左侧栏，横排菜单与下拉在同一个表头行里，仍在 Box 内
+    mobile.value = true;
+    for (const listener of [...mobileListeners]) listener();
+    const narrow = draw();
+    expect(part(narrow, 'audit-columns')).toBeNull();
+    expect(part(narrow, 'audit-category-menu')).toBeNull();
+    const bar = part(narrow, 'audit-filters')!;
+    expect(bar.querySelector('nav')!.classList.contains('overflow-x-auto')).toBe(true);
+    const narrowBox = part(narrow, 'audit-box')!;
+    expect(narrowBox.contains(bar)).toBe(true);
+    expect(narrowBox.contains(narrow.querySelector('ol'))).toBe(true);
   });
 });
 

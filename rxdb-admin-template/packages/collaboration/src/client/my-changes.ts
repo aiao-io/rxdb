@@ -3,14 +3,14 @@
  * 由协作界面按分区挂载。
  *
  * @remarks
- * 照 GitHub Desktop 的仓库窗口：最上面是一条工具栏（当前分支及其状态、上次检查时间，离线时写明离线），下面是需要处理（标题与数量，有条目时
- * 列出卡片），再下面左右两栏。左栏上方是「修改」「历史」两个页签（`role="tablist"`，方向键切换，当前页签记在地址查询参数 `tab` 里）：
- * 修改页签是筛选框、「N 项修改」表头（导出与放弃）、按实体分组的记录列表与底部的推送框（推送说明与按钮，与顶栏同一个判定）；历史页签是
- * 当前分支的版本（`my-changes-history.ts`，取代单独的历史页）。右栏是选中那一行的详情：修改页签是字段的改前与改后，没有修改时是「没有未推送
- * 的修改」与建议的下一步；历史页签是版本详情或两个版本的对比。外壳的移动端判定为真时只有一栏：先列表，点一行进入详情，详情上有返回列表的
- * 入口，返回后焦点回到那一行。
+ * 照 GitHub Desktop 的仓库窗口：没有页头栏（2026-12-08 用户拍板：当前分支与上次检查时间不占页头，分支状态在分支菜单里，历史页签写检查时间）；
+ * 有需要处理的条目时上面是需要处理（标题与数量、条目卡片与最近一个动作的结果，没有条目时整块不出现），下面是左右两栏。左栏上方是
+ * 「修改」「历史」两个页签（`role="tablist"`，方向键切换，当前页签记在地址查询参数 `tab` 里）：修改页签是筛选框、「N 项修改」表头（导出与放弃）、
+ * 按实体分组的记录列表与底部的推送框（推送说明与按钮，与顶栏同一个判定）；历史页签是当前分支的版本（`my-changes-history.ts`，取代单独的历史页）。
+ * 右栏是选中那一行的详情：修改页签是字段的改前与改后，没有修改时是「没有未推送的修改」与建议的下一步；历史页签是版本详情或两个版本的对比。
+ * 外壳的移动端判定为真时只有一栏：先列表，点一行进入详情，详情上有返回列表的入口，返回后焦点回到那一行。
  *
- * 数字一律读同步工作台内核的快照（↑N、↓N、需要处理条目、上次检查时间），页面自己不算数；逐行清单经 `my-changes-data.ts` 读取。
+ * 数字一律读同步工作台内核的快照（↑N、↓N、需要处理条目），页面自己不算数；逐行清单经 `my-changes-data.ts` 读取。
  * 推送框的按钮与顶栏同步按钮同一个判定：有待拉取的版本时先是拉取，其余是推送，都没有时推送停用并写明原因；从这里推送不弹确认条，
  * 说明框就是确认条里的说明。不可用的按钮用 `aria-disabled` 保留焦点，经 `aria-describedby` 读出原因与下一步（原因表同顶栏）。
  */
@@ -39,7 +39,7 @@ import {
   type Perform,
   type TabItem
 } from './elements.js';
-import { dateTime, relativeTime } from './format.js';
+import { dateTime } from './format.js';
 import { icon, type IconName } from './icons.js';
 import { entityText, fieldText } from './labels.js';
 import {
@@ -74,13 +74,7 @@ import { staleReminder } from './stale-reminder.js';
 import { persistenceNote } from './storage-persistence.js';
 import { syncActionName, type MobileSignal } from './sync-group.js';
 import type { SyncDisabledReason } from './sync-reasons.js';
-import type {
-  SyncAttentionOutcome,
-  SyncBranch,
-  SyncBranchState,
-  SyncWorkbench,
-  SyncWorkbenchState
-} from './sync-workbench.js';
+import type { SyncAttentionOutcome, SyncBranch, SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
 import { testLimit } from './test-points.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 import { downloadUnpushed } from './unpushed-export.js';
@@ -175,18 +169,6 @@ const operations: Readonly<Record<PendingOperation, { readonly label: string; re
   update: { label: operationLabels.update, tone: 'warning' },
   delete: { label: operationLabels.delete, tone: 'error' },
   'insert-delete': { label: operationLabels['insert-delete'], tone: 'ghost' }
-};
-
-/** 分支状态的文字，与分支芯片相同（颜色只作辅助，状态一律写出来）。 */
-const branchStates: Readonly<Record<Exclude<SyncBranchState, 'trunk'>, string>> = {
-  local: '仅在此设备',
-  pushed: '已推送',
-  'in-review': '审核中',
-  merged: '已合并',
-  // 已被接替（ADMIN-US-256 AC#4，C09 的词）：同一账号在另一台设备上更新了这条分支
-  succeeded: '已被接替',
-  // 已归档（ADMIN-US-253 AC#15）：当前分支在另一台设备被归档
-  archived: '已归档'
 };
 
 /** 要在条目所在的分支上做的动作：另存、放弃并跟上（ADMIN-US-232）与搬到更新后的分支（ADMIN-US-256 AC#4）。 */
@@ -372,7 +354,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
       narrow ?
         'mt-3 flex min-w-0 flex-col overflow-hidden rounded-box border border-base-300'
       : 'mt-3 flex h-full min-h-[32rem] min-w-0 flex-col overflow-hidden rounded-box border border-base-300';
-    top.replaceChildren(headerView(state), attentionView(state));
+    const attention = attentionView(state);
+    top.replaceChildren(...(attention ? [attention] : []));
     columns.className =
       narrow ?
         'flex min-w-0 flex-col border-t border-base-300'
@@ -391,18 +374,13 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
 
   // —— 需要处理（ADMIN-US-232）——
   /**
-   * 需要处理区块（照 GitHub Desktop 窗口顶部的横幅）：标题与数量（快照里的条目数），没有条目时只是一行灰字；有条目时整块提亮并列出卡片与
-   * 最近一个动作的结果。在两栏之上，两个页签都看得到。
+   * 需要处理区块（照 GitHub Desktop 窗口顶部的横幅）：标题与数量（快照里的条目数），有条目时整块提亮并列出卡片与最近一个动作的结果；
+   * 没有条目、也没有刚执行的动作结果时整块不渲染（2026-12-08 用户拍板：不再有「需要处理 0」的空态横幅）。在两栏之上，两个页签都看得到。
    */
-  const attentionView = (state: SyncWorkbenchState): HTMLElement => {
+  const attentionView = (state: SyncWorkbenchState): HTMLElement | null => {
     const items = state.attention;
-    const node = element(
-      'section',
-      '',
-      items.length || view.attentionResult ?
-        'flex flex-col gap-2 border-t border-base-300 bg-warning/5 px-4 py-3'
-      : 'flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-base-300 px-4 py-1.5'
-    );
+    if (!items.length && !view.attentionResult) return null;
+    const node = element('section', '', 'flex flex-col gap-2 border-t border-base-300 bg-warning/5 px-4 py-3');
     node.dataset['testid'] = 'my-changes-attention';
     node.setAttribute('aria-labelledby', `${id}-attention`);
     const title = element('h3', '', 'flex items-center gap-2 text-xs font-semibold');
@@ -421,10 +399,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     );
     node.append(title);
     if (view.attentionResult) node.append(attentionResult(view.attentionResult));
-    if (!items.length) {
-      node.append(element('p', '没有需要处理的事项', 'text-xs text-base-content/70'));
-      return node;
-    }
+    if (!items.length) return node;
     const list = element('ul', '', 'flex flex-col gap-2');
     list.dataset['testid'] = 'my-changes-attention-list';
     list.append(...items.map(item => attentionCard(item, cardOptions)));
@@ -1516,37 +1491,6 @@ function asideResizer(columns: HTMLElement): HTMLElement {
   return handle;
 }
 
-/**
- * 页头（照 GitHub Desktop 的工具栏）：左边「当前分支」与分支名及其状态（与分支芯片同一个状态），右边上次检查时间，离线时写明离线。
- * 页面标题「我的修改」只给读屏（外壳的页签与面包屑已经写明）。
- */
-function headerView(state: SyncWorkbenchState): HTMLElement {
-  const node = element('header', '', 'flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 bg-base-200/70 px-4 py-2');
-  node.dataset['testid'] = 'my-changes-header';
-  node.append(element('h2', '我的修改', 'sr-only'));
-  const branch = state.branch;
-  const current = element('div', '', 'flex min-w-0 items-center gap-2');
-  current.append(icon('git-branch', 'size-4 text-base-content/70'));
-  const copy = element('div', '', 'flex min-w-0 flex-col leading-tight');
-  copy.append(element('span', '当前分支', 'text-[11px] text-base-content/60'));
-  const name = element('span', '', 'flex min-w-0 items-center gap-2');
-  if (branch) name.append(branchName(branch));
-  if (branch && branch.state !== 'trunk') name.append(badge(branchStates[branch.state], 'ghost'));
-  copy.append(name);
-  current.append(copy);
-  node.append(current);
-  const right = element('div', '', 'ms-auto flex min-w-0 items-center gap-2');
-  if (state.checkedAt !== null)
-    right.append(icon('refresh-cw', 'size-3.5 text-base-content/60'), checkedLine(state, 'my-changes-checked-at'));
-  if (!state.online) {
-    const offline = element('span', '离线', 'badge badge-warning badge-sm');
-    offline.dataset['testid'] = 'my-changes-offline';
-    right.append(offline);
-  }
-  node.append(right);
-  return node;
-}
-
 /** 推送框左上角的头像：当前账号邮箱的首字母。 */
 function avatarOf(email: string): HTMLElement {
   const node = element(
@@ -1556,32 +1500,6 @@ function avatarOf(email: string): HTMLElement {
     true
   );
   node.setAttribute('aria-hidden', 'true');
-  return node;
-}
-
-/** 页头里的分支名：主干位置写「主干」，其余是分支名（用户内容）；带芯片同一个状态。 */
-function branchName(branch: SyncBranch): HTMLElement {
-  const node =
-    branch.state === 'trunk' ?
-      element('span', '主干', 'text-sm font-semibold')
-    : userElement('span', branch.name, 'min-w-0 truncate text-sm font-semibold');
-  node.dataset['testid'] = 'my-changes-branch';
-  node.dataset['branchState'] = branch.state;
-  return node;
-}
-
-/** 上次检查时间（↓N 最近一次从服务端取得的时间），悬停给出完整时刻；还没检查过时写明。 */
-function checkedLine(state: SyncWorkbenchState, testid: string): HTMLElement {
-  if (state.checkedAt === null) return element('p', '还没有检查过更新', 'text-xs text-base-content/70');
-  const node = element(
-    'p',
-    tx('上次检查：{v0}', { v0: relativeTime(state.checkedAt) }),
-    'text-xs text-base-content/70',
-    true
-  );
-  node.dataset['testid'] = testid;
-  node.dataset['checkedAt'] = new Date(state.checkedAt).toISOString();
-  node.title = dateTime(state.checkedAt);
   return node;
 }
 

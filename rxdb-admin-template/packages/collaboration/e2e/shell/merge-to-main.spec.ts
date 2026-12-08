@@ -39,9 +39,10 @@ import {
 } from '../support/index.js';
 
 /**
- * 一键合并到主干（ADMIN-US-262 步骤四，AC#10～AC#12）：主干保护为无需审核、调用者同时持有编辑与合并权时，「我的修改」页
- * （`my-changes-main-action`）与分支菜单（`branch-main-action`）里的主动作是「合并到主干」（`data-action="merge-to-main"`），
- * 对话框是送审对话框的合并模式（`data-mode="merge-to-main"`），确认即发 `merge_branch`：一条命令建变更请求、生成合并预览、检查并合并。
+ * 一键合并到主干（ADMIN-US-262 步骤四，AC#10～AC#12）：主干保护为无需审核、调用者同时持有编辑与合并权时，分支菜单
+ * （`branch-main-action`）里的主动作是「合并到主干」（`data-action="merge-to-main"`），对话框是送审对话框的合并模式
+ * （`data-mode="merge-to-main"`），确认即发 `merge_branch`：一条命令建变更请求、生成合并预览、检查并合并。
+ * 「我的修改」页不挂「合并到主干」（2026-12-08 用户拍板），其余主动作（查看变更请求、送审、请求合并）两处照旧同一个判定。
  * 合并之后的本机落地（本机主干快进、回到「主干」、逐条列出一并落地的版本）随 ADMIN-US-235，本步成功之后只重读；分支归档随 ADMIN-US-253。
  * 中文与英文各一遍（`@bilingual`，AC#9）：界面文案经 `t()` 取，用户数据（分类名、分支名、标题）照旧写中文。
  */
@@ -50,8 +51,10 @@ const refusedText = (reason: string) => t('合并到主干没有完成：{v0}', 
 /** 一条停用原因的读法：原因与下一步连成一句（同主动作入口与「我的修改」页）。 */
 const reasonText = (reason: string, next: string) => t('{v0}。{v1}', { v0: t(reason), v1: t(next) });
 
-/** 「我的修改」页的主动作。 */
-const mainAction = (page: Page) => page.getByTestId('my-changes-main-action');
+/** 分支菜单里的主动作（「合并到主干」只在分支菜单）。 */
+const mainAction = (page: Page) => page.getByTestId('branch-main-action');
+/** 「我的修改」页的主动作（不挂「合并到主干」，其余照旧）。 */
+const myAction = (page: Page) => page.getByTestId('my-changes-main-action');
 /** 送审对话框（合并模式也是它）。 */
 const submitDialog = (page: Page) => page.getByTestId('submit-dialog');
 /** 一键合并在一条命令里生成合并预览并合并：整轮负载下会超过默认的 5 秒，等结果时放宽到与送审相同的时间。 */
@@ -127,9 +130,9 @@ async function loseMergeReceipts(context: BrowserContext, count = 4) {
   };
   await context.route(commands, handler);
 }
-/** 「我的修改」页上点主动作「合并到主干」，等合并模式的对话框打开（改档、改角色经实时送到之后主动作才变回来，放宽等待）。 */
+/** 分支菜单里点主动作「合并到主干」（改档、改角色经实时送到之后主动作才变回来，放宽等待），等合并模式的对话框打开。 */
 async function openMergeDialog(page: Page) {
-  await openView(page, '我的修改');
+  await branchChip(page).click();
   await expect(mainAction(page)).toHaveAttribute('data-action', 'merge-to-main', { timeout: 30_000 });
   await expect(mainAction(page)).not.toHaveAttribute('aria-disabled', 'true');
   await mainAction(page).click();
@@ -139,7 +142,7 @@ async function openMergeDialog(page: Page) {
 }
 
 test(
-  '合并到主干（AC#10）：有未推送的修改时两处的「合并到主干」保留、停用并读出先推送；推送只到「调价」、结果提示写明下一步是合并到主干，之后两处的主动作都是合并到主干、顶栏没有；对话框列出将进入主干的 2 条记录，写明不需要批准、合并后「调价」归档；确认后一条命令完成：云端主干多 1 个单父版本（合并人是我、历史写「合并：调价」），多 1 条已合并的变更请求（作者是我），审计写明策略修订号与合并人；「调价」为已合并、没有主动作，另一账号的 ↓N 加 1',
+  '合并到主干（AC#10）：有未推送的修改时分支菜单的「合并到主干」保留、停用并读出先推送、「我的修改」页不挂它；推送只到「调价」、结果提示写明下一步是合并到主干，之后分支菜单的主动作是合并到主干、顶栏没有；对话框列出将进入主干的 2 条记录，写明不需要批准、合并后「调价」归档；确认后一条命令完成：云端主干多 1 个单父版本（合并人是我、历史写「合并：调价」），多 1 条已合并的变更请求（作者是我），审计写明策略修订号与合并人；「调价」为已合并、没有主动作，另一账号的 ↓N 加 1',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
@@ -160,23 +163,23 @@ test(
     await mergedElsewhere(adminSide.page, fixture, admin.id, '他人的分类', insert('他人的分类'));
     await adminSide.context.close();
     await expect(pullable).toHaveText('1', { timeout: 30_000 });
-    // 先拉取（D-26），再在「调价」上保存 1 项：两处的「合并到主干」保留、停用并读出先推送
+    // 先拉取（D-26），再在「调价」上保存 1 项：分支菜单的「合并到主干」保留、停用并读出先推送
     await pullBranch(page);
     await createRecord(page, '资产分类', { 分类名: '调价后的分类' });
     await expectUnpushed(page, 1);
-    await openView(page, '我的修改');
-    await expect(mainAction(page)).toHaveAttribute('data-action', 'merge-to-main');
-    await expect(mainAction(page)).toHaveAttribute('aria-disabled', 'true');
-    await expect(mainAction(page)).toHaveAttribute('data-disabled-reason', 'push-first');
-    await expect(page.getByTestId('my-changes-main-action-reason')).toHaveText(
-      reasonText('还有未推送的修改', '先推送，再合并到主干')
-    );
+    // 分支菜单里的「合并到主干」保留、停用并读出先推送（「我的修改」页不挂「合并到主干」，2026-12-08 用户拍板）
     await branchChip(page).click();
-    const branchMain = page.getByTestId('branch-main-action');
+    const branchMain = mainAction(page);
     await expect(branchMain).toHaveAttribute('data-action', 'merge-to-main');
     await expect(branchMain).toHaveAttribute('aria-disabled', 'true');
     await expect(branchMain).toHaveAttribute('data-disabled-reason', 'push-first');
+    await expect(page.getByTestId('branch-main-action-reason')).toHaveText(
+      reasonText('还有未推送的修改', '先推送，再合并到主干')
+    );
     await page.keyboard.press('Escape');
+    // 「我的修改」页不挂「合并到主干」：同一判定下那里没有主动作按钮
+    await openView(page, '我的修改');
+    await expect(myAction(page)).toHaveCount(0);
     // 推送只到「调价」，主干不变，结果提示写明下一步是合并到主干
     const pushedHead = (await state(page, fixture, space)).head;
     const result = await pushRound(page);
@@ -184,7 +187,7 @@ test(
     await expect(page.getByTestId('sync-result')).toHaveCount(0);
     await expectUnpushed(page, 0);
     expect((await state(page, fixture, space)).head).toBe(pushedHead);
-    // 推送之后两处的主动作都是合并到主干，顶栏没有这个按钮
+    // 推送之后分支菜单的主动作是合并到主干，顶栏没有这个按钮
     await expect(syncGroup(page).getByRole('button', { name: new RegExp(t('合并到主干')) })).toHaveCount(0);
     await branchChip(page).click();
     await expect(branchMain).toHaveAttribute('data-action', 'merge-to-main');
@@ -328,7 +331,9 @@ test(
     ).toBeVisible(settled);
     expect(await spaceSnapshot(page, fixture, space)).toEqual(before);
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
+    await branchChip(page).click();
     await expect(mainAction(page)).toHaveAttribute('data-action', 'merge-to-main');
+    await page.keyboard.press('Escape');
     // 「调价」：与主干有 1 处同字段冲突
     await openBranch(page, '调价');
     dialog = await openMergeDialog(page);
@@ -344,7 +349,9 @@ test(
     ).toBeVisible(settled);
     expect(await spaceSnapshot(page, fixture, space)).toEqual(before);
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
+    await branchChip(page).click();
     await expect(mainAction(page)).toHaveAttribute('data-action', 'merge-to-main');
+    await page.keyboard.press('Escape');
   }
 );
 
@@ -371,7 +378,7 @@ test(
       expectedSource: reviewing.head
     });
     await openView(page, '我的修改');
-    await expect(mainAction(page)).toHaveAttribute('data-action', 'view-change-request', settled);
+    await expect(myAction(page)).toHaveAttribute('data-action', 'view-change-request', settled);
     await createTask(page, '调价');
     await createRecord(page, '资产分类', { 分类名: '调价的分类' });
     await pushBranch(page);
@@ -385,7 +392,8 @@ test(
     await expect(page.getByText(refusedText('主干保护需要审核，请先送审'), { exact: true })).toBeVisible(settled);
     expect(await spaceSnapshot(page, fixture, space)).toEqual(before);
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
-    await expect(mainAction(page)).toHaveAttribute('data-action', 'submit');
+    await openView(page, '我的修改');
+    await expect(myAction(page)).toHaveAttribute('data-action', 'submit');
     // 改回无需审核：主动作回到合并到主干；对话框打开着，管理员把我改为编辑者
     await act(adminSide.page, space, { type: 'policy', stages: [], expectedVersion: policy.version + 1 });
     dialog = await openMergeDialog(page);
@@ -407,7 +415,8 @@ test(
       page.getByText(refusedText('没有合并权，不能直接合并到主干：请求合并，由有合并权的成员合并'), { exact: true })
     ).toBeVisible(settled);
     expect(await spaceSnapshot(page, fixture, space)).toEqual(before);
-    await expect(mainAction(page)).toHaveAttribute('data-action', 'request-merge');
+    await openView(page, '我的修改');
+    await expect(myAction(page)).toHaveAttribute('data-action', 'request-merge');
     await adminSide.context.close();
   }
 );
@@ -471,6 +480,8 @@ test(
     await loseMergeReceipts(page.context());
     const dialog = await openMergeDialog(page);
     await dialog.getByTestId('submit-dialog-confirm').click();
+    // 条目在「我的修改」页的需要处理里（对话框从分支菜单打开，先过去）
+    await openView(page, '我的修改');
     const uncertain = attentionItem(page, 'uncertain');
     await expect(uncertain).toBeVisible(settled);
     await expect(
@@ -490,8 +501,10 @@ test(
     await expect(listed).not.toContainText(t('已合并'));
     await expect(page.getByTestId('branch-main-action')).not.toHaveAttribute('data-disabled-reason', /.+/);
     await page.keyboard.press('Escape');
+    await branchChip(page).click();
     await expect(mainAction(page)).toHaveAttribute('data-action', 'merge-to-main');
     await expect(mainAction(page)).not.toHaveAttribute('aria-disabled', 'true');
+    await page.keyboard.press('Escape');
     await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
     // 确认结果：查到已被接受，本机落地到这次合并、回到主干（ADMIN-US-235），主干只多 1 个版本
     await uncertain.locator('[data-testid="attention-action"][data-action="confirm"]').click();
@@ -520,6 +533,8 @@ test(
     await loseMergeReceipts(page.context());
     const dialog = await openMergeDialog(page);
     await dialog.getByTestId('submit-dialog-confirm').click();
+    // 条目在「我的修改」页的需要处理里（对话框从分支菜单打开，先过去）
+    await openView(page, '我的修改');
     const uncertain = attentionItem(page, 'uncertain');
     await expect(uncertain).toBeVisible(settled);
     // 核对之前又保存 1 项：留在本机，顶栏是计入 ↓1 的拉取、可点；主动作不因结果待确认停用（D-29）
@@ -530,9 +545,13 @@ test(
     await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
     await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
     await openView(page, '我的修改');
+    // 「我的修改」页不挂「合并到主干」；分支菜单里的主动作不因结果待确认停用（D-29）
+    await expect(myAction(page)).toHaveCount(0);
+    await branchChip(page).click();
     await expect(mainAction(page)).toHaveAttribute('data-action', 'merge-to-main');
     await expect(mainAction(page)).not.toHaveAttribute('data-disabled-reason', 'pending-request');
-    await expect(page.getByTestId('my-changes-main-action-reason')).not.toHaveText(/确认结果|confirm the result/i);
+    await expect(page.getByTestId('branch-main-action-reason')).not.toHaveText(/确认结果|confirm the result/i);
+    await page.keyboard.press('Escape');
     expect((await state(page, fixture, space)).head).not.toBe(before.head);
     // 点拉取：发出之前先核对那次合并，服务端已写下，按成功处理、条目消失；落地按 ADMIN-US-235 AC#6（结果提示是合并的落地），
     // 又保存的 1 项搬到一条新分支，拉取落地的主干含这次合并，只落地一次

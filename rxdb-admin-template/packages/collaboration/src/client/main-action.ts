@@ -1,6 +1,7 @@
 /**
  * 主动作的入口（ADMIN-US-262「客户端」）：「我的修改」页页底推送按钮旁的 `my-changes-main-action` 与分支菜单里的 `branch-main-action`
- * 读同一份判定（同步工作台内核快照的 `mainAction`），执行也走同一个函数 {@link runMainAction}。主动作不进顶栏（D-26 第 1 项）。
+ * 读同一份判定（同步工作台内核快照的 `mainAction`），执行也走同一个函数 {@link runMainAction}。入口可以经 `exclude` 排除某几种
+ * （「我的修改」页不挂「合并到主干」）。主动作不进顶栏（D-26 第 1 项）。
  *
  * @remarks
  * 入口带 `data-action`（`submit`、`push-and-submit`、`request-merge`、`push-and-request-merge`、`merge-to-main`、`view-change-request`）；停用时保留、
@@ -46,6 +47,8 @@ export interface MainActionHost {
 export interface MainActionOptions extends MainActionHost {
   /** 入口的 testid（「我的修改」页是 `my-changes-main-action`） */
   readonly testid: string;
+  /** 不在这个入口出现的主动作（「我的修改」页不挂「合并到主干」，分支菜单仍按同一份判定挂它） */
+  readonly exclude?: readonly MainActionKind[];
   readonly translate?: Translate;
   readonly subscribeLanguage?: (listener: () => void) => () => void;
 }
@@ -97,8 +100,9 @@ export function mountMainAction(host: HTMLElement, options: MainActionOptions): 
   const reasonId = `main-action-reason-${++sequence}`;
   const render = () => {
     const main = options.workbench.state.mainAction;
+    const shown = main && !options.exclude?.includes(main.action) ? main : null;
     const focused = host.contains(host.ownerDocument.activeElement);
-    host.replaceChildren(...(main ? actionButton(main, options, reasonId) : []));
+    host.replaceChildren(...(shown ? actionButton(shown, options, reasonId) : []));
     if (focused) host.querySelector<HTMLElement>('button')?.focus();
   };
   const unsubscribe = options.workbench.subscribe(render);

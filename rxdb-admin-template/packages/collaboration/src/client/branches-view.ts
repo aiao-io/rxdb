@@ -4,8 +4,9 @@
  *
  * @remarks
  * 页头是标题「分支」与右侧绿色的「新建分支」（`branches-new`，同分支菜单里「新建分支…」的同一个对话框与判定，没有这项权限时不出现）；
- * 下面一条下划线式页签（`branches-tab`，`data-tab` 取 `overview`、`mine`、`team`、`archived`、`all`，页面内状态、不进地址）与一个搜索框
- * （`branches-search`，按名称过滤各分区，大小写不敏感）。概览依次是四个 Box：主干（`branches-trunk`）、我的分支（`branches-mine`）、
+ * 下面一条页签（`branches-tab`，`data-tab` 取 `overview`、`mine`、`team`、`archived`、`all`，页面内状态、不进地址）与一个搜索框
+ * （`branches-search`，按名称过滤各分区，大小写不敏感）。大屏时页签是左侧竖排菜单（`aria-orientation="vertical"`），与搜索框同在左栏、
+ * 分区内容在右侧；窄屏时单列排布，页签是横排页签条。概览依次是四个 Box：主干（`branches-trunk`）、我的分支（`branches-mine`）、
  * 团队分支（`branches-team`）与已归档（`branches-archived`），照旧全部列出、不截断；其余页签只显示对应的那一个，「全部」是我的、团队
  * 与全部成员的已归档。每个 Box 顶部是浅灰底的表头行，下面是表格行。
  *
@@ -59,6 +60,7 @@ import {
 import { dateTime } from './format.js';
 import { icon, type IconName } from './icons.js';
 import { focusOpenForm } from './space-leave.js';
+import type { MobileSignal } from './sync-group.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 
 export { branchStateLabels } from './branch-cells.js';
@@ -73,6 +75,8 @@ export interface BranchesViewOptions {
   readonly navigate: (path: string) => void;
   /** 宿主提供的分支改动页入口（Angular）；不给时「查看改动」打开只读面板。 */
   readonly openChanges?: (branchId: string) => void;
+  /** 移动端判定：为真时页签与搜索框在分区内容之上单列排布，否则页签与搜索框在左侧栏、分区内容在右侧（2026-12-08 用户拍板） */
+  readonly mobile?: MobileSignal;
   readonly translate?: Translate;
   readonly subscribeLanguage?: (listener: () => void) => () => void;
 }
@@ -173,16 +177,25 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
   const panel = element('div', '', 'flex flex-col gap-4');
   panel.id = 'branches-panel';
   panel.setAttribute('role', 'tabpanel');
-  page.append(heading, tabsHost, search.node, panel);
+  // 大屏：页签（竖排菜单）与搜索框在左侧栏，分区内容在右侧；窄屏：单列排布，页签、搜索框、内容依次往下
+  const aside = element('aside', '', 'flex min-w-0 flex-col gap-3');
+  aside.append(tabsHost, search.node);
+  const columns = element('div', '', 'flex min-w-0 flex-col gap-4');
+  columns.append(aside, panel);
+  page.append(heading, columns);
   host.replaceChildren(page);
 
   const matches = (name: string) => !query || name.toLowerCase().includes(query);
   const render = () => {
     if (disposed) return;
     const focused = focusedKey();
+    const wide = !options.mobile?.value;
+    columns.className =
+      wide ? 'grid min-w-0 items-start gap-4 md:grid-cols-[13rem_minmax(0,1fr)]' : 'flex min-w-0 flex-col gap-4';
+    tabsHost.className = wide ? '' : 'border-b border-base-300';
     search.retitle();
     paintHeading();
-    paintTabs();
+    paintTabs(wide);
     paintPanel();
     restoreFocus(focused);
   };
@@ -209,13 +222,20 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
     }
     heading.replaceChildren(...nodes);
   }
-  /** 页签：键盘移动之后把焦点放到新选中的页签上。 */
-  function paintTabs(): void {
-    const list = tabList('分支视图', 'branches', tabs, tab, (id, focus) => {
-      tab = id;
-      render();
-      if (focus) tabsHost.querySelector<HTMLElement>(`[data-tab="${id}"]`)?.focus();
-    });
+  /** 页签：大屏是左侧竖排菜单，窄屏是横排页签条；键盘移动之后把焦点放到新选中的页签上。 */
+  function paintTabs(wide: boolean): void {
+    const list = tabList(
+      '分支视图',
+      'branches',
+      tabs,
+      tab,
+      (id, focus) => {
+        tab = id;
+        render();
+        if (focus) tabsHost.querySelector<HTMLElement>(`[data-tab="${id}"]`)?.focus();
+      },
+      wide
+    );
     list.querySelectorAll<HTMLElement>('[role="tab"]').forEach((node, index) => {
       const { id } = tabs[index]!;
       node.dataset['testid'] = 'branches-tab';
@@ -559,12 +579,14 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
   }
   const unsubscribe = source.subscribe(render);
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
+  const unsubscribeMobile = options.mobile?.subscribe(render);
   render();
   void perform(() => source.refreshOverview());
   return () => {
     disposed = true;
     unsubscribe();
     unsubscribeLanguage?.();
+    unsubscribeMobile?.();
     host.replaceChildren();
   };
 }

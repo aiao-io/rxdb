@@ -107,10 +107,10 @@ async function blockedRequest(page: Page, yi: Page, fixture: RoleFixture) {
   });
   return { a, taskId, source, threadId };
 }
-/** 「我的修改」页上点主动作「合并到主干」并确认（主动作不因退回修改预先停用）。 */
+/** 分支菜单里点主动作「合并到主干」并确认（主动作不因退回修改预先停用；「我的修改」页不挂「合并到主干」，2026-12-08 用户拍板）。 */
 async function confirmMergeToMain(page: Page) {
-  await openView(page, '我的修改');
-  const main = page.getByTestId('my-changes-main-action');
+  await branchChip(page).click();
+  const main = page.getByTestId('branch-main-action');
   await expect(main).toHaveAttribute('data-action', 'merge-to-main');
   await expect(main).not.toHaveAttribute('aria-disabled', 'true');
   await main.click();
@@ -185,7 +185,9 @@ test(
     ).toBeVisible(settled);
     expect(await spaceSnapshot(page, fixture, space)).toEqual(before);
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
-    await expect(page.getByTestId('my-changes-main-action')).toHaveAttribute('data-action', 'merge-to-main');
+    await branchChip(page).click();
+    await expect(page.getByTestId('branch-main-action')).toHaveAttribute('data-action', 'merge-to-main');
+    await page.keyboard.press('Escape');
     // 绕过界面直接发一键合并：同样被拒，详情写明拦在哪条变更请求（标识与标题）的哪一项上
     const bypass = await api(page, space, {
       type: 'merge_branch',
@@ -341,7 +343,9 @@ test(
       })
     ).toBeVisible(settled);
     expect(await spaceSnapshot(page, fixture, space)).toEqual(before);
-    await expect(page.getByTestId('my-changes-main-action')).toHaveAttribute('data-action', 'merge-to-main');
+    await branchChip(page).click();
+    await expect(page.getByTestId('branch-main-action')).toHaveAttribute('data-action', 'merge-to-main');
+    await page.keyboard.press('Escape');
     // 绕过界面直接对「调价二」一键合并：同样被拒，详情写明拦在哪条分支（标识与名称）的哪条变更请求的哪一项上
     const where = { prId: a.id, title: a.title, taskId, branch: '调价' };
     const bypass = await api(page, space, {

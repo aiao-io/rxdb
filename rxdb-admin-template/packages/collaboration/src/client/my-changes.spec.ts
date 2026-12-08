@@ -464,7 +464,7 @@ const press = (target: HTMLElement, key: string) =>
   target.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true }) as unknown as Event);
 
 describe('「我的修改」页的结构（ADMIN-US-231）', () => {
-  it('页头写明分支名与状态、上次检查时间；需要处理在页签之上；默认在「修改」页签，左列表右详情；页底是说明框与按钮；没有勾选框与「提交」（AC#1）', async () => {
+  it('没有页头栏；需要处理在页签之上；默认在「修改」页签，左列表右详情；页底是说明框与按钮；没有勾选框与「提交」（AC#1）', async () => {
     const { q, all, host, settle } = setup({
       scene: {
         attention: [divergedItem()]
@@ -473,10 +473,8 @@ describe('「我的修改」页的结构（ADMIN-US-231）', () => {
     await settle();
     const root = q('my-changes')!;
     expect(root.dataset['tab']).toBe('changes');
-    expect(q('my-changes-branch')?.textContent).toBe('调整报价');
-    expect(q('my-changes-branch')?.dataset['branchState']).toBe('pushed');
-    expect(q('my-changes-header')?.textContent).toContain('已推送');
-    expect(q('my-changes-checked-at')?.textContent).toMatch(/^上次检查：/);
+    expect(q('my-changes-header')).toBeNull();
+    expect(q('my-changes-branch')).toBeNull();
     // 需要处理排在页签之上，数量等于条目数，逐条写明原因与出路
     const order = [...root.querySelectorAll('[data-testid="my-changes-attention"], [role="tablist"]')];
     expect(order.map(node => node.getAttribute('role') ?? 'attention')).toEqual(['attention', 'tablist']);
@@ -496,12 +494,10 @@ describe('「我的修改」页的结构（ADMIN-US-231）', () => {
     expect([...host.querySelectorAll('button')].some(node => node.textContent?.includes('提交'))).toBe(false);
   });
 
-  it('没有需要处理的条目时是空态，数量为 0（AC#1）', async () => {
+  it('没有需要处理的条目时整块不出现，不再有空态横幅（2026-12-08 用户拍板）', async () => {
     const { q, settle } = setup();
     await settle();
-    expect(q('my-changes-attention-count')?.textContent).toBe('0');
-    expect(q('my-changes-attention')?.textContent).toContain('没有需要处理的事项');
-    expect(q('my-changes-attention-list')).toBeNull();
+    expect(q('my-changes-attention')).toBeNull();
   });
 
   it('修改页签按实体分组、一条记录一行，行上是记录显示名并标新增、修改或删除；组标题写明条数（AC#3）', async () => {
@@ -1094,7 +1090,7 @@ describe('分批载入（AC#7）', () => {
 });
 
 describe('离线（AC#6）', () => {
-  it('页头写明离线与上次检查时间；修改照常显示、放弃可用；历史页签是离线前读到的待拉取，不再发请求；页底按钮读出离线原因', async () => {
+  it('修改照常显示、放弃可用；历史页签是离线前读到的待拉取，不再发请求；页底按钮读出离线原因', async () => {
     const { q, all, controller, set, settle } = setup({
       scene: { pullable: 2 },
       controller: fake => {
@@ -1111,8 +1107,6 @@ describe('离线（AC#6）', () => {
     controller.online = false;
     set({ online: false });
     await settle();
-    expect(q('my-changes-offline')?.textContent).toBe('离线');
-    expect(q('my-changes-checked-at')).not.toBeNull();
     all('my-changes-row')[1].click();
     expect(q('my-changes-detail')?.textContent).toContain('购入价');
     expect(q('my-changes-discard')).not.toBeNull();

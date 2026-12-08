@@ -593,7 +593,9 @@ test(
     await expect(editor(page)).toBeVisible();
     await openView(page, '我的修改');
     await expect(page.getByTestId('my-changes-discard')).toBeVisible();
-    await expect(page.getByTestId('my-changes-main-action')).toBeVisible();
+    // 「合并到主干」不挂「我的修改」页（2026-12-08 用户拍板）：推送框旁的挂载点空着，主动作在分支菜单里
+    await expect(page.getByTestId('my-changes-main-actions')).toHaveCount(1);
+    await expect(page.getByTestId('my-changes-main-action')).toHaveCount(0);
   }
 );
 

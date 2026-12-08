@@ -53,6 +53,7 @@ import { icon, type IconName } from './icons.js';
 import { fieldText, nameText } from './labels.js';
 import { titleOf } from './records-view.js';
 import { workbenchPath } from './space-directory.js';
+import type { MobileSignal } from './sync-group.js';
 import { tx } from './translate.js';
 
 /**
@@ -80,6 +81,8 @@ export interface AuditViewOptions {
   readonly navigate: (path: string) => void;
   /** 地址的查询（带 `?`）：筛选条件只从这里读 */
   readonly search: string;
+  /** 移动端判定：为真时类别快捷切换与两个下拉在列表之上单列排布，否则类别快捷切换在左侧栏、列表在右侧（2026-12-08 用户拍板） */
+  readonly mobile?: MobileSignal;
 }
 
 /** 审计页的筛选条件（ADMIN-US-259 AC#4）：类别与操作者，不筛的项为 null；写在地址的查询里，刷新与转发给别人都保持。 */
@@ -158,7 +161,8 @@ const feedFilterOf = (filter: AuditFilter): AuditFeedFilter => ({
  * （AC#5，见 {@link mergeTrace}），展开才读，读到之前各部分显示占位，不挡列表。
  *
  * 呈现照 GitHub 拉取请求的列表与对话时间线（2026-12-08）：页头是标题与一行说明；主体是一个圆角描边的 Box——表头行（左边类别的快捷切换，
- * 右边类别与操作者两个无边框下拉）、按天分组的条目（组头「今天」「昨天」或日期，组内新的在上）与底部的分页区（加载更早 / 没有更早）。每条
+ * 右边类别与操作者两个无边框下拉）、按天分组的条目（组头「今天」「昨天」或日期，组内新的在上）与底部的分页区（加载更早 / 没有更早）。大屏时
+ * 类别的快捷切换是左侧栏的竖排菜单，下拉条与条目列表在右侧（`audit-columns`）。每条
  * 左边是按动作着色的圆形图标徽章（{@link auditBadgeOf}），同一天里相邻的条用竖线串起来；右边第一行是头像、操作者与句子，第二行是相对时间、
  * 类别名与收起的技术详情。进入主干的条目整行紫色强调，合并追溯展开成 GitHub 详情页头式的卡片。
  *
@@ -177,11 +181,23 @@ export function auditView(
   const page = element('div', '', 'flex flex-col gap-4');
   page.dataset['testid'] = 'audit-page';
   page.append(pageHeader());
+  const wide = !options.mobile?.value;
   const snapshot = controller.snapshot;
   // 离线冷启动没有工作台页：成员名单未知，操作者不判断，下面按这组条件没读到过写明需要联网
   const { filter, unknown } = auditFilterOf(options.search, snapshot?.members);
+  /** 内容区的外框：窄屏是原来的 Box（筛选条在列表之上）；大屏左侧栏是类别快捷切换（竖排菜单），右侧 Box 是下拉条与列表。 */
+  const frame = (...parts: HTMLElement[]): HTMLElement => {
+    if (!wide) return box(filterBar(controller, filter, options), ...parts);
+    const columns = element('div', '', 'grid min-w-0 items-start gap-4 md:grid-cols-[13rem_minmax(0,1fr)]');
+    columns.dataset['testid'] = 'audit-columns';
+    columns.append(
+      categoryTabs(filter, options, controller.online, true),
+      box(filterFields(controller, filter, options, controller.online), ...parts)
+    );
+    return columns;
+  };
   if (unknown.length) {
-    page.append(box(filterBar(controller, filter, options), padded(unknownNote(unknown, options))));
+    page.append(frame(padded(unknownNote(unknown, options))));
     return page;
   }
   // 在线时读这组条件的第一页（未命中在后台读，修订号刚变时也是），读到之前与离线时交回本次已读到的条目，离线不发请求
@@ -191,7 +207,7 @@ export function auditView(
     return page;
   }
   if (!feed) {
-    page.append(box(filterBar(controller, filter, options), padded(loading())));
+    page.append(frame(padded(loading())));
     return page;
   }
   if (!controller.online) page.append(offlineNote(feed.readAt));
@@ -203,13 +219,7 @@ export function auditView(
   };
   const filtered = filter.category !== null || filter.actor !== null;
   const view: EntryView = { controller, perform, disclosures, navigate: options.navigate, context };
-  page.append(
-    box(
-      filterBar(controller, filter, options),
-      timeline(feed.events, filtered, view),
-      listEnd(controller, feed, filter, perform)
-    )
-  );
+  page.append(frame(timeline(feed.events, filtered, view), listEnd(controller, feed, filter, perform)));
   return page;
 }
 
@@ -275,6 +285,17 @@ function filterBar(controller: AuditViewSource, filter: AuditFilter, options: Au
     'flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-base-300 bg-base-200/60 px-4 py-2'
   );
   bar.dataset['testid'] = 'audit-filters';
+  bar.append(categoryTabs(filter, options, online), filterFields(controller, filter, options, online));
+  return bar;
+}
+
+/** 表头行的筛选下拉（大屏时单独成一条在列表之上）：类别与操作者，离线时停用并写明需要联网。 */
+function filterFields(
+  controller: AuditViewSource,
+  filter: AuditFilter,
+  options: AuditViewOptions,
+  online: boolean
+): HTMLElement {
   const category = select(
     '类别',
     [
@@ -297,6 +318,7 @@ function filterBar(controller: AuditViewSource, filter: AuditFilter, options: Au
   );
   actor.control.addEventListener('change', () => go({ ...filter, actor: actor.control.value || null }));
   const fields = element('div', '', 'ml-auto flex flex-wrap items-center gap-x-2');
+  fields.dataset['testid'] = 'audit-filter-fields';
   for (const [field, testid] of [
     [category, 'audit-filter-category'],
     [actor, 'audit-filter-actor']
@@ -304,8 +326,7 @@ function filterBar(controller: AuditViewSource, filter: AuditFilter, options: Au
     ghostSelect(field, testid);
     fields.append(field.wrapper);
   }
-  bar.append(categoryTabs(filter, options, online), fields);
-  if (online) return bar;
+  if (online) return fields;
   const reason = element('p', '需要联网', 'basis-full text-right text-xs text-base-content/70');
   reason.id = 'audit-filter-reason';
   reason.dataset['testid'] = 'audit-filter-reason';
@@ -314,8 +335,8 @@ function filterBar(controller: AuditViewSource, filter: AuditFilter, options: Au
     field.control.dataset['disabledReason'] = 'offline';
     field.control.setAttribute('aria-describedby', reason.id);
   }
-  bar.append(reason);
-  return bar;
+  fields.append(reason);
+  return fields;
 }
 
 /** 表头行右边的下拉：无边框的文字下拉，前面是灰色的名称，可访问名称仍是「类别」「操作者」。 */
@@ -339,16 +360,22 @@ interface CategoryChoice {
 
 /**
  * 类别的快捷切换（`audit-category-tab`，照 GitHub 列表表头里的 Open / Closed）：「全部」加六个类别，带图标，当前的加粗并带
- * `aria-current`；是真的链接，点了与在类别下拉里选它是同一个跳转（`auditPath()`，操作者的筛选保留）。窄屏时在表头里横向滚动。
+ * `aria-current`；是真的链接，点了与在类别下拉里选它是同一个跳转（`auditPath()`，操作者的筛选保留）。窄屏时在表头里横向滚动，
+ * 大屏时是左侧栏的竖排菜单（`vertical`，`audit-category-menu`）。
  */
-function categoryTabs(filter: AuditFilter, options: AuditViewOptions, online: boolean): HTMLElement {
-  const nav = element('nav', '', 'flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto');
+function categoryTabs(filter: AuditFilter, options: AuditViewOptions, online: boolean, vertical = false): HTMLElement {
+  const nav = element(
+    'nav',
+    '',
+    vertical ? 'flex min-w-0 flex-col gap-0.5' : 'flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto'
+  );
   nav.setAttribute('aria-label', tx('按类别查看'));
+  if (vertical) nav.dataset['testid'] = 'audit-category-menu';
   const choices: CategoryChoice[] = [
     { value: null, label: '全部', icon: 'list-checks' },
     ...auditCategories.map(value => ({ value, label: auditCategoryLabels[value], icon: categoryIcons[value] }))
   ];
-  for (const choice of choices) nav.append(categoryTab(choice, filter, options, online));
+  for (const choice of choices) nav.append(categoryTab(choice, filter, options, online, vertical));
   return nav;
 }
 
@@ -356,14 +383,19 @@ function categoryTab(
   choice: CategoryChoice,
   filter: AuditFilter,
   options: AuditViewOptions,
-  online: boolean
+  online: boolean,
+  vertical = false
 ): HTMLAnchorElement {
   const current = choice.value === filter.category;
   const path = auditPath({ ...filter, category: choice.value });
   const tab = element(
     'a',
     '',
-    current ?
+    vertical ?
+      current ?
+        'flex w-full min-w-0 items-center gap-1.5 whitespace-nowrap rounded-field bg-base-200 px-2 py-1.5 text-sm font-semibold text-base-content'
+      : 'flex w-full min-w-0 items-center gap-1.5 whitespace-nowrap rounded-field px-2 py-1.5 text-sm text-base-content/70 hover:bg-base-200/50 hover:text-base-content'
+    : current ?
       'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-sm font-semibold text-base-content'
     : 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-sm text-base-content/70 hover:bg-base-300/40 hover:text-base-content'
   );

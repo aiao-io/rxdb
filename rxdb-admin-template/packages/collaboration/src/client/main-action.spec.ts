@@ -92,6 +92,27 @@ describe('主动作入口（ADMIN-US-262）', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
+  it('入口可以排除某几种主动作（「我的修改」页不挂「合并到主干」）：排掉的同没有主动作，其余照常渲染并执行', async () => {
+    const fake = fakeWorkbench({ action: 'merge-to-main', prId: null, disabledReason: null });
+    const navigate = vi.fn();
+    const host = document.createElement('div') as unknown as HTMLElement;
+    document.body.append(host);
+    const unmount = mountMainAction(host, {
+      workbench: fake.workbench,
+      navigate,
+      testid: 'my-changes-main-action',
+      exclude: ['merge-to-main']
+    });
+    const button = () => host.querySelector<HTMLButtonElement>('[data-testid="my-changes-main-action"]');
+    expect(button()).toBeNull();
+    fake.set({ action: 'push-and-submit', prId: null, disabledReason: null });
+    expect(button()?.dataset['action']).toBe('push-and-submit');
+    button()!.click();
+    await vi.waitFor(() => expect(fake.workbench.submit).toHaveBeenCalledOnce());
+    unmount();
+    expect(host.childElementCount).toBe(0);
+  });
+
   it('六种主动作各有说法：送审、推送并送审、请求合并、推送并请求合并、合并到主干（步骤四）、查看变更请求', () => {
     expect(mainActionLabels).toEqual({
       submit: '送审',

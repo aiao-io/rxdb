@@ -19,7 +19,8 @@ function goodMenu(grants: SpaceGrants): SpaceMenuLike[] {
     deliveredSpaceRoutes.flatMap(route => (route.menu?.group === group ? [{ id: route.menu.key }] : []));
   return filterSpaceMenu<SpaceMenuLike>(
     [
-      { id: 'space-data', children: [{ id: `${spaceEntityMenuPrefix}assets/Thing` }] },
+      { id: 'space-assets', children: [{ id: `${spaceEntityMenuPrefix}contract/Asset` }] },
+      { id: 'space-planning', children: [{ id: `${spaceEntityMenuPrefix}contract/Plan` }] },
       ...items('top'),
       ...(['collaboration', 'settings'] as const).map(group => ({ id: `space-${group}`, children: items(group) }))
     ],

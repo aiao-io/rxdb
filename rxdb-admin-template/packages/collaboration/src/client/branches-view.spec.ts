@@ -950,17 +950,67 @@ describe('页签与搜索（照 GitHub 的 branches 页）', () => {
     expect(idsOf(node, 'branches-archived')).toEqual(['a1', 't2']);
   });
 
-  it('键盘：方向键在页签间移动，选中并把焦点放到新页签上', () => {
+  it('键盘：方向键在页签间移动，选中并把焦点放到新页签上（大屏竖排菜单用上下，窄屏横排页签条用左右）', () => {
     const { source } = sample();
     const node = attached();
-    mountBranches(node, { source, navigate: () => undefined });
+    const listeners = new Set<() => void>();
+    const mobile = {
+      value: false,
+      subscribe: (listener: () => void) => (listeners.add(listener), () => listeners.delete(listener))
+    };
+    mountBranches(node, { source, navigate: () => undefined, mobile });
     tab(node, 'overview').focus();
     tab(node, 'overview').dispatchEvent(
-      new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }) as unknown as Event
+      new window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }) as unknown as Event
     );
     expect(tab(node, 'mine').getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(tab(node, 'mine'));
     expect(boxes(node)).toEqual(['branches-mine']);
+    // 窄屏：上下方向键不再移动，左右方向键移动（重绘换回横排页签条）
+    mobile.value = true;
+    for (const listener of [...listeners]) listener();
+    tab(node, 'overview').click();
+    tab(node, 'overview').focus();
+    tab(node, 'overview').dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }) as unknown as Event
+    );
+    expect(tab(node, 'overview').getAttribute('aria-selected')).toBe('true');
+    tab(node, 'overview').dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }) as unknown as Event
+    );
+    expect(tab(node, 'mine').getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('大屏：页签是左侧竖排菜单（aria-orientation=vertical），与搜索框同在左栏，分区内容在右侧；窄屏：单列排布、页签横排', () => {
+    const { source } = sample();
+    const node = host();
+    const listeners = new Set<() => void>();
+    const mobile = {
+      value: false,
+      subscribe: (listener: () => void) => (listeners.add(listener), () => listeners.delete(listener))
+    };
+    mountBranches(node, { source, navigate: () => undefined, mobile });
+    const columns = node.querySelector<HTMLElement>('[data-testid="branches-page"] > div:last-child')!;
+    expect(columns.className).toContain('grid');
+    expect(columns.className).toContain('md:grid-cols-[13rem_minmax(0,1fr)]');
+    const tablist = node.querySelector<HTMLElement>('[role="tablist"]')!;
+    expect(tablist.getAttribute('aria-orientation')).toBe('vertical');
+    // 页签组在 tabsHost 里，tabsHost 与搜索框同在 aside 左栏
+    const aside = tablist.parentElement!.parentElement!;
+    expect(aside.tagName).toBe('ASIDE');
+    const searchInput = node.querySelector<HTMLInputElement>('[data-testid="branches-search"]')!;
+    expect(aside.contains(searchInput)).toBe(true);
+    expect(aside.children[0]).toBe(tablist.parentElement);
+    expect(aside.children[1]!.contains(searchInput)).toBe(true);
+    // 右栏是分区内容面板，列在 aside 之后
+    expect(columns.children[0]).toBe(aside);
+    expect(columns.children[1]).toBe(node.querySelector('[role="tabpanel"]'));
+    // 窄屏：单列、页签横排（没有 aria-orientation）
+    mobile.value = true;
+    for (const listener of [...listeners]) listener();
+    expect(columns.className).toContain('flex');
+    expect(columns.className).not.toContain('grid');
+    expect(node.querySelector<HTMLElement>('[role="tablist"]')!.getAttribute('aria-orientation')).toBeNull();
   });
 
   it('搜索框按名称过滤可见的分区，大小写不敏感；没有匹配时每个分区写「没有匹配的分支」，主干对不上时不出现；清空之后恢复', () => {
