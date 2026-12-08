@@ -72,6 +72,7 @@ import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
 import { CollapsibleSidebar } from '../../shared/collapsible-sidebar';
 import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
+import { FileDragPreview } from '../../shared/file-drag-preview';
 import { FileDrop } from '../../shared/file-drop';
 import { FileThumbnail } from '../../shared/file-thumbnail';
 import { FocusTrap } from '../../shared/focus-trap';
@@ -179,6 +180,7 @@ interface RenameConflict {
   selector: 'app-finder',
   imports: [
     Icon,
+    FileDragPreview,
     ContextMenuTrigger,
     FileThumbnail,
     TrafficLights,
@@ -1296,6 +1298,15 @@ export class FinderApp implements FinderCommands {
   protected displayIcon(item: FsNode): string {
     if (item.kind === 'folder' && this.isSpringFolder(item.path)) return 'g-folder-open';
     return this.catalog.manifestAt(item.path)?.icon ?? item.icon;
+  }
+
+  protected dragPreviewItems(source: FsNode): readonly FsNode[] {
+    const selected = this.dragNodes(source);
+    return selected.length > 1 ? [source, ...selected.filter(node => node !== source)] : [source];
+  }
+
+  protected dragPreviewIcons(nodes: readonly FsNode[]): readonly string[] {
+    return nodes.slice(0, 3).map(node => this.displayIcon(node));
   }
 
   protected dragStarted(event: CdkDragStart<FsNode>, column = -1): void {

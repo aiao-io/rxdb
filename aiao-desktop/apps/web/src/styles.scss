@@ -607,8 +607,14 @@ svg {
   transition: none !important;
   cursor: var(--cur-fist);
 }
+.dicon.drag-group-source,
 .dicon.moving {
   opacity: 0;
+  pointer-events: none;
+}
+.desktop-file-drag-preview {
+  position: fixed;
+  z-index: 1000;
   pointer-events: none;
 }
 .dicon.settle {

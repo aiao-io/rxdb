@@ -290,6 +290,8 @@ export const fileManagement = {
       )
     ).toBeVisible();
     await helpers.closeAll();
+    const desktopPair = ['desktop-to-finder.txt', 'desktop-to-finder-pair.txt'];
+    await desktop.drop({ files: payload(desktopPair[1], Buffer.from(text)) });
     await desktop.locator(`[data-id="file:${targetFolder}"]`).dblclick();
     await expect(page.locator('.win.front[data-app="finder"]:not(.closing) [data-title]')).toHaveText(targetFolder);
     await expect(
@@ -297,8 +299,6 @@ export const fileManagement = {
         `.win.front[data-app="finder"]:not(.closing) [role="option"][data-name=${JSON.stringify(sourceFolder)}]`
       )
     ).toBeVisible();
-    const desktopPair = ['desktop-to-finder.txt', 'desktop-to-finder-pair.txt'];
-    await desktop.drop({ files: payload(desktopPair[1], Buffer.from(text)) });
     await desktopFileNamed(desktopPair[0]).click();
     await desktopFileNamed(desktopPair[1]).click({ modifiers: ['Meta'] });
     const finderTarget = page.locator(
@@ -1030,7 +1030,9 @@ export const fileManagement = {
     result.dragCopy = (await diskText(session, 'drag-copy.txt')) === text;
 
     await expect(item('drag-move.txt')).toBeVisible();
-    await finder().locator('[data-body]').drop({ files: payload('drag-move-pair.txt', Buffer.from(text)) });
+    await finder()
+      .locator('[data-body]')
+      .drop({ files: payload('drag-move-pair.txt', Buffer.from(text)) });
     const finderPair = ['drag-move.txt', 'drag-move-pair.txt'];
     await item(finderPair[0]).dispatchEvent('click');
     await item(finderPair[1]).dispatchEvent('click', { metaKey: true });

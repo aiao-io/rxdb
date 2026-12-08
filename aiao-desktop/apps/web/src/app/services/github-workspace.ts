@@ -19,7 +19,7 @@ import {
   type GithubRemoteOpen,
   type GithubRepositoryRecord
 } from './github-repository';
-import { bindVolumeRepository, gitfile } from './github-volume-binding';
+import { bindClonedVolumeRepository, bindVolumeRepository, gitfile } from './github-volume-binding';
 import { volumeJournal } from './github-volume-journal';
 import {
   hashBytes,
@@ -202,11 +202,22 @@ export class GithubWorkspace {
     return this.lock(id, async () => {
       const record = await this.registered(id);
       if (record.rootPath) return record.rootPath;
-      const root = [...HOME, 'Documents', 'GitHub', ...record.name.split('/')];
-      requireRoot(root);
-      await this.files.run(store =>
-        bindVolumeRepository(store, root, id, this.git, { copy: { source: 'opfs', existing: true } }, () =>
-          this.records.put({ ...record, rootPath: root })
+      const parent = [...HOME, 'Documents', 'GitHub'];
+      const preferred = [...parent, record.repo ?? record.name];
+      const legacy = [...parent, ...record.name.split('/')];
+      requireRoot(preferred);
+      requireRoot(legacy);
+      const root = await this.files.run(store =>
+        bindClonedVolumeRepository(
+          store,
+          preferred,
+          id,
+          this.git,
+          async path => {
+            await this.records.put({ ...record, rootPath: path });
+            return path;
+          },
+          legacy
         )
       );
       this.files.notifyChanges([root]);

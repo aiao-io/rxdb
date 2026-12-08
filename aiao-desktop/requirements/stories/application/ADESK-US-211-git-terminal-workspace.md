@@ -19,7 +19,7 @@ capabilities: []
 
 ## 范围边界
 
-桌面 Chrome 上，终端的本地目录指 Macintosh HD 卷内目录。菜单沿用 File → Add Local Repository，仓库操作提供 Open in Aiao Code 和 Open in Terminal。桌面 Finder 内的目录按原位置打开。用户从操作系统选取或拖入 Git 目录时，界面明确导入到浏览器工作区，保留可支持的 `.git`、分支、暂存区和工作区。尚未挂载到卷内的克隆仓库第一次在终端打开时写入 `~/Documents/GitHub/`，仓库标识与历史不变，不覆盖同名目标。远端沿用 US-209 的 GitHub HTTPS 与 OAuth / PAT 范围。用户可在离线时配置 `origin`。系统选取的目录导入到 `~/Documents/GitHub/<目录名>`，后续编辑保存在桌面卷内。远端同步从已提交的工作树创建 GitHub API 提交，远端 SHA 由 GitHub 生成。
+桌面 Chrome 上，终端的本地目录指 Macintosh HD 卷内目录。菜单沿用 File → Add Local Repository，仓库操作提供 Open in Aiao Code、Open in Terminal 和 Show in Finder。桌面 Finder 内的目录按原位置打开。用户从操作系统选取或拖入 Git 目录时，界面明确导入到浏览器工作区，保留可支持的 `.git`、分支、暂存区和工作区。新克隆的工作树直接出现在网页访达的 `~/Documents/GitHub/<仓库名>`。尚未关联卷内目录的旧克隆可通过 Show in Finder 或 Open in Terminal 关联，已有卷内目录沿用原路径。仓库标识与历史保留，遇到同名目录时为新工作树分配带序号的名称。远端沿用 US-209 的 GitHub HTTPS 与 OAuth / PAT 范围。用户可在离线时配置 `origin`。系统选取的目录导入到 `~/Documents/GitHub/<目录名>`，后续编辑保存在桌面卷内。远端同步从已提交的工作树创建 GitHub API 提交，远端 SHA 由 GitHub 生成。
 
 `code .` 面向桌面用户主目录内的文件夹。Git 根复用原仓库；普通目录和 Git 子目录按指定路径原位编辑，不自动初始化仓库。`open -a "Aiao Code" .` 也绑定指定目录。打开失败时不会换成最近项目。
 

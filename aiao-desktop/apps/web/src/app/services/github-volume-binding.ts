@@ -1,5 +1,5 @@
 import type { DiskPath } from '../disk/disk-path';
-import { samePath, toVmPath } from '../disk/disk-path';
+import { parentOf, samePath, toVmPath, uniqueName } from '../disk/disk-path';
 import type { DiskStore } from '../disk/disk-store';
 import { archiveOfDirectory, diskDirectory } from './git/git-directory';
 import { GIT_WORKBENCH_ROOT, assertProjectId } from './git/git-paths';
@@ -123,4 +123,25 @@ export async function bindVolumeRepository<T>(
   const result = await register(snapshot);
   await dir.removeEntry(JOURNAL);
   return result;
+}
+
+/** 首次把克隆仓库关联到访达目录，同名时分配独立目录，中断后复用原目标。 */
+export async function bindClonedVolumeRepository<T>(
+  store: DiskStore,
+  root: DiskPath,
+  id: string,
+  git: Pick<GithubGitBackend, 'open' | 'create' | 'importArchive'>,
+  register: (path: DiskPath) => Promise<T>,
+  legacyRoot: DiskPath = root
+) {
+  const parent = parentOf(root);
+  const pending = await readBinding(await projectFolder(id));
+  if (pending && !samePath(parentOf(pending.root), parent) && !samePath(pending.root, legacyRoot))
+    throw new Error('仓库目录绑定日志损坏');
+  await store.mkdir(parent);
+  const name = uniqueName((await store.list(parent)).map(entry => entry.name), root.at(-1)!);
+  const destination = pending?.root ?? [...parent, name];
+  return bindVolumeRepository(store, destination, id, git, { copy: { source: 'opfs', existing: true } }, () =>
+    register(destination)
+  );
 }

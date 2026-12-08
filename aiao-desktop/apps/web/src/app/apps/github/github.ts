@@ -634,10 +634,15 @@ export class GithubApp {
     });
   }
 
-  protected showRepositoryInFinder(): void {
-    if (!this.activeRecord()) return;
-    const root = this.activeRecord()?.rootPath;
-    this.wm.open('finder', root ? { path: finderPathOf(root), force: true } : {});
+  protected async showRepositoryInFinder(): Promise<void> {
+    const record = this.activeRecord();
+    if (!record) return;
+    await this.run(async () => {
+      const root = await this.backend.workingDirectory(record.projectId);
+      if (this.destroyRef.destroyed) return;
+      this.activeRecord.set(this.store.find(record.projectId) ?? record);
+      this.wm.open('finder', { path: finderPathOf(root), force: true });
+    });
   }
 
   protected setRemoteDraft(url: string | null): void {
@@ -1321,6 +1326,8 @@ export class GithubApp {
       const record = { ...remote.record, localHead, lastFetchedAt: remote.record.updatedAt };
       await this.store.put(record);
       this.activeRecord.set(record);
+      const rootPath = await this.backend.workingDirectory(record.projectId);
+      this.activeRecord.set({ ...record, rootPath });
       this.showCleanFiles.set(false);
       this.repoValue.set(`${remote.record.owner}/${remote.record.repo}`);
       this.branchValue.set(remote.record.branch);
@@ -1966,6 +1973,7 @@ export class GithubApp {
       openRepositorySettings: () => void this.openRepositorySettings(),
       openInEditor: () => this.openRepositoryInEditor(),
       openInTerminal: () => void this.openRepositoryInTerminal(),
+      showInFinder: () => void this.showRepositoryInFinder(),
       openBranchMenu: () => this.openBranchMenu(),
       focusChangesFilter: () => this.focusChangesFilter(),
       setTab: tab => this.setTab(tab),

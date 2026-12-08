@@ -140,6 +140,7 @@ const githubTarget = (
     }),
     openInEditor: vi.fn(),
     openInTerminal: vi.fn(),
+    showInFinder: vi.fn(),
     openLocalRepository: vi.fn((): void => undefined),
     openSettings: vi.fn(),
     openRepositorySettings: vi.fn(),
@@ -505,6 +506,7 @@ describe('DesktopMenus GitHub Desktop 菜单', () => {
     click(sectionOf(sections, 'View'), 'show-repository-list');
     click(sectionOf(sections, 'View'), 'show-branches-list');
     click(sectionOf(sections, 'Repository'), 'open-in-terminal');
+    click(sectionOf(sections, 'Repository'), 'show-in-finder');
     click(sectionOf(sections, 'Repository'), 'fetch');
     click(sectionOf(sections, 'Repository'), 'pull');
     click(sectionOf(sections, 'Repository'), 'view-repository-on-github');
@@ -519,6 +521,7 @@ describe('DesktopMenus GitHub Desktop 菜单', () => {
     expect(target.focusChangesFilter).toHaveBeenCalledTimes(2);
     expect(target.openBranchMenu).toHaveBeenCalledTimes(2);
     expect(target.openInTerminal).toHaveBeenCalledOnce();
+    expect(target.showInFinder).toHaveBeenCalledOnce();
     expect(target.fetch).toHaveBeenCalledTimes(1);
     expect(target.pull).toHaveBeenCalledTimes(1);
     expect(target.openExternal).toHaveBeenCalledWith('repository');
@@ -543,6 +546,7 @@ describe('DesktopMenus GitHub Desktop 菜单', () => {
       ['View', 'show-changes-filter'],
       ['View', 'show-branches-list'],
       ['Repository', 'open-in-terminal'],
+      ['Repository', 'show-in-finder'],
       ['Repository', 'push'],
       ['Repository', 'pull'],
       ['Repository', 'fetch'],

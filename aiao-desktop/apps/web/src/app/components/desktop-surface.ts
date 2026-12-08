@@ -51,6 +51,7 @@ import { Toast } from '../services/toast';
 import { WindowManager } from '../services/window-manager';
 import { ContextMenuTrigger } from '../shared/context-menu-trigger';
 import { diskKindLabel } from '../shared/disk-kind-label';
+import { FileDragPreview } from '../shared/file-drag-preview';
 import { FileDrop } from '../shared/file-drop';
 import { FileThumbnail } from '../shared/file-thumbnail';
 import { tabbablesIn } from '../shared/focus-trap';
@@ -98,6 +99,7 @@ interface WidgetRect {
     WeatherWidget,
     StocksWidget,
     FileDrop,
+    FileDragPreview,
     FileOperationDialog,
     WidgetGallery
   ],
@@ -151,7 +153,11 @@ export class DesktopSurface {
   protected readonly renameBox = signal<{ readonly left: number; readonly top: number; readonly width: number } | null>(
     null
   );
-  protected readonly dragging = signal<{ readonly id: string; readonly at: Point } | null>(null);
+  protected readonly dragging = signal<{
+    readonly id: string;
+    readonly at: Point;
+    readonly preview: { readonly at: Point; readonly icons: readonly string[]; readonly count: number } | null;
+  } | null>(null);
   protected readonly settling = signal<string | null>(null);
   protected readonly movingToDirectory = signal<ReadonlySet<string>>(new Set());
   protected readonly folderHover = signal<string | null>(null);
@@ -243,6 +249,14 @@ export class DesktopSurface {
     const origin = this.position(item);
     const sx = event.clientX;
     const sy = event.clientY;
+    const files = this.movableItems(selected);
+    const preview =
+      item.node?.path && files.length > 1 ?
+        {
+          count: files.length,
+          icons: [item, ...files.filter(file => file.id !== item.id)].slice(0, 3).map(file => file.icon)
+        }
+      : null;
     let moved = false;
     node.setPointerCapture(event.pointerId);
     const move = (ev: PointerEvent): void => {
@@ -259,7 +273,8 @@ export class DesktopSurface {
       this.updateFolderHover(ev.clientX, ev.clientY, item.id);
       this.dragging.set({
         id: item.id,
-        at: { left: origin.left + dx, top: clamp(origin.top + dy, 22, innerHeight - 120) }
+        at: { left: origin.left + dx, top: clamp(origin.top + dy, 22, innerHeight - 120) },
+        preview: preview && { ...preview, at: { left: ev.clientX + 8, top: ev.clientY + 8 } }
       });
     };
     const clearListeners = (): void => {
@@ -273,7 +288,6 @@ export class DesktopSurface {
       clearListeners();
       const drop = this.dragging();
       const folderId = this.folderHover();
-      const finderDirectory = this.finderDropDirectory(release.clientX, release.clientY);
       const trash = this.dock.trashDropActive();
       this.clearDropTargets();
       if (!moved || !drop) {
@@ -290,7 +304,8 @@ export class DesktopSurface {
         return;
       }
       const folder = this.desktop.items().find(other => other.id === folderId);
-      const directory = folder?.node?.kind === 'folder' && folder.node.path ? folder.node.path : finderDirectory;
+      const windowDrop = this.windowDropTarget(release.clientX, release.clientY);
+      const directory = windowDrop ? windowDrop.directory : folder?.node?.path;
       if (directory) {
         /* macOS：⌥ 是复制；⌘ 与无修饰符一样是移动（⌘+拖=强制移动）。 */
         const copy = release.altKey;
@@ -319,6 +334,7 @@ export class DesktopSurface {
         return;
       }
       this.dragging.set(null);
+      if (windowDrop) return;
       /* 落到空白：多选时按与抓取图标的相对偏移整组移动，只有抓取图标一个时保持原吸附行为。 */
       const movedItems = this.movableItems(selected);
       const grabbed = movedItems.find(entry => entry.id === item.id);
@@ -1098,12 +1114,15 @@ export class DesktopSurface {
     return { ids: [...this.selected()], toggleOnClick: false, collapseOnClick: false };
   }
 
-  private finderDropDirectory(x: number, y: number): DiskPath | null {
-    const encoded = this.document
-      .elementsFromPoint(x, y)
-      .map(element => element.closest<HTMLElement>('[data-drop-directory]')?.dataset['dropDirectory'])
-      .find(Boolean);
-    return encoded ? encoded.split('/') : null;
+  private windowDropTarget(x: number, y: number): { readonly directory: DiskPath | null } | null {
+    const hits = this.document.elementsFromPoint(x, y);
+    const win = hits.map(element => element.closest('.win:not(.closing)')).find(Boolean);
+    if (!win) return null;
+    const target = hits
+      .map(element => element.closest<HTMLElement>('[data-drop-directory]'))
+      .find(element => element?.closest('.win') === win);
+    const encoded = target?.dataset['dropDirectory'];
+    return { directory: encoded ? encoded.split('/') : null };
   }
 
   private updateFolderHover(x: number, y: number, sourceId: string): void {
@@ -1116,6 +1135,10 @@ export class DesktopSurface {
       return;
     }
     this.dock.setTrashDropActive(false);
+    if (this.windowDropTarget(x, y)) {
+      this.clearFolderHover();
+      return;
+    }
     const folder = this.document
       .elementsFromPoint(x, y)
       .map(element => element.closest<HTMLElement>('.dicon[data-id]')?.dataset['id'])

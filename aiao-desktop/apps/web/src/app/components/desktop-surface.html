@@ -1,3 +1,8 @@
+@if (dragging()?.preview; as preview) {
+  <div class="desktop-file-drag-preview" [style.left.px]="preview.at.left" [style.top.px]="preview.at.top">
+    <app-file-drag-preview [count]="preview.count" [icons]="preview.icons" />
+  </div>
+}
 <!-- 删除图标后，临时接住焦点，让桌面收到撤销快捷键。 -->
 <div
   id="desktop"
@@ -100,6 +105,7 @@
         class="dicon"
         [appFileDrop]="item.node?.kind === 'folder' ? item.node.path : undefined"
         [attr.data-id]="item.id"
+        [class.drag-group-source]="dragging()?.id === item.id && dragging()?.preview"
         [class.drag]="dragging()?.id === item.id"
         [class.drop-target]="folderHover() === item.id"
         [class.moving]="moving"

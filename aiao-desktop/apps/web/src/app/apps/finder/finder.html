@@ -1,3 +1,11 @@
+<ng-template #fileDragPreview let-source>
+  @let nodes = dragPreviewItems(source);
+  @if (nodes.length > 1) {
+    <app-file-drag-preview [count]="nodes.length" [icons]="dragPreviewIcons(nodes)" />
+  } @else {
+    <span class="finder-file-drag-preview">{{ displayName(source) }}</span>
+  }
+</ng-template>
 <div
   class="wb finder-layout"
   #layout
@@ -327,7 +335,7 @@
                   {{ displayName(item) }}
                 </div>
                 <ng-template cdkDragPreview>
-                  <span class="finder-file-drag-preview">{{ displayName(item) }}</span>
+                  <ng-container [ngTemplateOutlet]="fileDragPreview" [ngTemplateOutletContext]="{ $implicit: item }" />
                 </ng-template>
               </div>
             }
@@ -493,7 +501,10 @@
                     }}
                   </div>
                   <ng-template cdkDragPreview>
-                    <span class="finder-file-drag-preview">{{ displayName(item) }}</span>
+                    <ng-container
+                      [ngTemplateOutlet]="fileDragPreview"
+                      [ngTemplateOutletContext]="{ $implicit: item }"
+                    />
                   </ng-template>
                 </div>
               </cdk-virtual-scroll-viewport>
@@ -576,7 +587,10 @@
                       <svg class="ch" appIcon="g-chev-r"></svg>
                     }
                     <ng-template cdkDragPreview>
-                      <span class="finder-file-drag-preview">{{ displayName(item) }}</span>
+                      <ng-container
+                        [ngTemplateOutlet]="fileDragPreview"
+                        [ngTemplateOutletContext]="{ $implicit: item }"
+                      />
                     </ng-template>
                   </div>
                   @if (!(column.items?.length ?? 0)) {

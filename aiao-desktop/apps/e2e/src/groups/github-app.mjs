@@ -1172,6 +1172,15 @@ export const githubApp = {
     await remoteGithub.locator('[data-github-open-remote]').click();
     await expect(remoteGithub.locator('[data-github-repository-name]')).toHaveText(`${PUBLIC_OWNER}/${PUBLIC_REPO}`);
     await expect(remoteGithub.getByRole('button', { name: 'Open in Aiao Code', exact: true })).toBeEnabled();
+    await page.getByRole('menuitem', { name: 'Repository', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Show in Finder', exact: true }).click();
+    const cloneFinder = page.locator('.win[data-app="finder"]:not(.closing)').filter({
+      has: page.locator('[data-name="README.md"]')
+    });
+    await expect(cloneFinder.locator('[data-path] .fx-crumb').last()).toHaveText(PUBLIC_REPO);
+    await expect(cloneFinder.locator('[data-path] .fx-crumb').filter({ hasText: /^GitHub$/u })).toHaveCount(1);
+    await cloneFinder.getByRole('button', { name: 'Close', exact: true }).click();
+    await launch('GitHub Desktop');
     await showRepositoryFiles(remoteGithub);
     await expect(remoteGithub.locator('[data-file-path="src/main.ts"]')).toHaveCount(1);
     result.publicRepositoryOpens = true;
@@ -1419,7 +1428,7 @@ export const githubApp = {
     await page.getByRole('menuitem', { name: 'Open in Terminal', exact: true }).click();
     await expect(win('terminal')).toHaveCount(1);
     const outputOf = terminalOutput(session);
-    expect(await session.helpers.runInShell('pwd', /\/Documents\/GitHub\/octo\/public/)).toBe(true);
+    expect(await session.helpers.runInShell('pwd', /\/Documents\/GitHub\/public/)).toBe(true);
     const remotes = await outputOf('git remote -v');
     expect(remotes).toContain('origin');
     expect(remotes).toContain('https://github.com/octo/public.git');

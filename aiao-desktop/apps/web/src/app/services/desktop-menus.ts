@@ -67,6 +67,7 @@ export interface GithubCommands {
   openRepositorySettings(): void;
   openInEditor(): void;
   openInTerminal(): void;
+  showInFinder(): void;
   openBranchMenu(): void;
   focusChangesFilter(): void;
   setTab(tab: GithubTab): void;
@@ -430,6 +431,13 @@ export class DesktopMenus {
             key: '⌃`',
             disabled: disabled(),
             run: () => target.openInTerminal()
+          },
+          {
+            id: 'show-in-finder',
+            label: t('apps.github.showInFinder'),
+            key: '⇧⌘F',
+            disabled: disabled(),
+            run: () => target.showInFinder()
           },
           {
             id: 'push',

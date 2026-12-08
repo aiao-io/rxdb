@@ -13,8 +13,6 @@
     <link href="manifest.webmanifest" rel="manifest" />
     <link href="icons/apple-touch-icon.png" rel="apple-touch-icon" />
     <link href="favicon.webp" rel="icon" sizes="48x48" type="image/webp" />
-    <!-- 连库 WASM 与入口脚本并行下载；prepareBrowserSqliteOptions 的同源 fetch 会命中这次预载。 -->
-    <link href="sqlite-wasm/wa-sqlite.wasm" rel="preload" as="fetch" crossorigin />
     <style id="boot-splash-style">
       /* 第一帧用内联标志覆盖视口，登录壳接管后摘掉。 */
       html,

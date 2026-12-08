@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryDiskStore } from '../disk/memory-disk-store';
 import type { GitSnapshot } from './git/git-protocol';
-import { bindVolumeRepository, gitfile } from './github-volume-binding';
+import { bindClonedVolumeRepository, bindVolumeRepository, gitfile } from './github-volume-binding';
 
 const root = ['Users', 'dev', 'Documents', 'GitHub', 'sample'];
 const id = 'local-sample';
@@ -73,6 +73,19 @@ describe('卷内仓库的发布与重试', () => {
     await store.write([...root, 'a'], bytes('local edit'));
     await expect(mount()).rejects.toThrow('目标目录已存在');
     expect(await store.read([...root, 'a'])).toEqual(bytes('local edit'));
+  });
+
+  it('克隆仓库发布到默认目录，与现有同名文件夹冲突时保留两份', async () => {
+    metadata.set('state.json', '1');
+    await store.write([...root, 'a'], bytes('existing work'));
+    const mount = () => bindClonedVolumeRepository(store, root, id, git, async path => path);
+    const destination = [...root.slice(0, -1), 'sample 2'];
+    vi.spyOn(store, 'move').mockRejectedValueOnce(new Error('interrupted'));
+    await expect(mount()).rejects.toThrow('interrupted');
+    await expect(mount()).resolves.toEqual(destination);
+    expect(await store.read([...root, 'a'])).toEqual(bytes('existing work'));
+    expect(await store.read([...destination, 'a'])).toEqual(bytes('original'));
+    expect(await store.read([...destination, '.git'])).toEqual(bytes(gitfile(id)));
   });
 
   it('坏归档后可以在原位置重试，普通目录给出初始化提示', async () => {
