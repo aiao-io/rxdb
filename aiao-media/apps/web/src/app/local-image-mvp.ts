@@ -603,6 +603,7 @@ export class LocalImageMvp implements OnInit, OnDestroy {
   readonly authMessage = signal('');
   readonly authEmail = signal('');
   readonly authPassword = signal('');
+  readonly authPasswordVisible = signal(false);
   readonly authMode = signal<SupabaseAuthMode>('sign-in');
   readonly authUser = signal<SupabaseAuthUser | null>(null);
   readonly inFlight = computed(
@@ -933,12 +934,12 @@ export class LocalImageMvp implements OnInit, OnDestroy {
   closeAuth() {
     this.cancelImageSyncSelection();
     this.authOpen.set(false);
-    this.authPassword.set('');
+    this.clearAuthPassword();
   }
   toggleAuthMode() {
     if (this.authBusy()) return;
     this.authMode.update(mode => (mode === 'sign-in' ? 'sign-up' : 'sign-in'));
-    this.authPassword.set('');
+    this.clearAuthPassword();
     this.authMessage.set('');
   }
   async submitAuth() {
@@ -948,7 +949,7 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     const email = this.authEmail().trim();
     const password = this.authPassword();
     // Remove the password from component state before waiting on the network.
-    this.authPassword.set('');
+    this.clearAuthPassword();
     try {
       if (this.authMode() === 'sign-in') await this.auth.signIn(email, password);
       else await this.auth.signUp(email, password);
@@ -962,7 +963,7 @@ export class LocalImageMvp implements OnInit, OnDestroy {
   async signOut() {
     if (!this.auth || this.authBusy()) return;
     this.authBusy.set(true);
-    this.authPassword.set('');
+    this.clearAuthPassword();
     try {
       await this.auth.signOut();
       if (!this.disposed) {
@@ -2255,6 +2256,10 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     } catch (error) {
       this.mediaLibraryError.set(error instanceof Error ? error.message : '媒体删除失败，本机文件保留。');
     }
+  }
+  private clearAuthPassword() {
+    this.authPassword.set('');
+    this.authPasswordVisible.set(false);
   }
   private transitionTemplate(template: PromptTemplate | null, trigger: HTMLElement | null) {
     const detailImage = () => document.querySelector<HTMLImageElement>('.template-panel .media-stage img');

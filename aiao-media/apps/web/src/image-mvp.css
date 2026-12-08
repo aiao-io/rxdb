@@ -2451,6 +2451,22 @@ footer {
 .feedback-body textarea {
   resize: vertical;
 }
+.auth-password-field {
+  position: relative;
+}
+#auth-password {
+  padding-inline-end: 48px;
+}
+.auth-password-field button {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-end: 1px;
+  width: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--ink-2);
+}
 .auth-panel .checkbox-label {
   margin-top: 14px;
   font-size: 13px;

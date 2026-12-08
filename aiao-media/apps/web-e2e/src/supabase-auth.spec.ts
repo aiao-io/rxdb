@@ -95,6 +95,33 @@ test.beforeEach(async ({ context }) => {
   );
 });
 
+test('账号密码可显示和隐藏，切换表单或重开弹窗时恢复隐藏', async ({ page, context }) => {
+  await configure(context);
+  await page.goto('/');
+  const open = page.getByRole('button', { name: '登录账号', exact: true });
+  await open.click();
+  const dialog = page.getByRole('dialog', { name: '我的账号' });
+  const password = dialog.getByLabel('密码', { exact: true });
+  const show = dialog.getByRole('button', { name: '显示密码', exact: true });
+  const hide = dialog.getByRole('button', { name: '隐藏密码', exact: true });
+  await expect(password).toHaveAttribute('type', 'password');
+  await password.fill('fixture-password');
+  await show.click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await expect(password).toHaveValue('fixture-password');
+  await hide.press('Enter');
+  await expect(password).toHaveAttribute('type', 'password');
+  await expect(password).toHaveValue('fixture-password');
+  await show.click();
+  await dialog.getByRole('button', { name: '还没有账号？注册' }).click();
+  await expect(password).toHaveAttribute('type', 'password');
+  await expect(password).toHaveValue('');
+  await show.click();
+  await dialog.getByRole('button', { name: '关闭账号窗口' }).click();
+  await open.click();
+  await expect(password).toHaveAttribute('type', 'password');
+});
+
 test('平台注册后可开启同步，无需配置自己的项目或管理授权', async ({ page, context }) => {
   await configure(context);
   const { calls, state } = await authFixture(context);

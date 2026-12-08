@@ -1967,16 +1967,31 @@
           type="email"
         />
         <label for="auth-password">密码</label>
-        <input
-          id="auth-password"
-          [attr.autocomplete]="authMode() === 'sign-up' ? 'new-password' : 'current-password'"
-          [minlength]="authMode() === 'sign-up' ? 6 : 1"
-          [ngModel]="authPassword()"
-          (ngModelChange)="authPassword.set($event)"
-          name="authPassword"
-          required
-          type="password"
-        />
+        <div class="auth-password-field">
+          <input
+            id="auth-password"
+            [attr.autocomplete]="authMode() === 'sign-up' ? 'new-password' : 'current-password'"
+            [minlength]="authMode() === 'sign-up' ? 6 : 1"
+            [ngModel]="authPassword()"
+            (ngModelChange)="authPassword.set($event)"
+            [type]="authPasswordVisible() ? 'text' : 'password'"
+            name="authPassword"
+            required
+          />
+          <button
+            type="button"
+            [attr.aria-label]="authPasswordVisible() ? '隐藏密码' : '显示密码'"
+            (click)="authPasswordVisible.set(!authPasswordVisible())"
+          >
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+              @if (authPasswordVisible()) {
+                <path d="m3 3 18 18" />
+              }
+            </svg>
+          </button>
+        </div>
         @if (authMessage() && authStatus() !== 'unverified') {
           <p class="notice auth-error" role="status">{{ authMessage() }}</p>
         }
