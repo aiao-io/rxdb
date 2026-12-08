@@ -26,12 +26,12 @@ export function createHostTickets(now = Date.now) {
       if (ticket.expiresAt <= expired || ticket.lease.aborted) tickets.delete(token);
   };
   return {
-    mint(lease, origin) {
+    mint(lease, origin, context) {
       const allowed = originOf(origin);
       if (!allowed || lease.aborted) return null;
       sweep();
       const token = randomBytes(32).toString('base64url');
-      const record = { origin: allowed, expiresAt: now() + HOST_TICKET_TTL_MS, lease };
+      const record = { origin: allowed, expiresAt: now() + HOST_TICKET_TTL_MS, lease, context };
       tickets.set(token, record);
       return { token, expiresAt: record.expiresAt };
     },
@@ -39,7 +39,9 @@ export function createHostTickets(now = Date.now) {
       sweep();
       const ticket = tickets.get(token);
       tickets.delete(token);
-      return ticket ? { origin: ticket.origin, lease: ticket.lease } : null;
+      return ticket ?
+          { origin: ticket.origin, lease: ticket.lease, ...(ticket.context && { context: ticket.context }) }
+        : null;
     },
     /** 网关关闭或配对撤销时清空，宿主页旧连接随租约一起失效。 */
     clear() {

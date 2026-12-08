@@ -272,6 +272,7 @@ export function turnChannel({ cwd, env, worktree, readRepository, capture, mintH
 
   return {
     command,
+    canSwitch: () => !active && !syncingWorktree,
     cancel: () => {
       worktreeReads.abort(disconnected);
       active?.controller.abort(disconnected);

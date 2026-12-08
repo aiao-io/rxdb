@@ -44,6 +44,41 @@
       [title]="sessionTitle() || i18n.t('apps.coding.newSession')"
     />
     <div class="chrome-actions">
+      @if (chat.projectSelection()) {
+        <div class="gateway-project-picker">
+          <select
+            #gatewayProject
+            [attr.aria-label]="i18n.t('apps.coding.gatewayProject')"
+            [disabled]="!chat.canSwitchSession() || chat.projectStatus() === 'loading'"
+            (change)="chat.selectProject(gatewayProject.value); gatewayProject.value = chat.projectId() ?? ''"
+          >
+            <option [selected]="!chat.projectId()" disabled value="">{{ i18n.t('apps.coding.gatewayProject') }}</option>
+            @for (project of chat.projects(); track project.id) {
+              <option [selected]="project.id === chat.projectId()" [value]="project.id">{{ project.name }}</option>
+            }
+          </select>
+          <button
+            class="icon-button"
+            [attr.aria-label]="i18n.t('apps.coding.gatewayProjectsRefresh')"
+            [title]="i18n.t('apps.coding.gatewayProjectsRefresh')"
+            (click)="chat.refreshProjects()"
+            type="button"
+          >
+            ↻
+          </button>
+          @if (chat.projectStatus() === 'unavailable' || (!chat.projectStatus() && !chat.projects().length)) {
+            <span class="project-status" role="status">
+              {{
+                i18n.t(
+                  chat.projectStatus() === 'unavailable' ?
+                    'apps.coding.gatewayProjectUnavailable'
+                  : 'apps.coding.gatewayProjectsEmpty'
+                )
+              }}
+            </span>
+          }
+        </div>
+      }
       @if (chat.ready()) {
         <label class="transcript-select icon-button" [title]="i18n.t('apps.coding.transcriptView')">
           <svg appIcon="g-slider-h"></svg>

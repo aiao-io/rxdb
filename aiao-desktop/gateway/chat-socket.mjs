@@ -19,6 +19,15 @@ const HOST_FRAMES = ['overlay_pull', 'overlay_read', 'overlay_ack'];
 export const OVERLAY_HOST_SEND_CHANNEL = 'aiao.desktop.gateway.overlay-host-change-sent';
 const hostChangeSent = diagnosticChannel(OVERLAY_HOST_SEND_CHANNEL);
 
+function codingCapabilities(config) {
+  return {
+    ...(config.capture && { overlaySync: true }),
+    ...(config.worktree?.sync && { worktreeSync: true }),
+    ...(config.worktree && { taskWorktree: true, worktreeReview: true, worktreeFiles: true }),
+    ...(config.readRepository && { repositoryInspection: true })
+  };
+}
+
 /**
  * 接受一次认证帧；失去配对、关闭窗口或撤销后，挂起的问题与模型请求一起终止。
  * 宿主页连接走独立的 `auth_host` 票据：只被允许 overlay 帧，不占用桌面单写者席位，也不受回合生命周期影响。
@@ -29,6 +38,10 @@ function connect(socket, authorize, config, writer, terminal) {
   let listener;
   let host;
   let hostLease;
+  let context = config.projects ? undefined : config;
+  let projectId;
+  let selecting = false;
+  let listing;
   let codingLifetime = new AbortController();
   function send(event) {
     if (socket.readyState !== WebSocket.OPEN || lease?.aborted || hostLease?.aborted) return;
@@ -44,12 +57,13 @@ function connect(socket, authorize, config, writer, terminal) {
     socket.send(payload);
     if (at !== undefined) hostChangeSent.publish({ at, rows: event.rows });
   }
-  function createChannel() {
+  function createChannel(scope) {
     const lifetime = codingLifetime.signal;
     const next = turnChannel(
       {
-        ...config,
-        mintHostTicket: origin => config.hostTickets?.mint(AbortSignal.any([lease, lifetime]), origin)
+        ...scope,
+        mintHostTicket: origin =>
+          config.hostTickets?.mint(AbortSignal.any([lease, lifetime]), origin, config.projects ? scope : undefined)
       },
       event => {
         if (channel === next) send(event);
@@ -57,22 +71,50 @@ function connect(socket, authorize, config, writer, terminal) {
     );
     return next;
   }
-  let channel = config.codingDisabled ? undefined : createChannel();
+  let channel = !config.codingDisabled && context ? createChannel(context) : undefined;
   const retiring = new Set();
   const cancel = recover => Promise.all([channel?.cancel(), shell?.disconnect(recover), ...retiring]);
-  function detachCoding() {
+  function swapCoding(next) {
     const previous = channel;
-    if (!previous) return;
     codingLifetime.abort();
     codingLifetime = new AbortController();
-    channel = createChannel();
-    const done = previous.cancel();
+    context = next;
+    channel = next ? createChannel(next) : undefined;
+    const done = previous?.cancel();
     if (!done) return;
     retiring.add(done);
     void done.then(
       () => retiring.delete(done),
       () => retiring.delete(done)
     );
+  }
+  function listProjects() {
+    listing ??= config.projects
+      .list()
+      .then(
+        rows => send({ kind: 'projects', rows }),
+        () => send({ kind: 'projects', error: 'unavailable' })
+      )
+      .finally(() => {
+        listing = undefined;
+      });
+  }
+  async function selectProject({ id, requestId }) {
+    const reply = result => send({ kind: 'project_selected', requestId, ...result });
+    if (selecting || retiring.size || (channel && !channel.canSwitch())) return reply({ error: 'busy' });
+    const lifetime = codingLifetime.signal;
+    selecting = true;
+    try {
+      const next = await config.projects.open(id);
+      if (lifetime.aborted || lease.aborted) return;
+      if (context !== next) swapCoding(next);
+      projectId = id;
+      reply({ id, ...codingCapabilities(next) });
+    } catch {
+      reply({ error: 'unavailable' });
+    } finally {
+      selecting = false;
+    }
   }
   function stop(code = 1008) {
     codingLifetime.abort();
@@ -86,12 +128,13 @@ function connect(socket, authorize, config, writer, terminal) {
   const timeout = setTimeout(stop, 5000).unref();
   async function acceptHost(token) {
     const granted = config.authorizeHost?.(token);
-    if (!granted || config.capture === undefined || config.readRepository === undefined) return socket.close(1008);
-    host = overlayChannel(config.capture, send);
+    const scope = granted?.context ?? config;
+    if (!granted || scope.capture === undefined || scope.readRepository === undefined) return socket.close(1008);
+    host = overlayChannel(scope.capture, send);
     hostLease = granted.lease;
     listener = addAbortListener(hostLease, stopHost);
     try {
-      const identity = await config.readRepository();
+      const identity = await scope.readRepository();
       send({ kind: 'ready', overlayHost: true, workbenchOrigin: granted.origin, repository: identity ?? null });
     } catch {
       stopHost();
@@ -112,9 +155,15 @@ function connect(socket, authorize, config, writer, terminal) {
     }
     if (lease) {
       if (shell.command(frame)) return;
-      if (!channel) return send({ kind: 'error', reason: 'coding_disabled' });
-      if (frame.kind === 'coding_detach') return detachCoding();
-      if (retiring.size) return send({ kind: 'error', reason: 'turn_active' });
+      if (frame.kind === 'coding_detach') {
+        projectId = undefined;
+        return swapCoding(config.projects || config.codingDisabled ? undefined : config);
+      }
+      if (config.projects && frame.kind === 'projects') return listProjects();
+      if (config.projects && frame.kind === 'project_select') return void selectProject(frame);
+      if (selecting || retiring.size) return send({ kind: 'error', reason: 'turn_active' });
+      if (!channel) return send({ kind: 'error', reason: config.projects ? 'project_required' : 'coding_disabled' });
+      if (config.projects && frame.project !== projectId) return send({ kind: 'error', reason: 'project_required' });
       channel.command(frame);
       return;
     }
@@ -132,10 +181,8 @@ function connect(socket, authorize, config, writer, terminal) {
       JSON.stringify({
         kind: 'ready',
         ...(!config.codingDisabled && { sessionRename: true, sessionSearch: true, sessionHistoryTail: true }),
-        ...(config.capture && { overlaySync: true }),
-        ...(config.worktree?.sync && { worktreeSync: true }),
-        ...(config.worktree && { taskWorktree: true, worktreeReview: true, worktreeFiles: true }),
-        ...(config.readRepository && { repositoryInspection: true }),
+        ...codingCapabilities(config),
+        ...(config.projects && { projectSelection: true }),
         ...(config.historyRetained && { historyRetained: true }),
         ...(config.shellRuntime && { isolatedShell: true }),
         ...(config.codingDisabled && { codingDisabled: true })

@@ -5,7 +5,7 @@ status: In Progress
 priority: High
 epic: ADESK-EPIC-006
 created: 2026-12-01
-updated: 2026-12-03
+updated: 2026-12-08
 tags: [application, remote, claude, coding, agent, gateway]
 dependsOn: [ADESK-US-201, ADESK-US-202, ADESK-US-206]
 capabilities: []
@@ -34,6 +34,7 @@ capabilities: []
 - **网关强制边界**：网关在引擎询问之外有独立第二道闸——目录白名单与敏感路径黑名单（`.ssh`、`.aws`、凭据文件等）在网关侧直接拒绝，不依赖引擎的权限模式（`bypassPermissions` 会绕过引擎询问，不可作为远程暴露场景的防线）。
 - **会话管理**：历史会话列表与内容回放；恢复（resume）继续既有会话；执行中可取消。
 - **agent 网关**：驱动 Claude Code 的 Node 进程（Agent SDK 驱动 + WebSocket 通道 + 会话索引），随本故事交付为可部署产物；阶段 A 先在本机跑通端到端。
+- **独立安装**：`aiao-desktop/apps/gateway` 提供 Node CLI 安装包，无交互终端也能运行。操作者用独立凭据登录回环管理页，查看状态、保存桌面来源与目录、签发和撤销配对码。配置在重启后加载，模型凭据由服务环境或本机私有文件提供。配置多项目根目录后，可以在 cladue 选择仓库，每个项目的工作树、会话历史和草稿独立。详见[验收清单](../../plans/gateway-cli-tasks.md)。
 - **断线恢复**：连接中断后重连、状态追赶、消息不丢；不可恢复时状态明确。
 
 ### Out of Scope

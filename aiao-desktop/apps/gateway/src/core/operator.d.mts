@@ -1,0 +1,24 @@
+import type { TlsOptions } from './tls-listener.mjs';
+
+export interface Gateway {
+  url: string;
+  issue(): string;
+  revoke(): void;
+  close(): Promise<void>;
+}
+
+export function modelBase(value: string | undefined): string | undefined;
+export function operatorGateway(
+  origin: string,
+  apiKey: string | undefined,
+  options: {
+    authToken?: string;
+    baseUrl?: string;
+    historyRoot?: string;
+    codingRoot?: string;
+    projectsRoot?: string;
+    overlayRoot?: string;
+    loopbackPort: number;
+    tls?: TlsOptions;
+  }
+): Promise<Gateway>;

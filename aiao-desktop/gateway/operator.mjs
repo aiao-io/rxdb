@@ -6,6 +6,7 @@ import { startGateway } from './loopback.mjs';
 import { operatorWorkspace } from './operator-workspace.mjs';
 import { overlayCapture } from './overlay-capture.mjs';
 import { readOverlayRepository } from './overlay-repository.mjs';
+import { projectCatalog } from './projects.mjs';
 
 /** 校验模型基地址：仅接受 HTTPS 或 HTTP 回环地址，且不得携带凭据、查询或片段。 */
 export function modelBase(value) {
@@ -24,20 +25,22 @@ export function modelBase(value) {
 export async function operatorGateway(
   origin,
   apiKey,
-  { baseUrl, authToken, historyRoot, tls, overlayRoot, codingRoot, pairingCode, loopbackPort, shell } = {}
+  { baseUrl, authToken, historyRoot, tls, overlayRoot, codingRoot, projectsRoot, pairingCode, loopbackPort, shell } = {}
 ) {
   if (apiKey && authToken) throw new Error('Set only one of ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN.');
   const coding = Boolean(apiKey || authToken);
   if (!coding && !shell) throw new Error('Set ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN in the operator terminal.');
+  if (projectsRoot && (codingRoot || overlayRoot)) throw new Error('Select a projects root or a single worktree.');
   const endpoint = coding ? modelBase(baseUrl) : undefined;
   const worktree = coding && codingRoot ? await codingWorktree(codingRoot) : undefined;
   if (worktree && overlayRoot && (await realpath(codingRoot)) !== (await realpath(overlayRoot)))
     throw new Error('Coding and overlay must use the same worktree');
   const shellRuntime = shell && (await connectDockerShell(shell));
   if (!coding) return startGateway(origin, { shellRuntime, codingDisabled: true, pairingCode }, tls);
-  const workspace = await operatorWorkspace(origin, historyRoot, worktree?.selected);
-  const { directory } = workspace;
-  try {
+  const options = { shellRuntime, pairingCode, loopbackPort, historyRetained: historyRoot !== undefined };
+  async function openWorkspace(worktree, overlayRoot, projectId) {
+    const workspace = await operatorWorkspace(origin, historyRoot, worktree?.selected, projectId);
+    const { directory } = workspace;
     const env = {
       PATH: process.env.PATH,
       HOME: directory,
@@ -48,25 +51,56 @@ export async function operatorGateway(
       ...(apiKey ? { ANTHROPIC_API_KEY: apiKey } : { ANTHROPIC_AUTH_TOKEN: authToken }),
       ...(endpoint && { ANTHROPIC_BASE_URL: endpoint })
     };
-    const readRepository = worktree?.identity ?? (overlayRoot ? () => readOverlayRepository(overlayRoot) : undefined);
-    const capture = overlayRoot ? overlayCapture(overlayRoot) : undefined;
-    const gateway = await startGateway(
-      origin,
-      {
-        cwd: directory,
-        env,
-        worktree,
-        readRepository,
-        capture,
-        shellRuntime,
-        pairingCode,
-        loopbackPort,
-        historyRetained: historyRoot !== undefined
-      },
-      tls
-    );
+    const readRepository = overlayRoot ? (worktree?.identity ?? (() => readOverlayRepository(overlayRoot))) : undefined;
+    return {
+      cwd: directory,
+      env,
+      worktree,
+      readRepository: projectId ? readRepository : (worktree?.identity ?? readRepository),
+      capture: overlayRoot ? overlayCapture(overlayRoot, undefined, projectId ? readRepository : undefined) : undefined,
+      close: workspace.close
+    };
+  }
+  if (projectsRoot) {
+    const catalog = await projectCatalog(projectsRoot);
+    const workspaces = new Map();
+    const projects = {
+      list: catalog.list,
+      async open(id) {
+        const path = await catalog.resolve(id);
+        const worktree = await codingWorktree(path, { project: true });
+        const { origin, branch } = worktree.selected;
+        const key = JSON.stringify([id, origin, branch]);
+        let workspace = workspaces.get(key);
+        if (!workspace) {
+          workspace = openWorkspace(worktree, origin ? path : undefined, id);
+          workspaces.set(key, workspace);
+          void workspace.catch(() => workspaces.delete(key));
+        }
+        return workspace;
+      }
+    };
+    const gateway = await startGateway(origin, { ...options, projects }, tls);
     let closing;
-    return { ...gateway, directory, close: () => (closing ??= gateway.close().finally(workspace.close)) };
+    return {
+      ...gateway,
+      close: () =>
+        (closing ??= gateway.close().finally(async () => {
+          await Promise.all(
+            [...workspaces.values()].map(async pending => {
+              const workspace = await pending.catch(() => undefined);
+              await workspace?.close();
+            })
+          );
+        }))
+    };
+  }
+  const workspace = await openWorkspace(worktree, overlayRoot);
+  try {
+    const { close, ...context } = workspace;
+    const gateway = await startGateway(origin, { ...options, ...context }, tls);
+    let closing;
+    return { ...gateway, directory: workspace.cwd, close: () => (closing ??= gateway.close().finally(close)) };
   } catch (error) {
     await workspace.close();
     throw error;

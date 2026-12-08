@@ -16,6 +16,11 @@ import {
 const syncFailures = ['dirty', 'diverged', 'workspace_changed', 'upstream_changed', 'busy', 'unavailable'] as const;
 export type WorktreeSyncFailure = (typeof syncFailures)[number];
 
+interface GatewayProject {
+  readonly id: string;
+  readonly name: string;
+}
+
 interface RepositoryIdentity {
   readonly origin: string;
   readonly branch: string;
@@ -161,6 +166,9 @@ export class CodingSession {
   private connection?: GatewayConnection;
   private environmentAttempt?: EnvironmentAttempt;
   private turnId?: string;
+  private projectRequest?: { id: string; requestId: string };
+  private recoveryProject: string | null = null;
+  private readonly projectDrafts = new Map<string, ReadonlyMap<string | null, string>>();
   private liveSession?: string;
   private conversationTarget: string | null = null;
   private recovery?: { target: string; session: string };
@@ -202,6 +210,14 @@ export class CodingSession {
   readonly syncingWorktree = signal(false);
   readonly canBrowseWorktree = signal(false);
   readonly taskWorktree = signal(false);
+  readonly projectSelection = signal(false);
+  readonly projects = signal<readonly GatewayProject[]>([]);
+  readonly projectId = signal<string | null>(null);
+  readonly projectStatus = signal<'loading' | 'unavailable' | null>(null);
+  readonly projectSwitching = signal(false);
+  readonly canSubmitToProject = computed(
+    () => !this.projectSelection() || (!!this.projectId() && !this.projectSwitching())
+  );
   readonly canSyncOverlay = signal(false);
   readonly canInspect = signal(false);
   readonly repository = signal<RepositoryIdentity | null>(null);
@@ -245,7 +261,13 @@ export class CodingSession {
   readonly moreSessions = signal(false);
   readonly moreMessages = signal(false);
   readonly canSwitchSession = computed(
-    () => !this.busy() && !this.syncingWorktree() && !this.loadingHistory() && !this.renaming() && this.environmentSwitch() !== 'connecting'
+    () =>
+      !this.busy() &&
+      !this.syncingWorktree() &&
+      !this.loadingHistory() &&
+      !this.renaming() &&
+      this.environmentSwitch() !== 'connecting' &&
+      !this.projectSwitching()
   );
 
   readonly canNavigateBack = computed(
@@ -269,7 +291,8 @@ export class CodingSession {
 
   /** 向当前配对网关换发一张只接受指定来源工作台的一次性宿主票据。 */
   hostTicket(origin: string): Promise<{ token: string; expiresAt: number }> {
-    if (!this.ready() || !this.gatewayOrigin) return Promise.reject(new Error('Gateway unavailable'));
+    if (!this.ready() || !this.canSubmitToProject() || !this.gatewayOrigin)
+      return Promise.reject(new Error('Gateway unavailable'));
     if (this.hostTicketRequest) return Promise.reject(new Error('Ticket pending'));
     const request = Promise.withResolvers<{ token: string; expiresAt: number }>();
     this.hostTicketRequest = request;
@@ -303,7 +326,8 @@ export class CodingSession {
   }
 
   inspectRepository(): void {
-    if (!this.ready() || !this.canInspect() || this.repositoryStatus() === 'loading') return;
+    if (!this.ready() || !this.canSubmitToProject() || !this.canInspect() || this.repositoryStatus() === 'loading')
+      return;
     this.repository.set(null);
     this.repositoryStatus.set('loading');
     this.send({ kind: 'repository' });
@@ -347,7 +371,7 @@ export class CodingSession {
   }
 
   listSessions(offset = 0): void {
-    if (!this.ready() || this.loadingHistory() || this.renaming()) return;
+    if (!this.ready() || !this.canSubmitToProject() || this.loadingHistory() || this.renaming()) return;
     this.loadingHistory.set(true);
     this.historyError.set(false);
     this.send({ kind: 'sessions', offset });
@@ -360,7 +384,7 @@ export class CodingSession {
     this.searchOffset = 0;
     clearTimeout(this.searchTimer);
     this.searchTimer = undefined;
-    const loading = !!value && this.ready() && this.canSearchSessions();
+    const loading = !!value && this.ready() && this.canSubmitToProject() && this.canSearchSessions();
     this.searchResults.set({ ...emptySearch, loading });
     if (!loading) return;
     this.searchTimer = setTimeout(() => {
@@ -376,7 +400,7 @@ export class CodingSession {
   }
 
   readSession(id: string, offset = 0): void {
-    if (!this.ready() || this.loadingHistory() || this.renaming()) return;
+    if (!this.ready() || !this.canSubmitToProject() || this.loadingHistory() || this.renaming()) return;
     if (offset === 0) {
       this.oldestMessage = 0;
       this.selectedCanResume.set(true);
@@ -430,6 +454,22 @@ export class CodingSession {
         this.renaming.set(false);
       }
     }
+  }
+
+  refreshProjects(): void {
+    if (!this.ready() || !this.projectSelection() || this.projectStatus() === 'loading') return;
+    this.projectStatus.set('loading');
+    this.send({ kind: 'projects' });
+  }
+
+  selectProject(id: string): void {
+    if (!this.ready() || !this.projectSelection() || !this.canSwitchSession() || id === this.projectId()) return;
+    if (!this.projects().some(project => project.id === id)) return;
+    const requestId = crypto.randomUUID();
+    this.projectRequest = { id, requestId };
+    this.projectSwitching.set(true);
+    this.projectStatus.set(null);
+    this.send({ kind: 'project_select', id, requestId });
   }
 
   openSession(id: string): void {
@@ -557,6 +597,8 @@ export class CodingSession {
     this.connection = undefined;
     this.canReconnect.set(false);
     this.gatewayOrigin = null;
+    this.recoveryProject = null;
+    this.projectDrafts.clear();
     this.overlayAuthorized = false;
     this.resetConnectionView(status);
   }
@@ -573,11 +615,21 @@ export class CodingSession {
   }
 
   submit(text: string): void {
-    if (!this.ready() || this.busy() || this.syncingWorktree() || this.renaming() || !text.trim() || text.length > CODING_PROMPT_LIMIT) return;
-    if (this.environmentSwitch() === 'connecting') return;
+    if (
+      !this.ready() ||
+      this.busy() ||
+      this.syncingWorktree() ||
+      this.renaming() ||
+      !text.trim() ||
+      text.length > CODING_PROMPT_LIMIT
+    )
+      return;
+    if (this.environmentSwitch() === 'connecting' || !this.canSubmitToProject()) return;
     if (this.selected() && (this.loadingHistory() || !this.selectedCanResume())) return;
     const resume = this.resumeTarget();
-    if (!this.connection?.send(resume ? { kind: 'prompt', text, resume } : { kind: 'prompt', text })) {
+    if (
+      !this.connection?.send(this.projectFrame(resume ? { kind: 'prompt', text, resume } : { kind: 'prompt', text }))
+    ) {
       this.disconnect();
       return;
     }
@@ -665,6 +717,12 @@ export class CodingSession {
     this.canSyncOverlay.set(false);
     this.canInspect.set(false);
     this.taskWorktree.set(false);
+    this.projectSelection.set(false);
+    this.projects.set([]);
+    this.projectId.set(null);
+    this.projectStatus.set(null);
+    this.projectRequest = undefined;
+    this.projectSwitching.set(false);
     this.repository.set(null);
     this.repositoryStatus.set('idle');
     this.connectionId.set(null);
@@ -728,6 +786,9 @@ export class CodingSession {
     if ((recoverable || this.targetId()) && this.conversationTarget && session)
       this.recovery = { target: this.conversationTarget, session };
     if (recoverable && this.connection) {
+      const project = this.projectId();
+      if (project) this.projectDrafts.set(project, this.drafts());
+      this.recoveryProject = project ?? this.recoveryProject;
       this.canReconnect.set(true);
       this.resetConnectionView('disconnected');
       return;
@@ -737,7 +798,8 @@ export class CodingSession {
 
   private async requestOverlay(frame: object): Promise<Record<string, unknown>> {
     const repository = this.repository();
-    if (!this.canSyncOverlay() || !repository || this.overlayRequest) throw new Error('Overlay unavailable');
+    if (!this.canSubmitToProject() || !this.canSyncOverlay() || !repository || this.overlayRequest)
+      throw new Error('Overlay unavailable');
     const request = Promise.withResolvers<Record<string, unknown>>();
     this.overlayRequest = request;
     const timeout = setTimeout(() => this.disconnect('unreachable'), 30_000);
@@ -753,7 +815,7 @@ export class CodingSession {
   private async requestWorktree(kind: WorktreeReviewKind, file?: { path: string; head: string }): Promise<unknown> {
     const browsing = kind === 'worktree_file' || kind === 'worktree_files';
     const available = browsing ? this.canBrowseWorktree() : this.canReviewWorktree();
-    if (!available) throw new Error('Working tree unavailable');
+    if (!available || !this.canSubmitToProject()) throw new Error('Working tree unavailable');
     const pending = this.worktreeRequests.get(kind);
     if (pending && browsing && pending.file?.path === file?.path && pending.file?.head === file?.head)
       return pending.response.promise;
@@ -789,7 +851,14 @@ export class CodingSession {
   }
 
   private requestSearch(): void {
-    if (!this.ready() || !this.canSearchSessions() || !this.searchTerm.value || this.searchRequest) return;
+    if (
+      !this.ready() ||
+      !this.canSubmitToProject() ||
+      !this.canSearchSessions() ||
+      !this.searchTerm.value ||
+      this.searchRequest
+    )
+      return;
     const id = crypto.randomUUID();
     const timeout = setTimeout(() => this.receiveSearch({ requestId: id, error: 'timeout' }), 12_000);
     this.searchRequest = { id, term: this.searchTerm, timeout };
@@ -846,13 +915,92 @@ export class CodingSession {
     else request.response.resolve(frame['data']);
   }
 
+  private projectFrame(frame: object): object {
+    const project = this.projectId();
+    return project ? { ...frame, project } : frame;
+  }
+
   private send(frame: object): void {
-    if (!this.connection?.send(frame)) this.disconnect();
+    if (!this.connection?.send(this.projectFrame(frame))) this.disconnect();
+  }
+
+  private applyWorktreeCapabilities(frame: Record<string, unknown>): void {
+    this.canSyncOverlay.set(this.overlayAuthorized && frame['overlaySync'] === true);
+    this.taskWorktree.set(frame['taskWorktree'] === true);
+    this.canReviewWorktree.set(this.taskWorktree() && frame['worktreeReview'] === true);
+    this.canSyncWorktree.set(this.taskWorktree() && frame['worktreeSync'] === true);
+    this.canBrowseWorktree.set(this.taskWorktree() && frame['worktreeFiles'] === true);
+    this.canInspect.set((this.overlayAuthorized || this.taskWorktree()) && frame['repositoryInspection'] === true);
+  }
+
+  private receiveProjects(frame: Record<string, unknown>): void {
+    if (!this.projectSelection() || this.projectStatus() !== 'loading') return;
+    const rows = frame['rows'];
+    const valid = (row: unknown): row is GatewayProject =>
+      record(row) &&
+      typeof row['id'] === 'string' &&
+      /^[a-f\d]{64}$/u.test(row['id']) &&
+      typeof row['name'] === 'string';
+    if (!Array.isArray(rows) || !rows.every(valid)) {
+      this.projectStatus.set('unavailable');
+      return;
+    }
+    this.projects.set(rows);
+    this.projectStatus.set(null);
+    if (this.recoveryProject && rows.some(row => row.id === this.recoveryProject))
+      this.selectProject(this.recoveryProject);
+    else if (this.recoveryProject) {
+      this.recoveryProject = null;
+      this.recovery = undefined;
+      this.recoveryMissing.set(true);
+    }
+  }
+
+  private receiveProjectSelection(frame: Record<string, unknown>): void {
+    const request = this.projectRequest;
+    if (!request || request.requestId !== frame['requestId']) return;
+    this.projectRequest = undefined;
+    this.projectSwitching.set(false);
+    if (request.id !== frame['id']) {
+      this.projectStatus.set('unavailable');
+      return;
+    }
+    const previous = this.projectId();
+    if (previous) this.projectDrafts.set(previous, this.drafts());
+    const recovering = this.recoveryProject === request.id ? this.recovery : undefined;
+    this.recoveryProject = null;
+    this.projectId.set(request.id);
+    this.showSession(null);
+    this.recovery = recovering;
+    this.sessionNavigation.set(initialNavigation);
+    this.drafts.set(this.projectDrafts.get(request.id) ?? new Map());
+    if (!recovering) {
+      this.replies.set([]);
+      this.transcriptStart.set(0);
+    }
+    for (const { response } of this.worktreeRequests.values()) response.reject(new Error('Working tree changed'));
+    this.worktreeRequests.clear();
+    this.overlayRequest?.reject(new Error('Working tree changed'));
+    this.overlayRequest = undefined;
+    this.hostTicketRequest?.reject(new Error('Working tree changed'));
+    this.hostTicketRequest = undefined;
+    clearTimeout(this.searchRequest?.timeout);
+    this.searchRequest = undefined;
+    this.sessions.set(null);
+    this.searchSessions('');
+    this.renamedTitles.set(new Map());
+    this.repository.set(null);
+    this.repositoryStatus.set('idle');
+    this.applyWorktreeCapabilities(frame);
+    this.connectionId.set(crypto.randomUUID());
+    this.listSessions();
   }
 
   private receive(frame: unknown): void {
     if (!record(frame)) return this.disconnect('failed');
     const kind = frame['kind'];
+    if (kind === 'projects') return this.receiveProjects(frame);
+    if (kind === 'project_selected') return this.receiveProjectSelection(frame);
     if (kind === 'session_renamed') return this.receiveRename(frame);
     if (kind === 'session_search_results') return this.receiveSearch(frame);
     if (kind === 'worktree_sync') return this.receiveWorktreeSync(frame);
@@ -889,12 +1037,8 @@ export class CodingSession {
       if (frame['codingDisabled'] === true) return this.disconnect('targetDenied');
       this.canRenameSession.set(frame['sessionRename'] === true);
       this.canSearchSessions.set(frame['sessionSearch'] === true);
-      this.canSyncOverlay.set(this.overlayAuthorized && frame['overlaySync'] === true);
-      this.taskWorktree.set(frame['taskWorktree'] === true);
-      this.canReviewWorktree.set(this.taskWorktree() && frame['worktreeReview'] === true);
-      this.canSyncWorktree.set(this.taskWorktree() && frame['worktreeSync'] === true);
-      this.canBrowseWorktree.set(this.taskWorktree() && frame['worktreeFiles'] === true);
-      this.canInspect.set((this.overlayAuthorized || this.taskWorktree()) && frame['repositoryInspection'] === true);
+      this.projectSelection.set(frame['projectSelection'] === true);
+      this.applyWorktreeCapabilities(frame);
       if (!this.connectionId()) this.connectionId.set(crypto.randomUUID());
       this.historyRetained.set(frame['historyRetained'] === true);
       this.canReadLatestHistory.set(frame['sessionHistoryTail'] === true);
@@ -903,7 +1047,8 @@ export class CodingSession {
       this.canReconnect.set(false);
       this.ready.set(true);
       this.status.set('connected');
-      if (recovering) this.listSessions();
+      if (this.projectSelection()) this.refreshProjects();
+      else if (recovering) this.listSessions();
       return;
     }
     if (kind === 'sessions' || kind === 'messages' || kind === 'history_error') return this.receiveHistory(frame);

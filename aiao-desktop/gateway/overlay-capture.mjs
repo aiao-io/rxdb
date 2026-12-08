@@ -58,12 +58,16 @@ async function readBlob(root, path, algorithm, payload) {
 }
 
 /** 每次完整采样成功后替换元数据。载荷按版本现读，仅保留当次请求的字节。 */
-export function overlayCapture(directory, git = worktreeGit(directory)) {
+export function overlayCapture(
+  directory,
+  git = worktreeGit(directory),
+  readIdentity = () => readOverlayRepository(directory)
+) {
   let previous = new Map();
   let scope;
   let pending = Promise.resolve();
   async function scan(wanted, version, range) {
-    const identity = await readOverlayRepository(directory);
+    const identity = await readIdentity();
     const next = new Map();
     let bytes = null;
     const key = JSON.stringify(identity);
@@ -105,7 +109,7 @@ export function overlayCapture(directory, git = worktreeGit(directory)) {
         );
         if (payload && same) bytes = blob?.bytes ?? null;
       }
-      if (JSON.stringify(await readOverlayRepository(directory)) !== key) throw changedDuringCapture;
+      if (JSON.stringify(await readIdentity()) !== key) throw changedDuringCapture;
     }
     previous = next;
     scope = key;

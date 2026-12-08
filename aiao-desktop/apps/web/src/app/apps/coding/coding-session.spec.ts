@@ -1130,3 +1130,37 @@ it('只有回放记录的历史会话保留草稿并阻止发往缺失转录', a
   expect(session.selectedCanResume()).toBe(true);
   session.disconnect();
 });
+
+it('项目模式在选择后才发送请求，切换后按项目加载历史并隔离草稿', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(tokenReply()));
+  vi.stubGlobal('WebSocket', Socket);
+  const session = new CodingSession();
+  await session.connect('1234', 'code');
+  const ws = Socket.latest;
+  const alpha = { id: 'a'.repeat(64), name: 'alpha' };
+  const beta = { id: 'b'.repeat(64), name: 'team/beta' };
+  ws.frame({ kind: 'ready', projectSelection: true });
+  session.submit('before selection');
+  expect(ws.send).toHaveBeenLastCalledWith(JSON.stringify({ kind: 'projects' }));
+  ws.frame({ kind: 'projects', rows: [alpha, beta] });
+  const select = (id: string) => {
+    session.selectProject(id);
+    const request: unknown = JSON.parse(ws.send.mock.lastCall?.[0] ?? 'null');
+    expect(request).toMatchObject({ kind: 'project_select', id });
+    if (!request || typeof request !== 'object' || !('requestId' in request)) throw new Error('Missing request id');
+    ws.frame({ kind: 'project_selected', id, requestId: request.requestId, taskWorktree: true });
+    expect(JSON.parse(ws.send.mock.lastCall?.[0] ?? 'null')).toMatchObject({ kind: 'sessions', project: id });
+    ws.frame({ kind: 'sessions', rows: [], more: false });
+  };
+  select(alpha.id);
+  session.setDraft('alpha draft');
+  select(beta.id);
+  expect(session.draft()).toBe('');
+  expect(session.projectId()).toBe(beta.id);
+  select(alpha.id);
+  expect(session.draft()).toBe('alpha draft');
+  select(beta.id);
+  session.submit('hello');
+  expect(JSON.parse(ws.send.mock.lastCall?.[0] ?? 'null')).toEqual({ kind: 'prompt', text: 'hello', project: beta.id });
+  session.disconnect();
+});

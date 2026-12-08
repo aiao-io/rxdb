@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["aiao-desktop-web", "aiao-desktop-e2e", "aiao-desktop-tauri"],
+  "implicitDependencies": ["aiao-desktop-web", "aiao-desktop-e2e", "aiao-desktop-tauri", "aiao-desktop-gateway"],
   "name": "aiao-desktop",
   "projectType": "application",
   "sourceRoot": "aiao-desktop",
@@ -44,7 +44,7 @@
       "cache": true,
       "options": {
         "cwd": "aiao-desktop",
-        "command": "node --test --experimental-test-coverage --test-coverage-include=\"**/gateway/{pairing,loopback,tls-listener,operator,operator-workspace,coding-worktree,worktree-sync,worktree-tools,overlay-capture,overlay-channel,overlay-feed,overlay-limits,overlay-host-port,host-tickets,overlay-repository,history-reader,history-worker,delivery-journal,chat-socket,turn-channel,text-turn,tool-description,question-permission,workspace-file,workspace-server,workspace-path,workspace-check,workspace-grant,docker-shell-runtime,docker-shell-owner,shell-channel}.mjs\" --test-coverage-lines=80 --test-coverage-functions=80 --test-coverage-branches=80 gateway/*.spec.mjs"
+        "command": "node --test --experimental-test-coverage --test-coverage-include=\"**/gateway/{pairing,loopback,tls-listener,operator,operator-workspace,projects,coding-worktree,worktree-sync,worktree-tools,overlay-capture,overlay-channel,overlay-feed,overlay-limits,overlay-host-port,host-tickets,overlay-repository,history-reader,history-worker,delivery-journal,chat-socket,turn-channel,text-turn,tool-description,question-permission,workspace-file,workspace-server,workspace-path,workspace-check,workspace-grant,docker-shell-runtime,docker-shell-owner,shell-channel}.mjs\" --test-coverage-lines=80 --test-coverage-functions=80 --test-coverage-branches=80 gateway/*.spec.mjs"
       }
     },
     "gateway-lan-latency": {
@@ -107,7 +107,7 @@
         "deploy-test",
         "runtime-test",
         {
-          "projects": ["aiao-desktop-e2e", "aiao-desktop-tauri"],
+          "projects": ["aiao-desktop-e2e", "aiao-desktop-tauri", "aiao-desktop-gateway"],
           "target": "test"
         }
       ]
@@ -125,15 +125,15 @@
         "runtime-test",
         "audit-secrets",
         {
-          "projects": ["aiao-desktop-web", "aiao-desktop-e2e", "aiao-desktop-tauri"],
+          "projects": ["aiao-desktop-web", "aiao-desktop-e2e", "aiao-desktop-tauri", "aiao-desktop-gateway"],
           "target": "lint"
         },
         {
-          "projects": ["aiao-desktop-e2e", "aiao-desktop-tauri"],
+          "projects": ["aiao-desktop-e2e", "aiao-desktop-tauri", "aiao-desktop-gateway"],
           "target": "test"
         },
         {
-          "projects": ["aiao-desktop-web"],
+          "projects": ["aiao-desktop-web", "aiao-desktop-gateway"],
           "target": "typecheck"
         },
         {
@@ -160,6 +160,7 @@
           "projects": ["aiao-desktop-e2e"],
           "target": "e2e-aiao-code-files"
         },
+        { "projects": ["aiao-desktop-gateway"], "target": "browser-test" },
         "gateway-browser-test",
         "gateway-overlay-recovery-test",
         "gateway-overlay-host-test"
@@ -300,6 +301,15 @@
           "target": "build"
         }
       ]
+    },
+    "gateway-projects-browser-test": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
+      "options": {
+        "cwd": "aiao-desktop",
+        "command": "node --test gateway/browser/projects.spec.mjs"
+      }
     },
     "gateway-restart-browser-test": {
       "executor": "nx:run-commands",

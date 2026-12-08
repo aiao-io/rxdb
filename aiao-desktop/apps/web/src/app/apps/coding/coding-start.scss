@@ -190,3 +190,27 @@ button.connect-action:hover:not(:disabled) {
   color: var(--muted);
   background: transparent;
 }
+
+.gateway-project-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  position: relative;
+
+  select {
+    max-inline-size: 12rem;
+    font: inherit;
+    color: inherit;
+    background: var(--app-surface, Canvas);
+  }
+
+  .project-status {
+    position: absolute;
+    z-index: 2;
+    inset: 100% 0 auto auto;
+    white-space: nowrap;
+    padding: 0.25rem 0.5rem;
+    color: CanvasText;
+    background: Canvas;
+  }
+}

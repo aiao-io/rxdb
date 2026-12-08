@@ -21,7 +21,9 @@ export function worktreeGit(directory, raw = false, { signal, fetch = false } = 
           directory,
           '-c',
           'core.fsmonitor=false',
-          ...(fetch ? ['-c', 'protocol.allow=never', '-c', 'protocol.https.allow=always', '-c', 'http.followRedirects=false'] : []),
+          ...(fetch ?
+            ['-c', 'protocol.allow=never', '-c', 'protocol.https.allow=always', '-c', 'http.followRedirects=false']
+          : []),
           ...args
         ],
         {
@@ -33,8 +35,9 @@ export function worktreeGit(directory, raw = false, { signal, fetch = false } = 
           env: {
             PATH: process.env.PATH,
             GIT_CONFIG_NOSYSTEM: '1',
-            ...(fetch ? { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE, GIT_TERMINAL_PROMPT: '0' }
-              : { GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null' })
+            ...(fetch ?
+              { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE, GIT_TERMINAL_PROMPT: '0' }
+            : { GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null' })
           }
         }
       );
@@ -68,4 +71,15 @@ export async function readOverlayRepository(directory) {
     branch: ref.slice(11),
     baseCommit
   };
+}
+
+/** 本地编码只要求具有提交的 Git 工作树。GitHub 身份单独用于回显与同步。 */
+export async function readProjectRepository(directory) {
+  const githubIdentity = await readOverlayRepository(directory);
+  if (githubIdentity) return githubIdentity;
+  const git = worktreeGit(directory);
+  const baseCommit = await git('rev-parse', '--verify', '--quiet', 'HEAD^{commit}');
+  if (!baseCommit) return null;
+  const ref = await git('symbolic-ref', '--quiet', 'HEAD');
+  return { origin: null, branch: ref?.startsWith('refs/heads/') ? ref.slice(11) : 'HEAD', baseCommit };
 }

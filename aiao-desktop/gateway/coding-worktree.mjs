@@ -3,7 +3,7 @@ import { constants } from 'node:fs';
 import { link, lstat, mkdtemp, open, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join } from 'node:path';
 import { worktreeCandidates } from './overlay-capture.mjs';
-import { readOverlayRepository, worktreeGit } from './overlay-repository.mjs';
+import { readOverlayRepository, readProjectRepository, worktreeGit } from './overlay-repository.mjs';
 import { allowedFileName } from './workspace-path.mjs';
 import { fastForwardWorktree } from './worktree-sync.mjs';
 
@@ -47,21 +47,40 @@ async function fileSnapshot(path) {
   }
 }
 
-/** 只向模型开放操作者指定的 GitHub 工作树，工作树不能在会话间静默切换。 */
-export async function codingWorktree(directory) {
+/** 只向模型开放选定的工作树，仓库和分支不能在会话中静默切换。 */
+export async function codingWorktree(directory, { project = false } = {}) {
   if (!isAbsolute(directory)) throw new Error('Select an absolute coding worktree path');
   const root = await realpath(directory);
-  const selected = await readOverlayRepository(root);
-  if (!selected) throw new Error('Select a GitHub worktree with a checked-out branch and an initial commit');
+  const readIdentity = project ? readProjectRepository : readOverlayRepository;
+  const selected = await readIdentity(root);
+  if (!selected)
+    throw new Error(
+      project ?
+        'Select a Git worktree with an initial commit'
+      : 'Select a GitHub worktree with a checked-out branch and an initial commit'
+    );
   const git = worktreeGit(root);
   const gitBytes = worktreeGit(root, true);
 
   async function identity() {
     if ((await realpath(root)) !== root) throw reject();
-    const current = await readOverlayRepository(root);
-    if (current?.origin !== selected.origin || current.branch !== selected.branch)
+    if (project && (await lstat(join(root, '.git'))).isSymbolicLink()) throw reject();
+    const current = await readIdentity(root);
+    if (!current || current.origin !== selected.origin || current.branch !== selected.branch)
       throw new Error('The coding worktree changed repository or branch. Restart the gateway to select it.');
     return current;
+  }
+
+  async function projectPath(name) {
+    let directory = root;
+    for (const part of name.split('/').slice(0, -1)) {
+      directory = join(directory, part);
+      const metadata = await lstat(join(directory, '.git')).catch(error => {
+        if (error.code !== 'ENOENT') throw error;
+      });
+      if (metadata) return false;
+    }
+    return true;
   }
 
   async function resolvePath(name, signal) {
@@ -70,6 +89,7 @@ export async function codingWorktree(directory) {
     await identity();
     const path = join(root, name);
     if ((await realpath(dirname(path))) !== dirname(path)) throw reject();
+    if (project && !(await projectPath(name))) throw reject();
     if ((await git('check-ignore', '--quiet', '--', name)) !== null) throw reject();
     signal.throwIfAborted();
     return path;
@@ -92,6 +112,7 @@ export async function codingWorktree(directory) {
     try {
       const stat = await lstat(path);
       if (!stat.isFile() || stat.nlink !== 1 || (await realpath(dirname(path))) !== dirname(path)) return undefined;
+      if (project && !(await projectPath(name))) return undefined;
       return path;
     } catch (error) {
       if (error.code === 'ENOENT') return null;
@@ -218,15 +239,30 @@ export async function codingWorktree(directory) {
     if (syncing) throw new Error('busy');
     syncing = true;
     try {
-      return await fastForwardWorktree({
-        identity,
-        git: worktreeGit(root, false, { signal }),
-        fetchBranch: worktreeGit(root, false, { signal, fetch: true })
-      }, frame);
+      return await fastForwardWorktree(
+        {
+          identity,
+          git: worktreeGit(root, false, { signal }),
+          fetchBranch: worktreeGit(root, false, { signal, fetch: true })
+        },
+        frame
+      );
     } finally {
       syncing = false;
     }
   }
 
-  return { selected, identity, list, read, review, write, changes, change, files, file, sync };
+  return {
+    selected,
+    identity,
+    list,
+    read,
+    review,
+    write,
+    changes,
+    change,
+    files,
+    file,
+    ...(selected.origin && { sync })
+  };
 }

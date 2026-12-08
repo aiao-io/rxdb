@@ -126,7 +126,7 @@ export class RemoteCodingApp {
   protected readonly selectedTarget = linkedSignal(() => this.chat.targetId() ?? '');
   protected readonly changingEnvironment = computed(() => this.environmentPicker() !== null);
   protected readonly composerAvailable = computed(
-    () => this.chat.ready() && !this.chat.busy() && !this.chat.syncingWorktree() && !this.changingEnvironment()
+    () => this.chat.ready() && this.chat.canSubmitToProject() && !this.chat.busy() && !this.chat.syncingWorktree() && !this.changingEnvironment()
   );
   protected readonly promptLimit = CODING_PROMPT_LIMIT;
   protected readonly mention = signal<FileMention | null>(null);
