@@ -1,4 +1,4 @@
-import type { WidgetKey } from '@aiao/rxdb-admin';
+import { isBuiltinWidget, type BuiltinWidgetKey, type WidgetKey } from '@aiao/rxdb-admin';
 import {
   LockKeyhole,
   Maximize2,
@@ -11,7 +11,7 @@ import {
   Settings2,
   Sun
 } from 'lucide-react';
-import { Fragment, type ReactElement } from 'react';
+import { Fragment, type ReactElement, type ReactNode } from 'react';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
 import { LanguageWidget, TimezoneWidget } from './menu-widgets.js';
 
@@ -125,7 +125,7 @@ function FullscreenWidget(): ReactElement {
   );
 }
 
-function renderWidget(key: WidgetKey): ReactElement | null {
+function renderBuiltin(key: BuiltinWidgetKey): ReactElement {
   switch (key) {
     case 'search':
       return <SearchWidget />;
@@ -184,12 +184,20 @@ function PreferencesWidget(): ReactElement {
   );
 }
 
+/** {@link HeaderWidgets} 的属性。 */
+export interface HeaderWidgetsProps {
+  /** 已移到其他区域的部件。 */
+  readonly hidden?: readonly WidgetKey[];
+  /** 渲染应用登记的自定义部件（`AdminShellOptions.widgets`）；没有渲染入口或返回空时该部件不显示内容。 */
+  readonly renderWidget?: (key: WidgetKey) => ReactNode;
+}
+
 /**
- * 顶栏部件区：按偏好的顺序与显隐渲染。
- * @param props - 已移到其他区域的部件。
+ * 顶栏部件区：按偏好的顺序与显隐渲染内置部件与应用登记的自定义部件。
+ * @param props - 已移到其他区域的部件与自定义部件的渲染入口。
  * @returns 部件容器。
  */
-export function HeaderWidgets({ hidden }: { readonly hidden?: readonly WidgetKey[] } = {}): ReactElement {
+export function HeaderWidgets({ hidden, renderWidget }: HeaderWidgetsProps = {}): ReactElement {
   const shell = useAdminShell();
   const keys = useAdminStore(shell.widgets);
   return (
@@ -198,7 +206,7 @@ export function HeaderWidgets({ hidden }: { readonly hidden?: readonly WidgetKey
         .filter(key => !hidden?.includes(key))
         .map(key => (
           <span key={key} className='admin-widget' data-widget={key}>
-            {renderWidget(key)}
+            {isBuiltinWidget(key) ? renderBuiltin(key) : renderWidget?.(key)}
           </span>
         ))}
     </div>

@@ -471,3 +471,112 @@ test('成员移动后保留 Nx 项目名', async t => {
   const result = await checkRequirements(options);
   assert.ok(result.errors.some(error => error.includes('Nx 项目名必须保留为 rxdb-admin-template-react')));
 });
+
+// 归档故事（`archive/<domain>/`，CONVENTIONS「经产品决策撤回的故事」）：移出在册统计之后仍要有据可查——有 frontmatter（编号与文件名一致、
+// 字段齐全、状态仍是五态之一），归档说明引用 decisions.md 里真实存在的决策，且那条决策点名这条故事。
+const ARCHIVED = 'archive/platform/ADMIN-US-003-withdrawn.md';
+const ARCHIVE_NOTE = '> 归档。产品尚未上线，不再需要。见 [D-01](../../decisions.md#d-01撤回示例)。';
+const DECISIONS = `# 决策
+
+## D-01：撤回示例
+
+产品负责人确认撤回。原方案见 [ADMIN-US-003](archive/platform/ADMIN-US-003-withdrawn.md)。
+`;
+
+/** 一条归档故事：frontmatter 同在册故事，标题下是归档说明。 */
+const archivedStory = (id = 'ADMIN-US-003', note = ARCHIVE_NOTE) =>
+  story(id, 'Done').replace('# 示例故事\n', `# 示例故事\n\n${note}\n`);
+
+/** 写入归档故事与 decisions.md（`decisions` 为 null 时不写）。 */
+async function archive(options, { file = ARCHIVED, text = archivedStory(), decisions = DECISIONS } = {}) {
+  await options.put(file, text);
+  if (decisions !== null) await options.put('decisions.md', decisions);
+}
+
+test('归档故事有齐全的 frontmatter、引用点名它的决策时通过，且不计入在册统计', async t => {
+  const options = await fixture(t);
+  await archive(options);
+  const result = await checkRequirements(options);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.counts.total, 2);
+});
+
+const archiveMutations = [
+  [
+    '归档故事缺必填字段',
+    { text: archivedStory().replace('title: 示例故事\n', '') },
+    /archive\/platform\/ADMIN-US-003-withdrawn\.md: frontmatter 缺 title/
+  ],
+  [
+    '归档故事发明新状态',
+    { text: archivedStory().replace('status: Done', 'status: Withdrawn') },
+    /ADMIN-US-003-withdrawn\.md: status "Withdrawn" 不在五态之内/
+  ],
+  [
+    '归档故事的 epic 不存在',
+    { text: archivedStory().replace('epic: ADMIN-EPIC-001', 'epic: ADMIN-EPIC-099') },
+    /ADMIN-US-003-withdrawn\.md: epic "ADMIN-EPIC-099" 没有对应/
+  ],
+  [
+    '归档故事的 id 与文件名不一致',
+    { text: archivedStory('ADMIN-US-004') },
+    /ADMIN-US-003-withdrawn\.md: 文件名与 归档 story ID ADMIN-US-004 不一致/
+  ],
+  [
+    '归档故事丢了 frontmatter 又没有被链接',
+    {
+      text: '# 失去 frontmatter 的归档故事\n',
+      decisions: DECISIONS.replace(/\[ADMIN-US-003\]\([^)]*\)/, 'ADMIN-US-003')
+    },
+    /archive\/platform\/ADMIN-US-003-withdrawn\.md: 文件名是故事编号/
+  ],
+  [
+    '没有归档说明',
+    { text: archivedStory().replace(`\n${ARCHIVE_NOTE}\n`, '') },
+    /ADMIN-US-003-withdrawn\.md: 缺少归档说明/
+  ],
+  [
+    '归档说明没有引用决策',
+    { text: archivedStory('ADMIN-US-003', '> 归档。产品尚未上线，不再需要。') },
+    /ADMIN-US-003-withdrawn\.md: 归档说明没有引用撤回依据的决策/
+  ],
+  [
+    '引用的决策不存在',
+    { text: archivedStory('ADMIN-US-003', '> 归档。见 [D-99](../../decisions.md)。') },
+    /ADMIN-US-003-withdrawn\.md: 归档依据 D-99 在 decisions\.md 里不存在/
+  ],
+  [
+    '决策没有点名被撤回的故事',
+    { decisions: DECISIONS.replace(/原方案见 \[ADMIN-US-003\]\([^)]*\)。/, '原方案不再保留。') },
+    /ADMIN-US-003-withdrawn\.md: 归档依据 D-01 的正文没有写到 ADMIN-US-003/
+  ],
+  ['缺少 decisions.md', { decisions: null }, /缺少必需文档 decisions\.md/]
+];
+
+for (const [name, change, expected] of archiveMutations) {
+  test(`阻断${name}`, async t => {
+    const options = await fixture(t);
+    await archive(options, change);
+    assert.match((await checkRequirements(options)).errors.join('\n'), expected);
+  });
+}
+
+test('阻断同一个编号既在 stories/ 在册、又出现在 archive/：移入归档就不再在册', async t => {
+  const options = await fixture(t);
+  await archive(options, {
+    file: 'archive/platform/ADMIN-US-001-copy.md',
+    text: archivedStory('ADMIN-US-001'),
+    decisions: DECISIONS.replace('ADMIN-US-003', 'ADMIN-US-001').replace('ADMIN-US-001-withdrawn', 'ADMIN-US-001-copy')
+  });
+  assert.match(
+    (await checkRequirements(options)).errors.join('\n'),
+    /archive\/platform\/ADMIN-US-001-copy\.md: ADMIN-US-001 在 stories\/ 里仍有在册故事/
+  );
+});
+
+test('归档故事的 AC 与依赖不再校验：状态与 AC 不必对应，依赖的故事也可以已不在册', async t => {
+  const options = await fixture(t);
+  const text = archivedStory().replace('dependsOn: []', 'dependsOn: [ADMIN-US-251]').replace('| ✅ |', '| ⬜ |');
+  await archive(options, { text });
+  assert.deepEqual((await checkRequirements(options)).errors, []);
+});

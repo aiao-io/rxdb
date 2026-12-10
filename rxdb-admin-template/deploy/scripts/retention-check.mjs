@@ -45,7 +45,9 @@ import {
   archiveMovedEvents,
   archiveState,
   auditSnapshot,
+  day,
   fixtureScale,
+  idempotentRetry,
   requireFixtureProject,
   RetentionCheckError,
   scheduledArchiveCommand,
@@ -70,7 +72,6 @@ const localPolicy = {
 const budgets = { commandMs: 50, teamPageBytes: 50 * 1024 };
 /** 每种普通命令执行的次数：100 次时 p95 不会被个别 worker 回收后的冷启动左右（最大值另列）。 */
 const rounds = 100;
-const day = 86_400_000;
 
 async function seed(owner, workspace, userId, prId, scale) {
   const now = Date.now();
@@ -266,37 +267,7 @@ async function localCheck(keep) {
     result.teamPageBefore = await teamPage(createReader, workspace, userId);
 
     console.info('保留期内的幂等重试');
-    const operationId = randomUUID();
-    const original = await sendCommand({
-      operationId,
-      type: 'task',
-      id: 'retry-task',
-      name: '重试',
-      expectedHead: root
-    });
-    const tasksOf = () => count("SELECT count(*) FROM admin_private.tasks WHERE team_id = $1 AND id = 'retry-task'");
-    const age = days =>
-      owner.query(
-        'UPDATE admin_private.operations SET at = (extract(epoch FROM now()) * 1000)::bigint - $4::bigint WHERE team_id = $1 AND app_id = $2 AND operation_id = $3',
-        [...scope, operationId, days * day]
-      );
-    await age(29);
-    const within = await sendCommand({
-      operationId,
-      type: 'task',
-      id: 'retry-task',
-      name: '重试',
-      expectedHead: root
-    });
-    const tasksAfterRetry = await tasksOf();
-    await age(31);
-    const beyond = await sendCommand({
-      operationId,
-      type: 'task',
-      id: 'retry-task',
-      name: '重试',
-      expectedHead: root
-    });
+    const { original, within, tasksAfterRetry, beyond } = await idempotentRetry(owner, sendCommand, workspace, root);
     result.idempotency = {
       original: { status: original.status, body: original.body },
       // 回执存在 JSONB 里，重放时键的顺序可能不同：按值比较

@@ -135,6 +135,8 @@ export interface HeaderProps {
   readonly menuToggle?: boolean;
   /** 已移到其他区域的部件。 */
   readonly hiddenWidgets?: readonly WidgetKey[];
+  /** 渲染应用登记的自定义顶栏部件（`AdminShellOptions.widgets`），按偏好里的顺序夹在内置部件之间。 */
+  readonly renderWidget?: (key: WidgetKey) => ReactNode;
   /** 菜单树（顶部导航模式渲染为水平菜单）。 */
   readonly menu: readonly Node[];
   /** 品牌图标。 */
@@ -157,7 +159,8 @@ export function Header({
   end,
   alwaysToggleSidebar,
   menuToggle,
-  hiddenWidgets
+  hiddenWidgets,
+  renderWidget
 }: HeaderProps): ReactElement | null {
   const shell = useAdminShell();
   const t = useAdminText();
@@ -194,7 +197,10 @@ export function Header({
       {layout.showBreadcrumb && <Breadcrumb />}
       <div className='admin-header-spacer' />
       {start}
-      <HeaderWidgets {...(hiddenWidgets ? { hidden: hiddenWidgets } : {})} />
+      <HeaderWidgets
+        {...(hiddenWidgets ? { hidden: hiddenWidgets } : {})}
+        {...(renderWidget ? { renderWidget } : {})}
+      />
       {end}
     </header>
   );

@@ -17,6 +17,7 @@ import { AdminCommandPaletteComponent } from '../palette/command-palette.compone
 import { AdminPreferencesDrawerComponent } from '../preferences/preferences-drawer.component';
 import { AdminTabbarComponent } from '../tabbar/tabbar.component';
 import { AdminWatermarkComponent } from '../watermark.component';
+import { type HeaderWidgetTemplate } from '../widgets/header-widgets.component';
 import { AdminPageDirective } from './admin-page.directive';
 import { AdminFooterComponent } from './footer.component';
 import { AdminHeaderComponent } from './header.component';
@@ -43,6 +44,8 @@ function restartEnterAnimation(element: HTMLElement): void {
  * （底部状态栏左 / 右的扩展内容，两侧都没有内容时不渲染状态栏）。菜单项右侧附加内容用 `menuExtra` 模板输入，
  * 模板上下文是菜单节点（`let-node`）。侧栏的扩展内容用 `sidebarStart` / `sidebarEnd` 模板输入：`sidebarStart`
  * 替代品牌区，`sidebarEnd` 放在折叠开关的位置（传入后折叠开关移到顶栏，顶栏保留菜单开关）。
+ * 应用登记的自定义顶栏部件（`AdminShellOptions.widgets`）用 `headerWidget` 模板输入渲染，模板上下文是部件键
+ * （`let-key`），部件的位置与显隐由偏好里的顶栏部件顺序决定。
  *
  * **刷新 = 重挂载**：React 以 `key={refreshKey}` 重建内容区；Angular 无法重建 `<ng-content>` 投影的内容，
  * 所以把页面内容放进 `*rxdbAdminPage`（{@link AdminPageDirective}）后，`shell.ui.refresh()` 会销毁并重建该模板实例。
@@ -107,6 +110,9 @@ export class AdminLayoutComponent {
 
   /** 已移到其他区域的顶栏部件。 */
   readonly hiddenHeaderWidgets = input<readonly WidgetKey[]>();
+
+  /** 渲染应用登记的自定义顶栏部件（`AdminShellOptions.widgets`）的模板，上下文是部件键；位置与显隐由偏好里的顺序决定。 */
+  readonly headerWidget = input<HeaderWidgetTemplate>();
 
   /** 侧栏菜单上方的内容模板，替代品牌区。 */
   readonly sidebarStart = input<TemplateRef<unknown>>();

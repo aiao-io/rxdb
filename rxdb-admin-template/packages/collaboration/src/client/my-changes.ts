@@ -12,8 +12,10 @@
  * 外壳的移动端判定为真时只有一栏：先列表，点一行进入详情，详情上有返回列表的入口，返回后焦点回到那一行。
  *
  * 数字一律读同步工作台内核的快照（↑N、↓N、需要处理条目），页面自己不算数；逐行清单经 `my-changes-data.ts` 读取。
- * 推送框的按钮与顶栏同步按钮同一个判定：有待拉取的版本时先是拉取，其余是推送，都没有时推送停用并写明原因；从这里推送不弹确认条，
- * 说明框就是确认条里的说明。不可用的按钮用 `aria-disabled` 保留焦点，经 `aria-describedby` 读出原因与下一步（原因表同顶栏）。
+ * 推送框的按钮与顶栏同步按钮同一个判定：有待拉取的版本时先是拉取，其余是推送，都没有时推送停用并写明原因。这一页就是推送用的提交页
+ * （2026-12-10 用户拍板）：顶栏同步按钮的推送态与联网提示里的「推送」不再弹确认条，而是把用户带到这里、焦点落在说明框
+ * （`push-box-request.ts`），清单与字段的改前 → 改后就在页面上，说明框预填自动摘要；原来确认条里的几句提示（分批、审核中的变更请求、
+ * 接近配额）写在推送按钮之前（`push-notes.ts`）。不可用的按钮用 `aria-disabled` 保留焦点，经 `aria-describedby` 读出原因与下一步（原因表同顶栏）。
  */
 import type { SchemaManifest } from '../model.js';
 import { roleLabel } from '../roles.js';
@@ -44,6 +46,7 @@ import { dateTime } from './format.js';
 import { icon, type IconName } from './icons.js';
 import { entityText, fieldText } from './labels.js';
 import {
+  branchReviewing,
   readIncoming,
   readIncomingMore,
   readPendingChanges,
@@ -65,7 +68,9 @@ import {
 import { commandName, operationIdOf, versionedCommands } from './pending-requests.js';
 import type { PendingOperation, PendingRow } from './pending-rows.js';
 import { operationLabels, recordName, shownValue } from './pending-text.js';
-import { pushSummary } from './push-confirm.js';
+import { hasPushBoxRequest, onPushBoxRequest, takePushBoxRequest } from './push-box-request.js';
+import { pushNotes } from './push-notes.js';
+import { pushSummary } from './push-records.js';
 import { recordListSearch } from './record-filter.js';
 import { mirrorMoveConfirm, mirrorMoveName, openReloadDialog } from './repair-dialog.js';
 import { takeGotoPush } from './sign-out-confirm.js';
@@ -323,6 +328,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     'textarea textarea-sm w-full resize-none border-base-300 bg-base-100 leading-snug'
   );
   message.dataset['testid'] = 'my-changes-message';
+  // 重绘会把左栏的子元素整体换一遍：带焦点键，说明框上的焦点与光标不因重绘丢失，顶栏的「推送」把焦点放进来之后也留得住
+  message.dataset['focusKey'] = 'message';
   message.rows = 3;
   message.addEventListener('input', () => {
     edited = message.value !== summary;
@@ -368,6 +375,19 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     if (view.tab === 'changes') renderChanges(state);
     else renderHistory(state);
     refocus(root, focus);
+    claimPushBox();
+  };
+
+  // —— 去推送框 ——
+  /**
+   * 顶栏的「推送」发了请求（先发请求再导航，挂载时请求可能已经在了），在修改页签的列表一栏露出、页面已在文档里时认领它：焦点落在推送
+   * 说明框。页面还没挂进文档（从别的分区跳过来）、还在历史页签（随后的导航会换回修改页签）或窄屏上看着详情（左栏不在文档里，收到请求时
+   * 已退回列表）时不认领、请求留着，下一次重绘再看；只有真的落了焦点才认领，别的页面实例不会把请求抢走。
+   */
+  const claimPushBox = () => {
+    if (!hasPushBoxRequest() || view.tab !== 'changes' || view.detailOpen || !root.isConnected) return;
+    takePushBoxRequest();
+    message.focus();
   };
 
   // —— 需要处理（ADMIN-US-232）——
@@ -1196,6 +1216,15 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     avatarSlot.replaceChildren(avatarOf(controller.user?.email ?? ''));
     const parts: HTMLElement[] = [];
     if (locked) parts.push(element('p', '说明已随上次存成的版本固定', 'text-xs text-base-content/70'));
+    // 推送之前要让用户看到的几句（原推送确认条里的）：只在按钮此刻真的会推送时写
+    if (state.action === 'push' && !state.pushDisabledReason)
+      parts.push(
+        ...pushNotes({
+          batches: data?.batches,
+          reviewing: branchReviewing(controller),
+          quota: state.quotaNearLimit
+        })
+      );
     parts.push(actionRow(state));
     const branch = state.branch;
     if (state.action === 'push' && branch && branch.state !== 'trunk') parts.push(destination(branch));
@@ -1392,6 +1421,11 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   const unsubscribeAddress = address?.subscribe(followRoute);
   if (!address) window.addEventListener('popstate', followHistory);
 
+  // 页面已挂载时顶栏的「推送」发请求：窄屏看着详情时先退回列表，重绘末尾认领请求、落实焦点
+  const unsubscribePushBox = onPushBoxRequest(() => {
+    if (view.tab === 'changes') view.detailOpen = false;
+    render();
+  });
   const unsubscribe = workbench.subscribe(follow);
   const unsubscribeMobile = options.mobile?.subscribe(followMobile);
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
@@ -1400,6 +1434,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   return () => {
     disposed = true;
     unsubscribe();
+    unsubscribePushBox();
     unsubscribeMobile?.();
     unsubscribeLanguage?.();
     controller.removeEventListener('change', follow);

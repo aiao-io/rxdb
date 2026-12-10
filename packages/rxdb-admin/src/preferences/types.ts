@@ -25,9 +25,12 @@ export type ContentCompact = 'off' | 'wide';
 /** 顶部导航菜单对齐方式。 */
 export type MenuAlign = 'start' | 'center';
 
-/** 顶栏部件键。 */
-export type WidgetKey =
+/** 内置的顶栏部件键。 */
+export type BuiltinWidgetKey =
   'search' | 'theme' | 'language' | 'timezone' | 'fullscreen' | 'refresh' | 'lock' | 'preferences';
+
+/** 顶栏部件键：内置键，或应用经 `AdminShellOptions.widgets` 登记的自定义键。 */
+export type WidgetKey = BuiltinWidgetKey | (string & {});
 
 /** 全局偏好状态树的版本号，结构不兼容变更时递增。 */
 export const PREFERENCES_VERSION = 1;
@@ -211,9 +214,9 @@ export interface AdminPreferences {
   };
   /** 顶栏部件。 */
   widget: {
-    /** 部件顺序，始终是 {@link WidgetKey} 的一个排列。 */
+    /** 部件顺序，始终是内置部件与已登记自定义部件的一个排列。 */
     order: WidgetKey[];
-    /** 被隐藏的部件；`preferences` 不可隐藏。 */
+    /** 被隐藏的部件；`preferences` 与登记时标记为不可隐藏的自定义部件不可隐藏。 */
     hidden: WidgetKey[];
   };
   /** 应用注册的扩展偏好，键为扩展 key。 */

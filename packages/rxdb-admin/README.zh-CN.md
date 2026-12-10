@@ -65,6 +65,22 @@ shell.preferences.value.extension['searchPageSize']; // 读取
 shell.preferences.setPath('extension.searchPageSize', 10); // 写入（同样被清洗、持久化、跨标签同步）
 ```
 
+## 自定义顶栏部件
+
+内置的八个顶栏部件之外，应用可以登记自己的部件：它们与内置部件一起出现在偏好「布局」页签的「顶栏部件」列表里，拖动（与页签栏同样的占位和让位动画）或用上下方向键调整顺序；登记时标记 `pinned` 的部件不可隐藏——和偏好入口一样，隐藏按钮禁用，已保存的隐藏记录也会被忽略。部件的内容由布局的渲染入口按部件键提供（React 的 `renderHeaderWidget`、Vue 的 `header-widget` 作用域插槽、Angular 的 `headerWidget` 模板），位置与显隐由偏好里的顺序决定：
+
+```ts
+createAdminShell({
+  // ...
+  widgets: [
+    { key: 'sync', labelKey: 'app.widget.sync', pinned: true }, // 名称词条放在 `rxdb-admin` 命名空间的目录里
+    { key: 'presence', label: '在线成员' } // 没有 labelKey 时取字面量 label
+  ]
+});
+```
+
+部件键唯一、不得与内置部件重名，默认顺序排在内置部件之后。`shell.widgetCatalog` 给出默认顺序与不可隐藏集合，`shell.widgetInfo(key)` 给出偏好里显示的名称。页签栏与这个列表共用 `bindSortableList`：被拖项在原位留下虚线占位，相邻项滑动让位，放下时才写入偏好（`prefers-reduced-motion` 下没有动画）；应用自己的列表想要同样的排序效果，直接用它即可。
+
 ## 首屏无闪烁
 
 主题与布局变量要在框架渲染之前就位。把生成的脚本内联进 `index.html` 的 `<head>`，并在入口里先调用 `shell.attach()` 再渲染：

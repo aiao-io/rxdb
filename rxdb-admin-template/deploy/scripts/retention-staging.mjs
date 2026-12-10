@@ -1,5 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { request } from './lib/process.mjs';
 
+/** 一天的毫秒数：回执保留期（30 天）与预演里「几天前」的时刻都按它换算。 */
+export const day = 86_400_000;
 export const fixtureScale = Object.freeze({ receipts: 20_000, expired: 5_000, audit: 50_000, notices: 10_000 });
 export const stagingPolicy = Object.freeze({ afterDays: 90, keepLatest: 20_000, batch: 5_000 });
 export const scheduledArchiveJob = 'admin-audit-archive';
@@ -168,4 +171,44 @@ export async function auditSnapshot(reader, workspace, prId, expectedCount) {
     '审计分页的最近一窗或 PR 筛选未读到夹具事件'
   );
   return { ids: [...ids], recent, byPr, walkMs };
+}
+
+/**
+ * 保留期内的幂等重试（AC#6 第 3 项）：同一个操作 ID 提交三次——
+ * 1. 首次提交：建任务 `retry-task`；
+ * 2. 把回执的时刻改成 29 天前再提交：仍在保留期（30 天）内，应返回原结果、不重复建任务；
+ * 3. 把回执的时刻改成 31 天前再提交：已超出保留期，按新请求裁决（任务已存在，应报 409 exists）。
+ * 查询连接与命令入口都由调用方注入，单测用 PGlite 与替身命令入口跑同一份 SQL。
+ * @param {{ query: (sql: string, params: unknown[]) => Promise<{ rows: any[], rowCount: number | null }> }} owner 迁移所有者连接
+ * @param {(body: object) => Promise<{ status: number, body: any }>} sendCommand 命令入口
+ * @param {{ teamId: string, appId: string }} workspace 夹具工作区
+ * @param {string} root 工作区主干头（提交任务时的预期头）
+ * @param {string} [operationId] 重试用的操作 ID，默认新生成
+ */
+export async function idempotentRetry(owner, sendCommand, workspace, root, operationId = randomUUID()) {
+  const scope = [workspace.teamId, workspace.appId];
+  const submit = () => sendCommand({ operationId, type: 'task', id: 'retry-task', name: '重试', expectedHead: root });
+  // 数量转成 int：node-postgres 把 bigint 当字符串返回，检查项按数字 1 严格比较
+  const tasksOf = async () => {
+    const { rows } = await owner.query(
+      "SELECT count(*)::int AS count FROM admin_private.tasks WHERE team_id = $1 AND app_id = $2 AND id = 'retry-task'",
+      scope
+    );
+    return rows[0].count;
+  };
+  // 把这次操作的回执改成「几天前」；找不到回执时报错，免得时刻没调成却把重试当成通过
+  const age = async days => {
+    const { rowCount } = await owner.query(
+      'UPDATE admin_private.operations SET at = (extract(epoch FROM now()) * 1000)::bigint - $4::bigint WHERE team_id = $1 AND app_id = $2 AND operation_id = $3',
+      [...scope, operationId, days * day]
+    );
+    if (rowCount !== 1) throw new RetentionCheckError(`找不到操作 ${operationId} 的回执，无法把它改成 ${days} 天前`);
+  };
+  const original = await submit();
+  await age(29);
+  const within = await submit();
+  const tasksAfterRetry = await tasksOf();
+  await age(31);
+  const beyond = await submit();
+  return { original, within, tasksAfterRetry, beyond };
 }

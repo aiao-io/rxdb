@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, type TemplateRef } from '@angular/core';
 import { LucideDynamicIcon, LucideMenu } from '@lucide/angular';
 import { injectAdminShell, injectAdminStore, injectAdminText, type AdminIcon } from '../context';
-import { AdminHeaderWidgetsComponent } from '../widgets/header-widgets.component';
+import { AdminHeaderWidgetsComponent, type HeaderWidgetTemplate } from '../widgets/header-widgets.component';
 import { AdminBrandComponent } from './brand.component';
 import { AdminBreadcrumbComponent } from './breadcrumb.component';
 import { AdminHeaderMenuComponent } from './header-menu.component';
@@ -61,4 +61,7 @@ export class AdminHeaderComponent {
 
   /** 已移到其他区域的部件。 */
   readonly hiddenWidgets = input<readonly WidgetKey[]>();
+
+  /** 渲染应用登记的自定义顶栏部件（`AdminShellOptions.widgets`）的模板，按偏好里的顺序夹在内置部件之间。 */
+  readonly widgetSlot = input<HeaderWidgetTemplate>();
 }

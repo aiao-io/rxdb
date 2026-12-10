@@ -172,8 +172,8 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
     page: true
   },
   {
-    // 历史并进「我的修改」页的「历史」页签（2026-12-08，照 GitHub Desktop）：侧栏不再有入口，旧地址 `/history?version=…` 由路由桥换成
-    // `/my-changes?tab=history&version=…`（{@link spaceRouteOf}）；只有分支改动页（`view=changes`，宿主提供时）还落在这一段
+    // 历史并进「我的修改」页的「历史」页签（2026-12-08，照 GitHub Desktop）：侧栏不再有入口，这一段的旧地址 `/history?version=…` 一律由
+    // 路由桥换成 `/my-changes?tab=history&version=…`（{@link spaceRouteOf}）
     path: 'history',
     section: 'history',
     menu: null,
@@ -314,14 +314,14 @@ export function legacyWorkbenchPath(pathname: string): string | null {
 
 /**
  * 旧的历史页地址（`/history`，2026-12-08 并进「我的修改」页）换成「我的修改」页的历史页签，带上要定位的版本：`/history?version=X` →
- * `/my-changes?tab=history&version=X`；位置参数 `branch` 不再生效（历史只看当前分支）。分支改动页（`view=changes`）不换，仍由宿主在这一段渲染。
+ * `/my-changes?tab=history&version=X`；位置参数 `branch` 不再生效（历史只看当前分支）。`view=changes` 同样换过去：Angular 宿主独有的
+ * 分支改动页已下线（2026-12-10），别的分支的改动在分支页的「查看改动」面板里看。
  *
  * @param search - 地址的查询（可带 `?`）
- * @returns 新地址；分支改动页时为 null
+ * @returns 新地址
  */
-export function movedHistoryPath(search: string): string | null {
+export function movedHistoryPath(search: string): string {
   const query = new URLSearchParams(search);
-  if (query.get('view') === 'changes') return null;
   const target = new URLSearchParams({ tab: 'history' });
   const version = query.get('version');
   if (version) target.set('version', version);
@@ -354,8 +354,8 @@ export function spaceRouteOf(
   // 下线的段（ADMIN-US-265）：按清单转到它的去处，协作界面与三端路由同一个落点
   const retired = retiredSpaceRoutes.find(item => item.path === path);
   if (retired) return { location: spaceRouteOf(retired.redirect, pages).location, redirect: retired.redirect };
-  const moved = path === 'history' ? movedHistoryPath(search) : null;
-  if (moved) return { location: { section: 'my-changes', changeId: null }, redirect: moved };
+  if (path === 'history')
+    return { location: { section: 'my-changes', changeId: null }, redirect: movedHistoryPath(search) };
   const route = routeOf(path);
   if (!route?.page) return { location: first, redirect: workbenchPath() };
   const id = path.split('/')[1];

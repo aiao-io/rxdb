@@ -99,23 +99,28 @@ const applyConstraint = (raw: unknown, base: unknown, constraint: PreferenceCons
 const uniqueStrings = (raw: unknown): string[] | undefined =>
   Array.isArray(raw) && raw.every(item => typeof item === 'string') ? [...new Set(raw as string[])] : undefined;
 
-const sanitizeWidgetOrder = (raw: unknown, base: readonly unknown[]): WidgetKey[] => {
-  const known = new Set<string>(DEFAULT_WIDGET_ORDER);
-  const given = (uniqueStrings(raw) ?? (base as string[])).filter(key => known.has(key));
-  const missing = DEFAULT_WIDGET_ORDER.filter(key => !given.includes(key));
-  return [...given, ...missing] as WidgetKey[];
+/** 清洗上下文：叶子约束，以及顶栏部件的合法键、默认完整顺序与不可隐藏集合。 */
+interface SanitizeContext {
+  readonly constraints: PreferenceConstraints;
+  readonly widgets: ReadonlySet<string>;
+  readonly widgetOrder: readonly string[];
+  readonly pinned: ReadonlySet<string>;
+}
+
+const sanitizeWidgetOrder = (raw: unknown, base: readonly unknown[], context: SanitizeContext): WidgetKey[] => {
+  const given = (uniqueStrings(raw) ?? (base as string[])).filter(key => context.widgets.has(key));
+  const missing = context.widgetOrder.filter(key => !given.includes(key));
+  return [...given, ...missing];
 };
 
-const sanitizeHiddenWidgets = (raw: unknown, base: readonly unknown[]): WidgetKey[] => {
-  const known = new Set<string>(DEFAULT_WIDGET_ORDER);
-  const pinned = new Set<string>(PINNED_WIDGETS);
+const sanitizeHiddenWidgets = (raw: unknown, base: readonly unknown[], context: SanitizeContext): WidgetKey[] => {
   const given = uniqueStrings(raw) ?? (base as string[]);
-  return given.filter(key => known.has(key) && !pinned.has(key)) as WidgetKey[];
+  return given.filter(key => context.widgets.has(key) && !context.pinned.has(key));
 };
 
-const sanitizeArray = (raw: unknown, base: readonly unknown[], path: string): unknown[] => {
-  if (path === 'widget.order') return sanitizeWidgetOrder(raw, base);
-  if (path === 'widget.hidden') return sanitizeHiddenWidgets(raw, base);
+const sanitizeArray = (raw: unknown, base: readonly unknown[], path: string, context: SanitizeContext): unknown[] => {
+  if (path === 'widget.order') return sanitizeWidgetOrder(raw, base, context);
+  if (path === 'widget.hidden') return sanitizeHiddenWidgets(raw, base, context);
   return uniqueStrings(raw) ?? [...base];
 };
 
@@ -125,14 +130,14 @@ const sanitizeLeaf = (raw: unknown, base: unknown, constraint: PreferenceConstra
   return typeof raw === typeof base ? raw : base;
 };
 
-const sanitizeNode = (raw: unknown, base: unknown, path: string, constraints: PreferenceConstraints): unknown => {
+const sanitizeNode = (raw: unknown, base: unknown, path: string, context: SanitizeContext): unknown => {
   if (path === OPEN_RECORD_PATH) return isRecord(raw) ? { ...raw } : { ...(base as UnknownRecord) };
-  if (Array.isArray(base)) return sanitizeArray(raw, base, path);
-  if (!isRecord(base)) return sanitizeLeaf(raw, base, constraints[path]);
+  if (Array.isArray(base)) return sanitizeArray(raw, base, path, context);
+  if (!isRecord(base)) return sanitizeLeaf(raw, base, context.constraints[path]);
   const source = isRecord(raw) ? raw : {};
   const out: UnknownRecord = {};
   for (const key of Object.keys(base)) {
-    out[key] = sanitizeNode(source[key], base[key], path === '' ? key : `${path}.${key}`, constraints);
+    out[key] = sanitizeNode(source[key], base[key], path === '' ? key : `${path}.${key}`, context);
   }
   return out;
 };
@@ -141,16 +146,25 @@ const sanitizeNode = (raw: unknown, base: unknown, path: string, constraints: Pr
  * 按默认树的形状清洗任意输入：丢弃未知键，类型不符或越界的叶子回到默认值，
  * 数值按约束夹取，部件顺序补全为完整排列。永不抛错。
  * @param raw - 待清洗的输入（来自存储、导入或补丁合并结果）。
- * @param defaults - 默认树，决定形状与回退值。
+ * @param defaults - 默认树，决定形状与回退值；其部件顺序里的自定义部件视为已登记。
  * @param constraints - 叶子约束。
+ * @param pinnedWidgets - 不可隐藏的部件，缺省只有设置入口。
  * @returns 完整合法的偏好树。
  */
 export function sanitizePreferences(
   raw: unknown,
   defaults: AdminPreferences,
-  constraints: PreferenceConstraints = {}
+  constraints: PreferenceConstraints = {},
+  pinnedWidgets: readonly string[] = PINNED_WIDGETS
 ): AdminPreferences {
-  return sanitizeNode(raw, defaults, '', constraints) as AdminPreferences;
+  const widgetOrder = [...new Set<string>([...DEFAULT_WIDGET_ORDER, ...defaults.widget.order])];
+  const context: SanitizeContext = {
+    constraints,
+    widgets: new Set(widgetOrder),
+    widgetOrder,
+    pinned: new Set(pinnedWidgets)
+  };
+  return sanitizeNode(raw, defaults, '', context) as AdminPreferences;
 }
 
 /**

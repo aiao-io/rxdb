@@ -290,7 +290,7 @@ export interface TeamWorkingTree {
   /** 当前分支的工作树摘要。 */
   status(): Promise<TreeStatus>;
   /**
-   * 当前分支工作树的全部条目。推送确认条可以同时拿到整棵工作树按上限提交的批数。
+   * 当前分支工作树的全部条目。「我的修改」页的推送框可以同时拿到整棵工作树按上限提交的批数。
    */
   diff(options?: Pick<WorkingTreeDiffOptions, 'commitLimit'>): Promise<{
     readonly entries: readonly Pick<

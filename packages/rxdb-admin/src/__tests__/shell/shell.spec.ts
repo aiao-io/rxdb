@@ -1,5 +1,6 @@
 import { I18n } from '@aiao/rxdb-i18n';
 import { describe, expect, it, vi } from 'vitest';
+import { ADMIN_I18N_NAMESPACE, adminMessages } from '../../i18n/index.js';
 import type { MenuNode } from '../../layout/menu.js';
 import type { PaletteItem } from '../../palette/controller.js';
 import { createTestShell } from '../../testing.js';
@@ -477,6 +478,71 @@ describe('createAdminShell', () => {
       shell.preferences.update({ widget: { hidden: ['lock', 'timezone'] } });
       expect(shell.widgets.value).not.toContain('lock');
       expect(shell.widgets.value).not.toContain('timezone');
+    });
+
+    it('登记的自定义顶栏部件排在内置部件之后，名称随语言翻译，不可隐藏的不受隐藏偏好影响', async () => {
+      const i18n = new I18n({
+        locale: 'zh-Hans',
+        catalogs: [
+          ...adminMessages,
+          { locale: 'zh-Hans', namespace: ADMIN_I18N_NAMESPACE, messages: { 'x.sync': '检查更新' } },
+          { locale: 'en', namespace: ADMIN_I18N_NAMESPACE, messages: { 'x.sync': 'Check for updates' } }
+        ]
+      });
+      const { shell } = create({
+        i18n,
+        widgets: [
+          { key: 'sync', labelKey: 'x.sync', pinned: true },
+          { key: 'presence', label: '在线成员' }
+        ]
+      });
+      try {
+        expect(shell.widgets.value.slice(-3)).toEqual(['preferences', 'sync', 'presence']);
+        expect(shell.preferences.hasDiff.value).toBe(false);
+        expect(shell.widgetCatalog.pinned).toEqual(['preferences', 'sync']);
+        expect(shell.widgetInfo('sync')).toEqual({ label: '检查更新', pinned: true });
+        expect(shell.widgetInfo('presence')).toEqual({ label: '在线成员', pinned: false });
+        expect(shell.widgetInfo('search')).toEqual({ label: '搜索', pinned: false });
+        expect(shell.widgetInfo('preferences').pinned).toBe(true);
+        expect(shell.widgetInfo('ghost')).toEqual({ label: 'ghost', pinned: false });
+        shell.preferences.update({ widget: { hidden: ['sync', 'presence'] } });
+        expect(shell.widgets.value).toContain('sync');
+        expect(shell.widgets.value).not.toContain('presence');
+        expect(shell.preferences.importJson(JSON.stringify({ widget: { hidden: ['sync'] } }))).toEqual({ ok: true });
+        expect(shell.preferences.value.widget.hidden).toEqual([]);
+        await i18n.setLocale('en');
+        expect(shell.widgetInfo('sync').label).toBe('Check for updates');
+        expect(shell.widgetInfo('search').label).toBe('Search');
+      } finally {
+        shell.destroy();
+        i18n.destroy();
+      }
+    });
+
+    it('自定义顶栏部件的顺序可以调整并持久化，缺失的自定义键补在末尾', () => {
+      const { shell } = create({
+        widgets: [
+          { key: 'sync', pinned: true },
+          { key: 'bell', pinned: true }
+        ]
+      });
+      try {
+        const order = shell.preferences.value.widget.order;
+        shell.preferences.setPath('widget.order', ['bell', ...order.filter(key => key !== 'bell')]);
+        expect(shell.widgets.value[0]).toBe('bell');
+        shell.preferences.setPath('widget.order', ['search']);
+        expect(shell.preferences.value.widget.order.slice(-2)).toEqual(['sync', 'bell']);
+      } finally {
+        shell.destroy();
+      }
+    });
+
+    it.each([
+      ['与内置部件重名', [{ key: 'lock' }], /is built in/],
+      ['部件键不合法', [{ key: 'a b' }], /Invalid header widget key/],
+      ['重复登记', [{ key: 'sync' }, { key: 'sync' }], /Duplicate header widget/]
+    ])('登记自定义顶栏部件时%s抛错', (_label, widgets, message) => {
+      expect(() => create({ widgets })).toThrow(message);
     });
 
     it('水印：启用后用默认文案（应用名），显式内容优先', () => {

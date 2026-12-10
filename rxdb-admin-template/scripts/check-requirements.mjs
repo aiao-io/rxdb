@@ -136,7 +136,7 @@ function checkIdentity(documents, kind, pattern, errors) {
     if (ids.has(id)) errors.push(`${doc.rel}: 重复 ${kind} ID ${id}`);
     ids.add(id);
     const filename = path.basename(doc.file, '.md');
-    const matches = kind === 'story' ? filename.startsWith(`${id}-`) : filename === id;
+    const matches = kind === 'epic' ? filename === id : filename.startsWith(`${id}-`);
     if (!matches) errors.push(`${doc.rel}: 文件名与 ${kind} ID ${id} 不一致`);
   }
 }
@@ -284,6 +284,46 @@ async function checkCapabilities(stories, workspaceRoot, errors) {
 
 function linkedStoryIds(text) {
   return new Set([...text.matchAll(/\[(ADMIN-US-\d{3})\b[^\]]*\]\([^)]+\)/g)].map(match => match[1]));
+}
+
+/** `decisions.md` 里的决策：编号 → 正文（含标题行）。 */
+function decisionBodies(text) {
+  const bodies = new Map();
+  for (const part of text.split(/^## /m)) {
+    const id = /^(D-\d+)[：:\s]/.exec(part)?.[1];
+    if (id) bodies.set(id, part);
+  }
+  return bodies;
+}
+
+/**
+ * 归档故事（`archive/<domain>/`，CONVENTIONS「经产品决策撤回的故事」）。移出 `stories/` 之后它的 AC、依赖与排期覆盖不再校验，也不计入
+ * 状态统计，所以撤回本身必须有据可查，否则任何故事删掉索引行、挪进 `archive/` 就能无声退出追踪：
+ * 编号在 `stories/` 里不再在册；标题下的归档说明（含「归档」的引用块）引用 `decisions.md` 里真实存在的决策，
+ * 且被引用的决策里至少有一条点名这条故事。frontmatter 的基本项（编号与文件名、必填字段、五态、epic）另由调用方按在册故事的口径校验。
+ */
+function checkArchived(archived, stories, decisionsText, errors) {
+  const registered = new Set(stories.map(story => story.fm.id));
+  const decisions = decisionBodies(decisionsText);
+  for (const story of archived) {
+    const id = story.fm.id;
+    if (registered.has(id))
+      errors.push(`${story.rel}: ${id} 在 stories/ 里仍有在册故事，移入 archive/ 就不再在册（同一个编号只能在一处）`);
+    const note = /^>.*归档.*$/m.exec(story.text)?.[0];
+    if (note === undefined) {
+      errors.push(`${story.rel}: 缺少归档说明（标题下的引用块里写明「归档」与撤回依据的决策 D-XX）`);
+      continue;
+    }
+    const cited = [...new Set(note.match(/\bD-\d+\b/g))];
+    if (!cited.length) {
+      errors.push(`${story.rel}: 归档说明没有引用撤回依据的决策（D-XX）`);
+      continue;
+    }
+    const unknown = cited.filter(decision => !decisions.has(decision));
+    for (const decision of unknown) errors.push(`${story.rel}: 归档依据 ${decision} 在 decisions.md 里不存在`);
+    if (!unknown.length && !cited.some(decision => decisions.get(decision).includes(id)))
+      errors.push(`${story.rel}: 归档依据 ${cited.join('、')} 的正文没有写到 ${id}（决策里要点名被撤回的故事）`);
+  }
 }
 
 function checkEpic(epic, stories, errors) {
@@ -491,9 +531,12 @@ export async function checkRequirements({
   );
   const stories = collectDocuments(documents, 'stories', errors);
   const epics = collectDocuments(documents, 'epics', errors);
+  const archived = collectDocuments(documents, 'archive', errors);
   checkIdentity(stories, 'story', STORY_ID, errors);
   checkIdentity(epics, 'epic', EPIC_ID, errors);
-  errors.push(...checkFrontmatter(stories, new Set(epics.map(epic => epic.fm.id))));
+  checkIdentity(archived, '归档 story', STORY_ID, errors);
+  const epicIds = new Set(epics.map(epic => epic.fm.id));
+  errors.push(...checkFrontmatter(stories, epicIds), ...checkFrontmatter(archived, epicIds));
   for (const story of stories) checkStory(story, errors);
   checkDependencies(stories, errors);
   await checkCapabilities(stories, workspaceRoot, errors);
@@ -512,6 +555,10 @@ export async function checkRequirements({
   for (const story of stories) {
     if (story.fm.status !== 'Done' && !roadmap.includes(story.fm.id))
       errors.push(`roadmap.md: 未覆盖未关闭故事 ${story.fm.id}`);
+  }
+  if (archived.length) {
+    const decisions = documentText('decisions.md');
+    if (documents.some(doc => doc.rel === 'decisions.md')) checkArchived(archived, stories, decisions, errors);
   }
   await checkLinks(documents, errors);
   return { errors, counts };

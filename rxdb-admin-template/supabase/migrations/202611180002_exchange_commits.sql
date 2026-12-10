@@ -103,22 +103,8 @@ CREATE OR REPLACE VIEW public.admin_commits WITH (security_barrier = true) AS
 
 -- 3. 读取函数（一条语句、一份快照，返回 JSON 以免受 PostgREST 行数上限截断）：不可读的工作区返回 NULL；只读、不加锁。
 -- 行形状与 server/pg-store.ts 的查询一致，由同一段 TypeScript（src/derive.ts）还原路径。推导内容只沿第一父走。
-CREATE OR REPLACE FUNCTION public.admin_commit_path(p_team_id text, p_app_id text, p_from text, p_until text)
-RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
-  SELECT (
-    WITH RECURSIVE chain AS (
-      SELECT c.id, c.first_parent AS parent_id, c.kind FROM admin_private.commits c
-      WHERE c.team_id = p_team_id AND c.app_id = p_app_id AND c.id = p_from AND c.id IS DISTINCT FROM p_until
-      UNION
-      SELECT c.id, c.first_parent, c.kind FROM chain
-      JOIN admin_private.commits c ON c.team_id = p_team_id AND c.app_id = p_app_id AND c.id = chain.parent_id
-      WHERE c.id IS DISTINCT FROM p_until
-    )
-    SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'parent_id', parent_id, 'kind', kind)), '[]'::jsonb)
-    FROM chain
-  )
-  WHERE admin_private.can_read(p_team_id, p_app_id)
-$$;
+-- 沿第一父链走完全程的整段读取函数 admin_commit_path() 不在这里定义：它没有上限，自 202612100254 起退役，浏览器读版本链经
+-- 按页读的 admin_commit_path_page()（202612090254）。
 -- 任务提交的血缘：沿第一父走到第一个共享分支上的提交（合并提交或根）为止，含它
 CREATE OR REPLACE FUNCTION public.admin_commit_lineage(p_team_id text, p_app_id text, p_id text)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
@@ -265,14 +251,12 @@ $$;
 -- 协作专用角色（admin_collaboration）不读投影、不调读取函数。
 REVOKE ALL ON public.admin_workspaces, public.admin_commits FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.admin_workspaces, public.admin_commits TO authenticated;
-REVOKE ALL ON FUNCTION public.admin_commit_path(text, text, text, text),
-  public.admin_commit_lineage(text, text, text), public.admin_commit_history(text, text, text, text, integer),
-  public.admin_commit_changes(text, text, text[], text[]),
+REVOKE ALL ON FUNCTION public.admin_commit_lineage(text, text, text),
+  public.admin_commit_history(text, text, text, text, integer), public.admin_commit_changes(text, text, text[], text[]),
   public.admin_commit_exchange(text, text, text, text[], integer)
   FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.admin_commit_path(text, text, text, text),
-  public.admin_commit_lineage(text, text, text), public.admin_commit_history(text, text, text, text, integer),
-  public.admin_commit_changes(text, text, text[], text[]),
+GRANT EXECUTE ON FUNCTION public.admin_commit_lineage(text, text, text),
+  public.admin_commit_history(text, text, text, text, integer), public.admin_commit_changes(text, text, text[], text[]),
   public.admin_commit_exchange(text, text, text, text[], integer)
   TO authenticated;
 

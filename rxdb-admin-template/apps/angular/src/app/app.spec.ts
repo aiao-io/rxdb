@@ -20,6 +20,8 @@ const mocks = vi.hoisted(() => {
       removeEventListener: vi.fn<(type: string, listener: () => void) => void>()
     },
     mountSlot: vi.fn<(...args: unknown[]) => () => void>(() => () => undefined),
+    /** 各同步槽位按挂载顺序记下的部件名。 */
+    mounted: [] as string[],
     /** 侧栏显隐存储（工作台外壳布局的子集）：测试里直接改 `showSidebar` 并通知订阅方。 */
     layout: {
       value: { showSidebar: true },
@@ -53,6 +55,7 @@ const mocks = vi.hoisted(() => {
 
 /** 工作台外壳的替身：只留根组件用到的成员；账号菜单、同步槽位与徽标的挂载函数在协作包的替身里替换。 */
 vi.mock('./shell/workbench-shell', () => ({
+  isHeaderWidgetKey: (key: string) => ['sync', 'presence', 'bell'].includes(key),
   SHOW_ACCOUNT_KEY: 'showAccount',
   SHOW_MENU_TOGGLE_KEY: 'showMenuToggle',
   SHOW_SETTINGS_KEY: 'showSettings',
@@ -73,10 +76,11 @@ vi.mock('@rxdb-admin-template/collaboration/auth', async importOriginal => ({
   ...(await importOriginal<typeof import('@rxdb-admin-template/collaboration/auth')>()),
   authSession: () => mocks.session,
   mountAccount: mocks.mountSlot,
-  mountSyncSlot: mocks.mountSlot,
-  mountBranchSlot: mocks.mountSlot,
-  mountStatusSlot: mocks.mountSlot,
-  mountNotificationsSlot: mocks.mountSlot,
+  mountSyncSlot: (...args: unknown[]) => (mocks.mounted.push('sync'), mocks.mountSlot(...args)),
+  mountPresenceSlot: (...args: unknown[]) => (mocks.mounted.push('presence'), mocks.mountSlot(...args)),
+  mountNotificationsSlot: (...args: unknown[]) => (mocks.mounted.push('bell'), mocks.mountSlot(...args)),
+  mountBranchSlot: (...args: unknown[]) => (mocks.mounted.push('branch'), mocks.mountSlot(...args)),
+  mountStatusSlot: (...args: unknown[]) => (mocks.mounted.push('status'), mocks.mountSlot(...args)),
   mountPushableBadge: mocks.mountSlot
 }));
 
@@ -86,6 +90,7 @@ class DummyPage {}
 
 describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线，ADMIN-US-267）', () => {
   let fixture: ComponentFixture<App>;
+  let shell: ReturnType<typeof createTestShell>['shell'];
   let router: Router;
   let runtime: I18n;
   let resolveLoad: (() => void) | undefined;
@@ -140,10 +145,15 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
     mocks.session.addEventListener.mockReset();
     mocks.session.removeEventListener.mockReset();
     mocks.mountSlot.mockClear();
+    mocks.mounted.length = 0;
     mocks.layout.setShowSidebar(true);
+    shell = createTestShell({
+      brand: { title: '工作台' },
+      widgets: ['sync', 'presence', 'bell'].map(key => ({ key, label: key, pinned: true }))
+    }).shell;
     TestBed.configureTestingModule({
       providers: [
-        provideAdminShell(createTestShell({ brand: { title: '工作台' } }).shell),
+        provideAdminShell(shell),
         provideI18n(runtime),
         provideRouter([
           { path: 'slow', loadComponent: () => gate.then(() => DummyPage) },
@@ -156,6 +166,7 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
 
   afterEach(() => {
     TestBed.resetTestingModule();
+    shell.destroy();
     runtime.destroy();
     shellLocation.set({ kind: 'local' });
   });
@@ -270,6 +281,26 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
       await settle();
       expect(allByTestId('workbench-settings')).toHaveLength(0);
       expect(document.querySelectorAll('app-account-menu')).toHaveLength(0);
+    });
+
+    it('顶栏的同步组、在线成员与通知铃铛经外壳登记的部件渲染（2026-12-10 拍板）：按偏好里的顺序摆在部件区，各挂各的槽位，随排序移动', async () => {
+      enterWorkbench(['read', 'edit']);
+      await mountApp();
+      const order = (): (string | null)[] =>
+        [...document.querySelectorAll('[data-testid="admin-widgets"] > [data-widget]')]
+          .filter(node => node.querySelector('app-sync-slot'))
+          .map(node => node.getAttribute('data-widget'));
+      expect(order()).toEqual(['sync', 'presence', 'bell']);
+      expect(mocks.mounted).toEqual(expect.arrayContaining(['sync', 'presence', 'bell', 'branch', 'status']));
+      expect(mocks.mounted.filter(part => part === 'sync')).toHaveLength(1);
+      // 登记的部件在偏好里不可隐藏，位置跟着偏好里的顺序走
+      shell.preferences.setPath('widget.hidden', ['sync']);
+      shell.preferences.setPath('widget.order', [
+        'bell',
+        ...shell.preferences.value.widget.order.filter(k => k !== 'bell')
+      ]);
+      await settle();
+      expect(order()).toEqual(['bell', 'sync', 'presence']);
     });
   });
 

@@ -5,7 +5,7 @@ import { bindTabbarDrag } from '../../tabs/tabbar-drag.js';
 import { createTestShell } from '../../testing.js';
 
 const PLACEHOLDER = 'data-reorder-placeholder';
-const OFFSET = '--admin-tab-offset';
+const OFFSET = '--admin-reorder-offset';
 const cleanup: Array<() => void> = [];
 
 afterEach(() => {

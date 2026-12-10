@@ -21,7 +21,7 @@
  * （`branches-archived-filter`，在该 Box 表头右侧），切到全部成员时同事的已归档、已合并、已被接替的分支只读列出。待接收的移交在行上标
  * `data-transfer-pending`（`outgoing` 我发起、`incoming` 待我接收）。移交对话框见 `branch-transfer.ts`。
  *
- * 查看改动：宿主给了 `openChanges`（Angular）时走它；否则已登记的分支（我的与同事的）打开同一个只读面板（`branch-changes.ts`）。
+ * 查看改动：已登记的分支（我的与同事的）打开同一个只读面板（`branch-changes.ts`），三端一样、地址不变。
  *
  * 新建变更请求（D-33，照 GitHub 的 New pull request）：变更请求一列里，我的已推送分支（行带 `newRequest`）在已有的状态链接旁放文字按钮
  * 「新建变更请求」（`branch-row-new-request`，`data-mode` 取 `submit` 或 `request-merge`，升级前未送审的那一条带 `data-draft-id`）：点了打开
@@ -74,8 +74,6 @@ export interface BranchesViewOptions {
   readonly perform?: (work: () => Promise<unknown>) => Promise<void>;
   /** 站内导航（打开变更请求） */
   readonly navigate: (path: string) => void;
-  /** 宿主提供的分支改动页入口（Angular）；不给时「查看改动」打开只读面板。 */
-  readonly openChanges?: (branchId: string) => void;
   /** 移动端判定：为真时页签与搜索框在分区内容之上单列排布，否则页签与搜索框在左侧栏、分区内容在右侧（2026-12-08 用户拍板） */
   readonly mobile?: MobileSignal;
   readonly translate?: Translate;
@@ -526,9 +524,8 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
       });
     return perform(() => direct[action](row));
   }
-  /** 查看改动：宿主给了入口（Angular 的分支改动页）时走它；否则已登记的分支（我的与同事的）在只读面板里看（ADMIN-US-253、ADMIN-US-254 AC#1）。 */
-  function viewChanges(row: BranchRow): Promise<void> | void {
-    if (options.openChanges) return options.openChanges(row.id);
+  /** 查看改动：已登记的分支（我的与同事的）在只读面板里看（ADMIN-US-253、ADMIN-US-254 AC#1）。 */
+  function viewChanges(row: BranchRow): Promise<void> {
     return perform(async () => branchChangesPanel(source.changes(row)));
   }
   const direct: Readonly<

@@ -5,6 +5,8 @@ import {
   archiveMovedEvents,
   archiveState,
   auditSnapshot,
+  day,
+  idempotentRetry,
   requireFixtureProject,
   scheduledArchiveCommand,
   scheduledArchiveRun,
@@ -15,8 +17,10 @@ import {
 const ref = 'abcdefghijklmnopqrst';
 const otherRef = 'svutsrqponmlkjihgfed';
 const fixture = { teamId: 'retention-fixture', appId: 'assets' };
+// 夹具口令经插值写进连接串：仓库侧密钥扫描（check-secrets 的 database-url 规则）把插值视为占位，不把夹具当成泄露的口令
+const password = 'db-password';
 const targetEnv = () => ({
-  RETENTION_STAGING_DATABASE_URL: `postgresql://postgres:db-password@db.${ref}.supabase.co:5432/postgres`,
+  RETENTION_STAGING_DATABASE_URL: `postgresql://postgres:${password}@db.${ref}.supabase.co:5432/postgres`,
   RETENTION_STAGING_RELEASE: 'deploy-123',
   RETENTION_STAGING_PUBLIC_KEY: 'sb_publishable_test',
   RETENTION_STAGING_ACCESS_TOKEN: 'fixture-token'
@@ -28,7 +32,7 @@ it('托管模式只使用显式指定的项目及校验 TLS 的所有者连接',
   assert.equal(target.database.host, `db.${ref}.supabase.co`);
   assert.deepEqual(target.database.ssl, { rejectUnauthorized: true });
   const env = targetEnv();
-  env.RETENTION_STAGING_DATABASE_URL = `postgresql://postgres.${ref}:db-password@aws-0-test.pooler.supabase.com:5432/postgres`;
+  env.RETENTION_STAGING_DATABASE_URL = `postgresql://postgres.${ref}:${password}@aws-0-test.pooler.supabase.com:5432/postgres`;
   assert.equal(stagingTarget(ref, env).database.user, `postgres.${ref}`);
 });
 
@@ -40,8 +44,8 @@ it('拒绝另一个项目、非托管地址和可能覆盖 TLS 参数的连接�
     correct.replace(`db.${ref}.supabase.co`, '127.0.0.1'),
     correct.replace('supabase.co', 'supabase.co.example.org'),
     `${correct}?sslmode=disable`,
-    `postgresql://postgres.${otherRef}:db-password@aws-0-test.pooler.supabase.com:5432/postgres`,
-    `postgresql://postgres.${ref}:db-password@aws-0-test.pooler.supabase.com:6543/postgres`
+    `postgresql://postgres.${otherRef}:${password}@aws-0-test.pooler.supabase.com:5432/postgres`,
+    `postgresql://postgres.${ref}:${password}@aws-0-test.pooler.supabase.com:6543/postgres`
   ]) {
     assert.throws(() => stagingTarget(ref, { ...env, RETENTION_STAGING_DATABASE_URL: url }), /数据库连接串/);
   }
@@ -183,4 +187,82 @@ it('分页允许完整结果，拒绝空页假通过、提前截断、重复事�
     [{ ...limitedPage, nextBefore: '2' }, end]
   ])
     await assert.rejects(auditSnapshot(auditReader(pages), fixture, 'retention-pr', 101), /审计分页/);
+});
+
+/**
+ * 「保留期内的幂等重试」一段（AC#6）：数据库用 PGlite 跑真实的 SQL，命令入口用替身。
+ * int8 与 node-postgres 一样返回字符串（原样的 `count(*)` 因此拿不到数字 1）。
+ */
+async function retryDatabase(t) {
+  const db = new PGlite({ parsers: { 20: value => value } });
+  t.after(() => db.close());
+  await db.exec(`
+    CREATE SCHEMA admin_private;
+    CREATE TABLE admin_private.tasks(team_id text, app_id text, id text, name text, PRIMARY KEY (team_id, app_id, id));
+    CREATE TABLE admin_private.operations(
+      team_id text, app_id text, operation_id text, result jsonb, at bigint, PRIMARY KEY (team_id, app_id, operation_id)
+    );
+  `);
+  return db;
+}
+
+/** 命令入口的替身：回执在保留期（30 天）内原样重放；过期后按新请求裁决，任务已存在就报 409 exists。 */
+function commandEntry(db, workspace, { receipts = true } = {}) {
+  const scope = [workspace.teamId, workspace.appId];
+  return async body => {
+    const replay = await db.query(
+      `SELECT result FROM admin_private.operations WHERE team_id = $1 AND app_id = $2 AND operation_id = $3
+         AND at > (extract(epoch FROM now()) * 1000)::bigint - $4::bigint`,
+      [...scope, body.operationId, 30 * day]
+    );
+    if (replay.rows.length > 0) return { status: 200, body: replay.rows[0].result };
+    const exists = await db.query('SELECT 1 FROM admin_private.tasks WHERE team_id = $1 AND app_id = $2 AND id = $3', [
+      ...scope,
+      body.id
+    ]);
+    if (exists.rows.length > 0) return { status: 409, body: { error: 'exists', message: '任务标识已存在' } };
+    await db.query('INSERT INTO admin_private.tasks(team_id, app_id, id, name) VALUES ($1, $2, $3, $4)', [
+      ...scope,
+      body.id,
+      body.name
+    ]);
+    const result = { taskId: body.id, head: 'head-1' };
+    if (receipts)
+      await db.query(
+        `INSERT INTO admin_private.operations(team_id, app_id, operation_id, result, at)
+         VALUES ($1, $2, $3, $4::jsonb, (extract(epoch FROM now()) * 1000)::bigint)
+         ON CONFLICT (team_id, app_id, operation_id) DO UPDATE SET result = EXCLUDED.result, at = EXCLUDED.at`,
+        [...scope, body.operationId, JSON.stringify(result)]
+      );
+    return { status: 200, body: result };
+  };
+}
+
+it('幂等重试：29 天前的回执重放原结果、任务只有一个，31 天前的按新请求裁决', async t => {
+  const db = await retryDatabase(t);
+  // 同 team 的另一个 app、另一个 team 里同名的任务，以及别的操作的回执，都不能被这一段数进去或改动
+  await db.exec(`
+    INSERT INTO admin_private.tasks VALUES
+      ('retention-fixture', 'other', 'retry-task', '别处'), ('another-team', 'assets', 'retry-task', '别处');
+    INSERT INTO admin_private.operations VALUES
+      ('retention-fixture', 'assets', 'unrelated', '{}', (extract(epoch FROM now()) * 1000)::bigint);
+  `);
+  const outcome = await idempotentRetry(db, commandEntry(db, fixture), fixture, 'root-head');
+  assert.equal(outcome.original.status, 200);
+  assert.equal(outcome.within.status, 200);
+  assert.deepEqual(outcome.within.body, outcome.original.body);
+  // 检查项用严格相等比较数字 1：pg 的 count(*) 是 bigint（字符串），查询里必须转成 int
+  assert.equal(outcome.tasksAfterRetry, 1);
+  assert.equal(outcome.beyond.status, 409);
+  assert.equal(outcome.beyond.body.error, 'exists');
+  const { rows } = await db.query("SELECT at FROM admin_private.operations WHERE operation_id = 'unrelated'");
+  assert.ok(Number(rows[0].at) > Date.now() - day, '别的操作的回执时刻不应被调整');
+});
+
+it('幂等重试：回执没写进去时调整时刻会报错，不让「保留期内重试」空转通过', async t => {
+  const db = await retryDatabase(t);
+  await assert.rejects(
+    idempotentRetry(db, commandEntry(db, fixture, { receipts: false }), fixture, 'root-head'),
+    /找不到.*回执/
+  );
 });

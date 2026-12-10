@@ -70,6 +70,7 @@ capabilities: [rxdb:US-306, rxdb:US-237, rxdb:US-029]
 
 - 三端 `AdminLayout` 的顶栏扩展位 `headerStart` / `headerEnd`：已有，三端同名。
 - 顶栏部件的显隐偏好 `widget.hidden`（`@aiao/rxdb-admin` 的偏好树，`createAdminShell` 的默认值）：已有；收起六个平台部件只改模板的默认偏好，不改平台。
+- 应用自定义顶栏部件（`createAdminShell` 的 `widgets`，平台 US-533 的补充）：同步组、在线成员与通知铃铛登记为 `sync` / `presence` / `bell`，与平台部件一起在偏好「顶栏部件」列表里拖动或用方向键排序、不可隐藏（D-26 修订 2026-12-10）。
 - 底部状态栏插槽：平台没有，属改动清单的平台缺口，交付之前状态标识留在顶栏。
 - working-tree 的 `status()`、`diff()`（平台 US-306）与 `exportCommits()`（平台 US-319）：已有。团队库交给协作包的子集 `TeamWorkingTree` 今天不含 `diff()`，本故事补进子集；`exportCommits()` 已在子集里。
 - 授权快照 `rxdb.grants.snapshot` / `snapshot$`，状态分「未知 / 已知」（平台 US-029）：已有，ADMIN-US-224 已接入团队库。

@@ -5,7 +5,8 @@
  * （例如 `-- --project react --project angular --project vue --project rls`）。
  *
  * `--otp <秒>`：AC#4 预演。先把 Auth 的验证码有效期临时调成这个秒数（重建 auth 容器），只跑 `otp-*` 项目，跑完恢复为 1 小时；
- * 用例新建的 `otp-*@admin-template.test` 账号跑完即删。
+ * 用例新建的 `otp-*@admin-template.test` 账号跑完即删（账号列表翻页取全、每个 DELETE 都检查响应，见 `lib/otp-accounts.mjs`）；
+ * 清理失败的账号写进记录的 `cleanup.failures` 并让退出码为 1。
  *
  * 结果与当时在线的发布 ID 一起追加到 `.state/acceptance.jsonl`（通过、失败、跳过的个数与失败的用例名），JSON 报告留在
  * `.state/acceptance/`。Nx 有时吞掉 Playwright 的退出码，这里以 JSON 报告里的失败数为准决定退出码。
@@ -13,6 +14,7 @@
 import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { deployedTarget, loadEnv } from './lib/env.mjs';
+import { removeOtpAccounts } from './lib/otp-accounts.mjs';
 import { frameworks, local, ports, siteRoot, stateRoot } from './lib/paths.mjs';
 import { compose, nx, request, run, waitFor } from './lib/process.mjs';
 import { appendRecord, linkedRelease } from './lib/releases.mjs';
@@ -49,15 +51,6 @@ async function setOtpExpiry(secrets, release, seconds) {
     async () => (await request(`${local.supabaseUrl}/auth/v1/health`, { headers: { apikey: secrets.ANON_KEY } })).ok
   );
 }
-/** 删除 AC#4 用例建的账号（只删 otp-*@admin-template.test）。 */
-async function removeOtpAccounts(secrets) {
-  const headers = { apikey: secrets.SERVICE_ROLE_KEY, authorization: `Bearer ${secrets.SERVICE_ROLE_KEY}` };
-  const { users } = await (await request(`${local.supabaseUrl}/auth/v1/admin/users?per_page=1000`, { headers })).json();
-  const targets = users.filter(user => /^otp-[0-9a-f-]+@admin-template\.test$/.test(user.email ?? ''));
-  for (const user of targets)
-    await request(`${local.supabaseUrl}/auth/v1/admin/users/${user.id}`, { method: 'DELETE', headers });
-  return targets.length;
-}
 
 async function main() {
   const secrets = await loadEnv();
@@ -81,6 +74,8 @@ async function main() {
   console.info(
     `对部署地址跑协作 E2E：发布 ${release}（函数 ${functions}），三端 ${Object.values(local.web).join('、')}`
   );
+  /** AC#4 预演结束后的账号清理结果（没跑 `--otp` 时为 null）。 */
+  let cleanup = null;
   try {
     // 放在 try 内：auth 容器已按短有效期重建、但健康等待超时时，finally 仍会恢复为 1 小时
     if (otpSeconds) await setOtpExpiry(secrets, functions ?? 'none', otpSeconds);
@@ -102,7 +97,11 @@ async function main() {
   } finally {
     if (otpSeconds) {
       await setOtpExpiry(secrets, functions ?? 'none', 3600);
-      console.info(`验证码有效期已恢复为 3600 秒；删除 AC#4 用例账号 ${await removeOtpAccounts(secrets)} 个`);
+      cleanup = await removeOtpAccounts(request, {
+        supabaseUrl: local.supabaseUrl,
+        serviceKey: secrets.SERVICE_ROLE_KEY
+      });
+      console.info(`验证码有效期已恢复为 3600 秒；删除 AC#4 用例账号 ${cleanup.removed} 个`);
     }
   }
   const summary = summarize(JSON.parse(await readFile(report, 'utf8')));
@@ -117,6 +116,7 @@ async function main() {
     finishedAt: new Date().toISOString(),
     args: [...projects, ...playwrightArgs],
     otpExpirySeconds: otpSeconds,
+    cleanup,
     report: path.relative(stateRoot, report),
     ...summary
   };
@@ -124,10 +124,10 @@ async function main() {
   console.info(
     `结果（发布 ${release}）：通过 ${summary.expected}，失败 ${summary.unexpected}，不稳定 ${summary.flaky}，跳过 ${summary.skipped}`
   );
-  if (summary.unexpected > 0) {
-    for (const failure of summary.failures) console.error(`  ✖ ${failure}`);
-    process.exitCode = 1;
-  }
+  const cleanupFailures = cleanup?.failures ?? [];
+  for (const failure of summary.failures) console.error(`  ✖ ${failure}`);
+  for (const failure of cleanupFailures) console.error(`  ✖ 清理 AC#4 用例账号：${failure}`);
+  if (summary.unexpected > 0 || cleanupFailures.length > 0) process.exitCode = 1;
 }
 
 await main();

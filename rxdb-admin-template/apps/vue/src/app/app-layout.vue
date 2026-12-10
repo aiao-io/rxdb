@@ -23,7 +23,13 @@ import { loginUrl } from './shell/auth-gate';
 import PushableBadge from './shell/pushable-badge.vue';
 import { navigating } from './router';
 import { buildSpaceMenu, pushableBadgeOf } from './shell/workbench-menu';
-import { SHOW_ACCOUNT_KEY, SHOW_MENU_TOGGLE_KEY, SHOW_SETTINGS_KEY, workbenchShell } from './shell/workbench-shell';
+import {
+  isHeaderWidgetKey,
+  SHOW_ACCOUNT_KEY,
+  SHOW_MENU_TOGGLE_KEY,
+  SHOW_SETTINGS_KEY,
+  workbenchShell
+} from './shell/workbench-shell';
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
@@ -135,8 +141,14 @@ onUnmounted(stopFollow);
         :entity="pushableBadgeOf(node.id)!.entity"
         :usage="pushableBadgeOf(node.id)!.usage"
     /></template>
+    <!-- 顶栏的同步组、在线成员与通知铃铛（ADMIN-US-265）是外壳登记的部件：位置与顺序由偏好「顶栏部件」决定，都不可隐藏；槽位按位置信号只在工作台的页面上挂 -->
+    <template #header-widget="{ widget }"
+      ><SyncSlot
+        v-if="isHeaderWidgetKey(widget)"
+        :part="widget"
+    /></template>
     <template #header-end
-      ><SyncSlot /><SyncSlot part="bell" /><template v-if="!showSidebar"
+      ><template v-if="!showSidebar"
         ><component
           :is="backButton"
           v-if="settingsOpen" /><component

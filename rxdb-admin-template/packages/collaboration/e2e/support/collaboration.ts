@@ -37,13 +37,15 @@ export async function openBranch(page: Page, name: string) {
 
 /**
  * 只用键盘经芯片下拉切到一个位置（ADMIN-US-249 AC#13、AC#26）：焦点放到芯片、回车展开，下拉里焦点落在第一个可用的菜单项，
- * 方向键向下移到目标（下拉里的方向键会循环），回车选定。
+ * 方向键向下移到目标（下拉里的方向键会循环），回车选定，并等切换确实发生（下拉收起、芯片显示目标位置）才返回。
  * @param name - 分支名；`null` 表示「主干」
  */
 export async function switchByKeyboard(page: Page, name: string | null) {
   const menu = page.getByTestId('branch-menu');
   const focused = menu.locator('[role="menuitem"]:focus');
-  // 下拉随内核状态重绘，偶尔会在按键之间收起或丢掉焦点：每一轮先收起、重开，选中目标项之后才回车；回车是最后一步，成功后不会再重试
+  // 下拉随内核状态重绘，偶尔会在按键之间收起或丢掉焦点：每一轮先收起、重开，选中目标项之后回车，再确认切换确实发生；回车与确认都在
+  // 重试环里——回车落空（下拉恰在回车前收起或丢了焦点）时下拉没收起或芯片没变，整轮重来。重来保持幂等：每一轮开头先收起下拉，
+  // 已经切过去时再选一次目标项，位置不变
   await expect(async () => {
     await closeBranchMenu(page);
     await branchChip(page).focus();
@@ -61,8 +63,13 @@ export async function switchByKeyboard(page: Page, name: string | null) {
     for (let step = 0; step < steps; step++) await page.keyboard.press('ArrowDown');
     if (name === null) await expect(focused).toHaveAttribute('data-branch-id', 'trunk', { timeout: 2000 });
     else await expect(focused).toContainText(`${name} · `, { timeout: 2000 });
-  }).toPass({ timeout: 15_000 });
-  await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    // 切换确实发生：下拉收起，芯片显示目标位置（切换期间芯片会消失又重绘，等它回来）
+    await expect(menu).toHaveCount(0, { timeout: 2000 });
+    const chip = branchChip(page);
+    if (name === null) await expect(chip).toHaveAttribute('data-branch-state', 'trunk', { timeout: 5000 });
+    else await expect(chip).toContainText(`${t('分支：{v0}', { v0: name })} · `, { timeout: 5000 });
+  }).toPass({ timeout: 20_000 });
 }
 /** 任务视图里「有未保存的输入」那一行：编辑界面的对话框里有还没保存的表单输入时才出现（ADMIN-US-205 AC#5）。 */
 export const unsavedInput = (page: Page) => page.locator('.collaboration p[data-unsaved-input]');
@@ -106,22 +113,34 @@ export function runSyncCheck(page: Page): Promise<boolean> {
     return points?.['check-sync']?.() ?? false;
   }, testPointsKey);
 }
+/** 「我的修改」页的推送说明框（推送框，ADMIN-US-229：顶栏的推送不弹确认条，去的就是这一页，2026-12-10）。 */
+export const pushBox = (page: Page) => page.getByTestId('my-changes-message');
+/** 推送框里的主按钮：写作「推送到 〈分支〉」；有待拉取的版本时先是「拉取」（`data-action` 为 `pull`）。 */
+export const pushBoxAction = (page: Page) => page.getByTestId('my-changes-action');
 /**
- * 经顶栏推送一轮（ADMIN-US-229）：等同步按钮变成可用的「推送」（有待拉取的版本时按钮先是拉取，调用方先拉取），点它，在确认条里
- * 可改说明再确认，等轮次号加一。
+ * 点顶栏的推送，去「我的修改」页的推送框：等页面读出待推送的清单（页底的按钮在读出之前不推送）、焦点落在说明框；不弹确认条。
+ * 同步按钮必须是可用的「推送」（有待拉取的版本时按钮先是拉取，调用方先拉取）。
+ */
+export async function openPushBox(page: Page) {
+  const push = syncAction(page);
+  await expect(push).toHaveAttribute('data-action', 'push');
+  await expect(push).not.toHaveAttribute('aria-disabled', 'true');
+  await push.click();
+  await expect(page).toHaveURL(/\/my-changes(\?|$)/);
+  await expect(page.getByTestId('my-changes-count')).toBeVisible();
+  await expect(pushBox(page)).toBeFocused();
+}
+/**
+ * 经顶栏推送一轮（ADMIN-US-229）：等同步按钮变成可用的「推送」（有待拉取的版本时按钮先是拉取，调用方先拉取），点它去「我的修改」页
+ * 的推送框（{@link openPushBox}），可改说明，再点页底的「推送到 〈分支〉」，等轮次号加一。推送之后留在「我的修改」页。
  * @returns 推送失败的提示或推送成功后的同步状态
  */
 export async function pushRound(page: Page, message?: string) {
   const group = syncGroup(page);
-  const push = syncAction(page);
-  await expect(push).toHaveAttribute('data-action', 'push');
-  await expect(push).not.toHaveAttribute('aria-disabled', 'true');
   const round = Number(await group.getAttribute('data-sync-round'));
-  await push.click();
-  const sheet = page.getByTestId('push-confirm');
-  await expect(sheet).toBeVisible();
-  if (message !== undefined) await fillSettled(sheet.getByTestId('push-confirm-message'), message);
-  await sheet.getByTestId('push-confirm-submit').click();
+  await openPushBox(page);
+  if (message !== undefined) await fillSettled(pushBox(page), message);
+  await pushBoxAction(page).click();
   // 一轮推送是一串命令（Edge 模式下还可能碰上函数冷启动）：整轮负载下会超过默认的 5 秒，只放宽等它结束的时间
   await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
   return (await group.getAttribute('data-kind')) === 'success' ? group : page.getByTestId('sync-result');

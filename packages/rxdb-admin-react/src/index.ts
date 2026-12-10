@@ -16,4 +16,4 @@ export { CommandPalette } from './palette/command-palette.js';
 export { PreferencesDrawer } from './preferences/preferences-drawer.js';
 export { Tabbar } from './tabbar/tabbar.js';
 export { Watermark } from './watermark.js';
-export { HeaderWidgets } from './widgets/header-widgets.js';
+export { HeaderWidgets, type HeaderWidgetsProps } from './widgets/header-widgets.js';

@@ -22,7 +22,7 @@ describe('地址与协作界面之间的桥（ADMIN-US-237）', () => {
     expect(go).toHaveBeenLastCalledWith('/', false);
   });
 
-  it('旧的历史页地址（2026-12-08 并进「我的修改」页）：替换成历史页签并带上要定位的版本，不通知；分支改动页（view=changes）仍落在 history 这一段', () => {
+  it('旧的历史页地址（2026-12-08 并进「我的修改」页）：替换成历史页签并带上要定位的版本，不通知；带 view=changes 的同样替换（分支改动页已下线）', () => {
     const go = vi.fn();
     const bridge = new SpaceRouteBridge('/pulls', go);
     const listener = vi.fn();
@@ -31,16 +31,14 @@ describe('地址与协作界面之间的桥（ADMIN-US-237）', () => {
     expect(go).toHaveBeenLastCalledWith('/my-changes?tab=history', true);
     bridge.follow('/history?branch=x&version=v1');
     expect(go).toHaveBeenLastCalledWith('/my-changes?tab=history&version=v1', true);
+    bridge.follow('/history?branch=x&view=changes&version=v1');
+    expect(go).toHaveBeenLastCalledWith('/my-changes?tab=history&version=v1', true);
+    expect(go).toHaveBeenCalledTimes(3);
     expect(listener).not.toHaveBeenCalled();
+    expect(bridge.current().section).toBe('pulls');
     // 挂载时就是旧地址：位置先按「我的修改」页给出，随后的 follow 替换地址
     expect(new SpaceRouteBridge('/history?version=v1', vi.fn()).current().section).toBe('my-changes');
-    bridge.follow('/history?branch=x&view=changes&version=v1');
-    expect(go).toHaveBeenCalledTimes(2);
-    expect(bridge.current()).toEqual({
-      section: 'history',
-      changeId: null,
-      search: '?branch=x&view=changes&version=v1'
-    });
+    expect(new SpaceRouteBridge('/history?branch=x&view=changes', vi.fn()).current().section).toBe('my-changes');
   });
 
   it('同一分区里只换了查询也通知（「我的修改」页的页签与要定位的版本写在查询里）；查询不变、只换片段不通知', () => {

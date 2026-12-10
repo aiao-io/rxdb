@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { InjectedFailure, parseFailStep, runPipeline } from './lib/pipeline.mjs';
+import {
+  deployFailPoints,
+  InjectedFailure,
+  parseDrills,
+  parseFailPoint,
+  parseFailStep,
+  runPipeline
+} from './lib/pipeline.mjs';
 
 /**
  * 发布流水线的执行器（ADMIN-US-217 AC#2）：任一步失败即停止，后面的步骤一个都不执行；已生效步骤登记的补偿按相反顺序执行。
@@ -112,5 +119,85 @@ describe('发布流水线执行器', () => {
     assert.equal(parseFailStep('8', 8), 8);
     for (const value of ['0', '9', '2.5', 'x']) assert.throws(() => parseFailStep(value, 8), /1～8/);
     assert.ok(new InjectedFailure(3) instanceof Error);
+  });
+});
+
+describe('命名的失败注入点', () => {
+  /** 一步里先经过主注入点（rename 之前）、做事、再经过 `switched`（rename 之后），像第 8 步那样。 */
+  function switching(calls) {
+    return {
+      n: 2,
+      name: 'switch',
+      run: async context => {
+        await context.checkpoint();
+        calls.push('before');
+        context.onRollback('restore', async () => void calls.push('restore'));
+        calls.push('switch');
+        await context.checkpoint('switched');
+        calls.push('after');
+      }
+    };
+  }
+  it('指定注入点时只在那里失败：主注入点放行，之后的补偿照常执行', async () => {
+    const calls = [];
+    const result = await runPipeline([switching(calls)], { failStep: 2, failPoint: 'switched', log: quiet });
+    assert.equal(result.ok, false);
+    assert.equal(result.failed.injected, true);
+    assert.match(result.failed.error, /ADMIN_DEPLOY_FAIL_STEP=2.*ADMIN_DEPLOY_FAIL_POINT=switched/);
+    assert.deepEqual(calls, ['before', 'switch', 'restore']);
+  });
+  it('没指定注入点时仍在主注入点失败，命名的注入点不触发', async () => {
+    const calls = [];
+    const result = await runPipeline([switching(calls)], { failStep: 2, log: quiet });
+    assert.equal(result.failed.injected, true);
+    assert.doesNotMatch(result.failed.error, /ADMIN_DEPLOY_FAIL_POINT/);
+    assert.deepEqual(calls, []);
+    const unforced = [];
+    assert.equal((await runPipeline([switching(unforced)], { log: quiet })).ok, true);
+    assert.deepEqual(unforced, ['before', 'switch', 'after']);
+  });
+  it('指定的注入点这一步没有经过时按失败处理，不会悄悄发布成功', async () => {
+    const result = await runPipeline(
+      [
+        {
+          n: 2,
+          name: 'plain',
+          run: async context => {
+            await context.checkpoint();
+          }
+        }
+      ],
+      { failStep: 2, failPoint: 'switched', log: quiet }
+    );
+    assert.equal(result.ok, false);
+    assert.equal(result.failed.injected, false);
+    assert.match(result.failed.error, /没有经过注入点 switched/);
+  });
+  it('注入点的设置：必须与步骤一起设置，且是那一步声明过的', () => {
+    const points = { 8: ['switched'] };
+    assert.equal(parseFailPoint(undefined, 8, points), null);
+    assert.equal(parseFailPoint('', 8, points), null);
+    assert.equal(parseFailPoint('switched', 8, points), 'switched');
+    for (const [point, step] of [
+      ['switched', null],
+      ['switched', 7],
+      ['elsewhere', 8]
+    ])
+      assert.throws(() => parseFailPoint(point, step, points), /ADMIN_DEPLOY_FAIL_POINT.*8:switched/);
+  });
+  it('演练清单：默认 1～8 步加上各步的注入点；--steps 可写 `步骤号` 或 `步骤号:注入点`，写错立即报错', () => {
+    const steps = parseDrills(undefined, 8, deployFailPoints);
+    assert.deepEqual(
+      steps.map(item => item.step),
+      [1, 2, 3, 4, 5, 6, 7, 8, 8]
+    );
+    assert.deepEqual(steps.at(-1), { step: 8, point: 'switched' });
+    assert.ok(steps.slice(0, 8).every(item => item.point === null));
+    assert.deepEqual(parseDrills('3,8:switched', 8, deployFailPoints), [
+      { step: 3, point: null },
+      { step: 8, point: 'switched' }
+    ]);
+    for (const value of ['', '9', '0', '3:switched', '8:nope', '8:switched:x', 'x', '3,'])
+      assert.throws(() => parseDrills(value, 8, deployFailPoints), /--steps/);
   });
 });

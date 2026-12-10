@@ -20,6 +20,15 @@ function storable(value: unknown, depth = 0): boolean {
   if (value === null || typeof value !== 'object') return true;
   return depth < 3 && Object.entries(value).every(([key, item]) => storableText(key) && storable(item, depth + 1));
 }
+/**
+ * 冲突选择的取值：能存进 jsonb（{@link storable}），且不超过 {@link maxText} 个字符——与记录字段内容的上限（`records.ts`）同一个数，
+ * 取值本来就不会比一个字段更长。取值原样落进候选与审计的 jsonb 列，没有上限的话单个取值只受整个请求的体积约束。
+ * 文本按字符数算；整条记录（`{ entity, fields }`）是对象，按序列化后的长度算（字段名、嵌套的数组与对象的括号引号都计入），所以多个字段
+ * 加起来超限同样拒绝。没有取值（选「我的」「主干」时不带）通过。
+ */
+const resolutionValue: Rule = value =>
+  storable(value) &&
+  (value === undefined || (typeof value === 'string' ? value.length : JSON.stringify(value).length) <= maxText);
 /** 命令文本：能存进 jsonb（{@link storableText}），且不超过 {@link maxText} 个字符。 */
 const text: Rule = value => storableText(value) && (value as string).length <= maxText;
 const label: Rule = value => text(value) && (value as string).trim().length > 0;
@@ -85,7 +94,7 @@ const resolution: Rule = value => {
     typeof record['key'] === 'string' &&
     /^[a-zA-Z0-9_-]+\/(\$record|[a-zA-Z0-9_]+)$/.test(record['key']) &&
     oneOf('source', 'target', 'custom')(record['choice']) &&
-    storable(record['value'])
+    resolutionValue(record['value'])
   );
 };
 const shapes: Record<Command['type'], Record<string, Rule>> = {
@@ -103,7 +112,11 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   member: { userId: id, permissions: permissionSet, active: boolean, expectedGeneration: integer },
   // 退出工作台（ADMIN-US-272）：只有幂等键，退出的是调用者本人
   leave: {},
-  policy: { stages: list(stage, 20), expectedVersion: integer, keepApprovals: value => value === undefined || boolean(value) },
+  policy: {
+    stages: list(stage, 20),
+    expectedVersion: integer,
+    keepApprovals: value => value === undefined || boolean(value)
+  },
   // 新的数据模式清单按格式严格解析（不合法即 invalid）；版本是否递增、共享记录能否通过由引擎裁决
   schema: {
     schema: value => {

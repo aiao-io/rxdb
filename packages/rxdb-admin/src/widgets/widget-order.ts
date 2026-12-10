@@ -28,12 +28,17 @@ export function moveVisibleWidget(widget: AdminPreferences['widget'], from: numb
 }
 
 /**
- * 切换部件的显隐；设置入口不可隐藏。
+ * 切换部件的显隐；不可隐藏的部件（设置入口与登记时标记的自定义部件）保持显示。
  * @param hidden - 当前隐藏集合。
  * @param key - 部件键。
+ * @param pinned - 不可隐藏的部件，缺省只有设置入口；有自定义部件时传 `shell.widgetCatalog.pinned`。
  * @returns 新的隐藏集合。
  */
-export function toggleWidgetHidden(hidden: readonly WidgetKey[], key: WidgetKey): WidgetKey[] {
-  if (PINNED_WIDGETS.includes(key)) return [...hidden];
+export function toggleWidgetHidden(
+  hidden: readonly WidgetKey[],
+  key: WidgetKey,
+  pinned: readonly WidgetKey[] = PINNED_WIDGETS
+): WidgetKey[] {
+  if (pinned.includes(key)) return [...hidden];
   return hidden.includes(key) ? hidden.filter(item => item !== key) : [...hidden, key];
 }

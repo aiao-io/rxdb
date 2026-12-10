@@ -238,7 +238,11 @@ test('PostgREST 与 Realtime 上的 RLS：只读投影、读取函数、写入�
   const [head] = (await rows(admin.token, `admin_workspaces?${scope(own)}&select=head`)) as { head: string }[];
   const calls: [string, Record<string, unknown>][] = [
     ['admin_shared_records', { p_team_id: own.teamId, p_app_id: own.appId }],
-    ['admin_commit_path', { p_team_id: own.teamId, p_app_id: own.appId, p_from: head.head, p_until: null }],
+    // 按页读的版本链（ADMIN-US-254 AC#1）：浏览器读版本链的唯一入口，每页 1～100 个版本；整段读取的 admin_commit_path 已退役，见下文
+    [
+      'admin_commit_path_page',
+      { p_team_id: own.teamId, p_app_id: own.appId, p_from: head.head, p_until: null, p_limit: 10 }
+    ],
     ['admin_commit_lineage', { p_team_id: own.teamId, p_app_id: own.appId, p_id: 'rls-commit' }],
     [
       'admin_commit_history',
@@ -271,6 +275,19 @@ test('PostgREST 与 Realtime 上的 RLS：只读投影、读取函数、写入�
     expect((await rest(fixture.supabaseKey, `rpc/${fn}`, { method: 'POST', body: args })).status, `${fn} anon`).toBe(
       401
     );
+  }
+
+  // 整段读取的 admin_commit_path 已退役（迁移 202612100254）：它沿第一父链走完全程、没有上限，任何成员调一次响应就随历史无界增长。
+  // 部署出的库里没有这个函数，成员、其余身份与匿名调它都得到 PostgREST 的「找不到函数」（PGRST202，404），不再是成员读得到、其余得到 null
+  for (const [who, token] of Object.entries({ ...identities, anon: fixture.supabaseKey })) {
+    const retired = await rest(token, 'rpc/admin_commit_path', {
+      method: 'POST',
+      body: { p_team_id: own.teamId, p_app_id: own.appId, p_from: head.head, p_until: null }
+    });
+    expect([retired.status, (retired.body as { code?: string } | null)?.code], `admin_commit_path ${who}`).toEqual([
+      404,
+      'PGRST202'
+    ]);
   }
 
   // 私有频道：成员能加入，跨团队与被撤成员加入时被 Realtime 按 RLS 拒绝

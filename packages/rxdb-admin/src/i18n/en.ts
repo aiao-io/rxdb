@@ -157,6 +157,7 @@ export const adminEnMessages: Record<AdminMessageKey, string> = {
   'prefs.widgets.show': 'Show',
   'prefs.widgets.hide': 'Hide',
   'prefs.widgets.pinned': 'The preferences button cannot be hidden',
+  'prefs.widgets.pinnedItem': 'This item cannot be hidden',
   'theme.light': 'Light',
   'theme.dark': 'Dark',
   'theme.system': 'System',

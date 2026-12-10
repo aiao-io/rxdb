@@ -705,7 +705,7 @@ describe('分支页（ADMIN-US-253）', () => {
     mine.remove();
   });
 
-  it('宿主给了分支改动页入口（Angular）时，查看改动照旧走它；变更请求经站内导航打开；挂载时读一次概览；卸载后不再跟随', () => {
+  it('变更请求经站内导航打开，查看改动只开只读面板、不导航；挂载时读一次概览；卸载后不再跟随', async () => {
     const { source, listeners } = stub({
       mine: [
         row({
@@ -719,22 +719,20 @@ describe('分支页（ADMIN-US-253）', () => {
       archived: []
     });
     const visited: string[] = [];
-    const opened: string[] = [];
     const node = host();
-    const dispose = mountBranches(node, {
-      source,
-      navigate: path => void visited.push(path),
-      openChanges: branch => void opened.push(branch)
-    });
+    document.body.append(node);
+    const dispose = mountBranches(node, { source, navigate: path => void visited.push(path) });
     expect(source.refreshOverview).toHaveBeenCalledTimes(1);
     action(node, 'b', 'changes').click();
+    const panel = await vi.waitFor(() => document.querySelector<HTMLElement>('[data-testid="branch-changes-panel"]')!);
+    expect(panel.dataset['branchId']).toBe('b');
+    panel.remove();
     node.querySelector<HTMLButtonElement>('[data-testid="branch-row-request"]')!.click();
-    expect(opened).toEqual(['b']);
     expect(visited).toEqual(['/changes/pr-b']);
-    expect(source.changes).not.toHaveBeenCalled();
     dispose();
     expect(listeners.size).toBe(0);
     expect(node.childElementCount).toBe(0);
+    node.remove();
   });
 });
 

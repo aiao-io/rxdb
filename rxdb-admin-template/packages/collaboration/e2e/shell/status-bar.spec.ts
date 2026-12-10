@@ -11,6 +11,7 @@ import {
   presetPreferences,
   switchByKeyboard,
   t,
+  tPattern,
   uiLanguage
 } from '../support/index.js';
 
@@ -48,6 +49,24 @@ async function expectDocked(page: Page, label: string) {
   await expect
     .poll(() => rightEdge('sync-status'), { message: `${label}：状态标识不在右侧` })
     .toBeGreaterThan(viewport.width / 2);
+  // 数据库连接点在右侧扩展位里、紧挨在状态标识之前，左侧扩展位里没有（2026-12-10 拍板：与在线状态放在一起）
+  await expect(
+    bar.getByTestId('admin-status-bar-start').getByTestId('database-connection-status'),
+    `${label}：连接点还在左侧`
+  ).toHaveCount(0);
+  await expect(
+    bar.getByTestId('admin-status-bar-end').getByTestId('database-connection-status'),
+    `${label}：连接点不在右侧`
+  ).toHaveCount(1);
+  await expect
+    .poll(
+      async () => {
+        const gap = (await leftEdge('sync-status')) - (await rightEdge('database-connection-status'));
+        return gap >= 0 && gap <= 16;
+      },
+      { message: `${label}：连接点没有紧挨在状态标识之前` }
+    )
+    .toBe(true);
   const scrollable = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(scrollable, `${label}：页面出现了横向滚动`).toBe(false);
 }
@@ -97,7 +116,7 @@ async function editorInWorkbench(page: Page) {
 }
 
 test(
-  '状态栏贴住窗口底边：左侧是分支芯片，右侧是状态标识与上次检查时间；顶栏没有芯片与状态标识；四种布局与窄屏都显示，内容区不被遮住、没有横向滚动（根 US-545 AC#1、AC#2，ADMIN-US-249 AC#26）',
+  '状态栏贴住窗口底边：左侧是分支芯片，右侧是数据库连接点与状态标识，上次检查时间悬停状态标识才显示；顶栏没有芯片与状态标识；四种布局与窄屏都显示，内容区不被遮住、没有横向滚动（根 US-545 AC#1、AC#2，ADMIN-US-249 AC#26）',
   bilingual,
   async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -107,7 +126,19 @@ test(
     await expect(page.getByRole('banner').getByTestId('sync-status')).toHaveCount(0);
     await expect(statusBar(page).getByTestId('sync-status')).toHaveText(t('在线'));
     await expectDocked(page, '默认布局');
-    await expect(statusBar(page).getByTestId('sync-checked-at')).toBeVisible();
+    // 上次检查时间不常驻：悬停提示在状态标识的容器上，不占状态栏的位置；读屏文字与时间戳仍在
+    const lastChecked = tPattern('上次检查：{v0}', { v0: '.+' });
+    await expect(statusBar(page).getByTestId('sync-status-group')).toHaveAttribute('title', lastChecked);
+    await expect(statusBar(page).getByTestId('sync-status')).not.toHaveAttribute('title');
+    const checkedAt = statusBar(page).getByTestId('sync-checked-at');
+    await expect(checkedAt).toHaveText(lastChecked);
+    await expect(checkedAt).toHaveAttribute('data-checked-at', /T/);
+    // 量到的瞬间节点恰好被换掉时 boundingBox 为 null，所以重试到量得出来
+    await expect
+      .poll(async () => (await checkedAt.boundingBox())?.width ?? Number.NaN, {
+        message: '上次检查时间占了状态栏的位置'
+      })
+      .toBeLessThanOrEqual(1);
     await page.setViewportSize({ width: 1280, height: 360 });
     await page.goto('/dashboard');
     for (const layout of layouts) {

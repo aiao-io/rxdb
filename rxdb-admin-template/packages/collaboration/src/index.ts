@@ -15,13 +15,6 @@ export {
   type MyChangesWorkbench
 } from './client/my-changes.js';
 // 「分支」页（ADMIN-US-253）：协作界面按工作台路由 `/branches` 挂载；也可单独挂
-export {
-  branchChangesPath,
-  type BranchChangedRecord,
-  type BranchChangesBrowser,
-  type BranchCommitChanges,
-  type BranchRecordDetail
-} from './client/branch-changes.js';
 export { BranchManagement, type BranchesSource } from './client/branch-management.js';
 export { mountBranches, type BranchesViewOptions } from './client/branches-view.js';
 // 工作台路由（ADMIN-US-237）：三端工作台布局把地址交给协作界面
@@ -92,6 +85,8 @@ export {
   type SyncGroupOptions,
   type SyncGroupSource
 } from './client/sync-group.js';
+// 推送态的同步按钮去「我的修改」页的推送框（ADMIN-US-229，2026-12-10）：内置同步组与三端的替换示例都经它，不弹确认条
+export { openPushBox } from './client/push-box-request.js';
 export { mountSyncStatus, syncStatusText, type SyncStatusOptions } from './client/sync-status.js';
 // 路由的门（ADMIN-US-242）：三端的门组件在内容区挂无权访问页与「还没取到授权」的常驻说明
 export { mountSpaceGate, type SpaceGateOptions, type SpaceGateView } from './client/space-gate.js';

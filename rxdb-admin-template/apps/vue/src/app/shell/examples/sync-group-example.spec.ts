@@ -10,6 +10,7 @@ import { join, resolve, sep } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { createWorkbenchI18n } from '../../i18n/workbench-i18n';
+import { bindWorkbenchNavigator } from '../workbench-shell';
 import SyncGroupExample from './sync-group-example.vue';
 
 /**
@@ -88,9 +89,13 @@ describe('Vue 同步组替换示例（ADMIN-US-227 AC#6）', () => {
   it('通过 testid 契约用例的六组断言：标识与属性、判定顺序、停用标记与原因、轮次、紧凑形态、键盘可达', async () => {
     const fixture = installSyncGroupFixture();
     const host = renderExample();
+    // 推送态的点击去「我的修改」页（外壳的路由导航），契约经它观察
+    const navigate = vi.fn<(url: string) => void>();
+    bindWorkbenchNavigator(navigate);
     await assertSyncGroupContract({
       host,
       fixture,
+      navigated: () => navigate.mock.calls.map(([url]) => url),
       settle: () => nextTick(),
       setCompact: compact => viewport.resize(compact ? widths.compact : widths.regular)
     });

@@ -1577,6 +1577,36 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
     ]);
     await expect(controller.createTask('   ')).rejects.toMatchObject({ code: 'invalid' });
   });
+  it('本机分支记录里有形状不对的条目（旧版本遗留、被改写：缺 context、缺未推送数）：芯片下拉与离线可打开的判定按没有这条处理，不抛出，其余分支照常', async () => {
+    const { controller, storage, ledger } = await setup();
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    const workspace = { teamId: 'team', appId: 'assets', name: 'Team' };
+    ledger.rememberWorkbench('alice', workspace);
+    await controller.createTask('本机的分支');
+    const local = controller.task!.context.taskId;
+    const valid = ledger.read(controller.task!.context)!;
+    const keyOf = (taskId: string) =>
+      `admin-collaboration-branch-v1:${JSON.stringify(['alice', 'team', 'assets', taskId])}`;
+    // createdAt 取 0：损坏的条目在列表里排在最前，没有形状校验时第一个读到的就是它们
+    storage.setItem(
+      keyOf('no-context'),
+      JSON.stringify({ ...valid, context: undefined, name: '缺 context', createdAt: 0 })
+    );
+    storage.setItem(
+      keyOf('no-unpushed'),
+      JSON.stringify({
+        ...valid,
+        context: { ...valid.context, taskId: 'no-unpushed' },
+        name: '缺未推送数',
+        unpushed: undefined,
+        createdAt: 0
+      })
+    );
+    expect(() => controller.branchMenu()).not.toThrow();
+    expect(controller.branchMenu().map(item => item.id)).toEqual([local, 'task']);
+    expect(() => controller.cachedWorkbench()).not.toThrow();
+    expect(controller.cachedWorkbench()).toEqual(workspace);
+  });
   it('修改清零：系统起名的分支放弃修改之后回到「主干」位置（ADMIN-US-249 AC#5）', async () => {
     const { controller, database, ledger } = await setup();
     ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });

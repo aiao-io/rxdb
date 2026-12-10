@@ -27,7 +27,8 @@ import {
  */
 test.describe('后台外壳：偏好抽屉', () => {
   test('从顶栏打开偏好抽屉，显示五个页签并支持 Esc 关闭', async ({ page, workbench }) => {
-    await openApp(page, workbench, '/search');
+    // 设置按钮只对持有 manage 的成员渲染（2026-12-10 评审修复）：要量设置按钮的位置并点开设置导航，用管理员跑
+    await openApp(page, workbench, '/search', workbench.accounts.admin);
     const sidebar = page.getByTestId('admin-sidebar');
     const account = sidebar.getByTestId('account-menu');
     const settings = sidebar.getByTestId('workbench-settings');
@@ -362,46 +363,47 @@ test.describe('后台外壳：偏好抽屉', () => {
     await expect(results).toHaveCount(6);
   });
 
-  test('拓展：账号菜单、设置按钮与切换导航三个开关即时挂卸顶栏按钮，刷新保留（2026-12-10 拍板）', bilingual, async ({
-    page,
-    workbench
-  }) => {
-    // 设置按钮只对持有 manage 的成员渲染（2026-12-10 评审修复）：用管理员跑
-    await openApp(page, workbench, '/', workbench.accounts.admin);
-    const sidebar = page.getByTestId('admin-sidebar');
-    await expect(page.getByTestId('admin-menu-toggle')).toBeVisible();
-    await expect(sidebar.getByTestId('account-menu')).toBeVisible();
-    await expect(sidebar.getByTestId('workbench-settings')).toBeVisible();
+  test(
+    '拓展：账号菜单、设置按钮与切换导航三个开关即时挂卸顶栏按钮，刷新保留（2026-12-10 拍板）',
+    bilingual,
+    async ({ page, workbench }) => {
+      // 设置按钮只对持有 manage 的成员渲染（2026-12-10 评审修复）：用管理员跑
+      await openApp(page, workbench, '/', workbench.accounts.admin);
+      const sidebar = page.getByTestId('admin-sidebar');
+      await expect(page.getByTestId('admin-menu-toggle')).toBeVisible();
+      await expect(sidebar.getByTestId('account-menu')).toBeVisible();
+      await expect(sidebar.getByTestId('workbench-settings')).toBeVisible();
 
-    const drawer = await openPreferences(page);
-    await drawer.getByTestId('pref-tab-extension').click();
-    await drawer.getByTestId('pref-extension.showAccount').click();
-    await expect(sidebar.getByTestId('account-menu')).toHaveCount(0);
-    await drawer.getByTestId('pref-extension.showSettings').click();
-    await expect(sidebar.getByTestId('workbench-settings')).toHaveCount(0);
-    await drawer.getByTestId('pref-extension.showMenuToggle').click();
-    await expect(page.getByTestId('admin-menu-toggle')).toHaveCount(0);
-    await expectStoredPreferences(page, {
-      extension: { showAccount: false, showSettings: false, showMenuToggle: false }
-    });
-    await page.keyboard.press('Escape');
-    await expect(drawer).toBeHidden();
+      const drawer = await openPreferences(page);
+      await drawer.getByTestId('pref-tab-extension').click();
+      await drawer.getByTestId('pref-extension.showAccount').click();
+      await expect(sidebar.getByTestId('account-menu')).toHaveCount(0);
+      await drawer.getByTestId('pref-extension.showSettings').click();
+      await expect(sidebar.getByTestId('workbench-settings')).toHaveCount(0);
+      await drawer.getByTestId('pref-extension.showMenuToggle').click();
+      await expect(page.getByTestId('admin-menu-toggle')).toHaveCount(0);
+      await expectStoredPreferences(page, {
+        extension: { showAccount: false, showSettings: false, showMenuToggle: false }
+      });
+      await page.keyboard.press('Escape');
+      await expect(drawer).toBeHidden();
 
-    await page.reload();
-    await enterWorkbench(page);
-    await expect(page.getByTestId('admin-menu-toggle')).toHaveCount(0);
-    await expect(page.getByTestId('account-menu')).toHaveCount(0);
-    await expect(page.getByTestId('workbench-settings')).toHaveCount(0);
+      await page.reload();
+      await enterWorkbench(page);
+      await expect(page.getByTestId('admin-menu-toggle')).toHaveCount(0);
+      await expect(page.getByTestId('account-menu')).toHaveCount(0);
+      await expect(page.getByTestId('workbench-settings')).toHaveCount(0);
 
-    // 重置偏好：三个按钮随默认值一起恢复
-    const reopened = await openPreferences(page);
-    await reopened.getByTestId('pref-tab-extension').click();
-    await reopened.getByTestId('pref-reset').click();
-    await expect(page.getByTestId('admin-menu-toggle')).toBeVisible();
-    await expect(page.getByTestId('account-menu')).toBeVisible();
-    await expect(page.getByTestId('workbench-settings')).toBeVisible();
-    await expectStoredPreferences(page, null);
-  });
+      // 重置偏好：三个按钮随默认值一起恢复
+      const reopened = await openPreferences(page);
+      await reopened.getByTestId('pref-tab-extension').click();
+      await reopened.getByTestId('pref-reset').click();
+      await expect(page.getByTestId('admin-menu-toggle')).toBeVisible();
+      await expect(page.getByTestId('account-menu')).toBeVisible();
+      await expect(page.getByTestId('workbench-settings')).toBeVisible();
+      await expectStoredPreferences(page, null);
+    }
+  );
 });
 
 test.describe('后台外壳：持久化与首屏', () => {

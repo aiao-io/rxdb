@@ -74,6 +74,14 @@
         "kind": "both"
       },
       {
+        "name": "HeaderWidgetContext",
+        "kind": "type"
+      },
+      {
+        "name": "HeaderWidgetTemplate",
+        "kind": "type"
+      },
+      {
         "name": "injectAdminShell",
         "kind": "value"
       },

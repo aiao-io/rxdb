@@ -49,9 +49,8 @@ GRANT SELECT ON public.admin_shared, public.admin_audit, public.admin_changes, p
 DROP POLICY IF EXISTS admin_shared_read ON public.admin_shared;
 CREATE POLICY admin_shared_read ON public.admin_shared FOR SELECT TO authenticated
   USING (admin_private.can_read(team_id, app_id));
-DROP POLICY IF EXISTS admin_audit_read ON public.admin_audit;
-CREATE POLICY admin_audit_read ON public.admin_audit FOR SELECT TO authenticated
-  USING (admin_private.can_read(team_id, app_id));
+-- 热表 admin_audit 的直读策略 admin_audit_read 自 ADMIN-US-259 起在 202612100259_audit_hot_read_policy.sql 里定义（成员资格之外排除订阅与标记通知已读）：
+-- 这里再建一遍只判成员资格的旧写法，整套重跑每次都会先回到它、倒序重跑则停在它。干净的库在那条迁移之前，表开着行级安全而没有策略，登录成员读不到任何行。
 DROP POLICY IF EXISTS admin_changes_read ON public.admin_changes;
 CREATE POLICY admin_changes_read ON public.admin_changes FOR SELECT TO authenticated
   USING (admin_private.can_read(team_id, app_id));

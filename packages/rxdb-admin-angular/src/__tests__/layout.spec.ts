@@ -273,6 +273,21 @@ describe('AdminLayout', () => {
       expect(screen.getByTestId('admin-widget-search')).toBeTruthy();
     });
 
+    it('headerWidget 模板经顶栏转发到部件区：按偏好顺序渲染自定义部件，撤走模板后只留空的包裹元素', async () => {
+      const { rerender } = await mount({ widgets: [{ key: 'sync', label: '检查更新' }] }, { withHeaderWidget: true });
+      const widgets = screen.getByTestId('admin-widgets');
+      const keys = () => [...widgets.children].map(node => node.getAttribute('data-widget'));
+      expect(keys().slice(-2)).toEqual(['preferences', 'sync']);
+      const slot = widgets.querySelector<HTMLElement>('span.admin-widget[data-widget="sync"]') as HTMLElement;
+      expect(within(slot).getByTestId('custom-sync').textContent).toBe('sync');
+      await rerender({ hiddenHeaderWidgets: ['sync'] });
+      expect(screen.queryByTestId('custom-sync')).toBeNull();
+      await rerender({ hiddenHeaderWidgets: undefined, withHeaderWidget: false });
+      expect(keys().at(-1)).toBe('sync');
+      expect(screen.queryByTestId('custom-sync')).toBeNull();
+      expect(widgets.querySelector('span.admin-widget[data-widget="sync"]')?.children).toHaveLength(0);
+    });
+
     it('sidebarStart 替代品牌区；撤走后品牌恢复', async () => {
       const { rerender } = await mount({}, { withSidebarStart: true });
       const sidebar = screen.getByTestId('admin-sidebar');

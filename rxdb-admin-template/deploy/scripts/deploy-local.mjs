@@ -10,11 +10,15 @@
  * 5. 构建三端产物：三个应用的 `build`；
  * 6. 发布新 release 目录：三端产物拷进 `releases/<发布 ID>/web/`，写清单 `release.json`，`staged` 指向它（预览 4513～4515）；
  * 7. 健康检查：函数（数据库与 Auth、发布 ID）、Supabase 各服务、三端预览（页面、前端路由、脚本、`/collaboration-api/*` 改写）；
- * 8. 原子切换 current：rename 覆盖链接，再核对三端当前版本送出的就是本次发布的页面。
+ * 8. 原子切换 current：rename 覆盖链接，再核对三端当前版本送出的就是本次发布的页面，最后撤掉 staged。
  *
- * 任一步失败即停止：后面的步骤不执行；第 3 步已经上线的新函数换回上一份产物，第 6 步建的 staged 链接撤掉；current 从未改动，
- * 线上仍是上一个发布。迁移只向前（每个迁移对上一版代码兼容，见 deploy/README.md 的迁移回滚说明），失败时不回退。
- * 失败注入：`ADMIN_DEPLOY_FAIL_STEP=<N>` 让第 N 步在它的注入点失败（见 `lib/pipeline.mjs`）。
+ * 任一步失败即停止：后面的步骤不执行；第 3 步已经上线的新函数换回上一份产物，第 6 步建的 staged 链接撤掉，线上仍是上一个发布。
+ * 第 8 步切换之前失败时 current 从未改动；切换开始之后失败（rename、核对三端、撤 staged）时 current 已经变过，这一步在切换前
+ * 登记的补偿把它换回切换前的发布（先于上面两条补偿执行），所以 current 与函数一起回到上一个发布，不会停在「新网页 + 旧函数」。
+ * 补偿本身失败时记录里的 `compensations` 如实写下失败，`after` 是失败之后的真实链接。
+ * 迁移只向前（每个迁移对上一版代码兼容，见 deploy/README.md 的迁移回滚说明），失败时不回退。
+ * 失败注入：`ADMIN_DEPLOY_FAIL_STEP=<N>` 让第 N 步在它的注入点失败；第 8 步另有 rename 之后的注入点，
+ * `ADMIN_DEPLOY_FAIL_STEP=8 ADMIN_DEPLOY_FAIL_POINT=switched`（见 `lib/pipeline.mjs`）。
  * 每次运行在 `.state/deployments.jsonl` 追加一条发布记录（发布 ID、每一步的结果与耗时、失败的步骤与补偿），不含任何密钥。
  */
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -32,17 +36,19 @@ import {
   stackFile,
   webBuilds
 } from './lib/paths.mjs';
-import { parseFailStep, runPipeline } from './lib/pipeline.mjs';
+import { deployFailPoints, parseFailPoint, parseFailStep, runPipeline } from './lib/pipeline.mjs';
 import { nx, waitFor } from './lib/process.mjs';
 import {
   appendRecord,
   linkedRelease,
+  onlineRestored,
   pointToRelease,
   previousRelease,
   pruneReleases,
   readRecords,
   releaseId,
   removeLink,
+  switchCurrent,
   treeDigest
 } from './lib/releases.mjs';
 import { activateFunction, gitState, healthChecks, migrationManifest, servesRelease } from './lib/stack.mjs';
@@ -52,6 +58,7 @@ const keepReleases = 5;
 
 async function main() {
   const failStep = parseFailStep(process.env['ADMIN_DEPLOY_FAIL_STEP'], 8);
+  const failPoint = parseFailPoint(process.env['ADMIN_DEPLOY_FAIL_POINT'], failStep, deployFailPoints);
   const secrets = await loadEnv();
   const target = deployedTarget(secrets);
   const stack = JSON.parse(await readFile(stackFile, 'utf8'));
@@ -66,7 +73,7 @@ async function main() {
   const startedAt = new Date().toISOString();
   console.info(`发布 ${id}（提交 ${git.commit.slice(0, 7)}${git.dirty ? '，工作区有未提交改动' : ''}）`);
   console.info(
-    `线上：current=${before.current ?? '无'}，函数=${before.functions ?? '无'}${failStep ? `；注入失败：第 ${failStep} 步` : ''}`
+    `线上：current=${before.current ?? '无'}，函数=${before.functions ?? '无'}${failStep ? `；注入失败：第 ${failStep} 步${failPoint ? `的 ${failPoint} 注入点` : ''}` : ''}`
   );
   let healthReport = null;
   const steps = [
@@ -187,18 +194,22 @@ async function main() {
       n: 8,
       name: '原子切换 current',
       run: async context => {
-        await context.checkpoint();
-        await pointToRelease(siteRoot, 'current', id);
-        for (const framework of frameworks)
-          await waitFor(`${framework} 当前版本送出新发布`, () =>
-            servesRelease(local.web[framework], path.join(release, 'web', framework, 'index.html'))
-          );
-        await removeLink(siteRoot, 'staged');
+        await switchCurrent(context, {
+          site: siteRoot,
+          id,
+          previous: before.current,
+          verify: async () => {
+            for (const framework of frameworks)
+              await waitFor(`${framework} 当前版本送出新发布`, () =>
+                servesRelease(local.web[framework], path.join(release, 'web', framework, 'index.html'))
+              );
+          }
+        });
         context.log(`已上线：${Object.values(local.web).join('、')}`);
       }
     }
   ];
-  const result = await runPipeline(steps, { failStep });
+  const result = await runPipeline(steps, { failStep, failPoint });
   const after = {
     current: await linkedRelease(siteRoot, 'current'),
     functions: await linkedRelease(siteRoot, 'functions')
@@ -217,6 +228,8 @@ async function main() {
     compensations: result.compensations,
     before,
     after,
+    // 失败时线上是否回到了发布前的状态（补偿全部成功才是）；成功的发布没有这一项
+    restored: result.ok ? null : onlineRestored(before, after),
     health: healthReport
   };
   await appendRecord(deploymentsFile, record);
@@ -236,7 +249,10 @@ async function main() {
     return;
   }
   console.error(
-    `❌ 发布 ${id} 在第 ${result.failed.n} 步（${result.failed.name}）停止；current=${after.current ?? '无'}，函数=${after.functions ?? '无'}`
+    `❌ 发布 ${id} 在第 ${result.failed.n} 步（${result.failed.name}）停止；current=${after.current ?? '无'}，函数=${after.functions ?? '无'}` +
+      (record.restored ? '，线上仍是上一个发布' : (
+        `；⚠️ 线上没有回到发布前的状态（发布前 current=${before.current ?? '无'}、函数=${before.functions ?? '无'}）：补偿没有全部成功，见发布记录的 compensations`
+      ))
   );
   process.exitCode = 1;
 }

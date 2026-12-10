@@ -720,6 +720,31 @@ describe('ADMIN-US-259 AC#4：审计按类别与操作者在服务端筛选', ()
     expect(projected.reduce((total, row) => total + row.count, 0)).toBe((await expectedIds(filtered, {})).length);
   });
 
+  it('热表的行级策略与审计页同口径（202612100259）：成员直接读热表读不到升级前写下的订阅与标记通知已读，其余动作的行照常读到；热表里确实还有这些行，非成员读到空、匿名被拒', async () => {
+    const stored = await pool.query<{ id: string; action: string }>(
+      'SELECT id, action FROM public.admin_audit WHERE team_id = $1 AND app_id = $2 ORDER BY seq',
+      [filtered.teamId, filtered.appId]
+    );
+    const legacy = stored.rows.filter(row => ['subscribe', 'read_notice'].includes(row.action));
+    // 迁移所有者数得到：热表里这两种动作的行都在（最新的 40 条加按动作轮换里的那些，不是没插进去），其余动作的行也在（不是整张表都读不到）
+    expect(legacy.length).toBeGreaterThan(40);
+    expect(stored.rows.length).toBeGreaterThan(legacy.length);
+    const direct = (who: Identity) =>
+      as(
+        who,
+        async client =>
+          (
+            await client.query<{ id: string; action: string }>(
+              'SELECT id, action FROM public.admin_audit WHERE team_id = $1 AND app_id = $2 ORDER BY seq',
+              [filtered.teamId, filtered.appId]
+            )
+          ).rows
+      );
+    expect(await direct(admin)).toEqual(stored.rows.filter(row => !legacy.includes(row)));
+    for (const who of [outsider, revoked]) expect(await direct(who), who.email).toEqual([]);
+    expect(await attempt('anon', 'SELECT id FROM public.admin_audit LIMIT 1')).toMatch(/permission denied/);
+  });
+
   it('入参不合法时报 22023：页大小越界、动作为空、超过 32 个、含空值或是多维数组、按变更请求或讨论筛选时又带动作或操作者；非成员先得到 NULL', async () => {
     const many = Array.from({ length: 33 }, (_, index) => `action_${index}`);
     for (const [args, values] of [

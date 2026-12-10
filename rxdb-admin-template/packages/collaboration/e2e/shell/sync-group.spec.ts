@@ -96,7 +96,8 @@ test(
     const { fixture } = await editorWithOneEdit(page);
     for (const widget of hiddenWidgets) await expect(page.getByTestId(`admin-widget-${widget}`)).toHaveCount(0);
     await expect(page.getByTestId('admin-widget-search')).toBeVisible();
-    await expect(page.getByTestId('admin-sidebar').getByTestId('workbench-settings')).toBeVisible();
+    // 编辑者没有 manage：设置组整组被过滤，侧栏底部不出现「设置」（2026-12-10 评审修复，不再点开一个空的设置导航）
+    await expect(page.getByTestId('admin-sidebar').getByTestId('workbench-settings')).toHaveCount(0);
     // 账号部件：账号在侧栏底部，显示头像与邮箱；顶栏没有账号菜单
     const account = page.getByTestId('account-menu').locator('summary');
     await expect(account).toHaveAccessibleName(

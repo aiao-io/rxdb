@@ -66,6 +66,21 @@ describe('部件排序', () => {
     expect(toggleWidgetHidden(['lock'], 'lock')).toEqual([]);
     expect(toggleWidgetHidden([], 'preferences')).toEqual([]);
   });
+
+  it('toggleWidgetHidden 按传入的不可隐藏集合保护自定义部件', () => {
+    const pinned = ['preferences', 'sync'];
+    expect(toggleWidgetHidden([], 'sync', pinned)).toEqual([]);
+    expect(toggleWidgetHidden(['sync'], 'sync', pinned)).toEqual(['sync']);
+    expect(toggleWidgetHidden([], 'presence', pinned)).toEqual(['presence']);
+  });
+
+  it('自定义部件参与可见列表与重排', () => {
+    const base = { order: [...defaultPreferences.widget.order, 'sync', 'bell'], hidden: ['lock'] };
+    expect(visibleWidgets(base).slice(-3)).toEqual(['preferences', 'sync', 'bell']);
+    const moved = moveVisibleWidget(base, 7, 0);
+    expect(moved.slice(0, 2)).toEqual(['sync', 'search']);
+    expect(moved.at(-1)).toBe('lock');
+  });
 });
 
 describe('水印', () => {

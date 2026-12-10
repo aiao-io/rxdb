@@ -28,7 +28,9 @@ const mocks = vi.hoisted(() => ({
     canEdit: false,
     /** 内核快照里本页读的部分：当前分支（命令面板的数据记录来源随它重新登记，ADMIN-US-247） */
     state: { branch: null as { id: string } | null },
-    listeners: new Set<() => void>()
+    listeners: new Set<() => void>(),
+    /** 页面向内核订阅的次数：重绘时不该退订再重订 */
+    subscribeCalls: 0
   },
   /** 授权快照的替身（ADMIN-US-242：写数据与路由的门都查功能权限表），载入模块之后装上。 */
   access: undefined as unknown as (canEdit: boolean) => unknown,
@@ -41,10 +43,9 @@ const mocks = vi.hoisted(() => ({
   createTeamDatabase: vi.fn<TeamDatabaseFactory>()
 }));
 
-vi.mock('@rxdb-admin-template/collaboration', async importOriginal => ({
-  ...(await importOriginal<typeof import('@rxdb-admin-template/collaboration')>()),
-  mountCollaboration: mocks.mount,
-  defaultSyncWorkbench: () => ({
+vi.mock('@rxdb-admin-template/collaboration', async importOriginal => {
+  // 与生产一样，`defaultSyncWorkbench()` 每次交出同一个内核对象：订阅它的 hook 才不会因为内核引用变化而重订
+  const kernel = {
     get spaceDatabase() {
       return mocks.workbench.spaceDatabase;
     },
@@ -58,11 +59,17 @@ vi.mock('@rxdb-admin-template/collaboration', async importOriginal => ({
       return mocks.workbench.state;
     },
     subscribe: (listener: () => void) => {
+      mocks.workbench.subscribeCalls += 1;
       mocks.workbench.listeners.add(listener);
       return () => mocks.workbench.listeners.delete(listener);
     }
-  })
-}));
+  };
+  return {
+    ...(await importOriginal<typeof import('@rxdb-admin-template/collaboration')>()),
+    mountCollaboration: mocks.mount,
+    defaultSyncWorkbench: () => kernel
+  };
+});
 // 同内核：授权没变时交出同一个快照（`useSyncExternalStore` 要求快照稳定）
 const accessSnapshots = new Map<boolean, unknown>();
 mocks.access = canEdit => {
@@ -164,6 +171,7 @@ function fill(text: string, values: Record<string, string>): string {
 describe('工作台布局接线（ADMIN-US-237）', () => {
   beforeEach(() => {
     mocks.workbench.canEdit = false;
+    mocks.workbench.subscribeCalls = 0;
     mocks.shell.i18n = createWorkbenchI18n();
     mocks.mount.mockReset().mockReturnValue(mocks.dispose);
     mocks.dispose.mockReset();
@@ -276,6 +284,20 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
       mocks.workbench.spaceDatabase = undefined;
       await database.destroy();
     }
+  });
+
+  it('向内核的订阅按工作台实例固定：内核变化引起重绘时不退订再重订（评审 2026-12-10：useSyncExternalStore 的 subscribe 不能每次渲染重建）', async () => {
+    mocks.workbench.branchOpen = false;
+    page('/entities');
+    const subscribed = mocks.workbench.subscribeCalls;
+    expect(subscribed).toBeGreaterThan(0);
+    // 有编辑权但没有打开分支：「出口停用」的快照变了，页面重绘
+    mocks.workbench.canEdit = true;
+    await act(async () => mocks.workbench.listeners.forEach(listener => listener()));
+    mocks.workbench.branchOpen = true;
+    await act(async () => mocks.workbench.listeners.forEach(listener => listener()));
+    expect(mocks.workbench.subscribeCalls).toBe(subscribed);
+    mocks.workbench.branchOpen = false;
   });
 
   it('把实体的可见范围交给协作界面：与侧栏同一口径（ADMIN-US-247）', () => {

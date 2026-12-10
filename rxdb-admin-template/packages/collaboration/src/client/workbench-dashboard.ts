@@ -102,7 +102,7 @@ export function mountWorkbenchDashboard(host: HTMLElement, options: WorkbenchDas
     if (disposed) return;
     const data = options.data();
     const focused = host.querySelector<HTMLElement>(':focus')?.dataset['focusKey'];
-    const page = element('div', '', 'flex flex-col gap-6 px-4 md:px-6');
+    const page = element('div', '', 'flex flex-col gap-6 px-4 pt-4 md:px-6');
     page.dataset['testid'] = 'dashboard-page';
     page.append(metrics(data), statusSection(data), quickActions());
     host.replaceChildren(page);

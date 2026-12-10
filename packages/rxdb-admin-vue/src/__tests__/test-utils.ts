@@ -26,12 +26,14 @@ export const menu: MenuNode<Component>[] = [
 ];
 
 /**
- * {@link AdminLayout} 的插槽，写法对应 React 版的 `brandIcon` / `renderMenuExtra` / `headerStart` / `headerEnd` /
- * `statusBarStart` / `statusBarEnd`。
+ * {@link AdminLayout} 的插槽，写法对应 React 版的 `brandIcon` / `renderMenuExtra` / `renderHeaderWidget` /
+ * `headerStart` / `headerEnd` / `statusBarStart` / `statusBarEnd`；`default` 替换缺省的页面内容。
  */
 export interface LayoutSlots {
+  default?: () => VNodeChild;
   'brand-icon'?: () => VNodeChild;
   'menu-extra'?: (props: { node: MenuNode<Component> }) => VNodeChild;
+  'header-widget'?: (props: { widget: WidgetKey }) => VNodeChild;
   'sidebar-start'?: () => VNodeChild;
   'sidebar-end'?: () => VNodeChild;
   'header-start'?: () => VNodeChild;

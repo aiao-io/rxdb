@@ -28,7 +28,6 @@ import { readableError } from './error-text.js';
 import { personName, shortId, timeElement, versionLabel, versionTitle } from './format.js';
 import { entityText, fieldText } from './labels.js';
 import { cellText, type RecordLookup } from './records-view.js';
-import { workbenchPath } from './space-directory.js';
 import { tx } from './translate.js';
 
 /** 面板要的读取与名称。 */
@@ -86,13 +85,6 @@ export function branchChangesSource(controller: BranchReader, task: Task): Branc
   };
 }
 
-/** 分支改动页地址，选中内容随地址可定位。 */
-export function branchChangesPath(branch: string, selection?: string | null): string {
-  const query = new URLSearchParams({ branch, view: 'changes' });
-  if (selection) query.set('version', selection);
-  return `${workbenchPath('history')}?${query}`;
-}
-
 /** 一个提交中有业务字段变化的记录。 */
 export interface BranchChangedRecord {
   readonly id: string;
@@ -124,20 +116,6 @@ export interface BranchCommitChanges {
   readonly records: readonly BranchChangedRecord[];
   readonly detail: (id: string) => BranchRecordDetail | undefined;
 }
-
-/** 提交列表的分页与只读实体数据源。 */
-export interface BranchChangesBrowser extends Pick<BranchChangesSource, 'id' | 'name' | 'loadVersions'> {
-  readonly loadDetail: (version: string) => Promise<BranchCommitChanges>;
-  readonly author: (version: CommitSummary) => string;
-  readonly translate: (text: string) => string;
-}
-
-/** 挂载分支改动页，地址变化由宿主更新，离开页面时释放。 */
-export type MountBranchChanges = (
-  host: HTMLElement,
-  source: BranchChangesBrowser,
-  navigate: (selection: string | null) => void
-) => { select(selection: string | null): void; dispose(): void };
 
 /** 对一笔提交求两个时刻的记录，只遍历改到的记录；关联从各自时刻的快照取值。 */
 export function commitChangesRecords(commit: CommitContent, schema: SchemaManifest): BranchCommitChanges {
@@ -188,31 +166,6 @@ export function commitChangesRecords(commit: CommitContent, schema: SchemaManife
           : cellText(schema, after, entity, name, record.after[name], afterLookup)
       }));
       return { fields, changes };
-    }
-  };
-}
-
-/** 为已登记的分支准备提交浏览器。 */
-export function branchChangesBrowser(
-  controller: BranchReader,
-  task: Task,
-  schema: SchemaManifest
-): BranchChangesBrowser {
-  const source = branchChangesSource(controller, task);
-  return {
-    id: source.id,
-    name: source.name,
-    loadVersions: source.loadVersions,
-    author: commit => versionLabel(commit, source.members, source.user).person,
-    translate: tx,
-    loadDetail: async version => {
-      try {
-        const { workspace, shared } = readBranch(controller);
-        const commit = await controller.reader.commit(workspace, shared, version);
-        return commitChangesRecords(commit, schema);
-      } catch (error) {
-        throw new Error(readableError(error).message, { cause: error });
-      }
     }
   };
 }

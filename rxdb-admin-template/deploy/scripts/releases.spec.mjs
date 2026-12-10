@@ -4,9 +4,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
 import { ensureEnvFile, formatEnv, generateSecrets, loadEnv, secretNames } from './lib/env.mjs';
+import { runPipeline } from './lib/pipeline.mjs';
 import {
   appendRecord,
   linkedRelease,
+  onlineRestored,
   pointToRelease,
   previousRelease,
   pruneReleases,
@@ -14,6 +16,7 @@ import {
   releaseId,
   releasePattern,
   removeLink,
+  switchCurrent,
   treeDigest
 } from './lib/releases.mjs';
 
@@ -96,6 +99,148 @@ describe('发布 ID 与目录', () => {
     assert.deepEqual(removed, [ids[1], failed]);
     assert.ok((await stat(path.join(root, 'releases', ids[0]))).isDirectory());
     assert.ok((await stat(path.join(root, 'releases', ids[2]))).isDirectory());
+  });
+});
+
+describe('切换 current（发布流水线第 8 步）', () => {
+  const quiet = () => undefined;
+  /** 旧发布 A 在线（`previous` 为 null 时还没有在线发布）、新发布 B 在 staged 预览的站点目录。 */
+  async function site(previous = ids[0]) {
+    const root = await sandbox();
+    for (const id of ids.slice(0, 2)) await release(root, id);
+    if (previous) await pointToRelease(root, 'current', previous);
+    await pointToRelease(root, 'staged', ids[1]);
+    return root;
+  }
+  /**
+   * 把第 8 步放进流水线：前面的第 3 步登记「函数换回上一份产物」的补偿。`seen` 记下切换核对时与函数补偿执行时 current 指向谁。
+   */
+  async function deploy(
+    root,
+    { previous = ids[0], verify = async () => undefined, failStep = null, failPoint = null } = {}
+  ) {
+    const seen = {};
+    const result = await runPipeline(
+      [
+        {
+          n: 3,
+          name: '函数',
+          run: async context => {
+            context.onRollback('函数换回上一份产物', async () => {
+              seen.currentAtFunctionUndo = await linkedRelease(root, 'current');
+            });
+            await context.checkpoint();
+          }
+        },
+        {
+          n: 8,
+          name: '原子切换 current',
+          run: context =>
+            switchCurrent(context, {
+              site: root,
+              id: ids[1],
+              previous,
+              verify: async () => {
+                seen.currentDuringVerify = await linkedRelease(root, 'current');
+                await verify();
+              }
+            })
+        }
+      ],
+      { failStep, failPoint, log: quiet }
+    );
+    return { result, seen };
+  }
+  const timeout = async () => {
+    throw new Error('等待react 当前版本送出新发布超时（条件未满足）');
+  };
+
+  it('切换并核对成功：current 指向新发布、staged 撤掉，没有补偿', async () => {
+    const root = await site();
+    const { result, seen } = await deploy(root);
+    assert.equal(result.ok, true);
+    assert.equal(seen.currentDuringVerify, ids[1]);
+    assert.equal(await linkedRelease(root, 'current'), ids[1]);
+    assert.equal(await linkedRelease(root, 'staged'), null);
+    assert.deepEqual(result.compensations, []);
+  });
+  it('切换之后核对失败：补偿先把 current 换回切换前的发布，再轮到前面步骤的补偿，不留「新网页 + 旧函数」', async () => {
+    const root = await site();
+    const { result, seen } = await deploy(root, { verify: timeout });
+    assert.equal(result.ok, false);
+    assert.equal(result.failed.n, 8);
+    assert.equal(result.failed.injected, false);
+    // 失败发生时 current 确实已经指向新发布；补偿之后换回，且早于第 3 步的函数补偿
+    assert.equal(seen.currentDuringVerify, ids[1]);
+    assert.equal(await linkedRelease(root, 'current'), ids[0]);
+    assert.equal(seen.currentAtFunctionUndo, ids[0]);
+    assert.deepEqual(
+      result.compensations.map(item => item.status),
+      ['ok', 'ok']
+    );
+    assert.match(result.compensations[0].name, new RegExp(`current 换回切换前的发布（${ids[0]}）`));
+  });
+  it('切换前还没有在线发布：失败后撤掉刚建的 current 链接', async () => {
+    const root = await site(null);
+    const { result } = await deploy(root, { previous: null, verify: timeout });
+    assert.equal(result.ok, false);
+    await assert.rejects(readlink(path.join(root, 'current')), { code: 'ENOENT' });
+    assert.match(result.compensations[0].name, /current 换回切换前的发布（无）/);
+  });
+  it('撤预览链接出错（staged 不是符号链接）同样换回 current', async () => {
+    const root = await site();
+    await removeLink(root, 'staged');
+    await mkdir(path.join(root, 'staged'));
+    const { result } = await deploy(root);
+    assert.equal(result.ok, false);
+    assert.match(result.failed.error, /不是符号链接/);
+    assert.equal(await linkedRelease(root, 'current'), ids[0]);
+  });
+  it('rename 之后的注入失败（switched 注入点）：current 已指向新发布又被换回，走的是真实失败的补偿路径', async () => {
+    const root = await site();
+    const { result, seen } = await deploy(root, { failStep: 8, failPoint: 'switched' });
+    assert.equal(result.failed.injected, true);
+    assert.match(result.failed.error, /ADMIN_DEPLOY_FAIL_POINT=switched/);
+    // 注入点在核对之前：核对没有执行；current 已被换回
+    assert.equal(seen.currentDuringVerify, undefined);
+    assert.equal(await linkedRelease(root, 'current'), ids[0]);
+    assert.equal(seen.currentAtFunctionUndo, ids[0]);
+    assert.deepEqual(
+      result.compensations.map(item => item.status),
+      ['ok', 'ok']
+    );
+  });
+  it('补偿本身失败时如实记下：current 停在新发布，记录据此说线上没有回到发布前', async () => {
+    const root = await site();
+    // 换回的目标不是合法的发布 ID，补偿必然失败
+    const { result } = await deploy(root, { previous: 'bad id', verify: timeout });
+    assert.equal(result.compensations[0].status, 'failed');
+    assert.match(result.compensations[0].error, /发布 ID 格式不对/);
+    const current = await linkedRelease(root, 'current');
+    assert.equal(current, ids[1]);
+    assert.equal(onlineRestored({ current: ids[0], functions: ids[0] }, { current, functions: ids[0] }), false);
+  });
+  it('失败后线上是否回到发布前：current 与函数链接都一致才算', () => {
+    const before = { current: ids[0], functions: ids[0] };
+    assert.equal(onlineRestored(before, { ...before }), true);
+    // 「新网页 + 旧函数」与「旧网页 + 新函数」都不算回到发布前
+    assert.equal(onlineRestored(before, { current: ids[1], functions: ids[0] }), false);
+    assert.equal(onlineRestored(before, { current: ids[0], functions: ids[1] }), false);
+    // 第一次发布失败：发布前什么都没有，之后也该什么都没有
+    const empty = { current: null, functions: null };
+    assert.equal(onlineRestored(empty, { ...empty }), true);
+    assert.equal(onlineRestored(empty, { current: ids[1], functions: null }), false);
+  });
+  it('rename 之前的注入失败：current 没动，第 8 步没有登记补偿', async () => {
+    const root = await site();
+    const { result, seen } = await deploy(root, { failStep: 8 });
+    assert.equal(result.failed.injected, true);
+    assert.equal(seen.currentDuringVerify, undefined);
+    assert.equal(await linkedRelease(root, 'current'), ids[0]);
+    assert.deepEqual(
+      result.compensations.map(item => item.name),
+      ['函数换回上一份产物']
+    );
   });
 });
 

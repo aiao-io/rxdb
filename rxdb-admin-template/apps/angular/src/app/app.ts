@@ -32,6 +32,7 @@ import { SyncSlot } from './shell/sync-slot';
 import { buildSpaceMenu, pushableBadgeOf } from './shell/workbench-menu';
 import {
   bindWorkbenchNavigator,
+  isHeaderWidgetKey,
   SHOW_ACCOUNT_KEY,
   SHOW_MENU_TOGGLE_KEY,
   SHOW_SETTINGS_KEY,
@@ -98,6 +99,7 @@ import {
         </div>
       </ng-template>
       <rxdb-admin-layout
+        [headerWidget]="headerWidget"
         [menu]="menu()"
         [menuExtra]="menuExtra"
         [menuToggle]="showMenuToggle()"
@@ -114,9 +116,15 @@ import {
             <app-pushable-badge [entity]="badge.entity" [usage]="badge.usage" />
           }
         </ng-template>
-        <app-sync-slot headerEnd />
-        <!-- 通知铃铛（ADMIN-US-265）：槽位按位置信号只在工作台的页面上挂 -->
-        <app-sync-slot headerEnd part="bell" />
+        <!--
+          顶栏的同步组、在线成员与通知铃铛（ADMIN-US-265）是外壳登记的部件：位置与顺序由偏好「顶栏部件」决定，都不可隐藏；
+          槽位按位置信号只在工作台的页面上挂
+        -->
+        <ng-template #headerWidget let-key>
+          @if (isHeaderWidgetKey(key)) {
+            <app-sync-slot [part]="key" />
+          }
+        </ng-template>
         <!-- 布局没有侧栏时，顶栏承载设置导航与账号菜单 -->
         <ng-container headerEnd>
           @if (!showSidebar()) {
@@ -160,6 +168,7 @@ export class App {
   readonly Settings = Settings;
   readonly t = this.i18n.t;
   readonly pushableBadgeOf = pushableBadgeOf;
+  readonly isHeaderWidgetKey = isHeaderWidgetKey;
   /** 侧栏设置子菜单是否展开（ADMIN-US-237）：打开时侧栏只显示设置组子项，顶部是返回按钮。 */
   readonly settingsOpen = signal(false);
   /** 侧栏是否显示：收起时返回按钮、设置按钮与账号菜单移到顶栏。 */

@@ -27,18 +27,18 @@ const applicationMessages = [
   }
 ];
 
-/** 偏好抽屉「拓展」页签的中文词条（`rxdb-admin` 命名空间）：全文搜索每页条数，以及顶栏与侧栏各按钮的显隐开关。 */
+/**
+ * 偏好抽屉的中文词条（`rxdb-admin` 命名空间）：「拓展」页签的全文搜索每页条数与顶栏、侧栏各按钮的显隐开关，
+ * 以及「顶栏部件」列表里模板自己登记的三个部件（检查更新、在线成员、通知）的名称。
+ */
 const extensionZhMessages = {
   'workbench.search.label': '全文搜索每页条数',
   'workbench.search.hint': '搜索页每次加载的结果数，修改后立即生效',
   'workbench.search.section': '全文搜索',
-  'workbench.presence.label': '显示在线成员',
-  'workbench.presence.hint': '顶栏同步按钮旁显示在线成员与人数，关闭后不显示',
-  'workbench.presence.section': '顶栏',
-  'workbench.sync.label': '显示同步按钮',
-  'workbench.sync.hint': '顶栏的推送与拉取按钮，关闭后从「我的修改」页与分支菜单同步',
-  'workbench.bell.label': '显示通知铃铛',
-  'workbench.bell.hint': '顶栏的通知铃铛（变更请求的动态通知），关闭后不显示',
+  'workbench.header.section': '顶栏',
+  'workbench.widget.sync': '同步（检查更新）',
+  'workbench.widget.presence': '在线成员',
+  'workbench.widget.bell': '通知',
   'workbench.account.label': '显示账号菜单',
   'workbench.account.hint':
     '侧栏底部的账号头像与菜单（没有侧栏时在顶栏），含邮箱与「退出账号」；关闭后这些入口不再显示',
@@ -54,13 +54,10 @@ const extensionEnMessages: Record<keyof typeof extensionZhMessages, string> = {
   'workbench.search.label': 'Results per page',
   'workbench.search.hint': 'Number of results loaded at a time. Changes apply immediately.',
   'workbench.search.section': 'Full-text search',
-  'workbench.presence.label': 'Show online members',
-  'workbench.presence.hint': 'Show online members and the count next to the sync button in the header.',
-  'workbench.presence.section': 'Header',
-  'workbench.sync.label': 'Show sync button',
-  'workbench.sync.hint': 'The push/pull button in the header. When off, sync from My changes or the branch menu.',
-  'workbench.bell.label': 'Show notification bell',
-  'workbench.bell.hint': 'The notification bell in the header (change request notifications).',
+  'workbench.header.section': 'Header',
+  'workbench.widget.sync': 'Sync (check for updates)',
+  'workbench.widget.presence': 'Online members',
+  'workbench.widget.bell': 'Notifications',
   'workbench.account.label': 'Show account menu',
   'workbench.account.hint':
     'The account avatar and menu at the bottom of the sidebar (in the header without a sidebar) show your email and sign-out. When off, they are not shown.',

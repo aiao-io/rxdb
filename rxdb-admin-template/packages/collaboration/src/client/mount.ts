@@ -3,7 +3,6 @@ import { CollaborationError } from '../model.js';
 import { quotaLimits } from '../quota-limits.js';
 import { noSpaceAccess } from '../space-features.js';
 import { auditView } from './audit-view.js';
-import { branchChangesBrowser, branchChangesPath, type MountBranchChanges } from './branch-changes.js';
 import { mountBranches } from './branches-view.js';
 import {
   changeRequestGroupOf,
@@ -17,7 +16,7 @@ import {
 } from './change-request-path.js';
 import type { SpaceGate } from './controller.js';
 import { isDetails, type Disclosures } from './disclosure.js';
-import { alert, button, closeModals, element, emptyState, loading, modalActions, userElement } from './elements.js';
+import { alert, button, closeModals, element, emptyState, modalActions, userElement } from './elements.js';
 import { entityPageNotes } from './entity-notes.js';
 import { FormDrafts } from './form-drafts.js';
 import {
@@ -104,8 +103,6 @@ export interface CollaborationOptions {
    * 快捷操作只提供「搜索记录」。
    */
   pageSettings?: WorkbenchPageSettings;
-  /** 挂载宿主的分支改动页。 */
-  mountBranchChanges?: MountBranchChanges;
 }
 
 /** 地址解析出的位置（ADMIN-US-237）。 */
@@ -610,7 +607,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       source: workbench.branchManagement(controller),
       perform,
       navigate: path => options.route.navigate(path),
-      openChanges: options.mountBranchChanges ? branch => options.route.navigate(branchChangesPath(branch)) : undefined,
       mobile: options.mobile,
       translate: options.translate,
       subscribeLanguage: options.subscribeLanguage
@@ -622,53 +618,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     branches?.dispose();
     branches = undefined;
   };
-  let branchLanguageRevision = 0;
-  let branchChanges: ({ node: HTMLElement; key: string; branch: string } & ReturnType<MountBranchChanges>) | undefined;
-  const dropBranchChanges = () => {
-    branchChanges?.dispose();
-    branchChanges = undefined;
-  };
-  function branchChangesPage(mount: MountBranchChanges, branch: string, selection: string | null): HTMLElement {
-    if (!controller.online) return onlineRequired();
-    const branches = controller.historyBranches(branch);
-    const schema = controller.schema();
-    if (!branches || !schema) {
-      if (branchChanges?.branch !== branch) return loading();
-      branchChanges.select(selection);
-      return branchChanges.node;
-    }
-    const task = branches.tasks.find(item => item.id === branch);
-    if (!task) return emptyState('git-branch', '分支不存在', '这条分支当前无法查看');
-    const key = JSON.stringify([
-      task.id,
-      task.head,
-      task.name,
-      task.ownerId,
-      schema.schemaVersion,
-      branchLanguageRevision
-    ]);
-    if (branchChanges?.key !== key) {
-      dropBranchChanges();
-      const node = element('div');
-      const source = branchChangesBrowser(controller, task, schema);
-      const mounted = mount(node, source, version => options.route.navigate(branchChangesPath(branch, version)));
-      branchChanges = { node, key, branch, ...mounted };
-    }
-    branchChanges.select(selection);
-    return branchChanges.node;
-  }
-  /**
-   * `/history` 这一段：宿主提供分支改动页时（`view=changes`）是它；其余旧的历史页地址由路由桥换成「我的修改」页的历史页签（2026-12-08，
-   * 历史并进「我的修改」页），换过去之前先显示同一页。
-   */
-  function historyPage(): HTMLElement {
-    const query = new URLSearchParams(route.search);
-    const branch = query.get('branch');
-    const selected = query.get('version');
-    if (options.mountBranchChanges && branch && query.get('view') === 'changes')
-      return branchChangesPage(options.mountBranchChanges, branch, selected === 'net' ? null : selected);
-    return myChangesPage();
-  }
   /** 概览与搜索页（ADMIN-US-247）：同分支页，在重绘之间复用同一个元素；搜索暂不可用时的重试重新载入页面，带搜索插件重开工作台副本。 */
   const overview = workbenchPages({
     workbench,
@@ -829,7 +778,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const filled = !!myChanges && layout.main.includes(myChanges.node) && !options.mobile?.value;
     if (myChanges && !layout.main.includes(myChanges.node)) dropMyChanges();
     if (branches && !layout.main.includes(branches.node)) dropBranches();
-    if (branchChanges && !layout.main.includes(branchChanges.node)) dropBranchChanges();
     overview.sweep(layout.main);
     aside.hidden = !layout.aside.length;
     body.className =
@@ -933,7 +881,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (!here) return pending;
     const content = {
       prs: () => prs.view(),
-      history: historyPage,
+      // 旧的历史页地址（`/history`）：路由桥换成「我的修改」页的历史页签（2026-12-08 历史并进「我的修改」页），换过去之前先显示同一页
+      history: myChangesPage,
       members: () => membersView(controller, perform, { navigate: path => options.route.navigate(path) }),
       invite: () => {
         const focusRole = inviteFocusRole;
@@ -1523,10 +1472,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   enterRoute();
   reportViewing();
   render();
-  const unsubscribeLanguage = options.subscribeLanguage?.(() => {
-    branchLanguageRevision++;
-    render();
-  });
+  const unsubscribeLanguage = options.subscribeLanguage?.(render);
   const unsubscribeRoute = options.route.subscribe(applyRoute);
   // 移动端判定翻转时整体重绘：审计页等按宽窄取版式的分区跟着换版式
   const unsubscribeMobile = options.mobile?.subscribe(render);
@@ -1552,7 +1498,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     dropUnavailable();
     dropMyChanges();
     dropBranches();
-    dropBranchChanges();
     overview.dispose();
     controller.removeEventListener('change', sweepBranches);
     document.removeEventListener('click', closeMenus);

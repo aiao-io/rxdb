@@ -117,6 +117,146 @@ describe('本机分支记录：只记同步与解锁需要的元数据，记录�
       expect(ledger.list('alice'), broken).toEqual([entry('a')]);
     }
   });
+
+  it('存储里的一条是 JSON 对象却形状不对（旧版本遗留、被改写）时同样按没有这条处理：必填字段缺失或类型不对、可选字段类型不对都不交出去，其余条目照常，下一次写入覆盖坏值', () => {
+    type Raw = Record<string, unknown>;
+    const damages: ReadonlyArray<readonly [string, (value: Raw) => void]> = [
+      ['缺 context', value => delete value['context']],
+      ['context 缺一项', value => delete (value['context'] as Raw)['teamId']],
+      ['context 的一项不是字符串', value => ((value['context'] as Raw)['taskId'] = 7)],
+      ['名称不是字符串', value => (value['name'] = 1)],
+      ['名称来源不认识', value => (value['nameSource'] = 'robot')],
+      ['起点缺失', value => delete value['base']],
+      ['平台分支不是字符串', value => (value['branchId'] = null)],
+      ['云端头不是字符串', value => (value['remoteHead'] = 0)],
+      ['已登记不是布尔', value => (value['registered'] = 'yes')],
+      ['建分支时间不是数字', value => (value['createdAt'] = '昨天')],
+      ['未推送数缺失', value => delete value['unpushed']],
+      ['未推送数是字符串', value => (value['unpushed'] = '3')],
+      ['未推送数是 null（NaN 序列化后的样子）', value => (value['unpushed'] = null)],
+      ['落后数不是数字', value => (value['behind'] = {})],
+      ['待确认上传缺失', value => delete value['uploads']],
+      ['待确认上传不是数组', value => (value['uploads'] = {})],
+      [
+        '待确认上传里一项缺幂等键',
+        value => (value['uploads'] = [{ expectedHead: 'h0', head: 'h1', createdAt: 1, register: null }])
+      ],
+      [
+        '待确认上传的登记信息不是对象',
+        value => (value['uploads'] = [{ operationId: 'op', expectedHead: 'h0', head: 'h1', createdAt: 1, register: 5 }])
+      ],
+      ['已锁定缺失', value => delete value['locked']],
+      ['验证时间不是数字', value => (value['verifiedAt'] = null)],
+      ['最早未推送时间不是数字', value => (value['unpushedSince'] = '昨天')],
+      ['只在工作树里的条数不是数字', value => (value['unpushedSaved'] = [])],
+      ['另存标记缺字段', value => (value['forkArchive'] = { taskId: 'fork' })],
+      ['带走标记的条数不是数字', value => (value['carrying'] = { taskId: 'c', branchId: 'task/c/1', count: '2' })],
+      ['已合并确认不是布尔', value => (value['mergedSeen'] = 1)],
+      ['已合并去向的状态不认识', value => (value['mergedMove'] = { state: 'lost' })],
+      ['已合并去向缺字段', value => (value['mergedMove'] = { state: 'moved', taskId: 'm' })],
+      ['已合并去向的带不走项不是数组', value => (value['mergedMove'] = { state: 'blocked', problems: 'x' })],
+      ['接替标记缺字段', value => (value['succession'] = { taskId: 't' })],
+      ['更新标记缺平台分支', value => (value['updating'] = {})],
+      ['本机归档时间不是数字', value => (value['archivedAt'] = 'x')],
+      ['本机已删除标记不是 true', value => (value['deleted'] = 1)],
+      ['别的设备归档遮罩标记不是 true', value => (value['archivedSeen'] = false)]
+    ];
+    for (const [label, damage] of damages) {
+      const storage = memoryStorage();
+      const raw = JSON.parse(JSON.stringify(entry('a'))) as Raw;
+      damage(raw);
+      storage.setItem(keyOf('a'), JSON.stringify(raw));
+      const ledger = new TaskLedger(storage);
+      ledger.write(context('b'), () => entry('b', 'alice', 'team', 2));
+      expect(ledger.read(context('a')), label).toBeUndefined();
+      expect(
+        ledger.list('alice').map(item => item.context.taskId),
+        label
+      ).toEqual(['b']);
+      expect(() => ledger.lock('alice'), label).not.toThrow();
+      expect(
+        ledger.list('alice').map(item => item.locked),
+        label
+      ).toEqual([true]);
+      ledger.write(context('a'), () => entry('a'));
+      expect(
+        ledger.list('alice').map(item => item.context.taskId),
+        label
+      ).toEqual(['a', 'b']);
+    }
+  });
+
+  it('合规的条目不会被判成坏值：每个可选字段都带上、已合并去向的三种状态、没有原起点的旧登记信息都读得回来；多余的未知字段不拦', () => {
+    const full: TaskEntry = {
+      ...entry('a'),
+      unpushed: 3,
+      unpushedSince: 5,
+      unpushedSaved: 1,
+      behind: 2,
+      uploads: [
+        {
+          operationId: 'op',
+          expectedHead: 'h0',
+          head: 'h1',
+          createdAt: 9,
+          register: { name: '甲', base: 'root', originBase: 'older' }
+        },
+        { operationId: 'op2', expectedHead: 'h1', head: 'h2', createdAt: 10, register: null }
+      ],
+      forkArchive: { taskId: 'fork', head: 'h1' },
+      carrying: { taskId: 'c', branchId: 'task/c/1', count: 2, origin: 'task/o/1' },
+      mergedSeen: true,
+      originBase: 'older',
+      succeededFrom: 'prev',
+      succession: {
+        operationId: 'op3',
+        taskId: 't2',
+        branchId: 'task/t2/1',
+        base: 'b',
+        head: 'h',
+        expectedHead: 'e',
+        createdAt: 1,
+        origin: { head: 'h', workingTree: 4 }
+      },
+      updating: { branchId: 'task/u/1' },
+      archivedAt: 7,
+      deleted: true,
+      archivedSeen: true
+    };
+    const moves: Array<TaskEntry['mergedMove']> = [
+      undefined,
+      { state: 'moved', taskId: 'm', name: '乙', count: 2 },
+      { state: 'moved', taskId: 'm', name: '乙', count: 2, dismissed: true },
+      {
+        state: 'blocked',
+        problems: [
+          { kind: 'depends', entity: 'Asset', recordId: 'r1', name: '电脑' },
+          { kind: 'field', entity: 'Asset', recordId: 'r2', name: '显示器', label: '价格' },
+          { kind: 'record', entity: 'Asset', recordId: 'r3', name: 'r3' }
+        ]
+      },
+      { state: 'blocked', problems: [] },
+      { state: 'discarded' }
+    ];
+    for (const mergedMove of moves) {
+      const storage = memoryStorage();
+      const ledger = new TaskLedger(storage);
+      const written = { ...full, mergedMove };
+      ledger.write(context('a'), () => written);
+      expect(new TaskLedger(storage).read(context('a')), JSON.stringify(mergedMove)).toEqual(written);
+      expect(new TaskLedger(storage).list('alice'), JSON.stringify(mergedMove)).toEqual([written]);
+    }
+    const storage = memoryStorage();
+    const legacy = {
+      ...entry('a'),
+      uploads: [
+        { operationId: 'op', expectedHead: 'h0', head: 'h1', createdAt: 1, register: { name: '甲', base: 'root' } }
+      ],
+      fromNewerVersion: { anything: true }
+    };
+    storage.setItem(keyOf('a'), JSON.stringify(legacy));
+    expect(new TaskLedger(storage).read(context('a'))).toEqual(legacy);
+  });
 });
 
 describe('身份进入过的工作台（ADMIN-US-237，C12「一个工作台」）', () => {

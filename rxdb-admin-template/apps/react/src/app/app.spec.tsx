@@ -60,7 +60,14 @@ vi.mock('@aiao/rxdb-admin-react', () => ({
         {props.sidebarStart}
         {props.sidebarEnd}
       </aside>
-      <header data-testid='admin-header'>{props.headerEnd}</header>
+      <header data-testid='admin-header'>
+        {['sync', 'presence', 'bell', 'ghost'].map(key => (
+          <span key={key} data-widget={key}>
+            {props.renderHeaderWidget?.(key)}
+          </span>
+        ))}
+        {props.headerEnd}
+      </header>
       <main>{props.children}</main>
     </div>
   )
@@ -70,6 +77,7 @@ vi.mock('@rxdb-admin-template/collaboration/auth', async importOriginal => ({
   authSession: () => mocks.session
 }));
 vi.mock('./shell/workbench-shell', () => ({
+  isHeaderWidgetKey: (key: string) => ['sync', 'presence', 'bell'].includes(key),
   SHOW_ACCOUNT_KEY: 'showAccount',
   SHOW_MENU_TOGGLE_KEY: 'showMenuToggle',
   SHOW_SETTINGS_KEY: 'showSettings',
@@ -77,7 +85,9 @@ vi.mock('./shell/workbench-shell', () => ({
 }));
 vi.mock('./shell/auth-gate', () => ({ loginUrl: (target: string) => `/login?redirect=${encodeURIComponent(target)}` }));
 vi.mock('./shell/account-menu', () => ({ AccountMenu: () => <span data-testid='account-menu-mock' /> }));
-vi.mock('./shell/sync-slot', () => ({ SyncSlot: () => <span data-testid='sync-slot-mock' /> }));
+vi.mock('./shell/sync-slot', () => ({
+  SyncSlot: ({ part }: { part: string }) => <span data-testid={`sync-slot-${part}`} />
+}));
 vi.mock('./shell/pushable-badge', () => ({ PushableBadge: () => null }));
 
 /** 把位置信号设为工作台，授权用给定的权限。 */
@@ -186,6 +196,17 @@ describe('外壳布局：工作台的设置入口（ADMIN-US-237、ADMIN-US-242�
     await act(async () => mocks.layout.set({ showSidebar: false }));
     expect(view.queryByTestId('workbench-settings')).toBeNull();
     expect(view.queryByTestId('account-menu-mock')).toBeNull();
+  });
+
+  it('顶栏的同步组、在线成员与通知铃铛经外壳登记的部件渲染（2026-12-10 拍板）：各挂各的槽位，别的部件键不渲染内容', () => {
+    const { view } = mountApp();
+    const widget = (key: string) => view.container.querySelector(`[data-testid="admin-header"] [data-widget="${key}"]`);
+    expect(widget('sync')?.querySelector('[data-testid="sync-slot-sync"]')).not.toBeNull();
+    expect(widget('presence')?.querySelector('[data-testid="sync-slot-presence"]')).not.toBeNull();
+    expect(widget('bell')?.querySelector('[data-testid="sync-slot-bell"]')).not.toBeNull();
+    expect(widget('ghost')?.childElementCount).toBe(0);
+    // 状态栏的两处槽位不受影响
+    expect(view.queryByTestId('sync-slot-branch')).toBeNull();
   });
 
   it('授权已知但没有 manage（编辑者）：设置组整组被功能权限表过滤掉，侧栏与顶栏都不渲染设置按钮，不会点开空面板', async () => {

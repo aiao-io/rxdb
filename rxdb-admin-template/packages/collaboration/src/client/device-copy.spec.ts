@@ -56,6 +56,21 @@ describe('工作台副本（ADMIN-US-234 AC#5～AC#7）', () => {
     expect(workbenchCopy(storage, 'carol')).toBeNull();
   });
 
+  it('本机记录里有形状不对的条目（旧版本遗留、被改写：缺 context、缺未推送数）：汇总按没有这条算，不抛出，「将永久丢失 N 项」的 N 不出现 NaN', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    ledger.rememberWorkbench('alice', { teamId: 'team', appId: 'app', name: '资产工作台' });
+    ledger.write(entry('a', 3).context, () => entry('a', 3));
+    const keyOf = (taskId: string) =>
+      `admin-collaboration-branch-v1:${JSON.stringify(['alice', 'team', 'app', taskId])}`;
+    // 存储里写的是 JSON：值为 undefined 的键序列化时不写，等于这个字段缺失
+    storage.setItem(keyOf('b'), JSON.stringify({ ...entry('b', 1), unpushed: undefined }));
+    expect(workbenchCopy(storage, 'alice')).toMatchObject({ unpushed: 3, locked: false });
+    storage.setItem(keyOf('c'), JSON.stringify({ ...entry('c', 2), context: undefined }));
+    expect(() => workbenchCopy(storage, 'alice')).not.toThrow();
+    expect(workbenchCopy(storage, 'alice')).toMatchObject({ unpushed: 3, locked: false });
+  });
+
   it('清掉工作台在此设备上的全部本机存储：本机记录、需要处理落盘条目与最近活动；别的账号不动', () => {
     const storage = memoryStorage();
     const ledger = new TaskLedger(storage);

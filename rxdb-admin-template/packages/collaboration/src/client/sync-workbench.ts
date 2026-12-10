@@ -64,12 +64,12 @@ import { notifyWorkbenchLeaver, registerWorkbenchLeaver } from './leave-workbenc
 import { startLeave } from './leave-workbench.js';
 import { localCopyActionBlocked, localCopyState, mergeLocalCopyItem } from './local-copy-repair.js';
 import { mergedItems, mergedNotices, type MergedMovePlan } from './merged-branch.js';
-import { readPendingChanges } from './my-changes-data.js';
+import { branchReviewing, readPendingChanges } from './my-changes-data.js';
 import { commandName, operationIdOf, uncertainItem } from './pending-requests.js';
 import { foldPending, type PendingRow, type PendingUnit } from './pending-rows.js';
 import type { PullSummary } from './pull-summary.js';
-import { confirmPush, pushSummary, type PushConfirmInput } from './push-confirm.js';
-import { batchCount, commitLimit, currentPushLimits, oversizeReason, type PushLimits } from './push-limits.js';
+import { batchCount, currentPushLimits, oversizeReason, type PushLimits } from './push-limits.js';
+import { pushSummary } from './push-records.js';
 import {
   quotaContactOf,
   quotaMessage,
@@ -132,7 +132,6 @@ export const syncWorkbenchKeys = [
   'pullDisabledReason',
   'mainAction',
   'quotaNearLimit',
-  'push',
   'pull',
   'check',
   'dismissHint'
@@ -309,11 +308,15 @@ export interface SyncWorkbenchState {
   readonly mainAction: SyncMainAction | null;
   /**
    * 工作台已达配额 80% 的项（ADMIN-US-248 AC#4）：主干版本数与存储里用量不低于配额 80% 的那几项，带用量、配额与百分比。读团队页里的用量与
-   * 配额覆盖值（只读投影，对有查看权的成员可读）与命令入口公开配置里的部署级默认值，不另发请求；推送确认条与侧栏「用量与配额」的标记读它。
-   * 还没读到时为空
+   * 配额覆盖值（只读投影，对有查看权的成员可读）与命令入口公开配置里的部署级默认值，不另发请求；「我的修改」页推送框上的提示与侧栏
+   * 「用量与配额」的标记读它。还没读到时为空
    */
   readonly quotaNearLimit: readonly UsageItem[];
-  readonly push: (restoreFocus?: () => void) => Promise<void>;
+  /**
+   * 拉取（ADMIN-US-230）。推送不是内核命令（2026-12-10 用户拍板）：推送态的同步按钮与联网提示里的「推送」去「我的修改」页的推送框
+   * （清单、说明与推送按钮都在那一页，页底的按钮经 {@link SyncWorkbench.pushWith} 执行），入口的实现见 `sync-group.ts` 与
+   * `push-box-request.ts`
+   */
   readonly pull: () => Promise<void>;
   /** 检查更新：只重读工作台的元数据与 ↓N，不导入版本、不推送，计一轮 */
   readonly check: () => Promise<void>;
@@ -415,8 +418,6 @@ export interface SyncWorkbenchDependencies {
   readonly schedule?: (callback: () => void) => void;
   /** 外壳的位置信号；缺省是全应用共用的 `shellLocation` */
   readonly location?: ShellLocationSignal;
-  /** 打开推送确认条（ADMIN-US-229）；缺省是协作包的原生 DOM 确认条，单测换成替身 */
-  readonly confirmPush?: (input: PushConfirmInput) => Promise<{ readonly message: string } | null>;
   /** 打开送审对话框（ADMIN-US-262）；缺省是协作包的原生 DOM 对话框，单测换成替身 */
   readonly confirmSubmit?: (input: SubmitDialogInput) => Promise<SubmitAnswer | null>;
   /** 打开更新分支的确认框（ADMIN-US-256）；缺省是协作包的原生 DOM 确认框，单测换成替身 */
@@ -509,7 +510,7 @@ const mirrorCleanRefusal = '主干镜像上已没有要搬的修改';
 
 /**
  * 联网提示（ADMIN-US-252，`sync-reconnect`）：恢复联网之后写明当前分支有几项修改待推送、有几个版本待拉取，给出拉取（有待拉取的版本时，
- * 排在前面）与推送两个入口；不代替确认条，也不自动执行任何一个。
+ * 排在前面）与推送两个入口；拉取入口不自动执行，推送入口只把用户带到「我的修改」页的推送框，不替用户推送。
  */
 export interface SyncReconnect {
   /** 当前分支的名称（用户内容） */
@@ -866,9 +867,10 @@ export class SyncWorkbench {
   }
 
   /**
-   * 「我的修改」页底的推送（ADMIN-US-231 AC#17，ADMIN-US-229 的同一条推送命令）：不弹确认条——清单就在页面上，说明取页底的说明框
-   * （清空时落回自动摘要），捕获位是页面渲染清单时记下的。停用原因、未保存的输入与超限的拦法同 {@link SyncWorkbenchState.push}；
-   * 捕获位对不上时这一轮不算，交回 `stale`，由页面重读清单并提示再点一次，不会把没看过的修改存进版本。
+   * 「我的修改」页底的推送（ADMIN-US-231 AC#17，ADMIN-US-229 的推送命令，2026-12-10 起也是顶栏推送的落点）：不弹确认条——清单就在页面上，
+   * 说明取页底的说明框（清空时落回自动摘要），捕获位是页面渲染清单时记下的。有停用原因（离线、没有编辑权、没有可推送的修改……）、有未保存的
+   * 输入或另有对话框开着时不推送，单条修改超限而拆不开时在存版本之前拦下；捕获位对不上时这一轮不算，交回 `stale`，由页面重读清单并提示再点
+   * 一次，不会把没看过的修改存进版本。
    *
    * @param request - 说明与捕获位
    * @returns 这一轮的去向
@@ -879,7 +881,7 @@ export class SyncWorkbench {
     if (!(await this.#saved(controller))) return 'blocked';
     const database = controller.teamDatabase();
     if (!database || !controller.task) return 'blocked';
-    const rows = (await this.#pushableRows(controller, database))?.rows;
+    const rows = await this.#pushableRows(controller, database);
     if (!rows) return 'done';
     if (!rows.length) return 'blocked';
     const message = request.message.trim() || pushSummary(rows);
@@ -974,19 +976,6 @@ export class SyncWorkbench {
   activity(): readonly SyncActivity[] {
     return this.#activity?.log.list() ?? [];
   }
-
-  /**
-   * 推送（ADMIN-US-229）：先拦未保存的输入（不打开确认条、不计一轮）；打开确认条，取消不计一轮；
-   * 确认后按打开时记下的捕获位存成一个版本，再把本机未确认的版本逐批上传。捕获位对不上（期间别处保存过）时这一轮不算，
-   * 重读清单、让用户重新确认，不会把没看过的修改存进版本。超限时在存版本之前拦下。
-   */
-  readonly #push = async (restoreFocus?: () => void): Promise<void> => {
-    const controller = this.#controller;
-    if (!controller || this.#state.pushDisabledReason || this.#confirming) return;
-    if (!(await this.#saved(controller))) return;
-    let again = true;
-    while (again) again = await this.#pushOnce(controller, restoreFocus);
-  };
 
   /** 一个动作本身；返回已翻译的结果说法。 */
   async #attend(
@@ -1246,7 +1235,7 @@ export class SyncWorkbench {
     if (main.action === 'merge-to-main') return this.#mergeOnce(controller, task, database, notice);
     const pushing = main.action === 'push-and-submit' || main.action === 'push-and-request-merge';
     const captured = await database.tree.status();
-    const rows = pushing ? (await this.#pushableRows(controller, database))?.rows : [];
+    const rows = pushing ? await this.#pushableRows(controller, database) : [];
     if (!rows) return submitStopped;
     const draft = main.prId ? data.prs.find(pr => pr.id === main.prId) : undefined;
     const head = cloudHead(controller, task);
@@ -1351,50 +1340,19 @@ export class SyncWorkbench {
     });
   }
 
-  /** 一次确认与推送；返回 true 时捕获位已过期，要重新确认。 */
-  async #pushOnce(controller: CollaborationController, restoreFocus?: () => void): Promise<boolean> {
-    const database = controller.teamDatabase();
-    const task = controller.task;
-    if (!database || !task) return false;
-    const captured = await database.tree.status();
-    const pushable = await this.#pushableRows(controller, database);
-    const rows = pushable?.rows;
-    if (!rows?.length) return false;
-    const expired = controller.uploadExpired();
-    this.#confirming = true;
-    const answer = await (this.#deps.confirmPush ?? confirmPush)({
-      rows,
-      batches: pushable?.batches,
-      branchName: task.name,
-      schema: controller.schema(),
-      messageLocked: captured.entryCount === 0,
-      expired,
-      reviewing: branchReviewing(controller),
-      quota: this.#state.quotaNearLimit,
-      restoreFocus
-    }).finally(() => (this.#confirming = false));
-    if (!answer) return false;
-    return this.#pushRound(controller, database, rows.length, answer.message, captured);
-  }
-
   /**
-   * 读推送清单与平台规划的批数。单条超限或无法安全拆分时，在存版本之前交回原因。
-   * @returns 待推送清单（一条记录一行）与拆分批数
+   * 读推送清单。单条修改超过单个版本的上限而拆不开时，在存版本之前交回原因（计一轮失败）。
+   * @returns 待推送清单（一条记录一行）；被拦下或读取失败时为 undefined
    */
-  async #pushableRows(
-    controller: CollaborationController,
-    database: TeamDatabase
-  ): Promise<{ rows: PendingRow[]; batches: number | undefined } | undefined> {
+  async #pushableRows(controller: CollaborationController, database: TeamDatabase): Promise<PendingRow[] | undefined> {
     const { entries } = await database.tree.diff();
-    const limits = this.#deps.limits ?? currentPushLimits();
-    const tooLarge = oversizeReason(entries, limits);
+    const tooLarge = oversizeReason(entries, this.#deps.limits ?? currentPushLimits());
     if (tooLarge) {
       await this.#run('push', () => Promise.reject(new CollaborationError('limit', tooLarge)));
       return undefined;
     }
     try {
-      const preview = entries.length ? await database.tree.diff({ commitLimit: commitLimit(limits) }) : undefined;
-      return { rows: await readPending(controller), batches: preview?.commitBatchCount };
+      return await readPending(controller);
     } catch (error) {
       await this.#run('push', () => Promise.reject(error));
       return undefined;
@@ -1402,7 +1360,7 @@ export class SyncWorkbench {
   }
 
   /**
-   * 推送的一轮（确认条、页底与推送并送审共用，ADMIN-US-229 / ADMIN-US-231）：在推送段里按捕获位存成一个版本，再把本机未确认的版本逐批
+   * 推送的一轮（页底与推送并送审共用，ADMIN-US-229 / ADMIN-US-231）：在推送段里按捕获位存成一个版本，再把本机未确认的版本逐批
    * 上传（{@link CollaborationController.pushConfirmed}）。另一个标签页正在推送时存版本之前就被拒，修改不会被那一页的上传带走
    * （ADMIN-US-250 AC#5）。
    * @returns true 为捕获位已过期（期间别处保存过），这一轮不算
@@ -2195,7 +2153,6 @@ export class SyncWorkbench {
       pullDisabledReason: syncDisabledReason('pull', reasonState),
       mainAction: mainActionState(controller, branch, access, reasonState, merging),
       quotaNearLimit: Object.freeze(usageOf(controller).filter(item => item.nearLimit)),
-      push: this.#push,
       pull: this.#pull,
       check: this.#check,
       dismissHint: this.#dismissHint
@@ -2882,14 +2839,6 @@ function rememberedState(controller: CollaborationController, id: string): SyncB
 }
 
 /**
- * 本机打开着的这条分支在团队页里有审核中的变更请求：推送会在上传的同一事务里更新它、重新生成合并预览（ADMIN-US-262 AC#5），确认条与推送
- * 结果都按它写明。
- */
-function branchReviewing(controller: CollaborationController): boolean {
-  const taskId = controller.task?.context.taskId;
-  return !!controller.snapshot?.prs.some(pr => pr.taskId === taskId && pr.status === 'review');
-}
-/**
  * 推送成功的结果：推了几项到哪条分支、主干不变，以及下一步（ADMIN-US-262）——这条分支有审核中的变更请求时写明它与合并预览已随这次推送
  * 更新（服务端在上传的同一事务里重新生成了预览）；没有时按判定表指向送审，无需审核时指向请求合并。
  */
@@ -2944,7 +2893,7 @@ function branchPrs(
 }
 
 /**
- * 将进入主干的记录（ADMIN-US-262 步骤四的对话框，读法同推送确认条）：分支起点之后、截至云端分支头的版本里的修改，按记录折成一行
+ * 将进入主干的记录（ADMIN-US-262 步骤四的对话框，读法同「我的修改」页的清单）：分支起点之后、截至云端分支头的版本里的修改，按记录折成一行
  * （{@link foldPending}）。云端分支头不在此设备的分支上时为 undefined。
  */
 async function mergeRows(database: TeamDatabase, base: string, head: string): Promise<PendingRow[] | undefined> {
@@ -2967,7 +2916,7 @@ function requestsMerge(action: MainActionKind): boolean {
 
 /**
  * 云端分支头（送审的 `expectedSource`，也是对话框写明的截至版本）：团队页里这条分支的头；团队页的窗口里没有这条分支时取本机最近确认的
- * 远端头（推送确认之后两者相同）。
+ * 远端头（推送之后两者相同）。
  */
 function cloudHead(controller: CollaborationController, task: NonNullable<CollaborationController['task']>): string {
   return controller.snapshot?.tasks.find(item => item.id === task.context.taskId)?.head ?? task.remoteHead;
@@ -3074,7 +3023,7 @@ function sameCounts(a: Readonly<Record<string, number>>, b: Readonly<Record<stri
 const workbenches = new Map<string, SyncWorkbench>();
 
 /** 命令键：三端绑定里都是普通函数，其余键是各端的响应式容器。 */
-export const syncWorkbenchCommandKeys = ['push', 'pull', 'check', 'dismissHint'] as const;
+export const syncWorkbenchCommandKeys = ['pull', 'check', 'dismissHint'] as const;
 
 /** `useSpaceAccess()` 的命令键：两个判定函数。 */
 export const spaceAccessCommandKeys = ['can', 'feature'] as const;

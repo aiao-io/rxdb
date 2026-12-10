@@ -12,7 +12,7 @@ import { cleanup, mount, renderWithShell } from './test-utils.js';
 
 afterEach(cleanup);
 
-/** React 版用属性传入的扩展点（`brandIcon` / `renderMenuExtra` / `headerStart` / `headerEnd`），Vue 版是插槽；React 的用例没有覆盖它们，这里补上。状态栏的扩展位见 layout.spec.ts，与 React 同名用例一一对应。 */
+/** React 版用属性传入的扩展点（`brandIcon` / `renderMenuExtra` / `renderHeaderWidget` / `headerStart` / `headerEnd`），Vue 版是插槽；React 的用例没有覆盖它们，这里补上。状态栏的扩展位见 layout.spec.ts，与 React 同名用例一一对应。 */
 describe('插槽', () => {
   const brandIcon = { 'brand-icon': () => h('u', { 'data-testid': 'brand-icon' }) };
 
@@ -62,6 +62,37 @@ describe('插槽', () => {
     cleanup();
     mount({}, { slots });
     expect(screen.getByTestId('badge-category')).toBeTruthy();
+  });
+
+  it('header-widget：经 Header 转发到部件区，参数是部件键；按偏好顺序包在 span.admin-widget 里，撤走插槽后只留空位', async () => {
+    const { shell, rerender } = mount(
+      {
+        widgets: [
+          { key: 'sync', label: '检查更新' },
+          { key: 'presence', label: '在线成员' }
+        ]
+      },
+      { slots: { 'header-widget': ({ widget }) => h('b', { 'data-testid': `custom-${widget}` }, widget) } }
+    );
+    const widgets = screen.getByTestId('admin-widgets');
+    const keys = () => [...widgets.querySelectorAll('.admin-widget')].map(node => node.getAttribute('data-widget'));
+    const content = (key: string) => widgets.querySelector(`.admin-widget[data-widget="${key}"]`)?.textContent;
+    expect(keys().slice(-3)).toEqual(['preferences', 'sync', 'presence']);
+    expect(within(widgets).getByTestId('custom-sync').parentElement?.getAttribute('data-widget')).toBe('sync');
+    expect(content('presence')).toBe('presence');
+    // 内置部件不经插槽
+    expect(screen.queryByTestId('custom-search')).toBeNull();
+    const order = shell.preferences.value.widget.order;
+    await act(() =>
+      shell.preferences.setPath('widget.order', ['presence', ...order.filter(key => key !== 'presence')])
+    );
+    expect(keys()[0]).toBe('presence');
+    await rerender({ hiddenHeaderWidgets: ['sync'] });
+    expect(keys()).not.toContain('sync');
+    expect(screen.queryByTestId('custom-sync')).toBeNull();
+    await rerender({ slots: {} });
+    expect(keys()[0]).toBe('presence');
+    expect(content('presence')).toBe('');
   });
 });
 

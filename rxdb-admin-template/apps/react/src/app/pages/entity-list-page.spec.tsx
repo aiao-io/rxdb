@@ -144,6 +144,21 @@ describe('工作台路由里的实体页（ADMIN-US-237、ADMIN-US-238 AC#4）',
       unregister();
     }
   });
+
+  it('位置信号的订阅按模块固定：页面因未保存状态变化重绘时不退订再重订（评审 2026-12-10：useSyncExternalStore 的 subscribe 不能每次渲染重建）', async () => {
+    const subscribe = vi.spyOn(shellLocation, 'subscribe');
+    try {
+      const { view } = page('/entities/assets/Asset');
+      expect(subscribe).toHaveBeenCalledTimes(1);
+      await act(async () => view.getByTestId('entity-list-dirty').click());
+      expect(view.container.querySelector('[data-unsaved-input]')).not.toBeNull();
+      // 位置信号变化触发的重绘同样不重订
+      await act(async () => enterWorkbench('editor', ['read', 'edit', 'comment']));
+      expect(subscribe).toHaveBeenCalledTimes(1);
+    } finally {
+      subscribe.mockRestore();
+    }
+  });
 });
 
 describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {

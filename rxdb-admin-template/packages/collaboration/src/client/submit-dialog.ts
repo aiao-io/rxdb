@@ -5,7 +5,7 @@
  * @remarks
  * 原生 `dialog` 的模态对话框（`elements.ts` 的 `modal()`）：标题预填分支名（送审升级前未送审的那一条时预填它原来的标题与说明）、
  * 说明、只读的目标（主干）、审核或合并的是哪些已推送的版本、本机还有多少未推送的修改不纳入，以及谁能看到。推送并送审时上半部分先列出
- * 将推送的记录（推送确认条的同一份清单）。合并模式（`merge-to-main`，步骤四）上半部分列出将进入主干的记录（同一种读法），写明不需要
+ * 将推送的记录（「我的修改」页的同一份清单）。合并模式（`merge-to-main`，步骤四）上半部分列出将进入主干的记录（同一种读法），写明不需要
  * 批准、合并后分支归档，确认按钮是「合并到主干」。标题去掉首尾空白之后为空时，确认保留、停用并写明原因。Esc 与「取消」交回 null。
  */
 import type { SchemaManifest } from '../model.js';
@@ -13,7 +13,7 @@ import { alert, button, element, input, modal, modalActions, textarea } from './
 import { shortId } from './format.js';
 import type { IconName } from './icons.js';
 import type { PendingRow } from './pending-rows.js';
-import { recordGroups } from './push-confirm.js';
+import { recordGroups } from './push-records.js';
 import { tx } from './translate.js';
 
 /**
@@ -142,7 +142,7 @@ function dialogTitle(request: SubmitDialogInput): string {
   return request.mode === 'request-merge' ? tx('请求合并分支「{v0}」', values) : tx('送审分支「{v0}」', values);
 }
 
-/** 合并到主干的上半部分：将进入主干的记录（读法同推送确认条的记录清单）。 */
+/** 合并到主干的上半部分：将进入主干的记录（读法同「我的修改」页的记录清单）。 */
 function mergePart(input: SubmitDialogInput): HTMLElement[] {
   return [
     element('p', tx('将进入主干的 {v0} 条记录', { v0: input.rows.length }), 'text-sm font-medium', true),

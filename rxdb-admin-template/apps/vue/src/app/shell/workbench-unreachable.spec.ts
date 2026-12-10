@@ -41,6 +41,34 @@ describe('工作台页面代码取不到时的说明页（ADMIN-US-237 AC#5）',
     await expect(failed()).resolves.toEqual({ default: WorkbenchUnreachable });
   });
 
+  it.each([
+    [
+      'Chromium',
+      new TypeError('Failed to fetch dynamically imported module: https://example.test/assets/space-page-AbC123.js')
+    ],
+    [
+      'Firefox',
+      new TypeError('error loading dynamically imported module: https://example.test/assets/space-page-AbC123.js')
+    ],
+    ['Safari', new TypeError('Importing a module script failed.')],
+    [
+      'Vite 预加载助手（分包的 CSS 取不到）',
+      new Error('Unable to preload CSS for https://example.test/assets/entity-list-page-AbC123.css')
+    ]
+  ])('%s 的取包失败换成说明页，不抛错', async (_source, failure) => {
+    const failed = orUnreachable(() => Promise.reject(failure));
+    await expect(failed()).resolves.toEqual({ default: WorkbenchUnreachable });
+  });
+
+  it('分包自己的模块求值错误不是取包失败：原样拒绝，不伪装成离线说明页，也不再包一层', async () => {
+    const evaluation = new TypeError("Cannot read properties of undefined (reading 'default')");
+    await expect(orUnreachable(() => Promise.reject(evaluation))()).rejects.toBe(evaluation);
+    const ordinary = new Error('boom');
+    await expect(orUnreachable(() => Promise.reject(ordinary))()).rejects.toBe(ordinary);
+    const thrown = 'not an error object';
+    await expect(orUnreachable(() => Promise.reject(thrown))()).rejects.toBe(thrown);
+  });
+
   it('离线时写明首次进入需要联网；文案委托工作台运行时翻译，语言切换后重绘', async () => {
     vi.stubGlobal('navigator', { ...navigator, onLine: false });
     mountPage();

@@ -9,7 +9,7 @@ import {
   type WorkbenchEntityVisibility
 } from '@rxdb-admin-template/collaboration';
 import { authSession, canLeaveSpace, spaceRouteOf } from '@rxdb-admin-template/collaboration/auth';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Outlet, useBlocker, useLocation, useNavigate } from 'react-router-dom';
 import { appConfig } from '../app-config';
 import { collaborationLabels } from '../entities/collaboration-labels';
@@ -59,7 +59,8 @@ export default function SpacePage() {
       )
   );
   const [workbench] = useState(() => defaultSyncWorkbench());
-  const subscribe = (listener: () => void) => workbench.subscribe(listener);
+  // 订阅按工作台实例固定（与 `shell/sync-workbench.ts` 同写法）：每次渲染新建函数会让 `useSyncExternalStore` 退订再重订
+  const subscribe = useCallback((listener: () => void) => workbench.subscribe(listener), [workbench]);
   const database = useSyncExternalStore(subscribe, () => workbench.spaceDatabase);
   // 写数据查功能权限表（ADMIN-US-242）：有写权限但还没打开分支时出口停用
   const blocked = useSyncExternalStore(

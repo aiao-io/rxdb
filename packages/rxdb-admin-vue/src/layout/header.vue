@@ -2,7 +2,7 @@
 import { Menu as MenuIcon } from '@lucide/vue';
 import { computed } from 'vue';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
-import type { HeaderProps } from '../types.js';
+import type { HeaderProps, RenderHeaderWidget } from '../types.js';
 import HeaderWidgets from '../widgets/header-widgets.vue';
 import Brand from './brand.vue';
 import Breadcrumb from './breadcrumb.vue';
@@ -20,6 +20,8 @@ defineSlots<{
   start?(): unknown;
   /** 部件区之后的扩展内容。 */
   end?(): unknown;
+  /** 应用登记的自定义部件（`AdminShellOptions.widgets`）的内容，按偏好里的顺序夹在内置部件之间；参数是部件键。 */
+  'header-widget'?: RenderHeaderWidget;
 }>();
 
 const shell = useAdminShell();
@@ -69,7 +71,17 @@ const expanded = computed(() => (mobile.value ? ui.value.drawerOpen : !layout.va
     <Breadcrumb v-if="layout.showBreadcrumb" />
     <div class="admin-header-spacer" />
     <slot name="start" />
-    <HeaderWidgets :hidden="hiddenWidgets" />
+    <HeaderWidgets :hidden="hiddenWidgets">
+      <template
+        v-if="$slots['header-widget']"
+        #header-widget="slotProps"
+      >
+        <slot
+          name="header-widget"
+          v-bind="slotProps"
+        />
+      </template>
+    </HeaderWidgets>
     <slot name="end" />
   </header>
 </template>

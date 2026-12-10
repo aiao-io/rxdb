@@ -10,6 +10,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createWorkbenchI18n } from '../../i18n/workbench-i18n';
+import { bindWorkbenchNavigator } from '../workbench-shell';
 import { SyncGroupExample } from './sync-group-example';
 
 /**
@@ -87,9 +88,13 @@ describe('React 同步组替换示例（ADMIN-US-227 AC#6）', () => {
         <SyncGroupExample />
       </I18nProvider>
     );
+    // 推送态的点击去「我的修改」页（外壳的路由导航），契约经它观察
+    const navigate = vi.fn<(url: string) => void>();
+    bindWorkbenchNavigator(navigate);
     await assertSyncGroupContract({
       host: container,
       fixture: inAct(fixture),
+      navigated: () => navigate.mock.calls.map(([url]) => url),
       settle: () => act(async () => undefined),
       setCompact: compact => act(() => viewport.resize(compact ? widths.compact : widths.regular))
     });

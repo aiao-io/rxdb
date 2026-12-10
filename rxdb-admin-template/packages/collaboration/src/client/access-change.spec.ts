@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Notice } from '../model.js';
-import { coveredNotices, pendingReads, permissionItem, writePendingReads } from './access-change.js';
+import { coveredNotices, noticeReadsKey, pendingReads, permissionItem, writePendingReads } from './access-change.js';
 import { memoryStorage } from './team.testing.js';
 
 describe('权限变化的需要处理条目（ADMIN-US-233）', () => {
@@ -81,6 +81,29 @@ describe('同一事件只进一个入口：权限变化条目覆盖的角色变�
     writePendingReads(storage, scope, ['a', 'b']);
     expect(pendingReads(storage, scope)).toEqual(['a', 'b']);
     expect(pendingReads(storage, { ...scope, userId: 'bob' })).toEqual([]);
+    writePendingReads(storage, scope, []);
+    expect(storage.length).toBe(0);
+  });
+
+  it('本机记录里的值不可信（同源扩展改写、旧版本写下别的形状）：不是 JSON 或不是数组时按没有待补发处理，不抛出；数组里不是字符串的项丢弃', () => {
+    const storage = memoryStorage();
+    const scope = { userId: 'alice', teamId: 'team', appId: 'app' };
+    const key = noticeReadsKey(scope);
+    for (const damaged of ['{不是 JSON', '', '{"a":1}', '"a"', '5', 'null', 'true']) {
+      storage.setItem(key, damaged);
+      expect(() => pendingReads(storage, scope), damaged).not.toThrow();
+      expect(pendingReads(storage, scope), damaged).toEqual([]);
+    }
+    storage.setItem(key, JSON.stringify(['a', 1, null, { id: 'x' }, 'b']));
+    expect(pendingReads(storage, scope)).toEqual(['a', 'b']);
+  });
+
+  it('坏值不拦住后续记录：读到的是空，下一次写入就覆盖坏值，补发完成后随之删掉这一项', () => {
+    const storage = memoryStorage();
+    const scope = { userId: 'alice', teamId: 'team', appId: 'app' };
+    storage.setItem(noticeReadsKey(scope), '{不是 JSON');
+    writePendingReads(storage, scope, [...pendingReads(storage, scope), 'n1']);
+    expect(pendingReads(storage, scope)).toEqual(['n1']);
     writePendingReads(storage, scope, []);
     expect(storage.length).toBe(0);
   });

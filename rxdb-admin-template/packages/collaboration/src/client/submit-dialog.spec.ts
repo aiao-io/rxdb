@@ -83,7 +83,7 @@ describe('送审对话框（ADMIN-US-262 AC#1、AC#2、AC#4、AC#8）', () => {
   it('推送并送审（AC#2）：先列出将推送的 3 条记录，再写明推送后工作台成员可见、审核的是推送之后的版本；确认按钮写明推送并送审', async () => {
     const rows = foldPending([unit('a1'), unit('a2'), unit('a3')]);
     const answer = confirmSubmit({ ...base, rows });
-    const items = [...dialog().querySelectorAll<HTMLElement>('[data-testid="push-confirm-row"]')];
+    const items = [...dialog().querySelectorAll<HTMLElement>('[data-testid="push-record-row"]')];
     expect(items.map(item => item.dataset['recordId'])).toEqual(['a1', 'a2', 'a3']);
     const text = dialog().textContent ?? '';
     expect(text).toContain('共 3 条记录');
@@ -114,9 +114,7 @@ describe('送审对话框（ADMIN-US-262 AC#1、AC#2、AC#4、AC#8）', () => {
     expect(text).toContain('合并分支「调价」到主干');
     expect(text).toContain('将进入主干的 2 条记录');
     expect(
-      [...dialog().querySelectorAll<HTMLElement>('[data-testid="push-confirm-row"]')].map(
-        row => row.dataset['recordId']
-      )
+      [...dialog().querySelectorAll<HTMLElement>('[data-testid="push-record-row"]')].map(row => row.dataset['recordId'])
     ).toEqual(['a1', 'a2']);
     expect(text).toContain('合并的是已推送的 2 个版本，截至 00000042');
     expect(text).toContain('不需要批准，确认即合并进主干');

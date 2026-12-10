@@ -193,12 +193,12 @@ describe('Tabbar', () => {
       expect(category.hasAttribute('data-reorder-placeholder')).toBe(false);
       await drag(assets, 'dragover', 20);
       expect(category.hasAttribute('data-reorder-placeholder')).toBe(true);
-      expect(category.style.getPropertyValue('--admin-tab-offset')).toBe('-200px');
-      expect(assets.style.getPropertyValue('--admin-tab-offset')).toBe('100px');
+      expect(category.style.getPropertyValue('--admin-reorder-offset')).toBe('-200px');
+      expect(assets.style.getPropertyValue('--admin-reorder-offset')).toBe('100px');
       expect(titles()).toEqual(['资产', '搜索', '资产分类']);
       await drag(category, 'dragend', 20);
       expect(category.hasAttribute('data-reorder-placeholder')).toBe(false);
-      expect(assets.style.getPropertyValue('--admin-tab-offset')).toBe('');
+      expect(assets.style.getPropertyValue('--admin-reorder-offset')).toBe('');
       expect(titles()).toEqual(['资产', '搜索', '资产分类']);
 
       await drag(link, 'dragstart', 220);
@@ -206,7 +206,7 @@ describe('Tabbar', () => {
       await drag(assets, 'drop', 20);
       expect(titles()).toEqual(['资产分类', '资产', '搜索']);
       expect(category.hasAttribute('data-reorder-placeholder')).toBe(false);
-      expect(assets.style.getPropertyValue('--admin-tab-offset')).toBe('');
+      expect(assets.style.getPropertyValue('--admin-reorder-offset')).toBe('');
     });
   });
 

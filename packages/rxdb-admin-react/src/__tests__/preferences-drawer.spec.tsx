@@ -1,4 +1,4 @@
-import { act, cleanup, createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount } from './test-utils.js';
 
@@ -233,32 +233,122 @@ describe('PreferencesDrawer', () => {
       expect(shell.preferences.value.widget.order[0]).toBe('search');
     });
 
-    it('HTML5 拖放调整顺序', () => {
+    /** 给部件列表铺一份假布局：happy-dom 没有排版，行高 30、间距 10，中心依次是 15 / 55 / 95 …… */
+    const layOut = () => {
+      const list = within(screen.getByTestId('pref-widgets')).getAllByRole('list')[0];
+      const rows = [...list.children] as HTMLElement[];
+      list.style.rowGap = '10px';
+      vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 300, rows.length * 40));
+      for (const [index, row] of rows.entries()) {
+        vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, index * 40, 300, 30));
+      }
+      return { list, rows };
+    };
+    const dragEvent = (type: string, dataTransfer: DataTransfer | null, clientY = 0) =>
+      Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientY }), { dataTransfer });
+    const newTransfer = () => {
+      const dataTransfer = new DataTransfer();
+      vi.spyOn(dataTransfer, 'setDragImage').mockImplementation(() => undefined);
+      return dataTransfer;
+    };
+
+    it('HTML5 拖放：与页签栏一样在原位留占位、相邻行滑动让位，放下才提交', () => {
       const { shell } = mount();
       openDrawer(shell);
       fireEvent.click(screen.getByTestId('pref-tab-layout'));
-      fireEvent.dragStart(screen.getByTestId('pref-widget-lock'));
-      fireEvent.dragOver(screen.getByTestId('pref-widget-search'));
-      expect(screen.getByTestId('pref-widget-search').getAttribute('data-drop-target')).toBe('true');
-      fireEvent.drop(screen.getByTestId('pref-widget-search'));
-      expect(shell.preferences.value.widget.order[0]).toBe('lock');
-      fireEvent.dragStart(screen.getByTestId('pref-widget-lock'));
-      fireEvent.dragEnd(screen.getByTestId('pref-widget-lock'));
-      fireEvent.drop(screen.getByTestId('pref-widget-lock'));
-      expect(shell.preferences.value.widget.order[0]).toBe('lock');
+      const { list, rows } = layOut();
+      const dataTransfer = newTransfer();
+      const lock = screen.getByTestId('pref-widget-lock');
+      fireEvent(lock, dragEvent('dragstart', dataTransfer, 255));
+      expect(list.hasAttribute('data-reordering')).toBe(false);
+      fireEvent(screen.getByTestId('pref-widget-search'), dragEvent('dragover', dataTransfer, 5));
+      expect(list.getAttribute('data-reordering')).toBe('y');
+      expect(lock.hasAttribute('data-reorder-placeholder')).toBe(true);
+      expect(rows.map(row => row.style.getPropertyValue('--admin-reorder-offset'))).toEqual([
+        '40px',
+        '40px',
+        '40px',
+        '40px',
+        '40px',
+        '40px',
+        '-240px',
+        '0px'
+      ]);
+      // 预览期间不改偏好
+      expect(shell.preferences.value.widget.order[0]).toBe('search');
+      fireEvent(list, dragEvent('drop', dataTransfer, 5));
+      expect(shell.preferences.value.widget.order.slice(0, 2)).toEqual(['lock', 'search']);
+      expect(list.hasAttribute('data-reordering')).toBe(false);
+    });
+
+    it('拖放被中止（dragend）时撤销占位，不改顺序', () => {
+      const { shell } = mount();
+      openDrawer(shell);
+      fireEvent.click(screen.getByTestId('pref-tab-layout'));
+      const { list } = layOut();
+      const dataTransfer = newTransfer();
+      fireEvent(screen.getByTestId('pref-widget-lock'), dragEvent('dragstart', dataTransfer, 255));
+      fireEvent(screen.getByTestId('pref-widget-search'), dragEvent('dragover', dataTransfer, 5));
+      fireEvent(screen.getByTestId('pref-widget-lock'), dragEvent('dragend', dataTransfer, 5));
+      expect(list.hasAttribute('data-reordering')).toBe(false);
+      expect(screen.getByTestId('pref-widget-lock').hasAttribute('data-reorder-placeholder')).toBe(false);
+      fireEvent(list, dragEvent('drop', dataTransfer, 5));
+      expect(shell.preferences.value.widget.order[0]).toBe('search');
+    });
+
+    it('拖放期间偏好被改动（比如在别的标签里）时撤销占位', () => {
+      const { shell } = mount();
+      openDrawer(shell);
+      fireEvent.click(screen.getByTestId('pref-tab-layout'));
+      const { list } = layOut();
+      const dataTransfer = newTransfer();
+      fireEvent(screen.getByTestId('pref-widget-lock'), dragEvent('dragstart', dataTransfer, 255));
+      fireEvent(screen.getByTestId('pref-widget-search'), dragEvent('dragover', dataTransfer, 5));
+      act(() => shell.preferences.setPath('app.compact', true));
+      expect(list.hasAttribute('data-reordering')).toBe(false);
     });
 
     it('开始拖拽时写入拖拽数据（Firefox 没有数据就不会启动拖放）', () => {
       const { shell } = mount();
       openDrawer(shell);
       fireEvent.click(screen.getByTestId('pref-tab-layout'));
-      // 直接把对象挂到事件上：fireEvent 的 init 会把属性拷到新的 DataTransfer 上，读不回组件写入的 effectAllowed
-      const dataTransfer = { setData: vi.fn(), effectAllowed: 'none' };
-      const event = createEvent.dragStart(screen.getByTestId('pref-widget-lock'));
-      Object.defineProperty(event, 'dataTransfer', { value: dataTransfer });
-      fireEvent(screen.getByTestId('pref-widget-lock'), event);
-      expect(dataTransfer.setData).toHaveBeenCalledWith('text/plain', 'lock');
+      layOut();
+      const dataTransfer = newTransfer();
+      fireEvent(screen.getByTestId('pref-widget-lock'), dragEvent('dragstart', dataTransfer, 255));
+      expect(dataTransfer.getData('text/plain')).toBe('lock');
       expect(dataTransfer.effectAllowed).toBe('move');
+      expect(dataTransfer.setDragImage).toHaveBeenCalledOnce();
+    });
+
+    it('登记的自定义部件出现在列表里：可排序、不可隐藏，随渲染入口显示在顶栏', () => {
+      const { shell } = mount(
+        {
+          widgets: [
+            { key: 'sync', label: '检查更新', pinned: true },
+            { key: 'presence', label: '在线成员' }
+          ]
+        },
+        { renderHeaderWidget: key => <i data-testid={`custom-${key}`}>{key}</i> }
+      );
+      openDrawer(shell);
+      fireEvent.click(screen.getByTestId('pref-tab-layout'));
+      expect(widgetKeys().slice(-3)).toEqual(['preferences', 'sync', 'presence']);
+      expect(within(screen.getByTestId('pref-widget-sync')).getByText('检查更新')).toBeTruthy();
+      const toggle = screen.getByTestId('pref-widget-toggle-sync') as HTMLButtonElement;
+      expect(toggle.disabled).toBe(true);
+      expect(toggle.title).toBe('此项不可隐藏');
+      expect((screen.getByTestId('pref-widget-toggle-presence') as HTMLButtonElement).disabled).toBe(false);
+      fireEvent.keyDown(screen.getByTestId('pref-widget-sync'), { key: 'ArrowUp' });
+      expect(shell.preferences.value.widget.order.slice(-3)).toEqual(['sync', 'preferences', 'presence']);
+      const header = screen.getByTestId('admin-widgets');
+      expect([...header.querySelectorAll('[data-testid^="custom-"]')].map(node => node.textContent)).toEqual([
+        'sync',
+        'presence'
+      ]);
+      fireEvent.click(screen.getByTestId('pref-widget-toggle-presence'));
+      expect(shell.preferences.value.widget.hidden).toEqual(['presence']);
+      expect(header.querySelector('[data-testid="custom-presence"]')).toBeNull();
+      expect(header.querySelector('[data-testid="custom-sync"]')).toBeTruthy();
     });
 
     it('隐藏与恢复部件；设置入口不可隐藏', () => {

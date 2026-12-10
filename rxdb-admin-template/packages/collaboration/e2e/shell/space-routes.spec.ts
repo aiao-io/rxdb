@@ -53,14 +53,20 @@ function sidebarKeys(page: Page) {
 /**
  * 等侧栏的工作台菜单与 `keys` 逐项相同（菜单随授权快照出现成员页：等工作台库打开、权限读到）。三端模板的侧栏都分两层：主菜单
  * 不含搜索（搜索经顶栏的搜索入口与命令面板）与设置组，设置组在侧栏底部「设置」打开的设置导航里；两层按顺序拼起来比对，比完回到主菜单。
+ * 设置组整组被过滤（没有 manage）时侧栏底部没有「设置」（2026-12-10 评审修复），只比主菜单。
  */
 async function expectSidebarKeys(page: Page, keys: readonly string[]) {
   const main = keys.filter(key => key !== 'space-search' && !settingsKeys.includes(key));
+  const settings = keys.filter(key => settingsKeys.includes(key));
   await expect.poll(() => sidebarKeys(page)).toEqual(main);
   await expect(page.getByTestId('admin-sidebar').getByTestId('admin-widget-search')).toHaveCount(0);
   await expect(page.getByTestId('admin-widget-search')).toBeVisible();
+  if (!settings.length) {
+    await expect(page.getByTestId('workbench-settings')).toHaveCount(0);
+    return;
+  }
   await showSettings(page);
-  await expect.poll(() => sidebarKeys(page)).toEqual(keys.filter(key => settingsKeys.includes(key)));
+  await expect.poll(() => sidebarKeys(page)).toEqual(settings);
   await page.getByTestId('workbench-settings-back').click();
   await expect.poll(() => sidebarKeys(page)).toEqual(main);
 }

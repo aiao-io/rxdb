@@ -18,6 +18,7 @@ import {
 } from './my-changes.js';
 import type { PendingRequest } from './pending-requests.js';
 import type { PendingRow } from './pending-rows.js';
+import { requestPushBox, takePushBoxRequest } from './push-box-request.js';
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
 import {
   syncActionOf,
@@ -31,9 +32,12 @@ import {
 import { MemoryTeamDatabase } from './team.testing.js';
 import { testPointsKey } from './test-points.js';
 import { useTranslation } from './translate.js';
+import type { UsageItem } from './usage-view.js';
 
 let window: Window;
 beforeEach(() => {
+  // 推送框的请求是全应用共用的一次性信号：别的用例发的不带进这一条
+  takePushBoxRequest();
   window = new Window({ url: 'https://app.test/my-changes' });
   for (const name of ['document', 'HTMLElement', 'Node', 'KeyboardEvent'] as const) vi.stubGlobal(name, window[name]);
   vi.stubGlobal('window', window);
@@ -42,7 +46,10 @@ beforeEach(() => {
   };
   useLabels(assetLabels);
 });
+/** 本条用例挂过的页面：用例结束时卸载，别的用例发的推送框请求（全应用共用的信号）不会被上一条用例遗留的页面认领走。 */
+const mounted: (() => void)[] = [];
 afterEach(() => {
+  for (const dispose of mounted.splice(0)) dispose();
   useTranslation(undefined);
   useLabels(undefined);
   vi.unstubAllGlobals();
@@ -96,6 +103,8 @@ interface Scene extends SyncReasonState {
   persisted: boolean | null;
   /** 超过阈值还没推送的修改（ADMIN-US-234 AC#8） */
   stale: { count: number; days: number; taskId: string } | null;
+  /** 工作台已达配额 80% 的项（ADMIN-US-248 AC#4） */
+  quotaNearLimit: readonly UsageItem[];
 }
 
 const baseScene: Scene = {
@@ -118,14 +127,15 @@ const baseScene: Scene = {
   round: 0,
   permissions: ['read', 'edit'],
   persisted: null,
-  stale: null
+  stale: null,
+  quotaNearLimit: []
 };
 
 /** 内核替身：快照按现场算（动作与停用原因用内核同一组函数），页底推送与重试是可检查的替身。 */
 function fakeWorkbench(initial: Partial<Scene> = {}) {
   let scene: Scene = { ...baseScene, ...initial };
   const listeners = new Set<() => void>();
-  const commands = { push: vi.fn(async () => undefined), pull: vi.fn(async () => undefined), check: vi.fn() };
+  const commands = { pull: vi.fn(async () => undefined), check: vi.fn() };
   const activity: SyncActivity[] = [];
   const state = (): SyncWorkbenchState =>
     Object.freeze({
@@ -149,8 +159,7 @@ function fakeWorkbench(initial: Partial<Scene> = {}) {
       pushDisabledReason: syncDisabledReason('push', scene),
       pullDisabledReason: syncDisabledReason('pull', scene),
       mainAction: null,
-      quotaNearLimit: [],
-      push: commands.push,
+      quotaNearLimit: scene.quotaNearLimit,
       pull: commands.pull,
       check: async () => undefined,
       dismissHint: () => undefined
@@ -227,7 +236,8 @@ class FakeController extends EventTarget {
     head: string;
     tasks: { id: string; head: string }[];
     members: { id: string; email: string }[];
-  } | null = { head: 'main-head', tasks: [{ id: 'task-1', head: 'remote-head' }], members: [] };
+    prs: { taskId: string; status: string }[];
+  } | null = { head: 'main-head', tasks: [{ id: 'task-1', head: 'remote-head' }], members: [], prs: [] };
   mainHead = 'main-head';
   readonly history = vi.fn(
     async (_workspace: unknown, range: { head: string; until: string }, query: { before?: string; limit?: number }) =>
@@ -380,6 +390,7 @@ function setup(
     mobile,
     ...(options.route ? { address: route } : {})
   });
+  mounted.push(dispose);
   const q = (testid: string) => host.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
   const all = (testid: string) => [...host.querySelectorAll<HTMLElement>(`[data-testid="${testid}"]`)];
   const settle = () => vi.waitFor(() => expect(host.querySelector('[data-loading]')).toBeNull());
@@ -626,6 +637,83 @@ describe('页底的推送与拉取（ADMIN-US-229 落在本页；AC#2、AC#17）
     expect(document.querySelector('[data-testid="push-confirm"]')).toBeNull();
   });
 
+  it('推送之前要看到的几句（原推送确认条里的）写在推送按钮之前：工作台已达配额 80% 的项、分支有审核中的变更请求（ADMIN-US-248 AC#4、ADMIN-US-262 AC#5）', async () => {
+    const { q, all, controller, set, settle } = setup({
+      scene: { quotaNearLimit: [{ item: 'versions', used: 8, quota: 10, percent: 80, nearLimit: true }] }
+    });
+    await settle();
+    expect(q('my-changes-review')).toBeNull();
+    expect(q('my-changes-batches')).toBeNull();
+    expect(all('my-changes-quota-hint').map(hint => [hint.dataset['item'], hint.textContent])).toEqual([
+      ['versions', '工作台的主干版本数已用到配额的 80%，超过配额后推送会被拒绝']
+    ]);
+    controller.snapshot!.prs = [{ taskId: 'task-1', status: 'review' }];
+    controller.changed();
+    await vi.waitFor(() => expect(q('my-changes-review')).not.toBeNull());
+    expect(q('my-changes-review')?.textContent).toBe(
+      '推送会更新审核中的变更请求：合并预览随之重新生成，已有的批准要重新给出'
+    );
+    // 提示在按钮之前、同在推送框里
+    const footer = q('my-changes-footer')!;
+    const order = [...footer.querySelectorAll<HTMLElement>('[data-testid]')].map(node => node.dataset['testid']);
+    expect(order.indexOf('my-changes-quota-hint')).toBeLessThan(order.indexOf('my-changes-action'));
+    expect(order.indexOf('my-changes-review')).toBeLessThan(order.indexOf('my-changes-action'));
+    // 别的分支上的审核中变更请求、已合并的不算
+    controller.snapshot!.prs = [
+      { taskId: 'task-2', status: 'review' },
+      { taskId: 'task-1', status: 'merged' }
+    ];
+    controller.changed();
+    await vi.waitFor(() => expect(q('my-changes-review')).toBeNull());
+    // 配额回落后不再写
+    set({ quotaNearLimit: [] });
+    expect(q('my-changes-quota-hint')).toBeNull();
+  });
+
+  it('修改超过单个版本的上限：按平台规划的批数写明将分几批推送；一批、没有超限时不写（ADMIN-US-229 AC#7）', async () => {
+    Object.assign(globalThis, { [testPointsKey]: { 'push-max-changes': 1 } });
+    try {
+      let plan: ReturnType<typeof vi.spyOn> | undefined;
+      const { q, settle } = setup({
+        controller: controller => {
+          // 内存团队库不规划批数：像平台那样，带了 commitLimit 的 diff 多给一个 commitBatchCount
+          const tree = controller.database.tree;
+          const diff = tree.diff.bind(tree);
+          plan = vi.spyOn(tree, 'diff').mockImplementation(async options => ({
+            ...(await diff()),
+            ...(options?.commitLimit ? { commitBatchCount: 3 } : {})
+          }));
+        }
+      });
+      await settle();
+      await vi.waitFor(() => expect(q('my-changes-batches')).not.toBeNull());
+      expect(plan).toHaveBeenCalledWith({ commitLimit: { maxEntries: 1, maxBytes: 4 * 1024 * 1024 - 4096 } });
+      expect(q('my-changes-batches')?.dataset['batches']).toBe('3');
+      expect(q('my-changes-batches')?.textContent).toBe(
+        '修改超过单个版本的上限，将分 3 批推送：先在此设备上拆成 3 个版本，再逐批上传'
+      );
+    } finally {
+      Reflect.deleteProperty(globalThis, testPointsKey);
+    }
+    document.body.replaceChildren();
+    const plain = setup();
+    await plain.settle();
+    expect(plain.q('my-changes-batches')).toBeNull();
+  });
+
+  it('按钮此刻不推送时不写这几句：有待拉取的版本先拉取、推送停用（离线）', async () => {
+    const quota: UsageItem[] = [{ item: 'storage', used: 90, quota: 100, percent: 90, nearLimit: true }];
+    const pulling = setup({ scene: { pullable: 1, quotaNearLimit: quota } });
+    await pulling.settle();
+    expect(pulling.q('my-changes-action')?.dataset['action']).toBe('pull');
+    expect(pulling.q('my-changes-quota-hint')).toBeNull();
+    document.body.replaceChildren();
+    const offline = setup({ scene: { online: false, quotaNearLimit: quota } });
+    await offline.settle();
+    expect(offline.q('my-changes-action')?.getAttribute('aria-disabled')).toBe('true');
+    expect(offline.q('my-changes-quota-hint')).toBeNull();
+  });
+
   it('清单在核对之后有变化（捕获位过期）：这一轮不算，重读清单并提示再点一次（AC#17）', async () => {
     const { q, all, workbench, controller, settle } = setup();
     await settle();
@@ -824,7 +912,8 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
           members: [
             { id: 'u2', email: 'merger@example.com' },
             { id: 'u1', email: 'u1@example.com' }
-          ]
+          ],
+          prs: []
         };
         controller.versions.set('main-head..local-main', [
           version('m2', 'merge', 'Merge 调整报价'),
@@ -875,7 +964,8 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
         controller.snapshot = {
           head: 'm3',
           tasks: [{ id: 'task-1', head: 'b3' }],
-          members: [{ id: 'u2', email: 'merger@example.com' }]
+          members: [{ id: 'u2', email: 'merger@example.com' }],
+          prs: []
         };
         controller.versions.set('m3..m1', [version('m3', 'merge', 'Merge 甲'), version('m2', 'merge', 'Merge 乙')]);
         controller.versions.set('b3..b2', [version('b3', 'normal', '另一台设备上的版本')]);
@@ -1312,6 +1402,73 @@ describe('只读成员（AC#10）', () => {
     expect(q('my-changes-readonly')?.textContent).toContain('恢复编辑权后可以推送');
     expect(q('my-changes-discard')).not.toBeNull();
     expect(q('my-changes-action-reason')?.dataset['code']).toBe('no-edit');
+  });
+});
+
+describe('顶栏「推送」带来的请求：去这一页的推送框（ADMIN-US-229，2026-12-10）', () => {
+  it('页面已挂载：收到请求后焦点落在推送说明框，请求只认领一次；之后的重绘不抢走焦点（说明框带焦点键）', async () => {
+    const { q, set, settle } = setup();
+    await settle();
+    expect(document.activeElement).not.toBe(q('my-changes-message'));
+    requestPushBox();
+    expect(document.activeElement).toBe(q('my-changes-message'));
+    expect(takePushBoxRequest()).toBe(false);
+    // 重绘（内核通知、清单重读）后焦点与光标仍在说明框里
+    set({ round: 1 });
+    expect(document.activeElement).toBe(q('my-changes-message'));
+    // 用户把焦点移走之后，重绘不再把它抢回说明框
+    (q('my-changes-filter') as HTMLInputElement).focus();
+    set({ round: 2 });
+    expect(document.activeElement).not.toBe(q('my-changes-message'));
+  });
+
+  it('页面还没挂载（从别的分区跳过来：顶栏先发请求再导航）：挂上之后认领，焦点落在说明框', async () => {
+    requestPushBox();
+    const { q, settle } = setup();
+    await settle();
+    expect(document.activeElement).toBe(q('my-changes-message'));
+    expect(takePushBoxRequest()).toBe(false);
+  });
+
+  it('请求过了时效就作废：之后打开这一页不会被抢走焦点', async () => {
+    const now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now - 60_000);
+    requestPushBox();
+    clock.mockRestore();
+    const { q, settle } = setup();
+    await settle();
+    expect(document.activeElement).not.toBe(q('my-changes-message'));
+  });
+
+  it('正在看历史页签：先不动，随后的导航换回修改页签时落实（顶栏的推送先发请求、再导航到没有查询的 /my-changes）', async () => {
+    window.history.replaceState(null, '', '/my-changes?tab=history');
+    const page = setup({ route: true, entries: [] });
+    await page.settle();
+    expect(page.q('my-changes')?.dataset['tab']).toBe('history');
+    requestPushBox();
+    expect(page.q('my-changes')?.dataset['tab']).toBe('history');
+    expect(document.activeElement).not.toBe(page.q('my-changes-message'));
+    page.go('my-changes', '');
+    await vi.waitFor(() => expect(page.q('my-changes')?.dataset['tab']).toBe('changes'));
+    expect(document.activeElement).toBe(page.q('my-changes-message'));
+  });
+
+  it('窄屏上正看着一条修改的详情：回到列表一栏（推送框在那一栏）再落焦点', async () => {
+    const { q, all, settle } = setup({ mobile: true });
+    await settle();
+    all('my-changes-row')[1].click();
+    expect(q('my-changes-footer')).toBeNull();
+    requestPushBox();
+    expect(q('my-changes-detail')).toBeNull();
+    expect(document.activeElement).toBe(q('my-changes-message'));
+  });
+
+  it('页面卸载之后不再响应请求：请求留着，等下一次挂上的页面认领', async () => {
+    const { dispose, settle } = setup();
+    await settle();
+    dispose();
+    requestPushBox();
+    expect(takePushBoxRequest()).toBe(true);
   });
 });
 

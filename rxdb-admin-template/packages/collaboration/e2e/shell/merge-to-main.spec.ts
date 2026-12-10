@@ -201,7 +201,7 @@ test(
     const dialog = await openMergeDialog(page);
     await expect(dialog).toContainText(t('合并分支「{v0}」到主干', { v0: '调价' }));
     await expect(dialog).toContainText(t('将进入主干的 {v0} 条记录', { v0: 2 }));
-    await expect(dialog.getByTestId('push-confirm-row')).toHaveCount(2);
+    await expect(dialog.getByTestId('push-record-row')).toHaveCount(2);
     await expect(dialog).toContainText(t('不需要批准，确认即合并进主干'));
     await expect(dialog).toContainText(t('合并后分支「{v0}」归档', { v0: '调价' }));
     await expect(dialog.getByTestId('submit-dialog-title')).toHaveValue('调价');

@@ -15,7 +15,9 @@ export type {
   AdminShellProviderProps,
   BrandProps,
   HeaderProps,
+  HeaderWidgetsProps,
   MenuTreeProps,
+  RenderHeaderWidget,
   RenderMenuExtra,
   SidebarProps
 } from './types.js';
@@ -50,5 +52,5 @@ export { default as PreferencesDrawer } from './preferences/preferences-drawer.v
 export { default as Tabbar } from './tabbar/tabbar.vue';
 /** 水印：平铺的旋转文字覆盖层，不拦截任何交互。 */
 export { default as Watermark } from './watermark.vue';
-/** 顶栏部件区：按偏好的顺序与显隐渲染。 */
+/** 顶栏部件区：按偏好的顺序与显隐渲染内置部件与应用登记的自定义部件（`header-widget` 插槽）。 */
 export { default as HeaderWidgets } from './widgets/header-widgets.vue';

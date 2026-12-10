@@ -31,7 +31,7 @@
     @if (start(); as startSlot) {
       <ng-container [ngTemplateOutlet]="startSlot" />
     }
-    <rxdb-admin-header-widgets [hidden]="hiddenWidgets()" />
+    <rxdb-admin-header-widgets [hidden]="hiddenWidgets()" [widgetSlot]="widgetSlot()" />
     @if (end(); as endSlot) {
       <ng-container [ngTemplateOutlet]="endSlot" />
     }

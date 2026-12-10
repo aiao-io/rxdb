@@ -74,7 +74,7 @@ capabilities: []
 - AC#4：「非零冲突合并：作者逐项选择冲突取值生成合并预览，审核者批准、合并者合并…（ADMIN-US-225 AC#4，承载 ADMIN-US-211 AC#3）」三端在 Node（`full-node-run.txt`）与 Edge（`shell-edge-run.txt`）下通过；冲突基线由 `e2e/support/conflict.ts` 的 `prepareConflict()` 经命令入口建出。
 - AC#5：「绕过界面被拒：只读成员推送、编辑者合并到主干、审核者带冲突选择生成合并预览…」三端在 Node 与 Edge 下通过：只读成员的建分支与上传、编辑者的合并、审核者带选择的合并预览都返回 403 与错误码 `forbidden`，前后的分支、版本、主干头与变更请求相同。
 - AC#6：只改一端外壳的一个文件时 `nx show projects --affected --withTarget e2e` 都列出 `rxdb-admin-template-fullstack-e2e`，只改 `apps/react-e2e/src/` 的文件时只列出三个应用用例项目，三个应用用例项目的 `e2e` 只依赖各自应用的 `build`（`ac6-affected.txt`）。
-- AC#7：入口跑完按 JSON 报告比对三端（`scripts/framework-parity.mjs`，单测 `tests/framework-parity.spec.ts` 覆盖缺用例、独有用例、按端跳过、结果不一致与某端零用例）；调试期间一次只在 React 出现的失败即被报为「三端结果不一致」使入口失败。只带 `--project` 调试一端时跳过比对并写明。
+- AC#7：入口跑完按 JSON 报告比对三端（`scripts/framework-parity.mjs`，单测 `tests/framework-parity.spec.ts` 覆盖缺用例、独有用例、按端跳过、结果不一致与某端零用例；中文与英文两组都必须有用例，三个 -en 项目一条都没跑同样失败，只有没有 -en 项目的已部署目标走只要求中文一组的 `compareFrameworks`）；调试期间一次只在 React 出现的失败即被报为「三端结果不一致」使入口失败。只带 `--project` 调试一端时跳过比对并写明。
 
 ## 技术笔记
 

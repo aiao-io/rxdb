@@ -1,11 +1,15 @@
 /**
  * 底部状态栏右侧的同步状态（ADMIN-US-227，D-26 随分支芯片同批改挂状态栏）：状态标识 `sync-status`、会话过期时的「重新登录」
- * `sync-relogin`（ADMIN-US-232）与上次检查时间 `sync-checked-at`。一份原生 DOM，由 `mountStatusSlot()` 懒挂到外壳状态栏的右侧扩展位。
+ * `sync-relogin`（ADMIN-US-232）与上次检查时间 `sync-checked-at`，三者在容器 `sync-status-group` 里。一份原生 DOM，由
+ * `mountStatusSlot()` 懒挂到外壳状态栏的右侧扩展位，数据库连接点排在它之前。
  *
  * @remarks
  * 状态标识只表达连接与会话（ADMIN-US-232 的优先级表）：会话已过期 → 离线 → 同步中 → 在线，同时成立时取第一项作为文字，其余事实写进
  * 读屏描述（`aria-describedby`），不替换文字；需要处理数不进文字（它在侧栏「我的修改」入口上）。`role="status"` 读屏可读。
- * 上次检查时间是 ↓N 最近一次从服务端取得的时间（ADMIN-US-230），还没检查过时不显示。
+ * 上次检查时间是 ↓N 最近一次从服务端取得的时间（ADMIN-US-230），还没检查过时不显示。它不常驻（2026-12-10 拍板）：悬停容器时才以
+ * 悬停提示（`title`）显示，且在指针移入的那一刻按当时的时间重算「多久以前」（内核没有定时重绘，不重算会一直停在「现在」）；
+ * `sync-checked-at` 仍是一段读屏可读的文字（`sr-only`，不占状态栏的位置），`data-checked-at` 是同一时刻的 ISO 时间戳。悬停提示放在
+ * 容器上，不放在 `role="status"` 的标识上（`title` 会成为它的可访问名称）。
  */
 import { button, element, replaceChanged } from './elements.js';
 import { relativeTime } from './format.js';
@@ -72,6 +76,7 @@ export function mountSyncStatus(host: HTMLElement, options: SyncStatusOptions): 
     const state = workbench.state;
     const keepFocus = host.contains(host.ownerDocument.activeElement) ? host.ownerDocument.activeElement : null;
     const box = element('div', '', 'flex min-w-0 items-center gap-2');
+    box.dataset['testid'] = 'sync-status-group';
     const status = element('span', syncStatusText(state), 'badge badge-ghost badge-sm whitespace-nowrap');
     status.dataset['testid'] = 'sync-status';
     status.dataset['status'] = syncStatusText(state);
@@ -90,14 +95,17 @@ export function mountSyncStatus(host: HTMLElement, options: SyncStatusOptions): 
     }
     if (state.session === 'expired') box.append(...relogin(state));
     if (state.checkedAt !== null) {
-      const checked = element(
-        'span',
-        tx('上次检查：{v0}', { v0: relativeTime(state.checkedAt) }),
-        'truncate text-xs text-base-content/70',
-        true
-      );
+      const checkedAt = state.checkedAt;
+      const hint = () => tx('上次检查：{v0}', { v0: relativeTime(checkedAt) });
+      // 上次检查时间不常驻：悬停状态标识时才显示（悬停提示）。没有定时重绘，悬停的那一刻按当时的时间重算「多久以前」；读屏文字与时间戳
+      // 属性仍在，只是不占状态栏的位置
+      box.title = hint();
+      box.addEventListener('pointerenter', () => {
+        box.title = hint();
+      });
+      const checked = element('span', hint(), 'sr-only', true);
       checked.dataset['testid'] = 'sync-checked-at';
-      checked.dataset['checkedAt'] = new Date(state.checkedAt).toISOString();
+      checked.dataset['checkedAt'] = new Date(checkedAt).toISOString();
       box.append(checked);
     }
     replaceChanged(host, [box]);

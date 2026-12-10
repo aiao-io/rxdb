@@ -6,7 +6,7 @@ import LockScreen from '../lock/lock-screen.vue';
 import CommandPalette from '../palette/command-palette.vue';
 import PreferencesDrawer from '../preferences/preferences-drawer.vue';
 import Tabbar from '../tabbar/tabbar.vue';
-import type { AdminLayoutProps, RenderMenuExtra } from '../types.js';
+import type { AdminLayoutProps, RenderHeaderWidget, RenderMenuExtra } from '../types.js';
 import Watermark from '../watermark.vue';
 import Footer from './footer.vue';
 import Header from './header.vue';
@@ -35,6 +35,11 @@ defineSlots<{
   'header-start'?(): unknown;
   /** 顶栏部件区之后的扩展内容。 */
   'header-end'?(): unknown;
+  /**
+   * 应用登记的自定义顶栏部件（`AdminShellOptions.widgets`）的内容，对应 React 的 `renderHeaderWidget`；
+   * 参数是部件键，位置与显隐由偏好里的顺序决定。
+   */
+  'header-widget'?: RenderHeaderWidget;
   /** 底部状态栏左侧的扩展内容；两侧都没有内容时不渲染状态栏。 */
   'status-bar-start'?(): unknown;
   /** 底部状态栏右侧的扩展内容；窄屏放不下时先于左侧收起。 */
@@ -163,6 +168,15 @@ watch(
           #end
         >
           <slot name="header-end" />
+        </template>
+        <template
+          v-if="$slots['header-widget']"
+          #header-widget="slotProps"
+        >
+          <slot
+            name="header-widget"
+            v-bind="slotProps"
+          />
         </template>
       </Header>
       <Tabbar />

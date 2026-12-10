@@ -1024,9 +1024,14 @@ describe('PR 详情与内容推导', () => {
       m2: { id: 'm2', parent_id: 'm1', kind: 'merge', candidate_id: 'k2' },
       t1: { id: 't1', parent_id: 'm1', kind: 'normal', candidate_id: null }
     };
-    const walk = (from: string, until: string | null) => {
+    /** 与迁移里的 admin_commit_path_page() 一样：从 from 沿第一父走到 until（不含）或满 limit 个。 */
+    const walk = (from: string, until: string | null, limit: number) => {
       const rows = [];
-      for (let cursor: string | null = from; cursor && cursor !== until; cursor = links[cursor].parent_id)
+      for (
+        let cursor: string | null = from;
+        cursor && cursor !== until && rows.length < limit;
+        cursor = links[cursor].parent_id
+      )
         rows.push(links[cursor]);
       return rows;
     };
@@ -1060,7 +1065,8 @@ describe('PR 详情与内容推导', () => {
           head: 'm2',
           records: [{ record_id: 'a', entity: 'AssetCategory', fields: { name: 'A2' } }]
         }),
-        admin_commit_path: args => walk(String(args['p_from']), (args['p_until'] as string | null) ?? null),
+        admin_commit_path_page: args =>
+          walk(String(args['p_from']), (args['p_until'] as string | null) ?? null, Number(args['p_limit'])),
         admin_commit_lineage: args => [links[String(args['p_id'])], links['m1']],
         admin_commit_changes: args =>
           changes.filter(change => (args['p_commit_ids'] as string[]).includes(change.commit_id))
@@ -1112,9 +1118,14 @@ describe('PR 详情与内容推导', () => {
         { id: commit.id, parent_id: commit.parent_ids[0] ?? null, kind: commit.kind, candidate_id: commit.candidate_id }
       ])
     );
-    const walk = (from: string, until: string | null) => {
+    /** 与迁移里的 admin_commit_path_page() 一样：从 from 沿第一父走到 until（不含）或满 limit 个。 */
+    const walk = (from: string, until: string | null, limit: number) => {
       const rows = [];
-      for (let cursor: string | null = from; cursor && cursor !== until; cursor = links[cursor].parent_id)
+      for (
+        let cursor: string | null = from;
+        cursor && cursor !== until && rows.length < limit;
+        cursor = links[cursor].parent_id
+      )
         rows.push(links[cursor]);
       return rows;
     };
@@ -1156,7 +1167,8 @@ describe('PR 详情与内容推导', () => {
           head: 'q2',
           records: [{ record_id: 'a', entity: 'AssetCategory', fields: { name: 'A2' } }]
         }),
-        admin_commit_path: args => walk(String(args['p_from']), (args['p_until'] as string | null) ?? null),
+        admin_commit_path_page: args =>
+          walk(String(args['p_from']), (args['p_until'] as string | null) ?? null, Number(args['p_limit'])),
         admin_commit_lineage: args => {
           calls.push(String(args['p_id']));
           return lineage(String(args['p_id']));
@@ -1827,6 +1839,22 @@ describe('团队分支的查看改动（ADMIN-US-254 AC#1）', () => {
       't105',
       't5'
     ]);
+    expect(queries.some(query => query.view === 'admin_commit_path')).toBe(false);
+  });
+
+  it('浏览器读版本链全部按页读：两个版本的对比等其余读取也不调用整段读取的 admin_commit_path（迁移已把它收回），每页至多 100 个版本，结果与查看改动相同', async () => {
+    const { source, queries, pages } = branchFixture();
+    const reader = new CollaborationReader(() => source);
+    const shared = { head: 'm1', root: 'r' };
+    const branch = await reader.branchChanges(workspace, shared, { base: 'm1', head: 't205' });
+    pages.length = 0;
+    queries.length = 0;
+    await expect(reader.compare(workspace, shared, { older: 'm1', newer: 't205', base: 'm1' })).resolves.toEqual(
+      branch
+    );
+    // 205 个版本、每页 100 个：净改动与分支头的内容各沿分支读三页
+    expect(pages.length).toBeGreaterThanOrEqual(3);
+    expect(pages.every(page => page['p_limit'] === 100)).toBe(true);
     expect(queries.some(query => query.view === 'admin_commit_path')).toBe(false);
   });
 

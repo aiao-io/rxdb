@@ -295,12 +295,13 @@ export interface LegacyEvent {
  * @param request - Playwright 的请求上下文
  * @param workspace - 写入的工作台
  * @param events - 事件，按给出的顺序写入（新的在后），排在夹具已写下的事件之上
+ * @returns 夹具回报写入的行数（写入与清除在同一个事务里，失败即整体回滚、抛出）
  */
 export async function insertLegacyEvents(
   request: APIRequestContext,
   workspace: WorkspaceKey,
   events: readonly LegacyEvent[]
-): Promise<void> {
+): Promise<number> {
   const query = new URLSearchParams({
     teamId: workspace.teamId,
     appId: workspace.appId,
@@ -308,6 +309,7 @@ export async function insertLegacyEvents(
   });
   const response = await request.get(`${fixtures}/__legacy-audit?${query}`, { timeout: 60_000 });
   if (!response.ok()) throw new Error(`Legacy audit insert failed: ${response.status()}`);
+  return ((await response.json()) as { inserted: number }).inserted;
 }
 
 /** 造一条升级前形状的事件：没有快照字段，详情只有命令加结果。 */

@@ -31,7 +31,8 @@ export const menu: MenuNode<AdminIcon>[] = [
 /**
  * {@link mount} 默认挂载的宿主：`AdminLayout` + `*rxdbAdminPage` 页面内容（刷新时重建）。
  * `withStatusBarStart` / `withStatusBarEnd` 控制是否投影状态栏左右扩展位，对应 React 的 `statusBarStart` / `statusBarEnd`；
- * `withSidebarStart` / `withSidebarEnd` 控制是否传入侧栏上 / 下的模板输入，对应 React 的 `sidebarStart` / `sidebarEnd`。
+ * `withSidebarStart` / `withSidebarEnd` 控制是否传入侧栏上 / 下的模板输入，对应 React 的 `sidebarStart` / `sidebarEnd`；
+ * `withHeaderWidget` 控制是否传入自定义顶栏部件模板（渲染 `i[data-testid="custom-<键>"]`），对应 React 的 `renderHeaderWidget`。
  */
 @Component({
   selector: 'rxdb-admin-test-host',
@@ -43,7 +44,11 @@ export const menu: MenuNode<AdminIcon>[] = [
     <ng-template #extra let-node>
       <b [attr.data-testid]="'badge-' + node.id">3</b>
     </ng-template>
+    <ng-template #widget let-key>
+      <i [attr.data-testid]="'custom-' + key" [textContent]="key"></i>
+    </ng-template>
     <rxdb-admin-layout
+      [headerWidget]="withHeaderWidget() ? widget : undefined"
       [hiddenHeaderWidgets]="hiddenHeaderWidgets()"
       [menu]="menu()"
       [menuExtra]="withMenuExtra() ? extra : undefined"
@@ -74,11 +79,15 @@ export class TestHostComponent {
   readonly url = input('/entities/assets/Asset');
   readonly navigating = input(false);
   readonly withMenuExtra = input(false);
+  readonly withHeaderWidget = input(false);
   readonly withStatusBarStart = input(false);
   readonly withStatusBarEnd = input(false);
 }
 
-/** 宿主输入（对应 React 的 `AdminLayoutProps`；`withMenuExtra` 对应 `renderMenuExtra`，`withStatusBar*` 对应 `statusBar*`）。 */
+/**
+ * 宿主输入（对应 React 的 `AdminLayoutProps`；`withMenuExtra` 对应 `renderMenuExtra`，`withHeaderWidget` 对应
+ * `renderHeaderWidget`，`withStatusBar*` 对应 `statusBar*`）。
+ */
 export interface HostProps {
   readonly menu: readonly MenuNode<AdminIcon>[];
   readonly navigationMenu?: readonly MenuNode<AdminIcon>[];
@@ -90,6 +99,7 @@ export interface HostProps {
   readonly url: string;
   readonly navigating: boolean;
   readonly withMenuExtra: boolean;
+  readonly withHeaderWidget: boolean;
   readonly withStatusBarStart: boolean;
   readonly withStatusBarEnd: boolean;
 }
@@ -339,16 +349,6 @@ const mouse = (type: string, init: MouseEventInit, bubbles = true): MouseEvent =
 const keyboard = (type: string, init: KeyboardEventInit): KeyboardEvent =>
   new KeyboardEvent(type, { bubbles: true, cancelable: true, composed: true, ...init });
 
-function plainEvent(type: string, properties: Record<string, unknown> = {}): Event {
-  const event = new Event(type, { bubbles: true, cancelable: true });
-  for (const [name, value] of Object.entries(properties)) Object.defineProperty(event, name, { value });
-  return event;
-}
-
-export interface DragInit {
-  readonly dataTransfer?: { setData: (type: string, value: string) => void };
-}
-
 export const fire = {
   /** 派发任意事件。 */
   event: dispatch,
@@ -370,10 +370,6 @@ export const fire = {
   wheel: (target: Element, init: WheelEventInit = {}) =>
     dispatch(target, new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init })),
   blur: (target: Element) => dispatch(target, new FocusEvent('blur', { bubbles: false })),
-  dragStart: (target: Element, init: DragInit = {}) => dispatch(target, plainEvent('dragstart', { ...init })),
-  dragOver: (target: Element) => dispatch(target, plainEvent('dragover')),
-  drop: (target: Element) => dispatch(target, plainEvent('drop')),
-  dragEnd: (target: Element) => dispatch(target, plainEvent('dragend')),
   /** 写入控件的值并派发 `input` 与 `change`（对应 `fireEvent.change(el, { target: { value } })`）。 */
   change: async (target: Element, value: string): Promise<void> => {
     (target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value = value;

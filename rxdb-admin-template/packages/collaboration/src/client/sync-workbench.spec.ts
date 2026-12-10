@@ -29,7 +29,6 @@ import type { LocalCopyReport } from './local-copy-repair.js';
 import type { MergedBranch, MergedMovePlan } from './merged-branch.js';
 import type { PendingRequest } from './pending-requests.js';
 import type { PulledVersion, PullSummary } from './pull-summary.js';
-import type { PushConfirmInput } from './push-confirm.js';
 import type { SchemaDirection, SchemaTabChannel } from './schema-gate.js';
 import type { AuthSession } from './session.js';
 import { ShellLocationSignal } from './shell-location.js';
@@ -426,9 +425,6 @@ class FakeController extends EventTarget {
 
 function setup(overrides: Partial<SyncWorkbenchDependencies> = {}) {
   const session = new FakeSession();
-  const confirmPush = vi.fn<(input: PushConfirmInput) => Promise<{ message: string } | null>>(async () => ({
-    message: '调整报价'
-  }));
   const confirmSubmit = vi.fn<(input: SubmitDialogInput) => Promise<{ title: string; description: string } | null>>(
     async input => ({ title: input.title, description: '按季度调整' })
   );
@@ -453,13 +449,22 @@ function setup(overrides: Partial<SyncWorkbenchDependencies> = {}) {
     events: new EventTarget(),
     schedule: callback => callback(),
     location: new ShellLocationSignal(),
-    confirmPush,
     confirmSubmit,
     ...overrides
   };
   const workbench = new SyncWorkbench(deps);
   workbench.registerTeamDatabaseFactory((() => undefined) as never);
-  return { session, controllers, workbench, location: deps.location!, confirmPush, confirmSubmit };
+  return { session, controllers, workbench, location: deps.location!, confirmSubmit };
+}
+
+/**
+ * 经「我的修改」页底的推送入口（`pushWith`，顶栏的推送去的就是那一页）推一轮：说明默认「调整报价」，捕获位取此刻工作树的状态（页面渲染
+ * 清单时记下的那个）。还没打开团队库时用空捕获位——这时推送一定被停用原因拦下，捕获位不会被读。
+ */
+async function pushNow(workbench: SyncWorkbench, message = '调整报价') {
+  const controller = workbench.controller() as unknown as FakeController;
+  const captured = controller.database ? await controller.database.tree.status() : ({ entryCount: 0 } as never);
+  return workbench.pushWith({ message, captured });
 }
 
 /** 进入一个空间并打开一个有 `entries` 条已保存修改的分支。 */
@@ -557,7 +562,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     const { workbench, controllers } = setup();
     workbench.controller();
     expect(workbench.state.pushDisabledReason?.code).toBe('nothing-to-push');
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(controllers[0].commitConfirmed).not.toHaveBeenCalled();
     expect(workbench.state.round).toBe(0);
   });
@@ -770,8 +775,8 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(workbench.state.pushDisabledReason).toBeNull();
   });
 
-  it('推送一轮：确认后按打开时的捕获位存版本再上传；进行中两个命令都不可用；成功后清撤销栈、轮次加一并写明下一步', async () => {
-    const { workbench, controllers, confirmPush } = setup();
+  it('推送一轮：按页面渲染清单时的捕获位存版本再上传；进行中两个命令都不可用；成功后清撤销栈、轮次加一并写明下一步', async () => {
+    const { workbench, controllers } = setup();
     workbench.controller();
     await enterWithEdits(controllers[0], ['a', 'b']);
     let release!: () => void;
@@ -784,10 +789,8 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
           };
         })
     );
-    const pushing = workbench.state.push();
+    const pushing = pushNow(workbench);
     await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
-    expect(confirmPush.mock.calls[0][0]).toMatchObject({ branchName: '调价', messageLocked: false, expired: false });
-    expect(confirmPush.mock.calls[0][0].rows.map(row => row.recordId)).toEqual(['a', 'b']);
     expect(controllers[0].commitConfirmed).toHaveBeenCalledWith('调整报价', expect.objectContaining({ entryCount: 2 }));
     expect(workbench.state.pullDisabledReason?.code).toBe('running');
     expect(workbench.state.pushDisabledReason?.code).toBe('running');
@@ -805,46 +808,33 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(controllers[0].database!.sessionResets).toBe(1);
   });
 
-  it('分支有审核中的变更请求：确认条写明推送会更新它（AC#5），结果写明变更请求与合并预览已随这次推送更新；无需审核时下一步是请求合并（ADMIN-US-262）', async () => {
-    const { workbench, controllers, confirmPush } = setup();
+  it('分支有审核中的变更请求：结果写明变更请求与合并预览已随这次推送更新（AC#5，推送之前页面推送框上的那句另见 my-changes.spec）；无需审核时下一步是请求合并（ADMIN-US-262）', async () => {
+    const { workbench, controllers } = setup();
     workbench.controller();
     await enterWithEdits(controllers[0], ['a']);
     controllers[0].snapshot = { tasks: [], prs: [{ taskId: 'task-1', status: 'review' }] };
-    await workbench.state.push();
-    expect(confirmPush.mock.calls[0][0]).toMatchObject({ reviewing: true });
+    await pushNow(workbench);
     expect(workbench.state.lastResult?.message).toBe(
       '已推送 1 项到分支「调价」，主干未变。审核中的变更请求与合并预览已随这次推送更新'
     );
     await enterWithEdits(controllers[0], ['b']);
     controllers[0].snapshot = { tasks: [], prs: [], policy: { version: 2, stages: stagesFor('none') } };
-    await workbench.state.push();
-    expect(confirmPush.mock.calls[1][0]).toMatchObject({ reviewing: false });
+    await pushNow(workbench);
     expect(workbench.state.lastResult?.message).toBe('已推送 1 项到分支「调价」，主干未变。下一步：请求合并');
   });
 
-  it('取消确认条：不存版本、不上传，轮次与 ↑N 不变', async () => {
-    const { workbench, controllers, confirmPush } = setup();
-    workbench.controller();
-    await enterWithEdits(controllers[0], ['a', 'b', 'c']);
-    confirmPush.mockResolvedValueOnce(null);
-    await workbench.state.push();
-    expect(confirmPush).toHaveBeenCalledOnce();
-    expect(controllers[0].commitConfirmed).not.toHaveBeenCalled();
-    expect(controllers[0].uploadVersions).not.toHaveBeenCalled();
-    expect(workbench.state).toMatchObject({ round: 0, lastResult: null, pushable: 3 });
-  });
-
-  it('确认时捕获位已过期（别处保存过）：这一轮不算，重读清单让用户重新确认', async () => {
-    const { workbench, controllers, confirmPush } = setup();
+  it('推送时捕获位已过期（别处保存过）：这一轮不算、交回 stale、不上传；页面重读清单、用户核对后再推送一次才推出去', async () => {
+    const { workbench, controllers } = setup();
     workbench.controller();
     await enterWithEdits(controllers[0], ['a']);
     controllers[0].commitConfirmed.mockImplementationOnce(async () => {
       controllers[0].database!.branches.get('main')!.entries.push(unit('b'));
       return 'stale';
     });
-    await workbench.state.push();
-    expect(confirmPush).toHaveBeenCalledTimes(2);
-    expect(confirmPush.mock.calls[1][0].rows.map(row => row.recordId)).toEqual(['a', 'b']);
+    await expect(pushNow(workbench)).resolves.toBe('stale');
+    expect(controllers[0].uploadVersions).not.toHaveBeenCalled();
+    expect(workbench.state.round).toBe(0);
+    await expect(pushNow(workbench)).resolves.toBe('done');
     expect(controllers[0].uploadVersions).toHaveBeenCalledOnce();
     expect(workbench.state.round).toBe(1);
     expect(workbench.state.lastResult?.message).toContain('已推送 2 项');
@@ -856,7 +846,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     const controller = controllers[0];
     await enterWithEdits(controller, ['a']);
     controller.pushConfirmed.mockRejectedValueOnce(new CollaborationError('running', '另一个标签页正在推送'));
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(controller.pushConfirmed).toHaveBeenCalledExactlyOnceWith(
       '调整报价',
       expect.objectContaining({ entryCount: 1 }),
@@ -869,45 +859,31 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(workbench.state.pushable).toBe(1);
   });
 
-  it('有未保存的输入：确认条不打开，交给控制器的 failure() 提示，不计一轮', async () => {
-    const { workbench, controllers, confirmPush } = setup();
+  it('有未保存的输入：不推送，交给控制器的 failure() 提示，不计一轮', async () => {
+    const { workbench, controllers } = setup();
     workbench.controller();
     await enterWithEdits(controllers[0], ['a']);
     controllers[0].ensureSaved.mockImplementation(() => {
       throw new CollaborationError('unsaved', '先在编辑界面里保存或取消未保存的输入');
     });
-    await workbench.state.push();
-    expect(confirmPush).not.toHaveBeenCalled();
+    await expect(pushNow(workbench)).resolves.toBe('blocked');
+    expect(controllers[0].commitConfirmed).not.toHaveBeenCalled();
     expect(controllers[0].failure).toHaveBeenCalledOnce();
     expect(workbench.state.round).toBe(0);
   });
 
-  it('推送确认条显示平台根据依赖算出的批数，单条修改超过字节上限时存版本之前拦下（ADMIN-US-229 AC#7）', async () => {
-    const { workbench, controllers, confirmPush } = setup({ limits: { changes: 2, bytes: 4 * 1024 * 1024 } });
-    workbench.controller();
-    await enterWithEdits(controllers[0], ['a', 'b', 'c']);
-    const tree = controllers[0].database!.tree;
-    const diff = tree.diff.bind(tree);
-    const plan = vi.spyOn(tree, 'diff').mockImplementation(async options => ({
-      ...(await diff()),
-      ...(options?.commitLimit ? { commitBatchCount: 3 } : {})
-    }));
-    await workbench.state.push();
-    expect(plan).toHaveBeenCalledWith({ commitLimit: { maxEntries: 2, maxBytes: 4 * 1024 * 1024 - 4096 } });
-    expect(confirmPush).toHaveBeenCalledOnce();
-    expect(confirmPush.mock.calls[0][0]).toMatchObject({ batches: 3 });
+  it('单条修改超过字节上限而拆不开时，存版本之前拦下并写明原因（ADMIN-US-229 AC#7；将分几批的提示在页面推送框上，另见 my-changes.spec）', async () => {
     const tiny = setup({ limits: { changes: 100, bytes: 4096 + 10 } });
     tiny.workbench.controller();
     await enterWithEdits(tiny.controllers[0], ['a']);
-    await tiny.workbench.state.push();
-    expect(tiny.confirmPush).not.toHaveBeenCalled();
+    await pushNow(tiny.workbench);
     expect(tiny.controllers[0].commitConfirmed).not.toHaveBeenCalled();
     expect(tiny.workbench.state.lastResult).toMatchObject({ round: 1, kind: 'failure' });
     expect(tiny.workbench.state.lastResult?.message).toContain('有一条修改超过单次推送的上限');
   });
 
-  it('只剩上次没传完的版本：说明只读；过期的上传在确认条里确认后按原请求发送', async () => {
-    const { workbench, controllers, confirmPush } = setup();
+  it('只剩上次没传完的版本：过期的上传在页面上看到提示之后再推送，按原请求发送', async () => {
+    const { workbench, controllers } = setup();
     workbench.controller();
     await enterWithEdits(controllers[0], []);
     controllers[0].task = { ...controllers[0].task!, unpushed: 1 };
@@ -918,8 +894,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     controllers[0].changed();
     await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
     controllers[0].commitConfirmed.mockResolvedValueOnce('empty');
-    await workbench.state.push();
-    expect(confirmPush.mock.calls[0][0]).toMatchObject({ messageLocked: true, expired: true });
+    await pushNow(workbench);
     expect(controllers[0].uploadVersions).toHaveBeenCalledWith(true);
     expect(workbench.state.lastResult?.kind).toBe('success');
   });
@@ -929,12 +904,12 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     workbench.controller();
     await enterWithEdits(controllers[0], ['a']);
     controllers[0].uploadVersions.mockRejectedValueOnce(new CollaborationError('unavailable', '服务暂时不可用'));
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(workbench.state.lastResult?.message).toBe(
       '推送结果未确认：服务暂时不可用。修改都在此设备；在「我的修改」页的需要处理里确认结果或重试'
     );
     controllers[0].uploadVersions.mockRejectedValueOnce(new CollaborationError('diverged', '此分支已分叉'));
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(workbench.state.lastResult).toMatchObject({ round: 2, kind: 'failure', branchHead: null });
     expect(workbench.state.lastResult?.message).toContain('另存为新分支，或放弃本机修改并跟上');
     expect(controllers[0].database!.sessionResets).toBe(0);
@@ -942,7 +917,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     controllers[0].uploadVersions.mockRejectedValueOnce(
       new CollaborationError('unreachable', '核对上次请求的结果时连不上服务端：这次没有发出，本机什么都没改')
     );
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(workbench.state.lastResult?.message).toBe(
       '推送没有完成：核对上次请求的结果时连不上服务端：这次没有发出，本机什么都没改。修改仍保留在此设备，可以再推送一次'
     );
@@ -968,7 +943,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     controller.pushConfirmed.mockRejectedValueOnce(
       new CollaborationError('limit', '超过工作台的配额', { item: 'versions', used: 10, quota: 10 })
     );
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(workbench.state.lastResult).toMatchObject({
       command: 'push',
       kind: 'failure',
@@ -1004,7 +979,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     controller.pushConfirmed.mockRejectedValueOnce(
       new CollaborationError('limit', '超过工作台的配额', { item: 'member-bytes', used: 2048, quota: 2048 })
     );
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(workbench.state.lastResult).toMatchObject({
       message:
         '推送被拒：已达你在工作台的分支用量份额（分支存储：已用 2.0 KiB，份额 2.0 KiB）。修改都在此设备，可以导出修改清单',
@@ -1016,7 +991,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     controller.uploadVersions.mockImplementationOnce(async () => {
       controller.task = { ...controller.task!, remoteHead: 'pushed-head', unpushed: 0 };
     });
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(workbench.state.lastResult).toMatchObject({ kind: 'success' });
     expect(workbench.state.attention).toEqual([]);
   });
@@ -1027,14 +1002,14 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     const controller = controllers[0];
     await enterWithEdits(controller, ['a']);
     controller.pushConfirmed.mockRejectedValueOnce(new CollaborationError('limit', '请求不能超过 4 MiB'));
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(workbench.state.lastResult).toMatchObject({ kind: 'failure', message: '请求不能超过 4 MiB' });
     expect(workbench.state.lastResult).not.toHaveProperty('quota');
     expect(workbench.state.attention).toEqual([]);
   });
 
-  it('工作台已达配额 80% 的项（ADMIN-US-248 AC#4）：快照的 quotaNearLimit 列出主干版本数，推送确认条拿到同一份；没读到配额设置时为空', async () => {
-    const { workbench, controllers, confirmPush } = setup();
+  it('工作台已达配额 80% 的项（ADMIN-US-248 AC#4）：快照的 quotaNearLimit 列出主干版本数（「我的修改」页推送框上的提示读它）；没读到配额设置时为空', async () => {
+    const { workbench, controllers } = setup();
     workbench.controller();
     const controller = controllers[0];
     await enterWithEdits(controller, ['a']);
@@ -1053,11 +1028,6 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
         { item: 'versions', used: 8, quota: 10, percent: 80, nearLimit: true }
       ])
     );
-    confirmPush.mockResolvedValueOnce(null);
-    await workbench.state.push();
-    expect(confirmPush.mock.calls[0][0].quota).toEqual([
-      { item: 'versions', used: 8, quota: 10, percent: 80, nearLimit: true }
-    ]);
   });
 
   it('失败的一轮：先交给控制器的 failure()，轮次照样加一，结果写明原因与下一步', async () => {
@@ -1239,7 +1209,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     controllers[0].database!.grants = ['read', 'comment'];
     controllers[0].changed();
     expect(workbench.state.pushDisabledReason?.code).toBe('no-edit');
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(controllers[0].commitConfirmed).not.toHaveBeenCalled();
     expect(controllers[0].pushConfirmed).not.toHaveBeenCalled();
     expect(workbench.state.round).toBe(0);
@@ -1375,7 +1345,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     controllers[0].uploadVersions.mockImplementation(
       () => new Promise<undefined>(resolve => (release = () => resolve(undefined)))
     );
-    const pushing = workbench.state.push();
+    const pushing = pushNow(workbench);
     await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
     session.switchTo('u2');
     // 换账号：释放控制器并锁定原账号的本机任务（控制器自己的身份监听在内核之后，来不及锁）
@@ -1428,13 +1398,12 @@ describe('「我的修改」页用到的内核成员（ADMIN-US-231）', () => {
     expect(workbench.state).toMatchObject({ pushable: 0, pushableByEntity: {} });
   });
 
-  it('页底推送不打开确认条：用页底的说明与渲染清单时的捕获位存成一个版本再上传，计一轮，结果与顶栏推送相同（AC#17）', async () => {
-    const { workbench, controllers, confirmPush } = setup();
+  it('页底推送（顶栏的推送去的就是这一页）：用页底的说明与渲染清单时的捕获位存成一个版本再上传，计一轮，结果写明推了几项到哪条分支（AC#17）', async () => {
+    const { workbench, controllers } = setup();
     workbench.controller();
     await enterWithEdits(controllers[0], ['a', 'b', 'c']);
     const captured = await controllers[0].database!.tree.status();
     await expect(workbench.pushWith({ message: '调整报价', captured })).resolves.toBe('done');
-    expect(confirmPush).not.toHaveBeenCalled();
     expect(controllers[0].commitConfirmed).toHaveBeenCalledWith('调整报价', captured);
     expect(controllers[0].uploadVersions).toHaveBeenCalledWith(false);
     expect(workbench.state.round).toBe(1);
@@ -1547,7 +1516,7 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     controller.uploadVersions.mockRejectedValueOnce(
       new CollaborationError('diverged', '此分支已分叉，请另存为新分支', { remoteHead: 'newer-head' })
     );
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(workbench.state.lastResult).toMatchObject({ kind: 'failure' });
     expect(workbench.state.lastResult?.message).toContain('在「我的修改」页的需要处理里另存为新分支');
     const [item] = workbench.state.attention;
@@ -1570,7 +1539,7 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     expect(workbench.state.action).toBe('push');
     expect(workbench.state.pushDisabledReason?.code).toBe('diverged');
     const sent = controller.uploadVersions.mock.calls.length;
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(controller.uploadVersions.mock.calls.length).toBe(sent);
     // 切到另一条分支：那条分支没有分叉，推送照常
     controller.task = { ...controller.task!, context: { taskId: 'task-2' }, name: '另一条' };
@@ -1586,7 +1555,7 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     const controller = controllers[0];
     await enterWithEdits(controller, ['a']);
     controller.snapshot = { tasks: [{ id: 'task-1', head: 'newer-head' }], prs: [] };
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(controller.commitConfirmed).not.toHaveBeenCalled();
     expect(controller.uploadVersions).not.toHaveBeenCalled();
     expect(workbench.state.attention.map(item => item.id)).toEqual(['diverged:task-1']);
@@ -1598,7 +1567,7 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     await enterWithEdits(own, ['a']);
     own.task = { ...own.task!, commits: [{ id: 'own-version' }] };
     own.snapshot = { tasks: [{ id: 'task-1', head: 'own-version' }], prs: [] };
-    await second.workbench.state.push();
+    await pushNow(second.workbench);
     expect(own.commitConfirmed).toHaveBeenCalled();
     expect(second.workbench.state.attention).toEqual([]);
   });
@@ -1615,7 +1584,7 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     const controller = controllers[0];
     await enterWithEdits(controller, ['a']);
     controller.snapshot = { tasks: [{ id: 'task-1', head: 'newer-head' }], prs: [] };
-    await workbench.state.push();
+    await pushNow(workbench);
     const item = workbench.state.attention[0];
     expect(await workbench.attend(item, 'fork', { name: '  ' })).toMatchObject({ kind: 'failure' });
     expect(controller.fork).not.toHaveBeenCalled();
@@ -1627,14 +1596,14 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     expect(workbench.state.attention).toEqual([]);
     // 再分叉一次，这回放弃并跟上
     controller.snapshot = { tasks: [{ id: 'task-1', head: 'newest-head' }], prs: [] };
-    await workbench.state.push();
+    await pushNow(workbench);
     const again = workbench.state.attention[0];
     expect(await workbench.attend(again, 'discard-follow')).toMatchObject({ kind: 'success' });
     expect(controller.discardAndFollow).toHaveBeenCalledOnce();
     expect(workbench.state.attention).toEqual([]);
     // 控制器拒绝（例如离线、未保存的输入）：条目留着，结果写明可读原因
     controller.snapshot = { tasks: [{ id: 'task-1', head: 'third-head' }], prs: [] };
-    await workbench.state.push();
+    await pushNow(workbench);
     controller.discardAndFollow.mockRejectedValueOnce(
       new CollaborationError('offline', '当前离线：联网后再试，离线时不会发出请求')
     );
@@ -2226,7 +2195,7 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
           };
         })
     );
-    const pushing = workbench.state.push();
+    const pushing = pushNow(workbench);
     await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
     main.entries.length = 0;
     controller.changed();
@@ -2285,7 +2254,7 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
           };
         })
     );
-    const pushing = workbench.state.push();
+    const pushing = pushNow(workbench);
     await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
     // 推送期间的一次重算读到中间读数（1 项）却迟迟不读完
     let finishSlow!: () => void;
@@ -2412,7 +2381,7 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     controller.requests = [];
     controller.snapshot = { tasks: [{ id: 'task-1', head: 'newer-head' }], prs: [] };
     controller.changed();
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(workbench.state.attention.some(value => value.id === 'diverged:task-1')).toBe(true);
     controller.requests = [request('fork-op', 'fork', 'task-1')];
     controller.changed();
@@ -2491,7 +2460,7 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     controllers[0].uploadVersions.mockRejectedValueOnce(
       new CollaborationError('unavailable', '服务暂时不可用，请稍后按原请求重试')
     );
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(workbench.state.lastResult?.message).toBe(
       '推送结果未确认：服务暂时不可用，请稍后按原请求重试。修改都在此设备；在「我的修改」页的需要处理里确认结果或重试'
     );
@@ -2649,7 +2618,7 @@ describe('本机副本需要修复（ADMIN-US-236）', () => {
   });
 
   it('导入被拒（不拦当前分支）：拉取与检查更新停用并读出原因，有未推送的修改时同步按钮停在推送态、推送照常（AC#3 前两种）', async () => {
-    const { workbench, controller, confirmPush } = await entered(['a', 'b'], 3);
+    const { workbench, controller } = await entered(['a', 'b'], 3);
     await vi.waitFor(() => expect(workbench.state.pullable).toBe(3));
     expect(workbench.state.action).toBe('pull');
     report(controller, { type: 'found', item: reload(null) });
@@ -2664,8 +2633,7 @@ describe('本机副本需要修复（ADMIN-US-236）', () => {
     await workbench.state.check();
     expect(controller.pullMain).not.toHaveBeenCalled();
     expect(controller.refresh).not.toHaveBeenCalled();
-    await workbench.state.push();
-    expect(confirmPush).toHaveBeenCalledOnce();
+    await pushNow(workbench);
     expect(controller.pushConfirmed).toHaveBeenCalledOnce();
   });
 
@@ -2695,7 +2663,7 @@ describe('本机副本需要修复（ADMIN-US-236）', () => {
   });
 
   it('版本图损坏的就是当前分支：推送也停用并读出同一条原因，点了不推送；之后一次不拦分支的登记合并进来仍拦；切到别的分支推送不受它拦（AC#3 第三种）', async () => {
-    const { workbench, controller, confirmPush } = await entered(['a'], 0);
+    const { workbench, controller } = await entered(['a'], 0);
     report(controller, { type: 'found', item: reload({ taskId: 'task-1', name: '调价' }) });
     expect(workbench.state.pullDisabledReason?.code).toBe('local-copy');
     expect(workbench.state.pushDisabledReason).toEqual({
@@ -2704,8 +2672,7 @@ describe('本机副本需要修复（ADMIN-US-236）', () => {
       next: '在「我的修改」页的需要处理里修复本机副本'
     });
     expect(workbench.state.action).toBe('push');
-    await workbench.state.push();
-    expect(confirmPush).not.toHaveBeenCalled();
+    await pushNow(workbench);
     expect(controller.pushConfirmed).not.toHaveBeenCalled();
     report(controller, { type: 'found', item: reload(null, 300) });
     expect(workbench.state.attention).toEqual([expect.objectContaining({ branchId: 'task-1', blocks: true })]);
@@ -2966,7 +2933,7 @@ describe('主动作与送审（ADMIN-US-262 步骤二）', () => {
   });
 
   it('推送并送审（AC#2）：对话框先列出将推送的记录，一次确认后先推送（计一轮）再送审，送审的是推送之后的云端分支头', async () => {
-    const { workbench, controllers, confirmSubmit, confirmPush } = setup();
+    const { workbench, controllers, confirmSubmit } = setup();
     workbench.controller();
     const controller = controllers[0];
     await onPushedBranch(controller, ['a', 'b', 'c']);
@@ -2976,7 +2943,6 @@ describe('主动作与送审（ADMIN-US-262 步骤二）', () => {
       controller.snapshot = { ...controller.snapshot!, tasks: [{ id: 'task-1', head: 'pushed-head' }] };
     });
     const outcome = await workbench.submit();
-    expect(confirmPush).not.toHaveBeenCalled();
     expect(confirmSubmit.mock.calls[0][0].rows.map(row => row.recordId)).toEqual(['a', 'b', 'c']);
     expect(controller.commitConfirmed).toHaveBeenCalledOnce();
     expect(controller.run.mock.calls[0][0]).toMatchObject({ type: 'submit', expectedSource: 'pushed-head' });
@@ -3168,7 +3134,7 @@ describe('合并到主干（ADMIN-US-262 步骤四）', () => {
     const controller = controllers[0];
     await asMerger(controller, ['a']);
     await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(workbench.state.lastResult?.message).toBe('已推送 1 项到分支「调价」，主干未变。下一步：合并到主干');
   });
 
@@ -3560,10 +3526,10 @@ describe('首次使用的说明（ADMIN-US-240）', () => {
     await onPushedBranch(controller, ['a']);
     await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
     controller.uploadVersions.mockRejectedValueOnce(new CollaborationError('unavailable', '服务暂时不可用'));
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(workbench.state.lastResult?.kind).toBe('failure');
     expect(workbench.state.lastResult?.hint).toBeUndefined();
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(workbench.state.lastResult?.kind).toBe('success');
     expect(workbench.state.lastResult?.hint).toEqual({
       id: 'first-push',
@@ -3577,7 +3543,7 @@ describe('首次使用的说明（ADMIN-US-240）', () => {
     controller.database!.branches.get('main')!.entries.push(unit('b'));
     controller.changed();
     await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
-    await workbench.state.push();
+    await pushNow(workbench);
     expect(workbench.state.lastResult?.kind).toBe('success');
     expect(workbench.state.lastResult?.hint).toBeUndefined();
   });
@@ -3587,7 +3553,7 @@ describe('首次使用的说明（ADMIN-US-240）', () => {
     merger.workbench.controller();
     await asMerger(merger.controllers[0], ['a']);
     await vi.waitFor(() => expect(merger.workbench.state.pushable).toBe(1));
-    await merger.workbench.state.push();
+    await pushNow(merger.workbench);
     expect(merger.workbench.state.lastResult?.hint?.message).toBe(
       '已推送到云端的同一条分支，工作台的成员现在可以看到；合并到主干后才成为正式数据'
     );
@@ -3595,7 +3561,7 @@ describe('首次使用的说明（ADMIN-US-240）', () => {
     editor.workbench.controller();
     await onPushedBranch(editor.controllers[0], ['a'], { protection: 'none' });
     await vi.waitFor(() => expect(editor.workbench.state.pushable).toBe(1));
-    await editor.workbench.state.push();
+    await pushNow(editor.workbench);
     expect(editor.workbench.state.lastResult?.hint?.message).toBe(
       '已推送到云端的同一条分支，工作台的成员现在可以看到；请求合并、由有合并权的成员合并进主干后才成为正式数据'
     );

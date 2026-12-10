@@ -77,7 +77,7 @@ compose 项目名 `admin-template-local`：容器、网络与卷都带这个前�
 
 托管平台会给函数注入 `SUPABASE_SERVICE_ROLE_KEY` 与 `SUPABASE_DB_URL`；本地预演照样注入，命令入口从不读取它们（`runtime.spec.ts` 以环境访问记录证明）。
 
-核对命令：`pnpm nx run rxdb-admin-template:env-check`——扫描当前发布的三端产物（`check-secrets` 的产物规则，再逐字节搜 `.env.local` 里每个密钥的原值）、函数产物与产品根里不被 git 忽略的全部文件；逐个容器读环境变量，确认密钥只在需要它的服务端容器里、函数的连接串与密钥都来自部署环境、静态站点容器没有任何密钥；三端下发的公开配置只有地址与 anon key；`.env.local` 权限 600、被忽略且未被跟踪。仓库门禁仍是 `pnpm nx run rxdb-admin-template:secrets-check`。
+核对命令：`pnpm nx run rxdb-admin-template:env-check`——扫描当前发布的三端产物（`check-secrets` 的产物规则，再逐字节搜 `.env.local` 里每个密钥的原值）、函数产物与产品根里不被 git 忽略的全部文件；逐个容器读环境变量，确认密钥只在需要它的服务端容器里（以 `local-up -- --studio` 起栈时 meta、studio 容器同样核对，没带时它们不存在、跳过）、函数的连接串与密钥都来自部署环境、静态站点容器没有任何密钥；三端下发的公开配置只有地址与 anon key；`.env.local` 权限 600、被忽略且未被跟踪。仓库门禁仍是 `pnpm nx run rxdb-admin-template:secrets-check`。
 
 ## 3. 发布
 
@@ -98,12 +98,12 @@ pnpm nx run rxdb-admin-template:deploy-local --output-style=stream
 | 7   | 健康检查          | 函数 `/health`（数据库与 Auth、发布 ID）、Auth / REST / Realtime、三端预览：首页、前端路由、脚本、`/collaboration-api/config` 与 `/collaboration-api/health` 改写 | 对预览部署做同样的检查                                                                                                     |
 | 8   | 原子切换 current  | 临时链接 rename 覆盖 `current`（POSIX 原子），再核对三端送出的就是本次发布的页面                                                                                  | 静态托管的「发布 / promote」                                                                                               |
 
-**任一步失败即停止**：后面的步骤不执行；第 3 步已上线的新函数换回上一份产物（重建函数容器，等健康检查报出上一个发布 ID），第 6 步建的 `staged` 链接撤掉；`current` 从未改动，线上仍是上一个发布。迁移只向前、不回退（第 5 节）。
+**任一步失败即停止**：后面的步骤不执行；第 3 步已上线的新函数换回上一份产物（重建函数容器，等健康检查报出上一个发布 ID），第 6 步建的 `staged` 链接撤掉，线上仍是上一个发布。第 8 步切换之前失败时 `current` 从未改动；切换开始之后失败（rename、核对三端、撤 `staged`）时，这一步在切换前登记的补偿把 `current` 换回切换前的发布（先于上面两条补偿执行），`current` 与函数因此一起回到上一个发布，不会停在「新网页 + 旧函数」。迁移只向前、不回退（第 5 节）。
 
 - **发布 ID**：`r<UTC 日期>-<时刻>-<提交前 7 位>`，例如 `r20261118-062816-121bbf2`；本地有未纳入 git 历史的改动时清单里 `git.dirty` 为 true。
-- **发布记录** `.state/deployments.jsonl`：发布 ID、开始与结束时间、每一步的状态与耗时、失败的步骤与原因（是否注入）、补偿动作及结果、发布前后的 current 与函数、健康检查结果，不含任何密钥。
+- **发布记录** `.state/deployments.jsonl`：发布 ID、开始与结束时间、每一步的状态与耗时、失败的步骤与原因（是否注入）、补偿动作及结果、发布前后的 current 与函数、失败时线上是否回到发布前的状态（`restored`，补偿没做完时为 false，终端报错也会如实写明）、健康检查结果，不含任何密钥。
 - **历史发布**：保留最近 5 个上线过的发布，当前、上一个在线与函数正在用的发布从不删除；失败的发布目录在下一次成功发布时删除。
-- **失败注入**：`ADMIN_DEPLOY_FAIL_STEP=<N>` 让第 N 步在它的注入点失败（第 1～7 步在这一步的工作做完之后，第 8 步在 rename 之前）。`pnpm nx run rxdb-admin-template:failure-drill` 依次注入 1～8 步，每次断言：非 0 退出、记录里是这一步、后面的步骤都跳过、补偿成功、`current` 不变、`staged` 已撤、函数健康检查报出旧发布、三端仍送出旧发布的页面。
+- **失败注入**：`ADMIN_DEPLOY_FAIL_STEP=<N>` 让第 N 步在它的注入点失败（第 1～7 步在这一步的工作做完之后，第 8 步在 rename 之前）；第 8 步另有 rename 之后、核对三端之前的注入点：`ADMIN_DEPLOY_FAIL_STEP=8 ADMIN_DEPLOY_FAIL_POINT=switched`。`pnpm nx run rxdb-admin-template:failure-drill` 依次注入 1～8 步与 `8:switched`（`-- --steps 3,8:switched` 可指定），每次断言：非 0 退出、记录里是这一步、后面的步骤都跳过、补偿成功、`current` 不变、`staged` 已撤、函数健康检查报出旧发布、三端仍送出旧发布的页面；`8:switched` 另断言第 8 步登记的补偿把 `current` 换回了旧发布。
 - 静态站点把 `/collaboration-api/*` 改写到函数（nginx：`/functions/v1/admin-collaboration/$1`，与 Netlify 的 `/collaboration-api/* <函数地址>/:splat 200` 相同），请求体上限放宽到 5 MiB（命令上限 4 MiB；Netlify 等托管的代理有自己的上限，要确认）。
 
 ## 4. 回滚
@@ -215,7 +215,7 @@ pnpm nx run rxdb-admin-template:migration-check
 
 - **回执**保留 30 天：期内用原操作 ID 重试返回原结果；过期回执由之后的写事务顺手清理（每个写事务至多 20 条，最旧的先清），过期后同一 ID 按新请求裁决。
 - **通知**不修剪，按用户分页读取（工作台页只带最近 50 条与未读总数）。
-- **审计归档**（迁移 `202611180003_audit_archive.sql`）：热表 `public.admin_audit` 里满足策略的事件由迁移所有者分批移入归档表 `admin_private.audit_archive`（每列原样保留，含原 seq），只读投影 `public.admin_audit_events` 合并两张表（审计游标按它查），分页与最近一窗经读取函数 `public.admin_audit_page()`：两张表各自按 seq 倒序、带上限地取再合并，每页读的行数只与页大小有关。审计分页、最近一窗与按变更请求 / 线程筛选照常读得到归档的事件，审计总数不变。投影与读取函数自 `202612060259_audit_log.sql`（ADMIN-US-259）起在那里定义：审计页按类别（展开成动作名，至多 32 个）与操作者筛选，筛选在服务端执行，两张表各有按动作、按操作者、按操作者加动作的索引，按动作筛选时每个动作各自带上限地取再合并，每页读的行数只与页大小和所选动作数有关；读取函数与投影都不返回升级前写下的订阅与标记通知已读（两张表的部分索引不含它们，不带筛选与只按操作者时沿部分索引读）；热表 `public.admin_audit` 的行级策略未改，登录成员直接读热表仍读得到热表里的这些存量行（那条策略在 `202611160001` 里先删后建，要排除须在那里一起改）。自 ADMIN-US-259 步骤三起审计详情按命令的白名单收录（`src/server/audit-details.ts`），不收评论正文、说明、令牌摘要、邮箱、版本内容、数据模式清单与冲突选择，人只记写入时算出的脱敏邮箱；同一条迁移把存量发起讨论、回复与编辑评论事件详情里的正文删去（两张表，只删 `details.body` 一个键，不能恢复，这条迁移因此记为不可回滚）。集成测试以 auto_explain 数每页读的行数（被过滤掉的行一并计入），带统计信息时游标经投影按主键查。（预演发现：直接经 security_barrier 投影分页时排序与上限推不进 UNION ALL 的两支，5 万条审计每页约 0.2 秒并随总量线性增长，因此改走读取函数；集成测试以 auto_explain 数出每页扫描的行数不超过两页。）策略二选一或同时给出，满足任一条件即归档：
+- **审计归档**（迁移 `202611180003_audit_archive.sql`）：热表 `public.admin_audit` 里满足策略的事件由迁移所有者分批移入归档表 `admin_private.audit_archive`（每列原样保留，含原 seq），只读投影 `public.admin_audit_events` 合并两张表（审计游标按它查），分页与最近一窗经读取函数 `public.admin_audit_page()`：两张表各自按 seq 倒序、带上限地取再合并，每页读的行数只与页大小有关。审计分页、最近一窗与按变更请求 / 线程筛选照常读得到归档的事件，审计总数不变。投影与读取函数自 `202612060259_audit_log.sql`（ADMIN-US-259）起在那里定义：审计页按类别（展开成动作名，至多 32 个）与操作者筛选，筛选在服务端执行，两张表各有按动作、按操作者、按操作者加动作的索引，按动作筛选时每个动作各自带上限地取再合并，每页读的行数只与页大小和所选动作数有关；读取函数与投影都不返回升级前写下的订阅与标记通知已读（两张表的部分索引不含它们，不带筛选与只按操作者时沿部分索引读）；热表 `public.admin_audit` 的行级策略 `admin_audit_read` 在成员资格之外同样排除这两种动作（迁移 `202612100259_audit_hot_read_policy.sql`；策略的创建语句从 `202611160001` 移到那里，整套按名称顺序或倒序重跑都停在同一条），登录成员直接读热表也读不到热表里的这些存量行。自 ADMIN-US-259 步骤三起审计详情按命令的白名单收录（`src/server/audit-details.ts`），不收评论正文、说明、令牌摘要、邮箱、版本内容、数据模式清单与冲突选择，人只记写入时算出的脱敏邮箱；同一条迁移把存量发起讨论、回复与编辑评论事件详情里的正文删去（两张表，只删 `details.body` 一个键，不能恢复，这条迁移因此记为不可回滚）。集成测试以 auto_explain 数每页读的行数（被过滤掉的行一并计入），带统计信息时游标经投影按主键查。（预演发现：直接经 security_barrier 投影分页时排序与上限推不进 UNION ALL 的两支，5 万条审计每页约 0.2 秒并随总量线性增长，因此改走读取函数；集成测试以 auto_explain 数出每页扫描的行数不超过两页。）策略二选一或同时给出，满足任一条件即归档：
 
   ```bash
   ADMIN_OWNER_DATABASE_URL=… ADMIN_AUDIT_ARCHIVE_AFTER_DAYS=90 ADMIN_AUDIT_KEEP_LATEST=20000 \
@@ -241,7 +241,7 @@ pnpm nx run rxdb-admin-template:migration-check
 
 对部署地址跑 e2e 用协作包的「已部署目标」模式（`ADMIN_E2E_TARGET=deployed`，`admin-collaboration:e2e-deployed`）：三端打部署出的前端地址，不起 `browser-server.mjs`，只起 `scripts/deployed-fixtures.mjs`——账号与验证码经部署栈的 Auth 管理接口（service key），工作台经初始化步骤（迁移所有者连接），邀请经部署出的命令入口、令牌来自真实的验证码登录。service key 与所有者连接只在测试侧，由运行环境给出（`ADMIN_E2E_SUPABASE_URL`、`ADMIN_E2E_ANON_KEY`、`ADMIN_E2E_SERVICE_KEY`、`ADMIN_E2E_OWNER_DATABASE_URL`、`ADMIN_E2E_COMMANDS_URL`、`ADMIN_E2E_WEB_URLS`、`ADMIN_E2E_FIXTURES_PORT`）；对 staging 跑时由 CI 的密钥提供同样的变量。
 
-`pnpm nx run rxdb-admin-template:collect-evidence` 把 `.state/` 里各项最近一次的结果写成可以入库的 JSON（每个 AC 一份），写完逐字节搜 `.env.local` 里的每个密钥，出现任何一个就删掉输出并报错。
+`pnpm nx run rxdb-admin-template:collect-evidence` 把 `.state/` 里各项最近一次的结果写成可以入库的 JSON（每个 AC 一份），写完逐字节搜 `.env.local` 里的每个密钥，出现任何一个就删掉输出并报错。输出目录默认 `evidence/local-preview-<日期>/`，可用 `-- --out <目录>` 指定：目录不存在或为空就直接写；非空时只有在 `evidence/` 之下并加 `--force` 才先清空再写（所以同一天重跑要加 `--force`，已入库的证据不会被静默抹掉）；`evidence/` 之外的非空目录（包括拼错的 `--out`）一律报错退出、不删任何东西，`--out` 缺值也报错。
 
 ### 本地预演证据（2026-11-18）
 

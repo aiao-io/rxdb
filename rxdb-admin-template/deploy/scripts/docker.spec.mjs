@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
-import { publishedPorts } from './lib/docker.mjs';
+import { composeServices, publishedPorts } from './lib/docker.mjs';
 import { composeProject } from './lib/paths.mjs';
 
 describe('查询本地预演栈已发布的端口', () => {
@@ -35,5 +35,32 @@ describe('查询本地预演栈已发布的端口', () => {
       'mail',
       'rest'
     ]);
+  });
+});
+
+describe('查询本地预演栈已有容器所属的 compose 服务', () => {
+  it('列出本栈全部容器（含已停止的）的服务名；没带 --studio 起栈时没有 meta 与 studio', async () => {
+    const query = mock.fn(async () => 'db\nmail\nauth\n\nweb\n');
+
+    assert.deepEqual(await composeServices(query), new Set(['db', 'mail', 'auth', 'web']));
+    assert.deepEqual(
+      query.mock.calls.map(call => call.arguments[0]),
+      [
+        [
+          'container',
+          'ls',
+          '--all',
+          '--filter',
+          `label=com.docker.compose.project=${composeProject}`,
+          '--format',
+          '{{.Label "com.docker.compose.service"}}'
+        ]
+      ]
+    );
+  });
+
+  it('同一服务有多个容器时只算一个；栈里一个容器也没有时为空集合', async () => {
+    assert.deepEqual(await composeServices(async () => 'meta\nmeta\nstudio\n'), new Set(['meta', 'studio']));
+    assert.deepEqual(await composeServices(async () => ''), new Set());
   });
 });

@@ -56,6 +56,43 @@ export async function removeLink(site, name) {
   await rm(file, { force: true });
 }
 
+/**
+ * 失败的发布之后，线上是否回到了发布前的状态：current 与函数链接都与发布前一致（补偿全部成功才会如此）。
+ * 补偿失败时为 false：发布记录与报错据此如实说明线上不是上一个发布，不沿用「线上仍是上一个发布」的说法。
+ * @param {{ current: string | null, functions: string | null }} before
+ * @param {{ current: string | null, functions: string | null }} after
+ */
+export const onlineRestored = (before, after) =>
+  before.current === after.current && before.functions === after.functions;
+
+/** 把链接换回切换前指向的发布；`previous` 为 null 表示原来没有这个链接，撤掉它。 */
+export async function restoreLink(site, name, previous) {
+  if (previous) await pointToRelease(site, name, previous);
+  else await removeLink(site, name);
+}
+
+/**
+ * 发布流水线第 8 步的核心：原子切换 current，核对三端送出的是新发布，再撤掉 staged 预览链接。
+ *
+ * 失败的两种情形：
+ * - 切换之前（注入点 `checkpoint()`）：什么都没改，没有登记补偿；
+ * - 切换开始之后（rename 本身、核对三端、撤 staged 任一件失败，含 `switched` 注入点）：切换前先登记的补偿
+ *   把 current 换回切换前的发布。补偿按登记的相反顺序执行，所以它先于第 6 步（撤 staged）与第 3 步（函数换回上一份产物）
+ *   的补偿，三者做完线上整体回到上一个发布，不会停在「新网页 + 旧函数」。
+ * @param {{ checkpoint: (point?: string) => Promise<void>, onRollback: (name: string, undo: () => Promise<void>) => void }} context 流水线给每一步的上下文
+ * @param {{ site: string, id: string, previous: string | null, verify: () => Promise<void> }} options
+ *   `previous` 是切换前在线的发布（没有时为 null）；`verify` 核对三端当前版本送出的就是新发布，不符就抛错
+ */
+export async function switchCurrent(context, { site, id, previous, verify }) {
+  await context.checkpoint();
+  // 先登记再切换：补偿只是把 current 指回切换前的发布，切换没发生时重复执行也无害，所以 rename 之后无论哪一步失败都不会漏掉它
+  context.onRollback(`current 换回切换前的发布（${previous ?? '无'}）`, () => restoreLink(site, 'current', previous));
+  await pointToRelease(site, 'current', id);
+  await context.checkpoint('switched');
+  await verify();
+  await removeLink(site, 'staged');
+}
+
 /** 一棵目录树的摘要：按相对路径排序后逐个文件计入路径与内容，返回 sha256 与文件数、字节数。 */
 export async function treeDigest(root) {
   const entries = await readdir(root, { recursive: true, withFileTypes: true });

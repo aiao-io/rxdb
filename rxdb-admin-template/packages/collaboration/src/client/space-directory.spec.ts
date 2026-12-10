@@ -114,6 +114,11 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       location: { section: 'my-changes', changeId: null },
       redirect: '/my-changes?tab=history&version=v1'
     });
+    // 带 view=changes 的旧地址（Angular 宿主独有的分支改动页，2026-12-10 下线）同样换到历史页签
+    expect(spaceRouteOf('/history', [], '?branch=b1&view=changes&version=v1')).toEqual({
+      location: { section: 'my-changes', changeId: null },
+      redirect: '/my-changes?tab=history&version=v1'
+    });
     expect(spaceRoutes.find(route => route.path === 'audit')?.menu).toEqual({
       key: 'space-audit',
       label: '审计',

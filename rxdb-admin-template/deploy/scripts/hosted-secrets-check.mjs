@@ -8,15 +8,8 @@ import { frameworks, productRoot } from './lib/paths.mjs';
 
 const configFields = ['supabaseUrl', 'supabaseKey', 'quota'];
 const quotaFields = ['versions', 'storage', 'share', 'historyHint'];
-const secretEnvironmentVariables = [
-  ...SERVER_ONLY_VARIABLES,
-  'ADMIN_E2E_OWNER_DATABASE_URL',
-  'ADMIN_E2E_SERVICE_KEY',
-  'POSTGRES_PASSWORD',
-  'JWT_SECRET',
-  'SERVICE_ROLE_KEY',
-  'SMTP_PASSWORD'
-];
+/** 要逐字节比对原值的服务端变量：与仓库侧扫描的服务端变量名清单同一份（测试侧连接串、部署环境密钥都已在其中）。 */
+const secretEnvironmentVariables = SERVER_ONLY_VARIABLES;
 const flags = frameworks.flatMap(name => [`${name}-artifact`, `${name}-origin`]);
 
 function publicOrigin(value, allowLoopback) {

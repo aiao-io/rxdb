@@ -14,7 +14,13 @@ import { loginUrl } from './shell/auth-gate';
 import { PushableBadge } from './shell/pushable-badge';
 import { SyncSlot } from './shell/sync-slot';
 import { pushableBadgeOf, useSpaceMenu } from './shell/workbench-menu';
-import { SHOW_ACCOUNT_KEY, SHOW_MENU_TOGGLE_KEY, SHOW_SETTINGS_KEY, workbenchShell } from './shell/workbench-shell';
+import {
+  isHeaderWidgetKey,
+  SHOW_ACCOUNT_KEY,
+  SHOW_MENU_TOGGLE_KEY,
+  SHOW_SETTINGS_KEY,
+  workbenchShell
+} from './shell/workbench-shell';
 
 /** 位置信号的订阅：模块级固定引用，`useSyncExternalStore` 才不会在每次渲染之后退订再重订。 */
 const subscribeShellLocation = (listener: () => void): (() => void) => shellLocation.subscribe(listener);
@@ -102,19 +108,17 @@ function AppLayout() {
       url={`${location.pathname}${location.search}`}
       navigating={navigation.state !== 'idle'}
       brandIcon={<Database size={16} />}
+      // 顶栏的同步组、在线成员与通知铃铛（ADMIN-US-265）是外壳登记的部件：位置与顺序由偏好「顶栏部件」决定，都不可隐藏；
+      // 槽位按位置信号只在工作台的页面上挂
+      renderHeaderWidget={key => (isHeaderWidgetKey(key) ? <SyncSlot part={key} /> : null)}
       headerEnd={
-        <>
-          <SyncSlot />
-          {/* 通知铃铛（ADMIN-US-265）：槽位按位置信号只在工作台的页面上挂 */}
-          <SyncSlot part='bell' />
-          {!showSidebar && (
-            <>
-              {settingsOpen && back}
-              {settingsAction}
-              {showAccount && <AccountMenu />}
-            </>
-          )}
-        </>
+        !showSidebar && (
+          <>
+            {settingsOpen && back}
+            {settingsAction}
+            {showAccount && <AccountMenu />}
+          </>
+        )
       }
       // 底部状态栏（ADMIN-US-249 候选阶段 D）：左侧分支芯片，右侧状态标识与上次检查时间
       statusBarStart={<SyncSlot part='branch' />}

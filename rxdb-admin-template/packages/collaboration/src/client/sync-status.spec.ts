@@ -89,22 +89,53 @@ describe('底部状态栏的同步状态（ADMIN-US-227；ADMIN-US-249 AC#26）'
     expect(described?.textContent).toContain('有 3 项修改已在此设备上停留 9 天未推送');
   });
 
-  it('状态标识是 role="status"，跟随内核不刷新即变；检查过之后显示上次检查时间；卸载后清空', () => {
+  it('状态标识是 role="status"，跟随内核不刷新即变；检查过之后上次检查时间不常驻，悬停状态标识才显示（悬停提示），读屏文字与时间戳仍在；卸载后清空', () => {
     const host = document.createElement('div') as unknown as HTMLElement;
     const workbench = source({});
     const dispose = mountSyncStatus(host, { workbench });
     const q = (testid: string) => host.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
     expect(q('sync-status')!.getAttribute('role')).toBe('status');
     expect(q('sync-status')!.textContent).toBe('在线');
+    // 还没检查过：没有悬停提示，也没有上次检查时间
     expect(q('sync-checked-at')).toBeNull();
+    expect(q('sync-status-group')!.title).toBe('');
     const at = Date.now() - 60_000;
     workbench.set({ online: false, checkedAt: at });
     expect(q('sync-status')!.textContent).toBe('离线');
-    expect(q('sync-checked-at')!.textContent).toContain('上次检查：');
+    // 悬停提示在状态标识的容器上，状态标识自己的文字与可访问名称不被它改写
+    expect(q('sync-status-group')!.contains(q('sync-status'))).toBe(true);
+    expect(q('sync-status-group')!.title).toContain('上次检查：');
+    expect(q('sync-status')!.title).toBe('');
+    expect(q('sync-status')!.textContent).toBe('离线');
+    // 读屏文字仍在、不占状态栏的位置（sr-only），时间戳属性照旧供用例核对
+    expect(q('sync-checked-at')!.textContent).toBe(q('sync-status-group')!.title);
+    expect(q('sync-checked-at')!.classList.contains('sr-only')).toBe(true);
     expect(q('sync-checked-at')!.dataset['checkedAt']).toBe(new Date(at).toISOString());
     dispose();
     expect(host.childElementCount).toBe(0);
     workbench.set({ online: true });
     expect(host.childElementCount).toBe(0);
+  });
+
+  it('悬停提示在悬停的那一刻按当时的时间重算「多久以前」：内核长时间没有状态变化（没有重绘）也不显示过期的时间', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-10T08:00:00Z'));
+      const host = document.createElement('div') as unknown as HTMLElement;
+      const workbench = source({ checkedAt: Date.now() - 60_000 });
+      const dispose = mountSyncStatus(host, { workbench });
+      const group = host.querySelector<HTMLElement>('[data-testid="sync-status-group"]')!;
+      const before = group.title;
+      expect(before).toContain('上次检查：');
+      // 半小时过去了，没有任何状态变化；没悬停时提示不动
+      vi.setSystemTime(new Date('2026-12-10T08:30:00Z'));
+      expect(group.title).toBe(before);
+      group.dispatchEvent(new window.Event('pointerenter') as unknown as Event);
+      expect(group.title).toContain('上次检查：');
+      expect(group.title).not.toBe(before);
+      dispose();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

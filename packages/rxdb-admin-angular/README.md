@@ -65,6 +65,7 @@ export class App {
 | `url`                               | 当前地址（路径 + 查询串），变化时同步页签 / 标题          |
 | `navigating`                        | 导航进行中，驱动顶部进度条与加载遮罩                      |
 | `menuExtra`                         | 菜单项右侧附加内容的 `TemplateRef`，`let-node` 是菜单节点 |
+| `headerWidget`                      | 自定义顶栏部件的 `TemplateRef`，`let-key` 是部件键        |
 | 默认投影                            | 页面内容；见下文「刷新」                                  |
 | `[brandIcon]`                       | 没有 Logo 图片时的品牌图标                                |
 | `[headerStart]`/`[headerEnd]`       | 顶栏部件区之前 / 之后的扩展内容                           |

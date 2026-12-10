@@ -22,6 +22,7 @@ import { FullscreenController } from '../widgets/fullscreen.js';
 import { LockController } from '../widgets/lock.js';
 import { formatInTimezone, resolveTimezone, timezoneOptions } from '../widgets/timezone.js';
 import { resolveWatermarkContent, watermarkBackground } from '../widgets/watermark.js';
+import { createWidgetCatalog, isBuiltinWidget } from '../widgets/widget-catalog.js';
 import { visibleWidgets } from '../widgets/widget-order.js';
 import { builtinCommands, commandSource, menuSource, registerBuiltinShortcuts } from './builtins.js';
 import { computeLayoutVars, createRootBinding } from './root-binding.js';
@@ -56,6 +57,7 @@ export function createAdminShell<TIcon = unknown>(options: AdminShellOptions<TIc
   const themes = options.themes ?? pickThemes(['light', 'dark']);
   const extensions = options.extensions ?? [];
   const items = [...BUILTIN_PREFERENCE_ITEMS, ...extensions.map(extensionToItem)];
+  const widgetCatalog = createWidgetCatalog(options.widgets);
   const homeUrl = options.homeUrl ?? '/';
   const i18n =
     options.i18n ??
@@ -67,11 +69,12 @@ export function createAdminShell<TIcon = unknown>(options: AdminShellOptions<TIc
   const preferences = new PreferencesStore({
     storage: local,
     storageKey: `${prefix}.preferences`,
-    defaults: applyPatch(defaultPreferences, options.defaults),
+    defaults: applyPatch(applyPatch(defaultPreferences, { widget: { order: widgetCatalog.order } }), options.defaults),
     constraints: deriveConstraints(
       BUILTIN_PREFERENCE_ITEMS,
       themes.map(theme => theme.name)
     ),
+    pinnedWidgets: widgetCatalog.pinned,
     extensions,
     ...(options.migrateLegacy ? { migrateLegacy: options.migrateLegacy } : {}),
     ...(win ? { host: hostListeners(win) } : {})
@@ -176,6 +179,7 @@ export function createAdminShell<TIcon = unknown>(options: AdminShellOptions<TIc
     isMobile: viewport.store,
     breadcrumb,
     widgets,
+    widgetCatalog,
     drawer,
     watermark,
     timezone,
@@ -200,6 +204,16 @@ export function createAdminShell<TIcon = unknown>(options: AdminShellOptions<TIc
     lock,
     fullscreen,
     t,
+    widgetInfo: key => {
+      const definition = widgetCatalog.custom.get(key);
+      return {
+        label:
+          isBuiltinWidget(key) ? t(`widget.${key}`)
+          : definition?.labelKey ? t(definition.labelKey)
+          : (definition?.label ?? key),
+        pinned: widgetCatalog.pinned.includes(key)
+      };
+    },
     syncRoute: url => {
       currentUrl.set(url);
       const title = menuTitleOf(menu.value, url);

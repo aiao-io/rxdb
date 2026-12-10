@@ -1289,7 +1289,7 @@ test(
 );
 
 test(
-  '升级前写下的订阅与标记通知已读（AC#4）：服务端身份插入的旧行在默认视图、按操作者筛选、读取函数（含点名要这两种动作）与投影里都没有，热表里确实有（用来证明插入成功）',
+  '升级前写下的订阅与标记通知已读（AC#4）：服务端身份插入的旧行在默认视图、按操作者筛选、读取函数（含点名要这两种动作）、投影与热表直读里都没有（插入成功由夹具回报的行数证明）',
   { tag: [bilingual.tag, '@local-fixture'] },
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
@@ -1300,14 +1300,19 @@ test(
       legacyEvent('read_notice', viewer.id, { type: 'read_notice', id: randomUUID() }, 1),
       legacyEvent('subscribe', admin.id, { type: 'subscribe', prId: randomUUID(), subscribed: false }, 2)
     ];
-    await insertLegacyEvents(page.request, space, stale);
+    // 夹具以服务端身份写进热表，回报写入的行数：行确实在热表里（登录成员直接读不到它们，不能靠读热表证明插入成功）
+    expect(await insertLegacyEvents(page.request, space, stale)).toBe(stale.length);
     const ids = stale.map(item => item.id);
     await login(page, admin);
     await enterWorkbench(page);
-    // 热表里确实有这三行（升级前的存量，热表的行级策略仍放行，见故事「步骤三的威胁分析」第 5 条）
+    // 热表直读同口径：热表的行级策略 admin_audit_read 同样排除订阅与标记通知已读（迁移 202612100259，故事「步骤三的威胁分析」第 5 条），
+    // 管理员以有效会话直接读热表也读不到这三行；热表里其余的行照常读得到（不是整张表都读不到）
     const hot = await rest(page, fixture, `admin_audit?${scope(space)}&id=in.(${ids.join(',')})&select=id,action`);
     expect(hot.status).toBe(200);
-    expect((hot.body as { id: string }[]).map(row => row.id).sort()).toEqual([...ids].sort());
+    expect(hot.body).toEqual([]);
+    const others = await rest(page, fixture, `admin_audit?${scope(space)}&select=id,action&limit=1`);
+    expect(others.status).toBe(200);
+    expect((others.body as unknown[]).length).toBeGreaterThan(0);
     // 默认视图：没有这两类，其余条目与投影一致
     await openAudit(page);
     await expect(entryOf(page, 'subscribe')).toHaveCount(0);

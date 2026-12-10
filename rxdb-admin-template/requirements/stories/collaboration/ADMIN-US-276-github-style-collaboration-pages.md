@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-008
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-10
 tags: [admin, my-changes, history, audit, branches, github-desktop, collaboration]
 dependsOn: [ADMIN-US-231, ADMIN-US-253, ADMIN-US-254, ADMIN-US-258, ADMIN-US-259]
 capabilities: []
@@ -73,7 +73,7 @@ capabilities: []
 ## 技术笔记
 
 - 「我的修改」页：`client/my-changes.ts`（两栏骨架、修改页签、推送框、建议的下一步），历史页签 `client/my-changes-history.ts`（版本列表、版本详情、对比与恢复，取代 `history-view.ts` 的整页；`history-view.ts` 只留变更请求页等处共用的 `versionRow()` 与地址 `historyPath()`，地址改为历史页签）。版本详情里改动的记录与字段差异沿用 `branch-changes.ts` 的 `commitChangesRecords()`。
-- 地址：`client/space-directory.ts` 的 `history` 段去掉菜单项，`spaceRouteOf()` 按查询把旧地址换成历史页签（`movedHistoryPath()`），三端的路由桥 `SpaceRouteBridge` 据此替换；`view=changes`（Angular 宿主提供的分支改动页）不换。外壳让「我的修改」占满内容区高度（`mount.ts` 的 `fillHeight()`）。
+- 地址：`client/space-directory.ts` 的 `history` 段去掉菜单项，`spaceRouteOf()` 按查询把旧地址换成历史页签（`movedHistoryPath()`），三端的路由桥 `SpaceRouteBridge` 据此替换；带 `view=changes` 的也换（Angular 宿主独有的分支改动页 2026-12-10 下线，见 D-32 第 2 项）。外壳让「我的修改」占满内容区高度（`mount.ts` 的 `fillHeight()`）。
 - 审计页：`client/audit-view.ts`，动作徽章的图标与色调在 `client/audit-text.ts`（`auditBadges`，键与文案登记表相同）。
 - 分支页：`client/branches-view.ts`（页签、搜索、表格与图标按钮），单元格在 `client/branch-cells.ts`。
 

@@ -1,9 +1,9 @@
 BEGIN;
 -- 审计日志的服务端筛选（ADMIN-US-259 步骤二）：审计页按类别（客户端展开成动作名清单）与操作者筛选，筛选在服务端执行，分页不漏不重、
 -- 每页读的行数有界；订阅与标记通知已读没有追责价值，自 ADMIN-US-259 步骤一起不再写审计，升级前写下的这两类存量行在读取函数与只读投影里
--- 都不出现。热表 public.admin_audit 的行级策略（202611160001_collaboration.sql 的 admin_audit_read）这里没有改：登录成员直接读热表
--- 仍读得到热表里的这些存量行。那条策略在 202611160001 里先删后建，每次部署都重跑：在这里改的话，倒序重跑全部迁移时会被改回，
--- 要改须在 202611160001 里一起改（ADMIN-US-259 技术笔记「步骤三的实现取舍」）。
+-- 都不出现。热表 public.admin_audit 的行级策略（admin_audit_read）这里没有改：这一版里登录成员直接读热表仍读得到热表里的这些存量行。
+-- 那条策略原在 202611160001 里先删后建，每次部署都重跑：在这里改的话，倒序重跑全部迁移时会被改回；后来的 202612100259_audit_hot_read_policy.sql
+-- 把它的创建语句移走并改成同样排除这两类存量行（ADMIN-US-259 技术笔记「步骤三的实现取舍」）。
 --   1. 两张表（热表 public.admin_audit 与归档表 admin_private.audit_archive）各加四个索引：按动作 (team_id, app_id, action, seq)、
 --      按操作者 (team_id, app_id, actor_id, seq)、按操作者加动作 (team_id, app_id, actor_id, action, seq)，以及不带筛选时沿用的
 --      (team_id, app_id, seq)。按操作者与不带筛选的两个是部分索引 WHERE action NOT IN ('subscribe', 'read_notice')：存量的订阅与已读

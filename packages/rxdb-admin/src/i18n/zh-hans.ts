@@ -159,6 +159,7 @@ export const adminZhHansMessages = {
   'prefs.widgets.show': '显示',
   'prefs.widgets.hide': '隐藏',
   'prefs.widgets.pinned': '设置入口不可隐藏',
+  'prefs.widgets.pinnedItem': '此项不可隐藏',
   // 主题名
   'theme.light': '浅色',
   'theme.dark': '深色',

@@ -179,9 +179,10 @@ export class ListViewSettingsController {
       height: `${FIELD_ROW_HEIGHT}px`,
       pointerEvents: 'none',
       boxSizing: 'border-box',
-      border: '1px dashed var(--color-primary, Highlight)',
-      borderRadius: '4px',
-      background: 'color-mix(in srgb, var(--color-primary, Highlight) 12%, var(--color-base-100, Canvas))'
+      // 与页签栏、偏好里顶栏部件列表的拖放占位同一个样式（rxdb-admin 的 admin.css：`data-reorder-placeholder`）
+      border: '1px dashed color-mix(in oklab, var(--color-primary, Highlight) 70%, transparent)',
+      borderRadius: 'var(--radius-field, 0.5rem)',
+      background: 'color-mix(in oklab, var(--color-primary, Highlight) 12%, var(--color-base-100, Canvas))'
     });
     list.style.position = 'relative';
     list.append(element, row);

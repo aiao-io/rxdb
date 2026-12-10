@@ -336,9 +336,6 @@ export const collaborationEnglish: Record<string, string> = {
   '{v0}。{v1}': '{v0}. {v1}',
   '本机数据（未同步）': 'Local data (not synced)',
   新增后删除: 'Added then deleted',
-  '推送到分支「{v0}」': 'Push to branch “{v0}”',
-  '推送后工作台有查看权的成员都能看到这个版本；主干不变':
-    'After pushing, members who can view the workbench see this version; main does not change',
   '共 {v0} 条记录': '{v0} records in total',
   显示更多: 'Show more',
   推送后云端不留这条记录: 'The cloud keeps no copy of this record after pushing',
@@ -353,8 +350,6 @@ export const collaborationEnglish: Record<string, string> = {
   '推送没有完成：这条分支在另一台设备上已有新版本。修改都在此设备，可以在分支信息里「另存为新分支…」':
     'The push did not finish: this branch has a newer version from another device. The changes are on this device; you can use “Save as new branch…” in the branch details',
   '已推送 {v0} 项到分支「{v1}」，主干未变。{v2}': 'Pushed {v0} items to branch “{v1}”; main is unchanged. {v2}',
-  '上次的推送已超过自动重试期限，请先核对云端版本；确认推送即按原请求再发一次':
-    'The last push is past its automatic retry window. Check the cloud version first; confirming sends the original request again',
   '有未保存的输入：先在编辑界面里保存或取消，才能推送或切换分支':
     'Unsaved input: save or cancel it in the editor before pushing or switching branches',
   首次进入需要联网: 'The first visit needs a connection',
@@ -900,7 +895,6 @@ export const collaborationEnglish: Record<string, string> = {
   '当前离线：只显示本次已读到的内容': 'Offline: only what was already read in this session is shown',
   '当前离线：显示的是 {v0} 读到的内容；没读过的改动、更早的版本与对比需要联网':
     'Offline: showing what was read at {v0}; changes not read yet, earlier versions and comparisons need a connection',
-  版本列表: 'Version list',
   这条分支还没有已推送的版本: 'This branch has no pushed versions yet',
   '改了 {v0} 条记录': 'Changed {v0} records',
   尚未拉取到此设备: 'Not pulled to this device yet',
@@ -1741,7 +1735,7 @@ export const collaborationEnglish: Record<string, string> = {
   '分支「{v0}」的变更请求「{v1}」的退回修改': 'the send-back on change request “{v1}” of branch “{v0}”',
   '分支「{v0}」的变更请求「{v1}」的必须处理的讨论':
     'the required discussions on change request “{v1}” of branch “{v0}”',
-  // 审核中再推送（ADMIN-US-262 AC#5）：变更请求页写明本机还有几项未推送，推送确认条写明会更新审核中的变更请求
+  // 审核中再推送（ADMIN-US-262 AC#5）：变更请求页写明本机还有几项未推送，「我的修改」页的推送框写明会更新审核中的变更请求
   '本机还有 {v0} 项未推送，审核的仍是已推送的版本':
     'This device has {v0} unpushed changes; the review still covers the pushed versions',
   '推送会更新审核中的变更请求：合并预览随之重新生成，已有的批准要重新给出':
@@ -2183,19 +2177,6 @@ export const collaborationEnglish: Record<string, string> = {
   这条分支还没有版本: 'This branch has no versions yet',
   '分支「{v0}」，所有者 {v1}': 'Branch “{v0}”, owned by {v1}',
   正在读取这条分支的改动: 'Loading the changes on this branch',
-  实体列表: 'Entities',
-  实体类型: 'Entity type',
-  全部实体: 'All entities',
-  实体详情: 'Entity details',
-  返回实体列表: 'Back to entities',
-  字段改动: 'Changed fields',
-  选择一条记录查看详情: 'Select a record to view its details',
-  返回版本列表: 'Back to versions',
-  正在读取版本: 'Loading versions',
-  读取版本失败: 'Could not load versions',
-  正在读取分支改动: 'Loading branch changes',
-  读取分支改动失败: 'Could not load branch changes',
-  这条分支当前无法查看: 'This branch is unavailable',
   '更新了分支 {v0}，变更请求 {v1} 随之改指到更新后的这条分支':
     'Updated branch {v0}; change request {v1} now points to the updated branch',
   '覆盖了主干的更新 {v0} 处，与更新前不一致 {v1} 处':

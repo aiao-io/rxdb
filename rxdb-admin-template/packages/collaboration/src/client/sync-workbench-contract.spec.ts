@@ -59,10 +59,10 @@ describe('三端绑定的契约断言（ADMIN-US-227 AC#5）', () => {
   it('命令键不是函数、状态键不是容器都判为失败', () => {
     expect(() =>
       assertSyncWorkbenchBinding(
-        { where: 'x', binding: useSyncWorkbench, result: { ...valid(), push: { value: 1 } } },
+        { where: 'x', binding: useSyncWorkbench, result: { ...valid(), pull: { value: 1 } } },
         isBox
       )
-    ).toThrow('命令键 push 不是函数');
+    ).toThrow('命令键 pull 不是函数');
     expect(() =>
       assertSyncWorkbenchBinding({ where: 'x', binding: useSyncWorkbench, result: { ...valid(), round: 3 } }, isBox)
     ).toThrow('状态键 round 不是该端的响应式容器');

@@ -48,7 +48,7 @@ import {
  * 概览默认、各分区照旧全部列出；大屏时页签是左侧竖排菜单且吸顶）、主干一行 `branches-trunk`
  * （`branches-trunk-row`、`branches-trunk-switch`）、名称胶囊里的复制按钮 `branch-row-copy`；变更请求一列的「新建变更请求」
  * `branch-row-new-request`（`data-mode` 取 `submit`、`request-merge`，D-33）。
- * 查看改动：Angular 宿主走分支改动页（地址带 `branch`），React 与 Vue 在分支页上打开只读面板 `branch-changes-panel`（地址不变）。
+ * 查看改动：三端都在分支页上打开只读面板 `branch-changes-panel`（地址不变）。
  */
 
 const page$ = (page: Page) => page.getByTestId('branches-page');
@@ -222,7 +222,7 @@ test(
 test(
   '照 GitHub 的 branches 页（ADMIN-US-276 AC#7）：页头左边是标题、右边是「新建分支」；页签依次是概览、我的、团队分支、已归档、全部，概览依次是主干、我的分支、团队分支、已归档四个框；宽屏的表头写明更新、落后与领先、变更请求，行内操作是带名称的图标按钮；切页签只留对应的分区，搜索只留名称匹配的行；我的已推送分支点「查看改动」打开只读面板、地址不变',
   bilingual,
-  async ({ page, browser, baseURL }, testInfo) => {
+  async ({ page, browser, baseURL }) => {
     test.setTimeout(240_000);
     await page.setViewportSize({ width: 1280, height: 900 });
     const fixture = await roleFixture(page.request, 0, 'none');
@@ -296,18 +296,15 @@ test(
     await expect(page.getByTestId('branches-team').getByTestId('branch-row')).toHaveCount(0);
     await search.fill('');
     await expect(mine(page)).toHaveCount(2);
-    // 我的已推送分支点「查看改动」：React 与 Vue 在分支页上打开只读面板（地址不变）；Angular 宿主走分支改动页
+    // 我的已推送分支点「查看改动」：在分支页上打开只读面板（地址不变）
     const bId = await idOf(page, 'B');
     await actionOf(rowOf(page, 'B'), 'changes').click();
-    if (testInfo.project.name.startsWith('angular')) await expect(page).toHaveURL(/\/history\?branch=/);
-    else {
-      const panel = page.getByTestId('branch-changes-panel');
-      await expect(panel).toHaveAttribute('data-branch-id', bId);
-      await expect(page).toHaveURL(/\/branches$/);
-      await expect(panel.locator('input, textarea, select')).toHaveCount(0);
-      await panel.locator('[data-action="close"]').click();
-      await expect(panel).toHaveCount(0);
-    }
+    const panel = page.getByTestId('branch-changes-panel');
+    await expect(panel).toHaveAttribute('data-branch-id', bId);
+    await expect(page).toHaveURL(/\/branches$/);
+    await expect(panel.locator('input, textarea, select')).toHaveCount(0);
+    await panel.locator('[data-action="close"]').click();
+    await expect(panel).toHaveCount(0);
     await peer.context.close();
   }
 );
@@ -342,7 +339,7 @@ test(
 test(
   '已合并的 C、升级前就已合并的 D 与被接替的 E 都在「已归档」：C、D 写「已合并」，E 写「已被接替」，只能查看改动，分支菜单不再列出（AC#3）',
   bilingual,
-  async ({ page }, testInfo) => {
+  async ({ page }) => {
     test.setTimeout(180_000);
     const fixture = await roleFixture(page.request, 0, 'none');
     const account = fixture.accounts.merger;
@@ -383,17 +380,14 @@ test(
         await expect(actionOf(row, action)).toHaveCount(0);
       await expect(actionOf(row, 'changes')).toBeVisible();
     }
-    // 查看改动：Angular 宿主走分支改动页；React 与 Vue 在分支页上打开只读面板（同团队分支的同一个面板，地址不变）
+    // 查看改动：在分支页上打开只读面板（同团队分支的同一个面板，地址不变）
     const cId = await idOf(page, 'C');
     await actionOf(rowOf(page, 'C'), 'changes').click();
-    if (testInfo.project.name.startsWith('angular')) await expect(page).toHaveURL(/\/history\?branch=/);
-    else {
-      const panel = page.getByTestId('branch-changes-panel');
-      await expect(panel).toHaveAttribute('data-branch-id', cId);
-      await expect(page).toHaveURL(/\/branches$/);
-      await panel.locator('[data-action="close"]').click();
-      await expect(panel).toHaveCount(0);
-    }
+    const panel = page.getByTestId('branch-changes-panel');
+    await expect(panel).toHaveAttribute('data-branch-id', cId);
+    await expect(page).toHaveURL(/\/branches$/);
+    await panel.locator('[data-action="close"]').click();
+    await expect(panel).toHaveCount(0);
     await branchChip(page).click();
     const menuText = await page.getByTestId('branch-menu').textContent();
     for (const name of ['C · ', 'D · ']) expect(menuText).not.toContain(name);

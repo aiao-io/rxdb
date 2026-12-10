@@ -23,6 +23,9 @@ import { AssetCategoryCreate } from './asset-category-create';
 const renderAssetCategoryAction = ({ field, select }: RelationFieldActionContext) =>
   field.field === 'categoryId' ? <AssetCategoryCreate select={select} /> : null;
 
+/** 位置信号的订阅：模块级固定引用，`useSyncExternalStore` 才不会在每次渲染之后退订再重订。 */
+const subscribeShellLocation = (listener: () => void): (() => void) => shellLocation.subscribe(listener);
+
 /** 不带条件的计数：因筛选而没有结果时不算空。 */
 const ALL_RECORDS = { where: { combinator: 'and' as const, rules: [] } };
 
@@ -63,7 +66,7 @@ export default function EntityListPage() {
   const { namespace = '', name = '' } = useParams();
   const found = findWorkbenchEntity(rxdb.config.entities, namespace, name);
   // 未保存状态报给协作界面，只读说明按工作台的授权快照
-  const here = useSyncExternalStore(shellLocation.subscribe.bind(shellLocation), () => shellLocation.value);
+  const here = useSyncExternalStore(subscribeShellLocation, () => shellLocation.value);
   const [dirty, setDirty] = useState(false);
   const initialFilter = new URLSearchParams(location.search).get(recordFilterParam) ?? undefined;
   // 同一个查询串读出同一份清单：交给列表的固定条件不随重绘变化

@@ -33,3 +33,27 @@ export async function publishedPorts(query = queryDocker) {
     .flatMap(line => Object.values(JSON.parse(line) ?? {}));
   return new Set(bindings.flatMap(binding => binding ?? []).map(({ HostPort }) => Number(HostPort)));
 }
+
+/**
+ * 本栈已有容器（含已停止的）所属的 compose 服务名。由 compose profile 门控的服务（meta、studio）没带 `--studio` 起栈时没有容器，
+ * 核对容器环境的脚本据此决定要不要检查它们。
+ * @param {(args: string[]) => Promise<string>} [query]
+ * @returns {Promise<Set<string>>}
+ */
+export async function composeServices(query = queryDocker) {
+  const output = await query([
+    'container',
+    'ls',
+    '--all',
+    '--filter',
+    `label=com.docker.compose.project=${composeProject}`,
+    '--format',
+    '{{.Label "com.docker.compose.service"}}'
+  ]);
+  return new Set(
+    output
+      .split('\n')
+      .map(line => line.trim())
+      .filter(Boolean)
+  );
+}

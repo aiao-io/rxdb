@@ -152,7 +152,7 @@ test(
 test(
   '查看改动面板：只读成员对同事的已推送分支点「查看改动」，面板按记录与字段列出改前与改后共 3 条记录（改两个字段、新增一条、删除一条），列出它 2 个版本的说明、作者与时间，只有关闭、没有编辑、切换、推送与移交入口（AC#1，按 D-30 只在 React 上验收）',
   bilingual,
-  async ({ page, browser, baseURL }, testInfo) => {
+  async ({ page, browser, baseURL }) => {
     test.setTimeout(240_000);
     // 无需审核的工作台：种子分类经一键合并进主干
     const fixture = await roleFixture(page.request, 0, 'none');
@@ -226,51 +226,6 @@ test(
     await actionOf(row, 'changes').click();
     const panel = page.getByTestId('branch-changes-panel');
     await expect(panel).toHaveAttribute('data-branch-id', taskId);
-    if (testInfo.project.name.startsWith('angular')) {
-      const versions = panel.getByTestId('branch-changes-version');
-      const records = panel.getByTestId('branch-record-row');
-      const snapshot = panel.getByTestId('branch-record-snapshot');
-      const detail = panel.getByTestId('branch-record-detail');
-      await expect(versions).toHaveCount(2);
-      await expect(versions.first()).toHaveAttribute('data-version-id', second.commitId);
-      await expect(versions.first()).toHaveAttribute('aria-current', 'true');
-      await expect(records).toHaveCount(2, { timeout: 30_000 });
-      await records.filter({ hasText: seed.dropped }).click();
-      await expect(snapshot).toContainText(seed.dropped);
-      await expect(snapshot.getByRole('textbox')).toHaveCount(0);
-      await records.filter({ hasText: `新增的分类-${suffix}` }).click();
-      await expect(snapshot).toContainText(`新增的分类-${suffix}`);
-      const filter = panel.getByTestId('branch-record-filter');
-      await expect(filter.locator('option')).toHaveCount(2);
-      await filter.selectOption('AssetCategory');
-      await expect(records).toHaveCount(2);
-
-      await versions.nth(1).click();
-      await expect(page).toHaveURL(new RegExp(`version=${first.commitId}`));
-      await expect(records).toHaveCount(1);
-      await expect(panel.getByTestId('branch-record-diff')).toContainText('新说明');
-      await expect(snapshot).toContainText('新说明');
-      await page.reload();
-      await expect(snapshot).toContainText('新说明', { timeout: 30_000 });
-      await expect(versions.nth(1)).toHaveAttribute('aria-current', 'true');
-      await expect(panel.locator('nav')).toHaveCount(0);
-      await expect(panel.getByRole('link', { name: t('版本历史'), exact: true })).toHaveCount(0);
-      await expect(panel.locator('[data-action]')).toHaveCount(0);
-
-      await page.setViewportSize({ width: 2048, height: 900 });
-      await expect.poll(() => panel.evaluate(node => node.clientWidth)).toBeGreaterThan(1536);
-      await page.setViewportSize({ width: 390, height: 844 });
-      await panel.getByRole('button', { name: t('返回版本列表') }).click();
-      await expect(versions.first()).toBeVisible();
-      await versions.first().click();
-      await expect(records).toHaveCount(2);
-      await expect(detail).toBeHidden();
-      await records.first().click();
-      await expect(snapshot).toBeVisible();
-      await detail.getByRole('button', { name: t('返回实体列表') }).click();
-      await expect(records.first()).toBeVisible();
-      return;
-    }
     // 地址不变：面板就在分支页上，不经历史页
     await expect(page).toHaveURL(/\/branches$/);
     await expect(panel).toContainText(t('分支「{v0}」，所有者 {v1}', { v0: name, v1: jia.email }));

@@ -4,9 +4,11 @@ import { ShellLocationSignal } from './shell-location.js';
 import {
   mountBranchSlot,
   mountNotificationsSlot,
+  mountPresenceSlot,
   mountStatusSlot,
   mountSyncSlot,
-  type SyncSlotModule
+  type SyncSlotModule,
+  type SyncSlotOptions
 } from './sync-slot.js';
 
 const space = {
@@ -23,7 +25,7 @@ const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 beforeEach(() => vi.stubGlobal('document', new Window().document));
 afterEach(() => vi.unstubAllGlobals());
 
-function setup(mount: typeof mountSyncSlot = mountSyncSlot, extra: Parameters<typeof mountSyncSlot>[1] = {}) {
+function setup(mount: typeof mountSyncSlot = mountSyncSlot, extra: SyncSlotOptions = {}) {
   const signal = new ShellLocationSignal();
   const unmountGroup = vi.fn();
   const unmountChip = vi.fn();
@@ -66,96 +68,40 @@ describe('同步部件的槽位（ADMIN-US-227；ADMIN-US-249 候选阶段 D：�
     expect(load).not.toHaveBeenCalled();
   });
 
-  it('同步组右侧挂在线人数，工作台载入后挂上并一起卸载', async () => {
-    const { signal, load, module, unmountGroup, unmountPresence, controller, host } = setup();
+  it('同步槽位只挂同步组：工作台载入后挂上，位置变化不重复挂，回到本机数据时卸载', async () => {
+    const { signal, load, module, navigate, unmountGroup, host } = setup();
     signal.set(space);
     await flush();
     expect(load).toHaveBeenCalledOnce();
     expect(module.mountSyncGroup).toHaveBeenCalledOnce();
-    expect(module.mountPresence).toHaveBeenCalledOnce();
+    expect(module.mountPresence).not.toHaveBeenCalled();
+    expect(module.mountNotifications).not.toHaveBeenCalled();
     expect(module.mountBranchChip).not.toHaveBeenCalled();
-    const [groupHost] = vi.mocked(module.mountSyncGroup).mock.calls[0]!;
-    const [presenceHost, options] = vi.mocked(module.mountPresence).mock.calls[0]!;
-    expect([...host.firstElementChild!.children]).toEqual([groupHost, presenceHost]);
-    expect(options.controller).toBe(controller);
+    const [groupHost, options] = vi.mocked(module.mountSyncGroup).mock.calls[0]!;
+    expect(host.firstElementChild!.contains(groupHost)).toBe(true);
+    expect(options.navigate).toBe(navigate);
     signal.set({ ...space, role: 'editor' });
     await flush();
     expect(module.mountSyncGroup).toHaveBeenCalledOnce();
     signal.set({ kind: 'local' });
     expect(unmountGroup).toHaveBeenCalledOnce();
-    expect(unmountPresence).toHaveBeenCalledOnce();
     expect(host.children).toHaveLength(0);
   });
 
-  it('偏好关闭「显示在线成员」时不挂在线的挂件；偏好变化随订阅挂卸', async () => {
-    let shown = false;
-    const listeners = new Set<() => void>();
-    const { signal, module, unmountPresence, dispose } = setup(mountSyncSlot, {
-      showPresence: () => shown,
-      subscribePreferences: listener => {
-        listeners.add(listener);
-        return () => void listeners.delete(listener);
-      }
-    });
-    signal.set(space);
+  it('在线成员槽位（ADMIN-US-265 AC#5）：只在工作台里挂上，取内核持有的控制器；回到本机数据时卸载', async () => {
+    const presence = setup(mountPresenceSlot);
     await flush();
-    expect(module.mountPresence).not.toHaveBeenCalled();
-    shown = true;
-    for (const listener of [...listeners]) listener();
-    expect(module.mountPresence).toHaveBeenCalledOnce();
-    shown = false;
-    for (const listener of [...listeners]) listener();
-    expect(unmountPresence).toHaveBeenCalledOnce();
-    shown = true;
-    for (const listener of [...listeners]) listener();
-    expect(module.mountPresence).toHaveBeenCalledTimes(2);
-    dispose();
-  });
-
-  it('偏好关闭「显示同步按钮」时不挂同步组、在线人数不受影响；偏好变化随订阅挂卸', async () => {
-    let shown = false;
-    const listeners = new Set<() => void>();
-    const { signal, module, unmountGroup, dispose } = setup(mountSyncSlot, {
-      showSync: () => shown,
-      subscribePreferences: listener => {
-        listeners.add(listener);
-        return () => void listeners.delete(listener);
-      }
-    });
-    signal.set(space);
+    expect(presence.load).not.toHaveBeenCalled();
+    presence.signal.set(space);
     await flush();
-    expect(module.mountSyncGroup).not.toHaveBeenCalled();
-    expect(module.mountPresence).toHaveBeenCalledOnce();
-    shown = true;
-    for (const listener of [...listeners]) listener();
-    expect(module.mountSyncGroup).toHaveBeenCalledOnce();
-    shown = false;
-    for (const listener of [...listeners]) listener();
-    expect(unmountGroup).toHaveBeenCalledOnce();
-    expect(module.mountPresence).toHaveBeenCalledOnce();
-    dispose();
-  });
-
-  it('偏好关闭「显示通知铃铛」时不挂铃铛；偏好变化随订阅挂卸', async () => {
-    let shown = false;
-    const listeners = new Set<() => void>();
-    const { signal, module, unmountBell, dispose } = setup(mountNotificationsSlot, {
-      showBell: () => shown,
-      subscribePreferences: listener => {
-        listeners.add(listener);
-        return () => void listeners.delete(listener);
-      }
-    });
-    signal.set(space);
-    await flush();
-    expect(module.mountNotifications).not.toHaveBeenCalled();
-    shown = true;
-    for (const listener of [...listeners]) listener();
-    expect(module.mountNotifications).toHaveBeenCalledOnce();
-    shown = false;
-    for (const listener of [...listeners]) listener();
-    expect(unmountBell).toHaveBeenCalledOnce();
-    dispose();
+    expect(presence.module.mountPresence).toHaveBeenCalledOnce();
+    expect(presence.module.mountSyncGroup).not.toHaveBeenCalled();
+    const [presenceHost, options] = vi.mocked(presence.module.mountPresence).mock.calls[0]!;
+    expect(presence.host.firstElementChild!.contains(presenceHost)).toBe(true);
+    expect(options.controller).toBe(presence.controller);
+    presence.signal.set({ kind: 'local' });
+    expect(presence.unmountPresence).toHaveBeenCalledOnce();
+    expect(presence.host.children).toHaveLength(0);
   });
 
   it('状态栏左侧槽位挂分支芯片，右侧槽位挂状态标识与上次检查时间；同样只在工作台里', async () => {
@@ -174,19 +120,22 @@ describe('同步部件的槽位（ADMIN-US-227；ADMIN-US-249 候选阶段 D：�
     expect(status.unmountStatus).toHaveBeenCalledOnce();
   });
 
-  it('工作台页脚的连接点随副本开关变色，离开工作台后移除', async () => {
-    const { signal, host, module, dispose } = setup(mountBranchSlot);
+  it('状态栏右侧的连接点排在状态标识之前、并排在同一个扩展位里，随副本开关变色，离开工作台后移除（2026-12-10 拍板：连接点从左侧移来）', async () => {
+    const { signal, host, module, dispose } = setup(mountStatusSlot);
     const dot = () => host.querySelector<HTMLElement>('[data-testid="database-connection-status"]');
     expect(dot()).toBeNull();
     signal.set({ ...space, loading: true, databaseConnected: false });
     expect(dot()?.classList.contains('status-error')).toBe(true);
     expect(dot()?.title).toBe('数据库未连接');
-    expect(module.mountBranchChip).not.toHaveBeenCalled();
+    expect(module.mountSyncStatus).not.toHaveBeenCalled();
     signal.set(space);
     await flush();
     expect(dot()?.classList.contains('status-success')).toBe(true);
     expect(dot()?.title).toBe('数据库已连接');
     expect(dot()?.getAttribute('aria-label')).toBe('数据库已连接');
+    const [first, second] = [...host.children];
+    expect(first).toBe(dot());
+    expect(second?.contains(vi.mocked(module.mountSyncStatus).mock.calls[0]![0])).toBe(true);
     signal.set({ ...space, databaseConnected: false });
     expect(dot()?.title).toBe('数据库未连接');
     signal.set({ kind: 'local' });
@@ -194,6 +143,17 @@ describe('同步部件的槽位（ADMIN-US-227；ADMIN-US-249 候选阶段 D：�
     signal.set(space);
     dispose();
     expect(host.childElementCount).toBe(0);
+  });
+
+  it('状态栏左侧的分支槽位只挂分支芯片，不再带连接点', async () => {
+    const { signal, host, module } = setup(mountBranchSlot);
+    const dot = () => host.querySelector('[data-testid="database-connection-status"]');
+    signal.set({ ...space, loading: true, databaseConnected: false });
+    expect(dot()).toBeNull();
+    signal.set(space);
+    await flush();
+    expect(module.mountBranchChip).toHaveBeenCalledOnce();
+    expect(dot()).toBeNull();
   });
 
   it('首次载入期间（载入中）不挂；导入回来时位置已变就不挂', async () => {

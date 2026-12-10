@@ -4,10 +4,14 @@
  *
  * @remarks
  * 外壳槽位（D-26）：
- * - {@link mountSyncSlot}：顶栏 `headerEnd`，挂同步组及其右侧的在线人数；
- * - {@link mountBranchSlot}：底部状态栏左侧扩展位，挂数据库连接点与分支芯片（ADMIN-US-249）；
- * - {@link mountStatusSlot}：底部状态栏右侧扩展位，挂状态标识与上次检查时间；
- * - {@link mountNotificationsSlot}：顶栏 `headerEnd`、同步组之后与账号菜单之前，挂通知铃铛（ADMIN-US-265）。
+ * - {@link mountSyncSlot}：顶栏的同步部件（`sync`），挂同步组（检查更新、拉取、推送）；
+ * - {@link mountPresenceSlot}：顶栏的在线成员部件（`presence`），挂叠放的头像与「N 人在线」；
+ * - {@link mountNotificationsSlot}：顶栏的通知部件（`bell`），挂通知铃铛（ADMIN-US-265）；
+ * - {@link mountBranchSlot}：底部状态栏左侧扩展位，挂分支芯片（ADMIN-US-249）；
+ * - {@link mountStatusSlot}：底部状态栏右侧扩展位，挂数据库连接点与状态标识，上次检查时间在状态标识的悬停提示里。
+ *
+ * 顶栏的三个部件在偏好「顶栏部件」列表里与平台部件一起排序、都不可隐藏（2026-12-10 拍板），位置由外壳的部件顺序决定，
+ * 不再有各自的显隐开关。
  */
 import { shellLocation, showsSyncGroup, type ShellLocationSignal } from './shell-location.js';
 import type { MobileSignal } from './sync-group.js';
@@ -35,77 +39,58 @@ export interface SyncSlotOptions {
   readonly signal?: ShellLocationSignal;
   /** 导入主入口；缺省 `import('../index.js')`（单测替身） */
   readonly load?: () => Promise<SyncSlotModule>;
-  /** 外壳偏好「显示在线成员」的取值；不给时始终显示（在线人数挂件随它挂卸） */
-  readonly showPresence?: () => boolean;
-  /** 外壳偏好「显示同步按钮」的取值；不给时始终显示（同步组随它挂卸，2026-12-08 用户拍板：顶栏按钮都能在偏好里配置） */
-  readonly showSync?: () => boolean;
-  /** 外壳偏好「显示通知铃铛」的取值；不给时始终显示（铃铛随它挂卸，同 2026-12-08 拍板） */
-  readonly showBell?: () => boolean;
-  /** 订阅偏好变化（在线人数、同步组与铃铛随偏好挂卸） */
-  readonly subscribePreferences?: (listener: () => void) => () => void;
+}
+
+/**
+ * 顶栏同步部件的选项：推送态的按钮与联网提示里的「推送」经导航去「我的修改」页（清单、说明与推送按钮都在那一页），拉取结果的「查看本次
+ * 更新」也经它，所以导航必给。
+ */
+export interface SyncHeaderSlotOptions extends SyncSlotOptions {
+  readonly navigate: (path: string) => void;
 }
 
 /** 在导入回来的主入口上挂一个部件，返回它的卸载函数。 */
-type MountPart = (module: SyncSlotModule, host: HTMLElement, options: SyncSlotOptions) => () => void;
+type MountPart<Options extends SyncSlotOptions> = (
+  module: SyncSlotModule,
+  host: HTMLElement,
+  options: Options
+) => () => void;
 
 /**
- * 挂载顶栏的同步组与右侧在线成员。同步组默认显示、在线成员默认显示；外壳给了「显示同步按钮」（`showSync`）、「显示在线成员」
- * （`showPresence`）的偏好取值与订阅（`subscribePreferences`）时各自随它挂卸，互不影响。
+ * 挂载顶栏的同步组（检查更新、拉取、推送）：只在工作台的页面上、首次载入完成之后挂上，本机数据的页面上没有同步组。
  *
- * @param host - 容器元素（外壳顶栏 `headerEnd`，账号菜单之前）
- * @param options - 翻译、语言订阅、移动端判定与导航
+ * @param host - 容器元素（外壳顶栏部件 `sync` 的位置）
+ * @param options - 翻译、语言订阅、移动端判定与导航（必给）
  * @returns 卸载函数
  */
-export function mountSyncSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
-  return lazySlot(
-    host,
-    options,
-    (
-      module,
-      target,
-      { translate, subscribeLanguage, mobile, navigate, showPresence, showSync, subscribePreferences }
-    ) => {
-      const workbench = module.defaultSyncWorkbench();
-      const sync = document.createElement('div');
-      const presence = document.createElement('div');
-      sync.className = presence.className = 'contents';
-      target.append(sync, presence);
-      let disposeSync: (() => void) | undefined;
-      let disposePresence: (() => void) | undefined;
-      // 同步组随偏好「显示同步按钮」、在线人数随偏好「显示在线成员」各自挂卸：偏好变化经订阅即时跟上
-      const render = (): void => {
-        const syncShown = showSync?.() ?? true;
-        if (syncShown !== (disposeSync !== undefined)) {
-          if (syncShown) {
-            disposeSync = module.mountSyncGroup(sync, { workbench, translate, subscribeLanguage, mobile, navigate });
-          } else {
-            disposeSync?.();
-            disposeSync = undefined;
-          }
-        }
-        const shown = showPresence?.() ?? true;
-        if (shown !== (disposePresence !== undefined)) {
-          if (shown) {
-            disposePresence = module.mountPresence(presence, {
-              controller: workbench.controller(),
-              translate,
-              subscribeLanguage,
-              mobile
-            });
-          } else {
-            disposePresence?.();
-            disposePresence = undefined;
-          }
-        }
-      };
-      const unsubscribePreferences = subscribePreferences?.(render);
-      render();
-      return () => {
-        unsubscribePreferences?.();
-        disposePresence?.();
-        disposeSync?.();
-      };
-    }
+export function mountSyncSlot(host: HTMLElement, options: SyncHeaderSlotOptions): () => void {
+  return lazySlot(host, options, (module, target, { translate, subscribeLanguage, mobile, navigate }) =>
+    module.mountSyncGroup(target, {
+      workbench: module.defaultSyncWorkbench(),
+      translate,
+      subscribeLanguage,
+      mobile,
+      navigate
+    })
+  );
+}
+
+/**
+ * 挂载顶栏的在线成员（ADMIN-US-265 AC#5）：叠放的头像与「N 人在线」，展开后列出在线成员与各自的位置。只在工作台的页面上、首次
+ * 载入完成之后挂上。
+ *
+ * @param host - 容器元素（外壳顶栏部件 `presence` 的位置）
+ * @param options - 翻译、语言订阅与移动端判定（移动端只写人数）
+ * @returns 卸载函数
+ */
+export function mountPresenceSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
+  return lazySlot(host, options, (module, target, { translate, subscribeLanguage, mobile }) =>
+    module.mountPresence(target, {
+      controller: module.defaultSyncWorkbench().controller(),
+      translate,
+      subscribeLanguage,
+      mobile
+    })
   );
 }
 
@@ -117,9 +102,24 @@ export function mountSyncSlot(host: HTMLElement, options: SyncSlotOptions = {}):
  * @returns 卸载函数
  */
 export function mountBranchSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
+  return lazySlot(host, options, (module, target, { translate, subscribeLanguage, navigate }) =>
+    module.mountBranchChip(target, { workbench: module.defaultSyncWorkbench(), translate, subscribeLanguage, navigate })
+  );
+}
+
+/**
+ * 挂载底部状态栏右侧的状态槽位：数据库连接点排在状态标识之前，两者并排（2026-12-10 拍板，D-26 修订：连接点从左侧移来，与在线状态
+ * 放在一起）；上次检查时间不再常驻，悬停状态标识时才显示（ADMIN-US-227，随分支芯片同批改挂）。连接点只依赖位置信号，在轻量入口里
+ * 渲染：首次载入期间同步部件还没挂上时它已经在。
+ *
+ * @param host - 容器元素（外壳状态栏右侧扩展位）
+ * @param options - 翻译与语言订阅
+ * @returns 卸载函数
+ */
+export function mountStatusSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
   const signal = options.signal ?? shellLocation;
-  const branch = document.createElement('span');
-  branch.className = 'contents';
+  const status = document.createElement('span');
+  status.className = 'contents';
   const dot = document.createElement('span');
   dot.dataset['testid'] = 'database-connection-status';
   dot.setAttribute('role', 'img');
@@ -130,86 +130,58 @@ export function mountBranchSlot(host: HTMLElement, options: SyncSlotOptions = {}
       return;
     }
     const { databaseConnected } = location;
-    dot.className = databaseConnected ? 'status status-sm status-success' : 'status status-sm status-error';
+    // 右侧扩展位放不下时会收缩：连接点保持原大小，不被压扁
+    dot.className =
+      databaseConnected ? 'status status-sm status-success shrink-0' : 'status status-sm status-error shrink-0';
     const label = databaseConnected ? '数据库已连接' : '数据库未连接';
     dot.title = options.translate?.(`collaboration.${label}`, {}) ?? label;
     dot.setAttribute('aria-label', dot.title);
-    if (!host.contains(dot)) host.replaceChildren(dot, branch);
+    if (!host.contains(dot)) host.replaceChildren(dot, status);
   };
   const unsubscribe = signal.subscribe(render);
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
-  const disposeBranch = lazySlot(branch, options, (module, target, { translate, subscribeLanguage, navigate }) =>
-    module.mountBranchChip(target, { workbench: module.defaultSyncWorkbench(), translate, subscribeLanguage, navigate })
+  const disposeStatus = lazySlot(status, options, (module, target, { translate, subscribeLanguage }) =>
+    module.mountSyncStatus(target, { workbench: module.defaultSyncWorkbench(), translate, subscribeLanguage })
   );
   render();
   return () => {
     unsubscribe();
     unsubscribeLanguage?.();
-    disposeBranch();
+    disposeStatus();
     host.replaceChildren();
   };
 }
 
 /**
- * 挂载底部状态栏右侧的状态槽位：状态标识与上次检查时间（ADMIN-US-227，随分支芯片同批改挂）。
+ * 挂载顶栏的通知铃铛槽位（ADMIN-US-265）：只在工作台的页面上、首次载入完成之后挂上，本机数据的页面上没有铃铛。
  *
- * @param host - 容器元素（外壳状态栏右侧扩展位）
- * @param options - 翻译与语言订阅
- * @returns 卸载函数
- */
-export function mountStatusSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
-  return lazySlot(host, options, (module, target, { translate, subscribeLanguage }) =>
-    module.mountSyncStatus(target, { workbench: module.defaultSyncWorkbench(), translate, subscribeLanguage })
-  );
-}
-
-/**
- * 挂载顶栏的通知铃铛槽位（ADMIN-US-265）：只在工作台的页面上、首次载入完成之后挂上，本机数据的页面上没有铃铛。外壳给了「显示通知
- * 铃铛」的偏好取值（`showBell`）与订阅时，关闭时不挂、偏好变化经订阅即时跟上。
- *
- * @param host - 容器元素（外壳顶栏 `headerEnd`，同步组之后、账号菜单之前）
+ * @param host - 容器元素（外壳顶栏部件 `bell` 的位置）
  * @param options - 翻译、语言订阅与导航（点开通知到达去向）
  * @returns 卸载函数
  */
 export function mountNotificationsSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
-  return lazySlot(
-    host,
-    options,
-    (module, target, { translate, subscribeLanguage, navigate, showBell, subscribePreferences }) => {
-      const workbench = module.defaultSyncWorkbench();
-      let disposeBell: (() => void) | undefined;
-      const render = (): void => {
-        const shown = showBell?.() ?? true;
-        if (shown === (disposeBell !== undefined)) return;
-        if (shown) {
-          disposeBell = module.mountNotifications(target, {
-            workbench: {
-              controller: () => workbench.controller(),
-              subscribe: listener => workbench.subscribe(listener)
-            },
-            translate,
-            subscribeLanguage,
-            navigate
-          });
-        } else {
-          disposeBell?.();
-          disposeBell = undefined;
-        }
-      };
-      const unsubscribePreferences = subscribePreferences?.(render);
-      render();
-      return () => {
-        unsubscribePreferences?.();
-        disposeBell?.();
-      };
-    }
-  );
+  return lazySlot(host, options, (module, target, { translate, subscribeLanguage, navigate }) => {
+    const workbench = module.defaultSyncWorkbench();
+    return module.mountNotifications(target, {
+      workbench: {
+        controller: () => workbench.controller(),
+        subscribe: listener => workbench.subscribe(listener)
+      },
+      translate,
+      subscribeLanguage,
+      navigate
+    });
+  });
 }
 
 /**
  * 按位置信号懒挂一个部件：在工作台且首次载入已完成时导入主入口并挂上，变回本机数据或载入中时卸载；导入回来时位置已变就不挂。
  */
-function lazySlot(host: HTMLElement, options: SyncSlotOptions, mountPart: MountPart): () => void {
+function lazySlot<Options extends SyncSlotOptions>(
+  host: HTMLElement,
+  options: Options,
+  mountPart: MountPart<Options>
+): () => void {
   const signal = options.signal ?? shellLocation;
   const load = options.load ?? (() => import('../index.js'));
   let unmount: (() => void) | undefined;

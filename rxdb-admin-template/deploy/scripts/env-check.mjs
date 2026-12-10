@@ -6,14 +6,17 @@
  *    可以出现变量名，但不能把任何密钥打进产物）；
  * 2. 产品根里会被提交的文件（已跟踪的加上未忽略的新文件）：值规则 + 密钥原值；
  * 3. 部署环境：逐个容器读环境变量（docker inspect），确认服务端密钥只出现在需要它的服务端容器里、函数容器的连接串与密钥都来自
- *    `.env.local`，静态站点容器没有任何密钥；三端经 `/collaboration-api/config` 下发的只有公开地址与 anon key；
+ *    `.env.local`，静态站点容器没有任何密钥（以 `--studio` 起栈时 meta、studio 容器同样核对，没带时它们不存在、跳过；
+ *    容器矩阵见 `lib/container-secrets.mjs`）；三端经 `/collaboration-api/config` 下发的只有公开地址与 anon key；
  * 4. `.env.local` 权限为 600、被 git 忽略且未被跟踪。
  * 报告只写变量名、文件与规则，不写任何密钥的值。结果写到 `.state/acceptance/env-check-<时刻>.json`。
  */
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { scanArtifacts, scanFiles } from '../../scripts/check-secrets.mjs';
-import { loadEnv, secretNames } from './lib/env.mjs';
+import { auditContainerSecrets, containersToCheck, secretValues } from './lib/container-secrets.mjs';
+import { composeServices } from './lib/docker.mjs';
+import { loadEnv } from './lib/env.mjs';
 import {
   composeProject,
   envFile,
@@ -27,34 +30,6 @@ import {
 import { request, run } from './lib/process.mjs';
 import { linkedRelease } from './lib/releases.mjs';
 
-/** 公开值：anon key 本来就下发给浏览器，不算密钥。 */
-const publicNames = ['ANON_KEY'];
-/** 各容器应当拿到的密钥（变量名 → 取值来源）；其余容器一个都不该有。 */
-const expected = {
-  // 函数：专用角色口令（ADMIN_DATABASE_URL），以及托管平台照例注入、函数从不读取的 service role key 与 postgres 连接串
-  functions: ['ADMIN_SERVICE_PASSWORD', 'SERVICE_ROLE_KEY', 'POSTGRES_PASSWORD'],
-  db: ['POSTGRES_PASSWORD', 'JWT_SECRET', 'JWT_SECRET#jwk'],
-  auth: ['POSTGRES_PASSWORD', 'JWT_SECRET', 'JWT_SECRET#jwk', 'JWT_KEYS', 'JWT_KEYS#d'],
-  rest: ['POSTGRES_PASSWORD', 'JWT_JWKS', 'JWT_SECRET#jwk'],
-  realtime: ['POSTGRES_PASSWORD', 'JWT_SECRET', 'JWT_SECRET#jwk', 'JWT_JWKS', 'REALTIME_DB_ENC_KEY', 'SECRET_KEY_BASE'],
-  pooler: [],
-  kong: [],
-  web: [],
-  mail: [],
-  collector: []
-};
-
-/**
- * 密钥的原值，另加两种派生形态：ES256 私钥分量（`JWT_KEYS#d`，只该在 Auth 里）与 JWK 编码的 HS256 共享密钥
- * （`JWT_SECRET#jwk`，Auth、PostgREST、Realtime 校验 API key 用），逐字节搜索用。
- */
-function secretValues(env) {
-  const values = new Map();
-  for (const name of secretNames.filter(name => !publicNames.includes(name))) values.set(name, env[name]);
-  values.set('JWT_KEYS#d', JSON.parse(env.JWT_KEYS).find(key => key.d).d);
-  values.set('JWT_SECRET#jwk', Buffer.from(env.JWT_SECRET, 'utf8').toString('base64url'));
-  return values;
-}
 async function filesUnder(root) {
   const entries = await readdir(root, { withFileTypes: true, recursive: true });
   return entries.filter(entry => entry.isFile()).map(entry => path.join(entry.parentPath, entry.name));
@@ -119,14 +94,11 @@ async function main() {
     problems.push(`仓库文件 ${relative(hit.file)} 含 ${hit.name} 的值`);
 
   const containers = {};
-  for (const [service, allowed] of Object.entries(expected)) {
+  for (const [service, allowed] of containersToCheck(await composeServices())) {
     const variables = await containerEnv(service);
-    const present = [...values]
-      .filter(([, value]) => Object.values(variables).some(item => item.includes(value)))
-      .map(([name]) => name);
-    const unexpected = present.filter(name => !allowed.includes(name));
+    const { present, unexpected } = auditContainerSecrets(variables, values, allowed);
     for (const name of unexpected) problems.push(`容器 ${service} 的环境里有不该有的 ${name}`);
-    containers[service] = { variables: Object.keys(variables).sort(), secrets: present.sort() };
+    containers[service] = { variables: Object.keys(variables).sort(), secrets: present };
   }
   const fn = await containerEnv('functions');
   const derived = {

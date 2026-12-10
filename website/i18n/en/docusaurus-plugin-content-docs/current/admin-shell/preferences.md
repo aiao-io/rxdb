@@ -102,6 +102,22 @@ shell.preferences.setPath('extension.searchPageSize', 10);
 
 Binding layers subscribe to `shell.preferences` through their own reactive bridges; components update automatically when a value changes (see [Framework usage](./frameworks.md)).
 
+## Custom header widgets
+
+Besides the eight built-in header widgets, an application can register its own. They appear in the "Header widgets" list on the Layout tab of the preferences drawer together with the built-in ones: drag them (with the same placeholder and slide animation as the page tabs) or use the up and down arrow keys to reorder. A widget registered with `pinned` cannot be hidden: like the preferences button, its hide button is disabled and a saved "hidden" record is ignored. The layout supplies the content by widget key (`renderHeaderWidget` in React, the scoped `header-widget` slot in Vue, the `headerWidget` template in Angular), while the position and visibility come from the order in the preferences:
+
+```ts
+createAdminShell({
+  // ...
+  widgets: [
+    { key: 'sync', labelKey: 'app.widget.sync', pinned: true }, // register the label in the `rxdb-admin` namespace catalog
+    { key: 'presence', label: 'Online members' } // without `labelKey` the literal `label` is used
+  ]
+});
+```
+
+Widget keys are unique and must not reuse a built-in key; the default order puts them after the built-in widgets. `shell.widgetCatalog` exposes the default order and the pinned set, and `shell.widgetInfo(key)` returns the name shown in the preferences. The tab bar and this list share `bindSortableList`: the dragged item leaves a dashed placeholder in place, neighbours slide out of the way, and the preferences are written only on drop (no animation under `prefers-reduced-motion`). Use it for your own lists when you want the same sorting effect.
+
 ## Command palette, shortcuts, and commands
 
 ```typescript

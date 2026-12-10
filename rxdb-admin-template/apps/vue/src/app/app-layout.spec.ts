@@ -52,7 +52,21 @@ vi.mock('@aiao/rxdb-admin-vue', async () => {
             'data-slots': Object.keys(slots).sort().join(','),
             'data-url': props['url']
           },
-          [slots['sidebar-start']?.(), slots['sidebar-end']?.(), slots['header-end']?.(), slots['default']?.()]
+          [
+            slots['sidebar-start']?.(),
+            slots['sidebar-end']?.(),
+            render(
+              'header',
+              { 'data-testid': 'admin-header' },
+              ['sync', 'presence', 'bell', 'ghost'].map(widget =>
+                render('span', { 'data-widget': widget }, slots['header-widget']?.({ widget }))
+              )
+            ),
+            slots['header-end']?.(),
+            slots['status-bar-start']?.(),
+            slots['status-bar-end']?.(),
+            slots['default']?.()
+          ]
         )
   });
   // useAdminStore 替身：按真实契约返回 `shallowRef(store.value)`（响应式值驱动重算）；替身存储没有 subscribe，
@@ -71,6 +85,7 @@ vi.mock('./shell/auth-gate', () => ({ loginUrl: (target: string) => `/login?redi
 vi.mock('./shell/workbench-shell', async () => {
   const { reactive } = await import('vue');
   return {
+    isHeaderWidgetKey: (key: string) => ['sync', 'presence', 'bell'].includes(key),
     SHOW_ACCOUNT_KEY: 'showAccount',
     SHOW_MENU_TOGGLE_KEY: 'showMenuToggle',
     SHOW_SETTINGS_KEY: 'showSettings',
@@ -89,7 +104,7 @@ vi.mock('./shell/sync-slot.vue', async () => {
   const { defineComponent: define, h: render } = await import('vue');
   return {
     default: define({
-      props: { part: { type: String, default: 'header' } },
+      props: { part: { type: String, required: true } },
       render: (self: { part: string }) => render('span', { 'data-testid': 'sync-slot', 'data-part': self.part })
     })
   };
@@ -326,9 +341,20 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
       expect(container.querySelector('[data-testid="account-menu-mock"]')).toBeNull();
     });
 
-    it('同步组、分支芯片与状态标识都在：外壳里没有不挂同步组的本机数据页面', async () => {
+    it('顶栏的同步组、在线成员与通知铃铛经外壳登记的部件渲染（2026-12-10 拍板）：各挂各的槽位，别的部件键不渲染内容', async () => {
       await mountAt('/entities/assets/Asset');
-      expect(container.querySelector('[data-testid="sync-slot"][data-part="header"]')).not.toBeNull();
+      const widget = (key: string) => container.querySelector(`[data-testid="admin-header"] [data-widget="${key}"]`);
+      expect(widget('sync')?.querySelector('[data-testid="sync-slot"][data-part="sync"]')).not.toBeNull();
+      expect(widget('presence')?.querySelector('[data-testid="sync-slot"][data-part="presence"]')).not.toBeNull();
+      expect(widget('bell')?.querySelector('[data-testid="sync-slot"][data-part="bell"]')).not.toBeNull();
+      expect(widget('ghost')?.childElementCount).toBe(0);
+      expect(layout()?.dataset['slots']).toContain('header-widget');
+    });
+
+    it('分支芯片与状态标识都在：外壳里没有不挂同步组的本机数据页面', async () => {
+      await mountAt('/entities/assets/Asset');
+      expect(container.querySelector('[data-testid="sync-slot"][data-part="branch"]')).not.toBeNull();
+      expect(container.querySelector('[data-testid="sync-slot"][data-part="status"]')).not.toBeNull();
       expect(layout()?.dataset['slots']).toContain('status-bar-start');
       expect(layout()?.dataset['slots']).toContain('status-bar-end');
     });

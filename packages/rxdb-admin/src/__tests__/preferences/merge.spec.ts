@@ -186,6 +186,32 @@ describe('sanitizePreferences', () => {
     expect(hidden).toEqual(['lock']);
   });
 
+  describe('自定义顶栏部件', () => {
+    const defaults = applyPatch(defaultPreferences, {
+      widget: { order: [...DEFAULT_WIDGET_ORDER, 'sync', 'bell'] }
+    });
+
+    it('默认树里的自定义键视为已登记：保留位置，缺失的补在末尾', () => {
+      const order = sanitizePreferences({ widget: { order: ['bell', 'search', 'bogus'] } }, defaults).widget.order;
+      expect(order.slice(0, 2)).toEqual(['bell', 'search']);
+      expect([...order].sort()).toEqual([...DEFAULT_WIDGET_ORDER, 'sync', 'bell'].sort());
+      expect(order.at(-1)).toBe('sync');
+    });
+
+    it('已保存的顺序里没有自定义键（登记之前的用户）时补在内置部件之后', () => {
+      const saved = { widget: { order: ['lock', ...DEFAULT_WIDGET_ORDER.filter(key => key !== 'lock')] } };
+      expect(sanitizePreferences(saved, defaults).widget.order.slice(-2)).toEqual(['sync', 'bell']);
+    });
+
+    it('不可隐藏的自定义部件即使被存成隐藏也会被忽略', () => {
+      const hidden = sanitizePreferences({ widget: { hidden: ['lock', 'sync', 'bell', 'bogus'] } }, defaults, {}, [
+        'preferences',
+        'sync'
+      ]).widget.hidden;
+      expect(hidden).toEqual(['lock', 'bell']);
+    });
+  });
+
   it('快捷键关闭列表去重，非字符串数组回到默认', () => {
     expect(
       sanitizePreferences({ shortcuts: { disabled: ['a', 'a', 'b'] } }, defaultPreferences).shortcuts.disabled

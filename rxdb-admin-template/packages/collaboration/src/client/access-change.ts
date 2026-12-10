@@ -83,14 +83,23 @@ export const noticeReadsKey = (scope: SpaceScope) =>
 /**
  * 条目消失时还没标为已读的角色变更通知（离线时消失、或请求没有完成）：联网后补发，补发之前继续扣除，不会以未读重新出现。
  *
+ * @remarks
+ * 存储里的值不可信（同源扩展改写、旧版本写下别的形状）：不是 JSON、不是数组时按没有待补发的处理，数组里不是字符串的项丢弃，都不抛出
+ * ——每次发布快照都经这里读，抛出会让协作面板从此不再重绘。坏值不在读时清掉，下一次写入（{@link writePendingReads}）即覆盖。
+ *
  * @param storage - 本机存储
  * @param scope - 身份 × 工作台
  * @returns 通知标识
  */
 export function pendingReads(storage: Pick<Storage, 'getItem'>, scope: SpaceScope): string[] {
   const raw = storage.getItem(noticeReadsKey(scope));
-  const parsed: unknown = raw === null ? [] : JSON.parse(raw);
-  return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
+  if (raw === null) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
 }
 
 /**

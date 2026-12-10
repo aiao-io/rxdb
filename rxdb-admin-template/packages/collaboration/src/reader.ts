@@ -957,7 +957,8 @@ export class CollaborationReader {
     return { tasks: [...recent.rows, ...pinned].sort(bySeq).map(taskOf), earlier: recent.earlier };
   }
   /**
-   * 两个版本之间的净差异（ADMIN-US-258 AC#3，`derive.ts` 的 `versionDiff()`）：只读云端的版本链与改动，不产生任何写入。
+   * 两个版本之间的净差异（ADMIN-US-258 AC#3，`derive.ts` 的 `versionDiff()`）：只读云端的版本链与改动，不产生任何写入。版本链经
+   * `admin_commit_path_page` 按页读（每页至多 {@link pathPageSize} 个版本），单次响应只与页大小有关。
    *
    * @param workspace - 工作台
    * @param shared - 当前共享头与根
@@ -969,8 +970,8 @@ export class CollaborationReader {
     return versionDiff(this.content(workspace, shared.head), shared, pair, limit);
   }
   /**
-   * 一条分支从起点到云端分支头的净改动（ADMIN-US-254 AC#1，团队分支的「查看改动」）：同 {@link compare}，只是分支自己的版本链经
-   * `admin_commit_path_page` 按页读（每页至多 {@link pathPageSize} 个版本），长期推送的分支单次响应也只与页大小有关。只读云端，不导入本机。
+   * 一条分支从起点到云端分支头的净改动（ADMIN-US-254 AC#1，团队分支的「查看改动」）：同 {@link compare}，起点与分支头定死在这条分支上；
+   * 长期推送的分支单次响应也只与页大小有关。只读云端，不导入本机。
    *
    * @param workspace - 工作台
    * @param shared - 当前共享头与根
@@ -986,7 +987,7 @@ export class CollaborationReader {
   ): Promise<VersionDiff> {
     if (task.head === task.base) return Promise.resolve({ before: {}, after: {}, changed: 0 });
     const pair = { older: task.base, newer: task.head, base: task.base };
-    return versionDiff(this.content(workspace, shared.head, 'paged'), shared, pair, limit);
+    return versionDiff(this.content(workspace, shared.head), shared, pair, limit);
   }
   /**
    * 下发接口（只读函数 `admin_commit_exchange`）：`known` 是客户端已有的提交（连同它们的全部祖先都不再下发），返回其后到分支头
@@ -1201,8 +1202,11 @@ export class CollaborationReader {
       );
     return found;
   }
-  /** 推导提交与候选内容用的读取：`expected` 是调用方手里的共享头，读到的共享记录必须正是这个版本。 */
-  private content(workspace: WorkspaceEntry, expected: string, path: 'whole' | 'paged' = 'whole'): ContentSource {
+  /**
+   * 推导提交与候选内容用的读取：`expected` 是调用方手里的共享头，读到的共享记录必须正是这个版本。版本链一律经 `admin_commit_path_page`
+   * 按页读：整段读取的 `admin_commit_path` 沿第一父链走完全程、没有上限，单次响应随历史无界增长，迁移 202612100254 已把它收回。
+   */
+  private content(workspace: WorkspaceEntry, expected: string): ContentSource {
     const source = this.source();
     const args = { p_team_id: workspace.teamId, p_app_id: workspace.appId };
     const readable = <T>(value: T | null): T => {
@@ -1236,11 +1240,7 @@ export class CollaborationReader {
       },
       path: async (from, until) => {
         if (from === until) return { links: [], reached: true };
-        if (path === 'paged') return pagedPath(from, until);
-        const rows = readable(
-          await source.call<LinkRow[]>('admin_commit_path', { ...args, p_from: from, p_until: until })
-        );
-        return pathOf(rows, from, until);
+        return pagedPath(from, until);
       },
       history: async (from, until, limit) => {
         if (from === until || limit < 1) return [];

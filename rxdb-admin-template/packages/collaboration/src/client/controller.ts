@@ -1612,7 +1612,7 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 打开着的任务的待确认上传是否已超过自动重试期限（比服务端回执保留期早一天）：服务端可能已清理回执，
-   * 推送时先核对远端任务头，确认不了就交给用户在确认条里确认后再发送（ADMIN-US-229）。
+   * 推送时先核对远端任务头，确认不了就交给用户在「我的修改」页看到提示之后再推送（ADMIN-US-229）。
    */
   uploadExpired(): boolean {
     const first = this.task?.uploads[0];
@@ -2223,7 +2223,7 @@ export class CollaborationController extends EventTarget {
     this.changed();
   }
   /**
-   * 推送确认条确认后存版本（ADMIN-US-229）：说明来自确认条，捕获位是打开确认条时记下的。
+   * 「我的修改」页底推送时存版本（ADMIN-US-229）：说明来自页底的说明框，捕获位是页面渲染清单时记下的。
    * @returns `stale` 时调用方重读清单、让用户重新确认；`empty` 表示没有要存的修改（可能只剩上次没传完的版本）
    */
   async commitConfirmed(message: string, captured: TreeStatus): Promise<'committed' | 'stale' | 'empty'> {
@@ -2239,7 +2239,7 @@ export class CollaborationController extends EventTarget {
   /**
    * 把本机已存成、云端尚未确认的版本逐批上传（ADMIN-US-229 推送的后半段）：先重试上次没传完的那一批，再取之后的版本。
    * 不再顺带存版本，也不在离线时排队——离线与没有修改由停用原因在入口拦下。
-   * @param confirmExpired - 用户已在确认条里确认过期的上传（见 {@link CollaborationController.uploadExpired}）：按原幂等键与原版本发送
+   * @param confirmExpired - 用户已在页面上看到过期上传的提示、仍要推送（见 {@link CollaborationController.uploadExpired}）：按原幂等键与原版本发送
    */
   async uploadVersions(confirmExpired = false): Promise<void> {
     this.assertSaved();
@@ -2251,12 +2251,12 @@ export class CollaborationController extends EventTarget {
     await this.tasks.pushing(scope, () => this.upload(confirmExpired));
   }
   /**
-   * 推送确认之后的一整轮（ADMIN-US-229，确认条、页底与送审对话框共用）：在推送段里先按捕获位存成一个版本
+   * 推送确认之后的一整轮（ADMIN-US-229，页底与送审对话框共用）：在推送段里先按捕获位存成一个版本
    * （{@link CollaborationController.commitConfirmed}），再逐批上传本机未确认的版本（{@link CollaborationController.uploadVersions}）。
    * 另一个标签页在推送或在独占段里时，在存版本之前就按 `running` 拒绝（ADMIN-US-250 AC#5）：工作树里的修改原样留着，不会存成版本、
    * 被那一页的上传一并带走。
-   * @param message - 版本说明（确认条或页底说明框里的）
-   * @param captured - 打开确认条（或渲染清单）时记下的捕获位
+   * @param message - 版本说明（页底说明框里的）
+   * @param captured - 页面渲染清单（或送审对话框列出记录）时记下的捕获位
    * @param confirmExpired - 同 {@link CollaborationController.uploadVersions}
    * @returns `stale` 时捕获位已过期（期间别处保存过），没有存版本、没有上传，调用方重读清单、让用户重新确认——这时撤销边界没推进，
    * 推送段的 `end` 写明这一点，其他标签页不清撤销栈；否则 `pushed`

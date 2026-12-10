@@ -151,7 +151,7 @@ test(
     const dialog = submitDialog(page);
     await expect(dialog).toHaveAttribute('data-mode', 'submit');
     await expect(dialog.getByTestId('submit-dialog-title')).toBeFocused();
-    await expect(dialog.getByTestId('push-confirm-row')).toHaveCount(3);
+    await expect(dialog.getByTestId('push-record-row')).toHaveCount(3);
     await expect(dialog).toContainText(t('推送后工作台成员可见，审核的是推送之后的版本'));
     await expect(dialog.getByTestId('submit-dialog-title')).toHaveValue('季度调价');
     // 英文一遍没有未翻译的文字：对话框里除了分支名与记录名这些用户数据，不出现中文
@@ -221,7 +221,7 @@ test(
       await expect(dialog).toContainText(pushedHead!.slice(-8), { timeout: 1_000 });
     }).toPass({ timeout: 30_000 });
     await expect(dialog).toHaveAttribute('data-mode', 'submit');
-    await expect(dialog.getByTestId('push-confirm-row')).toHaveCount(0);
+    await expect(dialog.getByTestId('push-record-row')).toHaveCount(0);
     await dialog.getByTestId('submit-dialog-confirm').click();
     await expect(page).toHaveURL(/\/pull\/[^/]+$/, settled);
     await expect(prShown(page, '断网送审', t('待审核'))).toBeVisible();

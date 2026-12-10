@@ -28,4 +28,8 @@ export { AdminCommandPaletteComponent } from './palette/command-palette.componen
 export { AdminPreferencesDrawerComponent } from './preferences/preferences-drawer.component';
 export { AdminTabbarComponent } from './tabbar/tabbar.component';
 export { AdminWatermarkComponent } from './watermark.component';
-export { AdminHeaderWidgetsComponent } from './widgets/header-widgets.component';
+export {
+  AdminHeaderWidgetsComponent,
+  type HeaderWidgetContext,
+  type HeaderWidgetTemplate
+} from './widgets/header-widgets.component';

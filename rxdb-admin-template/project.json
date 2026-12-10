@@ -106,6 +106,17 @@
         "command": "node scripts/check-secrets.mjs --tracked --artifact ../dist/apps/rxdb-admin-template-angular --artifact apps/react/dist --artifact apps/vue/dist"
       }
     },
+    "secrets-check-tracked": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "rxdb-admin-template",
+        "command": "node scripts/check-secrets.mjs --tracked"
+      },
+      "metadata": {
+        "description": "ADMIN-US-217 AC#3 repository-side secret scan without the artifact half: secret values in the product root's git-tracked files. Needs no build, so it joins `test` and runs on every PR; `secrets-check` adds the three apps' build artifacts (server variable names, server modules bundled into the client) and needs the three builds first"
+      }
+    },
     "local-up": {
       "executor": "nx:run-commands",
       "cache": false,
@@ -357,6 +368,7 @@
         "ac-continuity-check",
         "ac-continuity-test",
         "secrets-test",
+        "secrets-check-tracked",
         "schema-manifest-test",
         "schema-manifest-check",
         "deploy-test",

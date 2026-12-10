@@ -33,6 +33,13 @@ export interface AdminLayoutProps {
  */
 export type RenderMenuExtra = (props: { readonly node: MenuNode<Component> }) => unknown;
 
+/**
+ * 应用登记的自定义顶栏部件（`AdminShellOptions.widgets`）的作用域插槽签名，对应 React 的 `renderHeaderWidget`。
+ * 在 {@link AdminLayout} / {@link Header} / {@link HeaderWidgets} 上插槽名都是 `header-widget`，参数 `widget` 是部件键；
+ * 内容包在 `span.admin-widget[data-widget]` 里，位置与显隐由偏好里的顺序决定，没有提供插槽时该部件不显示内容。
+ */
+export type RenderHeaderWidget = (props: { readonly widget: WidgetKey }) => unknown;
+
 /** {@link Sidebar} 的属性；品牌图标与菜单项附加内容走 `brand-icon` / `menu-extra` 插槽。 */
 export interface SidebarProps {
   /** 菜单树。 */
@@ -50,7 +57,9 @@ export interface MenuTreeProps {
   readonly rail: boolean;
 }
 
-/** {@link Header} 的属性；品牌图标与扩展内容走 `brand-icon` / `start` / `end` 插槽。 */
+/**
+ * {@link Header} 的属性；品牌图标、扩展内容与自定义部件走 `brand-icon` / `start` / `end` / `header-widget` 插槽。
+ */
 export interface HeaderProps {
   /** 菜单树（顶部导航模式渲染为水平菜单）。 */
   readonly menu: readonly MenuNode<Component>[];
@@ -60,4 +69,10 @@ export interface HeaderProps {
   readonly menuToggle?: boolean;
   /** 已移到其他区域的部件。 */
   readonly hiddenWidgets?: readonly WidgetKey[];
+}
+
+/** {@link HeaderWidgets} 的属性；应用登记的自定义部件（`AdminShellOptions.widgets`）的内容走 `header-widget` 插槽。 */
+export interface HeaderWidgetsProps {
+  /** 已移到其他区域的部件。 */
+  readonly hidden?: readonly WidgetKey[];
 }

@@ -9,10 +9,13 @@
  * - **产品根里被 git 跟踪的文件**（`--tracked`）：代码与文档要写变量名（服务端从环境读它们），
  *   因此只查值。
  *
+ * 值规则：服务端角色 JWT、`sb_secret_` 密钥、带口令的数据库连接串、PEM 私钥，以及 JWK 形态的私钥（含 `d` 的 EC / RSA / OKP、
+ * 含 `k` 的 `oct`；本产品的签名私钥 `JWT_KEYS` 就是 JWK JSON，只认 PEM 头会整个漏掉）。公钥 JWK 与公钥集不算。
  * 匿名 / 可发布密钥本来就要下发给浏览器，不算违规：JWT 只在 `role` 是服务端角色时报出。
  * 报告只带文件、行号和打码后的前缀，绝不把命中的密钥原样打进 CI 日志。
  */
 import { execFileSync } from 'node:child_process';
+import { statSync } from 'node:fs';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -29,7 +32,24 @@ export const SERVER_ONLY_VARIABLES = [
   'SUPABASE_SERVICE_ROLE_KEY',
   'SUPABASE_SECRET_KEY',
   'SUPABASE_DB_URL',
-  'SUPABASE_JWT_SECRET'
+  'SUPABASE_JWT_SECRET',
+  // 全栈用例与托管验收只在测试侧读：service role key 与所有者连接串（e2e-hosted.mjs、deployed-fixtures.mjs）
+  'ADMIN_E2E_SERVICE_KEY',
+  'ADMIN_E2E_OWNER_DATABASE_URL',
+  // 托管预演的留存验收只在部署脚本里读：所有者连接串带口令，访问令牌能管理整个项目（retention-staging.mjs）
+  'RETENTION_STAGING_DATABASE_URL',
+  'RETENTION_STAGING_ACCESS_TOKEN',
+  // 部署环境（deploy/local/.env.local）里的服务端密钥，ANON_KEY 是下发给浏览器的公开 key，不在其内：
+  // GoTrue 的签名密钥与 HS256 共享密钥（JWT_JWKS 里另带那把对称密钥）、数据库口令、Realtime 与 Studio 的内部密钥、发信口令
+  'POSTGRES_PASSWORD',
+  'JWT_SECRET',
+  'SERVICE_ROLE_KEY',
+  'JWT_KEYS',
+  'JWT_JWKS',
+  'REALTIME_DB_ENC_KEY',
+  'SECRET_KEY_BASE',
+  'PG_META_CRYPTO_KEY',
+  'SMTP_PASSWORD'
 ];
 
 /** 能拿到数据库全部权限的 JWT 角色；`anon` / `authenticated` 本就公开。 */
@@ -42,6 +62,43 @@ const JWT = /\beyJ[\w-]+\.eyJ[\w-]+\.[\w-]+/g;
 const SECRET_API_KEY = /\bsb_secret_[\w-]{16,}/g;
 const DATABASE_URL = /\bpostgres(?:ql)?:\/\/[^\s:/@'"`]+:([^\s@'"`]+)@[^\s'"`]+/g;
 const PRIVATE_KEY = /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/g;
+/**
+ * JWK 的 `kty` 及其取值（捕获第 1 组）。JSON、被转义进字符串里的 JSON（`\"kty\":\"EC\"`）、带或不带引号的对象字面量
+ * 与压缩后的产物（`{kty:"EC",…}`）都认。
+ */
+const JWK_KEY_TYPE = /(?<![\w$])\\?["']?kty\\?["']?\s*:\s*\\?["'](\w+)\\?["']/g;
+/**
+ * 秘密分量取值的最短长度：EC / OKP 的 `d` 的 base64url 编码最短 43 个字符；对称密钥的 `k` 随密钥长度，16 个字符约 12 字节，
+ * 再短的不是真实的密钥。占位写法（`…`、`<private-key>`、`${COMPONENT}`、`REDACTED`）不是更短就是带 base64url 之外的字符。
+ */
+const JWK_COMPONENT_MIN = 16;
+
+/** 匹配对象里名叫 `name` 的字段及其引号包着的取值：字段名要整个相等，`kid`、`dp`、`dq` 都不是 `d`。 */
+const jwkComponent = name =>
+  new RegExp(String.raw`(?<![\w$])\\?["']?${name}\\?["']?\s*:\s*\\?["'][\w-]{${JWK_COMPONENT_MIN},}`);
+const JWK_PRIVATE_COMPONENT = jwkComponent('d');
+const JWK_SECRET_COMPONENT = jwkComponent('k');
+
+/**
+ * JWK 里的秘密分量：EC / RSA / OKP 私钥的 `d`，对称密钥（`kty: oct`，本产品 `JWT_KEYS` 里的 HS256 共享密钥）的 `k`。
+ * 公钥 JWK（只有 x / y 或 n / e）不命中。命中项的 `index` 指向分量所在位置，`[0]` 只写密钥类型：预览不带出分量的任何字符。
+ *
+ * @param {string} text - 一段文本
+ * @returns {Array<string[] & { index: number }>} 命中项，形状同 `matchAll` 的结果
+ */
+function jwkSecrets(text) {
+  if (!text.includes('kty')) return [];
+  const found = [];
+  for (const type of text.matchAll(JWK_KEY_TYPE)) {
+    // JWK 是不嵌套对象的扁平结构：`kty` 所在的那一对花括号就是整把密钥
+    const start = text.lastIndexOf('{', type.index);
+    const end = text.indexOf('}', type.index);
+    if (start === -1 || end === -1) continue;
+    const secret = (type[1] === 'oct' ? JWK_SECRET_COMPONENT : JWK_PRIVATE_COMPONENT).exec(text.slice(start, end));
+    if (secret) found.push(Object.assign([`{"kty":"${type[1]}"}`], { index: start + secret.index }));
+  }
+  return found;
+}
 
 function jwtRole(token) {
   try {
@@ -57,7 +114,8 @@ const VALUE_RULES = [
   { rule: 'service-role-jwt', find: text => [...text.matchAll(JWT)].filter(m => PRIVILEGED_ROLES.has(jwtRole(m[0]))) },
   { rule: 'secret-api-key', find: text => [...text.matchAll(SECRET_API_KEY)] },
   { rule: 'database-url', find: text => [...text.matchAll(DATABASE_URL)].filter(m => !PLACEHOLDER.test(m[1])) },
-  { rule: 'private-key', find: text => [...text.matchAll(PRIVATE_KEY)] }
+  { rule: 'private-key', find: text => [...text.matchAll(PRIVATE_KEY)] },
+  { rule: 'jwk-private-key', find: jwkSecrets }
 ];
 
 const variablePattern = new RegExp(`\\b(?:${SERVER_ONLY_VARIABLES.join('|')})\\b`, 'g');
@@ -120,12 +178,14 @@ export async function scanArtifacts(dirs) {
   return groups.flat();
 }
 
+/** 被 git 跟踪、且工作区里还在的文件：已跟踪但尚未暂存删除的文件、子模块目录没有内容可扫，不能让整个扫描崩在 ENOENT 上。 */
 function trackedFiles(cwd) {
   const output = execFileSync('git', ['ls-files', '-z'], { cwd, encoding: 'utf8' });
   return output
     .split('\0')
     .filter(Boolean)
-    .map(file => path.join(cwd, file));
+    .map(file => path.join(cwd, file))
+    .filter(file => statSync(file, { throwIfNoEntry: false })?.isFile());
 }
 
 /** `--artifact` 后面必须跟一个目录；缺值或紧跟另一个参数时直接报错，不 push undefined、也不把下一个参数当目录。 */

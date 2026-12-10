@@ -6,16 +6,15 @@ import { describe, expect, it } from 'vitest';
 import {
   bindWorkbenchNavigator,
   createWorkbenchShell,
+  HEADER_WIDGET_KEYS,
   HIDDEN_WIDGETS,
+  isHeaderWidgetKey,
   normalizeSearchPageSize,
   readLegacyPreferences,
   SEARCH_PAGE_SIZE_KEY,
   SHOW_ACCOUNT_KEY,
-  SHOW_BELL_KEY,
   SHOW_MENU_TOGGLE_KEY,
-  SHOW_PRESENCE_KEY,
   SHOW_SETTINGS_KEY,
-  SHOW_SYNC_KEY,
   WORKBENCH_STORAGE_PREFIX,
   workbenchShell
 } from './workbench-shell';
@@ -165,63 +164,116 @@ describe('workbench-shell', () => {
     expect([...HIDDEN_WIDGETS].sort()).toEqual(['fullscreen', 'language', 'lock', 'refresh', 'theme', 'timezone']);
     const shell = createWorkbenchShell(undefined, { storage: { local: createMemoryStorage() }, host: {} });
     try {
-      expect(visibleWidgets(shell.preferences.value.widget)).toEqual(['search', 'preferences']);
+      // 平台部件只剩搜索与偏好入口；模板自己的检查更新、在线成员、通知三个部件排在它们之后
+      expect(visibleWidgets(shell.preferences.value.widget)).toEqual([
+        'search',
+        'preferences',
+        'sync',
+        'presence',
+        'bell'
+      ]);
       shell.preferences.setPath(
         'widget.hidden',
         shell.preferences.value.widget.hidden.filter(key => key !== 'language')
       );
-      expect(visibleWidgets(shell.preferences.value.widget)).toEqual(['search', 'language', 'preferences']);
+      expect(visibleWidgets(shell.preferences.value.widget)).toEqual([
+        'search',
+        'language',
+        'preferences',
+        'sync',
+        'presence',
+        'bell'
+      ]);
     } finally {
       shell.destroy();
     }
   });
 
-  it('外壳带搜索条数扩展，默认 20；顶栏在线成员、同步按钮、通知铃铛、账号菜单、设置按钮与切换导航默认显示；手风琴默认关闭以保持两组始终展开', () => {
+  it('外壳带搜索条数扩展，默认 20；账号菜单、设置按钮与切换导航默认显示；手风琴默认关闭以保持两组始终展开', () => {
     expect(workbenchShell.preferences.value.extension[SEARCH_PAGE_SIZE_KEY]).toBe(20);
-    expect(workbenchShell.preferences.value.extension[SHOW_PRESENCE_KEY]).toBe(true);
-    expect(workbenchShell.preferences.value.extension[SHOW_SYNC_KEY]).toBe(true);
-    expect(workbenchShell.preferences.value.extension[SHOW_BELL_KEY]).toBe(true);
     expect(workbenchShell.preferences.value.extension[SHOW_ACCOUNT_KEY]).toBe(true);
     expect(workbenchShell.preferences.value.extension[SHOW_SETTINGS_KEY]).toBe(true);
     expect(workbenchShell.preferences.value.extension[SHOW_MENU_TOGGLE_KEY]).toBe(true);
     expect(workbenchShell.preferences.value.navigation.accordion).toBe(false);
   });
 
-  it('拓展页签的顶栏分组列出全部六个开关：在线成员、同步按钮、通知铃铛、账号菜单、设置按钮与切换导航', async () => {
+  it('拓展页签的顶栏分组只列三个开关：账号菜单、设置按钮与切换导航；检查更新、在线成员、通知不可隐藏，没有开关', async () => {
     const shell = createWorkbenchShell(undefined, { storage: { local: createMemoryStorage() }, host: {} });
     try {
       const header = shell.drawer.value
         .find(tab => tab.id === 'extension')!
         .sections.find(section => section.title === '顶栏');
       expect(header?.rows.map(row => row.id)).toEqual([
-        'extension.showPresence',
-        'extension.showSync',
-        'extension.showBell',
         'extension.showAccount',
         'extension.showSettings',
         'extension.showMenuToggle'
       ]);
-      expect(header?.rows.map(row => row.label)).toEqual([
-        '显示在线成员',
-        '显示同步按钮',
-        '显示通知铃铛',
-        '显示账号菜单',
-        '显示设置按钮',
-        '显示切换导航按钮'
-      ]);
+      expect(header?.rows.map(row => row.label)).toEqual(['显示账号菜单', '显示设置按钮', '显示切换导航按钮']);
       await shell.i18n.setLocale('en');
       expect(
         shell.drawer.value
           .find(tab => tab.id === 'extension')!
           .sections.find(section => section.title === 'Header')
           ?.rows.map(row => row.label)
-      ).toEqual([
-        'Show online members',
-        'Show sync button',
-        'Show notification bell',
-        'Show account menu',
-        'Show settings button',
-        'Show navigation toggle'
+      ).toEqual(['Show account menu', 'Show settings button', 'Show navigation toggle']);
+    } finally {
+      shell.destroy();
+    }
+  });
+
+  it('检查更新、在线成员、通知登记为外壳的顶栏部件（2026-12-10 拍板）：排在平台部件之后、可排序、不可隐藏，名称随语言', async () => {
+    expect(HEADER_WIDGET_KEYS).toEqual(['sync', 'presence', 'bell']);
+    expect(['sync', 'bell', 'search'].map(isHeaderWidgetKey)).toEqual([true, true, false]);
+    const shell = createWorkbenchShell(undefined, { storage: { local: createMemoryStorage() }, host: {} });
+    try {
+      expect(shell.preferences.value.widget.order.slice(-3)).toEqual(['sync', 'presence', 'bell']);
+      expect(shell.widgetCatalog.pinned).toEqual(['preferences', 'sync', 'presence', 'bell']);
+      expect(visibleWidgets(shell.preferences.value.widget)).toEqual([
+        'search',
+        'preferences',
+        'sync',
+        'presence',
+        'bell'
+      ]);
+      expect(HEADER_WIDGET_KEYS.map(key => shell.widgetInfo(key))).toEqual([
+        { label: '同步（检查更新）', pinned: true },
+        { label: '在线成员', pinned: true },
+        { label: '通知', pinned: true }
+      ]);
+      // 隐藏记录（比如旧版本留下的）不生效，顺序可以调整并保留
+      shell.preferences.update({ widget: { hidden: ['sync', 'lock'] } });
+      expect(shell.preferences.value.widget.hidden).not.toContain('sync');
+      shell.preferences.setPath('widget.order', [
+        'bell',
+        ...shell.preferences.value.widget.order.filter(k => k !== 'bell')
+      ]);
+      expect(visibleWidgets(shell.preferences.value.widget)[0]).toBe('bell');
+      await shell.i18n.setLocale('en');
+      expect(HEADER_WIDGET_KEYS.map(key => shell.widgetInfo(key).label)).toEqual([
+        'Sync (check for updates)',
+        'Online members',
+        'Notifications'
+      ]);
+    } finally {
+      shell.destroy();
+    }
+  });
+
+  it('旧版本留下的显隐开关（showSync、showPresence、showBell）被忽略：三个部件照常显示', () => {
+    const local = createMemoryStorage({
+      [`${WORKBENCH_STORAGE_PREFIX}.preferences`]: JSON.stringify({
+        version: 1,
+        values: { extension: { showSync: false, showPresence: false, showBell: false } }
+      })
+    });
+    const shell = createWorkbenchShell(undefined, { storage: { local }, host: {} });
+    try {
+      expect(visibleWidgets(shell.preferences.value.widget)).toEqual([
+        'search',
+        'preferences',
+        'sync',
+        'presence',
+        'bell'
       ]);
     } finally {
       shell.destroy();

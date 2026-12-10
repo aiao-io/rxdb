@@ -1,17 +1,5 @@
 import type { RxDB } from '@aiao/rxdb';
-import {
-  afterNextRender,
-  ApplicationRef,
-  Component,
-  computed,
-  createComponent,
-  DestroyRef,
-  ElementRef,
-  EnvironmentInjector,
-  inject,
-  signal,
-  viewChild
-} from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import {
   bindWorkbenchRecordSource,
@@ -31,7 +19,6 @@ import { SpaceAccessGate } from '../shell/space-access-gate';
 import { workbenchPageSettings } from '../shell/workbench-page-settings';
 import { workbenchShell } from '../shell/workbench-shell';
 import { SPACE_PAGES } from '../space-pages';
-import { BranchChangesPage } from './branch-changes-page';
 import { SpaceDatabase } from './space-database';
 
 /** 路由地址里的路径部分（不带查询与片段）。 */
@@ -95,8 +82,6 @@ export default class SpacePage {
   });
   constructor() {
     const destroy = inject(DestroyRef);
-    const app = inject(ApplicationRef);
-    const environmentInjector = inject(EnvironmentInjector);
     // 路由桥收到的地址带上查询：历史页的位置写在查询里（ADMIN-US-258），只换查询也要重绘
     const bridge = new SpaceRouteBridge(
       this.router.url,
@@ -131,16 +116,6 @@ export default class SpacePage {
         // 应用内置的数据模式编号（ADMIN-US-246 步骤二）：与工作台登记的编号比对
         schemaVersion: WORKBENCH_SCHEMA_VERSION,
         route: bridge,
-        mountBranchChanges: (hostElement, source, navigate) => {
-          const ref = createComponent(BranchChangesPage, { hostElement, environmentInjector });
-          ref.setInput('source', source);
-          ref.setInput('navigate', navigate);
-          app.attachView(ref.hostView);
-          return {
-            select: selection => ref.setInput('selection', selection),
-            dispose: () => ref.destroy()
-          };
-        },
         entityVisibility: ENTITY_VISIBILITY,
         // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
         mobile: workbenchShell.isMobile,

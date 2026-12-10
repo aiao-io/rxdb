@@ -237,3 +237,108 @@ test('AC#5：产品根的 test 目标带上对照表校验，与 requirements-ch
   assert.ok(project.targets.test.dependsOn.includes('ac-continuity-check'));
   assert.ok(project.targets.test.dependsOn.includes('requirements-check'));
 });
+
+// ——「用例不被跳过」按语法树判，不按文本：分组、选项、条件跳过与注释里的写法都得认。——
+
+const registered = '被登记的用例';
+const skipped = file => `ADMIN-US-201 AC#1: 用例被跳过或独占：packages/collaboration/e2e/${file} › ${registered}`;
+const missing = file => `ADMIN-US-201 AC#1: 找不到用例：packages/collaboration/e2e/${file} › ${registered}`;
+
+/**
+ * 对照表 ADMIN-US-201 AC#1 登记 `file` 里的「被登记的用例」。返回一个函数：把 `source` 写成那份用例文件，返回校验报出的错误
+ * （每次重新校验，可以连续换写法）。
+ */
+async function registerVariant(t, file = 'variant.spec.ts') {
+  const options = await fixture(t);
+  const target = path.join(options.productRoot, 'packages/collaboration/e2e', file);
+  await options.replaceRow(1, ['保留', '—', '行为不变', `\`case:packages/collaboration/e2e/${file}::${registered}\``]);
+  return async source => {
+    await writeFile(target, source);
+    return (await checkAcContinuity(options)).errors;
+  };
+}
+
+test('AC#3：用例放在 describe.skip / describe.fixme / skipIf 等跳过的分组里，同样判被跳过', async t => {
+  const errorsOf = await registerVariant(t);
+  const wrappers = [
+    "describe.skip('组', () => {\n  test('被登记的用例', async () => {});\n});",
+    "describe('外层', () => {\n  describe.skip('内层', () => {\n    it('被登记的用例', () => {});\n  });\n});",
+    "test.describe.skip('组', () => {\n  test('被登记的用例', async () => {});\n});",
+    "test.describe.fixme('组', () => {\n  test('被登记的用例', async () => {});\n});",
+    "describe.fixme('组', () => {\n  test('被登记的用例', () => {});\n});",
+    "describe.todo('组', () => {\n  test('被登记的用例', () => {});\n});",
+    "describe.skipIf(process.platform === 'win32')('组', () => {\n  test('被登记的用例', () => {});\n});",
+    "describe.runIf(process.env['DB'])('组', () => {\n  test('被登记的用例', () => {});\n});",
+    "describe('组', { skip: true }, () => {\n  test('被登记的用例', () => {});\n});"
+  ];
+  for (const source of wrappers) assert.deepEqual(await errorsOf(source), [skipped('variant.spec.ts')], source);
+});
+
+test('AC#3：{ skip: true } 一类选项、skipIf / runIf 包装与 fixme / todo 同样判被跳过', async t => {
+  const errorsOf = await registerVariant(t);
+  const variants = [
+    "test('被登记的用例', { skip: true }, async () => {});",
+    "test('被登记的用例', { skip: '没有数据库' }, async () => {});",
+    "test('被登记的用例', { retry: 2, skip }, async () => {});",
+    "test('被登记的用例', async () => {}, { skip: true });",
+    "it('被登记的用例', { todo: true }, () => {});",
+    "test.skipIf(process.platform === 'win32')('被登记的用例', async () => {});",
+    "it.skipIf(false)('被登记的用例', () => {});",
+    "test.runIf(process.env['DB'])('被登记的用例', async () => {});",
+    "test.fixme('被登记的用例', async () => {});",
+    "test.todo('被登记的用例');",
+    "it.skip('被登记的用例', () => {});"
+  ];
+  for (const source of variants) assert.deepEqual(await errorsOf(source), [skipped('variant.spec.ts')], source);
+});
+
+test('AC#3：文件里有 .only 时，登记的用例不管自己有没有标，都不会运行，判独占', async t => {
+  const errorsOf = await registerVariant(t);
+  const variants = [
+    "test.only('被登记的用例', async () => {});",
+    "test.only('另一条', async () => {});\ntest('被登记的用例', async () => {});",
+    "describe.only('组', () => {\n  test('被登记的用例', () => {});\n});",
+    "test('被登记的用例', { only: true }, () => {});"
+  ];
+  for (const source of variants) assert.deepEqual(await errorsOf(source), [skipped('variant.spec.ts')], source);
+});
+
+test('AC#3：没有跳过的写法照常通过：普通分组、运行期的条件跳过、skip: false、别处被跳过的分组、注释里的 describe.skip', async t => {
+  const errorsOf = await registerVariant(t);
+  const variants = [
+    "test('被登记的用例', async () => {});",
+    "describe('外层', () => {\n  test.describe('内层', () => {\n    test('被登记的用例', async () => {});\n  });\n});",
+    "test('被登记的用例', { skip: false }, async () => {});",
+    "test('被登记的用例', { timeout: 5_000, tag: '@bilingual' }, async () => {});",
+    // 运行期按环境决定是否执行：登记的入口靠 Nx 目标另行承载（如 rollback-drill 的冒烟），不是静态能判定的跳过
+    "test('被登记的用例', async () => {\n  test.skip(!process.env['ADMIN_E2E_SMOKE_TEAM'], '只在回滚演练里运行');\n});",
+    "describe.skip('别的组', () => {\n  test('别的用例', () => {});\n});\ntest('被登记的用例', () => {});",
+    "// describe.skip('组', () => {\nconst note = 'describe.skip(';\ntest('被登记的用例', () => {});",
+    "function register() {\n  test('被登记的用例', () => {});\n}\nregister();"
+  ];
+  for (const source of variants) assert.deepEqual(await errorsOf(source), [], source);
+});
+
+test('AC#3：只在注释或字符串里出现的 test(…) 不算用例，判找不到', async t => {
+  const errorsOf = await registerVariant(t);
+  const variants = [
+    "// test('被登记的用例', async () => {});",
+    "/* test('被登记的用例', () => {}); */",
+    'const note = "test(\'被登记的用例\'";',
+    "page.getByRole('button', { name: '被登记的用例' });"
+  ];
+  for (const source of variants) assert.deepEqual(await errorsOf(source), [missing('variant.spec.ts')], source);
+});
+
+test('AC#3：node:test 的 .mjs 用例文件按同样的规则判', async t => {
+  const errorsOf = await registerVariant(t, 'variant.spec.mjs');
+  const header = "import { describe, it } from 'node:test';\n";
+  assert.deepEqual(await errorsOf(`${header}it('被登记的用例', () => {});`), []);
+  assert.deepEqual(
+    await errorsOf(`${header}describe('组', { skip: true }, () => {\n  it('被登记的用例', () => {});\n});`),
+    [skipped('variant.spec.mjs')]
+  );
+  assert.deepEqual(await errorsOf(`${header}it('被登记的用例', { skip: true }, () => {});`), [
+    skipped('variant.spec.mjs')
+  ]);
+});

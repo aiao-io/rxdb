@@ -189,8 +189,7 @@ const projections = [
 /** 读取函数与调用方式（参数之外的部分由用例补上团队与应用）。 */
 const functions: [name: string, args: (head: string) => string][] = [
   ['admin_shared_records', () => 'NULL'],
-  ['admin_commit_path', head => `'${head}', NULL`],
-  // 按页读的版本链（迁移 202612090254，ADMIN-US-254 AC#1 的查看改动）
+  // 按页读的版本链（迁移 202612090254，ADMIN-US-254 AC#1）：浏览器读版本链的唯一入口；整段读取的 admin_commit_path 已在 202612100254 退役
   ['admin_commit_path_page', head => `'${head}', NULL, 10`],
   ['admin_commit_lineage', () => `'commit-2'`],
   ['admin_commit_history', head => `'${head}', NULL, 10`],
@@ -586,6 +585,28 @@ describe('ADMIN-US-219 public read projections and private channel authorization
         VALUES ('${teamId}', 'assets', 'forged', '{}')`
       )
     ).toMatch(/permission denied/);
+  });
+
+  it('retires the unbounded whole-chain read function (migration 202612100254): the database no longer has admin_commit_path, so no member can scan a whole version chain in one call', async () => {
+    const retired = "to_regprocedure('public.admin_commit_path(text, text, text, text)')";
+    expect((await pool.query(`SELECT ${retired} AS fn`)).rows[0]).toEqual({ fn: null });
+    const call = `SELECT public.admin_commit_path('${teamId}', 'assets', '${sharedHead}', NULL)`;
+    for (const who of [admin, reviewer, outsider])
+      expect(await attempt(who, call), who.email).toMatch(/function public\.admin_commit_path\(.*\) does not exist/);
+    expect(await attempt('anon', call)).toMatch(/does not exist/);
+    // 按页读的版本链仍在，每页至多 100 个版本：成员读得到，越界报 22023
+    expect(
+      await as(
+        admin,
+        async client =>
+          (
+            await client.query<{ value: unknown[] }>(
+              'SELECT public.admin_commit_path_page($1, $2, $3, NULL, 100) AS value',
+              [teamId, 'assets', sharedHead]
+            )
+          ).rows[0].value.length
+      )
+    ).toBeGreaterThan(0);
   });
 
   it('answers the read functions for members only: NULL for other teams, applications and revoked members, denied to anon', async () => {
@@ -1126,7 +1147,7 @@ describe('ADMIN-US-258 version history reads: records per version, origin branch
     ).rejects.toMatchObject({ code: 'forbidden' });
   });
 
-  it('ADMIN-US-254 AC#1：查看改动按页读分支自己的版本链（admin_commit_path_page，每页 1～100 个），只读成员给出与整段读取相同的净改动', async () => {
+  it('ADMIN-US-254 AC#1：查看改动按页读分支自己的版本链（admin_commit_path_page，每页 1～100 个），只读成员给出同一条链与相同的净改动', async () => {
     // 一条三个版本的分支：新增一个分类、改它的名称、再把主干上的分类改名
     const base = sharedHead;
     const start: Records = (await reader(admin).records(entry, sharedHead)).records;
@@ -1158,20 +1179,9 @@ describe('ADMIN-US-258 version history reads: records per version, origin branch
             )
           ).rows[0].value
       );
-    const whole = (
-      await as(
-        reviewer,
-        async client =>
-          (
-            await client.query<{ value: { id: string }[] }>(
-              'SELECT public.admin_commit_path($1, $2, $3, $4) AS value',
-              [teamId, 'assets', head, base]
-            )
-          ).rows[0].value
-      )
-    ).map(link => link.id);
-    expect(whole).toEqual(['paged-3', 'paged-2', 'paged-1']);
-    // 每页一个：逐页接着读与整段读取得到同样的链，按远近排序
+    // 分支自己的版本链，按离分支头的远近排序（整段读取的函数已退役，期望的链按构造写死）
+    const whole = ['paged-3', 'paged-2', 'paged-1'];
+    // 每页一个：逐页接着读得到整条链，按远近排序
     const paged: string[] = [];
     for (let cursor: string | null = head; cursor && cursor !== base;) {
       const page: { id: string; parent_id: string }[] = (await pageOf(reviewer, cursor, 1))!;
@@ -1853,9 +1863,9 @@ describe('ADMIN-US-265 待我审核的读取函数（admin_review_inbox）与 ap
     ).rejects.toMatchObject({ code: 'forbidden' });
     const call = 'SELECT public.admin_pr_page($1, $2, NULL, $3, NULL) AS value';
     expect(await attempt('anon', call, [...scoped, 10])).toMatch(/permission denied/);
-    await expect(
-      as(people.reviewer, client => client.query(call, [...scoped, 501]))
-    ).rejects.toMatchObject({ code: '22023' });
+    await expect(as(people.reviewer, client => client.query(call, [...scoped, 501]))).rejects.toMatchObject({
+      code: '22023'
+    });
   }, 60000);
 
   it('非成员与被移出的成员读到 NULL（读取层按空处理），匿名被拒（AC#6）', async () => {

@@ -36,6 +36,8 @@ export interface AdminLayoutProps {
   readonly renderMenuExtra?: RenderMenuExtra;
   /** 已移到其他区域的顶栏部件。 */
   readonly hiddenHeaderWidgets?: readonly WidgetKey[];
+  /** 渲染应用登记的自定义顶栏部件（`AdminShellOptions.widgets`）：按键返回内容，位置与显隐由偏好里的顺序决定。 */
+  readonly renderHeaderWidget?: (key: WidgetKey) => ReactNode;
   /** 顶栏部件区之前的扩展内容。 */
   readonly headerStart?: ReactNode;
   /** 顶栏部件区之后的扩展内容。 */
@@ -70,6 +72,7 @@ export function AdminLayout({
   brandIcon,
   renderMenuExtra,
   hiddenHeaderWidgets,
+  renderHeaderWidget,
   headerStart,
   headerEnd,
   statusBarStart,
@@ -120,6 +123,7 @@ export function AdminLayout({
           alwaysToggleSidebar={sidebarEnd != null}
           {...(menuToggle !== undefined ? { menuToggle } : {})}
           {...(hiddenHeaderWidgets ? { hiddenWidgets: hiddenHeaderWidgets } : {})}
+          {...(renderHeaderWidget ? { renderWidget: renderHeaderWidget } : {})}
           {...(brandIcon ? { brandIcon } : {})}
           {...(headerStart ? { start: headerStart } : {})}
           {...(headerEnd ? { end: headerEnd } : {})}

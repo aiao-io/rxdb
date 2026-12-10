@@ -337,7 +337,7 @@ export function uploadCommand(
 export class TaskLedger {
   /** @param storage - 本机记录所在的存储；重新载入本机副本（ADMIN-US-236）按工作台清理本机存储时用同一份 */
   constructor(readonly storage: LedgerStorage) {}
-  /** 某个用户的全部条目，按建分支时间（相同时按键）。存储里损坏的条目（不是 JSON 对象）按没有处理，下一次写入即覆盖坏值。 */
+  /** 某个用户的全部条目，按建分支时间（相同时按键）。存储里损坏的条目（不是 JSON 对象、形状不全）按没有处理，下一次写入即覆盖坏值。 */
   list(userId: string): TaskEntry[] {
     const prefix = userPrefix(userId);
     const keys: string[] = [];
@@ -661,12 +661,121 @@ function parsePending(value: string | null): PendingRequest | undefined {
   }
 }
 
-/** 存储里的一条还原成条目；没有、不是 JSON 或不是对象时为 undefined。 */
+/** 一个字段的形状检查。 */
+type FieldCheck = (value: unknown) => boolean;
+const isText: FieldCheck = value => typeof value === 'string';
+/** 有限数字：JSON 里 NaN 与无穷序列化成 null，读回来不是数字。 */
+const isNumber: FieldCheck = value => typeof value === 'number' && Number.isFinite(value);
+const isBoolean: FieldCheck = value => typeof value === 'boolean';
+const isTrue: FieldCheck = value => value === true;
+/** 可选字段：缺省（没有这个键）或形状合规；写成 `null` 或别的类型的不合规。 */
+const optional =
+  (check: FieldCheck): FieldCheck =>
+  value =>
+    value === undefined || check(value);
+/** 是 JSON 对象（不是 `null`、不是数组）。 */
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
+/** 对象的每个字段都通过检查表里它的检查；表里没有的字段不管（新版本多写的字段不拦）。 */
+const matches = (value: unknown, checks: Readonly<Record<string, FieldCheck>>): boolean =>
+  isObject(value) && Object.entries(checks).every(([key, check]) => check(value[key]));
+
+/*
+ * 下面的检查表对各自的接口穷尽（`satisfies Record<keyof …>`）：接口新增字段而不补检查，编译不过——条目写下的每个字段都有对应的检查，
+ * 合法条目不会被当成坏值。
+ */
+const contextChecks = { userId: isText, teamId: isText, appId: isText, taskId: isText } satisfies Record<
+  keyof Context,
+  FieldCheck
+>;
+const uploadChecks = {
+  operationId: isText,
+  expectedHead: isText,
+  head: isText,
+  // 没有有效时间（缺失、NaN 序列化成 null）的上传按已过期处理（retryWindowPassed）、交给用户确认：不能因此丢掉条目与里面排队的上传
+  createdAt: value => value === undefined || value === null || isNumber(value),
+  // 登记信息里的原起点是后加的字段，升级前写下的记录没有
+  register: value =>
+    value === null ||
+    matches(value, {
+      name: isText,
+      base: isText,
+      originBase: (originBase: unknown) => originBase === undefined || originBase === null || isText(originBase)
+    })
+} satisfies Record<keyof PendingUpload, FieldCheck>;
+const carryChecks = { taskId: isText, branchId: isText, count: isNumber, origin: optional(isText) } satisfies Record<
+  keyof CarryMarker,
+  FieldCheck
+>;
+const successionChecks = {
+  operationId: isText,
+  taskId: isText,
+  branchId: isText,
+  base: isText,
+  head: isText,
+  expectedHead: isText,
+  createdAt: isNumber,
+  origin: value => matches(value, { head: isText, workingTree: isNumber })
+} satisfies Record<keyof SuccessionMarker, FieldCheck>;
+const problemChecks = {
+  kind: value => value === 'depends' || value === 'field' || value === 'record',
+  entity: isText,
+  recordId: isText,
+  name: isText,
+  label: optional(isText)
+} satisfies Record<keyof CarryProblem, FieldCheck>;
+/** 已合并分支上未推送修改的去向：三种状态各有自己的字段。 */
+const isMergedMove: FieldCheck = value => {
+  if (!isObject(value)) return false;
+  switch (value['state']) {
+    case 'moved':
+      return matches(value, { taskId: isText, name: isText, count: isNumber, dismissed: optional(isBoolean) });
+    case 'blocked':
+      return Array.isArray(value['problems']) && value['problems'].every(problem => matches(problem, problemChecks));
+    case 'discarded':
+      return true;
+    default:
+      return false;
+  }
+};
+const entryChecks = {
+  context: value => matches(value, contextChecks),
+  name: isText,
+  nameSource: value => value === 'unnamed' || value === 'system' || value === 'user',
+  base: isText,
+  branchId: isText,
+  remoteHead: isText,
+  registered: isBoolean,
+  createdAt: isNumber,
+  unpushed: isNumber,
+  unpushedSince: optional(isNumber),
+  unpushedSaved: optional(isNumber),
+  behind: isNumber,
+  uploads: value => Array.isArray(value) && value.every(upload => matches(upload, uploadChecks)),
+  forkArchive: optional(value => matches(value, { taskId: isText, head: isText })),
+  carrying: optional(value => matches(value, carryChecks)),
+  mergedSeen: optional(isBoolean),
+  mergedMove: optional(isMergedMove),
+  originBase: optional(isText),
+  succeededFrom: optional(isText),
+  succession: optional(value => matches(value, successionChecks)),
+  updating: optional(value => matches(value, { branchId: isText })),
+  archivedAt: optional(isNumber),
+  deleted: optional(isTrue),
+  archivedSeen: optional(isTrue),
+  locked: isBoolean,
+  verifiedAt: isNumber
+} satisfies Record<keyof TaskEntry, FieldCheck>;
+
+/**
+ * 存储里的一条还原成条目；没有、不是 JSON、不是对象或形状不全（存储里的值不可信：旧版本遗留、被改写）时为 undefined——下游直接读
+ * `entry.context.teamId`、`entry.unpushed` 这些字段，不合规的值不能交出去。字段逐一按类型核对，可选字段允许缺省。
+ */
 function parseEntry(value: string | null): TaskEntry | undefined {
   if (value === null) return undefined;
   try {
     const entry: unknown = JSON.parse(value);
-    return entry && typeof entry === 'object' && !Array.isArray(entry) ? (entry as TaskEntry) : undefined;
+    return matches(entry, entryChecks) ? (entry as TaskEntry) : undefined;
   } catch {
     return undefined;
   }

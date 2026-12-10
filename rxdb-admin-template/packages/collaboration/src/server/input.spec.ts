@@ -103,6 +103,24 @@ describe('冲突选择的取值', () => {
     ])
       expect(codeOf(candidate(value)), JSON.stringify(value)).toBe('invalid');
   });
+  it('取值有长度上限（同命令文本的 10000 个字符，也是字段内容的上限）：文本按字符数算，整条记录按序列化后的长度算，超限拒绝；恰在上限上的照常接受', () => {
+    const limit = 10000;
+    expect(codeOf(candidate('x'.repeat(limit)))).toBe('none');
+    expect(codeOf(candidate('x'.repeat(limit + 1)))).toBe('invalid');
+    // 文本里要转义的字符（引号、换行）不多算：字段内容的上限按字符数
+    expect(codeOf(candidate('"\n'.repeat(limit / 2)))).toBe('none');
+    // 整条记录：序列化后恰好 limit 个字符的接受，多一个字符的拒绝
+    const row = (size: number) => ({ entity: 'Asset', fields: { name: 'x'.repeat(size) } });
+    const overhead = JSON.stringify(row(0)).length;
+    expect(JSON.stringify(row(limit - overhead)).length).toBe(limit);
+    expect(codeOf(candidate(row(limit - overhead)))).toBe('none');
+    expect(codeOf(candidate(row(limit - overhead + 1)))).toBe('invalid');
+    // 多个字段加起来超限同样拒绝：不是每个字段各自不超限就行
+    const wide = { entity: 'Asset', fields: { first: 'x'.repeat(6000), second: 'y'.repeat(6000) } };
+    expect(codeOf(candidate(wide))).toBe('invalid');
+    // 字段名与嵌套的数组也算在序列化长度里
+    expect(codeOf(candidate({ entity: 'Asset', fields: { name: ['x'.repeat(limit)] } }))).toBe('invalid');
+  });
   it('标量、整条记录与不带取值的选择照常接受', () => {
     for (const value of ['名称 👍', 120, true, null, { entity: 'Asset', fields: { name: 'Laptop', purchasePrice: 1 } }])
       expect(codeOf(candidate(value)), JSON.stringify(value)).toBe('none');
