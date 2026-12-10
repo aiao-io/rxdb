@@ -66,7 +66,12 @@ export class TreeItemDirective implements Highlightable {
   ],
   template: `
     <ng-container [controller]="popup" (openChange)="$event && query.set('')" uiPopover>
-      <button class="select select-sm text-left" [style.min-width]="minWidth()" data-rxdb-query-picker uiPopoverTrigger>
+      <button
+        class="select select-sm w-auto max-w-full text-left"
+        [style.min-width]="minWidth()"
+        data-rxdb-query-picker
+        uiPopoverTrigger
+      >
         <svg class="size-3.5 shrink-0" [class]="triggerColor()" [lucideIcon]="triggerIcon()" aria-hidden="true"></svg>
         <span class="min-w-0 grow truncate">{{ displayValue() }}</span>
       </button>

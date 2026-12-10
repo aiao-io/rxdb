@@ -400,8 +400,17 @@ export function QueryGroup({
   return (
     <div
       className={cn('rxdb-query-group border-base-300 my-1 rounded-lg border p-2', depth % 2 === 1 && 'bg-base-200')}
+      data-rxdb-query-item={group.id}
     >
-      <div className={cn('flex items-center gap-2', !collapsed && 'mb-2')}>
+      {/* 根分组的工具栏在条件区里吸顶：条件再多也能随时添加 */}
+      <div
+        className={cn(
+          'flex items-center gap-2',
+          !collapsed && 'mb-2',
+          depth === 0 && 'bg-base-100 sticky top-0 z-10 py-1'
+        )}
+        data-rxdb-group-toolbar
+      >
         <div className='join'>
           <Button
             className={cn('btn btn-xs join-item', group.combinator === 'and' ? 'btn-primary' : 'btn-ghost')}

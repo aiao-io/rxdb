@@ -499,6 +499,8 @@ export class EntityListComponent implements OnDestroy {
   });
 
   readonly pendingQueryValid = signal(true);
+  /** 未填完整的条件处数（「确定」不可用时在按钮栏说明原因）。 */
+  readonly pendingErrorCount = signal(0);
 
   readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
@@ -658,6 +660,7 @@ export class EntityListComponent implements OnDestroy {
       this.selectedIds.set(new Set());
       this.#localDraftItems.set([]);
       this.pendingQueryValid.set(true);
+      this.pendingErrorCount.set(0);
       this.showFilterPopover.set(false);
       this.reorderError.set(null);
       this.deleteError.set(null);
@@ -695,6 +698,14 @@ export class EntityListComponent implements OnDestroy {
     this.filterQuery.set({ ...EMPTY_FILTER });
   }
 
+  /** 筛选弹层快捷键：Ctrl / ⌘ + Enter 在任意位置应用筛选（条件都填完整时）。 */
+  onFilterKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && this.pendingQueryValid()) {
+      event.preventDefault();
+      this.applyFilter();
+    }
+  }
+
   @HostListener('keydown', ['$event'])
   onKeydown(e: KeyboardEvent): void {
     const tag = (e.target as HTMLElement)?.tagName;
@@ -720,6 +731,7 @@ export class EntityListComponent implements OnDestroy {
 
   onValidationChange(result: ValidationResult): void {
     this.pendingQueryValid.set(result.valid);
+    this.pendingErrorCount.set(result.valid ? 0 : Math.max(1, result.errors?.length ?? 0));
   }
 
   onCellChanged(event: CellChangeEvent): void {

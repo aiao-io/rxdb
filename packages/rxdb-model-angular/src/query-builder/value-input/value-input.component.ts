@@ -132,7 +132,7 @@ import type { SubqueryBuilderComponent } from '../subquery-builder/subquery-buil
           <div uiTooltipTrigger>
             <ng-container [value]="selectedEnumValues()" (valueChange)="onEnumArrayChange($event)" multiple uiSelect>
               <button
-                class="select select-sm min-w-48 text-start"
+                class="select select-sm w-auto max-w-full min-w-48 text-start"
                 [attr.aria-label]="t('text.aff46a5acc')"
                 [class.select-error]="hasError()"
                 uiSelectTrigger

@@ -346,7 +346,7 @@ defineExpose({
               @value-change="(next: string[]) => onEnumArrayChange(next)"
             >
               <SelectTrigger
-                class="select select-sm min-w-48 text-start"
+                class="select select-sm w-auto max-w-full min-w-48 text-start"
                 :class="{ 'select-error': hasError }"
                 :aria-label="t('text.aff46a5acc')"
               >

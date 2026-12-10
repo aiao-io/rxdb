@@ -60,12 +60,13 @@
       </button>
       @if (queryBuilderFields().length > 0) {
         <div
-          class="border-base-300 bg-base-100 flex max-h-[min(70dvh,var(--available-height))] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl border p-3 shadow-xl"
+          class="border-base-300 bg-base-100 flex max-h-[min(70dvh,var(--available-height))] w-[min(48rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-xl border p-3 shadow-xl"
           *uiPopoverContent="{ align: 'end', sideOffset: 4 }"
           [attr.aria-label]="t('text.b5f15473fd')"
+          (keydown)="onFilterKeydown($event)"
         >
-          <!-- 条件多时只滚条件区，「重置 / 确定」按钮栏固定在底部 -->
-          <div class="min-h-0 flex-1 overflow-auto overscroll-contain" data-rxdb-filter-body>
+          <!-- QueryBuilder 自己分标题栏与滚动的条件区；「重置 / 确定」按钮栏固定在底部 -->
+          <div class="flex min-h-0 flex-1 flex-col" data-rxdb-filter-body>
             <rxdb-query-builder
               [fields]="queryBuilderFields()"
               [initialQuery]="queryBuilderInitialQuery()"
@@ -73,7 +74,15 @@
               (validationChange)="onValidationChange($event)"
             />
           </div>
-          <div class="border-base-300 mt-3 flex shrink-0 justify-end gap-2 border-t pt-3" data-rxdb-filter-footer>
+          <div
+            class="border-base-300 mt-3 flex shrink-0 items-center justify-end gap-2 border-t pt-3"
+            data-rxdb-filter-footer
+          >
+            @if (!pendingQueryValid()) {
+              <span class="text-error mr-auto text-xs" data-rxdb-filter-hint role="status">
+                {{ t('filter.incomplete', { count: pendingErrorCount() }) }}
+              </span>
+            }
             <button class="btn btn-ghost btn-sm" (action)="resetFilter()" type="button" uiButton>
               {{ t('text.cb5d682bac') }}
             </button>
@@ -81,6 +90,8 @@
               class="btn btn-primary btn-sm"
               [disabled]="!pendingQueryValid()"
               (action)="applyFilter()"
+              aria-keyshortcuts="Control+Enter Meta+Enter"
+              title="Ctrl / ⌘ + Enter"
               type="button"
               uiButton
             >

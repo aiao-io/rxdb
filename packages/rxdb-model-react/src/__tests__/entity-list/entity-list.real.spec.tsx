@@ -490,6 +490,36 @@ describe('EntityList（真实组件）', () => {
     });
   });
 
+  it('筛选弹层：条件未填完整时按钮栏说明原因；Ctrl+Enter 应用筛选', async () => {
+    await seedTodo('match-alpha');
+    await seedTodo('other');
+    const { getByRole } = await renderList();
+    await waitFor(() => {
+      expect(tableOf().records).toHaveLength(2);
+    });
+    fireEvent.click(getByRole('button', { name: /^筛选/ }));
+    const panel = getByRole('dialog', { name: '筛选' });
+    const dialog = within(panel);
+
+    configureContainsRule(panel);
+    await waitFor(() => {
+      expect(panel.querySelector('[data-rxdb-filter-hint]')?.textContent).toBe('还有 1 处条件未填完整');
+    });
+    expect((dialog.getByRole('button', { name: '确定' }) as HTMLButtonElement).disabled).toBe(true);
+    // 未填完整时 Ctrl+Enter 不应用
+    fireEvent.keyDown(panel, { key: 'Enter', ctrlKey: true });
+    expect(tableOf().records).toHaveLength(2);
+
+    fireEvent.change(dialog.getByPlaceholderText('输入值'), { target: { value: 'match' } });
+    await waitFor(() => {
+      expect(panel.querySelector('[data-rxdb-filter-hint]')).toBeNull();
+    });
+    fireEvent.keyDown(panel.querySelector('[data-rxdb-query-picker]')!, { key: 'Enter', ctrlKey: true });
+    await waitFor(() => {
+      expect(tableOf().records.map(record => record['title'])).toEqual(['match-alpha']);
+    });
+  });
+
   it('筛选弹层的可聚焦控件留在无障碍树内，只滚条件区、按钮栏固定在底部，Escape 关闭后焦点回到触发器', async () => {
     const { getByRole } = await renderList();
     const trigger = getByRole('button', { name: '筛选' });
@@ -500,17 +530,19 @@ describe('EntityList（真实组件）', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     const panel = getByRole('dialog', { name: '筛选' });
     expect(panel.querySelectorAll('button, input, select, textarea, [tabindex]').length).toBeGreaterThan(0);
-    // 条件多时只滚条件区：弹层本身不滚动，「确定」所在的按钮栏在滚动区之外、固定在底部
-    const body = panel.querySelector('[data-rxdb-filter-body]');
+    // 条件多时只滚条件区：弹层本身不滚动，标题栏在顶部、「确定」所在的按钮栏在底部，都在滚动区之外
+    const scroll = panel.querySelector('[data-rxdb-query-scroll]');
+    const header = panel.querySelector('[data-rxdb-query-header]');
     const footer = panel.querySelector('[data-rxdb-filter-footer]');
     const confirm = [...panel.querySelectorAll('button')].find(button => button.textContent?.trim() === '确定')!;
-    expect(body?.classList.contains('overflow-auto')).toBe(true);
-    expect(body?.firstElementChild).toBeTruthy();
+    expect(scroll?.classList.contains('overflow-y-auto')).toBe(true);
+    expect(scroll?.contains(header)).toBe(false);
     expect(footer?.contains(confirm)).toBe(true);
-    expect(body?.contains(confirm)).toBe(false);
+    expect(scroll?.contains(confirm)).toBe(false);
     expect(footer?.classList.contains('shrink-0')).toBe(true);
     expect(panel.classList.contains('overflow-auto')).toBe(false);
     expect(panel.classList.contains('flex-col')).toBe(true);
+    expect(confirm.getAttribute('aria-keyshortcuts')).toBe('Control+Enter Meta+Enter');
     expect(hiddenFocusablesIn(panel)).toEqual([]);
 
     panel.focus();

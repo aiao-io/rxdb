@@ -289,6 +289,8 @@ const entityKey = computed(() => `${props.namespace}:${props.name}`);
 const filterQuery = ref<FilterQuery>({ ...EMPTY_FILTER });
 const pendingQuery = ref<FilterQuery>({ ...EMPTY_FILTER });
 const pendingQueryValid = ref(true);
+/** 未填完整的条件处数（「确定」不可用时在按钮栏说明原因）。 */
+const pendingErrorCount = ref(0);
 const showFilterPopover = ref(false);
 const viewState = ref(createListViewState());
 
@@ -626,6 +628,14 @@ const resetFilter = (): void => {
   filterQuery.value = { ...EMPTY_FILTER };
 };
 
+/** 筛选弹层快捷键：Ctrl / ⌘ + Enter 在任意位置应用筛选（条件都填完整时）。 */
+const onFilterKeydown = (event: KeyboardEvent): void => {
+  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && pendingQueryValid.value) {
+    event.preventDefault();
+    applyFilter();
+  }
+};
+
 /** 键盘快捷键：Ctrl/Cmd+Z 撤销、Ctrl/Cmd+Shift+Z 重做（输入控件内不拦截） */
 const onKeydown = (e: KeyboardEvent): void => {
   const tag = (e.target as HTMLElement)?.tagName;
@@ -651,6 +661,7 @@ const onQueryChange = (query: { combinator: 'and' | 'or'; rules: unknown[] } | u
 
 const onValidationChange = (result: ValidationResult): void => {
   pendingQueryValid.value = result.valid;
+  pendingErrorCount.value = result.valid ? 0 : Math.max(1, result.errors?.length ?? 0);
 };
 
 const onCellChanged = (event: CellChangeEvent): void => {
@@ -703,6 +714,7 @@ watch(entityKey, () => {
   filterQuery.value = { ...EMPTY_FILTER };
   pendingQuery.value = { ...EMPTY_FILTER };
   pendingQueryValid.value = true;
+  pendingErrorCount.value = 0;
   sortState.value = { ...DEFAULT_SORT_STATE };
   viewState.value = createListViewState();
   selectedIds.value = new Set();
@@ -1086,6 +1098,7 @@ defineExpose({
   filterQuery,
   pendingQuery,
   pendingQueryValid,
+  pendingErrorCount,
   showFilterPopover,
   selectedIds,
   selectedCount,
@@ -1224,14 +1237,15 @@ defineExpose({
             >
           </PopoverTrigger>
           <PopoverContent
-            class="border-base-300 bg-base-100 flex max-h-[min(70dvh,var(--available-height))] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl border p-3 shadow-xl"
+            class="border-base-300 bg-base-100 flex max-h-[min(70dvh,var(--available-height))] w-[min(48rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-xl border p-3 shadow-xl"
             :aria-label="t('text.b5f15473fd')"
             align="end"
             :side-offset="4"
+            @keydown="onFilterKeydown"
           >
-            <!-- 条件多时只滚条件区，「重置 / 确定」按钮栏固定在底部 -->
+            <!-- QueryBuilder 自己分标题栏与滚动的条件区；「重置 / 确定」按钮栏固定在底部 -->
             <div
-              class="min-h-0 flex-1 overflow-auto overscroll-contain"
+              class="flex min-h-0 flex-1 flex-col"
               data-rxdb-filter-body
             >
               <QueryBuilder
@@ -1243,9 +1257,17 @@ defineExpose({
               />
             </div>
             <div
-              class="border-base-300 mt-3 flex shrink-0 justify-end gap-2 border-t pt-3"
+              class="border-base-300 mt-3 flex shrink-0 items-center justify-end gap-2 border-t pt-3"
               data-rxdb-filter-footer
             >
+              <span
+                v-if="!pendingQueryValid"
+                class="text-error mr-auto text-xs"
+                role="status"
+                data-rxdb-filter-hint
+              >
+                {{ t('filter.incomplete', { count: pendingErrorCount }) }}
+              </span>
               <Button
                 class="btn btn-ghost btn-sm"
                 type="button"
@@ -1255,7 +1277,9 @@ defineExpose({
               </Button>
               <Button
                 class="btn btn-primary btn-sm"
+                aria-keyshortcuts="Control+Enter Meta+Enter"
                 :disabled="!pendingQueryValid"
+                title="Ctrl / ⌘ + Enter"
                 type="button"
                 @click="applyFilter"
               >

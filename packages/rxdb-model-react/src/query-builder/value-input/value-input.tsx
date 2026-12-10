@@ -355,7 +355,7 @@ export function ValueInput({
           <Select multiple value={selectedEnumValues} onValueChange={next => onEnumArrayChange(next)}>
             <SelectTrigger
               aria-label={t('text.aff46a5acc')}
-              className={cn('select select-sm min-w-48 text-start', hasError && 'select-error')}
+              className={cn('select select-sm w-auto max-w-full min-w-48 text-start', hasError && 'select-error')}
             >
               <span className='truncate'>
                 {selectedEnumValues.length ? selectedEnumValues.join(', ') : t('text.aff46a5acc')}

@@ -64,7 +64,7 @@ const choose = (value: string): void => {
   >
     <PopoverTrigger
       data-rxdb-query-picker
-      class="select select-sm text-left"
+      class="select select-sm w-auto max-w-full text-left"
       :style="{ minWidth }"
     >
       <component
