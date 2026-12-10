@@ -413,8 +413,11 @@ test('客户端停顿导致出站缓冲超限时以 1013 关闭，会话凭据�
     res.on('close', () => cutAtModel.resolve());
     const send = startReply(body, res);
     send({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } });
-    for (let i = 0; i < 8192; i++)
+    /* 洪流须超过 Linux 内核套接字缓冲的吸收上限（接收+发送两侧各自自动调大至数 MiB），
+       否则停读客户端的内核窗口不关闭，网关侧 bufferedAmount 永远不涨、超限判定不触发。 */
+    for (let i = 0; i < 32768; i++) {
       send({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'x'.repeat(1024) } });
+    }
     send({ type: 'content_block_stop', index: 0 });
     send({
       type: 'message_delta',
@@ -429,9 +432,8 @@ test('客户端停顿导致出站缓冲超限时以 1013 关闭，会话凭据�
   client.send({ kind: 'prompt', text: 'Flood me.' });
   /* 客户端停读，出站洪流在网关侧累积超限并中止 SDK；模型连接被网关关闭即是停止信号。 */
   await cutAtModel.promise;
-  // 先挂监听再 resume：暂停期间已到达的 close 帧会在 resume() 里同步触发 close，
-  // 监听挂晚了就永远等不到（Linux CI 上稳定出现，15s 窗口耗尽）。
   const closed = once(client.socket, 'close', { signal: AbortSignal.timeout(15_000) });
   client.socket.resume();
-  assert.equal((await closed)[0], 1013);
+  const [code] = await closed;
+  assert.equal(code, 1013);
 });
