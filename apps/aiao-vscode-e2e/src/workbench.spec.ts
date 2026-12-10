@@ -78,14 +78,17 @@ test.describe('移动端工作台', () => {
       return { x: left + width / 2, y: bottom - 40 };
     });
     const cdp = await context.newCDPSession(page);
-    await cdp.send('Input.synthesizeScrollGesture', {
-      ...start,
-      yDistance: -400,
-      repeatCount: 2,
-      gestureSourceType: 'touch'
-    });
+    // 行高随环境字体变化，固定距离不总能滚到底：边滚边量，直到剩余 ≤ 1。
     await expect
-      .poll(() => results.evaluate(node => node.scrollHeight - node.clientHeight - node.scrollTop))
+      .poll(async () => {
+        await cdp.send('Input.synthesizeScrollGesture', {
+          ...start,
+          yDistance: -400,
+          repeatCount: 2,
+          gestureSourceType: 'touch'
+        });
+        return results.evaluate(node => node.scrollHeight - node.clientHeight - node.scrollTop);
+      })
       .toBeLessThanOrEqual(1);
     await expect(rows.last()).toBeInViewport({ ratio: 1 });
     await rows.last().tap();
@@ -106,12 +109,21 @@ test.describe('移动端工作台', () => {
       return { x: left + width / 2, y: bottom - 24 };
     });
     const cdp = await context.newCDPSession(page);
-    await cdp.send('Input.synthesizeScrollGesture', {
-      ...start,
-      yDistance: -150,
-      repeatCount: 1,
-      gestureSourceType: 'touch'
-    });
+    // 说明离视口的距离随字体与面板内容变化：边滚边量，直到整段进入视口。
+    await expect
+      .poll(async () => {
+        await cdp.send('Input.synthesizeScrollGesture', {
+          ...start,
+          yDistance: -150,
+          repeatCount: 1,
+          gestureSourceType: 'touch'
+        });
+        return description.evaluate(node => {
+          const { top, bottom } = node.getBoundingClientRect();
+          return top >= 0 && bottom <= window.innerHeight;
+        });
+      })
+      .toBe(true);
     await expect(description).toBeInViewport({ ratio: 1 });
   });
 });
