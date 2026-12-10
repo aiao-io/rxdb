@@ -482,9 +482,21 @@ describe('EntityList（真实组件）', () => {
         .sort()
     ).toEqual(['match-alpha', 'match-beta']);
 
-    // 重置筛选恢复全量
+    // 清空只动草稿：不确定就关掉，筛选保持
     fireEvent.click(trigger);
-    fireEvent.click(within(getByRole('dialog', { name: '筛选' })).getByRole('button', { name: '重置' }));
+    const reopened = within(getByRole('dialog', { name: '筛选' }));
+    fireEvent.click(reopened.getByRole('button', { name: '清空所有查询条件' }));
+    expect(reopened.getByText('添加第一个条件')).toBeTruthy();
+    fireEvent.keyDown(getByRole('dialog', { name: '筛选' }), { key: 'Escape' });
+    await waitFor(() => {
+      expect(container.textContent).toContain('2 条记录');
+    });
+
+    // 清空后确定：取消筛选，恢复全量
+    fireEvent.click(trigger);
+    const again = within(getByRole('dialog', { name: '筛选' }));
+    fireEvent.click(again.getByRole('button', { name: '清空所有查询条件' }));
+    fireEvent.click(again.getByRole('button', { name: '确定' }));
     await waitFor(() => {
       expect(tableOf().records).toHaveLength(3);
     });
@@ -543,6 +555,8 @@ describe('EntityList（真实组件）', () => {
     expect(panel.classList.contains('overflow-auto')).toBe(false);
     expect(panel.classList.contains('flex-col')).toBe(true);
     expect(confirm.getAttribute('aria-keyshortcuts')).toBe('Control+Enter Meta+Enter');
+    // 只有一个清空入口：顶部「清空」管草稿，按钮栏只剩「确定」
+    expect([...footer!.querySelectorAll('button')].map(button => button.textContent?.trim())).toEqual(['确定']);
     expect(hiddenFocusablesIn(panel)).toEqual([]);
 
     panel.focus();

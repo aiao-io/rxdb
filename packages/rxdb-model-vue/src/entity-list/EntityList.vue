@@ -1269,13 +1269,6 @@ defineExpose({
                 {{ t('filter.incomplete', { count: pendingErrorCount }) }}
               </span>
               <Button
-                class="btn btn-ghost btn-sm"
-                type="button"
-                @click="resetFilter"
-              >
-                {{ t('text.cb5d682bac') }}
-              </Button>
-              <Button
                 class="btn btn-primary btn-sm"
                 aria-keyshortcuts="Control+Enter Meta+Enter"
                 :disabled="!pendingQueryValid"

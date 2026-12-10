@@ -630,6 +630,8 @@ describe('EntityList（真实组件）', () => {
     expect(panel.classList.contains('overflow-auto')).toBe(false);
     expect(panel.classList.contains('flex-col')).toBe(true);
     expect(confirm.getAttribute('aria-keyshortcuts')).toBe('Control+Enter Meta+Enter');
+    // 只有一个清空入口：顶部「清空」管草稿，按钮栏只剩「确定」
+    expect([...footer!.querySelectorAll('button')].map(button => button.textContent?.trim())).toEqual(['确定']);
     expect(hiddenFocusablesIn(panel)).toEqual([]);
 
     panel.focus();

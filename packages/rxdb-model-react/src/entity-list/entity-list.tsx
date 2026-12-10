@@ -1170,7 +1170,6 @@ export function EntityList({
             pendingErrorCount={pendingErrorCount}
             onQueryChange={onQueryChange}
             onValidationChange={onValidationChange}
-            onReset={resetFilter}
             onApply={applyFilter}
           />
           {/* 快捷清除筛选：有筛选时工具栏一键还原 */}
@@ -1420,7 +1419,6 @@ interface FilterPopoverProps {
   pendingErrorCount: number;
   onQueryChange: (query: FilterQuery | undefined) => void;
   onValidationChange: (result: ValidationResult) => void;
-  onReset: () => void;
   onApply: () => void;
 }
 
@@ -1435,7 +1433,6 @@ function FilterPopover({
   pendingErrorCount,
   onQueryChange,
   onValidationChange,
-  onReset,
   onApply
 }: FilterPopoverProps): JSX.Element {
   const { t } = useModelI18n();
@@ -1479,9 +1476,6 @@ function FilterPopover({
                 {t('filter.incomplete', { count: pendingErrorCount })}
               </span>
             )}
-            <Button className='btn btn-ghost btn-sm' onClick={onReset} type='button'>
-              {t('text.cb5d682bac')}
-            </Button>
             <Button
               className='btn btn-primary btn-sm'
               aria-keyshortcuts='Control+Enter Meta+Enter'
