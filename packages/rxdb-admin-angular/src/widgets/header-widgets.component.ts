@@ -51,6 +51,7 @@ export class AdminHeaderWidgetsComponent {
   protected readonly fullscreen = injectAdminStore(this.shell.fullscreen.isFullscreen);
   protected readonly fullscreenUnsupported = injectAdminStore(this.shell.fullscreen.unsupported);
   protected readonly hasDiff = injectAdminStore(this.shell.preferences.hasDiff);
+  protected readonly ui = injectAdminStore(this.shell.ui);
   /** 搜索按钮上显示的键帽；快捷键被关闭时为空。 */
   protected readonly searchKeys = computed(() => {
     const shortcut = this.shortcuts().find(info => info.id === 'palette');

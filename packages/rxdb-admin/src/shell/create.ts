@@ -112,6 +112,10 @@ export function createAdminShell<TIcon = unknown>(options: AdminShellOptions<TIc
       hasStatusBar: uiState.hasStatusBar
     })
   );
+  const compactHeader = derive(
+    [viewport.store, ui],
+    (isMobile, uiState) => isMobile || uiState.headerDensity !== 'full'
+  );
   const resolvedTheme = derive([preferences, systemDark.store], (prefs, dark) =>
     resolveThemeName(prefs.theme.name, dark, themes)
   );
@@ -177,6 +181,7 @@ export function createAdminShell<TIcon = unknown>(options: AdminShellOptions<TIc
     currentUrl,
     layout,
     isMobile: viewport.store,
+    compactHeader,
     breadcrumb,
     widgets,
     widgetCatalog,

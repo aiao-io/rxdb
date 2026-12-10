@@ -1,7 +1,7 @@
 import { createAdminI18n } from '@aiao/rxdb-admin';
 import { createTestShell } from '@aiao/rxdb-admin/testing';
 import { Package } from '@lucide/vue';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, type Component } from 'vue';
 import StatusBar from '../layout/status-bar.vue';
 import { act, fireEvent, screen, within } from './queries.js';
@@ -443,6 +443,81 @@ describe('AdminLayout', () => {
       expect(screen.getByTestId('admin-shell').getAttribute('data-mobile')).toBe('false');
       await act(() => fakeWindow.setMobile(true));
       expect(screen.getByTestId('admin-shell').getAttribute('data-mobile')).toBe('true');
+    });
+  });
+
+  describe('顶栏疏密', () => {
+    /** 可编程的 ResizeObserver：测试里手动触发回调，并记录观察 / 断开。 */
+    class FakeResizeObserver {
+      static instances: FakeResizeObserver[] = [];
+      observed: Element[] = [];
+      disconnected = false;
+      constructor(readonly callback: () => void) {
+        FakeResizeObserver.instances.push(this);
+      }
+      observe(target: Element): void {
+        this.observed.push(target);
+      }
+      unobserve(): void {
+        // 不使用
+      }
+      disconnect(): void {
+        this.disconnected = true;
+      }
+    }
+    const install = (): void => {
+      FakeResizeObserver.instances = [];
+      vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+      window.ResizeObserver = FakeResizeObserver as unknown as typeof ResizeObserver;
+      document.documentElement.style.fontSize = '16px';
+    };
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      document.documentElement.style.fontSize = '';
+    });
+    const observerOf = (header: HTMLElement): FakeResizeObserver | undefined =>
+      FakeResizeObserver.instances.find(instance => instance.observed.includes(header));
+
+    it('顶栏带 data-density：缺省完整，跟随外壳的疏密档', async () => {
+      const { shell } = mount();
+      const header = screen.getByTestId('admin-header');
+      expect(header.getAttribute('data-density')).toBe('full');
+      await act(() => shell.ui.setHeaderDensity('compact'));
+      expect(header.getAttribute('data-density')).toBe('compact');
+      await act(() => shell.ui.setHeaderDensity('minimal'));
+      expect(header.getAttribute('data-density')).toBe('minimal');
+    });
+
+    it('观察顶栏自身的宽度：回报的疏密档写进外壳', async () => {
+      install();
+      const { shell } = mount();
+      await nextTick();
+      const header = screen.getByTestId('admin-header');
+      const observer = observerOf(header);
+      expect(observer).toBeDefined();
+      for (const [width, density] of [
+        [1200, 'full'],
+        [900, 'compact'],
+        [500, 'minimal']
+      ] as const) {
+        vi.spyOn(header, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 56));
+        await act(() => observer?.callback());
+        expect(shell.ui.value.headerDensity).toBe(density);
+        expect(header.getAttribute('data-density')).toBe(density);
+      }
+    });
+
+    it('顶栏随内容最大化卸载时断开观察，再显示时重新观察', async () => {
+      install();
+      const { shell } = mount();
+      await nextTick();
+      const first = observerOf(screen.getByTestId('admin-header'));
+      await act(() => shell.ui.toggleMaximize());
+      expect(screen.queryByTestId('admin-header')).toBeNull();
+      expect(first?.disconnected).toBe(true);
+      await act(() => shell.ui.toggleMaximize());
+      await nextTick();
+      expect(observerOf(screen.getByTestId('admin-header'))?.disconnected).toBe(false);
     });
   });
 

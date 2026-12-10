@@ -94,6 +94,7 @@
     --admin-content-padding: 0;
     --admin-motion: 240ms;
     --admin-mobile-drawer-width: min(80vw, 280px);
+    --admin-prefs-width: clamp(18rem, 28vw, 24rem);
     --admin-border: color-mix(in oklab, var(--color-base-content) 12%, transparent);
     --admin-muted: color-mix(in oklab, var(--color-base-content) 72%, transparent);
   }
@@ -147,6 +148,8 @@
    * 顶栏 + 侧栏：顶栏横跨整个宽度，侧栏在它下面。
    * 把 .admin-main 的子元素提升为网格项（display: contents，Angular 的宿主元素同样是 contents），
    * 侧栏占第一列并从页签行一直到页脚，页签 / 内容 / 页脚叠在第二列。移动端布局会回退成侧栏导航，不受影响。
+   * 偏好面板停靠时（见「偏好面板」）多出第三列：它从顶栏一直到状态栏，顶栏与状态栏改为止于第二列的右边线，
+   * 所以它们的列范围写成 1 / 3 而不是 1 / -1。
    */
   .admin-shell[data-layout='header-sidebar-nav']:not([data-mobile='true']) {
     display: grid;
@@ -154,12 +157,16 @@
     grid-template-rows: auto auto minmax(0, 1fr) auto;
   }
 
+  .admin-shell[data-layout='header-sidebar-nav']:not([data-mobile='true']):has(.admin-prefs-panel) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
   .admin-shell[data-layout='header-sidebar-nav']:not([data-mobile='true']) > .admin-main {
     display: contents;
   }
 
   .admin-shell[data-layout='header-sidebar-nav']:not([data-mobile='true']) .admin-header {
-    grid-column: 1 / -1;
+    grid-column: 1 / 3;
     grid-row: 1;
   }
 
@@ -183,10 +190,16 @@
     grid-row: 4;
   }
 
-  /* 状态栏与顶栏同宽：横跨整个窗口，落在显式网格之后的第 5 行，侧栏（2 / -1）止于它之上 */
+  /* 状态栏与顶栏同宽：横跨整个窗口（偏好面板停靠时止于面板左侧），落在显式网格之后的第 5 行，侧栏（2 / -1）止于它之上 */
   .admin-shell[data-layout='header-sidebar-nav']:not([data-mobile='true']) .admin-status-bar {
-    grid-column: 1 / -1;
+    grid-column: 1 / 3;
     grid-row: 5;
+  }
+
+  /* 停靠的偏好面板：第三列，第 1 行到第 5 行（状态栏所在的隐式行）都归它 */
+  .admin-shell[data-layout='header-sidebar-nav']:not([data-mobile='true']) .admin-prefs-panel {
+    grid-column: 3;
+    grid-row: 1 / 6;
   }
 
   .admin-skip-link {
@@ -428,17 +441,30 @@
     display: contents;
   }
 
-  /* 窄屏：时区只留图标；更窄时隐藏次要部件（语言 / 时区 / 全屏仍可在设置抽屉与命令面板里使用），设置入口始终可达 */
-  @media (max-width: 768px) {
-    .admin-widget-text {
-      display: none;
-    }
+  /*
+   * 顶栏按自己的宽度（不是视口宽度）收紧部件，疏密档由顶栏同步到 data-density（见 header-density.ts）：
+   * 侧栏与停靠在右侧的偏好面板都会挤窄顶栏，视口宽度代表不了它的可用宽度。
+   * - compact（紧凑）：部件只留图标，文字与键帽收起（名称仍是 aria-label 与悬停提示）；
+   * - minimal（极简）：面包屑与次要的内置部件（主题 / 语言 / 时区 / 全屏 / 刷新 / 锁屏）也收起，
+   *   它们仍可在偏好面板与命令面板里使用，设置入口始终可达。
+   */
+  .admin-header:is([data-density='compact'], [data-density='minimal']) .admin-widget-text {
+    display: none;
   }
 
-  @media (max-width: 480px) {
-    .admin-widget[data-widget='language'],
-    .admin-widget[data-widget='timezone'],
-    .admin-widget[data-widget='fullscreen'] {
+  .admin-header[data-density='minimal'] {
+    .admin-breadcrumb {
+      display: none;
+    }
+
+    .admin-widget:is(
+      [data-widget='theme'],
+      [data-widget='language'],
+      [data-widget='timezone'],
+      [data-widget='fullscreen'],
+      [data-widget='refresh'],
+      [data-widget='lock']
+    ) {
       display: none;
     }
   }
@@ -487,7 +513,7 @@
     color: var(--admin-muted);
   }
 
-  @media (max-width: 768px) {
+  .admin-header:is([data-density='compact'], [data-density='minimal']) {
     .admin-search-trigger .admin-search-label,
     .admin-search-trigger .kbd {
       display: none;
@@ -495,10 +521,6 @@
 
     .admin-search-trigger {
       min-width: 0;
-    }
-
-    .admin-breadcrumb {
-      display: none;
     }
   }
 
@@ -911,6 +933,46 @@
     border-block-start: 1px solid var(--admin-border);
   }
 
+  /*
+   * ── 偏好面板（桌面端停靠）──
+   * 桌面端宽度下偏好面板不再是盖住右侧的抽屉，而是外壳根下的一列：占据右侧空间，界面随之变窄，
+   * 调整顶栏部件时顶栏就在左边实时变化（顶栏随之按自己的宽度收紧，见「顶栏」）。移动端仍是上面的模态抽屉。
+   * 内容区（.admin-prefs-inner）固定为面板宽度：入场时外框的宽度从 0 展开，内容被裁剪着露出来而不是随宽度反复折行。
+   * 宽度随视口收放：窄桌面不至于挤掉页面，宽屏封顶 24rem；应用可覆盖 --admin-prefs-width。
+   */
+  .admin-prefs-panel {
+    position: relative;
+    flex: none;
+    width: var(--admin-prefs-width);
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-base-content);
+    background: var(--color-base-100);
+    border-inline-start: 1px solid var(--admin-border);
+    animation: admin-prefs-dock-in var(--admin-motion) ease;
+  }
+
+  .admin-prefs-inner {
+    display: flex;
+    flex-direction: column;
+    width: var(--admin-prefs-width);
+    height: 100%;
+    container: admin-prefs / inline-size;
+  }
+
+  /* 面板窄于 24rem（窄桌面）时页签收紧内边距：五个页签仍在一行里，不折到第二行 */
+  @container admin-prefs (width < 24rem) {
+    .admin-drawer-tabs {
+      --tab-p: 0.5rem;
+    }
+  }
+
+  @keyframes admin-prefs-dock-in {
+    from {
+      width: 0;
+    }
+  }
+
   .admin-section + .admin-section {
     margin-block-start: 1.5rem;
   }
@@ -955,10 +1017,10 @@
     background: var(--color-error);
   }
 
-  /* 主题卡片：在卡片自己的 data-theme 作用域里直接取该主题的变量 */
+  /* 主题卡片：在卡片自己的 data-theme 作用域里直接取该主题的变量；最小宽度让停靠面板（24rem 封顶）也排得下三列 */
   .admin-theme-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
     gap: 0.75rem;
   }
 
@@ -996,8 +1058,8 @@
 
   .admin-theme-swatches i {
     display: block;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.125rem;
+    height: 1.125rem;
     border-radius: 0.25rem;
   }
 
@@ -1444,7 +1506,8 @@
     .admin-tabbar,
     .admin-content,
     .admin-footer,
-    .admin-status-bar {
+    .admin-status-bar,
+    .admin-prefs-panel {
       border: 0;
       border-radius: var(--radius-box);
     }
@@ -1540,14 +1603,12 @@
 }
 
 /*
- * 窄屏隐藏搜索按钮上的键帽（手机没有键盘）：daisyUI 的 `.kbd { display: inline-flex }` 同样在 utilities 的子层里，
+ * 顶栏收紧（紧凑档及更紧）时隐藏搜索按钮上的键帽：daisyUI 的 `.kbd { display: inline-flex }` 同样在 utilities 的子层里，
  * 写在 components 层的 display: none 压不过它。
  */
 @layer utilities {
-  @media (max-width: 768px) {
-    .admin-search-trigger .kbd {
-      display: none;
-    }
+  .admin-header:is([data-density='compact'], [data-density='minimal']) .admin-search-trigger .kbd {
+    display: none;
   }
 }
 

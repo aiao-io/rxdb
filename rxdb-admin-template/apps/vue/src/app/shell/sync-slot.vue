@@ -40,7 +40,8 @@ onMounted(() => {
         const sub = workbenchShell.i18n.changes$.subscribe(listener);
         return () => sub.unsubscribe();
       },
-      mobile: workbenchShell.isMobile,
+      // 顶栏的同步组与在线成员按顶栏自己的疏密收紧：移动端，或顶栏被侧栏、停靠的偏好面板挤窄时只留图标 / 人数
+      mobile: workbenchShell.compactHeader,
       navigate: path => workbenchShell.navigate(path)
     });
 });

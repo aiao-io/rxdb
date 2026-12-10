@@ -2,7 +2,6 @@ import type { CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchan
 import { describe, expect, it, vi } from 'vitest';
 import type { CommitSummary } from '../model.js';
 import {
-  branchReviewing,
   incomingPageSize,
   readIncoming,
   readIncomingMore,
@@ -10,7 +9,6 @@ import {
   type MyChangesSource
 } from './my-changes-data.js';
 import { MemoryTeamDatabase } from './team.testing.js';
-import { testPointsKey } from './test-points.js';
 
 type Unit = CommitExchangeRecord['units'][number];
 const unit = (entityId: string, operation: Unit['operation'] = 'update'): Unit =>
@@ -84,49 +82,6 @@ describe('修改页签的清单（ADMIN-US-231）', () => {
       { id: 'v1', message: '上一版', createdAt: Date.parse('2026-12-02T07:30:00.000Z'), records: 2 }
     ]);
     expect([...data.inUnfinished]).toEqual(['assets:Asset:a', 'assets:Asset:b']);
-  });
-
-  it('修改超过单个版本的上限时带上平台规划的批数（页面推送框写明将分几批，ADMIN-US-229 AC#7）；没有修改或单条修改拆不开时没有批数', async () => {
-    const limits = { changes: 2, bytes: 4 * 1024 * 1024 };
-    Object.assign(globalThis, { [testPointsKey]: { 'push-max-changes': limits.changes } });
-    try {
-      const { database, value } = source();
-      database.branches.get('main')!.entries.push(unit('a'), unit('b'), unit('c'));
-      const diff = database.tree.diff.bind(database.tree);
-      const plan = vi.spyOn(database.tree, 'diff').mockImplementation(async options => ({
-        ...(await diff()),
-        ...(options?.commitLimit ? { commitBatchCount: 2 } : {})
-      }));
-      const data = (await readPendingChanges(value))!;
-      expect(plan).toHaveBeenCalledWith({ commitLimit: { maxEntries: 2, maxBytes: limits.bytes - 4096 } });
-      expect(data.batches).toBe(2);
-      // 没有修改：不问平台怎么拆
-      expect((await readPendingChanges(source().value))!.batches).toBeUndefined();
-      // 单条修改本身就超过字节上限：拆不开，推送时在存版本之前被拦下并写明原因，这里不问平台
-      Object.assign(globalThis, { [testPointsKey]: { 'push-max-bytes': 4096 + 10 } });
-      plan.mockClear();
-      expect((await readPendingChanges(value))!.batches).toBeUndefined();
-      expect(plan).not.toHaveBeenCalledWith(expect.objectContaining({ commitLimit: expect.anything() }));
-    } finally {
-      Reflect.deleteProperty(globalThis, testPointsKey);
-    }
-  });
-});
-
-describe('分支有没有审核中的变更请求（ADMIN-US-262 AC#5）', () => {
-  const withPrs = (prs: { taskId: string; status: string }[], task: object | null = source().value.task) =>
-    ({ task, snapshot: { head: 'h', tasks: [], members: [], prs } }) as unknown as Pick<
-      MyChangesSource,
-      'task' | 'snapshot'
-    >;
-
-  it('只算当前分支上审核中的：别的分支上的、已合并或已关闭的、没有分支或没有团队页时都不算', () => {
-    expect(branchReviewing(withPrs([{ taskId: 'task-1', status: 'review' }]))).toBe(true);
-    expect(branchReviewing(withPrs([{ taskId: 'task-2', status: 'review' }]))).toBe(false);
-    expect(branchReviewing(withPrs([{ taskId: 'task-1', status: 'merged' }]))).toBe(false);
-    expect(branchReviewing(withPrs([{ taskId: 'task-1', status: 'closed' }]))).toBe(false);
-    expect(branchReviewing(withPrs([{ taskId: 'task-1', status: 'review' }], null))).toBe(false);
-    expect(branchReviewing({ task: source().value.task, snapshot: null })).toBe(false);
   });
 });
 

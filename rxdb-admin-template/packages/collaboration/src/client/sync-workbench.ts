@@ -64,7 +64,7 @@ import { notifyWorkbenchLeaver, registerWorkbenchLeaver } from './leave-workbenc
 import { startLeave } from './leave-workbench.js';
 import { localCopyActionBlocked, localCopyState, mergeLocalCopyItem } from './local-copy-repair.js';
 import { mergedItems, mergedNotices, type MergedMovePlan } from './merged-branch.js';
-import { branchReviewing, readPendingChanges } from './my-changes-data.js';
+import { readPendingChanges } from './my-changes-data.js';
 import { commandName, operationIdOf, uncertainItem } from './pending-requests.js';
 import { foldPending, type PendingRow, type PendingUnit } from './pending-rows.js';
 import type { PullSummary } from './pull-summary.js';
@@ -97,12 +97,7 @@ import {
   type SyncReasonState
 } from './sync-reasons.js';
 import { pendingPrefix, TaskLedger } from './task-ledger.js';
-import {
-  openTeamDatabase,
-  type TeamDatabase,
-  type TeamDatabaseFactory,
-  type TreeStatus
-} from './team-database.js';
+import { openTeamDatabase, type TeamDatabase, type TeamDatabaseFactory, type TreeStatus } from './team-database.js';
 import type { TaskView, TeamOpener } from './team-tasks.js';
 import { tx } from './translate.js';
 import { downloadUnpushed, type ExportBranch } from './unpushed-export.js';
@@ -315,8 +310,9 @@ export interface SyncWorkbenchState {
   readonly quotaNearLimit: readonly UsageItem[];
   /**
    * 推送（ADMIN-US-229）：先拦未保存的输入（不打开弹窗、不计一轮），再打开推送弹窗——在任何页面上都弹在原地、不跳转（2026-12-10 用户拍板），
-   * 里面是「我的修改」页的提交视图（清单、字段的改前 → 改后、说明与「推送到 〈分支〉」），真正的推送由弹窗里的按钮经
-   * {@link SyncWorkbench.pushWith} 执行；弹窗关闭（推送这一轮结束、取消或 Esc）时交回。打开函数由页面宿主登记
+   * 里面是「我的修改」页的提交视图（清单、字段的改前 → 改后、说明与「推送到 〈分支〉」）；点弹窗里的按钮时弹窗关闭，随后按弹窗里记下的说明与
+   * 捕获位存成一个版本、再把本机未确认的版本逐批上传（{@link SyncWorkbench.pushWith}）。取消（右上角、Esc）不计一轮；捕获位对不上（期间别处
+   * 保存过）时这一轮不算，重新打开弹窗让用户核对新的清单，不会把没看过的修改存进版本。超限时在存版本之前拦下。打开函数由页面宿主登记
    * （{@link SyncWorkbench.registerPushDialog}）。有停用原因、已有弹窗开着或另有对话框开着时什么都不做
    */
   readonly push: (restoreFocus?: () => void) => Promise<void>;
@@ -511,8 +507,11 @@ const noCounts: Readonly<Record<string, number>> = Object.freeze({});
  */
 const mirrorCleanRefusal = '主干镜像上已没有要搬的修改';
 
-/** 推送弹窗的打开函数（页面宿主登记）：弹窗关闭时交回。 */
-export type PushDialogOpener = (input: { readonly restoreFocus?: () => void }) => Promise<void>;
+/**
+ * 推送弹窗的打开函数（页面宿主登记）：用户在弹窗里点「推送到 〈分支〉」时关闭弹窗并交回说明与捕获位，关闭（右上角、Esc）时交回 `null`；
+ * 弹窗关了之后才推送（同旧确认条的流程：弹窗只负责核对与确认，推送在后台跑，顶栏显示进行中与结果，用户可以接着干活）。
+ */
+export type PushDialogOpener = (input: { readonly restoreFocus?: () => void }) => Promise<SyncPushRequest | null>;
 
 /**
  * 联网提示（ADMIN-US-252，`sync-reconnect`）：恢复联网之后写明当前分支有几项修改待推送、有几个版本待拉取，给出拉取（有待拉取的版本时，
@@ -601,8 +600,6 @@ export class SyncWorkbench {
   #confirming = false;
   /** 页面宿主登记的推送弹窗打开函数（{@link SyncWorkbench.registerPushDialog}）。 */
   #pushDialog: PushDialogOpener | null = null;
-  /** 推送弹窗开着：再点推送不叠第二个。弹窗里的推送经 `pushWith`，不算「另有对话框开着」，所以不占 `#confirming`。 */
-  #pushDialogOpen = false;
   #attention: { store: AttentionStore; key: string; unsubscribe: () => void } | undefined;
   /** 登记的派生来源（ADMIN-US-232）：现算的条目与落盘条目并列。 */
   readonly #sources = new Set<AttentionSource>();
@@ -1002,21 +999,23 @@ export class SyncWorkbench {
   }
 
   /**
-   * 推送（ADMIN-US-229，2026-12-10 用户拍板：任何页面上点推送都弹在原地、不跳转）：先拦未保存的输入（不打开弹窗、不计一轮），再打开推送弹窗——
-   * 里面是「我的修改」页的提交视图，真正的推送由弹窗里的按钮经 {@link SyncWorkbench.pushWith} 执行。弹窗关闭时交回；有停用原因、已有弹窗开着
-   * 或另有对话框开着时什么都不做。页面宿主没登记打开函数是接线错误，直接抛出。
+   * 推送（ADMIN-US-229，2026-12-10 用户拍板：任何页面上点推送都弹在原地、不跳转）：先拦未保存的输入（不打开弹窗、不计一轮），再打开推送弹窗
+   * ——里面是「我的修改」页的提交视图；用户点按钮时弹窗关闭、交回说明与弹窗里清单的捕获位，随后经 {@link SyncWorkbench.pushWith} 推送；取消
+   * （关闭、Esc）不计一轮。捕获位对不上（期间别处保存过）时重读清单、重新打开弹窗让用户核对，不会把没看过的修改存进版本。弹窗开着时占
+   * `#confirming`（再点推送、送审等都被拦下）。页面宿主没登记打开函数是接线错误，直接抛出。
    */
   readonly #push = async (restoreFocus?: () => void): Promise<void> => {
     const controller = this.#controller;
-    if (!controller || this.#state.pushDisabledReason || this.#confirming || this.#pushDialogOpen) return;
+    if (!controller || this.#state.pushDisabledReason || this.#confirming) return;
     const open = this.#pushDialog;
-    if (!open) throw new Error('推送弹窗还没有登记打开函数：页面宿主要先 registerPushDialog()');
+    if (!open)
+      throw new Error('The push dialog opener is not registered: the page host must call registerPushDialog() first');
     if (!(await this.#saved(controller))) return;
-    this.#pushDialogOpen = true;
-    try {
-      await open({ restoreFocus });
-    } finally {
-      this.#pushDialogOpen = false;
+    let again = true;
+    while (again) {
+      this.#confirming = true;
+      const request = await open({ restoreFocus }).finally(() => (this.#confirming = false));
+      again = !!request && (await this.pushWith(request)) === 'stale';
     }
   };
 
@@ -2882,6 +2881,13 @@ function rememberedState(controller: CollaborationController, id: string): SyncB
   return controller.branchMenu().find(item => item.id === id)?.state ?? 'pushed';
 }
 
+/**
+ * 本机打开着的这条分支在团队页里有审核中的变更请求：推送会在上传的同一事务里更新它、重新生成合并预览（ADMIN-US-262 AC#5），推送结果按它写明。
+ */
+function branchReviewing(controller: CollaborationController): boolean {
+  const taskId = controller.task?.context.taskId;
+  return !!controller.snapshot?.prs.some(pr => pr.taskId === taskId && pr.status === 'review');
+}
 /**
  * 推送成功的结果：推了几项到哪条分支、主干不变，以及下一步（ADMIN-US-262）——这条分支有审核中的变更请求时写明它与合并预览已随这次推送
  * 更新（服务端在上传的同一事务里重新生成了预览）；没有时按判定表指向送审，无需审核时指向请求合并。

@@ -25,8 +25,11 @@ import {
   logout,
   mergedElsewhere,
   openBranch,
+  openPushBox,
   openView,
+  pushBoxAction,
   pushBranch,
+  pushDialog,
   pushRound,
   runSyncCheck,
   secondTab,
@@ -154,9 +157,11 @@ test(
     await expect(group(page)).toHaveAttribute('data-sync-round', round!);
     expect(commands.slice(before).filter(type => type === 'upload' || type === 'download')).toEqual([]);
 
-    // 推送一轮：点「推送 ↑1」打开确认条，确认后才推送；结束后轮次加一，徽标消失，按钮变为「同步」
-    await action(page).click();
-    await page.getByTestId('push-confirm-submit').click();
+    // 推送一轮：点「推送 ↑1」在当前页上弹出推送弹窗（地址不变），点弹窗里的「推送到 〈分支〉」才推送（弹窗随即关闭）；结束后轮次加一，
+    // 徽标消失，按钮变为「检查更新」
+    const here = page.url();
+    await pushRound(page);
+    expect(page.url()).toBe(here);
     await expect(group(page)).toHaveAttribute('data-sync-round', String(Number(round) + 1));
     await expect(group(page)).toHaveAttribute('data-kind', 'success');
     await expect(page.getByTestId('sync-result')).toHaveCount(0);
@@ -250,9 +255,11 @@ test(
     await page.context().setOffline(true);
     await expect(action(page)).toHaveAttribute('aria-disabled', 'true');
     await expect(action(page)).toHaveAccessibleDescription(new RegExp(t('当前离线')));
+    const here = page.url();
     await action(page).focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+    await expect(pushDialog(page)).toHaveCount(0);
+    expect(page.url()).toBe(here);
     await expect(group(page)).toHaveAttribute('data-sync-round', round!);
     expect(commands.filter(type => type === 'upload')).toEqual([]);
     await page.context().setOffline(false);
@@ -300,11 +307,11 @@ test(
       await route.continue();
     });
     const round = await group(page).getAttribute('data-sync-round');
-    await action(page).click();
-    const sheet = page.getByTestId('push-confirm');
-    await expect(sheet).toBeVisible();
-    await sheet.getByTestId('push-confirm-submit').click();
-    // 进行中：按钮留在原位、忙、不可用，读出原因；回车与点击都不发新的上传，轮次不变
+    await openPushBox(page);
+    await pushBoxAction(page).click();
+    // 点推送弹窗随即关闭，推送在后台进行
+    await expect(pushDialog(page)).toHaveCount(0);
+    // 进行中：按钮留在原位、忙、不可用，读出原因；回车与点击都不发新的上传、不弹出推送弹窗，轮次不变
     await expect(action(page)).toHaveAttribute('aria-busy', 'true');
     await expect(action(page)).toHaveAttribute('aria-disabled', 'true');
     await expect(action(page)).toHaveAccessibleDescription(new RegExp(t('正在推送')));
@@ -312,7 +319,7 @@ test(
     await action(page).focus();
     await page.keyboard.press('Enter');
     await action(page).click({ force: true });
-    await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+    await expect(pushDialog(page)).toHaveCount(0);
     expect(uploads).toBe(1);
     await expect(group(page)).toHaveAttribute('data-sync-round', round!);
     // 放开：这一轮结束，轮次加一，按钮不再忙
@@ -324,7 +331,7 @@ test(
 );
 
 test(
-  '反向情形（结果不确定，D-29）：上一次推送没收到结果时同步按钮不停用、读屏里没有「先确认结果」之类的原因；回车照常打开推送确认，确认后先按原幂等键核对上一次，服务端没有收到时照常推送成功（ADMIN-US-227 AC#4 浏览器层）',
+  '反向情形（结果不确定，D-29）：上一次推送没收到结果时同步按钮不停用、读屏里没有「先确认结果」之类的原因；回车照常打开推送弹窗，在弹窗里推送时先按原幂等键核对上一次，服务端没有收到时照常推送成功（ADMIN-US-227 AC#4 浏览器层）',
   bilingual,
   async ({ page }) => {
     const commands = commandLog(page);
@@ -340,9 +347,11 @@ test(
     const before = commands.length;
     await action(page).focus();
     await page.keyboard.press('Enter');
-    const sheet = page.getByTestId('push-confirm');
-    await expect(sheet).toBeVisible();
-    await sheet.getByTestId('push-confirm-submit').click();
+    // 弹窗读出清单之后才点里面的「推送到 〈分支〉」（读出之前点它不推送）
+    await expect(pushDialog(page)).toBeVisible();
+    await expect(pushDialog(page).getByTestId('my-changes-count')).toBeVisible();
+    await pushBoxAction(page).click();
+    await expect(pushDialog(page)).toHaveCount(0);
     await expect(group(page)).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
     await expect(group(page)).toHaveAttribute('data-kind', 'success');
     await expectUnpushed(page, 0);
@@ -459,7 +468,7 @@ test(
 );
 
 test(
-  '停用情形（会话已过期）：离线期间会话到期，状态标识写「会话已过期」，同步按钮保留在原位、停用并只读出「会话已过期」与下一步（同时离线也不并列读出），回车与点击都不打开确认条、轮次不变（ADMIN-US-227 AC#4 浏览器层）',
+  '停用情形（会话已过期）：离线期间会话到期，状态标识写「会话已过期」，同步按钮保留在原位、停用并只读出「会话已过期」与下一步（同时离线也不并列读出），回车与点击都不打开推送弹窗、轮次不变（ADMIN-US-227 AC#4 浏览器层）',
   bilingual,
   async ({ page }) => {
     const commands = commandLog(page);
@@ -477,11 +486,13 @@ test(
     );
     await expect(action(page)).not.toHaveAccessibleDescription(new RegExp(t('当前离线')));
     const before = commands.length;
+    const here = page.url();
     await action(page).focus();
     await expect(action(page)).toBeFocused();
     await page.keyboard.press('Enter');
     await action(page).click({ force: true });
-    await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+    await expect(pushDialog(page)).toHaveCount(0);
+    expect(page.url()).toBe(here);
     expect(commands.length).toBe(before);
     await expect(group(page)).toHaveAttribute('data-sync-round', round!);
   }
@@ -503,10 +514,12 @@ test(
     await expect(action(page)).toHaveAccessibleDescription(new RegExp(t('当前离线')));
     await expect(action(page)).not.toHaveAccessibleDescription(/确认结果|confirm the result/i);
     const before = commands.length;
+    const here = page.url();
     await action(page).focus();
     await page.keyboard.press('Enter');
     await action(page).click({ force: true });
-    await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+    await expect(pushDialog(page)).toHaveCount(0);
+    expect(page.url()).toBe(here);
     expect(commands.length).toBe(before);
     await expect(group(page)).toHaveAttribute('data-sync-round', round!);
     await page.context().setOffline(false);
@@ -565,7 +578,7 @@ test(
     await action(page).focus();
     await page.keyboard.press('Enter');
     await action(page).click({ force: true });
-    await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+    await expect(pushDialog(page)).toHaveCount(0);
     await expect(group(page)).toHaveAttribute('data-sync-round', String(first + 1));
     release();
     await expect(group(page)).toHaveAttribute('data-sync-round', String(first + 2), { timeout: 30_000 });
@@ -599,7 +612,7 @@ test(
 );
 
 test(
-  '同步按钮的四种状态：只有 ↓2 时是「拉取 ↓2」，点击拉取；没有任何待拉取时是「检查更新」，点击检查一次；只有 ↑3 时是「推送 ↑3」，点击打开确认条；同时有 ↓2 与 ↑3 时先拉取（点击执行拉取而不是推送），拉取完成后才变为「推送 ↑3」；四种情形下同步组里都只有这一个按钮（ADMIN-US-227 AC#11）',
+  '同步按钮的四种状态：只有 ↓2 时是「拉取 ↓2」，点击拉取；没有任何待拉取时是「检查更新」，点击检查一次；只有 ↑3 时是「推送 ↑3」，点击打开推送弹窗；同时有 ↓2 与 ↑3 时先拉取（点击执行拉取而不是推送），拉取完成后才变为「推送 ↑3」；四种情形下同步组里都只有这一个按钮（ADMIN-US-227 AC#11）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const commands = commandLog(page);
@@ -640,7 +653,7 @@ test(
     await oneAction('check');
     expect(await action(page).boundingBox()).toEqual(beforeCheck);
 
-    // 只有未推送：「推送 ↑3」，点击打开推送确认条（取消，不发请求）
+    // 只有未推送：「推送 ↑3」，点击弹出推送弹窗、列出这 3 条（Esc 关掉：不发请求，轮次与 ↑3 不变，焦点回到同步按钮）
     await createTask(page, '四种状态');
     for (const name of ['一', '二', '三']) await createRecord(page, '资产分类', { 分类名: `四种状态${name}` });
     await expect(part(page, 'sync-pushable-count')).toHaveText('3');
@@ -648,13 +661,17 @@ test(
     await expect(action(page)).toContainText(t('推送'));
     await expect(part(page, 'sync-pullable-count')).toHaveCount(0);
     round = await roundNow();
-    await action(page).click();
-    await expect(page.getByTestId('push-confirm')).toBeVisible();
-    await page.getByTestId('push-confirm-cancel').click();
-    await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+    const opened = commands.length;
+    await openPushBox(page);
+    await expect(pushDialog(page).getByTestId('my-changes-row')).toHaveCount(3);
+    await page.keyboard.press('Escape');
+    await expect(pushDialog(page)).toHaveCount(0);
+    await expect(action(page)).toBeFocused();
     await expect(group(page)).toHaveAttribute('data-sync-round', String(round));
+    await expect(part(page, 'sync-pushable-count')).toHaveText('3');
+    expect(commands.slice(opened).filter(type => type === 'upload')).toEqual([]);
 
-    // 同时有 ↓2 与 ↑3：先拉取并一并显示 ↑3；点击执行拉取，不开确认条、不上传；拉取完成后才变为「推送 ↑3」
+    // 同时有 ↓2 与 ↑3：先拉取并一并显示 ↑3；点击执行拉取，不弹推送弹窗、不上传；拉取完成后才变为「推送 ↑3」
     await mainAdvances(page, browser, baseURL, fixture, ['主干三', '主干四']);
     await expectPullable(page, 2);
     await oneAction('pull');
@@ -664,7 +681,7 @@ test(
     const before = commands.length;
     await action(page).click();
     await expect(group(page)).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
-    await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+    await expect(pushDialog(page)).toHaveCount(0);
     await expect(page.getByTestId('sync-result')).toContainText(t('已拉取 {v0} 个主干版本', { v0: 2 }));
     expect(commands.slice(before).filter(type => type === 'upload')).toEqual([]);
     await oneAction('push');

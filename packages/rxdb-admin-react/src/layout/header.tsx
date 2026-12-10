@@ -1,6 +1,6 @@
-import { findMenuPath, type MenuNode, type WidgetKey } from '@aiao/rxdb-admin';
+import { findMenuPath, observeHeaderDensity, type MenuNode, type WidgetKey } from '@aiao/rxdb-admin';
 import { ChevronDown, Menu } from 'lucide-react';
-import type { ReactElement, ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
 import { HeaderWidgets } from '../widgets/header-widgets.js';
 import { interceptNavigation } from './menu-tree.js';
@@ -168,13 +168,21 @@ export function Header({
   const ui = useAdminStore(shell.ui);
   const prefs = useAdminStore(shell.preferences);
   const isDark = useAdminStore(shell.theme.isDark);
+  const header = useRef<HTMLElement>(null);
+  // 顶栏的宽度会被侧栏与停靠的偏好面板挤窄：按它自己的宽度（而不是视口）回报疏密档
+  useLayoutEffect(() => {
+    const element = header.current;
+    return element ? observeHeaderDensity(element, density => shell.ui.setHeaderDensity(density)) : undefined;
+  }, [shell, layout.showHeader]);
   if (!layout.showHeader) return null;
   const semiDark = layout.semiDarkHeader && !isDark ? shell.theme.darkName : undefined;
   const expanded = shell.isMobile.value ? ui.drawerOpen : !layout.sidebarCollapsed;
 
   return (
     <header
+      ref={header}
       className='admin-header'
+      data-density={ui.headerDensity}
       data-menu-align={prefs.header.menuAlign}
       data-theme={semiDark}
       data-testid='admin-header'

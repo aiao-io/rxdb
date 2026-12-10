@@ -42,6 +42,8 @@ import {
   syncWorkbenchKeys,
   type MergedConflictRequest,
   type MoveConflictRequest,
+  type PushDialogOpener,
+  type SyncPushRequest,
   type SyncWorkbenchDependencies,
   type UpdateConflictRequest
 } from './sync-workbench.js';
@@ -1499,6 +1501,181 @@ describe('「我的修改」页用到的内核成员（ADMIN-US-231）', () => {
     reopened.workbench.controller();
     await enterWithEdits(reopened.controllers[0], []);
     expect(reopened.workbench.activity()).toHaveLength(3);
+  });
+});
+
+describe('推送弹窗：顶栏的推送在任何页面上弹在原地、不跳转（ADMIN-US-229，2026-12-10）', () => {
+  /** 页面宿主登记的打开函数的替身：每次打开都挂起，直到 `answer()` 交回说明与捕获位或 `null`（取消）。 */
+  function dialog() {
+    const waiting: ((request: SyncPushRequest | null) => void)[] = [];
+    const open = vi.fn<PushDialogOpener>(
+      () =>
+        new Promise<SyncPushRequest | null>(resolve => {
+          waiting.push(resolve);
+        })
+    );
+    return { open, answer: (request: SyncPushRequest | null) => waiting.shift()!(request) };
+  }
+  const requestOf = async (controller: FakeController, message = '调整报价') => ({
+    message,
+    captured: await controller.database!.tree.status()
+  });
+
+  it('点推送打开登记的弹窗并把 restoreFocus 交给它；用户点推送按钮（交回请求）后按弹窗里的说明与捕获位推送、计一轮；弹窗开着时再点不叠第二个', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    await enterWithEdits(controllers[0], ['a', 'b']);
+    const shown = dialog();
+    workbench.registerPushDialog(shown.open);
+    const restoreFocus = vi.fn();
+    const pushing = workbench.state.push(restoreFocus);
+    await vi.waitFor(() => expect(shown.open).toHaveBeenCalledOnce());
+    expect(shown.open).toHaveBeenCalledWith({ restoreFocus });
+    await workbench.state.push();
+    expect(shown.open).toHaveBeenCalledOnce();
+    expect(controllers[0].commitConfirmed).not.toHaveBeenCalled();
+    expect(workbench.state.round).toBe(0);
+    shown.answer(await requestOf(controllers[0], '调整报价'));
+    await pushing;
+    expect(controllers[0].commitConfirmed).toHaveBeenCalledWith('调整报价', expect.objectContaining({ entryCount: 2 }));
+    expect(controllers[0].uploadVersions).toHaveBeenCalledOnce();
+    expect(workbench.state.round).toBe(1);
+    expect(workbench.state.lastResult).toMatchObject({ kind: 'success', command: 'push' });
+  });
+
+  it('取消（交回 null）：不存版本、不上传，轮次与 ↑N 不变；之后可以再开', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    await enterWithEdits(controllers[0], ['a', 'b', 'c']);
+    const shown = dialog();
+    workbench.registerPushDialog(shown.open);
+    const first = workbench.state.push();
+    await vi.waitFor(() => expect(shown.open).toHaveBeenCalledOnce());
+    shown.answer(null);
+    await first;
+    expect(controllers[0].commitConfirmed).not.toHaveBeenCalled();
+    expect(controllers[0].uploadVersions).not.toHaveBeenCalled();
+    expect(workbench.state).toMatchObject({ round: 0, lastResult: null, pushable: 3 });
+    const second = workbench.state.push();
+    await vi.waitFor(() => expect(shown.open).toHaveBeenCalledTimes(2));
+    shown.answer(null);
+    await second;
+  });
+
+  it('弹窗关闭之后才推送：推送进行中顶栏的推送按钮停用（running），弹窗里没有占着 #confirming', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    await enterWithEdits(controllers[0], ['a']);
+    const shown = dialog();
+    workbench.registerPushDialog(shown.open);
+    let release!: () => void;
+    controllers[0].uploadVersions.mockImplementation(
+      () =>
+        new Promise<undefined>(resolve => {
+          release = () => {
+            controllers[0].task = { ...controllers[0].task!, remoteHead: 'pushed-head', unpushed: 0 };
+            resolve(undefined);
+          };
+        })
+    );
+    const pushing = workbench.state.push();
+    await vi.waitFor(() => expect(shown.open).toHaveBeenCalledOnce());
+    shown.answer(await requestOf(controllers[0]));
+    await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
+    expect(workbench.state.pushDisabledReason?.code).toBe('running');
+    release();
+    await pushing;
+    expect(workbench.state.round).toBe(1);
+  });
+
+  it('捕获位已过期（弹窗开着期间别处保存过）：这一轮不算，重新打开弹窗让用户核对新的清单，再确认才推出去', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    await enterWithEdits(controllers[0], ['a']);
+    const shown = dialog();
+    workbench.registerPushDialog(shown.open);
+    controllers[0].commitConfirmed.mockImplementationOnce(async () => {
+      controllers[0].database!.branches.get('main')!.entries.push(unit('b'));
+      return 'stale';
+    });
+    const pushing = workbench.state.push();
+    await vi.waitFor(() => expect(shown.open).toHaveBeenCalledOnce());
+    shown.answer(await requestOf(controllers[0]));
+    // 过期：不上传、不计一轮，弹窗再开一次
+    await vi.waitFor(() => expect(shown.open).toHaveBeenCalledTimes(2));
+    expect(controllers[0].uploadVersions).not.toHaveBeenCalled();
+    expect(workbench.state.round).toBe(0);
+    shown.answer(await requestOf(controllers[0]));
+    await pushing;
+    expect(controllers[0].uploadVersions).toHaveBeenCalledOnce();
+    expect(workbench.state.round).toBe(1);
+    expect(workbench.state.lastResult?.message).toContain('已推送 2 项');
+  });
+
+  it('有停用原因（没有可推送的修改、没有编辑权）时不打开；有未保存的输入时不打开，交给控制器的 failure() 提示', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const shown = dialog();
+    workbench.registerPushDialog(shown.open);
+    expect(workbench.state.pushDisabledReason?.code).toBe('nothing-to-push');
+    await workbench.state.push();
+    await enterWithEdits(controllers[0], ['a']);
+    controllers[0].database!.grants = ['read', 'comment'];
+    controllers[0].changed();
+    expect(workbench.state.pushDisabledReason?.code).toBe('no-edit');
+    await workbench.state.push();
+    controllers[0].database!.grants = [...rolePresets.editor];
+    controllers[0].changed();
+    expect(workbench.state.pushDisabledReason).toBeNull();
+    controllers[0].ensureSaved.mockImplementationOnce(() => {
+      throw new CollaborationError('unsaved', '先在编辑界面里保存或取消未保存的输入');
+    });
+    await workbench.state.push();
+    expect(shown.open).not.toHaveBeenCalled();
+    expect(controllers[0].failure).toHaveBeenCalledOnce();
+    expect(workbench.state.round).toBe(0);
+  });
+
+  it('另有对话框开着（送审对话框等）时不打开推送弹窗；弹窗开着时送审等也被拦下', async () => {
+    const { workbench, controllers, confirmSubmit } = setup();
+    workbench.controller();
+    await onPushedBranch(controllers[0], ['a']);
+    await vi.waitFor(() => expect(workbench.state.mainAction?.action).toBe('push-and-submit'));
+    const shown = dialog();
+    workbench.registerPushDialog(shown.open);
+    let release!: (answer: null) => void;
+    confirmSubmit.mockImplementationOnce(() => new Promise(resolve => (release = resolve)));
+    const submitting = workbench.submit();
+    await vi.waitFor(() => expect(confirmSubmit).toHaveBeenCalledOnce());
+    await workbench.state.push();
+    expect(shown.open).not.toHaveBeenCalled();
+    release(null);
+    await submitting;
+    // 反过来：推送弹窗开着时，送审被拦下（同旧确认条）
+    const pushing = workbench.state.push();
+    await vi.waitFor(() => expect(shown.open).toHaveBeenCalledOnce());
+    await expect(workbench.submit()).resolves.toMatchObject({ kind: 'stopped' });
+    expect(confirmSubmit).toHaveBeenCalledOnce();
+    shown.answer(null);
+    await pushing;
+  });
+
+  it('没有登记打开函数是接线错误：直接抛出，不静默吞掉；登记可以取消，且只取消自己登记的那一个', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    await enterWithEdits(controllers[0], ['a']);
+    await expect(workbench.state.push()).rejects.toThrow('registerPushDialog');
+    const first = dialog();
+    const second = dialog();
+    const unregisterFirst = workbench.registerPushDialog(first.open);
+    workbench.registerPushDialog(second.open);
+    // 先挂的后卸（宿主重挂时的顺序）：不清掉后登记的
+    unregisterFirst();
+    const opened = workbench.state.push();
+    await vi.waitFor(() => expect(second.open).toHaveBeenCalledOnce());
+    expect(first.open).not.toHaveBeenCalled();
+    second.answer(null);
+    await opened;
   });
 });
 

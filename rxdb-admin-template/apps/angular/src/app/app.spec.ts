@@ -65,7 +65,8 @@ vi.mock('./shell/workbench-shell', () => ({
     preferences: mocks.preferences,
     navigate: vi.fn<(url: string) => void>(),
     i18n: mocks.i18n,
-    isMobile: { value: false, subscribe: () => () => undefined }
+    isMobile: { value: false, subscribe: () => () => undefined },
+    compactHeader: { value: false, subscribe: () => () => undefined }
   },
   bindWorkbenchNavigator: vi.fn()
 }));

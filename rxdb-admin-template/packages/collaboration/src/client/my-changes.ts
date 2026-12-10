@@ -13,9 +13,9 @@
  *
  * 数字一律读同步工作台内核的快照（↑N、↓N、需要处理条目），页面自己不算数；逐行清单经 `my-changes-data.ts` 读取。
  * 推送框的按钮与顶栏同步按钮同一个判定：有待拉取的版本时先是拉取，其余是推送，都没有时推送停用并写明原因。这一页就是推送用的提交页
- * （2026-12-10 用户拍板）：清单与字段的改前 → 改后就在页面上，说明框预填自动摘要；原来推送确认条里的几句提示（分批、审核中的变更请求、
- * 接近配额）写在推送按钮之前（`push-notes.ts`）。顶栏的「推送」在任何页面上都不跳转，而是弹出推送弹窗（`push-dialog.ts`），里面挂的就是这一页的
- * 提交视图（选项 `embedded`：只有修改页签，没有页签与需要处理区块，推送这一轮结束后交回弹窗关闭）。不可用的按钮用 `aria-disabled` 保留焦点，
+ * （2026-12-10 用户拍板）：清单与字段的改前 → 改后就在页面上，说明框预填自动摘要；推送框只有说明框、推送按钮与停用原因，不再有推送前的提示
+ * 与目的地说明（用户 2026-12-10：信息太密集，简化）。顶栏的「推送」在任何页面上都不跳转，而是弹出推送弹窗（`push-dialog.ts`），里面挂的就是这一页的
+ * 提交视图（选项 `embedded`：只有修改页签，没有页签与需要处理区块，点推送时把说明与捕获位交给弹窗、弹窗关闭后由内核推送）。不可用的按钮用 `aria-disabled` 保留焦点，
  * 经 `aria-describedby` 读出原因与下一步（原因表同顶栏）。
  */
 import type { SchemaManifest } from '../model.js';
@@ -47,7 +47,6 @@ import { dateTime } from './format.js';
 import { icon, type IconName } from './icons.js';
 import { entityText, fieldText } from './labels.js';
 import {
-  branchReviewing,
   readIncoming,
   readIncomingMore,
   readPendingChanges,
@@ -61,15 +60,15 @@ import {
   historyDetail,
   historyList,
   historyTabState,
-  statusMark,
   type HistoryTab,
   type HistoryTabState,
   type MyChangesHistorySource
 } from './my-changes-history.js';
+import { changesList, type ChangesList } from './my-changes-list.js';
+import { changeNodes, entityTotals, folderKey, type ChangesView } from './my-changes-tree.js';
 import { commandName, operationIdOf, versionedCommands } from './pending-requests.js';
-import type { PendingOperation, PendingRow } from './pending-rows.js';
+import { isSameRow, type PendingOperation, type PendingRow } from './pending-rows.js';
 import { operationLabels, recordName, shownValue } from './pending-text.js';
-import { pushNotes } from './push-notes.js';
 import { pushSummary } from './push-records.js';
 import { recordListSearch } from './record-filter.js';
 import { mirrorMoveConfirm, mirrorMoveName, openReloadDialog } from './repair-dialog.js';
@@ -80,10 +79,11 @@ import { staleReminder } from './stale-reminder.js';
 import { persistenceNote } from './storage-persistence.js';
 import { syncActionName, type MobileSignal } from './sync-group.js';
 import type { SyncDisabledReason } from './sync-reasons.js';
-import type { SyncAttentionOutcome, SyncBranch, SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
+import type { SyncAttentionOutcome, SyncPushRequest, SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
 import { testLimit } from './test-points.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 import { downloadUnpushed } from './unpushed-export.js';
+import { defaultOverscan } from './virtual-list.js';
 
 /** 页签：修改（待推送）与历史（当前分支的版本、待拉取与最近活动）。 */
 export type MyChangesTab = 'changes' | 'history';
@@ -163,17 +163,10 @@ export interface MyChangesOptions {
   readonly subscribeLanguage?: (listener: () => void) => () => void;
   /**
    * 挂在推送弹窗里（顶栏的「推送」，ADMIN-US-229，2026-12-10）：只有修改页签的提交视图——没有页签（历史不在弹窗里）与需要处理区块，不读退出确认
-   * 记下的分支、不跟地址；推送这一轮结束（成功或失败，失败的提示在顶栏）后调 `done`，由弹窗关闭。捕获位过期（交回 `stale`）或被拦下时不调，
-   * 弹窗留着让用户核对后再点
+   * 记下的分支、不跟地址；点推送按钮时不自己推送，而是把说明与渲染清单时的捕获位交给 `submit`（弹窗随即关闭，由内核推送）
    */
-  readonly embedded?: { readonly done: () => void };
+  readonly embedded?: { readonly submit: (request: SyncPushRequest) => void };
 }
-
-/** 修改页签的清单里每个实体分组首批渲染的行数，「继续载入」每次再多这么多行。 */
-export const myChangesPageSize = 100;
-
-/** 此刻生效的每批行数：生产里是 {@link myChangesPageSize}，用例可经测试时限 `my-changes-page-size` 调小（AC#7）。 */
-const pageSize = () => testLimit('my-changes-page-size', myChangesPageSize);
 
 /** 记录的操作在界面上的写法。 */
 const operations: Readonly<Record<PendingOperation, { readonly label: string; readonly tone: BadgeTone }>> = {
@@ -249,7 +242,7 @@ export function myChangesVersionOf(search: string): string | null {
   return new URLSearchParams(search).get('version') || null;
 }
 
-/** 页面自己的状态：页签、两份清单与它们的选中行、窄屏时是否在看详情、清单展开了多少行。 */
+/** 页面自己的状态：页签、两份清单与它们的选中行、窄屏时是否在看详情、修改清单的视图与光标。 */
 interface PageView {
   tab: MyChangesTab;
   changes: PendingChanges | null;
@@ -260,7 +253,14 @@ interface PageView {
   /** 历史页签的选中、勾选与对比 */
   history: HistoryTabState;
   detailOpen: boolean;
-  shown: number;
+  /** 修改清单的视图：树形（按实体分文件夹）或列表（记在本机） */
+  mode: ChangesView;
+  /** 隐藏修改了却没有字段差异的记录（记在本机） */
+  hideSame: boolean;
+  /** 树形里折叠着的实体 */
+  collapsed: Set<string>;
+  /** 清单里光标所在的节点（焦点键）：键盘走到文件夹时选中的记录不变，光标停在文件夹上 */
+  cursor: string | null;
   /** 上次点推送时清单已变（捕获位对不上），已按最新的修改重读 */
   stale: boolean;
   /** 需要处理条目上最近一个动作的结果（ADMIN-US-232），下一个动作开始时清掉 */
@@ -290,12 +290,18 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     selectedRow: null,
     history: historyTabState(myChangesVersionOf(window.location.search)),
     detailOpen: false,
-    shown: pageSize(),
+    mode: storedView(),
+    hideSame: storedHideSame(),
+    collapsed: new Set(),
+    cursor: null,
     stale: false,
     attentionResult: null,
     attending: null
   };
   let disposed = false;
+  /** 修改页签当前的清单（每次重绘重建）与下一次重绘要滚进视口的节点（焦点键）。 */
+  let list: ChangesList | null = null;
+  let reveal: string | null = null;
   /** 当前清单的自动摘要；用户改过说明（与摘要不同）之后清单再变也不覆盖他的说明。 */
   let summary = '';
   let edited = false;
@@ -379,6 +385,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
       columns.replaceChildren(...shown);
     // 弹窗里只有提交视图：没有页签，历史不在这里
     sidebarTop.replaceChildren(...(embedded ? [] : [tabs(state)]));
+    list?.dispose();
+    list = null;
     if (view.tab === 'changes') renderChanges(state);
     else renderHistory(state);
     refocus(root, focus);
@@ -767,6 +775,9 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
       panel.append(listHeader(data), data?.rows.length ? pendingList(data) : emptyList());
     }
     fillSidebar(panel, true);
+    // 清单已经在文档里：量位置、渲染窗口；键盘走过的节点要滚进视口
+    list?.connect(reveal);
+    reveal = null;
     renderFooter(state);
     fillMain('修改详情', ...changeDetail(data, state));
   };
@@ -781,8 +792,49 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     const label = element('span', tx('{v0} 项修改', { v0: count }), 'min-w-0 flex-1 truncate', true);
     label.dataset['testid'] = 'my-changes-count';
     node.append(label);
-    if (data?.rows.length) node.append(exportButton(data));
+    if (data?.rows.length) node.append(hideSameToggle(), viewToggle(), exportButton(data));
     if (data?.worktree.length) node.append(discardButton(data));
+    return node;
+  };
+  /**
+   * 「隐藏相同项」开关（2026-12-10）：修改了却没有字段差异的记录（字段改回了原值）从清单里收起；表头的总数、侧栏与顶栏的 ↑N 都不变，
+   * 清单底下写明收起了几项。记在本机。
+   */
+  const hideSameToggle = (): HTMLElement => {
+    const label = tx('隐藏相同项');
+    const node = element('button', '', `btn btn-ghost btn-xs btn-square ${view.hideSame ? 'btn-active' : ''}`);
+    node.type = 'button';
+    node.dataset['testid'] = 'my-changes-hide-same';
+    node.dataset['focusKey'] = 'hide-same';
+    node.setAttribute('aria-label', label);
+    node.setAttribute('aria-pressed', String(view.hideSame));
+    node.title = tx('隐藏修改了却没有字段差异的记录（字段改回了原值）');
+    node.append(icon('equal', 'size-3.5'));
+    node.addEventListener('click', () => {
+      view.hideSame = !view.hideSame;
+      rememberHideSame(view.hideSame);
+      render();
+    });
+    return node;
+  };
+  /** 树形与列表的切换（照 VS Code 源代码管理）：按钮写的是点了之后的视图。记在本机。 */
+  const viewToggle = (): HTMLElement => {
+    const tree = view.mode === 'tree';
+    const label = tx(tree ? '以列表形式查看' : '以树形查看');
+    const node = element('button', '', 'btn btn-ghost btn-xs btn-square');
+    node.type = 'button';
+    node.dataset['testid'] = 'my-changes-view-mode';
+    node.dataset['mode'] = view.mode;
+    node.dataset['focusKey'] = 'view-mode';
+    node.setAttribute('aria-label', label);
+    node.title = label;
+    node.append(icon(tree ? 'list' : 'list-tree', 'size-3.5'));
+    node.addEventListener('click', () => {
+      view.mode = tree ? 'list' : 'tree';
+      rememberView(view.mode);
+      view.cursor = null;
+      render();
+    });
     return node;
   };
   /** 导出修改清单（ADMIN-US-234 AC#4）：当前分支的清单（含上次未完成上传的版本）在本机生成 CSV 下载；离线可用，不改任何修改与计数。 */
@@ -841,67 +893,100 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   /** 没有修改时左栏的列表区只留一句（详情在右栏）。 */
   const emptyList = (): HTMLElement =>
     element('p', '保存的修改会列在这里，推送之前可以逐条核对', 'px-3 py-4 text-xs text-base-content/70');
-  /** 按实体分组的待推送清单（`role="listbox"`）：一条记录一行，每组先列 {@link myChangesPageSize} 行；筛选框按显示名过滤。 */
+  /** 要列出的记录：全部待推送的，开着「隐藏相同项」时去掉没有字段差异的。选中与默认选中都在这个范围里。 */
+  const listedRows = (): readonly PendingRow[] => {
+    const rows = view.changes?.rows ?? [];
+    if (!view.hideSame) return rows;
+    const same = sameTest();
+    return rows.filter(row => !same(row));
+  };
+  /** 相同项的判定：业务字段没有差异。平台的修改单元带着 updatedAt，所以要按数据模式清单认出系统字段（见 `isSameRow()`）。 */
+  const sameTest = (): ((row: PendingRow) => boolean) => {
+    const schema = controller.schema();
+    const system = schema ? systemFieldOf(schema) : () => false;
+    return row => isSameRow(row, system);
+  };
+  /**
+   * 修改页签的清单（2026-12-10）：树形（每个实体一个可折叠的文件夹）或列表（一行一条记录），虚拟滚动，只渲染视口附近的行；
+   * 筛选框按显示名过滤，「隐藏相同项」开着时没有字段差异的记录不列出，清单底下写明收起了几项。
+   */
   const pendingList = (data: PendingChanges): HTMLElement => {
     const wrapper = element('div', '', 'flex min-w-0 flex-col');
-    const list = element('div', '', 'flex min-w-0 flex-col');
-    list.dataset['testid'] = 'my-changes-list';
-    list.setAttribute('role', 'listbox');
-    list.setAttribute('aria-label', tx('未推送的修改'));
     const schema = controller.schema();
     const needle = filter.value.trim().toLowerCase();
     const matches = (row: PendingRow) => !needle || recordName(row, schema).toLowerCase().includes(needle);
-    let more = false;
-    [...groupByEntity(data.rows)].forEach(([entity, rows], index) => {
-      const shown = rows.filter(matches).slice(0, view.shown);
-      more ||= shown.length < rows.filter(matches).length;
-      if (!shown.length) return;
-      const heading = tx('{v0}（{v1}）', { v0: tx(entityText(entity)), v1: rows.length });
-      list.append(
-        optionGroup(
-          `${id}-group-${index}`,
-          heading,
-          entity,
-          shown.map(row => pendingOption(row, schema))
+    const rows = listedRows().filter(matches);
+    const hidden = view.hideSame ? data.rows.filter(sameTest()).length : 0;
+    const nodes = changeNodes(rows, { view: view.mode, collapsed: view.collapsed, totals: entityTotals(data.rows) });
+    if (!nodes.length) {
+      const empty = element('div', '', 'flex min-w-0 flex-col');
+      empty.dataset['testid'] = 'my-changes-list';
+      empty.append(
+        element(
+          'p',
+          needle ? tx('没有符合筛选的修改') : tx('没有可显示的修改：{v0} 项相同的修改已隐藏', { v0: hidden }),
+          'px-3 py-4 text-xs text-base-content/70',
+          true
         )
       );
+      wrapper.append(empty);
+      return wrapper;
+    }
+    list = changesList({
+      nodes,
+      view: view.mode,
+      label: tx('未推送的修改'),
+      selectedKey: selectedRowKey(),
+      cursorKey: view.cursor,
+      nameOf: row => recordName(row, schema),
+      entityName: entity => tx(entityText(entity)),
+      handlers: { select: selectRow, toggle: toggleFolder, focusNode },
+      // 左栏的列表区在滚动时用它；没有高度上限（窄屏、弹窗里由内容区自己滚）时取离清单最近的、真的在滚动的祖先
+      scroller: () => sidebarList,
+      overscan: testLimit('my-changes-overscan', defaultOverscan)
     });
-    if (!list.childElementCount)
-      list.append(element('p', '没有符合筛选的修改', 'px-3 py-4 text-xs text-base-content/70'));
-    rove(list);
-    listboxKeys(list, (node, open) => selectRow(node.dataset['key']!, open));
-    wrapper.append(list);
-    if (more)
-      wrapper.append(
-        loadMore('pending', () => {
-          view.shown += pageSize();
-          render();
-        })
+    wrapper.append(list.element);
+    if (hidden) {
+      const note = element(
+        'p',
+        tx('已隐藏 {v0} 项相同的修改', { v0: hidden }),
+        'px-3 py-2 text-xs text-base-content/70',
+        true
       );
+      note.dataset['testid'] = 'my-changes-hidden-note';
+      wrapper.append(note);
+    }
     return wrapper;
-  };
-  const pendingOption = (row: PendingRow, schema: SchemaManifest | undefined): HTMLElement => {
-    const node = option(`row:${row.key}`, row.key === selectedRowKey());
-    node.dataset['testid'] = 'my-changes-row';
-    node.dataset['entity'] = row.entity;
-    node.dataset['recordId'] = row.recordId;
-    node.dataset['operation'] = row.operation;
-    node.dataset['key'] = row.key;
-    node.append(userElement('span', recordName(row, schema), 'min-w-0 flex-1 truncate'), statusMark(row.operation));
-    node.addEventListener('click', () => selectRow(row.key, true));
-    return node;
   };
   /** 选中的行：用户选过的那一行；没选过时宽屏默认第一行（照 GitHub Desktop），窄屏不选。 */
   const selectedRowKey = (): string | null => {
-    const rows = view.changes?.rows ?? [];
+    const rows = listedRows();
     if (view.selectedRow && rows.some(row => row.key === view.selectedRow)) return view.selectedRow;
     return compact() ? null : (rows[0]?.key ?? null);
   };
   const selectRow = (key: string, open: boolean) => {
     view.selectedRow = key;
+    view.cursor = `row:${key}`;
     if (open && compact()) view.detailOpen = true;
+    reveal = view.cursor;
     render();
     focusSelection(`row:${key}`);
+  };
+  /** 光标移到另一个节点（键盘）：记录同时被选中、不进入详情，文件夹只移动光标。 */
+  const focusNode = (focusKey: string) => {
+    if (focusKey.startsWith('row:')) return selectRow(focusKey.slice('row:'.length), false);
+    view.cursor = focusKey;
+    reveal = focusKey;
+    render();
+    refocus(root, focusKey);
+  };
+  /** 展开或折叠一个实体的文件夹，光标落在这个文件夹上（折叠之后它下面的记录不在清单里了）。 */
+  const toggleFolder = (entity: string) => {
+    if (!view.collapsed.delete(entity)) view.collapsed.add(entity);
+    view.cursor = folderKey(entity);
+    reveal = view.cursor;
+    render();
+    refocus(root, view.cursor);
   };
   /** 选中之后：窄屏进了详情时焦点到「返回列表」，否则留在这一行。 */
   const focusSelection = (key: string) => {
@@ -1210,27 +1295,21 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     avatarSlot.replaceChildren(avatarOf(controller.user?.email ?? ''));
     const parts: HTMLElement[] = [];
     if (locked) parts.push(element('p', '说明已随上次存成的版本固定', 'text-xs text-base-content/70'));
-    // 推送之前要让用户看到的几句（原推送确认条里的）：只在按钮此刻真的会推送时写
-    if (state.action === 'push' && !state.pushDisabledReason)
-      parts.push(
-        ...pushNotes({
-          batches: data?.batches,
-          reviewing: branchReviewing(controller),
-          quota: state.quotaNearLimit
-        })
-      );
     parts.push(actionRow(state));
-    const branch = state.branch;
-    if (state.action === 'push' && branch && branch.state !== 'trunk') parts.push(destination(branch));
     if (options.mainActions) parts.push(mainActions);
     footerTail.replaceChildren(...parts);
   };
+  /**
+   * 推送框的主按钮此刻是不是「拉取」：整页上与顶栏同步按钮同一个判定（有待拉取的版本时先拉取）；推送弹窗里是用户明确要推送才打开的（联网提示里的
+   * 「推送」就是「不拉取直接推送」，ADMIN-US-252 AC#4），按钮永远是推送，不替用户改成拉取。
+   */
+  const pulling = (state: SyncWorkbenchState) => !embedded && state.action === 'pull';
   /**
    * 推送框的主按钮（照 GitHub Desktop 的「Commit to main」写作「推送到 〈分支〉」，占满一行）：与顶栏同步按钮同一个判定，有待拉取的版本时先拉取，
    * 其余是推送；都没有时是停用的推送。
    */
   const actionRow = (state: SyncWorkbenchState): HTMLElement => {
-    const pull = state.action === 'pull';
+    const pull = pulling(state);
     const branch = state.branch;
     const named = !!branch && branch.state !== 'trunk';
     const row = guardedRow(
@@ -1245,8 +1324,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
         primary: true,
         literal: !pull && named
       },
-      () =>
-        workbench.state.action === 'pull' ? workbench.state.pullDisabledReason : workbench.state.pushDisabledReason,
+      () => (pulling(workbench.state) ? workbench.state.pullDisabledReason : workbench.state.pushDisabledReason),
       () => void act()
     );
     const node = row.querySelector<HTMLElement>('[data-testid="my-changes-action"]')!;
@@ -1267,20 +1345,23 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   /** 点推送框的按钮：拉取走内核的拉取；推送用说明框与渲染清单时的捕获位，清单已变时重读并提示再点一次。 */
   const act = async () => {
     const state = workbench.state;
-    if (state.action === 'pull') {
+    if (pulling(state)) {
       if (!state.pullDisabledReason) await state.pull();
       return;
     }
     const data = view.changes;
     if (state.pushDisabledReason || !data) return;
+    // 弹窗里只负责核对与确认：说明与渲染清单时的捕获位交给弹窗，弹窗关了之后由内核推送（顶栏显示进行中与结果；过期时重新打开弹窗）
+    if (embedded) {
+      embedded.submit({ message: message.value, captured: data.captured });
+      return;
+    }
     const outcome = await workbench.pushWith({ message: message.value, captured: data.captured });
     if (disposed || outcome === 'blocked') return;
     view.stale = outcome === 'stale';
     if (outcome === 'done') edited = false;
     if (view.stale) await reloadChanges();
     render();
-    // 弹窗里：这一轮结束（成功或失败，失败的提示在顶栏）就关；捕获位过期时留着让用户核对
-    if (outcome === 'done') embedded?.done();
   };
 
   // —— 读取 ——
@@ -1432,6 +1513,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     window.removeEventListener('popstate', followHistory);
     unwatch?.();
     unmountMainActions?.();
+    list?.dispose();
     host.replaceChildren();
   };
 }
@@ -1439,6 +1521,41 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
 /** 左栏宽度的范围与本机记忆的键（照 GitHub Desktop 的侧栏拖宽；只是本机的偏好，读写失败时用默认宽度）。 */
 const asideWidths = { min: 240, max: 560, initial: 320, step: 16 } as const;
 const asideKey = 'rxdb-admin.my-changes.aside';
+/** 修改清单的视图与「隐藏相同项」在本机的记忆键（只是本机的偏好，读写失败时用默认值：树形、不隐藏）。 */
+const viewKey = 'rxdb-admin.my-changes.view';
+const hideSameKey = 'rxdb-admin.my-changes.hide-same';
+
+function storedView(): ChangesView {
+  try {
+    return window.localStorage.getItem(viewKey) === 'list' ? 'list' : 'tree';
+  } catch {
+    return 'tree';
+  }
+}
+
+function rememberView(mode: ChangesView): void {
+  try {
+    window.localStorage.setItem(viewKey, mode);
+  } catch {
+    // 本机记不住时只是下次回到树形
+  }
+}
+
+function storedHideSame(): boolean {
+  try {
+    return window.localStorage.getItem(hideSameKey) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function rememberHideSame(hide: boolean): void {
+  try {
+    window.localStorage.setItem(hideSameKey, hide ? '1' : '0');
+  } catch {
+    // 本机记不住时只是下次回到不隐藏
+  }
+}
 
 function storedAsideWidth(): number {
   try {
@@ -1545,16 +1662,6 @@ function attentionResult(outcome: SyncAttentionOutcome): HTMLElement {
   node.dataset['kind'] = outcome.kind;
   node.setAttribute('role', 'status');
   node.tabIndex = -1;
-  return node;
-}
-
-/** 推送框写明推送到哪条分支、谁能看到。 */
-function destination(branch: SyncBranch): HTMLElement {
-  const node = element('p', '', 'text-xs text-base-content/70');
-  node.dataset['testid'] = 'my-changes-destination';
-  node.append(
-    withUserContent('推送到分支「{v0}」，工作台里有查看权的成员都能看到；主干不变', { v0: branch.name }, 'v0')
-  );
   return node;
 }
 
@@ -1723,87 +1830,6 @@ function shown(schema: SchemaManifest | undefined, entity: string, field: string
 function recordPath(row: PendingRow): string {
   const namespace = row.key.slice(0, row.key.indexOf(':'));
   return `${workbenchPath(`entities/${namespace}/${row.entity}`)}${recordListSearch([row.recordId])}`;
-}
-
-/** 按实体分组，保持清单的顺序。 */
-function groupByEntity(rows: readonly PendingRow[]): Map<string, PendingRow[]> {
-  const groups = new Map<string, PendingRow[]>();
-  for (const row of rows) groups.set(row.entity, [...(groups.get(row.entity) ?? []), row]);
-  return groups;
-}
-
-/** 列表框里的一组：组名经 `aria-labelledby` 读出。 */
-function optionGroup(id: string, heading: string, key: string, options: readonly HTMLElement[]): HTMLElement {
-  const group = element('div', '', 'flex min-w-0 flex-col');
-  group.setAttribute('role', 'group');
-  group.setAttribute('aria-labelledby', id);
-  group.dataset['group'] = key;
-  const label = element(
-    'div',
-    heading,
-    'border-b border-base-300 bg-base-200/40 px-3 py-1 text-[11px] font-semibold text-base-content/60',
-    true
-  );
-  label.id = id;
-  label.setAttribute('role', 'presentation');
-  group.append(label, ...options);
-  return group;
-}
-
-/**
- * 列表框里的一行（照 GitHub Desktop 的文件行：整行、行间细线，选中的左边一道主色竖线、底色提亮）：选中的带 `aria-selected="true"`；焦点键让
- * 重绘后焦点回到同一行。
- */
-function option(focusKey: string, selected: boolean): HTMLElement {
-  const node = element(
-    'div',
-    '',
-    'flex min-h-8 min-w-0 cursor-pointer items-center gap-2 border-b border-l-2 border-base-300 border-l-transparent px-3 py-1.5 text-sm hover:bg-base-200/70 aria-selected:border-l-primary aria-selected:bg-primary/10 aria-selected:font-medium'
-  );
-  node.setAttribute('role', 'option');
-  node.setAttribute('aria-selected', String(selected));
-  node.dataset['focusKey'] = focusKey;
-  node.tabIndex = -1;
-  return node;
-}
-
-/** 列表框只有一行在 Tab 序列里：选中的那一行，没有选中时是第一行。 */
-function rove(list: HTMLElement): void {
-  const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
-  const current = options.find(node => node.getAttribute('aria-selected') === 'true') ?? options[0];
-  for (const node of options) node.tabIndex = node === current ? 0 : -1;
-}
-
-/** 列表框的键盘：上下方向键与 Home / End 移到另一行并选中，回车或空格打开这一行（窄屏进入详情）。 */
-function listboxKeys(list: HTMLElement, choose: (option: HTMLElement, open: boolean) => void): void {
-  list.addEventListener('keydown', event => {
-    const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
-    const index = options.indexOf(event.target as HTMLElement);
-    if (index < 0) return;
-    const open = event.key === 'Enter' || event.key === ' ';
-    const next = open ? index : movedIndex(event.key, index, options.length);
-    if (next < 0) return;
-    event.preventDefault();
-    choose(options[next], open);
-  });
-}
-
-function movedIndex(key: string, index: number, count: number): number {
-  if (key === 'ArrowDown') return Math.min(index + 1, count - 1);
-  if (key === 'ArrowUp') return Math.max(index - 1, 0);
-  if (key === 'Home') return 0;
-  if (key === 'End') return count - 1;
-  return -1;
-}
-
-/** 「继续载入」：`data-list` 写明是哪份清单。 */
-function loadMore(list: 'pending' | 'incoming', run: () => void): HTMLElement {
-  const node = button('继续载入', run, false, { tone: 'ghost', size: 'xs' });
-  node.dataset['testid'] = 'my-changes-load-more';
-  node.dataset['list'] = list;
-  node.dataset['focusKey'] = `more:${list}`;
-  node.classList.add('self-start');
-  return node;
 }
 
 /** 带停用原因的按钮的样子。 */

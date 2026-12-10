@@ -1,6 +1,15 @@
-import type { MenuNode, WidgetKey } from '@aiao/rxdb-admin';
+import { observeHeaderDensity, type MenuNode, type WidgetKey } from '@aiao/rxdb-admin';
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, type TemplateRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  input,
+  viewChild,
+  type TemplateRef
+} from '@angular/core';
 import { LucideDynamicIcon, LucideMenu } from '@lucide/angular';
 import { injectAdminShell, injectAdminStore, injectAdminText, type AdminIcon } from '../context';
 import { AdminHeaderWidgetsComponent, type HeaderWidgetTemplate } from '../widgets/header-widgets.component';
@@ -26,6 +35,8 @@ import { AdminHeaderMenuComponent } from './header-menu.component';
   templateUrl: './header.component.html'
 })
 export class AdminHeaderComponent {
+  private readonly header = viewChild<ElementRef<HTMLElement>>('header');
+
   protected readonly shell = injectAdminShell();
   protected readonly t = injectAdminText();
   protected readonly layout = injectAdminStore(this.shell.layout);
@@ -64,4 +75,12 @@ export class AdminHeaderComponent {
 
   /** 渲染应用登记的自定义顶栏部件（`AdminShellOptions.widgets`）的模板，按偏好里的顺序夹在内置部件之间。 */
   readonly widgetSlot = input<HeaderWidgetTemplate>();
+
+  constructor() {
+    // 顶栏的宽度会被侧栏与停靠的偏好面板挤窄：按它自己的宽度（而不是视口）回报疏密档；顶栏卸载时随之断开
+    effect(onCleanup => {
+      const element = this.header()?.nativeElement;
+      if (element) onCleanup(observeHeaderDensity(element, density => this.shell.ui.setHeaderDensity(density)));
+    });
+  }
 }

@@ -53,6 +53,7 @@ import {
   prShown,
   pullBranch,
   pushBranch,
+  pushDialog,
   pushRound,
   recordValue,
   rest,
@@ -374,10 +375,10 @@ test('对话框里没保存的输入：单独标出、推送被拦下、离开�
   await fillField(page, '分类名', '还没保存的分类');
   await expect(unsavedInput(page)).toHaveCount(0);
   await expectUnpushed(page, 1);
-  // 推送被拦下并说明，确认条不打开（ADMIN-US-229 AC#5）：对话框是模态的，鼠标点不到顶栏，这里直接派发点击
+  // 推送被拦下并说明，推送弹窗不打开（ADMIN-US-229 AC#5）：对话框是模态的，鼠标点不到顶栏，这里直接派发点击
   await syncAction(page).dispatchEvent('click');
   await expect(page.getByText('先在编辑界面里保存或取消未保存的输入', { exact: true })).toBeVisible();
-  await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+  await expect(pushDialog(page)).toHaveCount(0);
   await expectUnpushed(page, 1);
   // 离开页面：浏览器先问一句（beforeunload），选择留下，页面与输入都还在
   const prompts: string[] = [];

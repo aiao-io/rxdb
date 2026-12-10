@@ -10,7 +10,6 @@ import type { CommitSummary } from '../model.js';
 import type { CollaborationController } from './controller.js';
 import { versionLabel, type VersionLabel } from './format.js';
 import { foldPending, type PendingRow } from './pending-rows.js';
-import { commitLimit, currentPushLimits, oversizeReason } from './push-limits.js';
 import type { TreeStatus } from './team-database.js';
 import { testLimit } from './test-points.js';
 
@@ -37,11 +36,6 @@ export interface PendingChanges {
   readonly rows: readonly PendingRow[];
   /** 读取前工作树的捕获位：页底推送时交给内核，对不上即清单已变（ADMIN-US-229「核对过的清单就是推出去的」） */
   readonly captured: TreeStatus;
-  /**
-   * 工作树修改超过单个版本的上限时平台规划的批数（ADMIN-US-229 AC#7：页底推送框写明将分几批推送）；没有修改、单条修改本身就超限而拆不开
-   * （推送时在存版本之前被拦下并写明原因）时为 undefined，一批时为 1
-   */
-  readonly batches: number | undefined;
   /** 「放弃修改」会丢掉的记录：只折叠工作树条目（平台的放弃作用于整棵工作树、不动已存成的版本） */
   readonly worktree: readonly PendingRow[];
   /** 上次未完成上传的版本，早的在前 */
@@ -64,16 +58,10 @@ export async function readPendingChanges(source: MyChangesSource): Promise<Pendi
   const commits =
     task.unpushed > 0 ? (await database.tree.exportCommits({ afterCommitId: task.remoteHead })).commits : [];
   const { entries } = await database.tree.diff();
-  const limits = currentPushLimits();
-  const planned =
-    entries.length && !oversizeReason(entries, limits) ?
-      await database.tree.diff({ commitLimit: commitLimit(limits) })
-    : undefined;
   const versionUnits = commits.flatMap(commit => commit.units);
   return {
     rows: foldPending([...versionUnits, ...entries]),
     captured,
-    batches: planned?.commitBatchCount,
     worktree: foldPending(entries),
     unfinished: commits.map(commit => ({
       id: commit.commitId,
@@ -83,17 +71,6 @@ export async function readPendingChanges(source: MyChangesSource): Promise<Pendi
     })),
     inUnfinished: new Set(foldPending(versionUnits).map(row => row.key))
   };
-}
-
-/**
- * 当前分支有没有审核中的变更请求（ADMIN-US-262 AC#5）：有时推送会更新它——服务端在上传的同一事务里重新生成合并预览，已有的批准不再计入。
- *
- * @param source - 控制器
- * @returns 是否有审核中的变更请求
- */
-export function branchReviewing(source: Pick<MyChangesSource, 'task' | 'snapshot'>): boolean {
-  const taskId = source.task?.context.taskId;
-  return !!source.snapshot?.prs.some(pr => pr.taskId === taskId && pr.status === 'review');
 }
 
 /** 待拉取的一个版本。 */

@@ -1,6 +1,8 @@
 @if (layout().showHeader) {
   <header
     class="admin-header"
+    #header
+    [attr.data-density]="ui().headerDensity"
     [attr.data-menu-align]="prefs().header.menuAlign"
     [attr.data-theme]="semiDark()"
     data-testid="admin-header"

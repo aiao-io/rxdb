@@ -42,7 +42,8 @@ import {
  * 一键合并到主干（ADMIN-US-262 步骤四，AC#10～AC#12）：主干保护为无需审核、调用者同时持有编辑与合并权时，分支菜单
  * （`branch-main-action`）里的主动作是「合并到主干」（`data-action="merge-to-main"`），对话框是送审对话框的合并模式
  * （`data-mode="merge-to-main"`），确认即发 `merge_branch`：一条命令建变更请求、生成合并预览、检查并合并。
- * 「我的修改」页不挂「合并到主干」（2026-12-08 用户拍板），其余主动作（查看变更请求、送审、请求合并）两处照旧同一个判定。
+ * 「我的修改」页不挂「合并到主干」（2026-12-08 用户拍板）与「查看变更请求」（2026-12-10 用户拍板：推送框简化），其余主动作（送审、请求合并）
+ * 两处照旧同一个判定。
  * 合并之后的本机落地（本机主干快进、回到「主干」、逐条列出一并落地的版本）随 ADMIN-US-235，本步成功之后只重读；分支归档随 ADMIN-US-253。
  * 中文与英文各一遍（`@bilingual`，AC#9）：界面文案经 `t()` 取，用户数据（分类名、分支名、标题）照旧写中文。
  */
@@ -53,7 +54,7 @@ const reasonText = (reason: string, next: string) => t('{v0}。{v1}', { v0: t(re
 
 /** 分支菜单里的主动作（「合并到主干」只在分支菜单）。 */
 const mainAction = (page: Page) => page.getByTestId('branch-main-action');
-/** 「我的修改」页的主动作（不挂「合并到主干」，其余照旧）。 */
+/** 「我的修改」页的主动作（不挂「合并到主干」与「查看变更请求」，其余照旧）。 */
 const myAction = (page: Page) => page.getByTestId('my-changes-main-action');
 /** 送审对话框（合并模式也是它）。 */
 const submitDialog = (page: Page) => page.getByTestId('submit-dialog');
@@ -379,8 +380,13 @@ test(
       description: '',
       expectedSource: reviewing.head
     });
+    // 「查看变更请求」只在分支菜单里，「我的修改」页底不挂它：页底的主动作挂载点画出来之后，里面没有按钮
+    await branchChip(page).click();
+    await expect(mainAction(page)).toHaveAttribute('data-action', 'view-change-request', settled);
+    await page.keyboard.press('Escape');
     await openView(page, '我的修改');
-    await expect(myAction(page)).toHaveAttribute('data-action', 'view-change-request', settled);
+    await expect(page.getByTestId('my-changes-main-actions')).toHaveCount(1);
+    await expect(myAction(page)).toHaveCount(0);
     await createTask(page, '调价');
     await createRecord(page, '资产分类', { 分类名: '调价的分类' });
     await pushBranch(page);

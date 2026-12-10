@@ -12,7 +12,6 @@ import {
   createRecord,
   createTask,
   enterWorkbench,
-  entityTab,
   exchangeCommit,
   expectForbidden,
   expireIdentity,
@@ -23,6 +22,7 @@ import {
   openPushBox,
   openView,
   pushBranch,
+  pushDialog,
   rows,
   scope,
   state,
@@ -38,8 +38,7 @@ import { expectCatalogOnly, expectNoRetiredTerms } from '../support/terms.js';
  * 带 `data-user-content`）不查。
  *
  * 依赖的 testid：同步组 `workbench-sync-group`、同步按钮 `sync-action`、`sync-status`；芯片 `branch-chip`、`branch-menu`、`branch-new`、
- * `branch-dialog`；「我的修改」页的推送框 `my-changes-message`、`my-changes-action`（顶栏的推送去这一页，没有推送确认条）；空态 `space-empty-state`；
- * 变更请求页的 `pr-merge`、`pr-merge-reason`；
+ * `branch-dialog`；推送弹窗 `push-dialog`、`push-dialog-close`；空态 `space-empty-state`；变更请求页的 `pr-merge`、`pr-merge-reason`；
  * 「我的修改」页的历史页签 `history-page`、`history-row`（待拉取的是 `my-changes-incoming-row`）。
  */
 
@@ -102,7 +101,7 @@ for (const role of roles)
   );
 
 test(
-  '停用词走查：实体空态、分支上有未推送的修改、芯片下拉与新建分支对话框、推送框、离线时，没有停用说法（AC#1，按 D-30 只在 React 上验收）',
+  '停用词走查：实体空态、分支上有未推送的修改、芯片下拉与新建分支对话框、推送弹窗、离线时，没有停用说法（AC#1，按 D-30 只在 React 上验收）',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
@@ -124,11 +123,11 @@ test(
     await audit(page, walked);
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('branch-dialog')).toHaveCount(0);
-    // 推送框：顶栏的推送去「我的修改」页，列出未推送的修改、说明框与「推送到 〈分支〉」，不推送
+    // 推送弹窗：列出未推送的修改、说明框与「推送到 〈分支〉」；不推送，关掉弹窗（即取消），仍在原页面
     await openPushBox(page);
     await audit(page, walked);
-    // 离线时先走实体页（原先取消确认条之后就在这里），再走「我的修改」
-    await entityTab(page, '资产分类');
+    await pushDialog(page).getByTestId('push-dialog-close').click();
+    await expect(pushDialog(page)).toHaveCount(0);
     await page.context().setOffline(true);
     await expect(page.getByTestId('sync-status')).toHaveText(t('离线'));
     await audit(page, walked);

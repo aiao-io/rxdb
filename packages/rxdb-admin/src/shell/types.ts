@@ -119,6 +119,11 @@ export interface AdminShell<TIcon = unknown> {
   readonly layout: ReadableStore<LayoutState>;
   /** 移动端宽度。 */
   readonly isMobile: ReadableStore<boolean>;
+  /**
+   * 顶栏是否需要收紧部件：移动端宽度，或顶栏被侧栏、停靠的偏好面板挤窄（疏密档不是 `full`）。
+   * 自定义顶栏部件据此只显示图标；内置部件由样式按顶栏的 `data-density` 属性收起，不必读它。
+   */
+  readonly compactHeader: ReadableStore<boolean>;
   /** 面包屑。 */
   readonly breadcrumb: ReadableStore<BreadcrumbItem<TIcon>[]>;
   /** 顶栏上可见的部件，按顺序。 */

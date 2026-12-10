@@ -35,7 +35,9 @@ import {
   openBranch,
   openBranchMenu,
   openView,
+  pushBoxAction,
   pushBranch,
+  pushDialog,
   pushedElsewhere,
   rows,
   scope,
@@ -157,16 +159,20 @@ async function switchToTrunk(page: Page) {
 }
 
 /**
- * 点联网提示上的「推送」：打开推送确认条（提示不代替确认条），确认后等轮次号加一、同步组结果为成功。
- * 静默成功改造后推送成功不再渲染 sync-result 提示（showsSyncRoundResult），结果看同步组自身。
+ * 点联网提示上的「推送」：弹出推送弹窗（提示不替我推送，轮次号不变），等弹窗读出待推送的清单，在弹窗里点「推送到 〈分支〉」（弹窗随即关闭），
+ * 等轮次号加一、同步组结果为成功。静默成功改造后推送成功不再渲染 sync-result 提示（showsSyncRoundResult），结果看同步组自身。
  */
 async function pushFromNotice(page: Page) {
   const group = syncGroup(page);
   const round = Number(await group.getAttribute('data-sync-round'));
   await reconnectNotice(page).getByTestId('sync-reconnect-push').click();
-  const sheet = page.getByTestId('push-confirm');
-  await expect(sheet).toBeVisible();
-  await sheet.getByTestId('push-confirm-submit').click();
+  await expect(pushDialog(page)).toBeVisible();
+  await expect(pushDialog(page).getByTestId('my-changes-count')).toBeVisible();
+  await expect(group).toHaveAttribute('data-sync-round', String(round));
+  // 提示上选的是推送：弹窗里的按钮是推送，不替我先拉取
+  await expect(pushBoxAction(page)).toHaveAttribute('data-action', 'push');
+  await pushBoxAction(page).click();
+  await expect(pushDialog(page)).toHaveCount(0);
   await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
   await expect(group).toHaveAttribute('data-kind', 'success');
   return group;
@@ -243,7 +249,7 @@ test(
     await expect(branchChip(offline)).toHaveText(chipText);
     await expect(syncStatus(offline)).toHaveText(t('离线'));
     await expect(pushableCount(offline)).toHaveText('1');
-    // 推送保留、可聚焦并读出离线原因；回车不打开确认条、不计一轮
+    // 推送保留、可聚焦并读出离线原因；回车不弹出推送弹窗、不计一轮
     const push = syncAction(offline);
     await expect(push).toHaveAttribute('data-action', 'push');
     await expect(push).toHaveAttribute('aria-disabled', 'true');
@@ -252,7 +258,7 @@ test(
     await push.focus();
     await expect(push).toBeFocused();
     await offline.keyboard.press('Enter');
-    await expect(offline.getByTestId('push-confirm')).toHaveCount(0);
+    await expect(pushDialog(offline)).toHaveCount(0);
     await expect(syncGroup(offline)).toHaveAttribute('data-sync-round', round!);
     // 不存成版本、不排队：分支没登记、没有未上传的版本，也没有待确认的请求
     expect(await deviceRecords(offline, account.id)).toEqual({
@@ -339,7 +345,7 @@ test(
 );
 
 test(
-  '恢复联网之后（AC#3）：不自动上传、不自动拉取，云端没有这条分支、列表不变；状态标识变为在线，出现一次提示写明「盘点」有 2 项待推送，没有拉取入口；点提示上的推送打开确认条，确认后推送成功、芯片变为已推送、↑N 归零、提示结束；另一账号能看到这条分支，主干不变',
+  '恢复联网之后（AC#3）：不自动上传、不自动拉取，云端没有这条分支、列表不变；状态标识变为在线，出现一次提示写明「盘点」有 2 项待推送，没有拉取入口；点提示上的推送弹出推送弹窗，在弹窗里推送成功、芯片变为已推送、↑N 归零、提示结束；另一账号能看到这条分支，主干不变',
   bilingual,
   async ({ page, request, browser, baseURL }) => {
     test.slow();

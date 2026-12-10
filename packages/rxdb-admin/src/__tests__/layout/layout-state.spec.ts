@@ -210,8 +210,9 @@ describe('deriveLayout', () => {
 });
 
 describe('ShellUi', () => {
-  it('抽屉、悬停、最大化、偏好抽屉、刷新与导航状态', () => {
+  it('抽屉、悬停、最大化、偏好抽屉、刷新、导航与顶栏疏密状态', () => {
     const ui = new ShellUi();
+    expect(ui.value.headerDensity).toBe('full');
     ui.toggleDrawer();
     expect(ui.value.drawerOpen).toBe(true);
     ui.setDrawer(false);
@@ -222,6 +223,7 @@ describe('ShellUi', () => {
     ui.refresh();
     ui.setNavigating(true);
     ui.setHasStatusBar(true);
+    ui.setHeaderDensity('minimal');
     expect(ui.value).toEqual({
       drawerOpen: false,
       hoverExpanded: true,
@@ -229,7 +231,8 @@ describe('ShellUi', () => {
       preferencesOpen: true,
       refreshKey: 2,
       navigating: true,
-      hasStatusBar: true
+      hasStatusBar: true,
+      headerDensity: 'minimal'
     });
     ui.setMaximized(false);
     expect(ui.value.maximized).toBe(false);
@@ -242,6 +245,7 @@ describe('ShellUi', () => {
     ui.setDrawer(false);
     ui.setNavigating(false);
     ui.setHasStatusBar(false);
+    ui.setHeaderDensity('full');
     expect(listener).not.toHaveBeenCalled();
     ui.setDrawer(true);
     expect(listener).toHaveBeenCalledOnce();

@@ -113,26 +113,31 @@ export function runSyncCheck(page: Page): Promise<boolean> {
     return points?.['check-sync']?.() ?? false;
   }, testPointsKey);
 }
-/** 「我的修改」页的推送说明框（推送框，ADMIN-US-229：顶栏的推送不弹确认条，去的就是这一页，2026-12-10）。 */
-export const pushBox = (page: Page) => page.getByTestId('my-changes-message');
-/** 推送框里的主按钮：写作「推送到 〈分支〉」；有待拉取的版本时先是「拉取」（`data-action` 为 `pull`）。 */
-export const pushBoxAction = (page: Page) => page.getByTestId('my-changes-action');
 /**
- * 点顶栏的推送，去「我的修改」页的推送框：等页面读出待推送的清单（页底的按钮在读出之前不推送）、焦点落在说明框；不弹确认条。
- * 同步按钮必须是可用的「推送」（有待拉取的版本时按钮先是拉取，调用方先拉取）。
+ * 顶栏的推送弹窗（ADMIN-US-229，2026-12-10 用户拍板）：点推送态的同步按钮在任何页面上都弹在原地、不跳转；里面是「我的修改」页的提交视图
+ * （清单、字段差异、说明框与「推送到 〈分支〉」）。整页 `/my-changes` 上也有同名 testid 的一套，所以弹窗里的元素一律从它下面定位。
+ */
+export const pushDialog = (page: Page) => page.getByTestId('push-dialog');
+/** 推送弹窗里的说明框。 */
+export const pushBox = (page: Page) => pushDialog(page).getByTestId('my-changes-message');
+/** 推送弹窗里的主按钮：写作「推送到 〈分支〉」；有待拉取的版本时先是「拉取」（`data-action` 为 `pull`）。 */
+export const pushBoxAction = (page: Page) => pushDialog(page).getByTestId('my-changes-action');
+/**
+ * 点顶栏的推送，弹出推送弹窗：等弹窗里读出待推送的清单（弹窗里的按钮在读出之前不推送）、焦点落在说明框。同步按钮必须是可用的「推送」
+ * （有待拉取的版本时按钮先是拉取，调用方先拉取）。
  */
 export async function openPushBox(page: Page) {
   const push = syncAction(page);
   await expect(push).toHaveAttribute('data-action', 'push');
   await expect(push).not.toHaveAttribute('aria-disabled', 'true');
   await push.click();
-  await expect(page).toHaveURL(/\/my-changes(\?|$)/);
-  await expect(page.getByTestId('my-changes-count')).toBeVisible();
+  await expect(pushDialog(page)).toBeVisible();
+  await expect(pushDialog(page).getByTestId('my-changes-count')).toBeVisible();
   await expect(pushBox(page)).toBeFocused();
 }
 /**
- * 经顶栏推送一轮（ADMIN-US-229）：等同步按钮变成可用的「推送」（有待拉取的版本时按钮先是拉取，调用方先拉取），点它去「我的修改」页
- * 的推送框（{@link openPushBox}），可改说明，再点页底的「推送到 〈分支〉」，等轮次号加一。推送之后留在「我的修改」页。
+ * 经顶栏推送一轮（ADMIN-US-229）：等同步按钮变成可用的「推送」（有待拉取的版本时按钮先是拉取，调用方先拉取），点它弹出推送弹窗
+ * （{@link openPushBox}），可改说明，再点弹窗里的「推送到 〈分支〉」——弹窗随即关闭，推送在后台跑——等轮次号加一。推送之后用户还在推送之前的页面。
  * @returns 推送失败的提示或推送成功后的同步状态
  */
 export async function pushRound(page: Page, message?: string) {
@@ -141,6 +146,7 @@ export async function pushRound(page: Page, message?: string) {
   await openPushBox(page);
   if (message !== undefined) await fillSettled(pushBox(page), message);
   await pushBoxAction(page).click();
+  await expect(pushDialog(page)).toHaveCount(0);
   // 一轮推送是一串命令（Edge 模式下还可能碰上函数冷启动）：整轮负载下会超过默认的 5 秒，只放宽等它结束的时间
   await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
   return (await group.getAttribute('data-kind')) === 'success' ? group : page.getByTestId('sync-result');

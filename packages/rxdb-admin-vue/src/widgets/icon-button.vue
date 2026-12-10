@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 顶栏的图标按钮：名称同时作为 `aria-label` 与 `title`。`aria-pressed`、点击等其余属性与事件落在 `<button>` 上。
+ * 顶栏的图标按钮：名称同时作为 `aria-label` 与 `title`。`aria-pressed`、`aria-expanded`、点击等其余属性与事件落在 `<button>` 上。
  */
 defineProps<{
   /** 可访问名称。 */

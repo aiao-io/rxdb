@@ -96,9 +96,10 @@
           @case ('preferences') {
             <button
               class="btn btn-ghost btn-sm btn-square"
+              [attr.aria-expanded]="ui().preferencesOpen"
               [attr.aria-label]="t('widget.preferences')"
               [attr.title]="t('widget.preferences')"
-              (click)="shell.ui.setPreferencesOpen(true)"
+              (click)="shell.ui.setPreferencesOpen(!ui().preferencesOpen)"
               data-testid="admin-widget-preferences"
               type="button"
             >

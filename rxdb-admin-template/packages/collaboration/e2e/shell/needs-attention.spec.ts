@@ -26,9 +26,12 @@ import {
   loseReceipts,
   mainMerger,
   openBranch,
+  openPushBox,
   openView,
   pullBranch,
+  pushBoxAction,
   pushBranch,
+  pushDialog,
   pushRound,
   rows,
   scope,
@@ -1032,12 +1035,12 @@ test('推送请求发出后服务端以会话失效拒绝：推送停止，两�
       body: JSON.stringify({ error: 'unauthenticated', message: '会话已失效，请重新登录', details: {} })
     });
   });
-  await syncAction(page).click();
+  await openPushBox(page);
   const uploads: number[] = [];
   page.on('response', response => {
     if (response.request().method() === 'POST' && response.url().includes('/commands')) uploads.push(response.status());
   });
-  await page.getByTestId('push-confirm').getByTestId('push-confirm-submit').click();
+  await pushBoxAction(page).click();
   // 回到登录页；没回去时读出停在了哪里（地址、轮次、结果提示、命令响应），便于定位
   await expect
     .poll(
@@ -1048,8 +1051,8 @@ test('推送请求发出后服务端以会话失效拒绝：推送停止，两�
         const round = await syncGroup(page)
           .getAttribute('data-sync-round')
           .catch(() => null);
-        const sheet = await page.getByTestId('push-confirm').count();
-        return `${page.url()} round=${round} sheet=${sheet} result=${text} commands=${uploads.join(',')}`;
+        const dialog = await pushDialog(page).count();
+        return `${page.url()} round=${round} dialog=${dialog} result=${text} commands=${uploads.join(',')}`;
       },
       { timeout: 30_000 }
     )

@@ -8,54 +8,155 @@ const openDrawer = async (shell: Mounted['shell']): Promise<HTMLElement> => {
 };
 
 describe('PreferencesDrawer', () => {
-  it('打开时是原生模态 dialog，关闭按钮 / Esc 都能回写关闭状态', async () => {
-    const { shell } = await mount();
-    const drawer = (await openDrawer(shell)) as HTMLDialogElement;
-    expect(drawer.open).toBe(true);
-    expect(within(drawer).getByRole('heading', { name: '偏好设置' })).toBeTruthy();
-    await fire.click(screen.getByTestId('pref-close'));
-    expect(shell.ui.value.preferencesOpen).toBe(false);
-    expect(drawer.open).toBe(false);
-    await act(() => shell.ui.setPreferencesOpen(true));
-    drawer.close();
-    expect(shell.ui.value.preferencesOpen).toBe(false);
+  describe('桌面端：停靠在右侧的非模态面板', () => {
+    it('关着时不渲染；打开后是外壳根下的 aside（占据右侧一列，不是浮层），页面保持可操作', async () => {
+      const { shell } = await mount();
+      expect(screen.queryByTestId('admin-preferences')).toBeNull();
+      const panel = await openDrawer(shell);
+      expect(panel.tagName).toBe('ASIDE');
+      expect(panel.classList.contains('admin-prefs-panel')).toBe(true);
+      // Angular 的宿主元素是 display: contents（不生成盒子），面板仍是外壳根的布局子项
+      expect(panel.parentElement?.style.display).toBe('contents');
+      expect(panel.parentElement?.parentElement).toBe(screen.getByTestId('admin-shell'));
+      expect(panel.getAttribute('aria-labelledby')).toBe('admin-prefs-title');
+      expect(within(panel).getByRole('heading', { name: '偏好设置' })).toBeTruthy();
+      expect(document.querySelector('dialog[open]')).toBeNull();
+      expect(screen.getByTestId('page').closest('[inert]')).toBeNull();
+    });
+
+    it('关闭按钮关闭面板，面板随即从文档里移走', async () => {
+      const { shell } = await mount();
+      await openDrawer(shell);
+      await fire.click(screen.getByTestId('pref-close'));
+      expect(shell.ui.value.preferencesOpen).toBe(false);
+      expect(screen.queryByTestId('admin-preferences')).toBeNull();
+    });
+
+    it('焦点在面板里按 Esc 关闭；焦点在面板外的 Esc、已被控件处理（defaultPrevented）的 Esc 都不关闭', async () => {
+      const { shell } = await mount();
+      const panel = await openDrawer(shell);
+      await fire.keyDown(screen.getByTestId('page'), { key: 'Escape' });
+      expect(shell.ui.value.preferencesOpen).toBe(true);
+      const handled = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      handled.preventDefault();
+      await act(() => void screen.getByTestId('pref-reset').dispatchEvent(handled));
+      expect(shell.ui.value.preferencesOpen).toBe(true);
+      await fire.keyDown(screen.getByTestId('pref-reset'), { key: 'Escape' });
+      expect(shell.ui.value.preferencesOpen).toBe(false);
+      expect(panel.isConnected).toBe(false);
+    });
+
+    it('打开时焦点移到面板标题；关闭后还给打开前聚焦的元素', async () => {
+      const { shell } = await mount();
+      const opener = screen.getByTestId('admin-widget-preferences');
+      opener.focus();
+      const panel = await openDrawer(shell);
+      expect(document.activeElement).toBe(within(panel).getByRole('heading', { name: '偏好设置' }));
+      await fire.click(screen.getByTestId('pref-close'));
+      expect(document.activeElement).toBe(opener);
+    });
+
+    it('点击面板自身或内容都不会关闭（没有背景可点）', async () => {
+      const { shell } = await mount();
+      const panel = await openDrawer(shell);
+      await fire.click(panel);
+      await fire.click(screen.getByTestId('pref-reset'));
+      expect(shell.ui.value.preferencesOpen).toBe(true);
+    });
+
+    it('顶栏的偏好按钮是开关：再点一次关闭，aria-expanded 跟随', async () => {
+      const { shell } = await mount();
+      const button = screen.getByTestId('admin-widget-preferences');
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      await fire.click(button);
+      expect(shell.ui.value.preferencesOpen).toBe(true);
+      expect(button.getAttribute('aria-expanded')).toBe('true');
+      await fire.click(button);
+      expect(shell.ui.value.preferencesOpen).toBe(false);
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('页签选择在关闭再打开之后保留', async () => {
+      const { shell } = await mount();
+      await openDrawer(shell);
+      await fire.click(screen.getByTestId('pref-tab-layout'));
+      await fire.click(screen.getByTestId('pref-close'));
+      await openDrawer(shell);
+      expect(screen.getByTestId('pref-tab-layout').getAttribute('aria-selected')).toBe('true');
+    });
   });
 
-  it('Esc：cancel 立即回写关闭；浏览器晚到的 close 事件不会覆盖随后再次打开的请求', async () => {
-    const { shell } = await mount();
-    const drawer = (await openDrawer(shell)) as HTMLDialogElement;
-    await fire.event(drawer, new Event('cancel'));
-    expect(shell.ui.value.preferencesOpen).toBe(false);
-    await act(() => shell.ui.setPreferencesOpen(true));
-    expect(drawer.open).toBe(true);
-    // 原生 close 事件比 cancel 晚十几毫秒才到，此时对话框已被重新打开
-    await fire.event(drawer, new Event('close'));
-    expect(shell.ui.value.preferencesOpen).toBe(true);
-    expect(drawer.open).toBe(true);
+  describe('移动端：覆盖在页面上的原生模态抽屉', () => {
+    const mountMobile = () => mount({}, {}, { mobile: true });
+
+    it('打开时是原生模态 dialog，关闭按钮 / Esc 都能回写关闭状态', async () => {
+      const { shell } = await mountMobile();
+      const drawer = (await openDrawer(shell)) as HTMLDialogElement;
+      expect(drawer.tagName).toBe('DIALOG');
+      expect(drawer.open).toBe(true);
+      expect(within(drawer).getByRole('heading', { name: '偏好设置' })).toBeTruthy();
+      await fire.click(screen.getByTestId('pref-close'));
+      expect(shell.ui.value.preferencesOpen).toBe(false);
+      expect(drawer.open).toBe(false);
+      await act(() => shell.ui.setPreferencesOpen(true));
+      drawer.close();
+      expect(shell.ui.value.preferencesOpen).toBe(false);
+    });
+
+    it('Esc：cancel 立即回写关闭；浏览器晚到的 close 事件不会覆盖随后再次打开的请求', async () => {
+      const { shell } = await mountMobile();
+      const drawer = (await openDrawer(shell)) as HTMLDialogElement;
+      await fire.event(drawer, new Event('cancel'));
+      expect(shell.ui.value.preferencesOpen).toBe(false);
+      await act(() => shell.ui.setPreferencesOpen(true));
+      expect(drawer.open).toBe(true);
+      // 原生 close 事件比 cancel 晚十几毫秒才到，此时对话框已被重新打开
+      await fire.event(drawer, new Event('close'));
+      expect(shell.ui.value.preferencesOpen).toBe(true);
+      expect(drawer.open).toBe(true);
+    });
+
+    // 真实浏览器里实测（Playwright：Esc 后立即 Mod+,）：零 zone 下「写回关闭」与「再次请求打开」之间没有变更检测，
+    // 模板绑定的 true → false → true 被折叠成没有变化，原生已关闭的对话框不会被重新 showModal；晚到的 close 事件还会把打开请求吃掉
+    it('Esc 的 cancel 与再次打开之间没有变更检测（零 zone 无渲染间隙）：晚到的 close 事件不吃掉打开请求，对话框重新打开', async () => {
+      const { shell } = await mountMobile();
+      const drawer = (await openDrawer(shell)) as HTMLDialogElement;
+      // 浏览器的 Esc 顺序：同步 cancel → 原生关闭对话框 → 快捷键紧接着请求再次打开 → 十几毫秒后 close 事件才到
+      drawer.dispatchEvent(new Event('cancel'));
+      drawer.removeAttribute('open');
+      shell.ui.setPreferencesOpen(true);
+      drawer.dispatchEvent(new Event('close'));
+      await settle();
+      expect(shell.ui.value.preferencesOpen).toBe(true);
+      expect(drawer.open).toBe(true);
+    });
+
+    it('点击对话框自身（背景）关闭，点击内容不关闭', async () => {
+      const { shell } = await mountMobile();
+      const drawer = await openDrawer(shell);
+      await fire.click(screen.getByTestId('pref-reset'));
+      expect(shell.ui.value.preferencesOpen).toBe(true);
+      await fire.click(drawer);
+      expect(shell.ui.value.preferencesOpen).toBe(false);
+    });
   });
 
-  // 真实浏览器里实测（Playwright：Esc 后立即 Mod+,）：零 zone 下「写回关闭」与「再次请求打开」之间没有变更检测，
-  // 模板绑定的 true → false → true 被折叠成没有变化，原生已关闭的对话框不会被重新 showModal；晚到的 close 事件还会把打开请求吃掉
-  it('Esc 的 cancel 与再次打开之间没有变更检测（零 zone 无渲染间隙）：晚到的 close 事件不吃掉打开请求，对话框重新打开', async () => {
-    const { shell } = await mount();
-    const drawer = (await openDrawer(shell)) as HTMLDialogElement;
-    // 浏览器的 Esc 顺序：同步 cancel → 原生关闭对话框 → 快捷键紧接着请求再次打开 → 十几毫秒后 close 事件才到
-    drawer.dispatchEvent(new Event('cancel'));
-    drawer.removeAttribute('open');
-    shell.ui.setPreferencesOpen(true);
-    drawer.dispatchEvent(new Event('close'));
-    await settle();
-    expect(shell.ui.value.preferencesOpen).toBe(true);
-    expect(drawer.open).toBe(true);
-  });
-
-  it('点击对话框自身（背景）关闭，点击内容不关闭', async () => {
-    const { shell } = await mount();
-    const drawer = await openDrawer(shell);
-    await fire.click(screen.getByTestId('pref-reset'));
-    expect(shell.ui.value.preferencesOpen).toBe(true);
-    await fire.click(drawer);
-    expect(shell.ui.value.preferencesOpen).toBe(false);
+  describe('跨过移动端断点', () => {
+    it('打开着的偏好面板随视口变窄由停靠面板换成模态抽屉，变宽时换回，打开状态与所在页签都不丢', async () => {
+      const { shell, fakeWindow } = await mount();
+      await openDrawer(shell);
+      await fire.click(screen.getByTestId('pref-tab-layout'));
+      await act(() => fakeWindow.setMobile(true));
+      const dialog = screen.getByTestId('admin-preferences') as HTMLDialogElement;
+      expect(dialog.tagName).toBe('DIALOG');
+      expect(dialog.open).toBe(true);
+      expect(shell.ui.value.preferencesOpen).toBe(true);
+      expect(screen.getByTestId('pref-tab-layout').getAttribute('aria-selected')).toBe('true');
+      await act(() => fakeWindow.setMobile(false));
+      expect(screen.getByTestId('admin-preferences').tagName).toBe('ASIDE');
+      expect(shell.ui.value.preferencesOpen).toBe(true);
+      expect(screen.getByTestId('pref-tab-layout').getAttribute('aria-selected')).toBe('true');
+    });
   });
 
   it('五个页签；切换页签显示对应分组', async () => {

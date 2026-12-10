@@ -336,6 +336,7 @@ export const collaborationEnglish: Record<string, string> = {
   '{v0}。{v1}': '{v0}. {v1}',
   '本机数据（未同步）': 'Local data (not synced)',
   新增后删除: 'Added then deleted',
+  '推送到分支「{v0}」': 'Push to branch “{v0}”',
   '共 {v0} 条记录': '{v0} records in total',
   显示更多: 'Show more',
   推送后云端不留这条记录: 'The cloud keeps no copy of this record after pushing',
@@ -1099,8 +1100,6 @@ export const collaborationEnglish: Record<string, string> = {
   '清单在你核对之后有变化，已换成最新的修改；核对后再点一次推送':
     'The list changed after you reviewed it and now shows the latest changes. Review it, then push again',
   推送说明: 'Push description',
-  '推送到分支「{v0}」，工作台里有查看权的成员都能看到；主干不变':
-    'Pushes to branch “{v0}”. Workbench members with view access can see it; main does not change',
   待拉取的版本: 'Versions to pull',
   当前分支: 'Current branch',
   '当前离线：显示的是离线前检查到的结果': 'Offline: showing what was found before going offline',
@@ -1285,8 +1284,6 @@ export const collaborationEnglish: Record<string, string> = {
   工作台不存在: 'Workbench not found',
   '工作台已登记这个编号的数据模式，内容与这份清单不同':
     'The workbench already has this data schema version registered with different content',
-  '修改超过单个版本的上限，将分 {v0} 批推送：先在此设备上拆成 {v0} 个版本，再逐批上传':
-    'Your changes exceed the limit of one version and will be pushed in {v0} batches: they are split into {v0} versions on this device first, then uploaded one batch at a time',
   '有一条修改超过单次推送的上限（约 {v0} KiB，最多 {v1} KiB），这次没有推送；修改都在此设备':
     'One change exceeds the push limit (about {v0} KiB, at most {v1} KiB). Nothing was pushed; your changes are safe on this device',
   '服务端没有收到上次的{v0}：修改仍在这条分支上，这次照常发出':
@@ -1735,11 +1732,9 @@ export const collaborationEnglish: Record<string, string> = {
   '分支「{v0}」的变更请求「{v1}」的退回修改': 'the send-back on change request “{v1}” of branch “{v0}”',
   '分支「{v0}」的变更请求「{v1}」的必须处理的讨论':
     'the required discussions on change request “{v1}” of branch “{v0}”',
-  // 审核中再推送（ADMIN-US-262 AC#5）：变更请求页写明本机还有几项未推送，「我的修改」页的推送框写明会更新审核中的变更请求
+  // 审核中再推送（ADMIN-US-262 AC#5）：变更请求页写明本机还有几项未推送
   '本机还有 {v0} 项未推送，审核的仍是已推送的版本':
     'This device has {v0} unpushed changes; the review still covers the pushed versions',
-  '推送会更新审核中的变更请求：合并预览随之重新生成，已有的批准要重新给出':
-    'Pushing updates the change request under review: its merge preview is regenerated and existing approvals must be given again',
   // 来源链的深度上限（RV-01a239c809df74599b501219fa5b274d）：合并与一键合并被拒、变更请求页的合并停用原因
   '来源链过长（超过 100 层），无法合并':
     'The chain of branches this one was saved from is too long (more than 100 levels), so it cannot be merged',
@@ -2284,8 +2279,6 @@ export const collaborationEnglish: Record<string, string> = {
     'Push rejected: you reached your branch usage share in the workbench ({v0}: used {v1}, share {v2}). Your changes stay on this device; you can export the change list',
   '配额由部署方设置，请联系部署方提高': 'Quotas are set by the deployer; contact the deployer to raise them',
   '请联系管理员：{v0}': 'Contact an admin: {v0}',
-  '工作台的{v0}已用到配额的 {v1}%，超过配额后推送会被拒绝':
-    'The workbench {v0} is at {v1}% of its quota; pushes are rejected once the quota is exceeded',
   数据库已连接: 'Database connected',
   数据库未连接: 'Database disconnected',
   '正在连接数据库…': 'Connecting to database…',
@@ -2299,6 +2292,14 @@ export const collaborationEnglish: Record<string, string> = {
   筛选修改: 'Filter changes',
   '{v0} 项修改': '{v0} changed records',
   没有符合筛选的修改: 'No changes match the filter',
+  // 修改清单的树形 / 列表与「隐藏相同项」（2026-12-10）
+  隐藏相同项: 'Hide identical items',
+  '隐藏修改了却没有字段差异的记录（字段改回了原值）':
+    'Hide records that were edited but have no field differences (changed back to the original values)',
+  以列表形式查看: 'View as list',
+  以树形查看: 'View as tree',
+  '没有可显示的修改：{v0} 项相同的修改已隐藏': 'No changes to show: {v0} identical changes are hidden',
+  '已隐藏 {v0} 项相同的修改': '{v0} identical changes hidden',
   '这条分支上没有还没推送的修改。下面是一些可以接着做的事：':
     'There are no unpushed changes on this branch. Here are some things you can do next:',
   '拉取 {v0} 个版本': 'Pull {v0} versions',

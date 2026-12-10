@@ -464,6 +464,28 @@ describe('createAdminShell', () => {
       expect(shell.layout.value.showStatusBar).toBe(false);
     });
 
+    it('顶栏紧凑：移动端宽度，或顶栏被侧栏 / 停靠面板挤窄（疏密档不是 full）时为真', () => {
+      const { shell, fakeWindow } = create();
+      const seen: boolean[] = [];
+      const stop = shell.compactHeader.subscribe(value => seen.push(value));
+      expect(shell.compactHeader.value).toBe(false);
+      shell.ui.setHeaderDensity('compact');
+      expect(shell.compactHeader.value).toBe(true);
+      shell.ui.setHeaderDensity('minimal');
+      expect(shell.compactHeader.value).toBe(true);
+      shell.ui.setHeaderDensity('full');
+      expect(shell.compactHeader.value).toBe(false);
+      fakeWindow.setMobile(true);
+      expect(shell.compactHeader.value).toBe(true);
+      fakeWindow.setMobile(false);
+      expect(shell.compactHeader.value).toBe(false);
+      // 同一结果不重复通知：compact → minimal 之间值不变
+      shell.ui.setHeaderDensity('compact');
+      shell.ui.setHeaderDensity('minimal');
+      stop();
+      expect(seen).toEqual([true, false, true, false, true]);
+    });
+
     it('面包屑可带首页项', () => {
       const { shell } = create();
       shell.syncRoute('/entities/assets/Asset');

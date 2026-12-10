@@ -35,6 +35,7 @@ import { mountMyChanges, myChangesPath } from './my-changes.js';
 import { appVersion, markOfflineReady, offlineReadyFor, prepareOfflineShell } from './offline-shell.js';
 import { PullRequestView } from './pr-view.js';
 import { protectionView } from './protection-view.js';
+import { openPushDialog } from './push-dialog.js';
 import { mirrorMoveConfirm, mirrorMoveName, openReloadDialog } from './repair-dialog.js';
 import { appSchemaVersion, reloadPage, schemaNotice, schemaReloadPrompt } from './schema-gate.js';
 import { authSession, type AuthSession } from './session.js';
@@ -563,37 +564,46 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
    * 同一个元素，离开这个分区时卸载。
    */
   let myChanges: { node: HTMLElement; dispose: () => void } | undefined;
+  /** 「我的修改」页与推送弹窗共用的那一份选项：弹窗里挂的是同一个提交视图（ADMIN-US-229，2026-12-10）。 */
+  const myChangesShared = () => ({
+    workbench,
+    controller,
+    perform,
+    navigate: (path: string) => options.route.navigate(path),
+    mobile: options.mobile,
+    translate: options.translate,
+    subscribeLanguage: options.subscribeLanguage
+  });
   const myChangesPage = (): HTMLElement => {
     if (myChanges) return myChanges.node;
     const node = element('div');
     const dispose = mountMyChanges(node, {
-      workbench,
-      controller,
-      perform,
-      navigate: path => options.route.navigate(path),
+      ...myChangesShared(),
       selectTab: tab => options.route.navigate(myChangesPath(tab)),
       // 站内跳转只换了查询（侧栏点「我的修改」回到修改页签、带版本的历史地址）也跟着换页签与选中的版本（D-32）
       address: options.route,
-      mobile: options.mobile,
-      // 页底推送按钮旁的主动作（ADMIN-US-262）：与分支菜单里的同一个判定与执行；「合并到主干」不在这里挂（用户 2026-12-08 拍板）
+      // 页底推送按钮旁的主动作（ADMIN-US-262）：与分支菜单里的同一个判定与执行；「合并到主干」不在这里挂（用户 2026-12-08 拍板），
+      // 「查看变更请求」也不在这里挂（用户 2026-12-10：推送框信息太密集，简化；分支菜单里仍有）
       mainActions: target =>
         mountMainAction(target, {
           workbench,
           navigate: path => options.route.navigate(path),
           testid: 'my-changes-main-action',
-          exclude: ['merge-to-main'],
+          exclude: ['merge-to-main', 'view-change-request'],
           translate: options.translate,
           subscribeLanguage: options.subscribeLanguage
         }),
       // 历史页签里合并版本的「查看变更请求」：切到变更请求分区并展开它的版本（ADMIN-US-275 AC#2）
-      openChangeRequest,
-      translate: options.translate,
-      subscribeLanguage: options.subscribeLanguage
+      openChangeRequest
     });
     node.className = 'flex min-h-0 min-w-0 flex-1 flex-col';
     myChanges = { node, dispose };
     return node;
   };
+  // 顶栏的「推送」在任何页面上都弹出推送弹窗、不跳转（ADMIN-US-229，2026-12-10 用户拍板）：内核的 `push()` 经这里打开，弹窗里挂「我的修改」页的提交视图
+  const unregisterPushDialog = workbench.registerPushDialog(({ restoreFocus }) =>
+    openPushDialog({ page: myChangesShared(), restoreFocus })
+  );
   const dropMyChanges = () => {
     myChanges?.dispose();
     myChanges = undefined;
@@ -1495,6 +1505,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     unsubscribeRoute();
     unsubscribeMobile?.();
     unregisterLeave();
+    unregisterPushDialog();
     dropUnavailable();
     dropMyChanges();
     dropBranches();

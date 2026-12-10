@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foldPending, type PendingUnit } from './pending-rows.js';
+import { foldPending, isSameRow, type PendingUnit } from './pending-rows.js';
 
 const unit = (
   entityId: string,
@@ -62,5 +62,42 @@ describe('待推送清单的折叠（ADMIN-US-229、C07）', () => {
       after: { name: '新增后', price: 1 },
       fields: ['name']
     });
+  });
+});
+
+describe('相同项：修改了却没有业务字段的差异（2026-12-10）', () => {
+  /** 平台的修改单元带着这一刻的 updatedAt（见 `schema.ts` 的系统字段），所以「改回原值」之后行里仍有 updatedAt 在变。 */
+  const system = (_entity: string, field: string) => field === 'updatedAt';
+  const editedBack = () =>
+    foldPending([
+      unit('a', 'update', { name: '乙', updatedAt: 't1' }, { name: '甲', updatedAt: 't0' }),
+      unit('a', 'update', { name: '甲', updatedAt: 't2' }, { name: '乙', updatedAt: 't1' })
+    ])[0];
+
+  it('字段改回原值、行里只剩系统字段在变：是相同项，尽管它的 unchanged 为假', () => {
+    const row = editedBack();
+    expect(row).toMatchObject({ operation: 'update', fields: ['updatedAt'], unchanged: false });
+    expect(isSameRow(row, system)).toBe(true);
+  });
+
+  it('什么字段都没变（unchanged）是相同项；有业务字段的差异就不是，哪怕系统字段也变了', () => {
+    const [none] = foldPending([
+      unit('a', 'update', { price: 2 }, { price: 1 }),
+      unit('a', 'update', { price: 1 }, { price: 2 })
+    ]);
+    expect(isSameRow(none, system)).toBe(true);
+    const [changed] = foldPending([unit('a', 'update', { price: 2, updatedAt: 't1' }, { price: 1, updatedAt: 't0' })]);
+    expect(isSameRow(changed, system)).toBe(false);
+  });
+
+  it('新增、删除、新增后删除都不是相同项；认不出系统字段（没有数据模式清单）时只认没有任何字段差异的', () => {
+    const rows = foldPending([
+      unit('i', 'insert', { name: 'x', updatedAt: 't1' }, null),
+      unit('d', 'delete', null, { name: 'y', updatedAt: 't0' }),
+      unit('n', 'insert', { name: 'z' }, null),
+      unit('n', 'delete', null, { name: 'z' })
+    ]);
+    expect(rows.map(row => isSameRow(row, system))).toEqual([false, false, false]);
+    expect(isSameRow(editedBack(), () => false)).toBe(false);
   });
 });

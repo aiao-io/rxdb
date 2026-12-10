@@ -19,6 +19,7 @@ import {
   prShown,
   pushBoxAction,
   pushBranch,
+  pushDialog,
   pushRound,
   rows,
   scope,
@@ -34,7 +35,8 @@ import {
 /**
  * 一步送审与请求合并（ADMIN-US-262 步骤二）的三端用例：三个 Playwright 项目跑同一份文件，中文与英文各一遍（`@bilingual`，AC#9；
  * 界面文案经 `t()` 取，用户数据照旧写中文）。主动作在「我的修改」页
- * （`my-changes-main-action`）与分支菜单（`branch-main-action`）里，读同一个判定；送审对话框是 `submit-dialog`；变更请求页的撤回、
+ * （`my-changes-main-action`）与分支菜单（`branch-main-action`）里，读同一个判定，只有「查看变更请求」不挂在「我的修改」页底、只在分支菜单里
+ * （2026-12-10 用户拍板：推送框简化）；送审对话框是 `submit-dialog`；变更请求页的撤回、
  * 重新打开与升级前未送审那一条的送审是 `change-request-withdraw`、`change-request-reopen`、`change-request-submit`。
  * 被请求审核的通知随步骤三，一键合并到主干随步骤四。
  */
@@ -136,7 +138,7 @@ function sentCommands(page: Page): string[] {
 }
 
 test(
-  '推送并送审（AC#2）：有 3 项未推送修改时两处的主动作都是推送并送审；对话框先列出将推送的 3 条记录，一次确认后推送与送审依次完成，变更请求直接是审核中、↑0，之后两处的主动作都是查看变更请求',
+  '推送并送审（AC#2）：有 3 项未推送修改时两处的主动作都是推送并送审；对话框先列出将推送的 3 条记录，一次确认后推送与送审依次完成，变更请求直接是审核中、↑0，之后分支菜单的主动作是查看变更请求、「我的修改」页底不挂它',
   bilingual,
   async ({ page }) => {
     const fixture = await pushedBranch(page, '季度调价');
@@ -171,8 +173,10 @@ test(
     await branchChip(page).click();
     await expect(page.getByTestId('branch-main-action')).toHaveAttribute('data-action', 'view-change-request');
     await page.keyboard.press('Escape');
+    // 「查看变更请求」只在分支菜单里：页底的主动作挂载点画出来之后，里面没有按钮
     await openView(page, '我的修改');
-    await expect(mainAction(page)).toHaveAttribute('data-action', 'view-change-request');
+    await expect(page.getByTestId('my-changes-main-actions')).toHaveCount(1);
+    await expect(mainAction(page)).toHaveCount(0);
   }
 );
 
@@ -260,14 +264,20 @@ test(
     await expect(uncertain).toHaveCount(0);
     await expectUnpushed(page, 0);
     expect(await changeRequestsOf(page, fixture, '响应丢失')).toHaveLength(1);
+    // 主动作是查看变更请求、不停用：它只在分支菜单里，「我的修改」页底不挂
+    await branchChip(page).click();
+    const branchMain = page.getByTestId('branch-main-action');
+    await expect(branchMain).toHaveAttribute('data-action', 'view-change-request');
+    await expect(branchMain).not.toHaveAttribute('aria-disabled', 'true');
+    await page.keyboard.press('Escape');
     await openView(page, '我的修改');
-    await expect(mainAction(page)).toHaveAttribute('data-action', 'view-change-request');
-    await expect(mainAction(page)).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(page.getByTestId('my-changes-main-actions')).toHaveCount(1);
+    await expect(mainAction(page)).toHaveCount(0);
   }
 );
 
 test(
-  '审核中再推送（AC#5）：推送之前变更请求页写明本机还有 1 项未推送、审核的仍是已推送的版本，推送框写明会更新审核中的变更请求；推送之后仍是同一条变更请求，合并预览随这次推送重新生成，推送成功不弹结果提示，页面上不再有未推送的说明',
+  '审核中再推送（AC#5）：推送之前变更请求页写明本机还有 1 项未推送、审核的仍是已推送的版本；推送之后仍是同一条变更请求，合并预览随这次推送重新生成，推送成功不弹结果提示，页面上不再有未推送的说明',
   bilingual,
   async ({ page }) => {
     const fixture = await pushedBranch(page, '审核中再推送');
@@ -282,19 +292,16 @@ test(
       t('本机还有 {v0} 项未推送，审核的仍是已推送的版本', { v0: 1 })
     );
     const round = Number(await syncGroup(page).getAttribute('data-sync-round'));
-    // 顶栏的推送去「我的修改」页的推送框：按钮之前写明推送会更新审核中的变更请求
+    // 顶栏的推送在这一页上弹出推送弹窗，在弹窗里点推送（弹窗随即关闭）；推送会重新生成合并预览，等这一轮结束放宽到与送审相同的时间
     await openPushBox(page);
-    await expect(page.getByTestId('my-changes-review')).toHaveText(
-      t('推送会更新审核中的变更请求：合并预览随之重新生成，已有的批准要重新给出')
-    );
     await pushBoxAction(page).click();
+    await expect(pushDialog(page)).toHaveCount(0);
     // 推送成功不弹结果提示（只有失败与拉取带来新版本时才有）：等这一轮在同步组上结束
     await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(round + 1), settled);
     await expect(syncGroup(page)).toHaveAttribute('data-kind', 'success');
     await expect(page.getByTestId('sync-result')).toHaveCount(0);
     await expectUnpushed(page, 0);
-    // 推送之后留在「我的修改」页：回到这条变更请求，标题卡画出之后不再有未推送的说明（两者同一次渲染）
-    await openPr(page, `审核中再推送 · ${t('待审核')}`);
+    // 推送之后还停在这条变更请求上：标题卡画出之后不再有未推送的说明（两者同一次渲染）
     await expect(prShown(page, '审核中再推送', t('待审核'))).toBeVisible();
     await expect(page.getByTestId('pr-unpushed-note')).toHaveCount(0);
     const after = await changeRequestsOf(page, fixture, '审核中再推送');
@@ -305,7 +312,7 @@ test(
 );
 
 test(
-  '送审的页面细节（AC#1）：已推送 2 个版本时对话框写明目标是主干、审核的是已推送的 2 个版本、工作台里有查看权的成员都能看到；一次确认后变更请求直接是审核中、合并预览是当前的，预览记下的分支版本、主干版本与生成者对得上；主干与审核者的 ↓N 不变，顶栏没有主动作，两处的主动作变为查看变更请求',
+  '送审的页面细节（AC#1）：已推送 2 个版本时对话框写明目标是主干、审核的是已推送的 2 个版本、工作台里有查看权的成员都能看到；一次确认后变更请求直接是审核中、合并预览是当前的，预览记下的分支版本、主干版本与生成者对得上；主干与审核者的 ↓N 不变，顶栏没有主动作，分支菜单的主动作变为查看变更请求、「我的修改」页底不挂它',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await pushedBranch(page, '送审细节');
@@ -354,7 +361,7 @@ test(
         v2: accounts.editor.email
       })
     );
-    // 主干与其他成员的 ↓N 不变，顶栏没有主动作，两处的主动作都是查看变更请求
+    // 主干与其他成员的 ↓N 不变，顶栏没有主动作，分支菜单的主动作是查看变更请求，「我的修改」页底不挂它
     expect((await state(page, fixture, workbench)).head).toBe(trunkBefore);
     await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveCount(0);
     await expect(await checkUpdates(reviewerSide.page)).toHaveAttribute('data-kind', 'success');
@@ -366,7 +373,8 @@ test(
     await expect(page.getByTestId('branch-main-action')).toHaveAttribute('data-action', 'view-change-request');
     await page.keyboard.press('Escape');
     await openView(page, '我的修改');
-    await expect(mainAction(page)).toHaveAttribute('data-action', 'view-change-request');
+    await expect(page.getByTestId('my-changes-main-actions')).toHaveCount(1);
+    await expect(mainAction(page)).toHaveCount(0);
     await reviewerSide.context.close();
   }
 );

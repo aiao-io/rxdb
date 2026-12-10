@@ -253,10 +253,8 @@ test(
     await expect(gate(other)).toHaveCount(0);
     const commands = countCommands(other.context());
     const sent = commands();
-    // 乙的推送：确认之后被拒，写明另一个标签页正在推送
-    await syncAction(other).click();
-    await other.getByTestId('push-confirm').getByTestId('push-confirm-submit').click();
-    await expect(other.getByTestId('sync-result')).toContainText(t('另一个标签页正在推送'));
+    // 乙的推送：在推送弹窗里点推送之后被拒，写明另一个标签页正在推送
+    await expect(await pushRound(other)).toContainText(t('另一个标签页正在推送'));
     expect(commands()).toBe(sent);
     // 乙的拉取：主干有新版本时同步按钮是「拉取」，同样被拒
     await mergedElsewhere(

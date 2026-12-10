@@ -15,10 +15,8 @@ import {
   enterWorkbench,
   exchangeCommit,
   login,
-  openPushBox,
   openView,
   pullBranch,
-  pushBoxAction,
   pushBranch,
   pushRound,
   rows,
@@ -37,8 +35,8 @@ import {
  * 「用量与配额」页（ADMIN-US-248 AC#4、AC#6、AC#8 的界面部分）。按 D-30 本轮只在 React 上验收（`react` 与 `react-en`）。
  * 页面 `usage-page`，其中的用量分区 `settings-usage`，两项 `settings-usage-item`（`data-item`：`versions`、`storage`，带 `data-near-limit`），
  * 首次载入提示 `settings-usage-history-hint`，读取时间 `settings-usage-read-at`；侧栏设置组第五项 `space-usage`，其上的接近上限标记
- * `menu-settings-near-limit`；通知行 `data-notice-kind="quota-near-limit"`；「我的修改」页推送框上的提示 `my-changes-quota-hint`（带 `data-item`；
- * 顶栏的推送去这一页，2026-12-10 起没有推送确认条）；
+ * `menu-settings-near-limit`；通知行 `data-notice-kind="quota-near-limit"`（推送弹窗与「我的修改」页的推送框上不写接近上限的提示，
+ * 2026-12-10 用户拍板：推送框简化）；
  * 超限时结果提示与「需要处理」条目里的联系对象 `quota-contact`（带 `data-contact`），条目 `attention-item[data-kind="quota-exceeded"]`
  * （带 `data-scope`）。配额经夹具的 `/__set-quota`（与部署命令 `--set-quota` 同一个入口，执行者是部署身份）调到用量附近。用量取只读投影 `admin_workspaces` 的 `mainline_versions`、`storage_bytes`，配额是覆盖值或命令入口
  * 公开配置里的部署级默认值（没有配置时取部署手册的默认值）。
@@ -235,7 +233,7 @@ function bypassUpload(who: { id: string }, head: string) {
 }
 
 test(
-  '越过 80%（AC#4、AC#9）：甲合并使主干版本数越过配额的 80%，甲、乙各收到一条「用量接近上限」、点开进入用量区，丙不收到；侧栏「用量与配额」带接近上限的文字标记；断网后乙看到上次读到的值；丙的推送框写明主干版本数已用到配额的多少，推送照常成功，丙没有设置组',
+  '越过 80%（AC#4、AC#9）：甲合并使主干版本数越过配额的 80%，甲、乙各收到一条「用量接近上限」、点开进入用量区，丙不收到；侧栏「用量与配额」带接近上限的文字标记；断网后乙看到上次读到的值；丙的推送照常成功，丙没有设置组',
   bilingual,
   async ({ page, browser, baseURL }) => {
     test.slow();
@@ -310,22 +308,11 @@ test(
     );
     await expect(yiVersions).toHaveAttribute('data-near-limit', 'true');
     await yi.context.setOffline(false);
-    // 丙：没有设置组；先拉取（主干前进了），顶栏的推送去「我的修改」页的推送框，按钮之前写明主干版本数已用到配额的多少，推送照常成功
+    // 丙：没有设置组；先拉取（主干前进了），再经顶栏的推送弹窗推送，照常成功
     await expect(bing.page.getByTestId('space-usage')).toHaveCount(0);
     await untilPushable(bing.page);
-    const round = Number(await syncGroup(bing.page).getAttribute('data-sync-round'));
-    await openPushBox(bing.page);
-    const hint = bing.page.locator('[data-testid="my-changes-quota-hint"][data-item="versions"]');
-    await expect(hint).toHaveText(
-      t('工作台的{v0}已用到配额的 {v1}%，超过配额后推送会被拒绝', {
-        v0: t('主干版本数'),
-        v1: Math.floor(((used + 1) * 100) / quota)
-      })
-    );
-    await pushBoxAction(bing.page).click();
-    await expect(syncGroup(bing.page)).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
     // 静默成功改造后推送成功不渲染 sync-result，结果看同步组自身
-    await expect(syncGroup(bing.page)).toHaveAttribute('data-kind', 'success');
+    await expect(await pushRound(bing.page)).toHaveAttribute('data-kind', 'success');
     await expect(bing.page.getByTestId('sync-result')).toHaveCount(0);
     for (const side of [yi, bing, reviewerSide]) await side.context.close();
   }

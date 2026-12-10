@@ -8,6 +8,8 @@
  * 新增的，改前取删除前的值、改后取新值，操作为「修改」。
  */
 
+import type { SystemField } from '../schema.js';
+
 /** 一处变更：平台工作树条目或版本里的变更单元，字段是协作读的那几个。 */
 export interface PendingUnit {
   readonly namespace: string;
@@ -116,4 +118,17 @@ function changedFields(
   return [...names]
     .filter(name => !before || !after || JSON.stringify(before[name] ?? null) !== JSON.stringify(after[name] ?? null))
     .sort();
+}
+
+/**
+ * 一行是不是「相同项」（2026-12-10）：修改过，业务字段却没有任何差异——字段改回了原值，行里只剩更新时间一类的系统字段在变
+ * （平台的修改单元每次保存都带着这一刻的 `updatedAt`，见 `EntityModel.system`，所以改回原值的行的 `fields` 里仍有它，`unchanged` 为假）。
+ * 新增、删除与新增后删除不是。「我的修改」的「隐藏相同项」与详情里的「没有字段差异」认的是同一件事。
+ *
+ * @param row - 清单里的一行
+ * @param isSystem - 系统字段的判定（按数据模式清单的 `systemFieldOf()`）；还没有清单时传 `() => false`，只有没有任何字段差异的才算
+ * @returns 是相同项
+ */
+export function isSameRow(row: PendingRow, isSystem: SystemField): boolean {
+  return row.operation === 'update' && row.fields.every(name => isSystem(row.entity, name));
 }

@@ -9,7 +9,6 @@ import {
   branchChip,
   branchMenuNames,
   checkUpdates,
-  runSyncCheck,
   createRecord,
   createTask,
   directWrite,
@@ -27,6 +26,9 @@ import {
   openView,
   pullBranch,
   pushBranch,
+  pushDialog,
+  pushRound,
+  runSyncCheck,
   startPull,
   syncAction,
   syncGroup,
@@ -416,11 +418,8 @@ test('当前分支的版本记录损坏（commit-graph 注入点）：点推送�
       uploads += 1;
   });
   await corruptBranch(page, '调价');
-  await syncAction(page).click();
-  const sheet = page.getByTestId('push-confirm');
-  await expect(sheet).toBeVisible();
-  await sheet.getByTestId('push-confirm-submit').click();
-  await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'failure', { timeout: 30_000 });
+  // 经推送弹窗推送：存版本时版本记录损坏，这一轮失败（失败的提示在顶栏）
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'failure');
   expect(uploads).toBe(0);
   await expect.poll(() => storedLocalCopy(page)).toEqual(['reload']);
   await expectReloadItem(page, 1);
@@ -429,7 +428,7 @@ test('当前分支的版本记录损坏（commit-graph 注入点）：点推送�
   await expect(page.locator(`[id="${reasonId}"]`)).toContainText(t('本机副本需要修复'));
   await expectPullBlocked(page);
   await syncAction(page).click({ force: true });
-  await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+  await expect(pushDialog(page)).toHaveCount(0);
   expect(uploads).toBe(0);
 });
 

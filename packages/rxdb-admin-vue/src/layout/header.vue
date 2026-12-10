@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { observeHeaderDensity } from '@aiao/rxdb-admin';
 import { Menu as MenuIcon } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, useTemplateRef, watch } from 'vue';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
 import type { HeaderProps, RenderHeaderWidget } from '../types.js';
 import HeaderWidgets from '../widgets/header-widgets.vue';
@@ -34,12 +35,24 @@ const mobile = useAdminStore(shell.isMobile);
 
 const semiDark = computed(() => (layout.value.semiDarkHeader && !isDark.value ? shell.theme.darkName : undefined));
 const expanded = computed(() => (mobile.value ? ui.value.drawerOpen : !layout.value.sidebarCollapsed));
+
+const header = useTemplateRef<HTMLElement>('header');
+// 顶栏的宽度会被侧栏与停靠的偏好面板挤窄：按它自己的宽度（而不是视口）回报疏密档
+watch(
+  header,
+  (element, _previous, onCleanup) => {
+    if (element) onCleanup(observeHeaderDensity(element, density => shell.ui.setHeaderDensity(density)));
+  },
+  { flush: 'post' }
+);
 </script>
 
 <template>
   <header
     v-if="layout.showHeader"
+    ref="header"
     class="admin-header"
+    :data-density="ui.headerDensity"
     :data-menu-align="prefs.header.menuAlign"
     :data-theme="semiDark"
     data-testid="admin-header"

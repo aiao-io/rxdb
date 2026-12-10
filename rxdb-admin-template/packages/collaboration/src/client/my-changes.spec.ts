@@ -18,7 +18,6 @@ import {
 } from './my-changes.js';
 import type { PendingRequest } from './pending-requests.js';
 import type { PendingRow } from './pending-rows.js';
-import { requestPushBox, takePushBoxRequest } from './push-box-request.js';
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
 import {
   syncActionOf,
@@ -32,12 +31,9 @@ import {
 import { MemoryTeamDatabase } from './team.testing.js';
 import { testPointsKey } from './test-points.js';
 import { useTranslation } from './translate.js';
-import type { UsageItem } from './usage-view.js';
 
 let window: Window;
 beforeEach(() => {
-  // 推送框的请求是全应用共用的一次性信号：别的用例发的不带进这一条
-  takePushBoxRequest();
   window = new Window({ url: 'https://app.test/my-changes' });
   for (const name of ['document', 'HTMLElement', 'Node', 'KeyboardEvent'] as const) vi.stubGlobal(name, window[name]);
   vi.stubGlobal('window', window);
@@ -46,7 +42,7 @@ beforeEach(() => {
   };
   useLabels(assetLabels);
 });
-/** 本条用例挂过的页面：用例结束时卸载，别的用例发的推送框请求（全应用共用的信号）不会被上一条用例遗留的页面认领走。 */
+/** 本条用例挂过的页面：用例结束时卸载，不留订阅着内核与控制器的页面。 */
 const mounted: (() => void)[] = [];
 afterEach(() => {
   for (const dispose of mounted.splice(0)) dispose();
@@ -103,8 +99,6 @@ interface Scene extends SyncReasonState {
   persisted: boolean | null;
   /** 超过阈值还没推送的修改（ADMIN-US-234 AC#8） */
   stale: { count: number; days: number; taskId: string } | null;
-  /** 工作台已达配额 80% 的项（ADMIN-US-248 AC#4） */
-  quotaNearLimit: readonly UsageItem[];
 }
 
 const baseScene: Scene = {
@@ -127,15 +121,14 @@ const baseScene: Scene = {
   round: 0,
   permissions: ['read', 'edit'],
   persisted: null,
-  stale: null,
-  quotaNearLimit: []
+  stale: null
 };
 
 /** 内核替身：快照按现场算（动作与停用原因用内核同一组函数），页底推送与重试是可检查的替身。 */
 function fakeWorkbench(initial: Partial<Scene> = {}) {
   let scene: Scene = { ...baseScene, ...initial };
   const listeners = new Set<() => void>();
-  const commands = { pull: vi.fn(async () => undefined), check: vi.fn() };
+  const commands = { push: vi.fn(async () => undefined), pull: vi.fn(async () => undefined), check: vi.fn() };
   const activity: SyncActivity[] = [];
   const state = (): SyncWorkbenchState =>
     Object.freeze({
@@ -159,7 +152,8 @@ function fakeWorkbench(initial: Partial<Scene> = {}) {
       pushDisabledReason: syncDisabledReason('push', scene),
       pullDisabledReason: syncDisabledReason('pull', scene),
       mainAction: null,
-      quotaNearLimit: scene.quotaNearLimit,
+      quotaNearLimit: [],
+      push: commands.push,
       pull: commands.pull,
       check: async () => undefined,
       dismissHint: () => undefined
@@ -236,8 +230,7 @@ class FakeController extends EventTarget {
     head: string;
     tasks: { id: string; head: string }[];
     members: { id: string; email: string }[];
-    prs: { taskId: string; status: string }[];
-  } | null = { head: 'main-head', tasks: [{ id: 'task-1', head: 'remote-head' }], members: [], prs: [] };
+  } | null = { head: 'main-head', tasks: [{ id: 'task-1', head: 'remote-head' }], members: [] };
   mainHead = 'main-head';
   readonly history = vi.fn(
     async (_workspace: unknown, range: { head: string; until: string }, query: { before?: string; limit?: number }) =>
@@ -342,6 +335,8 @@ function setup(
     controller?: (controller: FakeController) => void;
     /** 挂上三端路由桥的替身（站内跳转只换了查询时也通知） */
     route?: boolean;
+    /** 挂在推送弹窗里（`embedded`）：`submit` 是弹窗的交回 */
+    embedded?: { submit: (request: SyncPushRequest) => void };
   } = {}
 ) {
   const fake = fakeWorkbench(options.scene);
@@ -388,7 +383,8 @@ function setup(
     selectTab,
     tab: options.tab,
     mobile,
-    ...(options.route ? { address: route } : {})
+    ...(options.route ? { address: route } : {}),
+    ...(options.embedded ? { embedded: options.embedded } : {})
   });
   mounted.push(dispose);
   const q = (testid: string) => host.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
@@ -511,8 +507,8 @@ describe('「我的修改」页的结构（ADMIN-US-231）', () => {
     expect(q('my-changes-attention')).toBeNull();
   });
 
-  it('修改页签按实体分组、一条记录一行，行上是记录显示名并标新增、修改或删除；组标题写明条数（AC#3）', async () => {
-    const { all, settle } = setup();
+  it('修改页签按实体分组（树形，每个实体一个文件夹）、一条记录一行，行上是记录显示名并标新增、修改或删除；文件夹写明条数（AC#3）', async () => {
+    const { q, all, settle } = setup();
     await settle();
     const rows = all('my-changes-row');
     expect(rows.map(row => [row.dataset['entity'], row.dataset['recordId'], row.dataset['operation']])).toEqual([
@@ -521,10 +517,28 @@ describe('「我的修改」页的结构（ADMIN-US-231）', () => {
       ['AssetCategory', 'c1', 'delete']
     ]);
     expect(rows.map(row => row.textContent)).toEqual(['笔记本新增', '显示器 27 寸修改', '旧分类删除']);
-    const groups = [...document.querySelectorAll<HTMLElement>('[data-testid="my-changes-list"] [role="group"]')];
-    expect(groups.map(group => group.querySelector('[role="presentation"]')?.textContent)).toEqual([
-      '资产（2）',
-      '分类（1）'
+    expect(q('my-changes-list')?.getAttribute('role')).toBe('tree');
+    expect(
+      all('my-changes-folder').map(folder => [
+        folder.dataset['entity'],
+        folder.textContent,
+        folder.getAttribute('aria-expanded')
+      ])
+    ).toEqual([
+      ['Asset', '资产（2）', 'true'],
+      ['AssetCategory', '分类（1）', 'true']
+    ]);
+    // 树形里记录在文件夹下一层，位置与总数写在 aria 属性上（行不全在文档里时读屏也知道第几个）
+    expect(
+      rows.map(row => [
+        row.getAttribute('aria-level'),
+        row.getAttribute('aria-posinset'),
+        row.getAttribute('aria-setsize')
+      ])
+    ).toEqual([
+      ['2', '1', '2'],
+      ['2', '2', '2'],
+      ['2', '1', '1']
     ]);
   });
 });
@@ -620,12 +634,12 @@ describe('页底的推送与拉取（ADMIN-US-229 落在本页；AC#2、AC#17）
     expect(q('my-changes-discard')).toBeNull();
   });
 
-  it('不弹确认条：用说明框里的说明与渲染清单时的捕获位推送；页底写明推送到哪条分支、谁能看到（AC#17）', async () => {
+  it('用说明框里的说明与渲染清单时的捕获位推送；推送框只有说明框、推送按钮与停用原因，没有推送前的提示与目的地说明（AC#17，2026-12-10 简化）', async () => {
     const { q, workbench, settle } = setup();
     await settle();
-    expect(q('my-changes-destination')?.textContent).toBe(
-      '推送到分支「调整报价」，工作台里有查看权的成员都能看到；主干不变'
-    );
+    expect(q('my-changes-destination')).toBeNull();
+    for (const retired of ['my-changes-review', 'my-changes-batches', 'my-changes-quota-hint'])
+      expect(q(retired)).toBeNull();
     const message = q('my-changes-message') as HTMLTextAreaElement;
     message.value = '调整报价';
     message.dispatchEvent(new window.Event('input') as unknown as Event);
@@ -635,83 +649,6 @@ describe('页底的推送与拉取（ADMIN-US-229 落在本页；AC#2、AC#17）
     expect(request.message).toBe('调整报价');
     expect(request.captured).toMatchObject({ entryCount: 3 });
     expect(document.querySelector('[data-testid="push-confirm"]')).toBeNull();
-  });
-
-  it('推送之前要看到的几句（原推送确认条里的）写在推送按钮之前：工作台已达配额 80% 的项、分支有审核中的变更请求（ADMIN-US-248 AC#4、ADMIN-US-262 AC#5）', async () => {
-    const { q, all, controller, set, settle } = setup({
-      scene: { quotaNearLimit: [{ item: 'versions', used: 8, quota: 10, percent: 80, nearLimit: true }] }
-    });
-    await settle();
-    expect(q('my-changes-review')).toBeNull();
-    expect(q('my-changes-batches')).toBeNull();
-    expect(all('my-changes-quota-hint').map(hint => [hint.dataset['item'], hint.textContent])).toEqual([
-      ['versions', '工作台的主干版本数已用到配额的 80%，超过配额后推送会被拒绝']
-    ]);
-    controller.snapshot!.prs = [{ taskId: 'task-1', status: 'review' }];
-    controller.changed();
-    await vi.waitFor(() => expect(q('my-changes-review')).not.toBeNull());
-    expect(q('my-changes-review')?.textContent).toBe(
-      '推送会更新审核中的变更请求：合并预览随之重新生成，已有的批准要重新给出'
-    );
-    // 提示在按钮之前、同在推送框里
-    const footer = q('my-changes-footer')!;
-    const order = [...footer.querySelectorAll<HTMLElement>('[data-testid]')].map(node => node.dataset['testid']);
-    expect(order.indexOf('my-changes-quota-hint')).toBeLessThan(order.indexOf('my-changes-action'));
-    expect(order.indexOf('my-changes-review')).toBeLessThan(order.indexOf('my-changes-action'));
-    // 别的分支上的审核中变更请求、已合并的不算
-    controller.snapshot!.prs = [
-      { taskId: 'task-2', status: 'review' },
-      { taskId: 'task-1', status: 'merged' }
-    ];
-    controller.changed();
-    await vi.waitFor(() => expect(q('my-changes-review')).toBeNull());
-    // 配额回落后不再写
-    set({ quotaNearLimit: [] });
-    expect(q('my-changes-quota-hint')).toBeNull();
-  });
-
-  it('修改超过单个版本的上限：按平台规划的批数写明将分几批推送；一批、没有超限时不写（ADMIN-US-229 AC#7）', async () => {
-    Object.assign(globalThis, { [testPointsKey]: { 'push-max-changes': 1 } });
-    try {
-      let plan: ReturnType<typeof vi.spyOn> | undefined;
-      const { q, settle } = setup({
-        controller: controller => {
-          // 内存团队库不规划批数：像平台那样，带了 commitLimit 的 diff 多给一个 commitBatchCount
-          const tree = controller.database.tree;
-          const diff = tree.diff.bind(tree);
-          plan = vi.spyOn(tree, 'diff').mockImplementation(async options => ({
-            ...(await diff()),
-            ...(options?.commitLimit ? { commitBatchCount: 3 } : {})
-          }));
-        }
-      });
-      await settle();
-      await vi.waitFor(() => expect(q('my-changes-batches')).not.toBeNull());
-      expect(plan).toHaveBeenCalledWith({ commitLimit: { maxEntries: 1, maxBytes: 4 * 1024 * 1024 - 4096 } });
-      expect(q('my-changes-batches')?.dataset['batches']).toBe('3');
-      expect(q('my-changes-batches')?.textContent).toBe(
-        '修改超过单个版本的上限，将分 3 批推送：先在此设备上拆成 3 个版本，再逐批上传'
-      );
-    } finally {
-      Reflect.deleteProperty(globalThis, testPointsKey);
-    }
-    document.body.replaceChildren();
-    const plain = setup();
-    await plain.settle();
-    expect(plain.q('my-changes-batches')).toBeNull();
-  });
-
-  it('按钮此刻不推送时不写这几句：有待拉取的版本先拉取、推送停用（离线）', async () => {
-    const quota: UsageItem[] = [{ item: 'storage', used: 90, quota: 100, percent: 90, nearLimit: true }];
-    const pulling = setup({ scene: { pullable: 1, quotaNearLimit: quota } });
-    await pulling.settle();
-    expect(pulling.q('my-changes-action')?.dataset['action']).toBe('pull');
-    expect(pulling.q('my-changes-quota-hint')).toBeNull();
-    document.body.replaceChildren();
-    const offline = setup({ scene: { online: false, quotaNearLimit: quota } });
-    await offline.settle();
-    expect(offline.q('my-changes-action')?.getAttribute('aria-disabled')).toBe('true');
-    expect(offline.q('my-changes-quota-hint')).toBeNull();
   });
 
   it('清单在核对之后有变化（捕获位过期）：这一轮不算，重读清单并提示再点一次（AC#17）', async () => {
@@ -912,8 +849,7 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
           members: [
             { id: 'u2', email: 'merger@example.com' },
             { id: 'u1', email: 'u1@example.com' }
-          ],
-          prs: []
+          ]
         };
         controller.versions.set('main-head..local-main', [
           version('m2', 'merge', 'Merge 调整报价'),
@@ -964,8 +900,7 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
         controller.snapshot = {
           head: 'm3',
           tasks: [{ id: 'task-1', head: 'b3' }],
-          members: [{ id: 'u2', email: 'merger@example.com' }],
-          prs: []
+          members: [{ id: 'u2', email: 'merger@example.com' }]
         };
         controller.versions.set('m3..m1', [version('m3', 'merge', 'Merge 甲'), version('m2', 'merge', 'Merge 乙')]);
         controller.versions.set('b3..b2', [version('b3', 'normal', '另一台设备上的版本')]);
@@ -1108,22 +1043,97 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
   });
 });
 
-describe('分批载入（AC#7）', () => {
-  it('同一实体 150 条修改：首批 100 行，继续载入后 150 行；组标题始终是 150', async () => {
-    const entries = Array.from({ length: 150 }, (_, index) =>
-      entry('Asset', `a${String(index).padStart(3, '0')}`, 'insert', { name: `资产 ${index}` }, null)
+describe('虚拟滚动与分批载入（AC#7）', () => {
+  /** 一千条新增：同一实体，记录标识补零到四位，窗口里的行按标识就能认出是第几条。 */
+  const thousand = () =>
+    Array.from({ length: 1000 }, (_, index) =>
+      entry('Asset', `a${String(index).padStart(4, '0')}`, 'insert', { name: `资产 ${index}` }, null)
     );
-    const { q, all, settle } = setup({ entries, scene: { pushable: 150 } });
+  /** 给左栏的列表区装上排版：视口 320px、列表上方 40px 的表头；列表元素的位置随滚动变。happy-dom 没有排版，几何量由用例给。 */
+  const layOut = (q: (testid: string) => HTMLElement | null) => {
+    const scroller = q('my-changes-sidebar-list')!;
+    Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 320 });
+    Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 40 + 1001 * 32 });
+    scroller.getBoundingClientRect = () => ({ top: 0 }) as DOMRect;
+    const original = window.HTMLElement.prototype.getBoundingClientRect;
+    window.HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      return this.dataset['testid'] === 'my-changes-list' ?
+          ({ top: 40 - scroller.scrollTop } as DOMRect)
+        : original.call(this);
+    };
+    return {
+      scroller,
+      scrollTo(top: number) {
+        scroller.scrollTop = top;
+        scroller.dispatchEvent(new window.Event('scroll') as unknown as Event);
+      },
+      restore() {
+        window.HTMLElement.prototype.getBoundingClientRect = original;
+      }
+    };
+  };
+
+  it('同一实体 1000 条修改：只渲染视口附近的行，文件夹与表头仍写 1000，列表撑出全部行的高度，没有「继续载入」；滚动时窗口跟着走（2026-12-10 起虚拟滚动取代分批载入）', async () => {
+    const { q, all, set, settle } = setup({ entries: thousand(), scene: { pushable: 1000 } });
     await settle();
-    expect(all('my-changes-row')).toHaveLength(100);
-    expect(document.querySelector('[data-testid="my-changes-list"] [role="presentation"]')?.textContent).toBe(
-      '资产（150）'
-    );
-    const more = q('my-changes-load-more')!;
-    expect(more.dataset['list']).toBe('pending');
-    more.click();
-    await vi.waitFor(() => expect(all('my-changes-row')).toHaveLength(150));
+    // 没有排版时视口按 960px 算：窗口里是几十行，不是一千行
+    expect(all('my-changes-row').length).toBeGreaterThan(20);
+    expect(all('my-changes-row').length).toBeLessThan(60);
+    expect(q('my-changes-folder')?.textContent).toBe('资产（1000）');
+    expect(q('my-changes-count')?.textContent).toBe('1000 项修改');
+    // 一个文件夹加一千条记录，每行 32px
+    expect(q('my-changes-list')?.style.height).toBe(`${1001 * 32}px`);
     expect(q('my-changes-load-more')).toBeNull();
+    const lay = layOut(q);
+    try {
+      set({ round: 1 });
+      await settle();
+      lay.scrollTo(3200);
+      const ids = all('my-changes-row').map(row => row.dataset['recordId']!);
+      // 滚动位置 3200（表头 40px）：视口顶边在列表内 3160px，窗口是节点 92 到 115，即记录 a0091 到 a0114；选中的第一条一直留在文档里
+      expect(ids[0]).toBe('a0000');
+      expect(ids.slice(1)).toEqual(Array.from({ length: 24 }, (_, index) => `a${String(91 + index).padStart(4, '0')}`));
+      expect(all('my-changes-row').find(row => row.dataset['recordId'] === 'a0050')).toBeUndefined();
+    } finally {
+      lay.restore();
+    }
+  });
+
+  it('键盘走到很远的一行（End）：那一行被滚进视口并拿到焦点，选中它；窗口外的行不在文档里', async () => {
+    const { q, all, settle } = setup({ entries: thousand(), scene: { pushable: 1000 } });
+    await settle();
+    const lay = layOut(q);
+    try {
+      all('my-changes-row')[0].focus();
+      press(all('my-changes-row')[0], 'End');
+      await vi.waitFor(() => expect(document.activeElement?.getAttribute('data-record-id')).toBe('a0999'));
+      expect(
+        all('my-changes-row')
+          .find(row => row.dataset['recordId'] === 'a0999')
+          ?.getAttribute('aria-selected')
+      ).toBe('true');
+      expect(all('my-changes-row').length).toBeLessThan(60);
+      expect(lay.scroller.scrollTop).toBeGreaterThan(30000);
+    } finally {
+      lay.restore();
+    }
+  });
+
+  it('用例可经测试时限 my-changes-overscan 调小视口外多渲染的行数（生产是 6）：浏览器用例用几条修改就能看到窗口', async () => {
+    const normal = setup({ entries: thousand(), scene: { pushable: 1000 } });
+    await normal.settle();
+    const rendered = normal.all('my-changes-row').length;
+    normal.dispose();
+    document.body.replaceChildren();
+    Object.assign(globalThis, { [testPointsKey]: { 'my-changes-overscan': 1 } });
+    try {
+      const small = setup({ entries: thousand(), scene: { pushable: 1000 } });
+      await small.settle();
+      // 窗口在列表顶部：只有下方有多渲染的行，少渲染 6 − 1 = 5 行
+      expect(small.all('my-changes-row').length).toBe(rendered - 5);
+    } finally {
+      Reflect.deleteProperty(globalThis, testPointsKey);
+    }
   });
 
   it('待拉取 120 个：首批 100 行并写明另有 20 个更早的版本，继续载入往前读，之后 120 行', async () => {
@@ -1148,7 +1158,7 @@ describe('分批载入（AC#7）', () => {
     expect(q('my-changes-load-more')).toBeNull();
   });
 
-  it('用例可经测试时限 my-changes-page-size 调小每批的行数（浏览器用例按比例复验 AC#7）：两份清单都按它分批', async () => {
+  it('用例可经测试时限 my-changes-page-size 调小待拉取每批的版本数（浏览器用例按比例复验 AC#7）：修改清单是虚拟滚动，不受它影响', async () => {
     Object.assign(globalThis, { [testPointsKey]: { 'my-changes-page-size': 2 } });
     try {
       const entries = Array.from({ length: 3 }, (_, index) =>
@@ -1156,9 +1166,8 @@ describe('分批载入（AC#7）', () => {
       );
       const { q, all, settle } = setup({ entries, scene: { pushable: 3 } });
       await settle();
-      expect(all('my-changes-row')).toHaveLength(2);
-      q('my-changes-load-more')!.click();
-      await vi.waitFor(() => expect(all('my-changes-row')).toHaveLength(3));
+      expect(all('my-changes-row')).toHaveLength(3);
+      expect(q('my-changes-load-more')).toBeNull();
       document.body.replaceChildren();
       const versions = Array.from({ length: 3 }, (_, index) => version(`m${index}`, 'merge', `Merge 标题 ${index}`));
       const history = setup({
@@ -1176,6 +1185,184 @@ describe('分批载入（AC#7）', () => {
     } finally {
       Reflect.deleteProperty(globalThis, testPointsKey);
     }
+  });
+});
+
+describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () => {
+  /** 在三条修改之外多一条「改回了原值」的修改：折叠之后没有字段差异（相同项）。 */
+  const withSame = () => [...threeChanges(), entry('Asset', 'a9', 'update', { name: '同名' }, { name: '同名' })];
+  const focusKey = () => document.activeElement?.getAttribute('data-focus-key');
+  /** 平台真实的单元：每次保存都带着这一刻的 updatedAt；名称改了又改回，业务字段没有差异，只剩 updatedAt 在变。 */
+  const editedBack = () => [
+    entry(
+      'Asset',
+      'a9',
+      'update',
+      { name: '乙', updatedAt: '2026-12-10T08:00:00Z' },
+      { name: '甲', updatedAt: '2026-12-09T08:00:00Z' }
+    ),
+    entry(
+      'Asset',
+      'a9',
+      'update',
+      { name: '甲', updatedAt: '2026-12-10T08:05:00Z' },
+      { name: '乙', updatedAt: '2026-12-10T08:00:00Z' }
+    )
+  ];
+
+  it('树形：每个实体一个文件夹，点文件夹收起或展开它下面的记录；文件夹写的是这个实体全部的条数，不随筛选变', async () => {
+    const { q, all, settle } = setup();
+    await settle();
+    const asset = all('my-changes-folder')[0];
+    asset.click();
+    expect(all('my-changes-folder')[0].getAttribute('aria-expanded')).toBe('false');
+    expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['c1']);
+    // 光标落在刚点的文件夹上；选中的记录仍是选中的，右栏不变
+    expect(focusKey()).toBe('folder:Asset');
+    expect(q('my-changes-detail')?.textContent).toContain('笔记本');
+    all('my-changes-folder')[0].click();
+    expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'c1']);
+    const filter = q('my-changes-filter') as HTMLInputElement;
+    filter.value = '显示器';
+    filter.dispatchEvent(new window.Event('input') as unknown as Event);
+    expect(all('my-changes-folder').map(folder => folder.textContent)).toEqual(['资产（2）']);
+    expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a2']);
+  });
+
+  it('树形的键盘：下一个节点可以是文件夹（只移光标、不换选中）；→ 展开、← 折叠或回到所在的文件夹；回车展开收起文件夹、打开记录', async () => {
+    const { q, all, settle } = setup();
+    await settle();
+    // 点 a2：选中它，焦点也在它身上
+    all('my-changes-row')[1].click();
+    expect(document.activeElement?.getAttribute('data-record-id')).toBe('a2');
+    press(document.activeElement as HTMLElement, 'ArrowDown');
+    expect(focusKey()).toBe('folder:AssetCategory');
+    // 选中的还是 a2：右栏不变，a2 仍是唯一选中的行
+    expect(
+      all('my-changes-row')
+        .filter(row => row.getAttribute('aria-selected') === 'true')
+        .map(row => row.dataset['recordId'])
+    ).toEqual(['a2']);
+    expect(q('my-changes-detail')?.textContent).toContain('显示器 27 寸');
+    // 展开着的文件夹按 ←：收起；再按 →：展开；展开着再按 →：走到它的第一条记录
+    press(document.activeElement as HTMLElement, 'ArrowLeft');
+    expect(q('my-changes-folder') && all('my-changes-folder')[1].getAttribute('aria-expanded')).toBe('false');
+    press(document.activeElement as HTMLElement, 'ArrowRight');
+    expect(all('my-changes-folder')[1].getAttribute('aria-expanded')).toBe('true');
+    press(document.activeElement as HTMLElement, 'ArrowRight');
+    expect(document.activeElement?.getAttribute('data-record-id')).toBe('c1');
+    // 记录上按 ←：回到它所在的文件夹；回车：文件夹收起
+    press(document.activeElement as HTMLElement, 'ArrowLeft');
+    expect(focusKey()).toBe('folder:AssetCategory');
+    press(document.activeElement as HTMLElement, 'Enter');
+    expect(all('my-changes-folder')[1].getAttribute('aria-expanded')).toBe('false');
+    // 回车打开记录：窄屏才进入详情，宽屏只是选中
+    press(document.activeElement as HTMLElement, 'Home');
+    press(document.activeElement as HTMLElement, 'ArrowDown');
+    press(document.activeElement as HTMLElement, 'Enter');
+    expect(document.activeElement?.getAttribute('data-record-id')).toBe('a1');
+  });
+
+  it('切到列表视图：不再有文件夹，记录平铺，每行写实体名；按钮写的是点了之后的视图；选择记在本机，重新挂载仍是列表', async () => {
+    const first = setup();
+    await first.settle();
+    expect(first.q('my-changes-view-mode')?.getAttribute('aria-label')).toBe('以列表形式查看');
+    first.q('my-changes-view-mode')!.click();
+    expect(first.q('my-changes-view-mode')?.getAttribute('aria-label')).toBe('以树形查看');
+    expect(first.q('my-changes-view-mode')?.dataset['mode']).toBe('list');
+    expect(first.all('my-changes-folder')).toHaveLength(0);
+    expect(first.q('my-changes-list')?.getAttribute('role')).toBe('listbox');
+    expect(first.all('my-changes-row').map(row => [row.getAttribute('role'), row.textContent])).toEqual([
+      ['option', '笔记本资产新增'],
+      ['option', '显示器 27 寸资产修改'],
+      ['option', '旧分类分类删除']
+    ]);
+    expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('list');
+    // 列表里上下方向键直接在记录之间走
+    first.all('my-changes-row')[0].focus();
+    press(first.all('my-changes-row')[0], 'ArrowDown');
+    expect(document.activeElement?.getAttribute('data-record-id')).toBe('a2');
+    first.dispose();
+    document.body.replaceChildren();
+    const second = setup();
+    await second.settle();
+    expect(second.q('my-changes-view-mode')?.dataset['mode']).toBe('list');
+    expect(second.all('my-changes-folder')).toHaveLength(0);
+    second.q('my-changes-view-mode')!.click();
+    expect(second.all('my-changes-folder')).toHaveLength(2);
+    expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('tree');
+  });
+
+  it('隐藏相同项：把修改了却没有字段差异的记录收起，表头的总数不变，清单底下写明收起了几项；选中的行被收起时右栏换到第一行；记在本机', async () => {
+    const first = setup({ entries: withSame(), scene: { pushable: 4 } });
+    await first.settle();
+    expect(first.q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('false');
+    expect(first.all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'a9', 'c1']);
+    expect(first.q('my-changes-hidden-note')).toBeNull();
+    // 先选中那条相同项：它没有字段差异
+    first.all('my-changes-row')[2].click();
+    expect(first.q('my-changes-detail')?.textContent).toContain('没有字段差异');
+    first.q('my-changes-hide-same')!.click();
+    expect(first.q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('true');
+    expect(first.all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'c1']);
+    expect(first.q('my-changes-count')?.textContent).toBe('4 项修改');
+    expect(first.q('my-changes-hidden-note')?.textContent).toBe('已隐藏 1 项相同的修改');
+    // 文件夹仍写这个实体全部的条数（与侧栏徽标同口径）
+    expect(first.all('my-changes-folder').map(folder => folder.textContent)).toEqual(['资产（3）', '分类（1）']);
+    expect(first.all('my-changes-row')[0].getAttribute('aria-selected')).toBe('true');
+    expect(first.q('my-changes-detail')?.textContent).toContain('笔记本');
+    expect(window.localStorage.getItem('rxdb-admin.my-changes.hide-same')).toBe('1');
+    first.dispose();
+    document.body.replaceChildren();
+    const second = setup({ entries: withSame(), scene: { pushable: 4 } });
+    await second.settle();
+    expect(second.q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('true');
+    expect(second.all('my-changes-row')).toHaveLength(3);
+    second.q('my-changes-hide-same')!.click();
+    expect(second.all('my-changes-row')).toHaveLength(4);
+    expect(second.q('my-changes-hidden-note')).toBeNull();
+    expect(window.localStorage.getItem('rxdb-admin.my-changes.hide-same')).toBe('0');
+  });
+
+  it('隐藏相同项认的是业务字段：平台的修改单元带着 updatedAt，名称改了又改回之后只剩系统字段在变，详情写没有字段差异、开关也能收起它', async () => {
+    const { q, all, settle } = setup({ entries: [...threeChanges(), ...editedBack()], scene: { pushable: 4 } });
+    await settle();
+    expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'a9', 'c1']);
+    all('my-changes-row')[2].click();
+    expect(q('my-changes-detail')?.textContent).toContain('没有字段差异');
+    q('my-changes-hide-same')!.click();
+    expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'c1']);
+    expect(q('my-changes-hidden-note')?.textContent).toBe('已隐藏 1 项相同的修改');
+    // 有业务字段差异的修改（a2）不会被当成相同项
+    expect(q('my-changes-count')?.textContent).toBe('4 项修改');
+  });
+
+  it('隐藏相同项之后没有要显示的修改：写明有几项被收起；有筛选时仍写没有符合筛选的修改', async () => {
+    const { q, all, settle } = setup({
+      entries: [entry('Asset', 'a9', 'update', { name: '同名' }, { name: '同名' })],
+      scene: { pushable: 1 }
+    });
+    await settle();
+    q('my-changes-hide-same')!.click();
+    expect(all('my-changes-row')).toHaveLength(0);
+    expect(q('my-changes-list')?.textContent).toBe('没有可显示的修改：1 项相同的修改已隐藏');
+    expect(q('my-changes-detail')?.textContent).toContain('选一条修改');
+    const filter = q('my-changes-filter') as HTMLInputElement;
+    filter.value = '没有这条';
+    filter.dispatchEvent(new window.Event('input') as unknown as Event);
+    expect(q('my-changes-list')?.textContent).toBe('没有符合筛选的修改');
+  });
+
+  it('没有修改时不出现这两个开关；弹窗里的提交视图同样有清单与开关', async () => {
+    const empty = setup({ entries: [], scene: { pushable: 0 } });
+    await empty.settle();
+    expect(empty.q('my-changes-hide-same')).toBeNull();
+    expect(empty.q('my-changes-view-mode')).toBeNull();
+    document.body.replaceChildren();
+    const embedded = setup({ embedded: { done: vi.fn() } });
+    await embedded.settle();
+    expect(embedded.q('my-changes-view-mode')).not.toBeNull();
+    expect(embedded.all('my-changes-folder')).toHaveLength(2);
   });
 });
 
@@ -1405,70 +1592,73 @@ describe('只读成员（AC#10）', () => {
   });
 });
 
-describe('顶栏「推送」带来的请求：去这一页的推送框（ADMIN-US-229，2026-12-10）', () => {
-  it('页面已挂载：收到请求后焦点落在推送说明框，请求只认领一次；之后的重绘不抢走焦点（说明框带焦点键）', async () => {
-    const { q, set, settle } = setup();
+describe('挂在推送弹窗里（embedded，顶栏的「推送」，ADMIN-US-229，2026-12-10）', () => {
+  it('只有修改页签的提交视图：没有页签、没有需要处理区块；清单、详情、说明框与推送按钮照常', async () => {
+    const { q, all, settle } = setup({
+      embedded: { submit: vi.fn() },
+      scene: { attention: [divergedItem()] }
+    });
     await settle();
-    expect(document.activeElement).not.toBe(q('my-changes-message'));
-    requestPushBox();
-    expect(document.activeElement).toBe(q('my-changes-message'));
-    expect(takePushBoxRequest()).toBe(false);
-    // 重绘（内核通知、清单重读）后焦点与光标仍在说明框里
-    set({ round: 1 });
-    expect(document.activeElement).toBe(q('my-changes-message'));
-    // 用户把焦点移走之后，重绘不再把它抢回说明框
-    (q('my-changes-filter') as HTMLInputElement).focus();
-    set({ round: 2 });
-    expect(document.activeElement).not.toBe(q('my-changes-message'));
+    expect(q('my-changes')?.dataset['tab']).toBe('changes');
+    expect(all('my-changes-tab')).toHaveLength(0);
+    expect(q('my-changes-attention')).toBeNull();
+    expect(all('my-changes-row')).toHaveLength(3);
+    expect(q('my-changes-detail')?.querySelectorAll('[data-testid="my-changes-field"]').length).toBeGreaterThan(0);
+    expect((q('my-changes-message') as HTMLTextAreaElement).value).toBe('资产：新增 1、修改 1；分类：删除 1');
+    expect(q('my-changes-action')?.textContent).toContain('推送到 调整报价');
   });
 
-  it('页面还没挂载（从别的分区跳过来：顶栏先发请求再导航）：挂上之后认领，焦点落在说明框', async () => {
-    requestPushBox();
-    const { q, settle } = setup();
+  it('点推送：不自己推送，把说明与渲染清单时的捕获位交给 submit（弹窗随即关闭，由内核推送）', async () => {
+    const submit = vi.fn();
+    const { q, workbench, settle } = setup({ embedded: { submit } });
     await settle();
-    expect(document.activeElement).toBe(q('my-changes-message'));
-    expect(takePushBoxRequest()).toBe(false);
+    const message = q('my-changes-message') as HTMLTextAreaElement;
+    message.value = '调整报价';
+    message.dispatchEvent(new window.Event('input') as unknown as Event);
+    q('my-changes-action')!.click();
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledOnce());
+    expect(submit.mock.calls[0][0]).toMatchObject({ message: '调整报价', captured: { entryCount: 3 } });
+    expect(workbench.pushWith).not.toHaveBeenCalled();
   });
 
-  it('请求过了时效就作废：之后打开这一页不会被抢走焦点', async () => {
-    const now = Date.now();
-    const clock = vi.spyOn(Date, 'now').mockReturnValue(now - 60_000);
-    requestPushBox();
-    clock.mockRestore();
-    const { q, settle } = setup();
+  it('有待拉取的版本时弹窗里的按钮仍是推送（用户明确要推送才打开的，联网提示里的「推送」就是不拉取直接推送，ADMIN-US-252 AC#4）：不替用户改成拉取；整页上同样的现场是「拉取」', async () => {
+    const submit = vi.fn();
+    const { q, commands, settle } = setup({ embedded: { submit }, scene: { pullable: 2 } });
     await settle();
-    expect(document.activeElement).not.toBe(q('my-changes-message'));
+    const action = q('my-changes-action')!;
+    expect(action.dataset['action']).toBe('push');
+    expect(action.textContent).toContain('推送到 调整报价');
+    expect(q('my-changes-pullable-count')?.textContent).toBe('2');
+    action.click();
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledOnce());
+    expect(commands.pull).not.toHaveBeenCalled();
+    document.body.replaceChildren();
+    const whole = setup({ scene: { pullable: 2 } });
+    await whole.settle();
+    expect(whole.q('my-changes-action')?.dataset['action']).toBe('pull');
   });
 
-  it('正在看历史页签：先不动，随后的导航换回修改页签时落实（顶栏的推送先发请求、再导航到没有查询的 /my-changes）', async () => {
+  it('推送被停用原因拦下时点按钮不交回', async () => {
+    const submit = vi.fn();
+    const { q, settle } = setup({ embedded: { submit }, scene: { online: false } });
+    await settle();
+    expect(q('my-changes-action')?.getAttribute('aria-disabled')).toBe('true');
+    q('my-changes-action')!.click();
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('不是整页：不读退出确认记下的分支，不跟浏览器的前进后退，也不读待拉取的版本（历史页签的数据）', async () => {
+    const key = 'admin-collaboration-goto-push:u1';
+    window.sessionStorage.setItem(key, 'task-9');
     window.history.replaceState(null, '', '/my-changes?tab=history');
-    const page = setup({ route: true, entries: [] });
-    await page.settle();
-    expect(page.q('my-changes')?.dataset['tab']).toBe('history');
-    requestPushBox();
-    expect(page.q('my-changes')?.dataset['tab']).toBe('history');
-    expect(document.activeElement).not.toBe(page.q('my-changes-message'));
-    page.go('my-changes', '');
-    await vi.waitFor(() => expect(page.q('my-changes')?.dataset['tab']).toBe('changes'));
-    expect(document.activeElement).toBe(page.q('my-changes-message'));
-  });
-
-  it('窄屏上正看着一条修改的详情：回到列表一栏（推送框在那一栏）再落焦点', async () => {
-    const { q, all, settle } = setup({ mobile: true });
+    const { q, controller, settle } = setup({ embedded: { submit: vi.fn() } });
     await settle();
-    all('my-changes-row')[1].click();
-    expect(q('my-changes-footer')).toBeNull();
-    requestPushBox();
-    expect(q('my-changes-detail')).toBeNull();
-    expect(document.activeElement).toBe(q('my-changes-message'));
-  });
-
-  it('页面卸载之后不再响应请求：请求留着，等下一次挂上的页面认领', async () => {
-    const { dispose, settle } = setup();
-    await settle();
-    dispose();
-    requestPushBox();
-    expect(takePushBoxRequest()).toBe(true);
+    expect(controller.openTask).not.toHaveBeenCalled();
+    expect(window.sessionStorage.getItem(key)).toBe('task-9');
+    expect(q('my-changes')?.dataset['tab']).toBe('changes');
+    window.dispatchEvent(new window.PopStateEvent('popstate') as unknown as Event);
+    expect(q('my-changes')?.dataset['tab']).toBe('changes');
+    expect(controller.history).not.toHaveBeenCalled();
   });
 });
 

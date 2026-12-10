@@ -17,8 +17,11 @@ import {
   mergedElsewhere,
   openBranch,
   openBranchMenu,
+  openPushBox,
   pullBranch,
+  pushBoxAction,
   pushBranch,
+  pushDialog,
   pushedElsewhere,
   state,
   switchByKeyboard,
@@ -204,10 +207,10 @@ test(
     });
     const group = syncGroup(page);
     const round = Number(await group.getAttribute('data-sync-round'));
-    await expect(syncAction(page)).toHaveAttribute('data-action', 'push');
-    await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
-    await syncAction(page).click();
-    await page.getByTestId('push-confirm-submit').click();
+    // 在推送弹窗里点推送：弹窗随即关闭，推送在后台进行
+    await openPushBox(page);
+    await pushBoxAction(page).click();
+    await expect(pushDialog(page)).toHaveCount(0);
     await expect(syncAction(page)).toHaveAttribute('aria-busy', 'true');
     const reason = t('正在推送，结束后可以切换分支');
     await branchChip(page).click();

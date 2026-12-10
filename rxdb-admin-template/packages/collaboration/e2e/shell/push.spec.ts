@@ -24,8 +24,12 @@ import {
   login,
   mergedElsewhere,
   openBranch,
+  openPushBox,
   openView,
+  pushBox,
+  pushBoxAction,
   pushBranch,
+  pushDialog,
   pushRound,
   rows,
   scope,
@@ -39,11 +43,21 @@ import {
 } from '../support/index.js';
 
 /**
- * 顶栏显式推送（ADMIN-US-229）的三端用例：确认条、确认后存成一个版本并上传、推送期间的保存不混进这一次、
- * 结果未确认时在需要处理的条目上重试（ADMIN-US-232）、只用键盘完成。三端跑同一份（AC#9），文案与 testid 相同。
+ * 顶栏显式推送（ADMIN-US-229）的三端用例：推送弹窗（点顶栏推送在原页面上弹出，里面是「我的修改」页的提交视图）、在弹窗里推送后存成一个版本
+ * 并上传、推送期间的保存不混进这一次、结果未确认时在需要处理的条目上重试（ADMIN-US-232）、只用键盘完成。三端跑同一份（AC#9），文案与 testid 相同。
  */
 
-const sheet = (page: Page) => page.getByTestId('push-confirm');
+/** 推送弹窗里的清单行与右栏的字段差异：整页 `/my-changes` 上也有同名的一套，一律限定在弹窗里。 */
+const listedRows = (page: Page) => pushDialog(page).getByTestId('my-changes-row');
+const listedDetail = (page: Page) => pushDialog(page).getByTestId('my-changes-detail');
+/** 弹窗清单里各行的实体、记录标识与操作：只读行上的属性，不依赖清单的分组结构（文件夹节点与层级）。 */
+const listedRecords = (page: Page) =>
+  listedRows(page).evaluateAll(nodes =>
+    nodes.map(node => {
+      const { entity, recordId, operation } = (node as HTMLElement).dataset;
+      return { entity, recordId, operation };
+    })
+  );
 const pushButton = (page: Page) => syncAction(page);
 const badge = (page: Page) => syncGroup(page).getByTestId('sync-pushable-count');
 const round = async (page: Page) => Number(await syncGroup(page).getAttribute('data-sync-round'));
@@ -114,38 +128,43 @@ test('确认条按实体分组列出每条记录与字段的改前改后，取�
   await expect(badge(page)).toHaveText('3');
   const start = await round(page);
   const uploadsBefore = sent.length;
+  const address = page.url();
 
-  await pushButton(page).click();
-  await expect(sheet(page)).toBeVisible();
-  await expect(sheet(page)).toContainText('推送到分支「调整报价」');
-  await expect(sheet(page)).toContainText('推送后工作台有查看权的成员都能看到这个版本；主干不变');
-  const listed = sheet(page).getByTestId('push-confirm-row');
-  await expect(listed).toHaveCount(3);
-  expect(
-    (
-      await listed.evaluateAll(nodes =>
-        nodes.map(node => [(node as HTMLElement).dataset['entity'], (node as HTMLElement).dataset['operation']])
-      )
-    ).sort()
-  ).toEqual([
-    ['Asset', 'insert'],
-    ['AssetCategory', 'delete'],
-    ['AssetCategory', 'update']
+  // 点顶栏推送：推送弹窗弹在原地（地址不变），标题写明推到哪条分支，读出清单之后焦点在说明框
+  await openPushBox(page);
+  const dialog = pushDialog(page);
+  expect(page.url()).toBe(address);
+  await expect(dialog.getByRole('heading', { name: '推送到分支「调整报价」' })).toBeVisible();
+  // 一条记录一行（各行的记录标识互不相同），行数等于徽标数；每行带实体与新增、修改或删除
+  await expect(dialog.getByTestId('my-changes-count')).toHaveText('3 项修改');
+  await expect(listedRows(page)).toHaveCount(3);
+  const listed = await listedRecords(page);
+  expect(listed.map(({ entity, operation }) => `${entity}:${operation}`).sort()).toEqual([
+    'Asset:insert',
+    'AssetCategory:delete',
+    'AssetCategory:update'
   ]);
-  // 展开修改的那一条：字段标签与改前 → 改后
-  const updated = sheet(page).locator('[data-testid="push-confirm-row"][data-operation="update"]');
-  await updated.locator('summary').click();
-  await expect(updated).toContainText('名称：办公 → 办公设备');
-  await expect(updated).not.toContainText('updatedAt');
-  await expect(sheet(page).getByTestId('push-confirm-message')).toHaveValue('资产：新增 1；分类：修改 1、删除 1');
-  // 取消：不产生版本、不发请求，↑3 与轮次号不变
-  await sheet(page).getByTestId('push-confirm-cancel').click();
-  await expect(sheet(page)).toHaveCount(0);
+  expect(new Set(listed.map(row => row.recordId)).size).toBe(3);
+  // 点修改的那一行：右栏是字段标签与改前 → 改后，不列系统字段
+  const updated = dialog.locator('[data-testid="my-changes-row"][data-operation="update"]');
+  await updated.click();
+  await expect(updated).toHaveAttribute('aria-selected', 'true');
+  const fields = listedDetail(page).getByTestId('my-changes-field');
+  await expect(fields).toHaveCount(1);
+  await expect(fields.locator('td')).toHaveText(['名称', '办公', '办公设备']);
+  await expect(listedDetail(page)).not.toContainText('updatedAt');
+  await expect(pushBox(page)).toHaveValue('资产：新增 1；分类：修改 1、删除 1');
+  // 关掉弹窗（右上角关闭）：不产生版本、不发请求，↑3 与轮次号不变，地址不变，焦点回到顶栏的同步按钮
+  await dialog.getByTestId('push-dialog-close').click();
+  await expect(dialog).toHaveCount(0);
+  expect(page.url()).toBe(address);
+  await expect(pushButton(page)).toBeFocused();
   await expect(badge(page)).toHaveText('3');
   expect(await round(page)).toBe(start);
   expect(sent.length).toBe(uploadsBefore);
+  expect((await branchVersions(page, fixture, space, taskId)).versions).toEqual(before.versions);
 
-  // 确认：说明改成「调整报价」
+  // 在弹窗里推送：说明改成「调整报价」
   const head = await pushBranch(page, '调整报价');
   await expect(page.getByTestId('sync-result')).toHaveCount(0);
   await expect(badge(page)).toHaveCount(0);
@@ -159,7 +178,7 @@ test('确认条按实体分组列出每条记录与字段的改前改后，取�
   ]);
 });
 
-test('推送已确认、上传未完成时再保存 1 条：这次只推确认条里的 3 项，完成后 ↑1；再推一次只列这 1 条（ADMIN-US-229 AC#3）', async ({
+test('推送已确认、上传未完成时再保存 1 条：这次只推弹窗里列出的 3 项，完成后 ↑1；再推一次弹窗只列这 1 条（ADMIN-US-229 AC#3）', async ({
   page
 }) => {
   const { fixture, space, taskId } = await editorOnBranch(page, '推送期间保存');
@@ -177,9 +196,11 @@ test('推送已确认、上传未完成时再保存 1 条：这次只推确认�
     await route.continue();
   });
   const start = await round(page);
-  await pushButton(page).click();
-  await sheet(page).getByTestId('push-confirm-submit').click();
-  // 进行中：同步按钮带 aria-busy 并停用
+  await openPushBox(page);
+  await expect(listedRows(page)).toHaveCount(3);
+  await pushBoxAction(page).click();
+  // 点推送弹窗随即关闭、推送在后台进行：同步按钮带 aria-busy 并停用，页面照常可用
+  await expect(pushDialog(page)).toHaveCount(0);
   await expect(syncAction(page)).toHaveAttribute('aria-busy', 'true');
   await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
   await createRecord(page, '资产分类', { 分类名: '推送期间新存的' });
@@ -188,10 +209,11 @@ test('推送已确认、上传未完成时再保存 1 条：这次只推确认�
   await expect(syncGroup(page)).toHaveAttribute('data-kind', 'success');
   await page.unroute('**/collaboration-api/workspaces/*/*/commands');
   await expect(badge(page)).toHaveText('1');
-  // 第二次：确认条只列这 1 条，确认后生成新的版本
-  await pushButton(page).click();
-  await expect(sheet(page).getByTestId('push-confirm-row')).toHaveCount(1);
-  await sheet(page).getByTestId('push-confirm-submit').click();
+  // 第二次：弹窗只列这 1 条，推送后生成新的版本
+  await openPushBox(page);
+  await expect(listedRows(page)).toHaveCount(1);
+  await pushBoxAction(page).click();
+  await expect(pushDialog(page)).toHaveCount(0);
   await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 2));
   const after = await branchVersions(page, fixture, space, taskId);
   expect(after.versions.length - before.versions.length).toBe(2);
@@ -242,43 +264,53 @@ test('上传的回应丢失：修改不丢、↑N 不变、提示结果未确认
   expect(after.head).toBe(first.commits.at(-1));
 });
 
-test('只用键盘：回车打开确认条，焦点在标题上；Esc 等同取消且焦点回到推送按钮；再打开，Tab 到「推送」回车确认（ADMIN-US-229 AC#10）', async ({
+test('只用键盘：回车打开推送弹窗，焦点在说明框上，Shift+Tab 到记录看字段的改前改后；Esc 关闭弹窗且焦点回到推送按钮；再打开，改说明后 Tab 到「推送到 〈分支〉」回车推送（ADMIN-US-229 AC#10）', async ({
   page
 }) => {
   const sent = uploads(page);
-  await editorOnBranch(page, '键盘推送');
+  const { fixture, space, taskId } = await editorOnBranch(page, '键盘推送');
   await createRecord(page, '资产分类', { 分类名: '键盘' });
   await expect(badge(page)).toHaveText('1');
   const before = sent.length;
+  const start = await round(page);
   await pushButton(page).focus();
   await page.keyboard.press('Enter');
-  await expect(sheet(page)).toBeVisible();
-  // 读屏读出它是对话框及标题：对话框以标题命名，焦点落在标题上
+  const dialog = pushDialog(page);
+  // 读屏读出它是对话框及标题：对话框以标题命名；读出清单之后焦点已在说明框上，不用 Tab 去找
   await expect(page.getByRole('dialog', { name: '推送到分支「键盘推送」' })).toBeVisible();
-  await expect(sheet(page).getByRole('heading', { name: '推送到分支「键盘推送」' })).toBeFocused();
-  // 展开一条记录：Tab 到它的摘要，空格展开
+  await expect(dialog.getByTestId('my-changes-count')).toBeVisible();
+  await expect(pushBox(page)).toBeFocused();
+  // Shift+Tab 回到清单里选中的那条记录，右栏是它的字段改前 → 改后；Tab 回到说明框
+  await page.keyboard.press('Shift+Tab');
+  await expect(listedRows(page)).toBeFocused();
+  await expect(listedRows(page)).toHaveAttribute('aria-selected', 'true');
+  await expect(
+    listedDetail(page).locator('[data-testid="my-changes-field"][data-field="name"]').locator('td')
+  ).toHaveText(['名称', '—', '键盘']);
   await page.keyboard.press('Tab');
-  await expect(sheet(page).locator('summary').first()).toBeFocused();
-  await page.keyboard.press('Space');
-  await expect(sheet(page).locator('details').first()).toHaveAttribute('open', '');
-  // 改说明后 Esc：等同取消，不发请求，焦点回到推送按钮
-  await fillSettled(sheet(page).getByTestId('push-confirm-message'), '键盘改的说明');
+  await expect(pushBox(page)).toBeFocused();
+  // 改说明后 Esc：关闭弹窗，不发请求、轮次不变，焦点回到推送按钮
+  await fillSettled(pushBox(page), '键盘改的说明');
   await page.keyboard.press('Escape');
-  await expect(sheet(page)).toHaveCount(0);
+  await expect(dialog).toHaveCount(0);
   await expect(pushButton(page)).toBeFocused();
   expect(sent.length).toBe(before);
-  // 再打开一次，Tab 到「推送」回车
+  expect(await round(page)).toBe(start);
+  // 再打开一次：改说明，Tab 到说明框之后的「推送到 键盘推送」，回车推送
   await page.keyboard.press('Enter');
-  await expect(sheet(page)).toBeVisible();
-  const submit = sheet(page).getByTestId('push-confirm-submit');
-  for (let step = 0; step < 10 && !(await submit.evaluate(node => node === document.activeElement)); step++)
-    await page.keyboard.press('Tab');
-  await expect(submit).toBeFocused();
-  const start = await round(page);
+  await expect(dialog.getByTestId('my-changes-count')).toBeVisible();
+  await expect(pushBox(page)).toBeFocused();
+  await fillSettled(pushBox(page), '键盘推送的说明');
+  await page.keyboard.press('Tab');
+  await expect(pushBoxAction(page)).toBeFocused();
+  await expect(pushBoxAction(page)).toContainText('推送到 键盘推送');
   await page.keyboard.press('Enter');
+  // 弹窗随即关闭，推送在后台进行；这一轮结束之后焦点仍在推送按钮上，云端的版本说明是键盘改的那句
+  await expect(dialog).toHaveCount(0);
   await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1));
   await expect(syncGroup(page)).toHaveAttribute('data-kind', 'success');
   await expect(pushButton(page)).toBeFocused();
+  expect((await branchVersions(page, fixture, space, taskId)).versions.at(-1)?.message).toBe('键盘推送的说明');
 });
 
 test('推送不改主干：另一账号的 ↓N 不因此增加；我在第二台设备取回这条分支，得到同一个版本，标识、作者与说明一致（ADMIN-US-229 AC#2）', async ({
@@ -399,7 +431,7 @@ test('推送时本机存版本失败（注入）：不存版本、不发上传�
   expect((await branchVersions(page, fixture, space, taskId)).versions).toHaveLength(before.versions.length + 1);
 });
 
-test('修改超过单个版本的上限（用例把上限调小，使修改需要分 3 批）：确认条写明将分 3 批推送；拆成 3 个版本后逐批上传；第二批断网时写明已推送 1 批、还剩 2 批，已上传的不重复上传、未上传的仍计入 ↑N；再推送从剩下的批次继续，云端多出 3 个版本、记录与确认条清单相同（ADMIN-US-229 AC#7）', async ({
+test('修改超过单个版本的上限（用例把上限调小，使修改需要分 3 批）：推送弹窗列出全部 5 条；拆成 3 个版本后逐批上传；第二批断网时写明已推送 1 批、还剩 2 批，已上传的不重复上传、未上传的仍计入 ↑N；再推送从剩下的批次继续，云端多出 3 个版本、记录与推送弹窗清单相同（ADMIN-US-229 AC#7）', async ({
   page
 }) => {
   await page.addInitScript(key => {
@@ -409,11 +441,17 @@ test('修改超过单个版本的上限（用例把上限调小，使修改需�
   const sent = uploads(page);
   const { fixture, space, taskId } = await editorOnBranch(page, '分批');
   const before = await branchVersions(page, fixture, space, taskId);
-  for (const name of ['批一', '批二', '批三', '批四', '批五']) await createRecord(page, '资产分类', { 分类名: name });
+  const names = ['批一', '批二', '批三', '批四', '批五'];
+  for (const name of names) await createRecord(page, '资产分类', { 分类名: name });
   await expect(badge(page)).toHaveText('5');
-  await pushButton(page).click();
-  await expect(sheet(page)).toBeVisible();
-  await expect(sheet(page).getByTestId('push-confirm-batches')).toHaveAttribute('data-batches', '3');
+  // 推送弹窗列出全部 5 条（各是一条新增的分类）；分几批是推送时的事，弹窗里不写（用户 2026-12-10：推送框去掉提示）
+  await openPushBox(page);
+  await expect(listedRows(page)).toHaveCount(5);
+  const listed = await listedRecords(page);
+  expect(listed.map(({ entity, operation }) => `${entity}:${operation}`)).toEqual(
+    names.map(() => 'AssetCategory:insert')
+  );
+  expect(new Set(listed.map(row => row.recordId)).size).toBe(5);
   // 第二批的上传断网：第一批照常上传，先拖住它，看同步按钮上的进度
   let uploadsSeen = 0;
   let releaseFirst: () => void = () => undefined;
@@ -427,13 +465,15 @@ test('修改超过单个版本的上限（用例把上限调小，使修改需�
     return route.fallback();
   });
   const start = await round(page);
-  await sheet(page).getByTestId('push-confirm-submit').click();
+  await pushBoxAction(page).click();
+  // 点推送弹窗随即关闭，推送在后台进行；结果（这里是失败）在顶栏的 sync-result
+  await expect(pushDialog(page)).toHaveCount(0);
   // 本机先拆成 3 个版本（平台一次存成，业务表不改写，列表不变），再逐批上传：同步按钮写明第几批、共几批
   await expect(syncGroup(page).getByTestId('sync-upload-progress')).toHaveText(
     t('第 {v0} 批，共 {v1} 批', { v0: 1, v1: 3 }),
     { timeout: 30_000 }
   );
-  await expectList(page, '资产分类', 'name', ['办公', '旧分类', '批一', '批二', '批三', '批四', '批五']);
+  await expectList(page, '资产分类', 'name', ['办公', '旧分类', ...names]);
   releaseFirst();
   await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1), { timeout: 60_000 });
   const result = page.getByTestId('sync-result');
@@ -460,10 +500,10 @@ test('修改超过单个版本的上限（用例把上限调小，使修改需�
       .filter(id => firstBatch.includes(id))
   ).toEqual([]);
   await expect(badge(page)).toHaveCount(0);
-  await expectList(page, '资产分类', 'name', ['办公', '旧分类', '批一', '批二', '批三', '批四', '批五']);
+  await expectList(page, '资产分类', 'name', ['办公', '旧分类', ...names]);
 });
 
-test('有未保存的输入时点推送：确认条不打开，焦点移到该表单并提示先保存或取消，保存之后才能推送；离线时推送入口停用并写明原因，不存版本、不发请求，联网后 ↑N 不变、也不自动推送（ADMIN-US-229 AC#5）', async ({
+test('有未保存的输入时点推送：推送弹窗不打开，焦点移到该表单并提示先保存或取消，保存之后才能推送；离线时推送入口停用并写明原因，不存版本、不发请求，联网后 ↑N 不变、也不自动推送（ADMIN-US-229 AC#5）', async ({
   page
 }) => {
   const sent = uploads(page);
@@ -476,10 +516,12 @@ test('有未保存的输入时点推送：确认条不打开，焦点移到该�
   // 焦点先离开表单，才看得出是推送把它移回去的
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   const uploadsBefore = sent.length;
+  const here = page.url();
   // 表单是模态对话框，鼠标点不到顶栏：直接派发点击，走真实的点击处理
   await pushButton(page).dispatchEvent('click');
   await expect(page.getByText('先在编辑界面里保存或取消未保存的输入', { exact: true })).toBeVisible();
-  await expect(sheet(page)).toHaveCount(0);
+  await expect(pushDialog(page)).toHaveCount(0);
+  expect(page.url()).toBe(here);
   await expect
     .poll(() =>
       page.evaluate(() => {
@@ -495,17 +537,20 @@ test('有未保存的输入时点推送：确认条不打开，焦点移到该�
   await expect(badge(page)).toHaveText('2');
   await expect(await pushRound(page)).toHaveAttribute('data-kind', 'success');
   expect((await branchVersions(page, fixture, space, taskId)).versions).toHaveLength(before.versions.length + 1);
-  // 离线：入口停用并写明原因，回车不打开确认条、不存版本、不发请求
+  // 离线：入口停用并写明原因，回车不弹出推送弹窗、地址不变，不存版本、不发请求
   await createRecord(page, '资产分类', { 分类名: '离线前保存的' });
   await expect(badge(page)).toHaveText('1');
   const start = await round(page);
   const offlineBefore = sent.length;
+  const offlineAt = page.url();
   await page.context().setOffline(true);
   await expect(pushButton(page)).toHaveAttribute('aria-disabled', 'true');
   await expect(pushButton(page)).toHaveAccessibleDescription(/当前离线/);
   await pushButton(page).focus();
   await page.keyboard.press('Enter');
-  await expect(sheet(page)).toHaveCount(0);
+  await expect(pushDialog(page)).toHaveCount(0);
+  expect(page.url()).toBe(offlineAt);
+  await expect(pushButton(page)).toHaveAttribute('aria-disabled', 'true');
   expect(await round(page)).toBe(start);
   // 联网后 ↑N 不变，也不自动推送：没有上传、轮次不变、云端版本数不变
   await page.context().setOffline(false);

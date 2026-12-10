@@ -248,10 +248,11 @@ export function mountNotifications(host: HTMLElement, options: NotificationBellO
     return node;
   };
   const panel = (current: CollaborationController, shown: ReturnType<typeof shownNotices>): HTMLElement => {
+    // 窄屏（max-sm）改贴视口：铃铛不在顶栏最右时（部件可以排序），向左展开的 w-96 会越出视口左缘
     const box = element(
       'div',
       '',
-      'absolute end-0 top-full z-40 mt-2 flex max-h-[70vh] w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-lg'
+      'absolute end-0 top-full z-40 mt-2 flex max-h-[70vh] w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-lg max-sm:fixed max-sm:inset-x-2 max-sm:top-[var(--admin-header-height)] max-sm:mt-0 max-sm:w-auto'
     );
     box.dataset['testid'] = 'notification-panel';
     box.setAttribute('role', 'dialog');

@@ -25,6 +25,7 @@ import {
   openView,
   pullBranch,
   pushBranch,
+  pushDialog,
   pushRound,
   rows,
   scope,
@@ -492,7 +493,7 @@ test('最近活动：刷新之后仍在，只读列出最近 20 轮，最新的�
   await expect(activity.last()).toHaveAttribute('data-kind', 'failure');
 });
 
-test('分批载入（用例把每批调小到 3 行，按比例复验 100 行一批）：同一实体 5 条修改首批 3 行、继续载入后 5 行，分组标题、侧栏入口与顶栏都是 5；主干 4 个待拉取的版本首批 3 行并写明另有 1 个更早的版本，继续载入后 4 行，等于 ↓4（AC#7）', async ({
+test('分批载入（用例把每批调小到 3 行，按比例复验 100 行一批）：修改清单不分批（虚拟滚动，见 AC#20），同一实体 5 条修改全在清单里、没有「继续载入」，文件夹标题、侧栏入口与顶栏都是 5；主干 4 个待拉取的版本首批 3 行并写明另有 1 个更早的版本，继续载入后 4 行，等于 ↓4（AC#7）', async ({
   page,
   browser,
   baseURL
@@ -511,16 +512,11 @@ test('分批载入（用例把每批调小到 3 行，按比例复验 100 行一
   await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
   await expect(pullableBadge(page)).toHaveText('4');
   await openMyChanges(page);
-  // 修改页签：首批 3 行，组标题、侧栏入口与顶栏都是 5
-  await expect(rowsOf(page)).toHaveCount(3);
-  await expect(page$(page).getByTestId('my-changes-list').locator('[role="presentation"]').first()).toContainText(
-    '（5）'
-  );
-  await expect(navCount(page)).toHaveText('5');
-  const pendingMore = page$(page).locator('[data-testid="my-changes-load-more"][data-list="pending"]');
-  await pendingMore.click();
+  // 修改页签：清单不分批（2026-12-10 起虚拟滚动），每批 3 行的限制不管它——5 行全在，没有「继续载入」；文件夹标题、侧栏入口与顶栏都是 5
   await expect(rowsOf(page)).toHaveCount(5);
-  await expect(pendingMore).toHaveCount(0);
+  await expect(page$(page).getByTestId('my-changes-folder')).toContainText('（5）');
+  await expect(page$(page).locator('[data-testid="my-changes-load-more"][data-list="pending"]')).toHaveCount(0);
+  await expect(navCount(page)).toHaveText('5');
   await expect(pushableBadge(page)).toHaveText('5');
   // 历史页签：待拉取首批 3 行并写明另有 1 个更早的版本，继续载入后 4 行，等于 ↓4
   await tabOf(page, 'history').click();
@@ -666,7 +662,7 @@ test('详情里的记录显示名是链接：新增与修改的那两行各点�
   await pushBranch(page);
   // 推送成功不弹结果提示（照 GitHub Desktop 静默），不会盖住实体页工具栏上的「清除筛选」
   await expect(page.getByTestId('sync-result')).toHaveCount(0);
-  await createRecord(page, '资产分类', { 分类名: '新分类' });
+  await createRecord(page, '资产分类', { 分类名: '新类别' });
   await editRecord(page, '资产分类', ['name', '办公'], { 分类名: ['办公', '办公设备'] });
   for (const [operation, name] of [
     ['insert', '新分类'],
@@ -774,19 +770,31 @@ test('窄屏（外壳的移动端判定）：列表与详情上下切换，点�
   await expect(back).toBeFocused();
   await back.click();
   await expect(rowsOf(page).nth(1)).toBeFocused();
-  // 只用键盘：回车打开详情、回车返回；照 GitHub Desktop 的左栏顺序——页签、筛选框、表头上的「导出修改清单」（ADMIN-US-234）与「放弃修改」、
-  // 列表，再到推送框的说明与按钮
+  // 只用键盘：回车打开详情、回车返回；照 GitHub Desktop 的左栏顺序——页签、筛选框、表头上的「隐藏相同项」与树形 / 列表切换（AC#18、AC#19）、
+  // 「导出修改清单」（ADMIN-US-234）与「放弃修改」、列表，再到推送框的说明与按钮
   await page.keyboard.press('Enter');
   await expect(page$(page).getByTestId('my-changes-back')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(rowsOf(page).nth(1)).toBeFocused();
-  for (const testid of ['my-changes-discard', 'unpushed-export', 'my-changes-filter']) {
+  for (const testid of [
+    'my-changes-discard',
+    'unpushed-export',
+    'my-changes-view-mode',
+    'my-changes-hide-same',
+    'my-changes-filter'
+  ]) {
     await page.keyboard.press('Shift+Tab');
     await expect(page$(page).getByTestId(testid)).toBeFocused();
   }
   await page.keyboard.press('Shift+Tab');
   await expect(tabOf(page, 'changes')).toBeFocused();
-  for (const testid of ['my-changes-filter', 'unpushed-export', 'my-changes-discard']) {
+  for (const testid of [
+    'my-changes-filter',
+    'my-changes-hide-same',
+    'my-changes-view-mode',
+    'unpushed-export',
+    'my-changes-discard'
+  ]) {
     await page.keyboard.press('Tab');
     await expect(page$(page).getByTestId(testid)).toBeFocused();
   }
@@ -808,13 +816,11 @@ test('页底推送不弹确认条：写明推送到哪条分支与谁能看到�
   await threeChanges(page);
   const before = await branchVersionCount(page, fixture, '页底推送');
   await openMyChanges(page);
-  await expect(page$(page).getByTestId('my-changes-destination')).toHaveText(
-    '推送到分支「页底推送」，工作台里有查看权的成员都能看到；主干不变'
-  );
   await fillSettled(page$(page).getByTestId('my-changes-message'), '调整报价');
   const start = await round(page);
+  // 页底推送直接推送，不再弹推送弹窗
   await action(page).click();
-  await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+  await expect(pushDialog(page)).toHaveCount(0);
   await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1), { timeout: 30_000 });
   // 与顶栏推送相同：成功不弹结果提示（照 GitHub Desktop 静默，`showsSyncRoundResult()`），看同步组记下的这一轮结果
   await expect(syncGroup(page)).toHaveAttribute('data-kind', 'success');
@@ -834,4 +840,157 @@ test('页底推送不弹确认条：写明推送到哪条分支与谁能看到�
   await expect(pushableBadge(page)).toHaveCount(0);
   await expect(action(page)).toHaveAttribute('aria-disabled', 'true');
   expect(await describedReason(page, action(page))).toBe('没有可推送的修改。保存修改后可推送');
+});
+
+/**
+ * AC#18、AC#19 的现场：起点推送「办公」「保留」两条分类；之后新增 1 条资产与 1 条分类，再把「保留」改了又改回来——业务字段没有差异，
+ * 只剩更新时间在变（平台不做值级归零，它仍占一行）。3 行、2 个实体，其中 1 行是相同项。
+ */
+async function changesWithSame(page: Page) {
+  await createRecord(page, '资产分类', { 分类名: '办公' });
+  await createRecord(page, '资产分类', { 分类名: '保留' });
+  await pushBranch(page);
+  await createRecord(page, '资产', { 名称: '笔记本' }, { 分类: '办公' });
+  await createRecord(page, '资产分类', { 分类名: '新类别' });
+  await editRecord(page, '资产分类', ['name', '保留'], { 分类名: ['保留', '保留改'] });
+  await editRecord(page, '资产分类', ['name', '保留改'], { 分类名: ['保留改', '保留'] });
+  await expect(pushableBadge(page)).toHaveText('3');
+}
+
+test('修改清单的树形与列表、隐藏相同项（AC#18、AC#19）：默认按实体分文件夹，点文件夹或用方向键折叠、展开与走动；切到列表后一行一条并带实体名；改了又改回的记录是相同项，隐藏后表头、侧栏与顶栏的条数不变、清单底下写明收起了几项；两个选择记在本机，刷新后仍在', async ({
+  page
+}) => {
+  await editorOnBranch(page, '树与列表');
+  await changesWithSame(page);
+  await openMyChanges(page);
+  const list = page$(page).getByTestId('my-changes-list');
+  const folders = page$(page).getByTestId('my-changes-folder');
+  const viewMode = page$(page).getByTestId('my-changes-view-mode');
+  const hideSame = page$(page).getByTestId('my-changes-hide-same');
+  const count = page$(page).getByTestId('my-changes-count');
+  const note = page$(page).getByTestId('my-changes-hidden-note');
+  // 树形（默认）：每个实体一个文件夹，写这个实体全部的条数；表头、侧栏入口与顶栏都是 3
+  await expect(list).toHaveAttribute('role', 'tree');
+  await expect(viewMode).toHaveAttribute('data-mode', 'tree');
+  await expect(folders).toHaveText(['资产（1）', '分类（2）']);
+  await expect(rowsOf(page)).toHaveCount(3);
+  await expect(count).toHaveText('3 项修改');
+  await expect(navCount(page)).toHaveText('3');
+  await expect(pushableBadge(page)).toHaveText('3');
+  // 点文件夹收起它下面的记录，再点展开；表头的条数不变
+  const assets = folders.filter({ hasText: /^资产（/ });
+  await assets.click();
+  await expect(assets).toHaveAttribute('aria-expanded', 'false');
+  await expect(rowsOf(page)).toHaveCount(2);
+  await expect(count).toHaveText('3 项修改');
+  await assets.click();
+  await expect(assets).toHaveAttribute('aria-expanded', 'true');
+  await expect(rowsOf(page)).toHaveCount(3);
+  // 键盘：光标在文件夹上，← 收起、→ 展开，再 → 走到它的第一条记录并选中，← 回到文件夹
+  await expect(assets).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(assets).toHaveAttribute('aria-expanded', 'false');
+  await page.keyboard.press('ArrowRight');
+  await expect(assets).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('ArrowRight');
+  const laptop = rowsOf(page).filter({ hasText: '笔记本' });
+  await expect(laptop).toBeFocused();
+  await expect(laptop).toHaveAttribute('aria-selected', 'true');
+  await expect(detail(page)).toContainText('笔记本');
+  await page.keyboard.press('ArrowLeft');
+  await expect(assets).toBeFocused();
+  // 列表：一行一条，行上带实体名，没有文件夹；条数不变
+  await viewMode.click();
+  await expect(list).toHaveAttribute('role', 'listbox');
+  await expect(viewMode).toHaveAttribute('data-mode', 'list');
+  await expect(folders).toHaveCount(0);
+  await expect(rowsOf(page)).toHaveCount(3);
+  await expect(rowsOf(page).filter({ hasText: '笔记本' })).toContainText('资产');
+  await expect(rowsOf(page).filter({ hasText: '新类别' })).toContainText('分类');
+  await expect(count).toHaveText('3 项修改');
+  // 隐藏相同项：「保留」改了又改回，详情写没有字段差异；隐藏后清单少一行并写明收起了几项，别处的条数不变
+  const same = rowsOf(page).filter({ hasText: '保留' });
+  await same.click();
+  await expect(detail(page)).toContainText('没有字段差异');
+  await expect(hideSame).toHaveAttribute('aria-pressed', 'false');
+  await expect(note).toHaveCount(0);
+  await hideSame.click();
+  await expect(hideSame).toHaveAttribute('aria-pressed', 'true');
+  await expect(rowsOf(page)).toHaveCount(2);
+  await expect(same).toHaveCount(0);
+  await expect(note).toHaveText('已隐藏 1 项相同的修改');
+  await expect(count).toHaveText('3 项修改');
+  await expect(navCount(page)).toHaveText('3');
+  await expect(pushableBadge(page)).toHaveText('3');
+  // 两个选择记在本机：刷新之后仍是列表、仍隐藏着相同项；再各点一次回到默认
+  await page.reload();
+  await enterWorkbench(page);
+  await openMyChanges(page);
+  await expect(viewMode).toHaveAttribute('data-mode', 'list');
+  await expect(hideSame).toHaveAttribute('aria-pressed', 'true');
+  await expect(rowsOf(page)).toHaveCount(2);
+  await hideSame.click();
+  await expect(rowsOf(page)).toHaveCount(3);
+  await expect(note).toHaveCount(0);
+  await viewMode.click();
+  await expect(folders).toHaveCount(2);
+});
+
+test('修改清单很长时虚拟滚动（AC#20）：清单撑出全部行的高度而文档里只有视口附近的行；滚到底最后一条才进入文档，选中的那行滚出视口仍在文档里；End 走到最后一条并选中、Home 回到文件夹；收起文件夹后只剩一行的高度；列表视图同样', async ({
+  page
+}) => {
+  // 用例把视口之外多渲染的行数调到 1（生产是 6），再把左栏的列表区限成 128px 高（外壳在矮窗口下有最小高度，窗口高度压不出这么矮的列表区）：
+  // 8 条修改就能看到窗口
+  await page.addInitScript(key => {
+    Object.assign(globalThis, { [key]: { 'my-changes-overscan': 1 } });
+  }, testPointsKey);
+  await editorOnBranch(page, '虚拟滚动');
+  for (let index = 1; index <= 8; index++) await createRecord(page, '资产分类', { 分类名: `分类${index}` });
+  await expect(pushableBadge(page)).toHaveText('8');
+  await page.addStyleTag({ content: '[data-testid="my-changes-sidebar-list"] { max-height: 128px; }' });
+  await openMyChanges(page);
+  const list = page$(page).getByTestId('my-changes-list');
+  const scroller = page$(page).getByTestId('my-changes-sidebar-list');
+  const folder = page$(page).getByTestId('my-changes-folder');
+  /** 第 `position` 条记录（树形里是它在文件夹下的位置，行的下标与它相同）。 */
+  const at = (position: number) => page$(page).locator(`[data-testid="my-changes-row"][aria-posinset="${position}"]`);
+  const scrollTo = (top: 'top' | 'bottom') =>
+    scroller.evaluate((node, to) => {
+      node.scrollTop = to === 'top' ? 0 : node.scrollHeight;
+    }, top);
+  // 1 个文件夹加 8 条记录，每行 32px：清单撑出 288px 的高度，文档里只有窗口里的行
+  await expect(page$(page).getByTestId('my-changes-count')).toHaveText('8 项修改');
+  await expect(list).toHaveCSS('height', '288px');
+  expect(await rowsOf(page).count()).toBeLessThan(8);
+  await expect(at(1)).toHaveCount(1);
+  await expect(at(8)).toHaveCount(0);
+  // 滚到底：最后一条进入文档；中间没渲染过的不在；选中的第一条滚出视口仍在文档里、仍可 Tab 到
+  await scrollTo('bottom');
+  await expect(at(8)).toHaveCount(1);
+  await expect(at(2)).toHaveCount(0);
+  await expect(at(1)).toHaveAttribute('tabindex', '0');
+  expect(await rowsOf(page).count()).toBeLessThan(8);
+  // 键盘：回到顶部、从第一条按 End，走到最后一条并选中、滚进视口，右栏换成它；Home 回到文件夹
+  await scrollTo('top');
+  await at(1).click();
+  await page.keyboard.press('End');
+  await expect(at(8)).toBeFocused();
+  await expect(at(8)).toHaveAttribute('aria-selected', 'true');
+  await expect(at(8)).toHaveAttribute('aria-setsize', '8');
+  await expect(detail(page)).toContainText((await at(8).locator('span').first().textContent())!);
+  await page.keyboard.press('Home');
+  await expect(folder).toBeFocused();
+  await expect(at(1)).toHaveCount(1);
+  // 收起文件夹：清单只剩文件夹一行的高度；再展开恢复
+  await folder.click();
+  await expect(rowsOf(page)).toHaveCount(0);
+  await expect(list).toHaveCSS('height', '32px');
+  await folder.click();
+  await expect(list).toHaveCSS('height', '288px');
+  // 列表视图同样：8 行共 256px，只渲染窗口里的行
+  await page$(page).getByTestId('my-changes-view-mode').click();
+  await expect(list).toHaveCSS('height', '256px');
+  await expect.poll(() => rowsOf(page).count()).toBeLessThan(8);
+  await scrollTo('bottom');
+  await expect(rowsOf(page).last()).toHaveAttribute('aria-posinset', '8');
 });

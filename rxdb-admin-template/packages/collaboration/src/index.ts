@@ -5,7 +5,6 @@ export * from './client/mount.js';
 export type { SyncActivity } from './client/activity-log.js';
 export {
   mountMyChanges,
-  myChangesPageSize,
   myChangesPath,
   myChangesTabOf,
   type MyChangesAddress,

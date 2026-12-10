@@ -16,8 +16,11 @@ import {
   expectUnpushed,
   firstOpenOnNewDevice,
   login,
+  openPushBox,
   openView,
+  pushBoxAction,
   pushBranch,
+  pushDialog,
   rows,
   scope,
   secondTab,
@@ -395,8 +398,10 @@ test(
       if (body?.type === 'upload') await released;
       await route.continue();
     });
-    await syncAction(page).click();
-    await page.getByTestId('push-confirm-submit').click();
+    // 在推送弹窗里点推送：弹窗随即关闭，推送在途时接着在原页面上保存
+    await openPushBox(page);
+    await pushBoxAction(page).click();
+    await expect(pushDialog(page)).toHaveCount(0);
     await expect(syncAction(page)).toHaveAttribute('aria-busy', 'true');
     await createRecord(page, '资产分类', { 分类名: '工作台里的甲' });
     await createRecord(page, '资产分类', { 分类名: '工作台里的乙' });

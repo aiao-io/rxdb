@@ -19,6 +19,7 @@ function IconButton({
   label,
   testId,
   pressed,
+  expanded,
   disabled,
   onClick,
   children
@@ -26,6 +27,7 @@ function IconButton({
   label: string;
   testId: string;
   pressed?: boolean;
+  expanded?: boolean;
   disabled?: boolean;
   onClick: () => void;
   children: ReactElement;
@@ -37,6 +39,7 @@ function IconButton({
       aria-label={label}
       title={label}
       aria-pressed={pressed}
+      aria-expanded={expanded}
       data-testid={testId}
       disabled={disabled}
       onClick={onClick}
@@ -170,11 +173,13 @@ function PreferencesWidget(): ReactElement {
   const shell = useAdminShell();
   const t = useAdminText();
   const hasDiff = useAdminStore(shell.preferences.hasDiff);
+  const { preferencesOpen } = useAdminStore(shell.ui);
   return (
     <IconButton
       label={t('widget.preferences')}
       testId='admin-widget-preferences'
-      onClick={() => shell.ui.setPreferencesOpen(true)}
+      expanded={preferencesOpen}
+      onClick={() => shell.ui.setPreferencesOpen(!preferencesOpen)}
     >
       <span className='relative inline-flex'>
         <Settings2 size={18} />

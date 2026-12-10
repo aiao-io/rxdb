@@ -4,6 +4,7 @@
  * @remarks
  * 顶栏只有一个同步按钮。优先拉取，其次推送，空闲时「检查更新」读取远端状态（照 GitHub Desktop 的 Fetch origin，D-32）。状态与上次检查时间在底部状态栏。
  * 不可用的按钮经 `aria-describedby` 读出原因。每轮结束更新 `data-sync-round`，成功的检查与推送只更新状态，拉到新版本时显示摘要。
+ * 推送态的按钮在任何页面上都弹出推送弹窗、不跳转（`push-dialog.ts`，2026-12-10 用户拍板）：弹窗里是「我的修改」页的提交视图，推送由弹窗里的按钮执行。
  * 当前分支分叉时（原因码 `diverged`，ADMIN-US-232），按钮旁给出前往「我的修改」页需要处理的入口 `sync-attention-link`；结果不确定的
  * 请求随 D-29 不停用按钮，也不给这个入口。
  * 恢复联网之后的联网提示 `sync-reconnect`（ADMIN-US-252）与结果提示在同一区域、排在它之后：不是一轮，不带轮次。
@@ -18,7 +19,14 @@ import { quotaContactNode } from './quota-refusal.js';
 import { recordListSearch } from './record-filter.js';
 import { workbenchPath } from './space-directory.js';
 import type { SyncDisabledReason } from './sync-reasons.js';
-import type { SyncAction, SyncLanding, SyncPullDetail, SyncRoundResult, SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
+import type {
+  SyncAction,
+  SyncLanding,
+  SyncPullDetail,
+  SyncRoundResult,
+  SyncWorkbench,
+  SyncWorkbenchState
+} from './sync-workbench.js';
 import { offerSyncCheck } from './test-points.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 
@@ -135,10 +143,11 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     const box = element('div', '', 'relative flex items-center');
     box.append(group);
     if (notices.length) {
+      // 窄屏（max-sm）改贴视口：同步组在顶栏中间时，向左展开的 w-80 会越出视口左缘
       const stack = element(
         'div',
         '',
-        'absolute right-0 top-full z-40 mt-1 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-1'
+        'absolute right-0 top-full z-40 mt-1 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-1 max-sm:fixed max-sm:inset-x-2 max-sm:top-[var(--admin-header-height)] max-sm:mt-0 max-sm:w-auto'
       );
       stack.append(...notices);
       box.append(stack);
@@ -310,7 +319,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
 
   /**
    * 联网提示（ADMIN-US-252）：写明当前分支待推送的项数，有待拉取的版本时再写一句；动作「拉取」（有待拉取的版本时）排在「推送」之前，
-   * 推送打开确认条、不替用户执行。动作按各自的停用原因保留、可聚焦并读出原因。一轮进行中不显示；关闭按工作台记下。
+   * 推送打开推送弹窗（交给内核的推送）、不替用户执行。动作按各自的停用原因保留、可聚焦并读出原因。一轮进行中不显示；关闭按工作台记下。
    */
   const reconnectNotice = (state: SyncWorkbenchState): HTMLElement | undefined => {
     const notice = workbench.reconnect;
