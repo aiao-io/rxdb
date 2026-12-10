@@ -22,6 +22,7 @@ import type {
   RelatedEntityProvider,
   RelationFieldActionContext
 } from '@aiao/rxdb-model';
+import { dateFieldDisplay } from '@aiao/rxdb-model';
 import { computed, useId } from 'vue';
 import { Check } from '@lucide/vue';
 import { Button } from '@ui-sdk/vue/button';
@@ -29,6 +30,7 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/vue/checkbox';
 import { Input } from '@ui-sdk/vue/input';
 import { Switch, SwitchThumb } from '@ui-sdk/vue/switch';
 import { Textarea } from '@ui-sdk/vue/textarea';
+import FormDateField from './FormDateField.vue';
 import FormSelect from './FormSelect.vue';
 import { useEntityForm } from './headless';
 
@@ -178,26 +180,6 @@ const isTextareaFormat = (field: FormFieldConfig): boolean => {
   return kind === 'multilineText' || kind === 'richText' || kind === 'code';
 };
 
-/** dateTime format 的显示模式映射到原生输入类型 */
-const dateInputType = (field: FormFieldConfig): 'date' | 'datetime-local' | 'time' => {
-  const format = field.format;
-  if (format?.kind === 'dateTime') {
-    if (format.display === 'date') return 'date';
-    if (format.display === 'time') return 'time';
-  }
-  return 'datetime-local';
-};
-
-/** dateTime format 的显示模式映射到日期格式（对齐 Angular DatePipe 格式） */
-const datePipeFormat = (field: FormFieldConfig): string => {
-  const format = field.format;
-  if (format?.kind === 'dateTime') {
-    if (format.display === 'date') return 'yyyy-MM-dd';
-    if (format.display === 'time') return 'HH:mm';
-  }
-  return 'yyyy-MM-ddTHH:mm';
-};
-
 /** 数字类 format 的值域约束（min / max / step） */
 const numericBounds = (field: FormFieldConfig): { min?: number; max?: number; step?: number } => {
   const format = field.format;
@@ -302,26 +284,11 @@ const arrayJoin = (value: unknown): string => (Array.isArray(value) ? value : []
 /** JSON 类字段的输入回显（null → 空串） */
 const jsonOrEmpty = (value: unknown): string => (value !== null ? JSON.stringify(value) : '');
 
-const pad2 = (n: number): string => String(n).padStart(2, '0');
 /** 输入控件的回显值（string / number 原样；null / undefined 回退空串；其余 String 化） */
 const displayInputValue = (field: FormFieldConfig): string | number => {
   const v = formData.value[field.field];
   if (v === null || v === undefined) return '';
   return typeof v === 'string' || typeof v === 'number' ? v : String(v);
-};
-
-/** 日期类字段的输入回显（对齐 Angular DatePipe 的 yyyy-MM-dd / HH:mm / yyyy-MM-ddTHH:mm） */
-const dateInputValue = (field: FormFieldConfig): string => {
-  const value = formData.value[field.field];
-  if (!value) return '';
-  const date = value instanceof Date ? value : new Date(String(value));
-  if (Number.isNaN(date.getTime())) return '';
-  const format = datePipeFormat(field);
-  const datePart = `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
-  const timePart = `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
-  if (format === 'yyyy-MM-dd') return datePart;
-  if (format === 'HH:mm') return timePart;
-  return `${datePart}T${timePart}`;
 };
 
 defineExpose({
@@ -337,8 +304,6 @@ defineExpose({
   isFieldReadonly,
   isWideField,
   isTextareaFormat,
-  dateInputType,
-  datePipeFormat,
   numericBounds,
   numericUnitLabel,
   enumOptionLabel,
@@ -406,13 +371,13 @@ defineExpose({
           "
           @value-change="value => onFieldChange(field, value)"
         />
-        <Input
+        <FormDateField
           v-else-if="field.type === 'date'"
-          v-bind="inputAttributes(field)"
-          class="input"
-          :type="dateInputType(field)"
-          :value="dateInputValue(field)"
-          @change="onFieldChange(field, ($event.target as HTMLInputElement).value)"
+          :display="dateFieldDisplay(field)"
+          :error-id="inputAttributes(field)['aria-describedby']"
+          :label="field.displayName"
+          :value="formData[field.field]"
+          @value-change="(value: string | null) => onFieldChange(field, value)"
         />
         <div
           v-else-if="field.type === 'number'"

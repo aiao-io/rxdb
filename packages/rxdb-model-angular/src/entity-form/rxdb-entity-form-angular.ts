@@ -1,5 +1,6 @@
 import {
   cloneStructured,
+  dateFieldDisplay,
   structuralEqual,
   type EntityFormData,
   type FormFieldChangeEvent,
@@ -11,7 +12,7 @@ import {
   type RelatedEntityProvider,
   type RelationFieldActionContext
 } from '@aiao/rxdb-model';
-import { DatePipe, JsonPipe, NgTemplateOutlet } from '@angular/common';
+import { JsonPipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, type TemplateRef } from '@angular/core';
 import { LucideCheck } from '@lucide/angular';
 import { Button } from '@ui-sdk/angular/button';
@@ -21,6 +22,7 @@ import { Switch, SwitchThumb } from '@ui-sdk/angular/switch';
 import { Textarea } from '@ui-sdk/angular/textarea';
 import { injectEntityForm } from '../headless/bindings';
 import { useModelI18n } from '../i18n';
+import { FormDateFieldComponent } from './form-date-field.component';
 import { FormSelectComponent } from './form-select.component';
 
 let nextFormId = 0;
@@ -35,7 +37,7 @@ let nextFormId = 0;
     Button,
     Checkbox,
     CheckboxIndicator,
-    DatePipe,
+    FormDateFieldComponent,
     FormSelectComponent,
     Input,
     JsonPipe,
@@ -85,17 +87,12 @@ let nextFormId = 0;
               />
             }
             @case ('date') {
-              <input
-                class="input"
-                [attr.aria-describedby]="errorId"
-                [attr.aria-invalid]="errorId ? true : null"
-                [attr.aria-label]="field.displayName"
-                [type]="dateInputType(field)"
-                [value]="
-                  (formData()[field.field] ? ($any(formData()[field.field]) | date: datePipeFormat(field)) : '') ?? ''
-                "
-                (change)="onFieldChange(field, $any($event.target).value)"
-                uiInput
+              <rxdb-form-date-field
+                [display]="dateFieldDisplay(field)"
+                [errorId]="errorId"
+                [label]="field.displayName"
+                [value]="formData()[field.field]"
+                (valueChange)="onFieldChange(field, $event)"
               />
             }
             @case ('number') {
@@ -340,6 +337,8 @@ export class EntityFormComponent {
   readonly #modelBinding = useModelI18n();
   #lastInputData: EntityFormData | undefined;
   protected readonly formId = `rxdb-entity-form-${nextFormId++}`;
+  /** 日期字段的显示方式（纯日期 / 纯时间 / 日期时间） */
+  protected readonly dateFieldDisplay = dateFieldDisplay;
   protected readonly errorMessages = computed(
     () => new Map(this.fieldErrors()?.map(({ field, message }) => [field, message]))
   );
@@ -452,26 +451,6 @@ export class EntityFormComponent {
   isTextareaFormat(field: FormFieldConfig): boolean {
     const kind = field.format?.kind;
     return kind === 'multilineText' || kind === 'richText' || kind === 'code';
-  }
-
-  /** dateTime format 的显示模式映射到原生输入类型 */
-  dateInputType(field: FormFieldConfig): 'date' | 'datetime-local' | 'time' {
-    const format = field.format;
-    if (format?.kind === 'dateTime') {
-      if (format.display === 'date') return 'date';
-      if (format.display === 'time') return 'time';
-    }
-    return 'datetime-local';
-  }
-
-  /** dateTime format 的显示模式映射到 DatePipe 格式 */
-  datePipeFormat(field: FormFieldConfig): string {
-    const format = field.format;
-    if (format?.kind === 'dateTime') {
-      if (format.display === 'date') return 'yyyy-MM-dd';
-      if (format.display === 'time') return 'HH:mm';
-    }
-    return 'yyyy-MM-ddTHH:mm';
   }
 
   /** 数字类 format 的值域约束（min / max / step） */

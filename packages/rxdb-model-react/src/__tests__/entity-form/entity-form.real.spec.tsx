@@ -108,7 +108,10 @@ describe('EntityForm（真实组件）', () => {
     expect(fieldset(container, '名称').querySelector('input[type=text]')).toBeTruthy();
     expect(fieldset(container, '启用').querySelector('[role=switch]')).toBeTruthy();
     expect(fieldset(container, '状态').querySelector('[role=combobox]')).toBeTruthy();
-    expect(fieldset(container, '截止时间').querySelector('input[type=datetime-local]')).toBeTruthy();
+    expect(
+      fieldset(container, '截止时间').querySelector('[data-rxdb-date-display=datetime] [data-slot=date-picker-input]')
+    ).toBeTruthy();
+    expect(fieldset(container, '截止时间').querySelector('[data-slot=time-input]')).toBeTruthy();
     expect(fieldset(container, '分数').querySelector('input[type=number]')).toBeTruthy();
     expect(fieldset(container, '数量').querySelector('input[type=number]')).toBeTruthy();
     expect(fieldset(container, '标签').querySelector('input[type=text]')).toBeTruthy();
@@ -426,9 +429,22 @@ describe('EntityForm format 语义控件（真实组件）', () => {
     expect(fieldset(container, '时长').textContent).toContain('s');
   });
 
-  it('dateTime display=date 渲染 date 输入', () => {
+  it('dateTime display=date 渲染日期选择器，不再用原生日期框', () => {
     const { container } = renderForm();
-    expect(fieldset(container, '生日').querySelector('input[type=date]')).toBeTruthy();
+    expect(
+      fieldset(container, '生日').querySelector('[data-rxdb-date-display=date] [data-slot=date-picker-input]')
+    ).toBeTruthy();
+    expect(fieldset(container, '生日').querySelector('[data-slot=time-input]')).toBeNull();
+    expect(container.querySelector('input[type=date], input[type=time], input[type=datetime-local]')).toBeNull();
+  });
+
+  it('dateTime display=date 输入日期后 fieldChanged 为所选日历日的 UTC 零点', () => {
+    const { container, fieldChanged } = renderForm();
+    const input = fieldset(container, '生日').querySelector<HTMLInputElement>('[data-slot=date-picker-input]')!;
+    fireEvent.change(input, { target: { value: '2026-12-10' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(fieldChanged.at(-1)?.field).toBe('birthday');
+    expect(fieldChanged.at(-1)?.value).toBe('2026-12-10T00:00:00.000Z');
   });
 
   it('stringArray + enum 渲染复选组并回显选中项', () => {
@@ -459,15 +475,21 @@ describe('EntityForm format 语义控件（真实组件）', () => {
     expect(options[1].getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('dateTime display=time / datetime 映射对应输入类型', () => {
+  it('dateTime display=time / datetime 渲染时间输入与日期时间并排', () => {
     const base = FORMAT_FIELDS.find(f => f.field === 'birthday')!;
     const timeField: FormFieldConfig = { ...base, format: { kind: 'dateTime', display: 'time' } };
     const { container, rerender } = renderForm({ fields: [timeField] });
-    expect(fieldset(container, '生日').querySelector('input[type=time]')).toBeTruthy();
+    expect(
+      fieldset(container, '生日').querySelector('[data-rxdb-date-display=time] [data-slot=time-input]')
+    ).toBeTruthy();
+    expect(fieldset(container, '生日').querySelector('[data-slot=date-picker-input]')).toBeNull();
 
     const datetimeField: FormFieldConfig = { ...base, format: { kind: 'dateTime', display: 'datetime' } };
     rerender(<EntityForm fields={[datetimeField]} data={{ birthday: '2026-01-02T00:00:00.000Z' }} mode='edit' />);
-    expect(fieldset(container, '生日').querySelector('input[type=datetime-local]')).toBeTruthy();
+    expect(
+      fieldset(container, '生日').querySelector('[data-rxdb-date-display=datetime] [data-slot=date-picker-input]')
+    ).toBeTruthy();
+    expect(fieldset(container, '生日').querySelector('[data-slot=time-input]')).toBeTruthy();
   });
 
   it('percentage 渲染 % 单位标注，phone 字符串渲染 tel 输入', () => {

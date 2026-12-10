@@ -16,6 +16,7 @@ import { useModelI18n } from '../i18n.js';
  */
 import {
   cn,
+  dateFieldDisplay,
   formatEntityFieldValue,
   type EntityFormData,
   type FormFieldChangeEvent,
@@ -29,6 +30,7 @@ import {
 } from '@aiao/rxdb-model';
 import { Check } from 'lucide-react';
 import { useId, useMemo, type JSX, type ReactNode } from 'react';
+import { FormDateField } from './form-date-field.js';
 import { FormSelect } from './form-select.js';
 import { useEntityForm } from './headless.js';
 
@@ -63,41 +65,6 @@ export interface EntityFormProps {
   onFormCancelled?: () => void;
   /** 校验失败（解析失败或提交校验失败）。 */
   onValidationErrors?: (result: FormValidationResult) => void;
-}
-
-/**
- * 把日期类值格式化为原生日期/时间输入框的回显值（本地时区，等价 Angular DatePipe 默认时区）。
- */
-function dateToInputValue(value: unknown, pattern: 'yyyy-MM-dd' | 'HH:mm' | 'yyyy-MM-ddTHH:mm'): string {
-  if (!value) return '';
-  const date = value instanceof Date ? value : new Date(value as string);
-  if (Number.isNaN(date.getTime())) return '';
-  const pad = (n: number): string => String(n).padStart(2, '0');
-  const ymd = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-  const hm = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-  if (pattern === 'yyyy-MM-dd') return ymd;
-  if (pattern === 'HH:mm') return hm;
-  return `${ymd}T${hm}`;
-}
-
-/** dateTime format 的显示模式映射到原生输入类型（Angular 侧 `dateInputType`）。 */
-function dateInputType(field: FormFieldConfig): 'date' | 'datetime-local' | 'time' {
-  const format = field.format;
-  if (format?.kind === 'dateTime') {
-    if (format.display === 'date') return 'date';
-    if (format.display === 'time') return 'time';
-  }
-  return 'datetime-local';
-}
-
-/** dateTime format 的显示模式映射到回显格式（Angular 侧 `datePipeFormat`）。 */
-function datePipeFormat(field: FormFieldConfig): 'yyyy-MM-dd' | 'HH:mm' | 'yyyy-MM-ddTHH:mm' {
-  const format = field.format;
-  if (format?.kind === 'dateTime') {
-    if (format.display === 'date') return 'yyyy-MM-dd';
-    if (format.display === 'time') return 'HH:mm';
-  }
-  return 'yyyy-MM-ddTHH:mm';
 }
 
 /** 数字类 format 的值域约束（min / max / step）。 */
@@ -337,12 +304,12 @@ export function EntityForm({
         );
       case 'date':
         return (
-          <Input
-            {...inputAttributes}
-            className='input'
-            type={dateInputType(field)}
-            value={formData[field.field] ? dateToInputValue(formData[field.field], datePipeFormat(field)) : ''}
-            onChange={event => onFieldChange(field, event.target.value)}
+          <FormDateField
+            display={dateFieldDisplay(field)}
+            errorId={errorId}
+            label={field.displayName}
+            value={formData[field.field]}
+            onChange={value => onFieldChange(field, value)}
           />
         );
       case 'number':
