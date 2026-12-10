@@ -490,7 +490,7 @@ describe('EntityList（真实组件）', () => {
     });
   });
 
-  it('筛选弹层的可聚焦控件留在无障碍树内，Escape 关闭后焦点回到触发器', async () => {
+  it('筛选弹层的可聚焦控件留在无障碍树内，只滚条件区、按钮栏固定在底部，Escape 关闭后焦点回到触发器', async () => {
     const { getByRole } = await renderList();
     const trigger = getByRole('button', { name: '筛选' });
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
@@ -500,6 +500,17 @@ describe('EntityList（真实组件）', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     const panel = getByRole('dialog', { name: '筛选' });
     expect(panel.querySelectorAll('button, input, select, textarea, [tabindex]').length).toBeGreaterThan(0);
+    // 条件多时只滚条件区：弹层本身不滚动，「确定」所在的按钮栏在滚动区之外、固定在底部
+    const body = panel.querySelector('[data-rxdb-filter-body]');
+    const footer = panel.querySelector('[data-rxdb-filter-footer]');
+    const confirm = [...panel.querySelectorAll('button')].find(button => button.textContent?.trim() === '确定')!;
+    expect(body?.classList.contains('overflow-auto')).toBe(true);
+    expect(body?.firstElementChild).toBeTruthy();
+    expect(footer?.contains(confirm)).toBe(true);
+    expect(body?.contains(confirm)).toBe(false);
+    expect(footer?.classList.contains('shrink-0')).toBe(true);
+    expect(panel.classList.contains('overflow-auto')).toBe(false);
+    expect(panel.classList.contains('flex-col')).toBe(true);
     expect(hiddenFocusablesIn(panel)).toEqual([]);
 
     panel.focus();

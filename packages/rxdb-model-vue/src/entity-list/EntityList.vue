@@ -1224,19 +1224,28 @@ defineExpose({
             >
           </PopoverTrigger>
           <PopoverContent
-            class="border-base-300 bg-base-100 max-h-[70dvh] max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border p-3 shadow-lg"
+            class="border-base-300 bg-base-100 flex max-h-[min(70dvh,var(--available-height))] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl border p-3 shadow-xl"
             :aria-label="t('text.b5f15473fd')"
             align="end"
             :side-offset="4"
           >
-            <QueryBuilder
-              v-if="queryBuilderFields.length > 0"
-              :fields="queryBuilderFields"
-              :initial-query="filterQuery as RxDBQueryOutput<Record<string, unknown>>"
-              @query-change="onQueryChange"
-              @validation-change="onValidationChange"
-            />
-            <div class="mt-3 flex justify-end gap-2">
+            <!-- 条件多时只滚条件区，「重置 / 确定」按钮栏固定在底部 -->
+            <div
+              class="min-h-0 flex-1 overflow-auto overscroll-contain"
+              data-rxdb-filter-body
+            >
+              <QueryBuilder
+                v-if="queryBuilderFields.length > 0"
+                :fields="queryBuilderFields"
+                :initial-query="filterQuery as RxDBQueryOutput<Record<string, unknown>>"
+                @query-change="onQueryChange"
+                @validation-change="onValidationChange"
+              />
+            </div>
+            <div
+              class="border-base-300 mt-3 flex shrink-0 justify-end gap-2 border-t pt-3"
+              data-rxdb-filter-footer
+            >
               <Button
                 class="btn btn-ghost btn-sm"
                 type="button"

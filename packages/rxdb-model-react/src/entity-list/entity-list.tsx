@@ -1442,18 +1442,21 @@ function FilterPopover({
       </PopoverTrigger>
       {fields.length > 0 && (
         <PopoverContent
-          className='border-base-300 bg-base-100 max-h-[70dvh] max-w-[calc(100vw-1rem)] overflow-auto overscroll-contain rounded-xl border p-3 shadow-xl'
+          className='border-base-300 bg-base-100 flex max-h-[min(70dvh,var(--available-height))] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl border p-3 shadow-xl'
           aria-label={t('text.b5f15473fd')}
           align='end'
           sideOffset={4}
         >
-          <QueryBuilder
-            fields={fields}
-            initialQuery={initialQuery as RxDBQueryOutput<Record<string, unknown>>}
-            onQueryChange={onQueryChange}
-            onValidationChange={onValidationChange}
-          />
-          <div className='border-base-300 mt-3 flex justify-end gap-2 border-t pt-3'>
+          {/* 条件多时只滚条件区，「重置 / 确定」按钮栏固定在底部 */}
+          <div className='min-h-0 flex-1 overflow-auto overscroll-contain' data-rxdb-filter-body>
+            <QueryBuilder
+              fields={fields}
+              initialQuery={initialQuery as RxDBQueryOutput<Record<string, unknown>>}
+              onQueryChange={onQueryChange}
+              onValidationChange={onValidationChange}
+            />
+          </div>
+          <div className='border-base-300 mt-3 flex shrink-0 justify-end gap-2 border-t pt-3' data-rxdb-filter-footer>
             <Button className='btn btn-ghost btn-sm' onClick={onReset} type='button'>
               {t('text.cb5d682bac')}
             </Button>
