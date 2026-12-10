@@ -70,6 +70,11 @@ function setup(native = false) {
       const writer = sink.getWriter();
       await writer.write(new TextEncoder().encode('database bytes'));
       await writer.close();
+    }),
+    internalQuery: vi.fn(async (sql: string) => {
+      expect(sql).toContain('rxdb$rxdb_change');
+      order.push('change-log-cleanup');
+      return { results: [] };
     })
   });
   if (native) Object.setPrototypeOf(adapter, RxDBAdapterTauri.prototype);
@@ -84,9 +89,9 @@ function setup(native = false) {
     })
   };
   const finishStartup = vi.fn(async () => undefined);
-  const preferenceRows: { key: string; value: unknown }[] = [
-    { key: 'seed:disk', value: { version: 1, seededAt: 0 } },
-    { key: 'cladue.pairing.v1', value: { port: '4411', code: 'fixed-code-1' } }
+  const preferenceRows: { id: string; key: string; value: unknown }[] = [
+    { id: 'pref-seed-disk', key: 'seed:disk', value: { version: 1, seededAt: 0 } },
+    { id: 'pref-pairing', key: 'cladue.pairing.v1', value: { port: '4411', code: 'fixed-code-1' } }
   ];
   const preferences = {
     find: vi.fn(async (query?: { where?: unknown }) => {
@@ -100,9 +105,9 @@ function setup(native = false) {
       const index = preferenceRows.findIndex(item => item.key === row.key);
       if (index >= 0) preferenceRows.splice(index, 1);
     }),
-    create: vi.fn(async (row: { key: string; value: unknown }) => {
+    create: vi.fn(async (row: { key: string; value: unknown; id?: string }) => {
       order.push('pairing-restored');
-      preferenceRows.push(row);
+      preferenceRows.push({ id: row.id ?? 'pref-restored', ...row });
     })
   };
   const data = {
@@ -191,7 +196,14 @@ describe('桌面完整备份服务', () => {
     const { backup, order } = setup();
     const blob = await backup.export();
     const decoded = await decodeDesktopBackup(blob, DESKTOP_SCHEMA_VERSION);
-    expect(order).toEqual(['disk-lock', 'storage-lock', 'pairing-removed', 'database-snapshot', 'pairing-restored']);
+    expect(order).toEqual([
+      'disk-lock',
+      'storage-lock',
+      'pairing-removed',
+      'change-log-cleanup',
+      'database-snapshot',
+      'pairing-restored'
+    ]);
     expect(decoded.manifest.sourceOrigin).toBe('https://desktop.example');
     expect(await decoded.database.text()).toBe('database bytes');
     expect(decoded.files.length).toBe(2);
@@ -202,9 +214,37 @@ describe('桌面完整备份服务', () => {
     const { backup, preferenceRows, preferences } = setup();
     await backup.export();
     const restored = preferenceRows.find(row => row.key === 'cladue.pairing.v1');
-    expect(restored).toEqual({ key: 'cladue.pairing.v1', value: { port: '4411', code: 'fixed-code-1' } });
+    expect(restored).toMatchObject({ key: 'cladue.pairing.v1', value: { port: '4411', code: 'fixed-code-1' } });
     expect(preferences.remove).toHaveBeenCalledTimes(1);
     expect(preferences.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('摘除配对行时一并删除变更日志里该行的全部历史事件（D-33）', async () => {
+    const { backup, adapter } = setup();
+    await backup.export();
+    const internalQuery = vi.mocked(adapter.internalQuery);
+    expect(internalQuery).toHaveBeenCalledTimes(1);
+    const [sql, bindings] = internalQuery.mock.calls[0] as unknown as [string, (string | number)[]];
+    expect(sql).toBe(`DELETE FROM "rxdb$rxdb_change" WHERE "entityId" IN (?, ?)`);
+    expect(bindings).toHaveLength(2);
+    expect(bindings[0]).toBe('pref-pairing');
+    expect(String(bindings[1])).toContain('pref-pairing');
+    expect(bindings[1]).not.toBe('pref-pairing');
+  });
+
+  it('变更日志清理失败时配对凭据行仍写回，导出报原错误', async () => {
+    const { backup, adapter, preferenceRows } = setup();
+    vi.mocked(adapter.internalQuery).mockRejectedValueOnce(new Error('database is locked'));
+    await expect(backup.export()).rejects.toThrow('database is locked');
+    expect(preferenceRows.some(row => row.key === 'cladue.pairing.v1')).toBe(true);
+  });
+
+  it('数据库快照失败时变更日志清理已执行、配对凭据行仍写回', async () => {
+    const { backup, adapter, preferenceRows } = setup();
+    vi.mocked(adapter.backup).mockRejectedValueOnce(new Error('disk full'));
+    await expect(backup.export()).rejects.toThrow('disk full');
+    expect(vi.mocked(adapter.internalQuery)).toHaveBeenCalledTimes(1);
+    expect(preferenceRows.some(row => row.key === 'cladue.pairing.v1')).toBe(true);
   });
 
   it('数据库快照失败时配对凭据行仍写回，不留在备份外的中间状态', async () => {

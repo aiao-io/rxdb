@@ -5,7 +5,7 @@ import { chromium, expect } from 'playwright/test';
 import { startDesktopServer } from '../../apps/e2e/src/desktop-server.mjs';
 import { createHelpers } from '../../apps/e2e/src/harness/helpers.mjs';
 import { beginDelivery } from '../delivery-journal.mjs';
-import { modelGateway, questionReply, textReply, transcriptReply } from '../test-support/model-fixture.mjs';
+import { modelGateway, questionReply, startReply, textReply, transcriptReply } from '../test-support/model-fixture.mjs';
 
 test('Claude Desktop DeepSeek 交互：会话右栏和原序对话在回放时保持一致', async t => {
   const desktop = await startDesktopServer();
@@ -57,6 +57,10 @@ test('Claude Desktop DeepSeek 交互：会话右栏和原序对话在回放时�
   await transcriptView.click();
   await page.getByRole('option', { name: 'Thinking', exact: true }).click();
   await expect(visibleOrder(turns)).toHaveText([...order.slice(0, 2), 'Thinking summary', order[2]]);
+  const thinking = turns.locator('details').filter({ hasText: 'Thinking summary' });
+  await expect(thinking.locator('pre')).toBeHidden();
+  await thinking.locator('summary').press('Enter');
+  await expect(thinking.locator('pre')).toBeVisible();
   await transcriptView.click();
   await page.getByRole('option', { name: 'Normal', exact: true }).click();
   await expect(visibleOrder(turns)).toHaveText(order);
@@ -88,10 +92,86 @@ test('Claude Desktop DeepSeek 交互：会话右栏和原序对话在回放时�
   await app.getByRole('button', { name: prompt, exact: true }).click();
   const history = app.getByRole('region', { name: 'Conversation history' });
   await expect(visibleOrder(history)).toHaveText(order);
+  await transcriptView.click();
+  await page.getByRole('option', { name: 'Thinking', exact: true }).click();
+  await expect(visibleOrder(history)).toHaveText([...order.slice(0, 2), 'Thinking summary', order[2]]);
   await expect(history.locator('p.user-message')).toHaveText(prompt);
   await expect(history.getByRole('button', { name: 'Copy response', exact: true }).last()).toBeVisible();
   await expect(meter).toHaveAttribute('value', usage);
   await expect(meter).toHaveAttribute('max', limit);
+});
+
+test('流式回复与历史回放都渲染原生 Markdown 结构及可独立复制的代码块', { timeout: 60_000 }, async t => {
+  const desktop = await startDesktopServer();
+  t.after(() => desktop.close());
+  const more = Promise.withResolvers();
+  t.after(more.resolve);
+  const code = '// 待办\nconst task = "水 & <茶>";';
+  const prose = [
+    '## 待办列表',
+    '使用 **示例** 的 `task`。',
+    '1. 创建事项\n2. 标记完成',
+    '| 事项 | 状态 |\n| --- | --- |\n| 文档 | 完成 |'
+  ].join('\n\n');
+  const first = `${prose}\n\n\`\`\`typescript\n${code.slice(0, -4)}`;
+  const last = `${code.slice(-4)}\n\`\`\`\n\n完成。`;
+  const { gateway } = await modelGateway(t, desktop.origin, async (body, res) => {
+    const send = startReply(body, res);
+    send({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } });
+    send({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: first } });
+    await more.promise;
+    send({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: last } });
+    send({ type: 'content_block_stop', index: 0 });
+    send({ type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 24 } });
+    send({ type: 'message_stop' });
+    res.end();
+  });
+  const browser = await chromium.launch({ args: ['--disable-gpu'] });
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    locale: 'en-US',
+    serviceWorkers: 'block'
+  });
+  await page.route('**/*', route =>
+    [desktop.origin, gateway.url].includes(new URL(route.request().url()).origin) ? route.continue() : route.abort()
+  );
+  const { launch, win } = createHelpers(page);
+  await page.goto(desktop.origin + '/?boot=0');
+  await win('finder').waitFor();
+  await launch('cladue');
+  const app = win('coding');
+  await app.getByLabel('Gateway port').fill(new URL(gateway.url).port);
+  await app.getByLabel('Pairing code').fill(gateway.issue());
+  await app.getByRole('button', { name: 'Connect', exact: true }).click();
+  const prompt = 'Show a Markdown task list';
+  await app.getByLabel('Message').fill(prompt);
+  await app.getByRole('button', { name: 'Send', exact: true }).click();
+
+  const live = app.locator('[data-reply]');
+  await expect(live.getByRole('heading', { name: '待办列表', level: 2 })).toBeVisible();
+  await expect(live.getByRole('listitem')).toHaveCount(2);
+  await expect(live.getByRole('table').getByRole('cell', { name: '完成' })).toBeVisible();
+  const copyCode = live.getByRole('button', { name: 'Copy code', exact: true });
+  await copyCode.focus();
+  await expect(live.locator('pre > code')).toHaveJSProperty('textContent', code.slice(0, -4));
+  more.resolve();
+  await expect(app.getByRole('button', { name: 'Copy response', exact: true })).toBeVisible();
+  await expect(copyCode).toBeFocused();
+  await expect(live.locator('.tok-string')).toHaveText('"水 & <茶>"');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: desktop.origin });
+  await copyCode.press('Enter');
+  await expect(live.getByRole('status')).toHaveText('Copied code');
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), code);
+
+  await app.getByRole('button', { name: 'Session history' }).click();
+  await app.getByRole('button', { name: prompt, exact: true }).click();
+  const history = app.getByRole('region', { name: 'Conversation history' });
+  await expect(history.getByRole('table')).toBeVisible();
+  await expect(history.locator('pre > code')).toHaveJSProperty('textContent', code);
+  await history.getByRole('button', { name: 'Copy response', exact: true }).press('Enter');
+  await expect(history.getByText('Copied response', { exact: true })).toBeVisible();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), first + last);
 });
 
 test('Launchpad → pair → ask and answer → usage → cancel → revoke', async t => {

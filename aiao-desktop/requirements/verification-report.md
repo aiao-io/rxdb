@@ -1,5 +1,17 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-09 cladue 设置与退出（US-217）与记住配对（US-218）验收登记
+
+US-217 AC#1～#10 与 US-218 AC#3～#10 逐条关闭，两条故事由 In Progress 转 Done。web 单测全量 **3255/3255**（含 coding-settings / coding-session / cladue-pairing / desktop-backup），网关单测 **143/143**，网关浏览器 **16/16**（2 条 Docker 依赖按既定条件跳过），冒烟定向四组（language / coding-environment / backup-storage / a11y）**EXIT=0**：`lazyHelpAndCoding`、`a11y.codingModels` 键盘与读屏零违规、US-218 AC#8 的 `excludesCladuePairing` / `restoreOmitsCladuePairing` 均通过。[验收回执](evidence/2026-12-09/cladue-217-218-verification.json)
+
+本轮修复三处：① `text-turn.mjs` 思考块合并窗口原靠定时器触发，事件循环被负载延迟时「间隔超窗的增量」会误并入上一个块（并发跑网关全量时实测复现一次）；改为按增量间隔计时、定时器只作静默兜底，并发重跑 143/143。② 备份归档曾含配对键字节：实测定位在 `rxdb$rxdb_change` 转储（该行摘除后变更日志仍载有历史事件）；导出时连同该行全部历史事件一起删除，entityId 按编码值与历史原值两种形态生成 IN 列表（`getRxDBChangeEntityIdQueryValues`），修复后归档逐条目字节检查不含该键、恢复后库中无记录。③ `backup-storage` 冒烟组补上这两项浏览器验收检查，`smoke-keys-current.json` 同步。修复前的失败回执保留：首轮四组冒烟 backup-storage 三次失败均为 `excludesCladuePairing = false`。
+
+未覆盖部分照旧：异机 / 局域网 / 真实模型验收不属于本两条故事范围；Docker PTY 两条浏览器用例仍按环境跳过。
+
+同日对工作树未提交改动做了 6 领域并行审查加逐条对抗验证（24 个 agent），18 条 finding 确认 12 条并全部修复：超窗合并的既有测试实际未触发新分支（已改为窗口注入的确定性用例，并验证其对旧代码为红）；备份摘除配对行的变更日志 DELETE 移到写回保护块内（`internalQuery` 失败不再静默丢配对），spec 补了该失败路径用例；思考窗口计时两处缺口（完整块分支未初始化 `thinkingSince`、超窗 flush 后未重新挂定时器）已修；`backup-storage` 字节扫描补已知明文正向对照并覆盖清单段；浏览器用例超时放宽、断言补齐存在性与 Verbose 展开半边。复验：网关 145/145、web 全量 3255+、typecheck / lint 通过、浏览器 16/16（2 条 Docker 按既定跳过）、backup-storage 冒烟 EXIT=0。
+
+同日随验收拍板：两条故事 `dependsOn` 解除对 US-213 的硬依赖（界面依赖已随 213 阶段 A 交付，不继承其阶段 B 跨机验收），并落 Q6～Q8——引擎矩阵双端都做（US-010 新增 AC#8 实机全套自检，D-19 增补安装版另有引擎矩阵）、首版只出内部测试包（ad-hoc 签名，正式签名与公证推迟）、Windows 证据按 CI runner 自动化层 + 至少一次真实设备人工安装记录（没有设备时 US-010 AC#7 保持 ⚠️）。见[评审记录](plans/2026-12-01-unfinished-stories-review.md#拍板结果)。
+
 ## 2026-12-06 导入重启、备份选择器与原生交接复验
 
 批准目录旧冒烟把「文件记录已可查」当成「导入完成」。给 SQLite 批次日志清理人为延迟 1400 ms，旧测试重启后文件被回滚（退出 **1**）；`48919e8d7` 等 Finder 选中导入结果，再验证重启后及卸载后的正文，同一注入下退出 **0**。这是夹具提前离开页面，不是应用卸载删除文稿。

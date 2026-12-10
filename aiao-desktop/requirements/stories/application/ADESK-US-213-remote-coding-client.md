@@ -5,7 +5,7 @@ status: In Progress
 priority: High
 epic: ADESK-EPIC-006
 created: 2026-12-01
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [application, remote, claude, coding, agent, gateway]
 dependsOn: [ADESK-US-201, ADESK-US-202, ADESK-US-206]
 capabilities: []
@@ -30,7 +30,7 @@ capabilities: []
 - **会话列表与连接状态**：显示已知会话与当前连接的 agent 网关；网关不可连接时显示原因与重试入口，不把远程会话伪装为可用。
 - **新会话与工作文件夹**：参考 Claude Desktop Code，把环境和文件夹选择放在输入区。只能选择网关已授权的目录；按已配对网关记住最近成功打开的文件夹，仍被授权才在重连后恢复。不新建仓库，不更改 Agent 的隔离和写入许可。
 - **会话查找**：完成后自动刷新当前文件夹的历史。侧栏按当前文件夹展示；独立搜索面板显示最近记录与更新时间，支持 `⌘/Ctrl+K`、按标题搜索完整项目历史、打开后续聊。项目间的草稿和对话仍相互隔离。
-- **聊天式界面**：助手文本按 token 流式显示；思考块与文本分开展示（折叠）；工具调用与结果成对可见（工具名、关键输入、结果摘要、进行中状态）；任务结束显示 token 用量与成功/失败原因。
+- **聊天式界面**：助手文本按 token 流式显示 Markdown；标题、列表、表格和代码使用原生语义。顶层代码块在围栏闭合前就能展示，支持按语言高亮和独立复制，整段回答仍可复制 Markdown。思考摘要与正文分开，在「思考」视图默认折叠；工具调用与结果成对可见（工具名、关键输入、结果摘要、进行中状态）；任务结束显示 token 用量与成功/失败原因。
 - **会话详情**：对照 Claude Desktop 的 Code 界面，右栏独立折叠 Environment 与 Context。区分项目路径、实际工作目录和回合的上下文估算；实时与历史保持正文、工具和公开思考摘要的顺序。
 - **权限确认**：远程 Claude 请求权限（执行命令、写文件等）时，界面弹出确认，用户可允许、拒绝、修改参数或记住规则；拒绝原因反馈给 Claude；确认超时的行为明确。交互式提问（AskUserQuestion 式选择题）以表单呈现。
 - **键盘、读屏与双语**：客户端界面（含权限确认与选择题表单）提供键盘等效操作与读屏可达，文案随 [ADESK-US-132](../desktop/ADESK-US-132-desktop-i18n.md) 与 D-29 中英双语。
@@ -96,6 +96,7 @@ capabilities: []
 - 断线追赶：多客户端 writer 重连后重挂 + 会话状态核对（借鉴 cc-web 与 claude-web-ui 的 writer 重连与 `check-session-status` 设计；两者分别 MIT / AGPL，只借鉴设计不搬运代码）。
 - 风险：SDK 与 Claude Code CLI 版本强耦合（以 `init.capabilities` 做 feature-detect、钉版本并设升级回归）；stream-json 私有字段不稳定；多用户隔离需每用户独立 `CLAUDE_CONFIG_DIR` 与进程隔离（阶段 B 之后另行立项）。
 - 网关默认把本应用的原生 JSONL 转录存入服务账户的 Claude Code 会话目录 `~/.claude/projects/`，按桌面来源和项目隔离，只读取自身转录；网关继续使用独立的配置目录和凭据。显式选择历史目录或临时模式时不使用默认目录。
+- 本机 Claude Code 桌面端的同一条助手回复可对应多条 JSONL 记录：同 `message.id` 下常见独立的 `thinking`、`text`、`tool_use` 内容块。历史回放在分页前合并相邻同 ID 的助手记录，保留内容块的原顺序；用户消息和工具回执仍是合并边界。对照只记录结构，不复制本机真实会话正文到仓库。
 - 模型凭据、限时会话凭据和会话转录不写入桌面本地库。本机回环目标配对码的记忆与清除见 [ADESK-US-218](ADESK-US-218-cladue-remember-pairing.md)。会话元数据（列表、摘要）按 [ADESK-US-102](../desktop/ADESK-US-102-local-data-and-real-disk.md) 的本地存储规则保存。
 
 ## 实现文件

@@ -5,7 +5,7 @@
     }
     @case ('thinking') {
       @if (view() !== 'normal') {
-        <details class="activity-row" open>
+        <details class="activity-row" [open]="view() === 'verbose'">
           <summary tabindex="0">{{ i18n.t('apps.coding.thinking') }}</summary>
           <pre>{{ block.text }}</pre>
         </details>

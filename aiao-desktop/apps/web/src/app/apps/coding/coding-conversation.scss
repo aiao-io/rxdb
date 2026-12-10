@@ -92,8 +92,8 @@ pre {
   inline-size: fit-content;
   margin: 8px 0 20px auto;
   padding: 9px 13px;
-  border-radius: 12px 12px 4px 12px;
-  background: color-mix(in srgb, var(--accent) 8%, var(--rail));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--txt) 6%, var(--surface));
   font-size: 14px;
   line-height: 1.6;
   white-space: pre-wrap;

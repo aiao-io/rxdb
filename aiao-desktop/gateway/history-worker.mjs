@@ -16,6 +16,27 @@ function beforePage(rows, before) {
   return { offset: start, rows: rows.slice(start, end) };
 }
 
+function assistantId(entry) {
+  if (entry?.type !== 'assistant' || !Array.isArray(entry.message?.content)) return;
+  return typeof entry.message.id === 'string' ? entry.message.id : undefined;
+}
+
+/** 同一条 Claude 回复可按内容块写成多条 JSONL 记录；分页前还原为一条消息。 */
+function* groupMessages(messages) {
+  for (let i = 0; i < messages.length; i++) {
+    const entry = messages[i];
+    const id = assistantId(entry);
+    if (!id || assistantId(messages[i + 1]) !== id) {
+      yield entry;
+      continue;
+    }
+    const start = i;
+    while (assistantId(messages[i + 1]) === id) i++;
+    const content = messages.slice(start, i + 1).flatMap(row => row.message.content);
+    yield { ...entry, message: { ...entry.message, content } };
+  }
+}
+
 function publicRow({ type, message }, calls, placed) {
   const content = message?.content;
   const row = { role: type, text: typeof content === 'string' ? content : '' };
@@ -75,7 +96,7 @@ function replay(messages, interrupted, receipts) {
     const tail = turn.text.startsWith(delivered) ? turn.text.slice(delivered.length) : turn.text;
     rows.push(replayOutcome(turn, tail, turn.thinking?.slice(thinkingCount), missingTools));
   }
-  for (const message of messages) {
+  for (const message of groupMessages(messages)) {
     const userPrompt =
       message.type === 'user' && !message.message?.content?.some?.(block => block.type === 'tool_result');
     if (userPrompt) {
@@ -173,15 +194,15 @@ if (request.kind === 'has_transcript') {
     throw new Error('Invalid history cursor');
   const turns = interruptedTurns(dir, request.id, request.activeId);
   const receipts = completedReceipts(dir, request.id);
-  if (before !== undefined || turns.length || receipts.size) {
-    const messages = await getSessionMessages(request.id, { dir });
-    const rows = replay(messages, turns, receipts);
-    parentPort.postMessage(
-      before === undefined ?
-        rows.slice(offset, offset + pageSize)
-      : { ...beforePage(rows, before), canResume: messages.length > 0 }
-    );
-  } else {
-    parentPort.postMessage((await getSessionMessages(request.id, options)).map(message => publicRow(message)));
-  }
+  /* 分组（groupMessages）必须先于分页完成，否则一条多 JSONL 的回复会被跨页拆开；SDK 的
+     getSessionMessages 在读取层没有源端分页（offset/limit 不减少文件读取），全量读取不可免，
+     每页都要重放全量消息，长会话下每页成本 O(会话)。如后续成为瓶颈，可在 worker 内按
+     (sessionId, 文件指纹) 缓存重放结果，回合追加后再失效。 */
+  const messages = await getSessionMessages(request.id, { dir });
+  const rows = replay(messages, turns, receipts);
+  parentPort.postMessage(
+    before === undefined ?
+      rows.slice(offset, offset + pageSize)
+    : { ...beforePage(rows, before), canResume: messages.length > 0 }
+  );
 }

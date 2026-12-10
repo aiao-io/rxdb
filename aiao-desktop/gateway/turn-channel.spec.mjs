@@ -46,13 +46,15 @@ test('真实 SDK 的运行环境、上下文快照与工具前后的对话可按
       'I will ask which theme.',
       'The theme is dark.'
     ]);
-    const toolRow = rows.findIndex(row => row.tools?.length);
-    assert.equal(rows[toolRow - 1].text, 'I will ask which theme.');
+    const [beforeTool, afterTool] = rows.filter(row => row.role === 'assistant');
+    assert.equal(beforeTool.text, 'I will ask which theme.');
     assert.deepEqual(
-      rows[toolRow].tools.map(({ name, status }) => [name, status]),
+      beforeTool.tools.map(({ name, status }) => [name, status]),
       [['AskUserQuestion', 'toolDone']]
     );
-    assert.ok(rows.findIndex(row => row.thinking?.length) > toolRow);
+    assert.deepEqual(beforeTool.order, [{ kind: 'tool', id: beforeTool.tools[0].id, at: beforeTool.text.length }]);
+    assert.deepEqual(afterTool.thinking, ['Comparing the options.']);
+    assert.deepEqual(afterTool.order, [{ kind: 'thinking', index: 0, at: 0 }]);
     assert.deepEqual(rows.at(-1).context, complete.context);
     assert.deepEqual(rows.at(-1).environment, environment);
   } finally {

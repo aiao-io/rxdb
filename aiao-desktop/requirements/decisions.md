@@ -207,6 +207,8 @@ Applications、Launchpad、Spotlight、Dock 和菜单栏都从同一个清单投
 
 本决策只调整浏览器范围。物理键盘、VoiceOver、历史基线流程、正式发布与数据升级保护继续按各自故事验收；故事的硬依赖关闭规则不变。
 
+**2026-12-09 增补**：安装版另有引擎矩阵——Tauri 安装版在 macOS 用系统 WKWebView（WebKit）、Windows 用 WebView2（Chromium），不适用「只验收桌面 Chrome」；按 [ADESK-US-010](stories/platform/ADESK-US-010-tauri-install-and-launch.md) AC#8 在两端实机跑全套自检（Playwright WebKit 结果不能代替），最低系统版本与 WebView2 运行时要求随实现计划冻结。
+
 ## D-20：接受两项回溯基线例外并批准本次正式发布
 
 **状态：已接受并应用（2026-11-14）**。在明确询问“是否接受清单中的两项回溯基线例外，并批准执行已通过演练的正式发布”，并说明数据库升级后不能回滚到缺少保护的旧生产版本后，用户回复“继续”。本决定据该上下文记录授权，原始问题、回复与范围见[授权记录](evidence/2026-11-14/closeout-approval.json)。
@@ -266,7 +268,7 @@ Worker 在桌面稳定后注册，最长等待 30 秒。普通标签页只预缓
 
 2026-11-17，按自动完成授权实施 [US-208](stories/application/ADESK-US-208-aiao-code-file-copy.md)，对应应用侧 US-412。本地实现与自动验收完成，证据已归档，未发布。
 
-- 两个应用仍使用各自的存储。复用 Orbit 现有文件面板，每次选择单个文件或 ZIP 副本，单次 512 KiB；Aiao Code 清单增加 `filesystem:read` 和 `filesystem:write`，不扩大 sandbox 或通用协议。工作台普通保存不会修改桌面文件。
+- 两个应用仍使用各自的存储。复用 Orbit 现有文件面板，每次选择单个文件或 ZIP 副本，单次 512 KiB；Aiao Code 清单增加 `filesystem:read` 和 `filesystem:write`，不扩大 sandbox 或通用协议。工作台普通保存不会修改桌面文件（前向说明：ADESK-US-211 之后，嵌入桌面的工作区绑定会话保存会写回桌面侧仓库工作树，见 [ADESK-US-211](stories/application/ADESK-US-211-git-terminal-workspace.md)；overlay 注入边界另见 [D-30](#d-30远程编码客户端的目标形态)）。
 - 导入单文件拒绝重名及路径冲突，保留其他未保存草稿；导出每次不携带写回凭证，必须再次选择桌面目标。项目归档先校验 ZIP/路径/Git 元数据和受控模板，再建立新 ID，保留源码、二进制、暂存区和 Git 历史。
 - 嵌入的本机文件夹导入使用文件输入，沿用 2000 文件、24 MiB 总量和 `.git`/`node_modules` 过滤规则；取消、关闭、读失败不会登记部分项目，不授予持续目录访问。
 - 当轮嵌入登录对话框明确 OAuth 弹窗不可用并保留 PAT 路径；该限制已由 [ADESK-US-203 #7](stories/application/ADESK-US-203-aiao-code.md#验收标准) 的专用桌面回跳替代，iframe sandbox 保持不变。真实账号授权及跨站点登录共享不由自动夹具证明。
@@ -274,7 +276,7 @@ Worker 在桌面稳定后注册，最长等待 30 秒。普通标签页只预缓
 
 ## D-26：浏览器关闭后只恢复最近活跃工作区
 
-2026-11-20，新增 [ADESK-US-128 浏览器关闭后恢复工作区](stories/desktop/ADESK-US-128-browser-session-restore.md)，当前已立项，待实现。
+2026-11-20，新增 [ADESK-US-128 浏览器关闭后恢复工作区](stories/desktop/ADESK-US-128-browser-session-restore.md)，2026-11-21 已按 AC 关闭：桌面 Chrome 持久上下文验收通过（最近活跃标签页、恢复权竞争、持久快照、显式关闭、损坏快照与单窗口失败恢复），见[验收台账](verification-report.md)。
 
 - 现有 `windows:layout:<tabId>` 继续负责单个标签页的刷新与浏览器保留标签页恢复。新增 `windows:resume` 作为最近一次可恢复工作区的独立快照，不改变新标签页从空桌面开始的约定。
 - 当前有活跃 Aiao Desktop 标签页时，新标签页不领取最近工作区。浏览器重新打开且没有可用标签页布局时，只有一个新标签页能取得恢复权，避免同一组窗口复制到多个标签页。
@@ -333,7 +335,7 @@ Aiao Desktop 的首个原生安装版使用 Tauri 2 作为桌面宿主，首版�
 
 ## D-32：cladue 设置弹窗与退出
 
-状态：已接受，尚未实现（[ADESK-US-217](stories/application/ADESK-US-217-cladue-settings-and-quit.md)）。2026-12-08 用户拍板（三项全部采用推荐项，后改为弹出框并追加纯白背景）：
+状态：已接受，已随 [ADESK-US-217](stories/application/ADESK-US-217-cladue-settings-and-quit.md) 交付并验收（2026-12-09，AC 全部关闭）。2026-12-08 用户拍板（三项全部采用推荐项，后改为弹出框并追加纯白背景）：
 
 - 设置形态：cladue 侧栏左下角原「断开连接」图标换成设置齿轮，点击弹出**应用内模态弹窗**（遮罩 + 居中白色面板 + 右上角关闭按钮），样式对齐官方 Claude 桌面；Esc 关闭，关闭后焦点回到齿轮。
 - 弹窗内容：「工作区」分区配置本地项目（本机网关：状态、端口、配对连接与断开）与远程项目（内嵌 `RemoteTargetPane`，与系统设置 remote-targets 分区读写同一份 `remote.targets.v1` 登记）；「退出」分区提供退出应用 = 断开网关连接并关闭窗口，会话元数据保留在本机库。
@@ -343,7 +345,7 @@ Aiao Desktop 的首个原生安装版使用 Tauri 2 作为桌面宿主，首版�
 
 ## D-33：cladue 记住本机配对码
 
-状态：已实现，验收进行中（[ADESK-US-218](stories/application/ADESK-US-218-cladue-remember-pairing.md)）。2026-12-08 用户拍板（四项全部采用推荐项）：
+状态：已实现并验收（[ADESK-US-218](stories/application/ADESK-US-218-cladue-remember-pairing.md)，2026-12-09 全部 AC 关闭；备份归档与变更日志双重排除的浏览器验收已补齐）。2026-12-08 用户拍板（四项全部采用推荐项）：
 
 - 记住对象：只记住配对码，不持久化会话凭据。每次打开 cladue 用记住的码换新的限时会话凭据，[D-31](#d-31远程网关的授权边界) 的「会话凭据独立且限时、可立即撤销」不变。
 - 记住范围：只记回环网关（直接输入本机端口或通过「远程目标」登记）。已登记的网关只在原登记 ID、来源和编码授权仍匹配时恢复；异机目标每次仍要输码。

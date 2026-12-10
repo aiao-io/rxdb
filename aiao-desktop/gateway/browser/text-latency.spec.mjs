@@ -74,6 +74,8 @@ test('本机 SDK 收到连续 30 个增量到对应 DOM 更新的 P95 在 200ms 
   await expect(details).toHaveCount(0);
   await view.press('Control+o');
   await expect(details.locator('summary')).toHaveText('Thinking summary');
+  await expect(details.locator('pre')).toBeHidden();
+  await details.locator('summary').press('Enter');
   await expect(details.locator('pre')).toBeVisible();
   await expect(details.locator('pre')).toHaveText('Comparing the options.');
   await details.locator('summary').press('Space');
@@ -114,12 +116,19 @@ test('本机 SDK 收到连续 30 个增量到对应 DOM 更新的 P95 在 200ms 
   await expect(saved).toHaveCount(0);
   await view.click();
   await page.getByRole('option', { name: 'Thinking', exact: true }).click();
+  await expect(saved.locator('summary')).toBeVisible();
+  await expect(saved.locator('pre')).toBeHidden();
+  await saved.locator('summary').press('Enter');
   await expect(saved.locator('pre')).toBeVisible();
   await expect(saved.locator('pre')).toHaveText('Comparing the options.');
   for (const name of ['Verbose', 'Normal']) {
     await view.press('Control+o');
     await view.click();
     await expect(page.getByRole('option', { name, exact: true, selected: true })).toBeVisible();
+    if (name === 'Verbose') {
+      await expect(saved.locator('pre')).toBeVisible();
+      await expect(saved.locator('pre')).toHaveText('Comparing the options.');
+    }
     await page.keyboard.press('Escape');
   }
   await expect(saved).toHaveCount(0);

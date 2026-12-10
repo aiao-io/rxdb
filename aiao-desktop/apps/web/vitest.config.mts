@@ -37,6 +37,7 @@ export default defineConfig({
         'src/app/apps/finder/finder-sidebar-order.ts',
         'src/app/apps/music/local-music-playback.ts',
         'src/app/apps/freeform/freeform-save.ts',
+        'src/app/apps/coding/coding-markdown.ts',
         'src/app/apps/coding/coding-session.ts',
         'src/app/apps/local-chat/local-chat-models.ts',
         'src/app/apps/local-chat/local-chat-session.ts',

@@ -114,7 +114,8 @@ export async function* runTextTurn({
   promptId,
   worktree,
   model,
-  effort
+  effort,
+  thinkingWindowMs = THINKING_WINDOW_MS
 }) {
   if (controller.signal.aborted) {
     yield { kind: 'cancelled' };
@@ -162,6 +163,7 @@ export async function* runTextTurn({
     const emit = event => queue.push(event);
     let thinkingText = '';
     let thinkingStart = false;
+    let thinkingSince = 0;
     let thinkingTimer;
     let thinkingWake;
     const flushThinking = () => {
@@ -169,6 +171,7 @@ export async function* runTextTurn({
       thinkingTimer = undefined;
       thinkingWake?.resolve(undefined);
       thinkingWake = undefined;
+      thinkingSince = 0;
       if (!thinkingText) return;
       emit({ kind: 'thinking', text: thinkingText, start: thinkingStart });
       thinkingText = '';
@@ -176,7 +179,7 @@ export async function* runTextTurn({
     };
     const armThinkingTimer = () => {
       thinkingWake = Promise.withResolvers();
-      thinkingTimer = setTimeout(flushThinking, THINKING_WINDOW_MS);
+      thinkingTimer = setTimeout(flushThinking, thinkingWindowMs);
       thinkingTimer.unref?.();
     };
     let deliveredText = '';
@@ -242,6 +245,7 @@ export async function* runTextTurn({
           thinkingText = event.content_block.thinking;
           thinkingStart = true;
           armThinkingTimer();
+          thinkingSince = Date.now();
         }
         continue;
       }
@@ -258,7 +262,13 @@ export async function* runTextTurn({
       ) {
         if (!thinkingText) {
           thinkingStart = firstThinkingDelta;
+          thinkingSince = Date.now();
           armThinkingTimer();
+        } else if (Date.now() - thinkingSince >= thinkingWindowMs) {
+          /* 合并窗口按增量间隔计：定时器被事件循环延迟时，间隔已超窗的增量也不得并入上一个块。 */
+          flushThinking();
+          armThinkingTimer();
+          thinkingSince = Date.now();
         }
         thinkingText += event.delta.thinking;
         firstThinkingDelta = false;
