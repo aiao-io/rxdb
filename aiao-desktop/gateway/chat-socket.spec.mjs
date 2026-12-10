@@ -413,7 +413,8 @@ test('客户端停顿导致出站缓冲超限时以 1013 关闭，会话凭据�
     res.on('close', () => cutAtModel.resolve());
     const send = startReply(body, res);
     send({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } });
-    for (let i = 0; i < 8192; i++)
+    // 1 MiB 已远超网关 128 KiB 的出站上限；CI 满载时灌 8 MiB 会把前置阶段拖过 15s 窗口。
+    for (let i = 0; i < 1024; i++)
       send({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'x'.repeat(1024) } });
     send({ type: 'content_block_stop', index: 0 });
     send({
