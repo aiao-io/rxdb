@@ -2097,6 +2097,12 @@ importers:
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
+      '@ui-sdk/core':
+        specifier: 0.1.0-beta.25
+        version: 0.1.0-beta.25
+      '@ui-sdk/web':
+        specifier: 0.1.0-beta.25
+        version: 0.1.0-beta.25(@ui-sdk/core@0.1.0-beta.25)
       '@visactor/vtable':
         specifier: ~1.26.9
         version: 1.26.9
@@ -10863,6 +10869,11 @@ packages:
         optional: true
       nuxt:
         optional: true
+
+  '@ui-sdk/web@0.1.0-beta.25':
+    resolution: {integrity: sha512-Nb2uax3QkYkQjvpL48hMmSv/7BV1HYeYFnUcvjSwuKAnvm2ZVbkp+Qsfu7y03f127N+vg/RD5HjufzkUJDLSDw==}
+    peerDependencies:
+      '@ui-sdk/core': ^0.1.0-beta.25
 
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
@@ -30217,6 +30228,10 @@ snapshots:
     dependencies:
       '@ui-sdk/core': 0.1.0-beta.25
       vue: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
+
+  '@ui-sdk/web@0.1.0-beta.25(@ui-sdk/core@0.1.0-beta.25)':
+    dependencies:
+      '@ui-sdk/core': 0.1.0-beta.25
 
   '@ungap/structured-clone@1.4.0': {}
 

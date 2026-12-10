@@ -1,9 +1,11 @@
 import type { FieldFormat, FieldOptions } from '@aiao/rxdb';
 import type { ColumnDefine, StylePropertyFunctionArg } from '@visactor/vtable/es/ts-types/index.js';
+import { dateFieldDisplay } from '../../entity-date.utils.js';
 import type { RelatedEntityItem } from '../../entity-form/interfaces.js';
 import { formatEntityFieldValue, parseEntityFieldValue } from '../../entity-value.utils.js';
 import { modelText, type ModelI18n } from '../../i18n.js';
 import { ColorEditor } from '../editors/color-editor.js';
+import { DateEditor } from '../editors/date-editor.js';
 import { EnumEditor, type EnumItem } from '../editors/enum-editor.js';
 import { KeyValueEditor } from '../editors/key-value-editor.js';
 import { MultiSelectEditor } from '../editors/multiselect-editor.js';
@@ -332,7 +334,17 @@ export function buildPropertyColumn(config: PropertyColumnConfig): ColumnDefine 
       col['fieldFormat'] = (r: Record<string, unknown>) =>
         format ? formatEntityFieldValue('date', r[field], format) : formatDateValue(r[field], i18n);
       applyDefaultSizes(col, type, config.width);
-      if (!columnReadonly) col['editor'] = makeEditorForReadonly('date-editor');
+      if (!columnReadonly) {
+        // 纯日期 / 纯时间列各用一个对应显示方式的编辑器；日期时间列用全局注册的 date-editor
+        const display = dateFieldDisplay({ format });
+        if (display === 'datetime') {
+          col['editor'] = makeEditorForReadonly('date-editor');
+        } else {
+          const dateInst = new DateEditor(display);
+          col['editor'] = ((args: StylePropertyFunctionArg) =>
+            isReadonly(getCellRecord(args)) ? undefined : dateInst) as ColumnDefine['editor'];
+        }
+      }
       break;
 
     case 'stringArray': {

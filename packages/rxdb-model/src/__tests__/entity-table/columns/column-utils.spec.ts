@@ -16,6 +16,7 @@ import {
   switchDisabledForReadonly
 } from '../../../entity-table/columns/column-utils.js';
 import { isColumnWritable } from '../../../entity-table/columns/column-writable.js';
+import { DateEditor } from '../../../entity-table/editors/date-editor.js';
 import { EnumEditor } from '../../../entity-table/editors/enum-editor.js';
 import { RelationEditor } from '../../../entity-table/editors/relation-editor.js';
 
@@ -560,6 +561,20 @@ describe('buildPropertyColumn editor names', () => {
   it('date uses date-editor', () => {
     const col = buildPropertyColumn({ field: 'ts', type: 'date' }) as Record<string, unknown>;
     expect(getEditorName(col)).toBe('date-editor');
+  });
+
+  it('dateTime display=date / time uses a per-column DateEditor of that display', () => {
+    for (const display of ['date', 'time'] as const) {
+      const col = buildPropertyColumn({
+        field: 'ts',
+        type: 'date',
+        format: { kind: 'dateTime', display }
+      }) as Record<string, unknown>;
+      const editor = getEditorName(col);
+      expect(editor).toBeInstanceOf(DateEditor);
+      expect((editor as DateEditor).display).toBe(display);
+      expect(getEditorName(col, { _readonly: true })).toBeUndefined();
+    }
   });
 
   it('stringArray uses tags-editor', () => {
