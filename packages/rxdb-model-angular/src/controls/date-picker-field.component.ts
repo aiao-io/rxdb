@@ -26,7 +26,7 @@ import { useModelI18n } from '../i18n';
 
 const DAY_CLASS = [
   'rounded-field size-8 cursor-pointer text-center text-sm',
-  'hover:bg-base-200 data-[today]:font-bold data-[outside]:opacity-40',
+  'hover:bg-base-200 data-[today]:font-bold data-[outside]:text-base-content/60',
   'data-[selected]:bg-primary data-[selected]:text-primary-content',
   'data-[range-middle]:bg-primary/20 data-[range-middle]:text-base-content data-[preview]:bg-primary/10',
   'data-[disabled]:cursor-default data-[disabled]:opacity-30 data-[unavailable]:line-through'

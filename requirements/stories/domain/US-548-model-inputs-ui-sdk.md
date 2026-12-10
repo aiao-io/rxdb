@@ -1,7 +1,7 @@
 ---
 id: US-548
 title: 实体表单、查询构造器与表格编辑器的输入控件换成 ui-sdk：日期、时间、数字、颜色
-status: In Progress
+status: Done
 priority: Medium
 epic: epic-010-model-driven-admin-framework
 created: 2026-12-10
@@ -72,7 +72,7 @@ tags: [domain, admin-framework, rxdb-model, ui-sdk, date-picker, tri-framework]
 | D    | `ValueInput` 日期、区间、数字、Select                    | 筛选条件用日历与区间日历               | A    | ✅   |
 | E    | `EntityForm` 数字 / 颜色，剩余原生按钮                   | 数字步进与上下限、取色面板             | A    | ✅   |
 | F    | 表格单元格编辑器                                         | 表格里改日期、数字、颜色与表单一致     | B    | ✅   |
-| G    | 三端对称、e2e、a11y                                      | 三端同一套断言，读屏与键盘可用         | C～F | ⬜   |
+| G    | 三端对称、e2e、a11y                                      | 三端同一套断言，读屏与键盘可用         | C～F | ✅   |
 
 ## 验收标准
 
@@ -90,8 +90,8 @@ tags: [domain, admin-framework, rxdb-model, ui-sdk, date-picker, tri-framework]
 | 10  | 三端 `EntityForm` 颜色字段；列表视图设置                                               | 用取色面板选色；拖拽排序手柄                                                       | 输出 `#rrggbb`；不再有原生 `<input type=color>` 与未包装的 `<button>`                                                                      | ✅   |
 | 11  | 实体表格的日期列（date / time / datetime）                                             | 编辑单元格：在日历里选日期、Enter 确认、Esc 取消、点外部                           | 弹出 ui-sdk 日期控件；在日历弹层里点击不算「点外部」；Enter 写入符合日期值约定的值；Esc 恢复原值；焦点回到表格                             | ✅   |
 | 12  | 实体表格的数字列、颜色列、键值列的日期项                                               | 编辑                                                                               | 改用 ui-sdk 控件，确认、取消与焦点行为与原编辑器一致                                                                                       | ✅   |
-| 13  | Angular / React / Vue                                                                  | 跑同名同断言的组件用例；运行三端对称检查                                           | 三端结构、testid 与输出一致；日期转换只在 `packages/rxdb-model` 一份                                                                       | ⬜   |
-| 14  | 三端演示应用                                                                           | e2e：用日历选日期保存后读回；axe 扫表单与打开的日历                                | 读回的日期一致；axe 零违规                                                                                                                 | ⬜   |
+| 13  | Angular / React / Vue                                                                  | 跑同名同断言的组件用例；运行三端对称检查                                           | 三端结构、testid 与输出一致；日期转换只在 `packages/rxdb-model` 一份                                                                       | ✅   |
+| 14  | 三端演示应用                                                                           | e2e：用日历选日期保存后读回；axe 扫表单与打开的日历                                | 读回的日期一致；axe 零违规                                                                                                                 | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -111,6 +111,9 @@ tags: [domain, admin-framework, rxdb-model, ui-sdk, date-picker, tri-framework]
 
 - AC#12：[`color-editor.spec.ts`](../../../packages/rxdb-model/src/__tests__/entity-table/editors/color-editor.spec.ts)、[`number-editor.spec.ts`](../../../packages/rxdb-model/src/__tests__/entity-table/editors/number-editor.spec.ts)（小数 / 整数走 ui-sdk，bigint 原有用例原样保留）、`key-value-editor.spec.ts` 的日期项用例。演示应用 `dev-rxdb-react` 的 `TypeDemo` 表格里：颜色列在取色面板选色后 Enter 提交为 `#ab3737`；数字列输入 12.75 按 Enter 保留 12.75。
 
+- AC#13：三端对称检查（`tri-framework-check`，按 `requirements/api-baseline/rxdb-model-{angular,react,vue}.json` 比对）——本故事只在核心包新增日期 / 数字工具函数，三端经 headless 入口透传同一组；新增的内部控件 `DatePickerField` / `NumberField` / `ColorField` / `FormDateField` 三端齐全，三端组件用例断言相同。命名上 Angular `XComponent` + `injectX`、React / Vue `X` + `useX` 属既定约定；`*Props` 只有 React 导出等差异在本故事之前就有，不在本范围。
+- AC#14：三端同内容副本 `apps/dev-rxdb-{angular,react,vue}-e2e/src/entity-form-ui-sdk-controls.a11y.spec.ts`（登记在 `scripts/audit/e2e-spec-copies.mjs`）：`TypeDemo` 新建记录，日历打开时对日期、时间、数字、颜色字段与日历跑 axe 零违规，日历选日期、分段输入时间、数字输入 9.99，保存后重新打开读回一致。首轮 Angular 端 axe 报本月外日期对比度 2.84（`opacity-40`），三端与表格编辑器样式表改为 60% 前景色后三端通过。复验：`pnpm nx e2e dev-rxdb-{angular,react,vue}-e2e -- --grep US-548`。
+
 ## 技术笔记
 
 - ui-sdk（vercel-labs/ui，Apache-2.0）是无样式的行为库，文档随包发布在 `node_modules/@ui-sdk/<framework>/docs/`。Angular 用 signal input / output（`[value]`、`(valueChange)`，没有 ControlValueAccessor，本仓库表单不走 `@angular/forms`，不受影响）；Vue 支持 `v-model`；React 用 `value` / `onValueChange`。
@@ -121,7 +124,7 @@ tags: [domain, admin-framework, rxdb-model, ui-sdk, date-picker, tri-framework]
 - ui-sdk NumberInput 提交时总把值吸附到步长格上（缺省 1），没有 `step="any"`：小数字段输入 4.5 会被存成 5。三端共用内部控件 `NumberField`，字段没有显式步长时在提交那一次按 `isNumberStepSnap` 撤销吸附（相差不到一个步长才算吸附，超出上下限的钳制照常生效），以控件内记住的最近输入值为准，不依赖父组件回传。上下键与步进按钮仍走到下一个整格（9.99 按上键到 10）。
 - 日期输入在三端共用内部控件 `DatePickerField`（单选与区间），表单的 `FormDateField` 与查询构造器都用它。
 - 颜色字段用三端共用的内部控件 `ColorField`：拖动时只更新本地显示，交互结束才提交，避免拖动中连续写表单；色相滑条用固定的彩虹渐变（ui-sdk 的 `--color-slider-background` 随当前亮度变化，黑色时整条全黑）。
-- Admin 全栈 e2e `rxdb-admin-template/packages/collaboration/e2e/app/workbench.spec.ts` 新建维护记录那一步原来往 `input[type="date"]` 填值，阶段 C 之后改为往日期选择器的输入框填值再按 Enter；这条 e2e 依赖本机 Supabase 栈，改动后尚未重跑，归在 AC#14 一并验收。
+- Admin 全栈 e2e 跟着改了两处：`app/workbench.spec.ts` 新建维护记录时改为往日期选择器的输入框填值再按 Enter；`support/editor.ts` 的 `fillField` / `editRecord` / `recordValue` 改用排除 hidden input 的 `fieldInput`（ui-sdk 数字控件另带提交表单用的 hidden input，原来的 `locator('input')` 会匹配两个）。在一次性 Supabase 栈上三端复跑：「维护记录：日期选择器与必填关联校验」三端通过；`collaboration.spec.ts` 里「购入价」的新建、读回、改值三步三端通过，该用例后面「推送跳到『我的修改』页」一步三端失败——那是同日另一处对外壳推送流程的在建改动，不涉及本故事的控件。
 - 表格编辑器在核心包里直接写 DOM，用 `@ui-sdk/web` 的自定义元素（核心包新增依赖，构建时与 `@ui-sdk/core` 一起外置）。弹层默认会移到 `document.body`，编辑器给日期选择器设 `container` 指向自己的浮层，弹层渲染在浮层里，「点外部即提交」与 `isEditorElement` 都把日历算作内部。确认前先让浮层里的焦点离开，ui-sdk 按键入的文字提交，再读值（浏览器里鼠标按下先于失焦）。
 - 核心包的编辑器不经过 Tailwind：`ui-editor-styles.ts` 向页面注入一份只对 `[data-rxdb-ui-editor]` 生效的样式表，颜色取 daisyUI 的 CSS 变量。
 - happy-dom 没有 ElementInternals，`@ui-sdk/web` 的可参与表单的元素构造时要用；核心包测试 setup 补了 ui-sdk 用到的成员。

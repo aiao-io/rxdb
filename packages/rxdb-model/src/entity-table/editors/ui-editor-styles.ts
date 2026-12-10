@@ -40,11 +40,12 @@ ${SCOPE} [data-slot=calendar-grid] [role=row] { display: grid; grid-template-col
 ${SCOPE} [data-slot=calendar-weekday], ${SCOPE} [data-slot=calendar-day] {
   display: flex; align-items: center; justify-content: center; height: 2rem; font-size: 12px; border-radius: 6px;
 }
-${SCOPE} [data-slot=calendar-weekday] { opacity: .6; font-weight: normal; }
+${SCOPE} [data-slot=calendar-weekday] { color: color-mix(in srgb, var(--color-base-content) 60%, transparent); font-weight: normal; }
 ${SCOPE} [data-slot=calendar-day] { cursor: pointer; }
 ${SCOPE} [data-slot=calendar-day]:hover { background: var(--color-base-200); }
 ${SCOPE} [data-slot=calendar-day][data-today] { font-weight: 700; }
-${SCOPE} [data-slot=calendar-day][data-outside] { opacity: .4; }
+/* 本月外的日期仍可点：用 60% 前景色而不是降不透明度，保证 4.5:1 对比度 */
+${SCOPE} [data-slot=calendar-day][data-outside] { color: color-mix(in srgb, var(--color-base-content) 60%, transparent); }
 ${SCOPE} [data-slot=calendar-day][data-selected] { background: var(--color-primary); color: var(--color-primary-content); }
 ${SCOPE} [data-slot=calendar-day][data-disabled] { opacity: .3; cursor: default; }
 ${SCOPE} [data-slot=time-input] { display: inline-flex; align-items: center; flex-shrink: 0; }

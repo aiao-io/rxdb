@@ -39,6 +39,11 @@ export async function entityTab(page: Page, label: string) {
 /** 模型驱动对话框里的一个字段（按字段的显示名定位分组，写中文原文、按项目语言取文案；必填字段的分组名带「 *」）。 */
 export const field = (page: Page, label: string) =>
   page.getByRole('group', { name: new RegExp(`^${t(label).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\*)?$`) });
+/**
+ * 字段里可见的输入框。ui-sdk 的数字、日期等控件另带提交表单用的 hidden input（US-548），排除它，严格模式仍只匹配一个。
+ */
+export const fieldInput = (page: Page, label: string) => field(page, label).locator('input:not([type="hidden"])');
+
 /** 对话框里的关联下拉：选项由活查询异步填充，先等选项出现再按文本选择。 */
 export async function chooseRelation(page: Page, label: string, option: string) {
   const select = field(page, label).getByRole('combobox');
@@ -63,7 +68,7 @@ export async function settleAnimations(page: Page) {
  * 填完直接点保存时最后一个字段可能还没提交。真实用户点保存之前同样会离开输入框。
  */
 export async function fillField(page: Page, label: string, value: string) {
-  const input = field(page, label).locator('input');
+  const input = fieldInput(page, label);
   await fillSettled(input, value);
   await input.blur();
 }
@@ -210,7 +215,7 @@ export async function editRecord(
 ) {
   await openRecord(page, entity, find);
   for (const [label, [from, to]] of Object.entries(changes)) {
-    await expect(field(page, label).locator('input')).toHaveValue(from);
+    await expect(fieldInput(page, label)).toHaveValue(from);
     await fillField(page, label, to);
   }
   await page.getByRole('button', { name: t('保存'), exact: true }).click();
@@ -222,7 +227,7 @@ export async function recordValue(page: Page, entity: string, find: [string, unk
   const view = await actionIcon(page, 'view-action', await rowOf(page, entity, ...find));
   await page.mouse.click(view.x, view.y);
   await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toBeVisible();
-  const input = field(page, label).locator('input');
+  const input = fieldInput(page, label);
   await expect(input).not.toHaveValue('');
   const value = await input.inputValue();
   // 只点详情对话框里的「关闭」：顶栏的结果提示也有一个
