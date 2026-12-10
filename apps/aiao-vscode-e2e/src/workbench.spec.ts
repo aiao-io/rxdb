@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type CDPSession, type Locator } from '@playwright/test';
 import {
   browserWorkbenchTemplates,
   runEditorSwitchCase,
@@ -7,6 +7,21 @@ import {
   runRecoveryCase,
   runWorkbenchCase
 } from './workbench-suite.mjs';
+
+/**
+ * 发一段原始 touch 拖拽。`Input.synthesizeScrollGesture` 的 touch 源在 Linux Chromium 上
+ * 不产生任何滚动（平台差异），而 touchStart/Move/End 走正常输入管线，两端行为一致。
+ */
+async function touchDrag(cdp: CDPSession, from: { x: number; y: number }, distance: number): Promise<void> {
+  const steps = Math.max(4, Math.min(12, Math.ceil(distance / 40)));
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+  for (let i = 1; i <= steps; i++)
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: from.x, y: from.y - (distance * i) / steps }]
+    });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
 
 test.describe('移动端工作台', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -78,15 +93,10 @@ test.describe('移动端工作台', () => {
       return { x: left + width / 2, y: bottom - 40 };
     });
     const cdp = await context.newCDPSession(page);
-    // 行高随环境字体变化，固定距离不总能滚到底：边滚边量，直到剩余 ≤ 1。
+    // 边拖边量，直到滚到底（行高随环境字体变化，固定距离不总能一步到位）。
     await expect
       .poll(async () => {
-        await cdp.send('Input.synthesizeScrollGesture', {
-          ...start,
-          yDistance: -400,
-          repeatCount: 2,
-          gestureSourceType: 'touch'
-        });
+        await touchDrag(cdp, start, 800);
         return results.evaluate(node => node.scrollHeight - node.clientHeight - node.scrollTop);
       })
       .toBeLessThanOrEqual(1);
@@ -109,15 +119,12 @@ test.describe('移动端工作台', () => {
       return { x: left + width / 2, y: bottom - 24 };
     });
     const cdp = await context.newCDPSession(page);
-    // 说明离视口的距离随字体与面板内容变化：边滚边量，直到整段进入视口。
+    // 按当前剩余距离拖，直到整段说明进入视口；小步慢拖动量小，不会越过目标。
     await expect
       .poll(async () => {
-        await cdp.send('Input.synthesizeScrollGesture', {
-          ...start,
-          yDistance: -150,
-          repeatCount: 1,
-          gestureSourceType: 'touch'
-        });
+        const box = await description.boundingBox();
+        const delta = box ? box.y + box.height - 360 + 12 : 0;
+        if (delta > 0) await touchDrag(cdp, start, delta);
         return description.evaluate(node => {
           const { top, bottom } = node.getBoundingClientRect();
           return top >= 0 && bottom <= window.innerHeight;
