@@ -4,8 +4,6 @@
  * @remarks
  * 顶栏只有一个同步按钮。优先拉取，其次推送，空闲时「检查更新」读取远端状态（照 GitHub Desktop 的 Fetch origin，D-32）。状态与上次检查时间在底部状态栏。
  * 不可用的按钮经 `aria-describedby` 读出原因。每轮结束更新 `data-sync-round`，成功的检查与推送只更新状态，拉到新版本时显示摘要。
- * 推送态的按钮不在这里推送、也不弹确认条（2026-12-10 用户拍板）：清单、说明与推送按钮都在「我的修改」页，点它把用户带到那一页、焦点落在
- * 推送说明框（`push-box-request.ts`）；联网提示里的「推送」同此。真正的推送在那一页，由页底的按钮执行。
  * 当前分支分叉时（原因码 `diverged`，ADMIN-US-232），按钮旁给出前往「我的修改」页需要处理的入口 `sync-attention-link`；结果不确定的
  * 请求随 D-29 不停用按钮，也不给这个入口。
  * 恢复联网之后的联网提示 `sync-reconnect`（ADMIN-US-252）与结果提示在同一区域、排在它之后：不是一轮，不带轮次。
@@ -17,7 +15,6 @@ import { timeElement, versionTitle } from './format.js';
 import type { IconName } from './icons.js';
 import { updatesPath } from './pull-summary.js';
 import { quotaContactNode } from './quota-refusal.js';
-import { openPushBox } from './push-box-request.js';
 import { recordListSearch } from './record-filter.js';
 import { workbenchPath } from './space-directory.js';
 import type { SyncDisabledReason } from './sync-reasons.js';
@@ -47,8 +44,8 @@ export interface SyncGroupOptions {
   readonly subscribeLanguage?: (listener: () => void) => () => void;
   /** 外壳的移动端判定；不传则始终显示文字 */
   readonly mobile?: MobileSignal;
-  /** 应用的路由导航：推送态的按钮与联网提示里的「推送」经它去「我的修改」页，拉取结果的「查看本次更新」经它跳到实体页 */
-  readonly navigate: (path: string) => void;
+  /** 应用的路由导航（拉取结果的「查看本次更新」经它跳到实体页）；不给时不显示该入口 */
+  readonly navigate?: (path: string) => void;
 }
 
 /** 同步按钮在各动作下的文字与图标。 */
@@ -150,12 +147,15 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     if (keepFocus) host.querySelector<HTMLElement>(`[data-testid="${keepFocus}"]`)?.focus();
   };
 
-  /** 点同步按钮：再按原因表判一次，被拦下不调用命令；推送态去推送框，拉取与检查更新调用内核命令。 */
+  /** 点同步按钮：再按原因表判一次，被拦下不调用命令。 */
   const run = () => {
     const state = workbench.state;
     if (syncActionReason(state)) return;
-    if (state.action === 'push') openPushBox(options.navigate);
-    else void state[state.action]();
+    if (state.action === 'push') {
+      void state.push(() => host.querySelector<HTMLElement>('[data-testid="sync-action"]')?.focus());
+      return;
+    }
+    void state[state.action]();
   };
 
   /** 唯一的同步按钮：文字（紧凑形态下只有图标）、↓M 与 ↑N 徽标、进行中标记与停用原因。 */
@@ -202,12 +202,13 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   };
 
   /**
-   * 停用原因指向需要处理时（此分支已分叉，ADMIN-US-232）：前往「我的修改」页需要处理的入口。
+   * 停用原因指向需要处理时（此分支已分叉，ADMIN-US-232）：前往「我的修改」页需要处理的入口。没有导航时不给。
    */
   const attentionLink = (state: SyncWorkbenchState): HTMLElement[] => {
     const code = syncActionReason(state)?.code;
-    if (code !== 'diverged') return [];
-    const node = button('前往需要处理', () => options.navigate(workbenchPath('my-changes')), false, {
+    const navigate = options.navigate;
+    if (!navigate || code !== 'diverged') return [];
+    const node = button('前往需要处理', () => navigate(workbenchPath('my-changes')), false, {
       tone: 'ghost',
       size: 'xs',
       icon: 'triangle-alert'
@@ -285,14 +286,15 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
 
   /**
    * 更新分支的结果提示（ADMIN-US-256）：不是一轮，不带轮次；比上一轮的结果与落地提示新，显示时遮住它们，关闭时一并收起。完成时以 status、
-   * 被定向检查拦下时以 alert 读出；被拒的每一项可经导航跳到那条记录所在实体页的记录清单。保留到下一轮开始
+   * 被定向检查拦下时以 alert 读出；被拒的每一项可经导航跳到那条记录所在实体页的记录清单（不给导航时没有这个按钮）。保留到下一轮开始
    * （内核清掉）或被关闭。已推送的分支更新完成时有「更新前的历史」（ADMIN-US-256 步骤三，AC#3），经内核打开原分支的只读历史；内核不给
    * 打开动作（替身）时没有这个按钮。
    */
   const updateNotice = (state: SyncWorkbenchState): HTMLElement | undefined => {
     const result = state.branchUpdate;
     if (!result || result === dismissedUpdate) return undefined;
-    const gotoRecord = (problem: UpdateProblem) => goToRecord(problem, options.navigate);
+    const navigate = options.navigate;
+    const gotoRecord = navigate && ((problem: UpdateProblem) => goToRecord(problem, navigate));
     const priorHistory = options.workbench.priorHistory?.bind(options.workbench);
     return floatingNotice(
       result.outcome === 'done' ? 'success' : 'failure',
@@ -308,7 +310,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
 
   /**
    * 联网提示（ADMIN-US-252）：写明当前分支待推送的项数，有待拉取的版本时再写一句；动作「拉取」（有待拉取的版本时）排在「推送」之前，
-   * 推送去「我的修改」页的推送框、不替用户执行。动作按各自的停用原因保留、可聚焦并读出原因。一轮进行中不显示；关闭按工作台记下。
+   * 推送打开确认条、不替用户执行。动作按各自的停用原因保留、可聚焦并读出原因。一轮进行中不显示；关闭按工作台记下。
    */
   const reconnectNotice = (state: SyncWorkbenchState): HTMLElement | undefined => {
     const notice = workbench.reconnect;
@@ -337,7 +339,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     return node;
   };
 
-  /** 联网提示上的一个动作：停用时保留、可聚焦并读出原因，点击时再按原因判一次；推送去推送框，拉取调用内核命令。 */
+  /** 联网提示上的一个动作：停用时保留、可聚焦并读出原因，点击时再按原因判一次。 */
   const noticeAction = (
     label: string,
     testid: string,
@@ -348,9 +350,8 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
       label,
       () => {
         const current = workbench.state;
-        if (command === 'push') {
-          if (!current.pushDisabledReason) openPushBox(options.navigate);
-        } else if (!current.pullDisabledReason) void current.pull();
+        const blocked = command === 'push' ? current.pushDisabledReason : current.pullDisabledReason;
+        if (!blocked) void current[command]();
       },
       false,
       { tone: command === 'push' ? 'primary' : 'default', size: 'xs' }
@@ -443,7 +444,7 @@ function reasonText(reason: SyncDisabledReason): string {
  * 拉取结果的摘要（ADMIN-US-230）：记录增删改条数、逐个主干版本（「合并：〈标题〉」、合并人与时间），超过上限时写明其余数量，
  * 以及「查看本次更新」。
  */
-function pullDetail(pull: SyncPullDetail, navigate: (path: string) => void): HTMLElement[] {
+function pullDetail(pull: SyncPullDetail, navigate: ((path: string) => void) | undefined): HTMLElement[] {
   const counts = element(
     'p',
     tx('新增 {v0} 条、修改 {v1} 条、删除 {v2} 条记录', { v0: pull.added, v1: pull.modified, v2: pull.removed }),
@@ -465,7 +466,7 @@ function pullDetail(pull: SyncPullDetail, navigate: (path: string) => void): HTM
   }
   const parts: HTMLElement[] = [counts, list];
   if (pull.more) parts.push(element('p', tx('还有 {v0} 个版本，可在历史里查看', { v0: pull.more }), 'text-xs', true));
-  if (pull.updated.size) {
+  if (navigate && pull.updated.size) {
     // 点的时候再读地址：提示打开期间用户可能已换到别的实体页
     const go = () => {
       const path = updatesPath(document.location.pathname, pull.updated);

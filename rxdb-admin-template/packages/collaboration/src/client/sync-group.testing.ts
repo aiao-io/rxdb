@@ -34,8 +34,8 @@ export interface SyncGroupFixtureState extends SyncReasonState {
 export interface SyncGroupFixture {
   /** 改现场并通知订阅者 */
   set(next: Partial<SyncGroupFixtureState>): void;
-  /** 拉取、检查更新被调用的次数；关闭过的说明（ADMIN-US-240）。推送不是内核命令：推送态的按钮去「我的修改」页，见 {@link SyncGroupUnderTest.navigated} */
-  readonly calls: { pull: number; check: number; dismissed: string[] };
+  /** 推送、拉取、检查更新被调用的次数；关闭过的说明（ADMIN-US-240） */
+  readonly calls: { push: number; pull: number; check: number; dismissed: string[] };
 }
 
 const initial: SyncGroupFixtureState = {
@@ -69,8 +69,9 @@ const initial: SyncGroupFixtureState = {
 export function installSyncGroupFixture(): SyncGroupFixture {
   let current = initial;
   const listeners = new Set<() => void>();
-  const calls = { pull: 0, check: 0, dismissed: [] as string[] };
+  const calls = { push: 0, pull: 0, check: 0, dismissed: [] as string[] };
   const commands = {
+    push: async () => void calls.push++,
     pull: async () => void calls.pull++,
     check: async () => void calls.check++,
     dismissHint: (id: string) => void calls.dismissed.push(id)
@@ -107,7 +108,7 @@ export function installSyncGroupFixture(): SyncGroupFixture {
 
 function compose(
   state: SyncGroupFixtureState,
-  commands: Pick<SyncWorkbenchState, 'pull' | 'check' | 'dismissHint'>
+  commands: Pick<SyncWorkbenchState, 'push' | 'pull' | 'check' | 'dismissHint'>
 ): SyncWorkbenchState {
   return Object.freeze({
     space: { teamId: 'fixture-team', appId: 'fixture-app', name: 'fixture' },
@@ -143,11 +144,6 @@ export interface SyncGroupUnderTest {
   /** 被测同步组所在的容器（已渲染） */
   readonly host: HTMLElement;
   readonly fixture: SyncGroupFixture;
-  /**
-   * 被测同步组发出过的站内导航（路径，按先后）：推送态的按钮不在顶栏推送、也不弹确认条，而是去「我的修改」页（`/my-changes`）——清单、
-   * 说明与推送按钮都在那一页（ADMIN-US-229）。各端把自己的路由导航替身接在这里
-   */
-  readonly navigated: () => readonly string[];
   /** 让同步组进入（true）或离开紧凑形态：各端用各自的方式驱动外壳的移动端判定 */
   readonly setCompact: (compact: boolean) => void | Promise<void>;
   /** 等被测同步组按最新现场重绘完（框架的变更检测或微任务） */
@@ -183,7 +179,7 @@ export async function assertSyncGroupContract(subject: SyncGroupUnderTest): Prom
   expectTrue(q('sync-pushable-count')?.textContent === '3', '标识与属性：sync-pushable-count 不是 3');
   expectTrue(!q('sync-pullable-count'), '标识与属性：↓N 未知时不该渲染 sync-pullable-count');
 
-  // 二、判定顺序：先拉取，其次推送，都没有时检查更新；拉取与检查更新点击时调内核命令，推送点击时去「我的修改」页
+  // 二、判定顺序：先拉取，其次推送，都没有时检查更新；点击按动作调命令
   const expectAction = async (next: Partial<SyncGroupFixtureState>, expected: string, message: string) => {
     fixture.set(next);
     await settle();
@@ -195,14 +191,11 @@ export async function assertSyncGroupContract(subject: SyncGroupUnderTest): Prom
   expectTrue(q('sync-pushable-count')?.textContent === '3', '判定顺序：同时有时没有一并显示 ↑3');
   action()!.click();
   await settle();
-  expectTrue(fixture.calls.pull === 1 && subject.navigated().length === 0, '判定顺序：同时有时点击没有执行拉取');
+  expectTrue(fixture.calls.pull === 1 && fixture.calls.push === 0, '判定顺序：同时有时点击没有执行拉取');
   await expectAction({ pullable: 0, pushable: 3 }, 'push', '只有未推送');
   action()!.click();
   await settle();
-  expectTrue(
-    subject.navigated().join() === '/my-changes' && fixture.calls.pull === 1 && fixture.calls.check === 0,
-    '判定顺序：推送时点击没有去「我的修改」页（或调用了拉取、检查命令）'
-  );
+  expectTrue(fixture.calls.push === 1, '判定顺序：推送时点击没有调用推送');
   await expectAction({ pullable: 0, pushable: 0 }, 'check', '都没有');
   expectTrue(action()?.textContent?.trim() === '检查更新', '空闲时按钮显示检查更新');
   expectTrue(action()?.getAttribute('aria-disabled') !== 'true', '空闲时同步按钮可用');
@@ -220,7 +213,7 @@ export async function assertSyncGroupContract(subject: SyncGroupUnderTest): Prom
   expectTrue(!!reason?.textContent?.includes('当前离线'), '停用标记：aria-describedby 没有指向原因');
   disabled.click();
   await settle();
-  expectTrue(subject.navigated().length === 1, '停用标记：停用时点击仍去了「我的修改」页');
+  expectTrue(fixture.calls.push === 1, '停用标记：停用时点击仍调用了推送');
   fixture.set({ online: true, running: 'push' });
   await settle();
   expectTrue(action()?.getAttribute('aria-busy') === 'true', '停用标记：进行中没有 aria-busy="true"');

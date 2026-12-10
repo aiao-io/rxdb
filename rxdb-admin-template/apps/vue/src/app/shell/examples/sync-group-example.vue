@@ -5,20 +5,13 @@
  * @remarks
  * 状态与命令只经 `useSyncWorkbench()` 取。按钮的动作（先拉取，其次推送，都没有时检查更新）由内核的 `action` 给出，停用原因
  * 按协作包的 `syncActionReason()` 取；外壳判为移动端时按钮只显示图标与徽标，可访问名称带单位读出待推送与待拉取。
- * 推送态的点击不推送、也不弹确认条：清单、说明与推送按钮都在「我的修改」页，经协作包的 `openPushBox()` 把用户带过去、焦点落在推送说明框。
  * 文案沿用协作词条（`collaboration.<中文原文>`），经应用的 i18n 运行时翻译。
  * 本文件不被任何路由或根组件引用，因此不进生产包；要替换内置同步组时，把它放进 `AdminLayout` 的 `#header-end`、排在账号菜单之前。
  */
 import { useAdminStore } from '@aiao/rxdb-admin-vue';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { CloudDownload, CloudUpload, RefreshCw, X } from '@lucide/vue';
-import {
-  openPushBox,
-  showsSyncRoundResult,
-  syncActionReason,
-  type SyncAction,
-  type SyncDisabledReason
-} from '@rxdb-admin-template/collaboration';
+import { showsSyncRoundResult, syncActionReason, type SyncAction, type SyncDisabledReason } from '@rxdb-admin-template/collaboration';
 import { computed, ref, useId } from 'vue';
 import { useSyncWorkbench } from '../sync-workbench';
 import { workbenchShell } from '../workbench-shell';
@@ -39,6 +32,7 @@ const {
   action,
   pushDisabledReason,
   pullDisabledReason,
+  push,
   pull,
   check
 } = useSyncWorkbench();
@@ -74,11 +68,11 @@ const result = computed(() => {
   return current && !running.value && current.round > dismissedRound.value && showsSyncRoundResult(current) ? current : null;
 });
 
-/** 点击时再按停用原因判一次：被拦下不执行；推送态去「我的修改」页的推送框，拉取与检查更新调用内核命令。 */
+/** 点击时再按停用原因判一次：被拦下不调用命令。 */
 const run = (): void => {
   if (reason.value) return;
-  if (action.value === 'push') openPushBox(path => workbenchShell.navigate(path));
-  else void (action.value === 'pull' ? pull : check)();
+  const commands = { pull, push, check };
+  void commands[action.value]();
 };
 </script>
 

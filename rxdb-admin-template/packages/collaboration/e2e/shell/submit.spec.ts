@@ -14,8 +14,10 @@ import {
   expectUnpushed,
   login,
   openPr,
+  openPushBox,
   openView,
   prShown,
+  pushBoxAction,
   pushBranch,
   pushRound,
   rows,
@@ -265,7 +267,7 @@ test(
 );
 
 test(
-  '审核中再推送（AC#5）：推送之前变更请求页写明本机还有 1 项未推送、审核的仍是已推送的版本，推送确认条写明会更新审核中的变更请求；确认之后仍是同一条变更请求，合并预览随这次推送重新生成，推送成功不弹结果提示，页面上不再有未推送的说明',
+  '审核中再推送（AC#5）：推送之前变更请求页写明本机还有 1 项未推送、审核的仍是已推送的版本，推送框写明会更新审核中的变更请求；推送之后仍是同一条变更请求，合并预览随这次推送重新生成，推送成功不弹结果提示，页面上不再有未推送的说明',
   bilingual,
   async ({ page }) => {
     const fixture = await pushedBranch(page, '审核中再推送');
@@ -279,20 +281,21 @@ test(
     await expect(page.getByTestId('pr-unpushed-note')).toHaveText(
       t('本机还有 {v0} 项未推送，审核的仍是已推送的版本', { v0: 1 })
     );
-    const push = syncAction(page);
-    await expect(push).toHaveAttribute('data-action', 'push');
     const round = Number(await syncGroup(page).getAttribute('data-sync-round'));
-    await push.click();
-    const sheet = page.getByTestId('push-confirm');
-    await expect(sheet.getByTestId('push-confirm-review')).toHaveText(
+    // 顶栏的推送去「我的修改」页的推送框：按钮之前写明推送会更新审核中的变更请求
+    await openPushBox(page);
+    await expect(page.getByTestId('my-changes-review')).toHaveText(
       t('推送会更新审核中的变更请求：合并预览随之重新生成，已有的批准要重新给出')
     );
-    await sheet.getByTestId('push-confirm-submit').click();
+    await pushBoxAction(page).click();
     // 推送成功不弹结果提示（只有失败与拉取带来新版本时才有）：等这一轮在同步组上结束
     await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(round + 1), settled);
     await expect(syncGroup(page)).toHaveAttribute('data-kind', 'success');
     await expect(page.getByTestId('sync-result')).toHaveCount(0);
     await expectUnpushed(page, 0);
+    // 推送之后留在「我的修改」页：回到这条变更请求，标题卡画出之后不再有未推送的说明（两者同一次渲染）
+    await openPr(page, `审核中再推送 · ${t('待审核')}`);
+    await expect(prShown(page, '审核中再推送', t('待审核'))).toBeVisible();
     await expect(page.getByTestId('pr-unpushed-note')).toHaveCount(0);
     const after = await changeRequestsOf(page, fixture, '审核中再推送');
     expect(after.map(pr => pr.id)).toEqual([submitted.id]);

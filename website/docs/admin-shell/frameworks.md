@@ -114,19 +114,20 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
 
 ## API 对照
 
-| 能力           | React                             | Vue                                        | Angular                                       |
-| -------------- | --------------------------------- | ------------------------------------------ | --------------------------------------------- |
-| 提供外壳       | `<AdminShellProvider shell>`      | `<AdminShellProvider :shell>`              | `provideAdminShell(shell)`                    |
-| 读取外壳       | `useAdminShell()`                 | `useAdminShell()`                          | `injectAdminShell()`                          |
-| 订阅存储       | `useAdminStore(store)` → 值       | `useAdminStore(store)` → 只读 `ref`        | `injectAdminStore(store)` → `Signal`          |
-| 外壳文案       | `useAdminText()`                  | `useAdminText()`                           | `injectAdminText()`                           |
-| 布局           | `<AdminLayout>`                   | `<AdminLayout>`                            | `<rxdb-admin-layout>`                         |
-| 菜单图标类型   | `ReactNode`                       | `Component`                                | `AdminIcon`                                   |
-| 路由出口       | `children`                        | 默认插槽                                   | 默认投影；刷新重建需 `*rxdbAdminPage`         |
-| 品牌图标       | `brandIcon`                       | 插槽 `brand-icon`                          | 投影 `[brandIcon]`                            |
-| 菜单项附加内容 | `renderMenuExtra(node)`           | 插槽 `menu-extra`（`{ node }`）            | 输入 `menuExtra`（`TemplateRef`，`let-node`） |
-| 顶栏扩展       | `headerStart` / `headerEnd`       | 插槽 `header-start` / `header-end`         | 投影 `[headerStart]` / `[headerEnd]`          |
-| 状态栏扩展     | `statusBarStart` / `statusBarEnd` | 插槽 `status-bar-start` / `status-bar-end` | 投影 `[statusBarStart]` / `[statusBarEnd]`    |
+| 能力           | React                             | Vue                                        | Angular                                         |
+| -------------- | --------------------------------- | ------------------------------------------ | ----------------------------------------------- |
+| 提供外壳       | `<AdminShellProvider shell>`      | `<AdminShellProvider :shell>`              | `provideAdminShell(shell)`                      |
+| 读取外壳       | `useAdminShell()`                 | `useAdminShell()`                          | `injectAdminShell()`                            |
+| 订阅存储       | `useAdminStore(store)` → 值       | `useAdminStore(store)` → 只读 `ref`        | `injectAdminStore(store)` → `Signal`            |
+| 外壳文案       | `useAdminText()`                  | `useAdminText()`                           | `injectAdminText()`                             |
+| 布局           | `<AdminLayout>`                   | `<AdminLayout>`                            | `<rxdb-admin-layout>`                           |
+| 菜单图标类型   | `ReactNode`                       | `Component`                                | `AdminIcon`                                     |
+| 路由出口       | `children`                        | 默认插槽                                   | 默认投影；刷新重建需 `*rxdbAdminPage`           |
+| 品牌图标       | `brandIcon`                       | 插槽 `brand-icon`                          | 投影 `[brandIcon]`                              |
+| 菜单项附加内容 | `renderMenuExtra(node)`           | 插槽 `menu-extra`（`{ node }`）            | 输入 `menuExtra`（`TemplateRef`，`let-node`）   |
+| 顶栏扩展       | `headerStart` / `headerEnd`       | 插槽 `header-start` / `header-end`         | 投影 `[headerStart]` / `[headerEnd]`            |
+| 自定义顶栏部件 | `renderHeaderWidget(key)`         | 作用域插槽 `header-widget`（`{ widget }`） | 输入 `headerWidget`（`TemplateRef`，`let-key`） |
+| 状态栏扩展     | `statusBarStart` / `statusBarEnd` | 插槽 `status-bar-start` / `status-bar-end` | 投影 `[statusBarStart]` / `[statusBarEnd]`      |
 
 ### 底部状态栏
 

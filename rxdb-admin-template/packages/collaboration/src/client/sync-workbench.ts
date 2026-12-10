@@ -132,6 +132,7 @@ export const syncWorkbenchKeys = [
   'pullDisabledReason',
   'mainAction',
   'quotaNearLimit',
+  'push',
   'pull',
   'check',
   'dismissHint'
@@ -313,10 +314,12 @@ export interface SyncWorkbenchState {
    */
   readonly quotaNearLimit: readonly UsageItem[];
   /**
-   * 拉取（ADMIN-US-230）。推送不是内核命令（2026-12-10 用户拍板）：推送态的同步按钮与联网提示里的「推送」去「我的修改」页的推送框
-   * （清单、说明与推送按钮都在那一页，页底的按钮经 {@link SyncWorkbench.pushWith} 执行），入口的实现见 `sync-group.ts` 与
-   * `push-box-request.ts`
+   * 推送（ADMIN-US-229）：先拦未保存的输入（不打开弹窗、不计一轮），再打开推送弹窗——在任何页面上都弹在原地、不跳转（2026-12-10 用户拍板），
+   * 里面是「我的修改」页的提交视图（清单、字段的改前 → 改后、说明与「推送到 〈分支〉」），真正的推送由弹窗里的按钮经
+   * {@link SyncWorkbench.pushWith} 执行；弹窗关闭（推送这一轮结束、取消或 Esc）时交回。打开函数由页面宿主登记
+   * （{@link SyncWorkbench.registerPushDialog}）。有停用原因、已有弹窗开着或另有对话框开着时什么都不做
    */
+  readonly push: (restoreFocus?: () => void) => Promise<void>;
   readonly pull: () => Promise<void>;
   /** 检查更新：只重读工作台的元数据与 ↓N，不导入版本、不推送，计一轮 */
   readonly check: () => Promise<void>;
@@ -508,9 +511,12 @@ const noCounts: Readonly<Record<string, number>> = Object.freeze({});
  */
 const mirrorCleanRefusal = '主干镜像上已没有要搬的修改';
 
+/** 推送弹窗的打开函数（页面宿主登记）：弹窗关闭时交回。 */
+export type PushDialogOpener = (input: { readonly restoreFocus?: () => void }) => Promise<void>;
+
 /**
  * 联网提示（ADMIN-US-252，`sync-reconnect`）：恢复联网之后写明当前分支有几项修改待推送、有几个版本待拉取，给出拉取（有待拉取的版本时，
- * 排在前面）与推送两个入口；拉取入口不自动执行，推送入口只把用户带到「我的修改」页的推送框，不替用户推送。
+ * 排在前面）与推送两个入口；不代替推送弹窗，也不自动执行任何一个。
  */
 export interface SyncReconnect {
   /** 当前分支的名称（用户内容） */
@@ -593,6 +599,10 @@ export class SyncWorkbench {
   #generation = 0;
   #recountQueued = false;
   #confirming = false;
+  /** 页面宿主登记的推送弹窗打开函数（{@link SyncWorkbench.registerPushDialog}）。 */
+  #pushDialog: PushDialogOpener | null = null;
+  /** 推送弹窗开着：再点推送不叠第二个。弹窗里的推送经 `pushWith`，不算「另有对话框开着」，所以不占 `#confirming`。 */
+  #pushDialogOpen = false;
   #attention: { store: AttentionStore; key: string; unsubscribe: () => void } | undefined;
   /** 登记的派生来源（ADMIN-US-232）：现算的条目与落盘条目并列。 */
   readonly #sources = new Set<AttentionSource>();
@@ -708,6 +718,20 @@ export class SyncWorkbench {
    */
   registerTeamDatabaseFactory(factory: TeamDatabaseFactory): void {
     this.#factory = factory;
+  }
+
+  /**
+   * 登记推送弹窗的打开函数（ADMIN-US-229，2026-12-10）：弹窗里挂「我的修改」页的提交视图，要页面宿主的路由导航、移动端判定与翻译，所以由
+   * 页面宿主（`mountCollaboration`）登记，卸载时取消。重复登记以最后一个为准。
+   *
+   * @param open - 打开函数
+   * @returns 取消登记（只清掉自己登记的那一个，宿主重挂时先挂后卸也不会清掉新的）
+   */
+  registerPushDialog(open: PushDialogOpener): () => void {
+    this.#pushDialog = open;
+    return () => {
+      if (this.#pushDialog === open) this.#pushDialog = null;
+    };
   }
 
   /**
@@ -867,10 +891,10 @@ export class SyncWorkbench {
   }
 
   /**
-   * 「我的修改」页底的推送（ADMIN-US-231 AC#17，ADMIN-US-229 的推送命令，2026-12-10 起也是顶栏推送的落点）：不弹确认条——清单就在页面上，
-   * 说明取页底的说明框（清空时落回自动摘要），捕获位是页面渲染清单时记下的。有停用原因（离线、没有编辑权、没有可推送的修改……）、有未保存的
-   * 输入或另有对话框开着时不推送，单条修改超限而拆不开时在存版本之前拦下；捕获位对不上时这一轮不算，交回 `stale`，由页面重读清单并提示再点
-   * 一次，不会把没看过的修改存进版本。
+   * 「我的修改」页底的推送（ADMIN-US-231 AC#17，ADMIN-US-229 的推送命令；顶栏推送弹出的弹窗里挂的是同一个提交视图，弹窗里的按钮也走这里）：
+   * 清单就在页面上，说明取页底的说明框（清空时落回自动摘要），捕获位是页面渲染清单时记下的。有停用原因（离线、没有编辑权、没有可推送的
+   * 修改……）、有未保存的输入或另有对话框开着时不推送，单条修改超限而拆不开时在存版本之前拦下；捕获位对不上时这一轮不算，交回 `stale`，由页面
+   * 重读清单并提示再点一次，不会把没看过的修改存进版本。
    *
    * @param request - 说明与捕获位
    * @returns 这一轮的去向
@@ -976,6 +1000,25 @@ export class SyncWorkbench {
   activity(): readonly SyncActivity[] {
     return this.#activity?.log.list() ?? [];
   }
+
+  /**
+   * 推送（ADMIN-US-229，2026-12-10 用户拍板：任何页面上点推送都弹在原地、不跳转）：先拦未保存的输入（不打开弹窗、不计一轮），再打开推送弹窗——
+   * 里面是「我的修改」页的提交视图，真正的推送由弹窗里的按钮经 {@link SyncWorkbench.pushWith} 执行。弹窗关闭时交回；有停用原因、已有弹窗开着
+   * 或另有对话框开着时什么都不做。页面宿主没登记打开函数是接线错误，直接抛出。
+   */
+  readonly #push = async (restoreFocus?: () => void): Promise<void> => {
+    const controller = this.#controller;
+    if (!controller || this.#state.pushDisabledReason || this.#confirming || this.#pushDialogOpen) return;
+    const open = this.#pushDialog;
+    if (!open) throw new Error('推送弹窗还没有登记打开函数：页面宿主要先 registerPushDialog()');
+    if (!(await this.#saved(controller))) return;
+    this.#pushDialogOpen = true;
+    try {
+      await open({ restoreFocus });
+    } finally {
+      this.#pushDialogOpen = false;
+    }
+  };
 
   /** 一个动作本身；返回已翻译的结果说法。 */
   async #attend(
@@ -2153,6 +2196,7 @@ export class SyncWorkbench {
       pullDisabledReason: syncDisabledReason('pull', reasonState),
       mainAction: mainActionState(controller, branch, access, reasonState, merging),
       quotaNearLimit: Object.freeze(usageOf(controller).filter(item => item.nearLimit)),
+      push: this.#push,
       pull: this.#pull,
       check: this.#check,
       dismissHint: this.#dismissHint
@@ -3023,7 +3067,7 @@ function sameCounts(a: Readonly<Record<string, number>>, b: Readonly<Record<stri
 const workbenches = new Map<string, SyncWorkbench>();
 
 /** 命令键：三端绑定里都是普通函数，其余键是各端的响应式容器。 */
-export const syncWorkbenchCommandKeys = ['pull', 'check', 'dismissHint'] as const;
+export const syncWorkbenchCommandKeys = ['push', 'pull', 'check', 'dismissHint'] as const;
 
 /** `useSpaceAccess()` 的命令键：两个判定函数。 */
 export const spaceAccessCommandKeys = ['can', 'feature'] as const;

@@ -41,29 +41,17 @@ export interface SyncSlotOptions {
   readonly load?: () => Promise<SyncSlotModule>;
 }
 
-/**
- * 顶栏同步部件的选项：推送态的按钮与联网提示里的「推送」经导航去「我的修改」页（清单、说明与推送按钮都在那一页），拉取结果的「查看本次
- * 更新」也经它，所以导航必给。
- */
-export interface SyncHeaderSlotOptions extends SyncSlotOptions {
-  readonly navigate: (path: string) => void;
-}
-
 /** 在导入回来的主入口上挂一个部件，返回它的卸载函数。 */
-type MountPart<Options extends SyncSlotOptions> = (
-  module: SyncSlotModule,
-  host: HTMLElement,
-  options: Options
-) => () => void;
+type MountPart = (module: SyncSlotModule, host: HTMLElement, options: SyncSlotOptions) => () => void;
 
 /**
  * 挂载顶栏的同步组（检查更新、拉取、推送）：只在工作台的页面上、首次载入完成之后挂上，本机数据的页面上没有同步组。
  *
  * @param host - 容器元素（外壳顶栏部件 `sync` 的位置）
- * @param options - 翻译、语言订阅、移动端判定与导航（必给）
+ * @param options - 翻译、语言订阅、移动端判定与导航
  * @returns 卸载函数
  */
-export function mountSyncSlot(host: HTMLElement, options: SyncHeaderSlotOptions): () => void {
+export function mountSyncSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
   return lazySlot(host, options, (module, target, { translate, subscribeLanguage, mobile, navigate }) =>
     module.mountSyncGroup(target, {
       workbench: module.defaultSyncWorkbench(),
@@ -177,11 +165,7 @@ export function mountNotificationsSlot(host: HTMLElement, options: SyncSlotOptio
 /**
  * 按位置信号懒挂一个部件：在工作台且首次载入已完成时导入主入口并挂上，变回本机数据或载入中时卸载；导入回来时位置已变就不挂。
  */
-function lazySlot<Options extends SyncSlotOptions>(
-  host: HTMLElement,
-  options: Options,
-  mountPart: MountPart<Options>
-): () => void {
+function lazySlot(host: HTMLElement, options: SyncSlotOptions, mountPart: MountPart): () => void {
   const signal = options.signal ?? shellLocation;
   const load = options.load ?? (() => import('../index.js'));
   let unmount: (() => void) | undefined;

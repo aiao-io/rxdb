@@ -221,6 +221,19 @@ describe('PreferencesDrawer', () => {
         .getAllByTestId(/^pref-widget-(?!toggle)/)
         .map(row => row.getAttribute('data-testid')?.replace('pref-widget-', ''));
 
+    it('连按方向键：上一次重排还没渲染时再按，仍按此刻的顺序移动同一行（不用渲染时捕获的下标）', async () => {
+      const { shell } = await mount();
+      await openDrawer(shell);
+      await fire.click(screen.getByTestId('pref-tab-layout'));
+      const row = screen.getByTestId('pref-widget-lock');
+      const press = (key: string) =>
+        row.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      // 两次按键之间不做变更检测：第二次触发时模板里的下标还是上一次渲染的
+      press('ArrowUp');
+      press('ArrowUp');
+      expect(shell.preferences.value.widget.order.slice(3, 6)).toEqual(['theme', 'lock', 'fullscreen']);
+    });
+
     it('方向键调整顺序', async () => {
       const { shell } = await mount();
       await openDrawer(shell);

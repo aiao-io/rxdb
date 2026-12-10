@@ -85,8 +85,6 @@ export {
   type SyncGroupOptions,
   type SyncGroupSource
 } from './client/sync-group.js';
-// 推送态的同步按钮去「我的修改」页的推送框（ADMIN-US-229，2026-12-10）：内置同步组与三端的替换示例都经它，不弹确认条
-export { openPushBox } from './client/push-box-request.js';
 export { mountSyncStatus, syncStatusText, type SyncStatusOptions } from './client/sync-status.js';
 // 路由的门（ADMIN-US-242）：三端的门组件在内容区挂无权访问页与「还没取到授权」的常驻说明
 export { mountSpaceGate, type SpaceGateOptions, type SpaceGateView } from './client/space-gate.js';
@@ -112,6 +110,7 @@ export {
   syncWorkbench,
   syncWorkbenchCommandKeys,
   syncWorkbenchKeys,
+  type PushDialogOpener,
   type SpaceAccessState,
   type SyncAction,
   type SyncBranch,

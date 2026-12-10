@@ -75,7 +75,6 @@ export {
   mountPresenceSlot,
   mountStatusSlot,
   mountSyncSlot,
-  type SyncHeaderSlotOptions,
   type SyncSlotModule,
   type SyncSlotOptions
 } from './client/sync-slot.js';

@@ -13,9 +13,10 @@
  *
  * 数字一律读同步工作台内核的快照（↑N、↓N、需要处理条目），页面自己不算数；逐行清单经 `my-changes-data.ts` 读取。
  * 推送框的按钮与顶栏同步按钮同一个判定：有待拉取的版本时先是拉取，其余是推送，都没有时推送停用并写明原因。这一页就是推送用的提交页
- * （2026-12-10 用户拍板）：顶栏同步按钮的推送态与联网提示里的「推送」不再弹确认条，而是把用户带到这里、焦点落在说明框
- * （`push-box-request.ts`），清单与字段的改前 → 改后就在页面上，说明框预填自动摘要；原来确认条里的几句提示（分批、审核中的变更请求、
- * 接近配额）写在推送按钮之前（`push-notes.ts`）。不可用的按钮用 `aria-disabled` 保留焦点，经 `aria-describedby` 读出原因与下一步（原因表同顶栏）。
+ * （2026-12-10 用户拍板）：清单与字段的改前 → 改后就在页面上，说明框预填自动摘要；原来推送确认条里的几句提示（分批、审核中的变更请求、
+ * 接近配额）写在推送按钮之前（`push-notes.ts`）。顶栏的「推送」在任何页面上都不跳转，而是弹出推送弹窗（`push-dialog.ts`），里面挂的就是这一页的
+ * 提交视图（选项 `embedded`：只有修改页签，没有页签与需要处理区块，推送这一轮结束后交回弹窗关闭）。不可用的按钮用 `aria-disabled` 保留焦点，
+ * 经 `aria-describedby` 读出原因与下一步（原因表同顶栏）。
  */
 import type { SchemaManifest } from '../model.js';
 import { roleLabel } from '../roles.js';
@@ -68,7 +69,6 @@ import {
 import { commandName, operationIdOf, versionedCommands } from './pending-requests.js';
 import type { PendingOperation, PendingRow } from './pending-rows.js';
 import { operationLabels, recordName, shownValue } from './pending-text.js';
-import { hasPushBoxRequest, onPushBoxRequest, takePushBoxRequest } from './push-box-request.js';
 import { pushNotes } from './push-notes.js';
 import { pushSummary } from './push-records.js';
 import { recordListSearch } from './record-filter.js';
@@ -161,6 +161,12 @@ export interface MyChangesOptions {
   readonly translate?: Translate;
   /** 订阅应用的语言切换 */
   readonly subscribeLanguage?: (listener: () => void) => () => void;
+  /**
+   * 挂在推送弹窗里（顶栏的「推送」，ADMIN-US-229，2026-12-10）：只有修改页签的提交视图——没有页签（历史不在弹窗里）与需要处理区块，不读退出确认
+   * 记下的分支、不跟地址；推送这一轮结束（成功或失败，失败的提示在顶栏）后调 `done`，由弹窗关闭。捕获位过期（交回 `stale`）或被拦下时不调，
+   * 弹窗留着让用户核对后再点
+   */
+  readonly embedded?: { readonly done: () => void };
 }
 
 /** 修改页签的清单里每个实体分组首批渲染的行数，「继续载入」每次再多这么多行。 */
@@ -272,11 +278,11 @@ interface PageView {
  */
 export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): () => void {
   useTranslation(options.translate);
-  const { workbench, controller } = options;
-  followGotoPush(controller);
+  const { workbench, controller, embedded } = options;
+  if (!embedded) followGotoPush(controller);
   const id = `my-changes-${++pageSequence}`;
   const view: PageView = {
-    tab: options.tab ?? myChangesTabOf(window.location.search),
+    tab: embedded ? 'changes' : (options.tab ?? myChangesTabOf(window.location.search)),
     changes: null,
     changesRead: false,
     incoming: null,

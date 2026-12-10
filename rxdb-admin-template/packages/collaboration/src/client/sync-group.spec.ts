@@ -2,7 +2,6 @@ import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BranchUpdateResult } from './branch-update.js';
 import { versionLabel } from './format.js';
-import { takePushBoxRequest } from './push-box-request.js';
 import { mountSyncGroup, type SyncGroupSource } from './sync-group.js';
 import { assertSyncGroupContract, installSyncGroupFixture } from './sync-group.testing.js';
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
@@ -11,8 +10,6 @@ import { defaultSyncWorkbench, resetSyncWorkbenches, syncActionOf } from './sync
 
 let window: Window;
 beforeEach(() => {
-  // 推送框的请求是全应用共用的一次性信号：上一条用例点过推送留下的不带进这一条
-  takePushBoxRequest();
   window = new Window({ url: 'https://app.test/space' });
   for (const name of ['document', 'HTMLElement', 'Node'] as const) vi.stubGlobal(name, window[name]);
   vi.stubGlobal('window', window);
@@ -37,6 +34,7 @@ const reasonState: SyncReasonState = {
 /** 一个可变的内核替身：`set()` 改现场并通知；动作按 ↓N 与 ↑N 推导，与内核同一个函数。 */
 function source(initial: Partial<SyncReasonState> = {}) {
   const listeners = new Set<() => void>();
+  const push = vi.fn(async () => undefined);
   const pull = vi.fn(async () => undefined);
   const check = vi.fn(async () => undefined);
   const dismissHint = vi.fn();
@@ -69,6 +67,7 @@ function source(initial: Partial<SyncReasonState> = {}) {
         pullDisabledReason: syncDisabledReason('pull', reasons),
         mainAction: null,
         quotaNearLimit: [],
+        push,
         pull,
         check,
         dismissHint,
@@ -89,7 +88,7 @@ function source(initial: Partial<SyncReasonState> = {}) {
       this.emit();
     }
   };
-  return { fake, pull, check, dismissHint };
+  return { fake, push, pull, check, dismissHint };
 }
 
 function mount(
@@ -99,12 +98,11 @@ function mount(
   const host = document.createElement('div');
   document.body.append(host);
   const workbench = source(initial);
-  const navigate = vi.fn<(path: string) => void>(options.navigate);
   let mobile = options.mobile ?? false;
   const mobileListeners = new Set<() => void>();
   const dispose = mountSyncGroup(host, {
     workbench: workbench.fake,
-    navigate,
+    navigate: options.navigate,
     mobile: {
       get value() {
         return mobile;
@@ -120,7 +118,7 @@ function mount(
     mobile = value;
     for (const listener of mobileListeners) listener();
   };
-  return { host, workbench, dispose, q, setMobile, navigate };
+  return { host, workbench, dispose, q, setMobile };
 }
 
 describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
@@ -137,7 +135,7 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
   });
 
   it('先拉取：只有待拉取是「拉取 ↓2」；同时有时仍是拉取并一并显示 ↑3；只有未推送是「推送 ↑3」；都没有是「检查更新」（AC#11）', () => {
-    const { q, workbench, navigate } = mount({ pushable: 0 });
+    const { q, workbench } = mount({ pushable: 0 });
     workbench.fake.set({}, { pullable: 2 });
     expect(q('sync-action')!.dataset['action']).toBe('pull');
     expect(q('sync-action')!.textContent).toContain('拉取');
@@ -152,14 +150,13 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(q('sync-pushable-count')!.textContent).toBe('3');
     q('sync-action')!.click();
     expect(workbench.pull).toHaveBeenCalledTimes(2);
-    expect(navigate).not.toHaveBeenCalled();
-    expect(takePushBoxRequest()).toBe(false);
+    expect(workbench.push).not.toHaveBeenCalled();
 
     workbench.fake.set({}, { pullable: 0 });
     expect(q('sync-action')!.dataset['action']).toBe('push');
     expect(q('sync-action')!.textContent).toContain('推送');
     q('sync-action')!.click();
-    expect(navigate).toHaveBeenCalledExactlyOnceWith('/my-changes');
+    expect(workbench.push).toHaveBeenCalledOnce();
 
     const at = Date.now() - 120_000;
     workbench.fake.set({ pushable: 0 }, { checkedAt: at });
@@ -190,8 +187,8 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(q('sync-action')!.getAttribute('aria-label')).toBe('检查更新：待推送 0 条记录，待拉取尚未检查');
   });
 
-  it('不可用时保留在原位、可聚焦并关联原因；点击不去推送框（AC#4）', () => {
-    const { q, navigate } = mount({ online: false });
+  it('不可用时保留在原位、可聚焦并关联原因；点击不调用命令（AC#4）', () => {
+    const { q, workbench } = mount({ online: false });
     const button = q('sync-action')!;
     expect(button.dataset['action']).toBe('push');
     expect(button.getAttribute('aria-disabled')).toBe('true');
@@ -199,33 +196,18 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     const reason = document.getElementById(button.getAttribute('aria-describedby')!)!;
     expect(reason.textContent).toContain('当前离线');
     button.click();
-    expect(navigate).not.toHaveBeenCalled();
-    expect(takePushBoxRequest()).toBe(false);
+    expect(workbench.push).not.toHaveBeenCalled();
   });
 
   it('进行中：按钮带 aria-busy、停用并写明进行中的动作', () => {
-    const { q, workbench, navigate } = mount();
+    const { q, workbench } = mount();
     workbench.fake.set({ running: 'push' });
     const button = q('sync-action')!;
     expect(button.getAttribute('aria-busy')).toBe('true');
     expect(button.getAttribute('aria-disabled')).toBe('true');
     expect(document.getElementById(button.getAttribute('aria-describedby')!)!.textContent).toContain('正在推送');
     button.click();
-    expect(navigate).not.toHaveBeenCalled();
-  });
-
-  it('推送态可用时点按钮：不弹确认条也不调用内核命令，把用户带到「我的修改」页的推送框——发出去推送框的请求，再导航到该页（不计轮次）', () => {
-    const { q, workbench, navigate } = mount();
-    const requestedBeforeNavigating: boolean[] = [];
-    navigate.mockImplementation(() => requestedBeforeNavigating.push(takePushBoxRequest()));
-    expect(q('sync-action')!.dataset['action']).toBe('push');
-    q('sync-action')!.click();
-    expect(navigate).toHaveBeenCalledExactlyOnceWith('/my-changes');
-    expect(requestedBeforeNavigating).toEqual([true]);
-    expect(document.querySelector('[data-testid="push-confirm"]')).toBeNull();
-    expect(workbench.pull).not.toHaveBeenCalled();
-    expect(workbench.check).not.toHaveBeenCalled();
-    expect(q('workbench-sync-group')!.dataset['syncRound']).toBe('0');
+    expect(workbench.push).not.toHaveBeenCalled();
   });
 
   it('离线时同步入口停用，写明原因且不执行检查', () => {
@@ -355,7 +337,8 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
   });
 
   it('拉取结果：带落地后的主干头，写明增删改条数，逐个列出「合并：〈标题〉」、合并人与时间，标题是用户内容；超出上限写明其余数量；「查看本次更新」跳到实体页的记录清单（ADMIN-US-230 AC#2、AC#11）', () => {
-    const { q, workbench, navigate } = mount();
+    const navigate = vi.fn();
+    const { q, host, workbench } = mount({}, { navigate });
     const space = '/entities';
     window.happyDOM.setURL(`https://app.test${space}/assets/Asset`);
     const label = versionLabel({ kind: 'merge', message: 'Merge 调价', authorId: 'u2' }, [
@@ -396,6 +379,12 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(row.querySelector('time')).not.toBeNull();
     q('pull-show-updates')!.click();
     expect(navigate).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^${space}/assets/Asset\\?filter=`)));
+    // 不给导航时没有入口
+    host.remove();
+    const bare = mount();
+    bare.workbench.fake.set({}, { round: 1, lastResult: workbench.fake.state.lastResult });
+    expect(bare.q('pull-version')).not.toBeNull();
+    expect(bare.q('pull-show-updates')).toBeNull();
   });
 
   it('离线停用时显示原因，徽标保留上次的数值（ADMIN-US-230 AC#6）', () => {
@@ -561,8 +550,9 @@ describe('更新分支的结果提示（ADMIN-US-256）', () => {
     expect(q('sync-result')).toBeNull();
   });
 
-  it('被定向检查拦下：以 alert 读出，逐项写明哪一项与主干的哪条记录撞了；「转到这条记录」经导航跳到那条记录所在实体页的记录清单（AC#6）', () => {
-    const { q, workbench, navigate } = mount();
+  it('被定向检查拦下：以 alert 读出，逐项写明哪一项与主干的哪条记录撞了；「转到这条记录」经导航跳到那条记录所在实体页的记录清单，不给导航时没有这个按钮（AC#6）', () => {
+    const navigate = vi.fn();
+    const { q, host, workbench } = mount({}, { navigate });
     window.happyDOM.setURL('https://app.test/entities/assets/Asset');
     const refused: BranchUpdateResult = {
       ...done,
@@ -591,6 +581,10 @@ describe('更新分支的结果提示（ADMIN-US-256）', () => {
     expect(result.textContent).toContain('改掉其中一方后再更新分支');
     [...item.querySelectorAll('button')].find(node => node.textContent === '转到这条记录')!.click();
     expect(navigate).toHaveBeenCalledWith(expect.stringMatching(/^\/entities\/assets\/AssetCategory\?filter=/));
+    host.remove();
+    const bare = mount();
+    bare.workbench.fake.set({}, { branchUpdate: refused });
+    expect(bare.q('branch-update-problem')!.querySelector('button')).toBeNull();
   });
 });
 
@@ -612,7 +606,6 @@ describe('更新分支的结果提示里的更新前的历史（ADMIN-US-256 步
     const workbench = source({});
     const priorHistory = vi.fn();
     mountSyncGroup(host, {
-      navigate: vi.fn(),
       workbench: {
         get state() {
           return workbench.fake.state;
@@ -637,7 +630,8 @@ describe('更新分支的结果提示里的更新前的历史（ADMIN-US-256 步
 
 describe('分叉与结果不确定时指向需要处理（ADMIN-US-232）', () => {
   it('当前分支分叉：按钮停在推送态并按 diverged 停用（有待拉取也不越过它），读出原因；旁边给出前往「我的修改」页需要处理的入口（AC#1、AC#10）', () => {
-    const { q, workbench, navigate } = mount({ diverged: true });
+    const navigate = vi.fn();
+    const { q, workbench } = mount({ diverged: true }, { navigate });
     workbench.fake.set({}, { pullable: 2 });
     const action = q('sync-action')!;
     expect(action.dataset['action']).toBe('push');
@@ -646,15 +640,15 @@ describe('分叉与结果不确定时指向需要处理（ADMIN-US-232）', () =
     const link = q('sync-attention-link')!;
     expect(link.dataset['code']).toBe('diverged');
     link.click();
-    expect(navigate).toHaveBeenCalledExactlyOnceWith('/my-changes');
+    expect(navigate).toHaveBeenCalledWith('/my-changes');
     action.click();
-    expect(navigate).toHaveBeenCalledOnce();
-    expect(takePushBoxRequest()).toBe(false);
+    expect(workbench.push).not.toHaveBeenCalled();
   });
 
-  it('只有分叉给出入口；离线等别的原因不给（结果不确定的推送随 D-29 不停用按钮，也不给入口）', () => {
-    expect(mount({ diverged: true, online: false }).q('sync-attention-link')).toBeNull();
-    expect(mount({}).q('sync-attention-link')).toBeNull();
+  it('只有分叉给出入口；离线等别的原因与没有导航时不给（结果不确定的推送随 D-29 不停用按钮，也不给入口）', () => {
+    expect(mount({ diverged: true, online: false }, { navigate: vi.fn() }).q('sync-attention-link')).toBeNull();
+    expect(mount({ diverged: true }).q('sync-attention-link')).toBeNull();
+    expect(mount({}, { navigate: vi.fn() }).q('sync-attention-link')).toBeNull();
   });
 });
 
@@ -667,10 +661,8 @@ describe('内置同步组通过 testid 契约用例（ADMIN-US-227 AC#6）', () 
     document.body.append(host);
     let mobile = false;
     const mobileListeners = new Set<() => void>();
-    const navigate = vi.fn<(path: string) => void>();
     mountSyncGroup(host, {
       workbench: defaultSyncWorkbench(),
-      navigate,
       mobile: {
         get value() {
           return mobile;
@@ -684,7 +676,6 @@ describe('内置同步组通过 testid 契约用例（ADMIN-US-227 AC#6）', () 
     await assertSyncGroupContract({
       host,
       fixture,
-      navigated: () => navigate.mock.calls.map(([path]) => path),
       settle: async () => undefined,
       setCompact: compact => {
         mobile = compact;
@@ -705,9 +696,7 @@ describe('联网提示（ADMIN-US-252）', () => {
       current = null;
       workbench.fake.emit();
     });
-    const navigate = vi.fn<(path: string) => void>();
     mountSyncGroup(host, {
-      navigate,
       workbench: {
         get state() {
           return workbench.fake.state;
@@ -720,11 +709,11 @@ describe('联网提示（ADMIN-US-252）', () => {
       }
     });
     const q = (testid: string) => host.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
-    return { q, workbench, dismissReconnect, navigate };
+    return { q, workbench, dismissReconnect };
   }
 
-  it('写明当前分支待推送的项数；主干有新版本时再写一句，「拉取」排在「推送」之前；点推送去「我的修改」页的推送框（不替用户执行），不计轮次（AC#3、AC#4）', () => {
-    const { q, workbench, navigate } = mountWithNotice(
+  it('写明当前分支待推送的项数；主干有新版本时再写一句，「拉取」排在「推送」之前；点推送打开确认条（交给内核的推送），不计轮次（AC#3、AC#4）', () => {
+    const { q, workbench } = mountWithNotice(
       { pushable: 2 },
       { branch: '盘点', local: true, pushable: 2, pullable: 2 }
     );
@@ -741,8 +730,7 @@ describe('联网提示（ADMIN-US-252）', () => {
     );
     expect(actions).toEqual(['sync-reconnect-pull', 'sync-reconnect-push', 'sync-reconnect-dismiss']);
     q('sync-reconnect-push')!.click();
-    expect(navigate).toHaveBeenCalledExactlyOnceWith('/my-changes');
-    expect(takePushBoxRequest()).toBe(true);
+    expect(workbench.push).toHaveBeenCalledOnce();
     q('sync-reconnect-pull')!.click();
     expect(workbench.pull).toHaveBeenCalledOnce();
     // 不是一轮：不占用 sync-result
@@ -779,7 +767,7 @@ describe('联网提示（ADMIN-US-252）', () => {
   });
 
   it('动作按停用原因保留、可聚焦并读出原因，点击不执行（离线时，AC#9）', () => {
-    const { q, workbench, navigate } = mountWithNotice(
+    const { q, workbench } = mountWithNotice(
       { pushable: 2, online: false },
       { branch: '盘点', local: false, pushable: 2, pullable: 1 }
     );
@@ -791,8 +779,7 @@ describe('联网提示（ADMIN-US-252）', () => {
       expect(action.getAttribute('aria-description')).toContain('当前离线');
       action.click();
     }
-    expect(navigate).not.toHaveBeenCalled();
-    expect(takePushBoxRequest()).toBe(false);
+    expect(workbench.push).not.toHaveBeenCalled();
     expect(workbench.pull).not.toHaveBeenCalled();
   });
 
