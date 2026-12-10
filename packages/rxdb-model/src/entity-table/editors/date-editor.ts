@@ -1,5 +1,3 @@
-import '@ui-sdk/web/date-picker';
-import '@ui-sdk/web/time-input';
 import type { EditContext, IEditor } from '@visactor/vtable-editors';
 import {
   readDateFieldParts,
@@ -10,14 +8,8 @@ import {
 import { ModelEditorI18n } from '../../i18n.js';
 import { readCellOrigin } from './cell-origin.js';
 import { DAISY_COLORS, positionOverlayPanel, refocusTable, scheduleEditorSetup } from './global-overlay-editor.js';
-import { lucideToSvgElement } from './lucide-svg.js';
-import { CALENDAR_ICON, CHEVRON_LEFT_ICON, CHEVRON_RIGHT_ICON, ensureUiEditorStyles } from './ui-editor-styles.js';
-
-/** ui-sdk 元素的值变化事件。 */
-type ValueChangeEvent = CustomEvent<{ value: string | null }>;
-
-/** 带 `value` 属性的 ui-sdk 元素。 */
-type ValueElement = HTMLElement & { value: string | null };
+import { createUiDatePicker, createUiTimeInput, isCalendarOpen, type UiValueElement } from './ui-date-controls.js';
+import { ensureUiEditorStyles } from './ui-editor-styles.js';
 
 let panelSequence = 0;
 
@@ -39,7 +31,6 @@ export class DateEditor implements IEditor<unknown> {
   #originalParts: DateFieldParts = { date: null, time: null };
   #parts: DateFieldParts = { date: null, time: null };
   #panel: HTMLDivElement | null = null;
-  #picker: ValueElement | null = null;
   #endEdit: (() => void) | null = null;
   #outsideHandler: ((e: MouseEvent) => void) | null = null;
 
@@ -93,8 +84,32 @@ export class DateEditor implements IEditor<unknown> {
       'gap:6px'
     ].join(';');
 
-    const picker = this.#display === 'time' ? null : this.#createDatePicker(panel.id);
-    const timeInput = this.#display === 'date' ? null : this.#createTimeInput();
+    const picker: UiValueElement | null =
+      this.#display === 'time' ?
+        null
+      : createUiDatePicker({
+          container: `#${panel.id}`,
+          labels: {
+            input: this.#messages.t('form.date.value'),
+            open: this.#messages.t('form.date.open'),
+            previousMonth: this.#messages.t('form.date.previousMonth'),
+            nextMonth: this.#messages.t('form.date.nextMonth')
+          },
+          value: this.#parts.date,
+          onChange: date => {
+            this.#parts = { ...this.#parts, date };
+          }
+        });
+    const timeInput: UiValueElement | null =
+      this.#display === 'date' ?
+        null
+      : createUiTimeInput({
+          label: this.#messages.t('form.date.time'),
+          value: this.#parts.time,
+          onChange: time => {
+            this.#parts = { ...this.#parts, time };
+          }
+        });
     if (picker) panel.appendChild(picker);
     if (timeInput) panel.appendChild(timeInput);
     panel.appendChild(this.#createClearButton());
@@ -103,10 +118,6 @@ export class DateEditor implements IEditor<unknown> {
     document.body.appendChild(panel);
     positionOverlayPanel(panel, ctx.referencePosition.rect, container, 80, { minWidth: 240 });
     this.#panel = panel;
-    this.#picker = picker;
-    // 元素接入文档后再设值：设值不触发 valuechange
-    if (picker) picker.value = this.#parts.date;
-    if (timeInput) timeInput.value = this.#parts.time;
 
     this.#outsideHandler = (e: MouseEvent) => {
       if (panel.contains(e.target as Node)) return;
@@ -135,52 +146,6 @@ export class DateEditor implements IEditor<unknown> {
     return !!this.#panel?.contains(el as Node);
   }
 
-  #createDatePicker(panelId: string): ValueElement {
-    const picker = document.createElement('ui-date-picker') as ValueElement;
-    // 弹层渲染进浮层：点外部判定与 isEditorElement 都把日历算作编辑器内部
-    picker.setAttribute('container', `#${panelId}`);
-
-    const inputHost = document.createElement('ui-date-picker-input');
-    const input = document.createElement('input');
-    input.setAttribute('aria-label', this.#messages.t('form.date.value'));
-    inputHost.appendChild(input);
-
-    const triggerHost = document.createElement('ui-date-picker-trigger');
-    triggerHost.appendChild(this.#iconButton(CALENDAR_ICON, 'form.date.open'));
-
-    const content = document.createElement('ui-date-picker-content');
-    content.hidden = true;
-    const head = document.createElement('div');
-    head.dataset['rxdbCalendarHead'] = '';
-    const previous = document.createElement('ui-calendar-previous');
-    previous.appendChild(this.#iconButton(CHEVRON_LEFT_ICON, 'form.date.previousMonth'));
-    const next = document.createElement('ui-calendar-next');
-    next.appendChild(this.#iconButton(CHEVRON_RIGHT_ICON, 'form.date.nextMonth'));
-    head.append(previous, document.createElement('ui-calendar-heading'), next);
-    const grid = document.createElement('ui-calendar-grid');
-    grid.append(
-      templateHost('ui-calendar-weekdays', 'ui-calendar-weekday'),
-      templateHost('ui-calendar-weeks', 'ui-calendar-day')
-    );
-    content.append(head, grid);
-
-    picker.append(inputHost, triggerHost, content);
-    picker.addEventListener('valuechange', e => {
-      this.#parts = { ...this.#parts, date: (e as ValueChangeEvent).detail.value };
-    });
-    return picker;
-  }
-
-  #createTimeInput(): ValueElement {
-    const timeInput = document.createElement('ui-time-input') as ValueElement;
-    timeInput.setAttribute('hour-cycle', '24');
-    timeInput.setAttribute('aria-label', this.#messages.t('form.date.time'));
-    timeInput.addEventListener('valuechange', e => {
-      this.#parts = { ...this.#parts, time: (e as ValueChangeEvent).detail.value };
-    });
-    return timeInput;
-  }
-
   #createClearButton(): HTMLButtonElement {
     const clearBtn = document.createElement('button');
     clearBtn.type = 'button';
@@ -194,14 +159,6 @@ export class DateEditor implements IEditor<unknown> {
     return clearBtn;
   }
 
-  #iconButton(icon: typeof CALENDAR_ICON, labelKey: string): HTMLButtonElement {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.setAttribute('aria-label', this.#messages.t(labelKey));
-    button.appendChild(lucideToSvgElement(icon, 'currentColor', 14));
-    return button;
-  }
-
   #onKeydown(e: KeyboardEvent): void {
     if (e.key === 'Enter' || e.key === 'Tab') {
       e.preventDefault();
@@ -209,7 +166,7 @@ export class DateEditor implements IEditor<unknown> {
       this.#commit();
     } else if (e.key === 'Escape') {
       // 日历打开时 Escape 交给 ui-sdk 关日历，不取消编辑
-      if (e.defaultPrevented || this.#picker?.hasAttribute('data-open')) return;
+      if (e.defaultPrevented || isCalendarOpen(this.#panel)) return;
       e.preventDefault();
       e.stopPropagation();
       this.#value = this.#originalValue;
@@ -247,7 +204,6 @@ export class DateEditor implements IEditor<unknown> {
     }
     this.#panel?.remove();
     this.#panel = null;
-    this.#picker = null;
   }
 }
 
@@ -257,13 +213,4 @@ function toValidDate(origin: unknown): Date | null {
   // Date 原值原样保留（没有改动时提交它本身）
   const date = origin instanceof Date ? origin : new Date(origin as string | number);
   return Number.isNaN(date.getTime()) ? null : date;
-}
-
-/** 日历的行模板宿主：`<host><template><cell></cell></template></host>` */
-function templateHost(hostTag: string, cellTag: string): HTMLElement {
-  const host = document.createElement(hostTag);
-  const template = document.createElement('template');
-  template.content.appendChild(document.createElement(cellTag));
-  host.appendChild(template);
-  return host;
 }

@@ -24,6 +24,7 @@ ${SCOPE} button {
 }
 ${SCOPE} button:hover { background: var(--color-base-200); }
 ${SCOPE} button:disabled, ${SCOPE} button[data-disabled] { opacity: .35; cursor: default; }
+${SCOPE} [data-rxdb-date-time-field] { display: flex; align-items: center; gap: 4px; }
 ${SCOPE} [data-slot=date-picker] { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; }
 ${SCOPE} [data-slot=date-picker-input] { flex: 1; width: 7.5em; }
 ${SCOPE} [data-slot=date-picker-content] {
