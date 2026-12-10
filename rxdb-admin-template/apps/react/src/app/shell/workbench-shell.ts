@@ -37,6 +37,15 @@ export const SHOW_SYNC_KEY = 'showSync';
 /** 顶栏「显示通知铃铛」开关的偏好键（同 2026-12-08 拍板）；同步槽位按它挂卸铃铛。 */
 export const SHOW_BELL_KEY = 'showBell';
 
+/** 顶栏/侧栏「显示账号菜单」开关的偏好键（2026-12-10 拍板：剩下的顶栏按钮也都能在偏好里配置）。 */
+export const SHOW_ACCOUNT_KEY = 'showAccount';
+
+/** 顶栏/侧栏「显示设置按钮」开关的偏好键（同 2026-12-10 拍板）。 */
+export const SHOW_SETTINGS_KEY = 'showSettings';
+
+/** 顶栏「显示切换导航按钮」开关的偏好键（同 2026-12-10 拍板）；移动端不受影响。 */
+export const SHOW_MENU_TOGGLE_KEY = 'showMenuToggle';
+
 /** 将持久化偏好归一化为搜索插件可接受的整数范围。 */
 export function normalizeSearchPageSize(value: unknown): number {
   const candidate =
@@ -82,6 +91,33 @@ const EXTENSIONS: readonly PreferenceExtension[] = [
     type: 'switch',
     labelKey: 'workbench.bell.label',
     hintKey: 'workbench.bell.hint',
+    section: 'header',
+    sectionKey: 'workbench.presence.section',
+    defaultValue: true
+  },
+  {
+    key: SHOW_ACCOUNT_KEY,
+    type: 'switch',
+    labelKey: 'workbench.account.label',
+    hintKey: 'workbench.account.hint',
+    section: 'header',
+    sectionKey: 'workbench.presence.section',
+    defaultValue: true
+  },
+  {
+    key: SHOW_SETTINGS_KEY,
+    type: 'switch',
+    labelKey: 'workbench.settings.label',
+    hintKey: 'workbench.settings.hint',
+    section: 'header',
+    sectionKey: 'workbench.presence.section',
+    defaultValue: true
+  },
+  {
+    key: SHOW_MENU_TOGGLE_KEY,
+    type: 'switch',
+    labelKey: 'workbench.menuToggle.label',
+    hintKey: 'workbench.menuToggle.hint',
     section: 'header',
     sectionKey: 'workbench.presence.section',
     defaultValue: true

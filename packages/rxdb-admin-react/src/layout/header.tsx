@@ -131,6 +131,8 @@ export function Breadcrumb(): ReactElement | null {
 export interface HeaderProps {
   /** 只要显示侧栏，就在顶栏保留开关。 */
   readonly alwaysToggleSidebar?: boolean;
+  /** 显式控制菜单开关的显示（覆盖 {@link alwaysToggleSidebar} 的推导）；移动端始终显示。 */
+  readonly menuToggle?: boolean;
   /** 已移到其他区域的部件。 */
   readonly hiddenWidgets?: readonly WidgetKey[];
   /** 菜单树（顶部导航模式渲染为水平菜单）。 */
@@ -154,6 +156,7 @@ export function Header({
   start,
   end,
   alwaysToggleSidebar,
+  menuToggle,
   hiddenWidgets
 }: HeaderProps): ReactElement | null {
   const shell = useAdminShell();
@@ -173,7 +176,7 @@ export function Header({
       data-theme={semiDark}
       data-testid='admin-header'
     >
-      {(layout.showMenuToggle || (alwaysToggleSidebar && layout.showSidebar)) && (
+      {(layout.showMenuToggle || ((menuToggle ?? alwaysToggleSidebar) && layout.showSidebar)) && (
         <button
           type='button'
           className='btn btn-ghost btn-sm btn-square'

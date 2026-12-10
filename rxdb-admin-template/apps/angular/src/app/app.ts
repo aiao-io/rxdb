@@ -30,7 +30,13 @@ import { loginUrl } from './shell/auth-gate';
 import { PushableBadge } from './shell/pushable-badge';
 import { SyncSlot } from './shell/sync-slot';
 import { buildSpaceMenu, pushableBadgeOf } from './shell/workbench-menu';
-import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell';
+import {
+  bindWorkbenchNavigator,
+  SHOW_ACCOUNT_KEY,
+  SHOW_MENU_TOGGLE_KEY,
+  SHOW_SETTINGS_KEY,
+  workbenchShell
+} from './shell/workbench-shell';
 
 /**
  * 根组件：外壳布局（菜单、当前地址、导航状态交给后台布局，路由出口作为内容区），登录页在外壳之外单独渲染。
@@ -69,7 +75,7 @@ import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell'
         </button>
       </ng-template>
       <ng-template #settingsAction>
-        @if (!settingsOpen()) {
+        @if (!settingsOpen() && showSettings() && hasSettings()) {
           <button
             class="workbench-sidebar-action btn btn-ghost btn-sm"
             [attr.aria-label]="t('shell.settings')"
@@ -85,13 +91,16 @@ import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell'
       </ng-template>
       <ng-template #sidebarEnd>
         <div class="workbench-sidebar-account">
-          <app-account-menu [sidebar]="true" />
+          @if (showAccount()) {
+            <app-account-menu [sidebar]="true" />
+          }
           <ng-container [ngTemplateOutlet]="settingsAction" />
         </div>
       </ng-template>
       <rxdb-admin-layout
         [menu]="menu()"
         [menuExtra]="menuExtra"
+        [menuToggle]="showMenuToggle()"
         [navigating]="navigating()"
         [navigationMenu]="navigationMenu()"
         [sidebarEnd]="sidebarEnd"
@@ -115,7 +124,9 @@ import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell'
               <ng-container [ngTemplateOutlet]="back" />
             }
             <ng-container [ngTemplateOutlet]="settingsAction" />
-            <app-account-menu />
+            @if (showAccount()) {
+              <app-account-menu />
+            }
           }
         </ng-container>
         <!-- 底部状态栏（ADMIN-US-249 候选阶段 D）：左侧分支芯片，右侧状态标识与上次检查时间 -->
@@ -139,6 +150,8 @@ import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell'
 export class App {
   private readonly router = inject(Router);
   private readonly i18n = useI18n();
+  /** 顶栏按钮随偏好「显示账号菜单 / 设置按钮 / 切换导航」挂卸（2026-12-10 拍板：顶栏按钮都能在偏好里配置）。 */
+  private readonly prefs = injectAdminStore(workbenchShell.preferences);
   /** 外壳的位置信号（ADMIN-US-227）：侧栏的工作台菜单按它里面的权限决定成员页等（ADMIN-US-237）。 */
   private readonly here = signal(shellLocation.value);
   private readonly layout = injectAdminStore(workbenchShell.layout);
@@ -151,6 +164,9 @@ export class App {
   readonly settingsOpen = signal(false);
   /** 侧栏是否显示：收起时返回按钮、设置按钮与账号菜单移到顶栏。 */
   readonly showSidebar = computed(() => this.layout().showSidebar);
+  readonly showAccount = computed(() => this.prefs().extension[SHOW_ACCOUNT_KEY] !== false);
+  readonly showSettings = computed(() => this.prefs().extension[SHOW_SETTINGS_KEY] !== false);
+  readonly showMenuToggle = computed(() => this.prefs().extension[SHOW_MENU_TOGGLE_KEY] !== false);
   /** 当前地址信号。初值直接取浏览器地址（`Router.url` 在初始导航完成前是 `/`）：登录页与外壳分支从第一次渲染就选对，不先渲染再切换。 */
   readonly url = toSignal(
     this.router.events.pipe(
@@ -163,6 +179,8 @@ export class App {
   readonly menu = computed(() => buildSpaceMenu(locationGrants(this.here()), this.i18n.t));
   /** 设置组的子项；打开设置子菜单时侧栏只显示它们。 */
   readonly settings = computed(() => this.menu().find(node => node.id === 'space-settings')?.children ?? []);
+  /** 设置组还在过滤后的菜单里：没有成员管理权或授权还没取到时整组不出现，设置按钮跟着不渲染（点开只会是一个空面板）。 */
+  readonly hasSettings = computed(() => this.menu().some(node => node.id === 'space-settings'));
   /** 可见导航树：设置子菜单打开时是设置组子项，否则过滤掉设置与搜索组；完整菜单仍用于页签标题与命令面板。 */
   readonly navigationMenu = computed(() =>
     this.settingsOpen() ?

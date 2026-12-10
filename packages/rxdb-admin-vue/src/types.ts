@@ -21,6 +21,8 @@ export interface AdminLayoutProps {
   readonly url: string;
   /** 导航进行中（懒加载路由、loader），驱动顶部进度条与加载遮罩。 */
   readonly navigating?: boolean;
+  /** 显式控制顶栏菜单开关的显示，缺省按「提供了 sidebar-end 插槽」推导；移动端始终显示。 */
+  readonly menuToggle?: boolean;
   /** 已移到其他区域的顶栏部件。 */
   readonly hiddenHeaderWidgets?: readonly WidgetKey[];
 }
@@ -54,6 +56,8 @@ export interface HeaderProps {
   readonly menu: readonly MenuNode<Component>[];
   /** 只要显示侧栏，就在顶栏保留开关。 */
   readonly alwaysToggleSidebar?: boolean;
+  /** 显式控制菜单开关的显示（覆盖 {@link alwaysToggleSidebar} 的推导）；移动端始终显示。 */
+  readonly menuToggle?: boolean;
   /** 已移到其他区域的部件。 */
   readonly hiddenWidgets?: readonly WidgetKey[];
 }

@@ -143,6 +143,7 @@ watch(
       <Header
         :menu="navigationMenu"
         :always-toggle-sidebar="$slots['sidebar-end'] != null"
+        :menu-toggle="menuToggle"
         :hidden-widgets="hiddenHeaderWidgets"
       >
         <template

@@ -28,6 +28,8 @@ export interface AdminLayoutProps {
   readonly children: ReactNode;
   /** 导航进行中（懒加载路由、loader），驱动顶部进度条与加载遮罩。 */
   readonly navigating?: boolean;
+  /** 显式控制顶栏菜单开关的显示，缺省按「提供了 sidebarEnd」推导；移动端始终显示。 */
+  readonly menuToggle?: boolean;
   /** 品牌图标（没有 Logo 图片时显示）。 */
   readonly brandIcon?: ReactNode;
   /** 菜单项右侧附加内容，如数量徽标。 */
@@ -64,6 +66,7 @@ export function AdminLayout({
   url,
   children,
   navigating = false,
+  menuToggle,
   brandIcon,
   renderMenuExtra,
   hiddenHeaderWidgets,
@@ -115,6 +118,7 @@ export function AdminLayout({
         <Header
           menu={navigationMenu}
           alwaysToggleSidebar={sidebarEnd != null}
+          {...(menuToggle !== undefined ? { menuToggle } : {})}
           {...(hiddenHeaderWidgets ? { hiddenWidgets: hiddenHeaderWidgets } : {})}
           {...(brandIcon ? { brandIcon } : {})}
           {...(headerStart ? { start: headerStart } : {})}

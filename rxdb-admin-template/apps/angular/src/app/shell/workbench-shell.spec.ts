@@ -10,8 +10,11 @@ import {
   normalizeSearchPageSize,
   readLegacyPreferences,
   SEARCH_PAGE_SIZE_KEY,
+  SHOW_ACCOUNT_KEY,
   SHOW_BELL_KEY,
+  SHOW_MENU_TOGGLE_KEY,
   SHOW_PRESENCE_KEY,
+  SHOW_SETTINGS_KEY,
   SHOW_SYNC_KEY,
   WORKBENCH_STORAGE_PREFIX,
   workbenchShell
@@ -163,12 +166,56 @@ describe('workbench-shell', () => {
     }
   });
 
-  it('外壳带搜索条数扩展，默认 20；顶栏在线成员、同步按钮与通知铃铛默认显示；手风琴默认关闭以保持两组始终展开', () => {
+  it('外壳带搜索条数扩展，默认 20；顶栏在线成员、同步按钮、通知铃铛、账号菜单、设置按钮与切换导航默认显示；手风琴默认关闭以保持两组始终展开', () => {
     expect(workbenchShell.preferences.value.extension[SEARCH_PAGE_SIZE_KEY]).toBe(20);
     expect(workbenchShell.preferences.value.extension[SHOW_PRESENCE_KEY]).toBe(true);
     expect(workbenchShell.preferences.value.extension[SHOW_SYNC_KEY]).toBe(true);
     expect(workbenchShell.preferences.value.extension[SHOW_BELL_KEY]).toBe(true);
+    expect(workbenchShell.preferences.value.extension[SHOW_ACCOUNT_KEY]).toBe(true);
+    expect(workbenchShell.preferences.value.extension[SHOW_SETTINGS_KEY]).toBe(true);
+    expect(workbenchShell.preferences.value.extension[SHOW_MENU_TOGGLE_KEY]).toBe(true);
     expect(workbenchShell.preferences.value.navigation.accordion).toBe(false);
+  });
+
+  it('拓展页签的顶栏分组列出全部六个开关：在线成员、同步按钮、通知铃铛、账号菜单、设置按钮与切换导航', async () => {
+    const shell = createWorkbenchShell(undefined, { storage: { local: createMemoryStorage() }, host: {} });
+    try {
+      const header = shell.drawer.value
+        .find(tab => tab.id === 'extension')!
+        .sections.find(section => section.title === '顶栏');
+      expect(header?.rows.map(row => row.id)).toEqual([
+        'extension.showPresence',
+        'extension.showSync',
+        'extension.showBell',
+        'extension.showAccount',
+        'extension.showSettings',
+        'extension.showMenuToggle'
+      ]);
+      expect(header?.rows.map(row => row.label)).toEqual([
+        '显示在线成员',
+        '显示同步按钮',
+        '显示通知铃铛',
+        '显示账号菜单',
+        '显示设置按钮',
+        '显示切换导航按钮'
+      ]);
+      await shell.i18n.setLocale('en');
+      expect(
+        shell.drawer.value
+          .find(tab => tab.id === 'extension')!
+          .sections.find(section => section.title === 'Header')
+          ?.rows.map(row => row.label)
+      ).toEqual([
+        'Show online members',
+        'Show sync button',
+        'Show notification bell',
+        'Show account menu',
+        'Show settings button',
+        'Show navigation toggle'
+      ]);
+    } finally {
+      shell.destroy();
+    }
   });
 
   it.each([

@@ -71,6 +71,32 @@ describe('AdminLayout', () => {
       expect(screen.getByTestId('admin-sidebar').getAttribute('data-collapsed')).toBe('true');
     });
 
+    it('menuToggle 显式控制菜单开关：关闭时桌面端不显示，缺省按侧栏扩展内容推导', async () => {
+      const { rerender } = mount(
+        {},
+        {
+          slots: { 'sidebar-end': () => h('button', { type: 'button' }, '设置') },
+          menuToggle: false
+        }
+      );
+      expect(screen.queryByTestId('admin-menu-toggle')).toBeNull();
+      await rerender({ menuToggle: true });
+      expect(screen.getByTestId('admin-menu-toggle')).toBeTruthy();
+      await rerender({ menuToggle: undefined });
+      expect(screen.getByTestId('admin-menu-toggle')).toBeTruthy();
+      await rerender({ slots: {} });
+      expect(screen.queryByTestId('admin-menu-toggle')).toBeNull();
+    });
+
+    it('menuToggle 关闭时移动端菜单开关仍在：侧栏是抽屉，没有开关就无法打开', () => {
+      mount(
+        {},
+        { slots: { 'sidebar-end': () => h('button', { type: 'button' }, '设置') }, menuToggle: false },
+        { mobile: true }
+      );
+      expect(screen.getByTestId('admin-menu-toggle')).toBeTruthy();
+    });
+
     it('菜单项的 testId 与分组按菜单声明展开', () => {
       mount();
       expect(screen.getByTestId('nav-category')).toBeTruthy();

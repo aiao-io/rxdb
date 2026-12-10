@@ -18,9 +18,9 @@ const mocks = vi.hoisted(() => ({
 
 /** 外壳布局的替身：把收到的菜单与传入的插槽写到元素上，页面出口原样渲染。 */
 vi.mock('@aiao/rxdb-admin-vue', async () => {
-  const { defineComponent: define, h: render } = await import('vue');
+  const { defineComponent: define, h: render, shallowRef } = await import('vue');
   const AdminLayout = define({
-    props: ['menu', 'navigationMenu', 'hiddenHeaderWidgets', 'url', 'navigating'],
+    props: ['menu', 'navigationMenu', 'hiddenHeaderWidgets', 'menuToggle', 'url', 'navigating'],
     setup:
       (props, { slots }) =>
       () =>
@@ -48,14 +48,19 @@ vi.mock('@aiao/rxdb-admin-vue', async () => {
               .map(item => item.id)
               .join(','),
             'data-hidden-widgets': (props['hiddenHeaderWidgets'] ?? []).join(','),
+            'data-menu-toggle': String(props['menuToggle'] ?? ''),
             'data-slots': Object.keys(slots).sort().join(','),
             'data-url': props['url']
           },
           [slots['sidebar-start']?.(), slots['sidebar-end']?.(), slots['header-end']?.(), slots['default']?.()]
         )
   });
-  // useAdminStore 替身：原样返回存储，值由测试里的响应式对象驱动
-  return { AdminLayout, useAdminStore: <T>(store: { readonly value: T }): { readonly value: T } => store };
+  // useAdminStore 替身：按真实契约返回 `shallowRef(store.value)`（响应式值驱动重算）；替身存储没有 subscribe，
+  // 与真实外壳的差别只是不跨存储同步
+  return {
+    AdminLayout,
+    useAdminStore: <T>(store: { readonly value: T }): { readonly value: T } => shallowRef(store.value)
+  };
 });
 vi.mock('@rxdb-admin-template/collaboration/auth', async importOriginal => ({
   ...(await importOriginal<typeof import('@rxdb-admin-template/collaboration/auth')>()),
@@ -66,15 +71,20 @@ vi.mock('./shell/auth-gate', () => ({ loginUrl: (target: string) => `/login?redi
 vi.mock('./shell/workbench-shell', async () => {
   const { reactive } = await import('vue');
   return {
+    SHOW_ACCOUNT_KEY: 'showAccount',
+    SHOW_MENU_TOGGLE_KEY: 'showMenuToggle',
+    SHOW_SETTINGS_KEY: 'showSettings',
     workbenchShell: {
       tabs: { value: { tabs: [] }, close: vi.fn(), togglePin: vi.fn() },
-      layout: { value: reactive({ showSidebar: true }) }
+      layout: { value: reactive({ showSidebar: true }) },
+      preferences: { value: reactive({ extension: {} }) }
     }
   };
 });
-vi.mock('./shell/account-menu.vue', async () => ({
-  default: (await import('vue')).defineComponent({ render: () => null })
-}));
+vi.mock('./shell/account-menu.vue', async () => {
+  const { defineComponent: define, h: render } = await import('vue');
+  return { default: define({ render: () => render('span', { 'data-testid': 'account-menu-mock' }) }) };
+});
 vi.mock('./shell/sync-slot.vue', async () => {
   const { defineComponent: define, h: render } = await import('vue');
   return {
@@ -252,8 +262,33 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
       expect(container.querySelector('[data-testid="workbench-settings"]')).not.toBeNull();
     });
 
+    it('授权已知但没有 manage（编辑者）：设置组被功能权限表过滤掉，侧栏与顶栏都不渲染设置按钮，不会点开空面板；授权未知时同样没有，授权到位后按钮随设置组出现', async () => {
+      await mountAt('/entities/assets/Asset');
+      // 授权未知（位置信号不在工作台）：设置组本来就不出现，按钮也不渲染
+      expect(groups()).not.toContain('space-settings');
+      expect(container.querySelector('[data-testid="workbench-settings"]')).toBeNull();
+
+      enterWorkbench(['read', 'edit', 'comment']);
+      await nextTick();
+      expect(groups()).not.toContain('space-settings');
+      expect(container.querySelector('[data-testid="workbench-settings"]')).toBeNull();
+      // 没有侧栏时按钮补进顶栏：设置组不在，顶栏同样没有（账号菜单仍在）
+      Object.assign(shellMock.layout.value, { showSidebar: false });
+      await nextTick();
+      expect(container.querySelector('[data-testid="workbench-settings"]')).toBeNull();
+      expect(container.querySelector('[data-testid="account-menu-mock"]')).not.toBeNull();
+
+      Object.assign(shellMock.layout.value, { showSidebar: true });
+      enterWorkbench(['read', 'edit', 'manage']);
+      await nextTick();
+      expect(groups()).toContain('space-settings');
+      expect(container.querySelectorAll('[data-testid="workbench-settings"]')).toHaveLength(1);
+    });
+
     it('没有侧栏时设置按钮与账号菜单补进顶栏', async () => {
       await mountAt('/entities/assets/Asset');
+      enterWorkbench(['read', 'edit', 'manage']);
+      await nextTick();
       expect(container.querySelectorAll('[data-testid="workbench-settings"]')).toHaveLength(1);
       shellMock.layout.value.showSidebar = false;
       await nextTick();
@@ -261,6 +296,34 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
       shellMock.layout.value.showSidebar = true;
       await nextTick();
       expect(container.querySelectorAll('[data-testid="workbench-settings"]')).toHaveLength(1);
+    });
+
+    it('顶栏按钮随偏好挂卸（2026-12-10 拍板）：账号菜单、设置按钮与切换导航各有一个开关', async () => {
+      await mountAt('/entities/assets/Asset');
+      enterWorkbench(['read', 'edit', 'manage']);
+      await nextTick();
+      expect(container.querySelectorAll('.workbench-sidebar-account')).toHaveLength(1);
+      expect(container.querySelectorAll('[data-testid="workbench-settings"]')).toHaveLength(1);
+      expect(layout()?.dataset['menuToggle']).toBe('true');
+
+      shellMock.preferences.value.extension = { showAccount: false };
+      await nextTick();
+      expect(container.querySelector('[data-testid="account-menu-mock"]')).toBeNull();
+      expect(container.querySelectorAll('[data-testid="workbench-settings"]')).toHaveLength(1);
+
+      shellMock.preferences.value.extension = { showAccount: true, showSettings: false };
+      await nextTick();
+      expect(container.querySelector('[data-testid="account-menu-mock"]')).not.toBeNull();
+      expect(container.querySelector('[data-testid="workbench-settings"]')).toBeNull();
+
+      shellMock.preferences.value.extension = { showAccount: false, showSettings: false, showMenuToggle: false };
+      await nextTick();
+      expect(layout()?.dataset['menuToggle']).toBe('false');
+      // 没有侧栏时账号菜单与设置按钮同样受开关控制
+      shellMock.layout.value.showSidebar = false;
+      await nextTick();
+      expect(container.querySelectorAll('[data-testid="workbench-settings"]')).toHaveLength(0);
+      expect(container.querySelector('[data-testid="account-menu-mock"]')).toBeNull();
     });
 
     it('同步组、分支芯片与状态标识都在：外壳里没有不挂同步组的本机数据页面', async () => {

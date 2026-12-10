@@ -49,6 +49,8 @@ export interface LayoutInput {
   navigating: boolean;
   /** 已移到其他区域的顶栏部件。 */
   hiddenHeaderWidgets?: readonly WidgetKey[];
+  /** 显式控制顶栏菜单开关的显示；缺省按「提供了 sidebar-end 插槽」推导。 */
+  menuToggle?: boolean;
   slots: LayoutSlots;
 }
 
@@ -127,7 +129,8 @@ export function mount(
                 navigationMenu: state.navigationMenu,
                 url: state.url,
                 navigating: state.navigating,
-                hiddenHeaderWidgets: state.hiddenHeaderWidgets
+                hiddenHeaderWidgets: state.hiddenHeaderWidgets,
+                menuToggle: state.menuToggle
               },
               { default: () => h('p', { 'data-testid': 'page' }, '页面内容'), ...state.slots }
             )

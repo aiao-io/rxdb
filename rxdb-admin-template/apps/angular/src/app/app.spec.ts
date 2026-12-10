@@ -12,6 +12,7 @@ import { createWorkbenchI18n } from './i18n/workbench-i18n';
 
 const mocks = vi.hoisted(() => {
   let layoutListener: ((value: { showSidebar: boolean }) => void) | undefined;
+  let preferencesListener: ((value: { extension: Record<string, unknown> }) => void) | undefined;
   return {
     session: {
       user: { id: 'u1' } as { id: string } | null,
@@ -31,6 +32,18 @@ const mocks = vi.hoisted(() => {
         layoutListener?.({ showSidebar });
       }
     },
+    /** 偏好存储（工作台外壳偏好的子集）：测试里直接改 `extension` 并通知订阅方。 */
+    preferences: {
+      value: { extension: {} } as { extension: Record<string, unknown> },
+      subscribe(listener: (value: { extension: Record<string, unknown> }) => void): () => void {
+        preferencesListener = listener;
+        return () => undefined;
+      },
+      setExtension(extension: Record<string, unknown>): void {
+        this.value = { extension };
+        preferencesListener?.({ extension });
+      }
+    },
     i18n: {
       changes$: { subscribe: vi.fn<() => () => void>(() => () => undefined) },
       t: vi.fn<(key: string) => string>(key => key)
@@ -40,9 +53,13 @@ const mocks = vi.hoisted(() => {
 
 /** 工作台外壳的替身：只留根组件用到的成员；账号菜单、同步槽位与徽标的挂载函数在协作包的替身里替换。 */
 vi.mock('./shell/workbench-shell', () => ({
+  SHOW_ACCOUNT_KEY: 'showAccount',
+  SHOW_MENU_TOGGLE_KEY: 'showMenuToggle',
+  SHOW_SETTINGS_KEY: 'showSettings',
   workbenchShell: {
     tabs: { value: { tabs: [] }, close: vi.fn(), togglePin: vi.fn() },
     layout: mocks.layout,
+    preferences: mocks.preferences,
     navigate: vi.fn<(url: string) => void>(),
     i18n: mocks.i18n,
     isMobile: { value: false, subscribe: () => () => undefined }
@@ -178,6 +195,27 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
       expect(byTestId('workbench-settings')).not.toBeNull();
     });
 
+    it('授权已知但没有 manage（编辑者）：设置组被功能权限表过滤掉，侧栏与顶栏都不渲染设置按钮，不会点开空面板；授权未知时同样没有，授权到位后按钮随设置组出现', async () => {
+      await mountApp();
+      // 授权未知（位置信号不在工作台）：设置组本来就不出现，按钮也不渲染
+      expect(byTestId('workbench-settings')).toBeNull();
+
+      enterWorkbench(['read', 'edit', 'comment']);
+      await settle();
+      expect(menu().querySelector('[data-testid="space-my-changes"]')).not.toBeNull();
+      expect(byTestId('workbench-settings')).toBeNull();
+      // 没有侧栏时按钮补进顶栏：设置组不在，顶栏同样没有（账号菜单仍在）
+      mocks.layout.setShowSidebar(false);
+      await settle();
+      expect(allByTestId('workbench-settings')).toHaveLength(0);
+      expect(document.querySelectorAll('app-account-menu').length).toBeGreaterThan(0);
+
+      mocks.layout.setShowSidebar(true);
+      enterWorkbench(['read', 'edit', 'manage']);
+      await settle();
+      expect(allByTestId('workbench-settings')).toHaveLength(1);
+    });
+
     it('从顶栏直接打开偏好抽屉', async () => {
       enterWorkbench(['read', 'edit', 'manage']);
       await mountApp();
@@ -205,6 +243,33 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
       byTestId('workbench-settings')?.click();
       await settle();
       expect(allByTestId('workbench-settings-back')).toHaveLength(2);
+    });
+
+    it('顶栏按钮随偏好挂卸（2026-12-10 拍板）：账号菜单、设置按钮与切换导航各有一个开关', async () => {
+      enterWorkbench(['read', 'edit', 'manage']);
+      await mountApp();
+      expect(allByTestId('workbench-settings')).toHaveLength(1);
+      expect(document.querySelectorAll('app-account-menu')).toHaveLength(1);
+      expect(byTestId('admin-menu-toggle')).not.toBeNull();
+
+      mocks.preferences.setExtension({ showAccount: false });
+      await settle();
+      expect(document.querySelectorAll('app-account-menu')).toHaveLength(0);
+      expect(allByTestId('workbench-settings')).toHaveLength(1);
+
+      mocks.preferences.setExtension({ showAccount: true, showSettings: false });
+      await settle();
+      expect(document.querySelectorAll('app-account-menu')).toHaveLength(1);
+      expect(byTestId('workbench-settings')).toBeNull();
+
+      mocks.preferences.setExtension({ showAccount: false, showSettings: false, showMenuToggle: false });
+      await settle();
+      expect(byTestId('admin-menu-toggle')).toBeNull();
+      // 没有侧栏时账号菜单与设置按钮同样受开关控制
+      mocks.layout.setShowSidebar(false);
+      await settle();
+      expect(allByTestId('workbench-settings')).toHaveLength(0);
+      expect(document.querySelectorAll('app-account-menu')).toHaveLength(0);
     });
   });
 

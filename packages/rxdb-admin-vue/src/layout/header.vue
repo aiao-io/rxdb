@@ -43,7 +43,7 @@ const expanded = computed(() => (mobile.value ? ui.value.drawerOpen : !layout.va
     data-testid="admin-header"
   >
     <button
-      v-if="layout.showMenuToggle || (alwaysToggleSidebar && layout.showSidebar)"
+      v-if="layout.showMenuToggle || ((menuToggle ?? alwaysToggleSidebar) && layout.showSidebar)"
       type="button"
       class="btn btn-ghost btn-sm btn-square"
       :aria-label="t('layout.toggleMenu')"

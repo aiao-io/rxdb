@@ -56,6 +56,9 @@ export class AdminHeaderComponent {
   /** 只要显示侧栏，就在顶栏保留开关（侧栏底部被扩展位替换时由布局传入）。 */
   readonly alwaysToggleSidebar = input(false);
 
+  /** 显式控制菜单开关的显示（覆盖 {@link alwaysToggleSidebar} 的推导）；移动端始终显示。 */
+  readonly menuToggle = input<boolean>();
+
   /** 已移到其他区域的部件。 */
   readonly hiddenWidgets = input<readonly WidgetKey[]>();
 }

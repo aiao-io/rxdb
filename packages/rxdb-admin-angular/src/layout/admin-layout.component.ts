@@ -114,6 +114,9 @@ export class AdminLayoutComponent {
   /** 侧栏底部的内容模板；传入后，折叠开关移到顶栏。 */
   readonly sidebarEnd = input<TemplateRef<unknown>>();
 
+  /** 显式控制顶栏菜单开关的显示，缺省按「提供了 sidebarEnd」推导；移动端始终显示。 */
+  readonly menuToggle = input<boolean>();
+
   /** 当前路由地址（路径 + 查询串），路由变化时外壳据此同步页签、标题与面包屑。 */
   readonly url = input.required<string>();
 

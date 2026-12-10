@@ -47,6 +47,7 @@ export const menu: MenuNode<AdminIcon>[] = [
       [hiddenHeaderWidgets]="hiddenHeaderWidgets()"
       [menu]="menu()"
       [menuExtra]="withMenuExtra() ? extra : undefined"
+      [menuToggle]="menuToggle()"
       [navigating]="navigating()"
       [navigationMenu]="navigationMenu()"
       [sidebarEnd]="withSidebarEnd() ? sidebarEndTpl : undefined"
@@ -69,6 +70,7 @@ export class TestHostComponent {
   readonly hiddenHeaderWidgets = input<readonly WidgetKey[]>();
   readonly withSidebarStart = input(false);
   readonly withSidebarEnd = input(false);
+  readonly menuToggle = input<boolean>();
   readonly url = input('/entities/assets/Asset');
   readonly navigating = input(false);
   readonly withMenuExtra = input(false);
@@ -83,6 +85,8 @@ export interface HostProps {
   readonly hiddenHeaderWidgets?: readonly WidgetKey[];
   readonly withSidebarStart?: boolean;
   readonly withSidebarEnd?: boolean;
+  /** 显式控制顶栏菜单开关的显示，缺省按「提供了 sidebarEnd」推导。 */
+  readonly menuToggle?: boolean;
   readonly url: string;
   readonly navigating: boolean;
   readonly withMenuExtra: boolean;

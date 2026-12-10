@@ -14,7 +14,10 @@ import { loginUrl } from './shell/auth-gate';
 import { PushableBadge } from './shell/pushable-badge';
 import { SyncSlot } from './shell/sync-slot';
 import { pushableBadgeOf, useSpaceMenu } from './shell/workbench-menu';
-import { workbenchShell } from './shell/workbench-shell';
+import { SHOW_ACCOUNT_KEY, SHOW_MENU_TOGGLE_KEY, SHOW_SETTINGS_KEY, workbenchShell } from './shell/workbench-shell';
+
+/** 位置信号的订阅：模块级固定引用，`useSyncExternalStore` 才不会在每次渲染之后退订再重订。 */
+const subscribeShellLocation = (listener: () => void): (() => void) => shellLocation.subscribe(listener);
 
 /**
  * 外壳布局：菜单、当前地址、导航状态交给 AdminLayout，路由出口作为内容区。
@@ -29,12 +32,18 @@ function AppLayout() {
   const navigation = useNavigation();
   const navigate = useNavigate();
   // 侧栏（ADMIN-US-237）：工作台的菜单按位置信号里的授权快照查功能权限表（ADMIN-US-242），命令面板读同一份菜单
-  const here = useSyncExternalStore(shellLocation.subscribe.bind(shellLocation), () => shellLocation.value);
+  const here = useSyncExternalStore(subscribeShellLocation, () => shellLocation.value);
   const menu = useSpaceMenu(here);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { showSidebar } = useAdminStore(workbenchShell.layout);
-  const settings = menu.find(node => node.id === 'space-settings')?.children ?? [];
+  // 顶栏按钮随偏好「显示账号菜单 / 设置按钮 / 切换导航」挂卸（2026-12-10 拍板：顶栏按钮都能在偏好里配置）
+  const { extension } = useAdminStore(workbenchShell.preferences);
+  const showAccount = extension[SHOW_ACCOUNT_KEY] !== false;
+  const showSettings = extension[SHOW_SETTINGS_KEY] !== false;
+  const showMenuToggle = extension[SHOW_MENU_TOGGLE_KEY] !== false;
+  const settingsGroup = menu.find(node => node.id === 'space-settings');
+  const settings = settingsGroup?.children ?? [];
   const navigationMenu =
     settingsOpen ? settings : menu.filter(node => node.id !== 'space-settings' && node.id !== 'space-search');
   const back = (
@@ -50,7 +59,8 @@ function AppLayout() {
       <span className='admin-menu-label'>{t('shell.backToMenu')}</span>
     </button>
   );
-  const settingsAction = !settingsOpen && (
+  // 设置组被功能权限表过滤掉（没有成员管理权，或授权还没取到）时不渲染按钮：点开只会是一个空面板
+  const settingsAction = !settingsOpen && showSettings && settingsGroup !== undefined && (
     <button
       type='button'
       className='workbench-sidebar-action btn btn-ghost btn-sm'
@@ -81,10 +91,11 @@ function AppLayout() {
     <AdminLayout
       menu={menu}
       navigationMenu={navigationMenu}
+      menuToggle={showMenuToggle}
       sidebarStart={settingsOpen ? back : undefined}
       sidebarEnd={
         <div className='workbench-sidebar-account'>
-          <AccountMenu sidebar />
+          {showAccount && <AccountMenu sidebar />}
           {settingsAction}
         </div>
       }
@@ -100,7 +111,7 @@ function AppLayout() {
             <>
               {settingsOpen && back}
               {settingsAction}
-              <AccountMenu />
+              {showAccount && <AccountMenu />}
             </>
           )}
         </>
