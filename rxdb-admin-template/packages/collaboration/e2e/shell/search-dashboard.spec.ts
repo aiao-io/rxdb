@@ -449,7 +449,11 @@ test(
   }
 );
 
-/** 页面加载之前挂上搜索安装的注入点：按 sessionStorage 里的一次性指令停住几秒或抛错（`src/client/test-points.ts` 的 `search-install`）。 */
+/**
+ * 页面加载之前挂上搜索安装的注入点：按 sessionStorage 里的一次性指令停住（直到用例经 {@link releaseSearchInstall} 放行）或抛错
+ * （`src/client/test-points.ts` 的 `search-install`）。停住不按固定时长：建立索引期间页面的样子要等页面冷启动之后才看得到，固定停几秒时
+ * 慢的运行里断言开始之前窗口已经过了。
+ */
 async function searchInstallHook(page: Page) {
   await page.addInitScript(key => {
     Reflect.set(globalThis, key, {
@@ -457,11 +461,17 @@ async function searchInstallHook(page: Page) {
         const mode = sessionStorage.getItem('__searchInstall');
         sessionStorage.removeItem('__searchInstall');
         if (mode === 'fail') throw new Error('injected index failure');
-        if (mode === 'stall') return new Promise(resolve => setTimeout(resolve, 4000));
+        if (mode === 'stall')
+          return new Promise<void>(resolve => Reflect.set(globalThis, '__releaseSearchInstall', resolve));
         return undefined;
       }
     });
   }, testPointsKey);
+}
+
+/** 放行被停住的搜索安装（没有停住的时候什么都不做）。 */
+async function releaseSearchInstall(page: Page) {
+  await page.evaluate(() => (Reflect.get(globalThis, '__releaseSearchInstall') as (() => void) | undefined)?.());
 }
 
 test(
@@ -475,13 +485,13 @@ test(
     await createRecord(page, '资产分类', { 分类名: '索引词一' });
     await createRecord(page, '资产分类', { 分类名: '索引词二' });
     await expectUnpushed(page, 2);
-    // 建立索引期间（带搜索插件的连接停住几秒）：概览写明正在为搜索建立索引
+    // 建立索引期间（带搜索插件的连接停住，直到放行）：概览已经画出来、写明正在为搜索建立索引，不是空白页
     await page.evaluate(() => sessionStorage.setItem('__searchInstall', 'stall'));
     await page.goto('/dashboard');
-    // 概览先于停点挂载；索引窗口只有几秒，主包变大后 CI 冷启动常超默认 5s 预算
     await expect(page.getByTestId('dashboard-page')).toBeVisible(firstOpenOnNewDevice);
-    await expect(page.getByTestId('search-indexing')).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByTestId('dashboard-page')).toBeVisible();
+    await expect(page.getByTestId('search-indexing')).toBeVisible(firstOpenOnNewDevice);
+    await expect(page.getByTestId('dashboard-opening')).toBeVisible();
+    await releaseSearchInstall(page);
     await enterWorkbench(page);
     await search(page, '索引词');
     await expectResults(page, ['索引词一', '索引词二']);

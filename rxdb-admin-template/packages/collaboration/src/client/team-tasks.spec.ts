@@ -548,6 +548,29 @@ describe('提交重试与上传分批（内存团队库）', () => {
     tasks.remember({ context, unpushed: 0 });
     expect(tasks.ledger.read(context)).toMatchObject({ unpushed: 0 });
   });
+  it('确切的条数照记 0：推送回执之后（待确认上传已出队）内核重算出 0，↑N 与最早保存时间随之归零，不被离开分支时对陈旧快照的过滤挡住', async () => {
+    const { database, tasks, remote, download, context } = await memoryDevice();
+    await tasks.prepare(context, remote, download);
+    tasks.record({ context, unpushed: 2 });
+    expect(tasks.ledger.read(context)).toMatchObject({ unpushed: 2 });
+    expect(tasks.ledger.read(context)?.unpushedSince).toEqual(expect.any(Number));
+    database.edit('a');
+    await tasks.commit(context, '一');
+    const next = await tasks.nextUpload(context);
+    await tasks.acknowledge(context, next!.upload.operationId, next!.upload.head, tasks.epoch);
+    expect(tasks.ledger.read(context)).toMatchObject({ uploads: [] });
+    // 回执之后重算出 0：没有待确认上传，也要归零（remember 对界面快照的 0 不照记，record 照记）
+    tasks.remember({ context, unpushed: 0 });
+    expect(tasks.ledger.read(context)).toMatchObject({ unpushed: 2 });
+    tasks.record({ context, unpushed: 0 });
+    expect(tasks.ledger.read(context)).toMatchObject({ unpushed: 0 });
+    expect(tasks.ledger.read(context)?.unpushedSince).toBeUndefined();
+  });
+  it('确切的条数在本机记录里没有这条分支时什么都不做', async () => {
+    const { tasks, context } = await memoryDevice();
+    tasks.record({ context, unpushed: 3 });
+    expect(tasks.ledger.read(context)).toBeUndefined();
+  });
   it('一次上传的请求不超过 4 MiB：按字节截断到放得下的提交，单个提交就放不下时明确拒绝', async () => {
     const { database, tasks, remote, download, context } = await memoryDevice();
     await tasks.prepare(context, remote, download);

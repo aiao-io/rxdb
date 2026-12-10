@@ -3106,6 +3106,20 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
     expect(ledger.read(restock)).toMatchObject({ unpushed: 1, uploads: [], registered: true });
     expect(ledger.read(restock)?.unpushedSince).toEqual(expect.any(Number));
   });
+  it('内核重算出 0（推送回执、放弃修改之后）：本机记录里的 ↑N 与最早保存时间照记归零；离开分支时界面给的陈旧 0 不覆盖已记下的 ↑N（ADMIN-US-234）', async () => {
+    const { controller, ledger } = await setup();
+    controller.recordUnpushed(2, 0);
+    expect(ledger.read(aliceTask)).toMatchObject({ unpushed: 2, uploads: [] });
+    expect(ledger.read(aliceTask)?.unpushedSince).toEqual(expect.any(Number));
+    // 修改都推送或放弃了：内核重算出 0，没有待确认上传也照记（长期未推送提醒与分支菜单随之不再读到 ↑N）
+    controller.recordUnpushed(0, 0);
+    expect(ledger.read(aliceTask)).toMatchObject({ unpushed: 0, uploads: [] });
+    expect(ledger.read(aliceTask)?.unpushedSince).toBeUndefined();
+    // 页面重开之后内核还没重算完，界面拿着陈旧的 0 离开分支：不覆盖已记下的 ↑N
+    controller.recordUnpushed(2, 0);
+    await controller.createBranch('调价', 'stay', 0);
+    expect(ledger.read(aliceTask)).toMatchObject({ unpushed: 2 });
+  });
   it('放弃之后再重试一个其实已被接受的推送：服务端以 diverged 拒绝而云端头就是这个版本，按已推送记账、不登记分叉（AC#13）', async () => {
     const { controller, database, ledger } = await setup();
     database.edit('a');
@@ -4218,7 +4232,7 @@ describe('多标签页的锁与跟随（ADMIN-US-250）', () => {
     await b.resolveMoved('back');
     expect(b.gate).toBeNull();
     expect(await databases.of().currentBranch()).toBe(b.task!.branchId);
-    expect(renewEntityWriteExpectations).toHaveBeenCalledExactlyOnceWith(b.tasks.database!.rxdb);
+    expect(renewEntityWriteExpectations).toHaveBeenCalledExactlyOnceWith(b.tasks.database!.rxdb, { anyBranch: true });
     await vi.waitFor(() => expect(a.task?.nameSource).toBe('unnamed'));
   });
   it('本页已起 misplaced 遮罩时另一个标签页开始独占段：遮罩不被 busy 盖掉，跟随完之后放回，写明哪条记录存到了哪条分支（ADMIN-US-250 AC#9）', async () => {

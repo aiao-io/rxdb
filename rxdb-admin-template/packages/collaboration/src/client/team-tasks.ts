@@ -550,8 +550,6 @@ export class TeamTasks {
         // 恢复在中途被打断（ADMIN-US-258 AC#10）：回到原分支、删掉没完成的新分支，再照常定位置
         await this.abandonRestore(database, scope);
         let current = await database.currentBranch();
-        // TEMP DEBUG local-copy:260
-        console.log(`[dbgld] locate current=${current} shared=${sharedBranchId}`);
         // 位置自检（ADMIN-US-250）：主干镜像上有本机修改时不切走、不放弃、不推送，交给界面起 mirror-dirty 遮罩；修复归 ADMIN-US-236
         const { entryCount } = await database.tree.status();
         if (current === sharedBranchId && entryCount)
@@ -789,7 +787,11 @@ export class TeamTasks {
     });
   }
   /**
-   * 离开一条分支时记下它的未推送条数（本机记录里没有这条时什么都不做）。
+   * 离开一条分支时记下界面此刻给的未推送条数（本机记录里没有这条时什么都不做）。
+   *
+   * @remarks
+   * 界面的数可能是陈旧快照：页面重开之后内核还没重算完，界面按旧值（0）调用。所以没有待确认上传时，0 不覆盖本机记录里已记下的 ↑N。
+   * 内核重算出的确切条数（推送回执之后、放弃修改与撤销到 0 之后的归零）不经这里，走 {@link record}。
    * @param leaving.saved - 其中只在工作树里的条数（内核重算时给出）：有待确认的上传时记进 `unpushedSaved`，没有时清除；不给时
    * 保留上次记下的
    */
@@ -800,15 +802,25 @@ export class TeamTasks {
     if (!leaving) return;
     const current = this.ledger.read(leaving.context);
     if (!current) return;
-    // 没有待确认上传时的 0 是陈旧快照（重开后内核还没重算完、界面按旧菜单取值）：不覆盖已记下的 ↑N——
-    // 合法的推送归零经回执路径（controller.recordUnpushed 之后的重算）直接写账本，不经这里
     if (!leaving.unpushed && current.unpushed > 0 && !current.uploads.length) return;
+    this.record(leaving, now);
+  }
+  /**
+   * 把确切的未推送条数记进本机记录（本机记录里没有这条时什么都不做）：内核重算的结果与本机写入得出的条数都经这里，0 也照记——
+   * 推送回执（待确认上传已出队）之后、放弃修改与撤销到 0 之后，本机记录随之归零，分支菜单、长期未推送提醒与已合并分支的归档判定才不读到陈旧的 ↑N。
+   * @param counts.saved - 其中只在工作树里的条数（内核重算时给出）：有待确认的上传时记进 `unpushedSaved`，没有时清除；不给时保留上次记下的
+   */
+  record(
+    counts: { readonly context: Context; readonly unpushed: number; readonly saved?: number },
+    now = Date.now()
+  ): void {
+    if (!this.ledger.read(counts.context)) return;
     // 最早一项未推送修改的保存时间（ADMIN-US-234）：从 0 变为正数时记下，已有就不动，归零时清除
-    this.ledger.write(leaving.context, current => ({
+    this.ledger.write(counts.context, current => ({
       ...current!,
-      unpushed: leaving.unpushed,
-      unpushedSince: leaving.unpushed ? (current!.unpushedSince ?? now) : undefined,
-      unpushedSaved: current!.uploads.length ? (leaving.saved ?? current!.unpushedSaved) : undefined
+      unpushed: counts.unpushed,
+      unpushedSince: counts.unpushed ? (current!.unpushedSince ?? now) : undefined,
+      unpushedSaved: current!.uploads.length ? (counts.saved ?? current!.unpushedSaved) : undefined
     }));
   }
   /**
@@ -839,15 +851,16 @@ export class TeamTasks {
   }
   /**
    * 离线打开一个已解锁的任务：切到它的分支。
-   * @param options.renewForms 用户明确选了切回表单打开时的这条分支（ADMIN-US-250 AC#2）：切过去之后、放锁之前，打开在这条分支上的
-   *   表单按切回之后的激活次数重新记下预期分支（`renewEntityWriteExpectations`），另一个标签页跟随之前就已记下
+   * @param options.renewForms 用户明确选了切回表单打开时的这条分支（ADMIN-US-250 AC#2）：切过去之后、放锁之前，本页打开着的表单按切回
+   *   之后的激活次数重新记下预期分支（`renewEntityWriteExpectations`，`anyBranch`：打开时的读数可能晚于另一个标签页的切换、记下的是别的
+   *   分支），另一个标签页跟随之前就已记下
    */
   resume(context: Context, options: { readonly renewForms?: boolean } = {}): Promise<TaskView> {
     this.assert(context);
     return this.guarded(scopeOf(context), 'switch', async () => {
       const database = await this.attach(scopeOf(context));
       await database.switchBranch(this.entryOf(context).branchId);
-      if (options.renewForms) await renewEntityWriteExpectations(database.rxdb);
+      if (options.renewForms) await renewEntityWriteExpectations(database.rxdb, { anyBranch: true });
       return this.read(database, context);
     });
   }
@@ -1123,8 +1136,6 @@ export class TeamTasks {
         entry ?? (await this.createWorkingBranch(database, scope, '', 'unnamed')),
         options.verified
       );
-      // TEMP DEBUG local-copy:260
-      console.log(`[dbgld] moveMirror done view=${view.branchId} current=${await database.currentBranch()}`);
       return { view, count: written.changes.length, name: written.name };
     });
   }
@@ -1780,7 +1791,7 @@ export class TeamTasks {
         throw error;
       }
       // 新分支的 ↑N 记进它的本机记录：回到原来的位置时内核不替它重算，退出确认、「此设备上的数据」与分支菜单只读本机记录（ADMIN-US-234）
-      this.remember({ context: created.context, unpushed: changes.length });
+      this.record({ context: created.context, unpushed: changes.length });
       const move = {
         state: 'moved',
         taskId: created.context.taskId,
@@ -1972,22 +1983,15 @@ export class TeamTasks {
     pack: MirrorPackage,
     verified: boolean
   ): Promise<TaskEntry | undefined> {
-    // TEMP DEBUG local-copy:260
-    console.log(`[dbgld] moveTarget origin=${pack.origin ?? 'null'} taskId=${pack.taskId}`);
     const branches = new Set(await database.branchIds());
     const mine = this.entriesOf(scope).filter(entry => branches.has(entry.branchId));
     const openable = (entry: TaskEntry) =>
       verified || entry.nameSource === 'unnamed' || this.unlocked.has(contextKey(entry.context));
-    const target = (
+    return (
       mine.find(entry => entry.branchId === pack.origin && openable(entry)) ??
       mine.find(entry => entry.nameSource === 'unnamed') ??
       mine.find(entry => entry.context.taskId === pack.taskId)
     );
-    // TEMP DEBUG local-copy:260
-    console.log(
-      `[dbgld] moveTarget picked=${target ? `${target.name ?? 'unnamed'}/${target.branchId}` : 'undefined'} mine=[${mine.map(e => `${e.name ?? 'unnamed'}/${e.branchId}`).join(', ')}]`
-    );
-    return target;
   }
   /**
    * 续做中断的轻修复（ADMIN-US-236，同 ADMIN-US-273 的 {@link settleCarries}）：没有修复包时什么都不做。`captured`（新分支还没写完，主干
@@ -2831,7 +2835,7 @@ export class TeamTasks {
         unpushed: 0,
         ...(current!.mergedMove?.state === 'blocked' && created && { mergedMove: settledMove(created, marker) })
       }));
-      this.remember({ context: { ...scope, taskId: marker.taskId }, unpushed: marker.count });
+      this.record({ context: { ...scope, taskId: marker.taskId }, unpushed: marker.count });
       await this.returnToOrigin(database, marker, marker.branchId);
     }
   }

@@ -2039,6 +2039,25 @@ describe('概览与搜索页（ADMIN-US-247）', () => {
     expect(overviewPages.disposed).toBe(1);
   });
 
+  it('AC#6 本机副本优先打开（刷新页面）：团队页还在后台读、库也还没打开时，概览与搜索页先画出来，不留空白；库打开之前其余分区仍等团队页', async () => {
+    const opening = (controller: FakeController) => {
+      member(controller);
+      controller.workspace = teamA;
+      controller.snapshot = null;
+      controller.teamDatabase.mockReturnValue(undefined);
+    };
+    const page = setup(opening, '/dashboard');
+    await settle();
+    expect(page.view()).toBe('dashboard');
+    page.route.go('/search');
+    await settle();
+    expect(page.view()).toBe('search');
+    // 分支页等的是团队页或库：库打开之前停在空白
+    page.route.go('/branches');
+    await settle();
+    expect(page.view()).toBeUndefined();
+  });
+
   it('AC#7 离线进入此设备载入过的工作台：概览与搜索照常打开，不显示「需要联网」', async () => {
     const page = setup(controller => {
       member(controller);

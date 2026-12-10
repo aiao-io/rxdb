@@ -363,6 +363,42 @@ describe('用户明确切回表单打开时的分支：重新记下预期分支'
     await renewEntityWriteExpectations(rxdb);
     expect(rxdb.workingTree.status).not.toHaveBeenCalled();
   });
+
+  it('宿主确认表单都是为此刻的分支填的（anyBranch）：打开时的读数晚于另一个标签页的切换、记下的是别的分支，也按此刻的位置重记', async () => {
+    const { rxdb, calls, moveTo } = movableDatabase();
+    // 页面负载高：打开时的读取落在另一个标签页切走之后，记下的是「别的分支」
+    moveTo({ branchId: 'main', activationRevision: 9 });
+    const guard = new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create');
+    await Promise.resolve();
+    // 用户选了切回本页的分支
+    moveTo({ branchId: 'feature', activationRevision: 10 });
+
+    await renewEntityWriteExpectations(rxdb, { anyBranch: true });
+    await guard.save();
+
+    expect(calls[0]?.expectedBranch).toEqual({ branchId: 'feature', activationRevision: 10 });
+  });
+
+  it('anyBranch 时打开时的读数还没回来也照样重记：迟到的旧读数不再算数', async () => {
+    const { rxdb, calls, moveTo } = movableDatabase();
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => (release = resolve));
+    const status = vi.mocked(rxdb.workingTree.status);
+    const first = status.getMockImplementation()!;
+    // 第一次读取（打开时）挂起，放行之后才读到当时的位置
+    status.mockImplementationOnce(async () => {
+      await gate;
+      return first();
+    });
+    const guard = new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create');
+    moveTo({ branchId: 'feature', activationRevision: 10 });
+
+    await renewEntityWriteExpectations(rxdb, { anyBranch: true });
+    release();
+    await guard.save();
+
+    expect(calls[0]?.expectedBranch).toEqual({ branchId: 'feature', activationRevision: 10 });
+  });
 });
 
 describe('保存被预期分支不符拒绝：当前位置还是表单打开时的分支就按此刻的激活次数重试一次', () => {

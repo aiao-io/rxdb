@@ -410,8 +410,11 @@ test(
     await enterWorkbench(page);
     await createTask(page, 'G');
     await createRecord(page, '资产分类', { 分类名: 'G 的修改' });
+    // 离开分支时记进本机记录的 ↑N 取内核此刻的读数：等芯片上的数跟上刚保存的修改再离开（高负载下内核重算会落后几秒）
+    await expectUnpushed(page, 1);
     await createTask(page, 'A');
     for (const name of ['A 一', 'A 二', 'A 三']) await createRecord(page, '资产分类', { 分类名: name });
+    await expectUnpushed(page, 3);
     await createTask(page, '停在这里');
     await openBranches(page);
     await actionOf(rowOf(page, 'G'), 'archive').click();

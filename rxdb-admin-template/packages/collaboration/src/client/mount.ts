@@ -927,6 +927,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       const local = localRegions();
       if (local) return local;
     }
+    // 本机副本优先打开（刷新页面）：团队页还在后台读、库也还没打开时，概览与搜索页先画出来，写明正在打开副本与正在建立索引，不留空白
+    // （ADMIN-US-247 AC#6）；其余分区的内容要等团队页或库
+    if (controller.workspace && (view === 'dashboard' || view === 'search')) return overviewRegions(view);
     if (!here) return pending;
     const content = {
       prs: () => prs.view(),

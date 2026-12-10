@@ -10,7 +10,8 @@
  *   全部选定后以拒绝时读到的记录为新基线再保存；其间又被改了，再次被拒、回到冲突选择，已有的选择保留。
  * - 预期分支不符（`StaleActiveBranchError`）：不进冲突选择，由 {@link formatEntitySaveError} 写明原因，输入原样保留。
  * - 用户明确切回表单打开时的那条分支（宿主的「切回」出路）：宿主调 {@link renewEntityWriteExpectations}，打开在这条分支上的表单
- *   按切回之后的激活次数重新记下预期分支；没有这一步的往返切换照样被拒。
+ *   按切回之后的激活次数重新记下预期分支（宿主确认打开着的表单都是本页的，传 `anyBranch`：打开时的读数晚于另一个标签页的切换时，
+ *   记下的是别的分支，照样重记）；没有这一步的往返切换照样被拒。
  *
  * 库没启用提交能力（没有捕获钩子）时不带前置条件，保存与没有本功能时一致。
  *
@@ -159,23 +160,33 @@ const openGuards = new WeakMap<RxDB, Set<WeakRef<EntityWriteGuard>>>();
  * @remarks
  * 另一个标签页切走、本页有未保存的输入时，宿主给出「切回原分支」的出路（ADMIN-US-250 AC#2）。切回本身是一次激活，激活次数随之变了，
  * 打开时记下的预期分支按 C13 核对不过；用户既然明确选了回到这条分支，表单就是为它填的，切回之后的位置就是它的预期位置。
- * 只动打开在此刻这条分支上的表单：在别的分支上打开的照旧按预期分支不符被拒。没有用户这一步的往返切换（甲 → 乙 → 甲）不调用本函数，
+ * 默认只动打开在此刻这条分支上的表单：在别的分支上打开的照旧按预期分支不符被拒。没有用户这一步的往返切换（甲 → 乙 → 甲）不调用本函数，
  * 保存照旧被拒。记录基线不动：切走期间这条记录被改了，保存照样进冲突选择。
+ *
+ * 打开时的预期分支靠一次异步读取记下：页面负载高时读数可能晚于另一个标签页的切换，记下的就是切走之后的（别的）位置，按默认的筛法
+ * 这张表单永远「不是为这条分支填的」。宿主知道这个库上打开着的表单都是本页的、只会开在本页所在的那条分支上时，传 `anyBranch` 让它们
+ * 不按记下的分支筛，一律按此刻的位置重记。
+ *
+ * @param options.anyBranch - 宿主确认打开着的表单都是为库此刻所在的分支填的（用户明确选了回到本页的分支，或本机副本修复结束时回到了
+ *   本页打开着的分支）：不按打开时记下的分支筛，全部重记
  *
  * @example
  * ```ts
  * await tasks.resume(context); // 宿主切回原分支
- * await renewEntityWriteExpectations(rxdb);
+ * await renewEntityWriteExpectations(rxdb, { anyBranch: true });
  * ```
  *
  * @public
  */
-export async function renewEntityWriteExpectations(rxdb: RxDB): Promise<void> {
+export async function renewEntityWriteExpectations(
+  rxdb: RxDB,
+  options: { readonly anyBranch?: boolean } = {}
+): Promise<void> {
   const guards = openGuards.get(rxdb);
   const alive = [...(guards ?? [])].flatMap(ref => ref.deref() ?? []);
   if (!alive.length) return;
   const position = await readExpectedBranch(rxdb);
-  await Promise.all(alive.map(guard => guard.renewExpectedBranch(position)));
+  await Promise.all(alive.map(guard => guard.renewExpectedBranch(position, options.anyBranch)));
 }
 
 /**
@@ -237,13 +248,14 @@ export class EntityWriteGuard {
    * 库回到这张表单打开时的那条分支之后，按此刻的激活次数重新记下预期分支（{@link renewEntityWriteExpectations} 调用）
    *
    * @param position - 库此刻的位置
+   * @param anyBranch - 宿主确认这张表单是为此刻的分支填的：不看打开时记下的分支
    *
    * @remarks
-   * 打开时记下的分支与此刻的不是同一条时不动：表单不是为这条分支填的。
+   * 默认打开时记下的分支与此刻的不是同一条时不动：表单不是为这条分支填的。
    */
-  async renewExpectedBranch(position: WorkingTreeExpectedBranch): Promise<void> {
+  async renewExpectedBranch(position: WorkingTreeExpectedBranch, anyBranch = false): Promise<void> {
     const expected = this.#expected;
-    if (!expected || (await expected).branchId !== position.branchId) return;
+    if (!expected || (!anyBranch && (await expected).branchId !== position.branchId)) return;
     this.#expected = Promise.resolve(position);
     this.#renewed = true;
   }
@@ -323,12 +335,7 @@ export class EntityWriteGuard {
       } catch (error) {
         // 宿主明确续期过（用户选了「切回原分支」）、库此刻还在表单打开时的那条分支上，只是激活次数又变了一次
         // （另一个标签页跟随切回）：按此刻的激活次数重试一次。没有明确续期的照旧拒绝——甲 → 乙 → 甲 的往返切换保护不变
-        if (
-          isStaleActiveBranchError(error) &&
-          this.#renewed &&
-          !renewed &&
-          (await this.#renewExpectedOnSameBranch())
-        ) {
+        if (isStaleActiveBranchError(error) && this.#renewed && !renewed && (await this.#renewExpectedOnSameBranch())) {
           renewed = true;
           continue;
         }
