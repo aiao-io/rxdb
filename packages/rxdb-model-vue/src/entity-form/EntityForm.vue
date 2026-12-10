@@ -30,6 +30,8 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/vue/checkbox';
 import { Input } from '@ui-sdk/vue/input';
 import { Switch, SwitchThumb } from '@ui-sdk/vue/switch';
 import { Textarea } from '@ui-sdk/vue/textarea';
+import ColorField from '../controls/ColorField.vue';
+import NumberField from '../controls/NumberField.vue';
 import FormDateField from './FormDateField.vue';
 import FormSelect from './FormSelect.vue';
 import { useEntityForm } from './headless';
@@ -284,6 +286,12 @@ const arrayJoin = (value: unknown): string => (Array.isArray(value) ? value : []
 /** JSON 类字段的输入回显（null → 空串） */
 const jsonOrEmpty = (value: unknown): string => (value !== null ? JSON.stringify(value) : '');
 
+/** 数字控件的回显值（非数字为 null） */
+const numberValue = (field: FormFieldConfig): number | null => {
+  const v = formData.value[field.field];
+  return typeof v === 'number' ? v : null;
+};
+
 /** 输入控件的回显值（string / number 原样；null / undefined 回退空串；其余 String 化） */
 const displayInputValue = (field: FormFieldConfig): string | number => {
   const v = formData.value[field.field];
@@ -383,16 +391,16 @@ defineExpose({
           v-else-if="field.type === 'number'"
           class="flex items-center gap-2"
         >
-          <Input
-            v-bind="inputAttributes(field)"
-            class="input flex-1"
+          <NumberField
+            class="flex-1"
+            :error-id="inputAttributes(field)['aria-describedby']"
+            :label="field.displayName"
             :max="numericBounds(field).max"
             :min="numericBounds(field).min"
             :placeholder="field.placeholder ?? ''"
-            :step="numericBounds(field).step ?? 'any'"
-            :value="String(displayInputValue(field))"
-            type="number"
-            @change="onFieldChange(field, ($event.target as HTMLInputElement).value)"
+            :step="numericBounds(field).step"
+            :value="numberValue(field)"
+            @value-change="(value: number | null) => onFieldChange(field, value)"
           />
           <span
             v-if="numericUnitLabel(field)"
@@ -404,16 +412,16 @@ defineExpose({
           v-else-if="field.type === 'integer'"
           class="flex items-center gap-2"
         >
-          <Input
-            v-bind="inputAttributes(field)"
-            class="input flex-1"
+          <NumberField
+            class="flex-1"
+            :error-id="inputAttributes(field)['aria-describedby']"
+            :label="field.displayName"
             :max="numericBounds(field).max"
             :min="numericBounds(field).min"
             :placeholder="field.placeholder ?? ''"
-            :step="numericBounds(field).step ?? '1'"
-            :value="String(displayInputValue(field))"
-            type="number"
-            @change="onFieldChange(field, ($event.target as HTMLInputElement).value)"
+            :step="numericBounds(field).step ?? 1"
+            :value="numberValue(field)"
+            @value-change="(value: number | null) => onFieldChange(field, value)"
           />
           <span
             v-if="numericUnitLabel(field)"
@@ -534,26 +542,13 @@ defineExpose({
             {{ t('text.5366e25b36', { p0: field.displayName }) }}
           </span>
         </template>
-        <div
+        <ColorField
           v-else-if="field.format?.kind === 'color'"
-          class="flex items-center gap-2"
-        >
-          <input
-            v-bind="inputAttributes(field)"
-            class="h-9 w-12 cursor-pointer border-0 bg-transparent"
-            :value="colorValue(field)"
-            type="color"
-            @change="onFieldChange(field, ($event.target as HTMLInputElement).value)"
-          />
-          <Input
-            v-bind="inputAttributes(field)"
-            class="input flex-1"
-            :placeholder="field.placeholder ?? '#rrggbb'"
-            :value="String(displayInputValue(field))"
-            type="text"
-            @value-change="value => onFieldChange(field, value)"
-          />
-        </div>
+          :error-id="inputAttributes(field)['aria-describedby']"
+          :label="field.displayName"
+          :value="colorValue(field)"
+          @value-change="(value: string) => onFieldChange(field, value)"
+        />
         <Textarea
           v-else-if="isTextareaFormat(field)"
           v-bind="inputAttributes(field)"

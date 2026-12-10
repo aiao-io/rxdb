@@ -259,7 +259,7 @@ describe('EntityDetail（真实组件）', () => {
     });
     await FLUSH();
     const title = wrapper.get('fieldset input[type="text"]');
-    const count = wrapper.get('fieldset input[type="number"]');
+    const count = wrapper.get('fieldset [data-slot="number-input-control"]');
     expect(title.attributes('aria-invalid')).toBeUndefined();
 
     component.onSave();

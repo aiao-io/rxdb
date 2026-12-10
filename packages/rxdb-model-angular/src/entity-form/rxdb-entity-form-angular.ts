@@ -20,6 +20,8 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/angular/checkbox';
 import { Input } from '@ui-sdk/angular/input';
 import { Switch, SwitchThumb } from '@ui-sdk/angular/switch';
 import { Textarea } from '@ui-sdk/angular/textarea';
+import { ColorFieldComponent } from '../controls/color-field.component';
+import { NumberFieldComponent } from '../controls/number-field.component';
 import { injectEntityForm } from '../headless/bindings';
 import { useModelI18n } from '../i18n';
 import { FormDateFieldComponent } from './form-date-field.component';
@@ -37,11 +39,13 @@ let nextFormId = 0;
     Button,
     Checkbox,
     CheckboxIndicator,
+    ColorFieldComponent,
     FormDateFieldComponent,
     FormSelectComponent,
     Input,
     JsonPipe,
     LucideCheck,
+    NumberFieldComponent,
     NgTemplateOutlet,
     Switch,
     SwitchThumb,
@@ -97,19 +101,16 @@ let nextFormId = 0;
             }
             @case ('number') {
               <div class="flex items-center gap-2">
-                <input
-                  class="input flex-1"
-                  [attr.aria-describedby]="errorId"
-                  [attr.aria-invalid]="errorId ? true : null"
-                  [attr.aria-label]="field.displayName"
-                  [attr.max]="numericBounds(field).max"
-                  [attr.min]="numericBounds(field).min"
-                  [attr.step]="numericBounds(field).step ?? 'any'"
+                <rxdb-number-field
+                  class="flex-1"
+                  [errorId]="errorId"
+                  [label]="field.displayName"
+                  [max]="numericBounds(field).max ?? null"
+                  [min]="numericBounds(field).min ?? null"
                   [placeholder]="field.placeholder ?? ''"
-                  [value]="textValue(field)"
-                  (change)="onFieldChange(field, $any($event.target).value)"
-                  type="number"
-                  uiInput
+                  [step]="numericBounds(field).step ?? null"
+                  [value]="numberValue(field)"
+                  (valueChange)="onFieldChange(field, $event)"
                 />
                 @if (numericUnitLabel(field); as unit) {
                   <span class="label w-10 shrink-0">{{ unit }}</span>
@@ -118,19 +119,16 @@ let nextFormId = 0;
             }
             @case ('integer') {
               <div class="flex items-center gap-2">
-                <input
-                  class="input flex-1"
-                  [attr.aria-describedby]="errorId"
-                  [attr.aria-invalid]="errorId ? true : null"
-                  [attr.aria-label]="field.displayName"
-                  [attr.max]="numericBounds(field).max"
-                  [attr.min]="numericBounds(field).min"
-                  [attr.step]="numericBounds(field).step ?? '1'"
+                <rxdb-number-field
+                  class="flex-1"
+                  [errorId]="errorId"
+                  [label]="field.displayName"
+                  [max]="numericBounds(field).max ?? null"
+                  [min]="numericBounds(field).min ?? null"
                   [placeholder]="field.placeholder ?? ''"
-                  [value]="textValue(field)"
-                  (change)="onFieldChange(field, $any($event.target).value)"
-                  type="number"
-                  uiInput
+                  [step]="numericBounds(field).step ?? 1"
+                  [value]="numberValue(field)"
+                  (valueChange)="onFieldChange(field, $event)"
                 />
                 @if (numericUnitLabel(field); as unit) {
                   <span class="label w-10 shrink-0">{{ unit }}</span>
@@ -264,29 +262,12 @@ let nextFormId = 0;
             }
             @default {
               @if (field.format?.kind === 'color') {
-                <div class="flex items-center gap-2">
-                  <input
-                    class="h-9 w-12 cursor-pointer border-0 bg-transparent"
-                    [attr.aria-describedby]="errorId"
-                    [attr.aria-invalid]="errorId ? true : null"
-                    [attr.aria-label]="field.displayName"
-                    [value]="colorValue(field)"
-                    (change)="onFieldChange(field, $any($event.target).value)"
-                    type="color"
-                    uiInput
-                  />
-                  <input
-                    class="input flex-1"
-                    [attr.aria-describedby]="errorId"
-                    [attr.aria-invalid]="errorId ? true : null"
-                    [attr.aria-label]="field.displayName"
-                    [placeholder]="field.placeholder ?? '#rrggbb'"
-                    [value]="textValue(field)"
-                    (input)="onFieldChange(field, $any($event.target).value)"
-                    type="text"
-                    uiInput
-                  />
-                </div>
+                <rxdb-color-field
+                  [errorId]="errorId"
+                  [label]="field.displayName"
+                  [value]="colorValue(field)"
+                  (valueChange)="onFieldChange(field, $event)"
+                />
               } @else if (isTextareaFormat(field)) {
                 <textarea
                   class="textarea min-h-16"
@@ -509,6 +490,12 @@ export class EntityFormComponent {
       default:
         return 'text';
     }
+  }
+
+  /** 数字控件的回显值（非数字为 null） */
+  numberValue(field: FormFieldConfig): number | null {
+    const value = this.formData()[field.field];
+    return typeof value === 'number' ? value : null;
   }
 
   /** 取色器回显值：非法或空值退回黑色 */

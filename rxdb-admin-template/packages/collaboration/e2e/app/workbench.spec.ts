@@ -202,7 +202,10 @@ test.describe('模型驱动数据工作台', () => {
     // 日期选择器 + 关联选择：完整新建
     await openCreateDialog(page);
     await fillField(page, '事项', '更换电池');
-    await page.getByRole('group', { name: '日期' }).locator('input[type="date"]').fill('2026-10-21');
+    // 日期是 ui-sdk DatePicker（US-548）：输入框按 Enter 或失焦时提交
+    const dateInput = page.getByRole('group', { name: '日期' }).locator('[data-slot="date-picker-input"]');
+    await dateInput.fill('2026-10-21');
+    await dateInput.press('Enter');
     await selectRelationOption(page, '所属资产', '笔记本');
     await page.getByRole('button', { name: '保存', exact: true }).click();
     await expect(page.getByRole('tab', { name: '基本信息' })).toHaveCount(0);

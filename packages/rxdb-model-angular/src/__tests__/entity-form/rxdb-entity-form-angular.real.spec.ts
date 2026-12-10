@@ -116,8 +116,8 @@ describe('EntityFormComponent（真实组件）', () => {
       fieldset(fixture, '截止时间').querySelector('[data-rxdb-date-display=datetime] [data-slot=date-picker-input]')
     ).toBeTruthy();
     expect(fieldset(fixture, '截止时间').querySelector('[data-slot=time-input]')).toBeTruthy();
-    expect(fieldset(fixture, '分数').querySelector('input[type=number]')).toBeTruthy();
-    expect(fieldset(fixture, '数量').querySelector('input[type=number]')).toBeTruthy();
+    expect(fieldset(fixture, '分数').querySelector('[data-slot=number-input]')).toBeTruthy();
+    expect(fieldset(fixture, '数量').querySelector('[data-slot=number-input]')).toBeTruthy();
     expect(fieldset(fixture, '标签').querySelector('input[type=text]')).toBeTruthy();
     expect(fieldset(fixture, '权重').querySelector('input[type=text]')).toBeTruthy();
     expect(fieldset(fixture, '元数据').querySelector('textarea')).toBeTruthy();
@@ -415,11 +415,13 @@ describe('EntityFormComponent format 语义控件（真实组件）', () => {
     expect(textarea.value).toBe('dead');
   });
 
-  it('color 渲染取色器与 hex 文本输入', () => {
+  it('color 渲染 ColorPicker：色块按钮与颜色文本框，不再用原生取色器', () => {
     const { fixture } = render();
     const fs = fieldset(fixture, '颜色');
-    expect(fs.querySelector('input[type=color]')).toBeTruthy();
-    expect(fs.querySelector('input[type=text]')).toBeTruthy();
+    expect(fs.querySelector('[data-slot=color-picker]')).toBeTruthy();
+    expect(fs.querySelector<HTMLInputElement>('[data-slot=color-picker-input]')?.value).toBe('#22c55e');
+    expect(fs.querySelector('[data-slot=popover-trigger]')?.getAttribute('aria-label')).toBe('打开取色器');
+    expect(fs.querySelector('input[type=color], input[type=number]')).toBeNull();
   });
 
   it('url / email 渲染对应原生输入类型', () => {
@@ -433,12 +435,31 @@ describe('EntityFormComponent format 语义控件（真实组件）', () => {
     expect(fieldset(fixture, '正文').querySelector('textarea')).toBeTruthy();
   });
 
-  it('rating 数字输入带 min / max / step', () => {
-    const { fixture } = render();
-    const input = fieldset(fixture, '评分').querySelector('input[type=number]') as HTMLInputElement;
-    expect(input.min).toBe('1');
-    expect(input.max).toBe('5');
-    expect(input.step).toBe('0.5');
+  it('rating 数字输入遵守 min / max / step', async () => {
+    const { fixture, fieldChanged } = render();
+    await fixture.whenStable();
+    const input = fieldset(fixture, '评分').querySelector<HTMLInputElement>('[data-slot=number-input-control]')!;
+    expect(input.value).toBe('3.5');
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await fixture.whenStable();
+    expect(fieldChanged.at(-1)).toMatchObject({ field: 'rating', value: 4 });
+    input.value = '9';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await fixture.whenStable();
+    expect(fieldChanged.at(-1)).toMatchObject({ field: 'rating', value: 5 });
+  });
+
+  it('颜色回显补全 # 前缀；输入任意 CSS 颜色提交为 #rrggbb', async () => {
+    const { fixture, fieldChanged } = render({ data: { ...FORMAT_DATA, accent: '22c55e' } });
+    await fixture.whenStable();
+    const input = fieldset(fixture, '颜色').querySelector<HTMLInputElement>('[data-slot=color-picker-input]')!;
+    expect(input.value).toBe('#22c55e');
+    input.value = 'red';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await fixture.whenStable();
+    expect(fieldChanged.at(-1)).toMatchObject({ field: 'accent', value: '#ff0000' });
   });
 
   it('currency 与 duration 数字输入带单位标注', () => {

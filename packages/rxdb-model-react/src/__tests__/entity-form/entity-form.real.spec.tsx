@@ -112,8 +112,8 @@ describe('EntityForm（真实组件）', () => {
       fieldset(container, '截止时间').querySelector('[data-rxdb-date-display=datetime] [data-slot=date-picker-input]')
     ).toBeTruthy();
     expect(fieldset(container, '截止时间').querySelector('[data-slot=time-input]')).toBeTruthy();
-    expect(fieldset(container, '分数').querySelector('input[type=number]')).toBeTruthy();
-    expect(fieldset(container, '数量').querySelector('input[type=number]')).toBeTruthy();
+    expect(fieldset(container, '分数').querySelector('[data-slot=number-input]')).toBeTruthy();
+    expect(fieldset(container, '数量').querySelector('[data-slot=number-input]')).toBeTruthy();
     expect(fieldset(container, '标签').querySelector('input[type=text]')).toBeTruthy();
     expect(fieldset(container, '权重').querySelector('input[type=text]')).toBeTruthy();
     expect(fieldset(container, '元数据').querySelector('textarea')).toBeTruthy();
@@ -397,11 +397,13 @@ describe('EntityForm format 语义控件（真实组件）', () => {
     expect(textarea.value).toBe('dead');
   });
 
-  it('color 渲染取色器与 hex 文本输入', () => {
+  it('color 渲染 ColorPicker：色块按钮与颜色文本框，不再用原生取色器', () => {
     const { container } = renderForm();
     const fs = fieldset(container, '颜色');
-    expect(fs.querySelector('input[type=color]')).toBeTruthy();
-    expect(fs.querySelector('input[type=text]')).toBeTruthy();
+    expect(fs.querySelector('[data-slot=color-picker]')).toBeTruthy();
+    expect(fs.querySelector<HTMLInputElement>('[data-slot=color-picker-input]')?.value).toBe('#22c55e');
+    expect(fs.querySelector('[data-slot=popover-trigger]')?.getAttribute('aria-label')).toBe('打开取色器');
+    expect(fs.querySelector('input[type=color], input[type=number]')).toBeNull();
   });
 
   it('url / email 渲染对应原生输入类型', () => {
@@ -415,12 +417,15 @@ describe('EntityForm format 语义控件（真实组件）', () => {
     expect(fieldset(container, '正文').querySelector('textarea')).toBeTruthy();
   });
 
-  it('rating 数字输入带 min / max / step', () => {
-    const { container } = renderForm();
-    const input = fieldset(container, '评分').querySelector('input[type=number]') as HTMLInputElement;
-    expect(input.min).toBe('1');
-    expect(input.max).toBe('5');
-    expect(input.step).toBe('0.5');
+  it('rating 数字输入遵守 min / max / step', () => {
+    const { container, fieldChanged } = renderForm();
+    const input = fieldset(container, '评分').querySelector<HTMLInputElement>('[data-slot=number-input-control]')!;
+    expect(input.value).toBe('3.5');
+    fireEvent.keyDown(input, { key: 'ArrowUp' });
+    expect(fieldChanged.at(-1)).toMatchObject({ field: 'rating', value: 4 });
+    fireEvent.change(input, { target: { value: '9' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(fieldChanged.at(-1)).toMatchObject({ field: 'rating', value: 5 });
   });
 
   it('currency 与 duration 数字输入带单位标注', () => {
@@ -503,16 +508,13 @@ describe('EntityForm format 语义控件（真实组件）', () => {
     expect(fieldset(container, '电话').querySelector('input[type=tel]')).toBeTruthy();
   });
 
-  it('colorValue 补全 # 前缀，非法值退回黑色', () => {
-    const { container } = renderForm();
-    const color = fieldset(container, '颜色').querySelector('input[type=color]') as HTMLInputElement;
-    expect(color.value).toBe('#22c55e');
-
-    fireEvent.change(fieldset(container, '颜色').querySelector('input[type=text]')!, { target: { value: '22c55e' } });
-    expect(color.value).toBe('#22c55e');
-
-    fireEvent.change(fieldset(container, '颜色').querySelector('input[type=text]')!, { target: { value: 'red' } });
-    expect(color.value).toBe('#000000');
+  it('颜色回显补全 # 前缀；输入任意 CSS 颜色提交为 #rrggbb', () => {
+    const { container, fieldChanged } = renderForm({ data: { ...FORMAT_DATA, accent: '22c55e' } });
+    const input = fieldset(container, '颜色').querySelector<HTMLInputElement>('[data-slot=color-picker-input]')!;
+    expect(input.value).toBe('#22c55e');
+    fireEvent.change(input, { target: { value: 'red' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(fieldChanged.at(-1)).toMatchObject({ field: 'accent', value: '#ff0000' });
   });
 
   it('multiSelected 兼容逗号字符串存储形态', () => {

@@ -233,7 +233,7 @@ describe('EntityDetailComponent（真实组件）', () => {
     });
     const dialog: HTMLElement = fixture.nativeElement;
     const title = dialog.querySelector<HTMLInputElement>('fieldset input[type="text"]')!;
-    const count = dialog.querySelector<HTMLInputElement>('fieldset input[type="number"]')!;
+    const count = dialog.querySelector<HTMLInputElement>('fieldset [data-slot="number-input-control"]')!;
     expect(title.hasAttribute('aria-invalid')).toBe(false);
 
     component.onSave();

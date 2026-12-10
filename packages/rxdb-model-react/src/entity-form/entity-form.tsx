@@ -30,6 +30,8 @@ import {
 } from '@aiao/rxdb-model';
 import { Check } from 'lucide-react';
 import { useId, useMemo, type JSX, type ReactNode } from 'react';
+import { ColorField } from '../controls/color-field.js';
+import { NumberField } from '../controls/number-field.js';
 import { FormDateField } from './form-date-field.js';
 import { FormSelect } from './form-select.js';
 import { useEntityForm } from './headless.js';
@@ -317,16 +319,16 @@ export function EntityForm({
         const bounds = numericBounds(field);
         return (
           <div className='flex items-center gap-2'>
-            <Input
-              {...inputAttributes}
-              className='input flex-1'
-              {...(bounds.max === undefined ? {} : { max: bounds.max })}
-              {...(bounds.min === undefined ? {} : { min: bounds.min })}
+            <NumberField
+              className='flex-1'
+              errorId={errorId}
+              label={field.displayName}
+              max={bounds.max}
+              min={bounds.min}
               placeholder={field.placeholder ?? ''}
-              step={bounds.step ?? (field.type === 'integer' ? '1' : 'any')}
-              value={String(formData[field.field] ?? '')}
-              onChange={event => onFieldChange(field, event.target.value)}
-              type='number'
+              step={bounds.step ?? (field.type === 'integer' ? 1 : undefined)}
+              value={typeof formData[field.field] === 'number' ? (formData[field.field] as number) : null}
+              onChange={value => onFieldChange(field, value)}
             />
             {numericUnitLabel(field) && <span className='label w-10 shrink-0'>{numericUnitLabel(field)}</span>}
           </div>
@@ -445,23 +447,12 @@ export function EntityForm({
       default:
         if (field.format?.kind === 'color') {
           return (
-            <div className='flex items-center gap-2'>
-              <input
-                {...inputAttributes}
-                className='h-9 w-12 cursor-pointer border-0 bg-transparent'
-                value={colorValue(formData[field.field])}
-                onChange={event => onFieldChange(field, event.target.value)}
-                type='color'
-              />
-              <Input
-                {...inputAttributes}
-                className='input flex-1'
-                placeholder={field.placeholder ?? '#rrggbb'}
-                value={(formData[field.field] as string) ?? ''}
-                onChange={event => onFieldChange(field, event.target.value)}
-                type='text'
-              />
-            </div>
+            <ColorField
+              errorId={errorId}
+              label={field.displayName}
+              value={colorValue(formData[field.field])}
+              onChange={value => onFieldChange(field, value)}
+            />
           );
         }
         if (isTextareaFormat(field)) {

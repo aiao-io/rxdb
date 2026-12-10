@@ -94,13 +94,13 @@ const group = (field: string) => change({ groupBy: field || null });
             class="flex h-10 items-center gap-2 data-[dragging]:invisible motion-safe:transition-[translate] motion-safe:duration-150"
             data-list-view-field
           >
-            <button
+            <Button
               type="button"
               class="btn btn-ghost btn-xs cursor-grab touch-none active:cursor-grabbing"
               :data-list-view-drag="field.field"
               :aria-label="t('text.f514f3563c', { p0: field.title })"
               :title="t('text.ed04121b89')"
-              ><span aria-hidden="true">⠿</span></button
+              ><span aria-hidden="true">⠿</span></Button
             >
             <label class="flex min-w-0 flex-1 items-center justify-between gap-3 text-sm">
               <span class="truncate">{{ field.title }}</span>
