@@ -148,7 +148,7 @@ export const documentWorkflow = {
     await close();
     const closeAlert = prompt();
     await expect(closeAlert).toBeVisible();
-    await expect(closeAlert.getByRole('heading')).toHaveCSS('text-align', 'center');
+    await expect(closeAlert.getByRole('heading')).toHaveCSS('text-align', 'start');
     const [discard, cancel, save] = await closeAlert
       .getByRole('button')
       .evaluateAll(buttons =>

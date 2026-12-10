@@ -81,6 +81,18 @@ describe('matchesShortcut 菜单声明什么就能按什么', () => {
     expect(matchesShortcut(command('⌘Z'), at({ key: 'z', ctrlKey: true, metaKey: true }))).toBe(false);
     expect(matchesShortcut(command('▸'), at({ key: 'n', metaKey: true }))).toBe(false);
   });
+
+  it('非 macOS 上主修饰键是 Control：Ctrl 组合命中 ⌘ 声明', () => {
+    expect(matchesShortcut(command('⌘F'), at({ key: 'f', ctrlKey: true }), false)).toBe(true);
+    expect(matchesShortcut(command('⇧⌘N'), at({ key: 'n', ctrlKey: true, shiftKey: true }), false)).toBe(true);
+    expect(matchesShortcut(command('⌘K'), at({ key: 'k', ctrlKey: true, shiftKey: true }), false)).toBe(false);
+    expect(matchesShortcut(command('⌘Z'), at({ key: 'z', ctrlKey: true, metaKey: true }), false)).toBe(false);
+  });
+
+  it('macOS 上 Ctrl 不是 ⌘：Ctrl 组合不命中 ⌘ 声明', () => {
+    expect(matchesShortcut(command('⌘F'), at({ key: 'f', ctrlKey: true }), true)).toBe(false);
+    expect(matchesShortcut(command('⌘F'), at({ key: 'f', metaKey: true }), true)).toBe(true);
+  });
 });
 
 describe('输入态与浏览器快捷键的判定', () => {

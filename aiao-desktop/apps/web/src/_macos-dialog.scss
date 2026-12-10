@@ -41,7 +41,7 @@
   grid-template-areas:
     'icon title'
     'icon message'
-    'icon actions';
+    'actions actions';
   gap: 8px 12px;
   align-items: start;
   justify-items: start;
@@ -96,6 +96,8 @@
   grid-area: actions;
   inline-size: 100%;
   margin-block-start: 12px;
+  /* 原生警告框按钮始终单行右对齐，空间不足时压缩而不是换行。 */
+  flex-wrap: nowrap;
 }
 
 .mac-dialog-button {

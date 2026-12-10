@@ -82,9 +82,37 @@ export function eventShortcuts(event: ShortcutEvent): readonly string[] {
 }
 
 /** 这个事件是否命中菜单项声明的快捷键。 */
-export function matchesShortcut(command: MenuCommand, event: ShortcutEvent): boolean {
+/** 主机是不是 macOS：非 macOS 上主修饰键是 Ctrl，菜单里 ⌘（Meta）的组合要同时接受 Control。 */
+function isMacPlatform(): boolean {
+  return /mac/i.test(navigator.platform ?? '');
+}
+
+/** 组合拆成修饰键集合与按键；空组合不算数。 */
+function splitCombo(combo: string): readonly [ReadonlySet<string>, string] | null {
+  const parts = combo.split('+');
+  const key = parts.pop();
+  return key === undefined || parts.some(part => part === '') ? null : [new Set(parts), key];
+}
+
+export function matchesShortcut(command: MenuCommand, event: ShortcutEvent, mac = isMacPlatform()): boolean {
   const pressed = eventShortcuts(event);
-  return menuShortcuts(command).some(shortcut => pressed.includes(shortcut));
+  const declared = menuShortcuts(command);
+  return declared.some(shortcut => {
+    if (pressed.includes(shortcut)) return true;
+    if (mac) return false;
+    /* 非 macOS 的主修饰键是 Ctrl：声明里的 Meta 与按下的 Control 等价（修饰键顺序不同也不影响）。 */
+    const d = splitCombo(shortcut);
+    if (!d) return false;
+    return pressed.some(combo => {
+      const p = splitCombo(combo);
+      return (
+        p !== null &&
+        p[1] === d[1] &&
+        p[0].size === d[0].size &&
+        [...d[0]].every(mod => (mod === 'Meta' ? p[0].has('Control') : p[0].has(mod)))
+      );
+    });
+  });
 }
 
 /** 输入框 / 可编辑区里交给浏览器处理的文本编辑快捷键：撤销、重做、剪切、复制、粘贴、全选。 */
