@@ -76,16 +76,27 @@
     @if (error()) {
       <p role="alert" style="padding: 4px 18px; color: var(--txt)">{{ error() }}</p>
     }
-    <div class="scroll" data-rlist style="flex: 1; padding: 6px 18px 20px">
+    <!-- 空列表时不挂 list 角色：list 必须含 listitem，空状态的提示文字不是列表项。 -->
+    <div
+      class="scroll"
+      [attr.aria-label]="items().length ? listTitle() : null"
+      [attr.role]="items().length ? 'list' : null"
+      data-rlist
+      style="flex: 1; padding: 6px 18px 20px"
+    >
       @for (item of items(); track item.id) {
+        <!-- 行可聚焦：Tab 停在行上按 ⌫ / Delete 删除（aria-keyshortcuts 告诉读屏），名称是提醒标题。 -->
         <div
           class="rem"
+          [attr.aria-label]="item.title || i18n.t('apps.reminders.newReminder')"
           [attr.data-draft-id]="item.fresh ? item.id : null"
           [attr.data-ri]="item.fresh ? null : item.id"
           (appContextMenu)="rowMenu($event, item)"
           (focusout)="leaveDraft($event, item)"
           (keydown)="rowKey($event, item)"
           (pointerdown)="dragStart($event, item)"
+          aria-keyshortcuts="Backspace Delete"
+          role="listitem"
           style="
             display: flex;
             gap: 11px;
@@ -206,7 +217,7 @@
               <div style="display: flex; align-items: center; gap: 6px">
                 <button
                   class="due-btn"
-                  [attr.aria-label]="'Set due date, now ' + item.due"
+                  [attr.aria-label]="i18n.t('apps.reminders.setDueDateNow', { due: item.due })"
                   (click)="openDue($event, item)"
                   data-rdue
                   style="

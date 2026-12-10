@@ -44,7 +44,7 @@ import {
 
 import { ERASER, PEN } from './drawnix/freehand';
 import { withFreehand } from './drawnix/with-freehand';
-import { withFreeformImages } from './freeform-images';
+import { boardImageTooLarge, withFreeformImageLimit, withFreeformImages } from './freeform-images';
 import { FREEFORM_TOOL_SHORTCUTS } from './freeform-shortcuts';
 
 const INITIAL_VIEWPORT: Viewport = { zoom: 1, origination: [0, 0] };
@@ -93,7 +93,8 @@ export class FreeformSurface {
     withGroup,
     withMind,
     withFreeformImages,
-    (board: PlaitBoard) => withFreehand(board, this.penColor)
+    (board: PlaitBoard) => withFreehand(board, this.penColor),
+    (board: PlaitBoard) => withFreeformImageLimit(board, file => this.imageRejected.emit(file))
   ];
   protected readonly source = computed(() => structuredClone(this.elements()));
   protected readonly theme = computed(() => ({
@@ -105,6 +106,8 @@ export class FreeformSurface {
   readonly dark = input(false);
   readonly locked = input(false);
   readonly changed = output<PlaitElement[]>();
+  /** 插入或粘贴的图片超过上限，没有放进画板。 */
+  readonly imageRejected = output<File>();
   readonly ready = computed(() => !!this.board());
   readonly zoom = signal(1);
   readonly history = signal({ undo: false, redo: false });
@@ -192,6 +195,7 @@ export class FreeformSurface {
   async image(file: File): Promise<void> {
     const board = this.board();
     if (!board) return;
+    if (boardImageTooLarge(file)) return this.imageRejected.emit(file);
     const url = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result));

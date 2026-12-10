@@ -31,7 +31,7 @@ import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { AlbumArt } from './album-art';
 import { LocalMusicPlayback } from './local-music-playback';
-import { EMPTY_LIBRARY, SongRow, buildLibrary } from './music-model';
+import { EMPTY_LIBRARY, SongRow, buildLibrary, nextSong, songTabStop } from './music-model';
 import { MusicAlbum, MusicPlaylist, MusicTrack } from './music.entities';
 import { NowPlaying } from './now-playing';
 import { Synth } from './synth';
@@ -118,6 +118,8 @@ export class MusicApp {
   private readonly scrubPosition = signal<number | null>(null);
   private generation = 0;
   private starting = false;
+  /** 这一轮已经播过的歌（随机播放据此不重复）；打开随机、或一轮播完重开时清空。 */
+  private readonly played = new Set<number>();
   private readonly duration = computed(() =>
     this.filePlayback.name() ? this.filePlayback.duration() : (this.song()?.duration ?? 0)
   );
@@ -147,6 +149,9 @@ export class MusicApp {
   protected readonly shuffle = signal(false);
   protected readonly repeat = signal(false);
   protected readonly picked = signal<number | null>(null);
+  protected readonly songStop = computed(() =>
+    songTabStop(this.rows(), this.picked(), this.fileName() ? null : this.index())
+  );
   protected readonly seekValue = signal(0);
 
   protected readonly view = computed(() => this.history()[this.cursor()]);
@@ -216,14 +221,14 @@ export class MusicApp {
                 label: this.i18n.t('apps.music.shuffle'),
                 key: '⌘S',
                 checked: this.shuffle(),
-                run: () => this.shuffle.update(on => !on)
+                run: () => this.toggleShuffle()
               },
               {
                 id: 'r',
                 label: this.i18n.t('apps.music.repeat'),
                 key: '⌘R',
                 checked: this.repeat(),
-                run: () => this.repeat.update(on => !on)
+                run: () => this.toggleRepeat()
               }
             ]
           },
@@ -300,14 +305,23 @@ export class MusicApp {
     this.filePlayback.clear();
     this.scrubPosition.set(null);
     this.index.set(clamp(index, 0, this.songs().length - 1));
+    this.played.add(this.index());
     this.nowPlaying.pos.set(from);
     void this.startSynth(from);
     this.picked.set(null);
   }
 
-  /** 歌曲列表方向键：上下移动选中，Enter 播放选中的那一行。 */
+  /**
+   * 歌曲列表方向键：上下移动选中，Enter 播放选中的那一行；空格与菜单的 ␣ 一样播放/暂停
+   * （行是 `option`，桌面的无修饰快捷键不会从它手里抢空格，这里自己接）。
+   */
   protected rowKey(event: KeyboardEvent, index: number): void {
     const rows = this.rows();
+    if (event.key === ' ') {
+      event.preventDefault();
+      this.toggle();
+      return;
+    }
     if (event.key === 'Enter') {
       event.preventDefault();
       const chosen = this.picked();
@@ -362,10 +376,24 @@ export class MusicApp {
     this.play(first < 0 ? 0 : first);
   }
 
+  /** 下一首按随机开关挑（手动跳过总有下一首，到末尾回到开头）；上一首按曲库顺序。 */
   protected skip(step: number): void {
     if (this.fileName()) return;
     const count = this.songs().length;
-    if (count) this.play((this.index() + step + count) % count);
+    if (!count) return;
+    if (step < 0) return this.play((this.index() + step + count) % count);
+    const next = nextSong(this.index(), count, { shuffle: this.shuffle(), repeat: true }, this.played);
+    if (next !== null) this.advanceTo(next);
+  }
+
+  protected toggleShuffle(): void {
+    this.shuffle.update(on => !on);
+    this.played.clear();
+    this.played.add(this.index());
+  }
+
+  protected toggleRepeat(): void {
+    this.repeat.update(on => !on);
   }
 
   protected scrub(fraction: number): void {
@@ -438,6 +466,22 @@ export class MusicApp {
     const at = this.synth.position();
     if (at === null) return this.failAudio();
     this.nowPlaying.pos.set(at);
-    if (at >= this.duration()) this.skip(1);
+    if (at < this.duration()) return;
+    const order = { shuffle: this.shuffle(), repeat: this.repeat() };
+    const next = nextSong(this.index(), this.songs().length, order, this.played);
+    if (next === null) return this.finish();
+    this.advanceTo(next);
+  }
+
+  /** 接着播 `next`；它这一轮已经播过，说明一轮播完了，从它开始新的一轮。 */
+  private advanceTo(next: number): void {
+    if (this.played.has(next)) this.played.clear();
+    this.play(next);
+  }
+
+  /** 播到头了（重复关着）：停下，回到这首歌的开头，再按播放从头播。 */
+  private finish(): void {
+    this.stopSynth();
+    this.nowPlaying.pos.set(0);
   }
 }

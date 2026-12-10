@@ -7,7 +7,7 @@ import type { DesktopAppId } from '../../services/desktop-apps';
 import { Overlays } from '../../services/overlays';
 import { time12Plain } from '../../shared/format';
 import { Icon } from '../../shared/icon';
-import { BatterySquareWidget, ClockSquareWidget, RemindersWidget } from '../widgets/notification-widgets';
+import { BatterySquareWidget, ClockSquareWidget, RemindersWidget, WidgetOpener } from '../widgets/notification-widgets';
 import { CalendarWidget, StocksWidget, WeatherWidget } from '../widgets/widgets';
 import { groupNotifications, swipedPast } from './notification-centre-model';
 
@@ -23,10 +23,21 @@ interface Swipe {
  * 组头是应用名与图标；点条目打开来源应用并收起面板，× 清除单条、Clear All 清除全部，键盘同样可达；
  * 专注模式（勿扰）开启时标题旁显示「专注模式开启」。条目向右滑过阈值清除（手势只动条目自己的 transform，
  * 面板的滑入滑出用 WAAPI 且不留 transform，否则面板的背景模糊会失效）。
+ * 小组件都是按钮：方形时钟、电池单击打开，其余双击打开，键盘都是 Enter 或空格（{@link WidgetOpener}）。
+ * 焦点陷阱（`OverlayLayer` 里加）负责清除条目后焦点不掉回 `body`、关闭途中重开时焦点重新进入面板。
  */
 @Component({
   selector: 'app-notification-centre',
-  imports: [Icon, ClockSquareWidget, BatterySquareWidget, WeatherWidget, CalendarWidget, StocksWidget, RemindersWidget],
+  imports: [
+    Icon,
+    ClockSquareWidget,
+    BatterySquareWidget,
+    WeatherWidget,
+    CalendarWidget,
+    StocksWidget,
+    RemindersWidget,
+    WidgetOpener
+  ],
   styleUrl: './notification-centre.scss',
   styles: `
     .nc-ttl {
@@ -112,10 +123,10 @@ interface Swipe {
     <div class="nosel" id="nc" #panel style="transform: translateX(100%)">
       <div class="nc-scroll">
         <div class="nc-row"><app-clock-square-widget /><app-battery-square-widget /></div>
-        <app-weather-widget />
-        <app-calendar-widget />
-        <app-stocks-widget />
-        <app-reminders-widget />
+        <app-weather-widget appWidgetOpener="weather" />
+        <app-calendar-widget appWidgetOpener="calendar" />
+        <app-stocks-widget appWidgetOpener="stocks" />
+        <app-reminders-widget appWidgetOpener="reminders" />
         @if (appNotes.entries().length > 0) {
           <div class="nc-head">
             <div class="nc-ttl">

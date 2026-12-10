@@ -91,3 +91,50 @@ export function buildLibrary(albums: readonly AlbumFields[], tracks: readonly Tr
     artists: artistsOf(albums)
   };
 }
+
+/** 播放顺序的两个开关：随机、重复（整个曲库循环）。 */
+export interface PlayOrder {
+  readonly shuffle: boolean;
+  readonly repeat: boolean;
+}
+
+/**
+ * 第 `current` 首（共 `count` 首）之后接哪一首；`null` 表示到头了，停下。
+ *
+ * - 顺序播放：下一首；最后一首之后，重复开着回到第一首，关着停。
+ * - 随机播放：从这一轮还没播过的歌（`played` 之外）里随机挑；一轮都播过了，重复开着就从其余的歌里挑开始新一轮，
+ *   关着停。只有一首歌时，重复开着就再播它。
+ */
+export function nextSong(
+  current: number,
+  count: number,
+  order: PlayOrder,
+  played: ReadonlySet<number>,
+  random: () => number = Math.random
+): number | null {
+  if (!count) return null;
+  if (!order.shuffle) {
+    if (current + 1 < count) return current + 1;
+    return order.repeat ? 0 : null;
+  }
+  const others = Array.from({ length: count }, (_, index) => index).filter(index => index !== current);
+  const fresh = others.filter(index => !played.has(index));
+  const pool = fresh.length || !order.repeat ? fresh : others;
+  if (pool.length) return pool[Math.floor(random() * pool.length)];
+  return order.repeat ? current : null;
+}
+
+/**
+ * 歌曲列表的 Tab 停靠点（roving tabindex，整个列表只占一个 Tab 位置）：选中的行，没有就是正在播的行，
+ * 都不在列表里（例如被搜索筛掉）就是第一行；列表为空时没有。
+ */
+export function songTabStop(
+  rows: readonly Pick<SongRow, 'index'>[],
+  picked: number | null,
+  playing: number | null
+): number | null {
+  const listed = (index: number | null) => index !== null && rows.some(row => row.index === index);
+  if (listed(picked)) return picked;
+  if (listed(playing)) return playing;
+  return rows[0]?.index ?? null;
+}

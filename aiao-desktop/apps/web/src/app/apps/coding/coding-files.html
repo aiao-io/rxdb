@@ -8,6 +8,7 @@
         [disabled]="!!fileFilter() || !expanded().size"
         [title]="i18n.t('apps.coding.collapseFolders')"
         (click)="collapseFolders()"
+        tabindex="0"
         type="button"
       >
         <svg appIcon="g-chev-u"></svg>
@@ -18,6 +19,7 @@
         [attr.aria-label]="i18n.t('apps.coding.refreshFiles')"
         [title]="i18n.t('apps.coding.refreshFiles')"
         (click)="refresh()"
+        tabindex="0"
         type="button"
       >
         <svg appIcon="g-reload"></svg>
@@ -55,6 +57,7 @@
               [title]="row.path"
               (click)="row.folder ? toggleFolder(row.path) : open(row.path, index.head)"
               (keydown)="focusResult($event, position)"
+              tabindex="0"
               type="button"
             >
               @if (row.folder) {
@@ -85,6 +88,7 @@
                   i18n.t(referenceDraft() === null ? 'apps.coding.fileReferenceLimit' : 'apps.coding.addFileReference')
                 "
                 (click)="addReference()"
+                tabindex="0"
                 type="button"
               >
                 <span aria-hidden="true">@</span>
@@ -96,6 +100,7 @@
                   [disabled]="pending()"
                   [title]="i18n.t('apps.coding.openLocalFile')"
                   (click)="localFileRequested.emit(file.path)"
+                  tabindex="0"
                   type="button"
                 >
                   <span aria-hidden="true">↗</span>

@@ -154,6 +154,49 @@ describe('ReminderDrafts', () => {
     expect(write.mock.calls).toEqual([[{ id, title: 'book car', done: false, due: 'Tomorrow' }]]);
   });
 
+  it('焦点离开草稿行即保存；空标题的草稿离开即丢弃', async () => {
+    const { drafts, id, write } = setup();
+    drafts.edit(id, 'leave me');
+    drafts.leave(id);
+    await Promise.resolve();
+    expect(write.mock.calls).toEqual([[{ id, title: 'leave me', done: false, due: 'Today' }]]);
+
+    const empty = drafts.add();
+    drafts.leave(empty);
+    expect(drafts.rows().some(row => row.id === empty)).toBe(false);
+  });
+
+  it('从行上打开的到期日面板拿走焦点期间，离开行不结束编辑，面板里选的日期随草稿保存', async () => {
+    const { drafts, id, write } = setup();
+    drafts.edit(id, 'dentist');
+    drafts.hold(id);
+    drafts.leave(id);
+    await Promise.resolve();
+    expect(write).not.toHaveBeenCalled();
+    expect(drafts.rows()[0]).toMatchObject({ id, editing: true });
+    drafts.setDue(id, 'Tomorrow');
+    drafts.release(id);
+    drafts.leave(id);
+    await Promise.resolve();
+    expect(write.mock.calls).toEqual([[{ id, title: 'dentist', done: false, due: 'Tomorrow' }]]);
+  });
+
+  it('还没输标题就打开到期日面板：草稿留着，不被当作空草稿丢掉', () => {
+    const { drafts, id } = setup();
+    drafts.hold(id);
+    drafts.leave(id);
+    drafts.setDue(id, 'Next Week');
+    expect(drafts.rows()).toMatchObject([{ id, editing: true, due: 'Next Week' }]);
+  });
+
+  it('面板占着时关窗口（saveAll）照常保存', async () => {
+    const { drafts, id, write } = setup();
+    drafts.edit(id, 'on close');
+    drafts.hold(id);
+    expect(await drafts.saveAll()).toBe(true);
+    expect(write).toHaveBeenCalledTimes(1);
+  });
+
   it('销毁后不启动新保存，迟到失败不恢复已销毁的编辑状态', async () => {
     const { drafts, id, write } = setup();
     const wait = deferred();

@@ -1,11 +1,15 @@
 import { computed, signal } from '@angular/core';
 import type { PodcastEntry } from './podcast-catalog';
+import type { PodcastProgress } from './podcast-progress';
 
 export type PodcastTrack = Readonly<{ title: string; url: string }> &
   ({ readonly local: true } | { readonly local: false; readonly entry: PodcastEntry });
 
 type Phase = 'loading' | 'playing' | 'paused' | 'failed';
 const RATES = [1, 1.25, 1.5, 2];
+
+/** 存下来的倍速是不是播放器支持的一档。 */
+export const isPodcastRate = (value: unknown): value is number => typeof value === 'number' && RATES.includes(value);
 
 export function podcastTime(seconds: number): string {
   const whole = Math.floor(seconds);
@@ -30,13 +34,23 @@ export class PodcastPlayback {
     return track && !track.local ? track.entry : null;
   });
 
-  open(media: HTMLAudioElement, track: PodcastTrack, autoplay: boolean): void {
+  /** 换成 `track`，从第 `from` 秒开始（上次听到的地方）；元数据还没到时浏览器记下这个起点，载入后从那里播。 */
+  open(media: HTMLAudioElement, track: PodcastTrack, autoplay: boolean, from = 0): void {
     this.releaseTrack();
     this.media = media;
     this.track.set(track);
     media.src = track.url;
+    media.currentTime = from;
+    this.position.set(from);
     media.playbackRate = this.rate();
     if (autoplay) this.play(media);
+  }
+
+  /** 在线单集听到哪里了；本机文件与还不知道时长的不记。 */
+  progress(): PodcastProgress | null {
+    const entry = this.online();
+    const duration = this.duration();
+    return entry && duration ? { id: entry.episode.id, position: this.position(), duration } : null;
   }
 
   toggle(): void {

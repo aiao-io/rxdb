@@ -4,15 +4,16 @@ import { CladuePairing, type LocalCladuePairingRecord } from '../../services/cla
 import { DesktopWindow } from '../../services/desktop-window';
 import { RemoteTargets } from '../../services/remote-targets';
 import { WindowManager } from '../../services/window-manager';
+import { FocusTrap } from '../../shared/focus-trap';
 import { Icon } from '../../shared/icon';
 import { RemoteTargetPane } from '../settings/panes/remote-target-pane';
 import { CodingModelControls } from './coding-model-controls';
 import { CODING_SESSION } from './coding-session';
 
-/** cladue 的应用内设置页：配置本地 / 远程项目（工作区）、模型与思考强度，并退出应用。 */
+/** cladue 的应用内设置页：配置本地 / 远程项目（工作区）、模型与思考强度，并退出应用。打开时焦点进入弹窗，Tab 不漏到被遮住的界面。 */
 @Component({
   selector: 'app-coding-settings',
-  imports: [CodingModelControls, Icon, RemoteTargetPane],
+  imports: [CodingModelControls, FocusTrap, Icon, RemoteTargetPane],
   host: { '(keydown)': 'onKeydown($event)' },
   templateUrl: './coding-settings.html',
   styleUrl: './coding-settings.scss'

@@ -1,7 +1,7 @@
 import { assertGitFileLimits, decodeGitArchive, encodeGitArchive, type GitArchive } from './git-archive.js';
 import { gitFileVersion } from './git-diff.js';
 import { parseGitIndex } from './git-index.js';
-import { parseGitTree, readLooseObject, type GitObject } from './git-object.js';
+import { gitTreeFromListing, parseGitTree, readLooseObject, type GitObject } from './git-object.js';
 import { originUrl, withOrigin } from './git-origin.js';
 import {
   assertGitPath,
@@ -11,6 +11,7 @@ import {
   literalGitPathspec
 } from './git-paths.js';
 import {
+  GIT_WORKBENCH_LIMITS,
   GitWorkbenchError,
   type GitBranch,
   type GitCommit,
@@ -236,6 +237,8 @@ export class GitWorkbenchRuntime {
           'Incomplete project already exists; import under a new identifier'
         );
       try {
+        /* 同一路径删掉又重建时，内存里可能还留着上一个仓库的工作树与 .git。 */
+        this.clearMemory(context.root);
         await this.run(['init', context.root]);
         this.fs.chdir(context.root);
         await this.git.module.opfsWriteFile(`${context.root}/.git/HEAD`, 'ref: refs/heads/main\n');
@@ -257,25 +260,18 @@ export class GitWorkbenchRuntime {
     return this.snapshot(projectId);
   }
 
-  /** 删除整个项目目录；项目本来就不存在时静默成功。 */
+  /**
+   * 删除整个项目目录，连同内存里装入过的工作树（否则同一路径重建的项目会读到旧文件）；项目本来就不存在时静默成功。
+   * 和其他操作排在同一条队列里：清内存会切换当前目录。
+   */
   async deleteProject(projectId: string): Promise<void> {
     assertProjectId(projectId);
-    await navigator.locks.request(`aiao-browser-workbench:${projectId}`, async () => {
-      const root = await navigator.storage.getDirectory();
-      let parent: FileSystemDirectoryHandle = root;
-      try {
-        /* 真实 OPFS 的 getDirectoryHandle 只收单段名，含 / 的整路径会抛 Name is not allowed；逐段走。 */
-        for (const part of GIT_WORKBENCH_ROOT.split('/')) parent = await parent.getDirectoryHandle(part);
-      } catch (cause) {
-        if (cause instanceof DOMException && cause.name === 'NotFoundError') return;
-        throw cause;
-      }
-      try {
-        await parent.removeEntry(projectId, { recursive: true });
-      } catch (cause) {
-        if (!(cause instanceof DOMException && cause.name === 'NotFoundError')) throw cause;
-      }
-    });
+    await this.enqueue(() =>
+      navigator.locks.request(`aiao-browser-workbench:${projectId}`, async () => {
+        this.clearMemory(`/opfs/${GIT_WORKBENCH_ROOT}/${projectId}/repository`);
+        await this.removeProjectDirectory(projectId);
+      })
+    );
   }
 
   async snapshot(projectId: string): Promise<GitSnapshot> {
@@ -305,7 +301,7 @@ export class GitWorkbenchRuntime {
   async pathsAtAncestor(projectId: string, oid: string, paths: readonly string[]): Promise<string[]> {
     return this.lock(projectId, true, async context => {
       if (!(await this.commitIds('HEAD')).includes(oid)) return [];
-      const tracked = new Set((await this.readCommitFiles(context, oid)).map(file => file.path));
+      const tracked = await this.readCommitEntries(context, oid);
       return paths.filter(path => tracked.has(path));
     });
   }
@@ -435,15 +431,16 @@ export class GitWorkbenchRuntime {
         selected.add(path);
         if (entry.index === 'R' && entry.originalPath) selected.add(entry.originalPath);
       }
-      const headFiles = status.head ? await this.readCommitFiles(context, status.head) : [];
-      const head = new Map(headFiles.map(file => [file.path, file.bytes]));
+      const head = status.head ? await this.readCommitEntries(context, status.head) : new Map<string, string>();
+      const restored = new Map<string, Uint8Array<ArrayBuffer>>();
+      for (const path of selected) {
+        const oid = head.get(path);
+        if (oid) restored.set(path, await this.readBlob(context, oid));
+      }
       const index = await this.inScratch(context, async scratch => {
-        for (const path of selected) {
-          const bytes = head.get(path);
-          if (bytes) {
-            this.ensureMemoryDirectory(`${scratch}/${path}`);
-            this.fs.writeFile(`${scratch}/${path}`, bytes);
-          }
+        for (const [path, bytes] of restored) {
+          this.ensureMemoryDirectory(`${scratch}/${path}`);
+          this.fs.writeFile(`${scratch}/${path}`, bytes);
         }
         await this.run(['add', ...[...selected].map(literalGitPathspec)]);
         return new Uint8Array(this.fs.readFile(`${scratch}/.git/index`));
@@ -465,20 +462,20 @@ export class GitWorkbenchRuntime {
     if (kind !== 'working' && kind !== 'staged') throw new GitWorkbenchError('invalid_path', 'Unknown diff kind');
     return this.lock(projectId, true, async context => {
       const status = await this.statusContext(context);
-      const index = new Map((await this.readIndexFiles(context)).map(file => [file.path, file.bytes]));
+      const staged = await this.readIndexBlob(context, path);
       if (kind === 'working') {
         const current = this.snapshotContext(context).files.find(file => file.path === path)?.bytes;
-        return { projectId, path, kind, base: gitFileVersion(index.get(path)), modified: gitFileVersion(current) };
+        return { projectId, path, kind, base: gitFileVersion(staged), modified: gitFileVersion(current) };
       }
       const entry = status.entries.find(entry => entry.path === path);
-      const basePath = entry?.originalPath ?? path;
-      const head = status.head ? await this.readCommitFiles(context, status.head) : [];
+      const head = status.head ? await this.readCommitEntries(context, status.head) : new Map<string, string>();
+      const baseOid = head.get(entry?.originalPath ?? path);
       return {
         projectId,
         path,
         kind,
-        base: gitFileVersion(head.find(file => file.path === basePath)?.bytes),
-        modified: gitFileVersion(index.get(path))
+        base: gitFileVersion(await this.readOptionalBlob(context, baseOid)),
+        modified: gitFileVersion(staged)
       };
     });
   }
@@ -491,8 +488,7 @@ export class GitWorkbenchRuntime {
         entry => entry.path === path && entry.worktree !== ' ' && entry.worktree !== '!'
       );
       if (!entry) throw new GitWorkbenchError('invalid_path', `No working change for ${path}`);
-      const index = await this.readIndexFiles(context);
-      const bytes = index.find(file => file.path === path)?.bytes;
+      const bytes = await this.readIndexBlob(context, path);
       const current = this.snapshotContext(context).files;
       const next = current.filter(file => file.path !== path);
       if (bytes) next.push({ path, bytes });
@@ -655,30 +651,29 @@ export class GitWorkbenchRuntime {
         .split('\n')
         .filter(line => line.startsWith('parent '))
         .map(line => line.slice('parent '.length).trim());
-      const current = await this.readCommitFiles(context, resolvedOid);
-      const previous = parents[0] ? await this.readCommitFiles(context, parents[0]) : [];
-      const currentByPath = new Map(current.map(file => [file.path, file.bytes]));
-      const previousByPath = new Map(previous.map(file => [file.path, file.bytes]));
-      const paths = [...new Set([...currentByPath.keys(), ...previousByPath.keys()])].sort();
-      return paths.flatMap(path => {
-        const base = previousByPath.get(path);
-        const modified = currentByPath.get(path);
-        if (base && modified && sameFileBytes(base, modified)) return [];
-        const change =
-          base === undefined ? 'added'
-          : modified === undefined ? 'deleted'
-          : 'modified';
-        return [
-          {
-            projectId,
-            oid: resolvedOid,
-            path,
-            status: change,
-            base: gitFileVersion(base),
-            modified: gitFileVersion(modified)
-          }
-        ];
-      });
+      /* 先比树条目的 blob id：id 相同内容就相同，只读真正变了的文件。 */
+      const current = await this.readCommitEntries(context, resolvedOid);
+      const previous = parents[0] ? await this.readCommitEntries(context, parents[0]) : new Map<string, string>();
+      const paths = [...new Set([...current.keys(), ...previous.keys()])]
+        .filter(path => current.get(path) !== previous.get(path))
+        .sort();
+      const changes: GitCommitFileChange[] = [];
+      for (const path of paths) {
+        const base = await this.readOptionalBlob(context, previous.get(path));
+        const modified = await this.readOptionalBlob(context, current.get(path));
+        changes.push({
+          projectId,
+          oid: resolvedOid,
+          path,
+          status:
+            base === undefined ? 'added'
+            : modified === undefined ? 'deleted'
+            : 'modified',
+          base: gitFileVersion(base),
+          modified: gitFileVersion(modified)
+        });
+      }
+      return changes;
     });
   }
 
@@ -1196,6 +1191,22 @@ export class GitWorkbenchRuntime {
     return false;
   }
 
+  private async removeProjectDirectory(projectId: string): Promise<void> {
+    let parent = await navigator.storage.getDirectory();
+    try {
+      /* 真实 OPFS 的 getDirectoryHandle 只收单段名，含 / 的整路径会抛 Name is not allowed；逐段走。 */
+      for (const part of GIT_WORKBENCH_ROOT.split('/')) parent = await parent.getDirectoryHandle(part);
+    } catch (cause) {
+      if (cause instanceof DOMException && cause.name === 'NotFoundError') return;
+      throw cause;
+    }
+    try {
+      await parent.removeEntry(projectId, { recursive: true });
+    } catch (cause) {
+      if (!(cause instanceof DOMException && cause.name === 'NotFoundError')) throw cause;
+    }
+  }
+
   private async removeDisk(directory: FileSystemDirectoryHandle, name: string): Promise<void> {
     if (await this.exists(directory, name)) await directory.removeEntry(name, { recursive: true });
   }
@@ -1296,67 +1307,89 @@ export class GitWorkbenchRuntime {
     }
   }
 
-  /** 只读读取暂存内容：解析 .git/index 拿每个条目的路径与 blob id，再从对象库逐字节取内容（不 commit、不 checkout）。 */
-  private async readIndexFiles(context: ProjectContext): Promise<readonly GitFile[]> {
-    const bytes = new Uint8Array(this.fs.readFile(`${context.root}/.git/index`));
-    const files: GitFile[] = [];
-    for (const entry of parseGitIndex(bytes))
-      files.push({ path: entry.path, bytes: (await this.readObject(context, entry.oid)).bytes });
-    return files.sort((left, right) => left.path.localeCompare(right.path, 'en'));
+  /** 只读读取一个路径的暂存内容：解析 .git/index 找到它的 blob id，只取这一个对象（不 commit、不 checkout）。 */
+  private async readIndexBlob(context: ProjectContext, path: string): Promise<Uint8Array<ArrayBuffer> | undefined> {
+    const entries = parseGitIndex(new Uint8Array(this.fs.readFile(`${context.root}/.git/index`)));
+    return this.readOptionalBlob(context, entries.find(entry => entry.path === path)?.oid);
   }
 
-  /** 只读读取一个提交的完整文件树：从对象库逐层展开（提交→树→blob），不在工作区做任何 checkout。 */
+  /** 只读读取一个提交的完整文件树：从对象库逐层展开（提交→树→blob），不在工作区做任何 checkout；边读边执行字节上限。 */
   private async readCommitFiles(context: ProjectContext, oid: string): Promise<readonly GitFile[]> {
     const files: GitFile[] = [];
-    await this.collectCommitTree(context, oid, '', files);
+    let total = 0;
+    for (const [path, blob] of await this.readCommitEntries(context, oid)) {
+      const bytes = await this.readBlob(context, blob);
+      total += bytes.length;
+      if (total > GIT_WORKBENCH_LIMITS.totalBytes)
+        throw new GitWorkbenchError('resource_limit', 'Project byte count exceeds limit');
+      files.push({ path, bytes });
+    }
     files.sort((left, right) => left.path.localeCompare(right.path, 'en'));
     assertGitFileLimits(files);
     return files;
   }
 
-  /** 展开提交：对象内容以 `tree <oid>` 开头，取树 id 后递归 {@link collectObjectTree}。 */
-  private async collectCommitTree(
-    context: ProjectContext,
-    oid: string,
-    prefix: string,
-    files: GitFile[]
-  ): Promise<void> {
+  /** 展开提交的文件树到「路径 → blob id」：只读提交与树对象，不读 blob；文件数超限立刻停下。 */
+  private async readCommitEntries(context: ProjectContext, oid: string): Promise<Map<string, string>> {
     const commit = await this.readObject(context, oid);
     const treeLine = new TextDecoder()
       .decode(commit.bytes)
       .split('\n')
       .find(line => line.startsWith('tree '));
     if (!treeLine) throw new GitWorkbenchError('git_failed', `Commit ${oid} does not expose a tree`);
-    await this.collectObjectTree(context, treeLine.slice('tree '.length).trim(), prefix, files);
+    const entries = new Map<string, string>();
+    await this.collectObjectTree(context, treeLine.slice('tree '.length).trim(), '', entries);
+    return entries;
   }
 
-  /** 递归展开树对象（二进制条目 `mode name\0sha`），子树递归，blob 逐字节取内容。 */
+  /** 递归展开树对象（二进制条目 `mode name\0sha`），子树递归，blob 只记 id。 */
   private async collectObjectTree(
     context: ProjectContext,
     treeOid: string,
     prefix: string,
-    files: GitFile[]
+    entries: Map<string, string>
   ): Promise<void> {
     const tree = await this.readObject(context, treeOid);
     if (tree.kind !== 'tree') throw new GitWorkbenchError('git_failed', `Object ${treeOid} is not a tree`);
     for (const entry of parseGitTree(tree.bytes)) {
       const path = prefix ? `${prefix}/${entry.name}` : entry.name;
-      if (entry.kind === 'tree') await this.collectObjectTree(context, entry.oid, path, files);
-      else files.push({ path, bytes: (await this.readObject(context, entry.oid)).bytes });
+      if (entry.kind === 'tree') await this.collectObjectTree(context, entry.oid, path, entries);
+      else if (entries.size >= GIT_WORKBENCH_LIMITS.files)
+        throw new GitWorkbenchError('resource_limit', 'Project file count exceeds limit');
+      else entries.set(path, entry.oid);
     }
   }
 
   /**
    * 只读读取一个 git 对象：优先 loose 对象（zlib 直读，不经 stdout、不受 wasm-git 退出 flush 延迟影响）；
-   * 对象被打包（fetch 产生 pack）时回退 cat-file -p——类型不可知，loose 是常态路径。
+   * 对象被打包（clone、fetch 产生 pack）时回退 cat-file：`-t` 取真实类型，`-p` 取内容，树的文本清单转回二进制条目。
    */
   private async readObject(context: ProjectContext, oid: string): Promise<GitObject> {
     try {
       return await readLooseObject(this.fs, context.root, oid);
     } catch (error) {
       if (!(error instanceof GitWorkbenchError)) throw error;
-      return { kind: 'blob', bytes: await this.runBytes(['cat-file', '-p', oid]) };
+      const kind = (await this.run(['cat-file', '-t', oid])).trim();
+      const bytes = await this.runBytes(['cat-file', '-p', oid]);
+      return { kind, bytes: kind === 'tree' ? gitTreeFromListing(bytes) : bytes };
     }
+  }
+
+  /** 读 blob：类型由引用它的树或 index 给出，打包时直接 cat-file -p，不再多问一次类型。 */
+  private async readBlob(context: ProjectContext, oid: string): Promise<Uint8Array<ArrayBuffer>> {
+    try {
+      return (await readLooseObject(this.fs, context.root, oid)).bytes;
+    } catch (error) {
+      if (!(error instanceof GitWorkbenchError)) throw error;
+      return this.runBytes(['cat-file', '-p', oid]);
+    }
+  }
+
+  private async readOptionalBlob(
+    context: ProjectContext,
+    oid: string | undefined
+  ): Promise<Uint8Array<ArrayBuffer> | undefined> {
+    return oid === undefined ? undefined : this.readBlob(context, oid);
   }
 
   private async inScratch<T>(context: ProjectContext, action: (scratch: string) => Promise<T>): Promise<T> {

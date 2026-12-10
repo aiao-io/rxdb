@@ -1,5 +1,5 @@
 import { I18n } from '@aiao/rxdb-i18n';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   DESKTOP_CATALOGS_EN,
@@ -91,4 +91,24 @@ it('首屏包含启动台与菜单标签，但不携带仅在打开帮助与远�
     expect(messages['shell.help.erase.text']).toBeUndefined();
     expect(messages['apps.coding.scope']).toBeUndefined();
   }
+});
+
+describe('zh 目录 chunk 加载失败（离线、缓存失效、发布窗口期 404）', () => {
+  it('回退英文基线：zh 设备照常启动，非 zh 设备没有未处理的 rejection', async () => {
+    vi.resetModules();
+    vi.doMock('./messages-zh', () => {
+      throw new Error('Failed to fetch dynamically imported module');
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      const module = await import('./desktop-i18n');
+      await expect(module.DESKTOP_ZH_CATALOGS).resolves.toEqual([]);
+      await expect(module.warmDesktopZhCatalog()).resolves.toBeUndefined();
+      expect(warn).toHaveBeenCalledOnce();
+    } finally {
+      vi.doUnmock('./messages-zh');
+      warn.mockRestore();
+      vi.resetModules();
+    }
+  });
 });

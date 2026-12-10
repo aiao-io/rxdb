@@ -148,6 +148,7 @@ export class RemoteCodingApp {
   private readonly changesButton = viewChild<ElementRef<HTMLButtonElement>>('changesButton');
   private readonly pairingForm = viewChild<ElementRef<HTMLFormElement>>('pairingForm');
   private readonly settingsButton = viewChild<ElementRef<HTMLButtonElement>>('settingsButton');
+  private readonly environmentRow = viewChild(CodingEnvironment);
   private readonly environmentInfo = viewChild<ElementRef<HTMLDetailsElement>>('environmentInfo');
   private readonly environmentChoice = viewChild<ElementRef<HTMLButtonElement>>('environmentChoice');
   private readonly workspaceButton = viewChild<ElementRef<HTMLButtonElement>>('workspaceButton');
@@ -245,7 +246,10 @@ export class RemoteCodingApp {
     () => this.sessionRailVisible() || this.changesVisible() || this.filesVisible()
   );
   protected readonly searchVisible = signal(false);
-  protected readonly appModalVisible = computed(() => this.searchVisible() || this.workspaceVisible());
+  /** 盖住整个编码窗口的弹窗打开时，下面的界面整体 inert：Tab 与读屏都到不了被遮住的控件。 */
+  protected readonly appModalVisible = computed(
+    () => this.searchVisible() || this.workspaceVisible() || this.settingsVisible() || this.environmentDialog()
+  );
   protected readonly proposedContent = linkedSignal(() => this.chat.pending()?.file?.content ?? '');
   protected readonly visibleReplies = this.chat.visibleReplies;
   protected readonly newSessionView = computed(
@@ -894,10 +898,10 @@ export class RemoteCodingApp {
     }
   }
 
-  /** 「新建环境」对话框选择使用这台电脑：收起对话框再走本机流程。 */
+  /** 「新建环境」对话框选择使用这台电脑：收起对话框，等背景解除 inert 后再走本机流程（聚焦输入框才生效）。 */
   protected chooseLocalEnvironment(): void {
     this.environmentDialog.set(false);
-    this.useLocalEnvironment();
+    afterNextRender(() => this.useLocalEnvironment(), { injector: this.injector });
   }
 
   protected openEnvironmentDialog(): void {
@@ -905,8 +909,10 @@ export class RemoteCodingApp {
     this.environmentDialog.set(true);
   }
 
+  /** 关闭「新建环境」对话框，焦点回到打开它的环境行。 */
   protected closeEnvironmentDialog(): void {
     this.environmentDialog.set(false);
+    afterNextRender(() => this.environmentRow()?.focus(), { injector: this.injector });
   }
 
   protected cancelEnvironmentChange(event?: Event): void {

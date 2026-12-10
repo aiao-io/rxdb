@@ -3,16 +3,18 @@ import { afterNextRender, Component, ElementRef, inject, Injector, output, signa
 import { useCodingI18n } from '../../i18n/coding-catalog';
 import { useTargetCatalog } from '../../i18n/targets-catalog';
 import { RemoteTargets, TARGET_CAPABILITIES } from '../../services/remote-targets';
+import { FocusTrap } from '../../shared/focus-trap';
 import { Icon } from '../../shared/icon';
 import { registrationErrorKey, registrationFromForm } from './coding-environment-registration';
 
 /**
  * 「新建环境」对话框（对齐真实 Claude 桌面端）：先选运行位置——使用这台电脑（本机网关）
  * 或登记远程机器（名称 / 系统 / 网关地址），登记成功后新目标立刻出现在环境列表里。
+ * 打开时焦点落在「使用这台电脑」，Tab 只在对话框里循环；Escape 在登记表单里退回选择，在选择里关闭对话框。
  */
 @Component({
   selector: 'app-coding-environment-dialog',
-  imports: [Icon],
+  imports: [FocusTrap, Icon],
   providers: [RemoteTargets],
   templateUrl: './coding-environment-dialog.html',
   styleUrl: './coding-environment-dialog.scss'
@@ -36,10 +38,6 @@ export class CodingEnvironmentDialog {
   /** 用户选择「使用这台电脑」。 */
   readonly localChosen = output<void>();
 
-  constructor() {
-    afterNextRender(() => this.localOption()?.nativeElement.focus(), { injector: this.injector });
-  }
-
   protected chooseLocal(): void {
     this.localChosen.emit();
   }
@@ -57,7 +55,10 @@ export class CodingEnvironmentDialog {
     afterNextRender(() => this.localOption()?.nativeElement.focus(), { injector: this.injector });
   }
 
-  protected escape(): void {
+  protected escape(event: Event): void {
+    if (event instanceof KeyboardEvent && event.isComposing) return;
+    event.preventDefault();
+    event.stopPropagation();
     if (this.adding()) this.cancelRegistration();
     else this.back.emit();
   }

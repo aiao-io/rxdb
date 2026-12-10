@@ -18,13 +18,15 @@
       <div class="st-scroll sidebar-scroll scroll" data-nodrag>
         <div
           class="st-row"
+          [attr.aria-current]="section().id === 'account' ? 'page' : null"
           [attr.aria-label]="i18n.t('settings.section.account')"
           (click)="select('account')"
-          (keydown.enter)="select('account')"
+          (keydown.enter)="selectByKey($event, 'account')"
+          (keydown.space)="selectByKey($event, 'account')"
           data-account
           role="button"
           style="height: 44px; margin-bottom: 8px"
-          tabindex="-1"
+          tabindex="0"
         >
           <img
             class="bg"
@@ -46,11 +48,14 @@
           @for (item of group; track item.id) {
             <div
               class="st-row"
+              [attr.aria-current]="section().id === item.id ? 'page' : null"
               [attr.data-sec]="item.id"
               [class.on]="section().id === item.id"
               (click)="select(item.id)"
-              (keydown.enter)="select(item.id)"
-              tabindex="-1"
+              (keydown.enter)="selectByKey($event, item.id)"
+              (keydown.space)="selectByKey($event, item.id)"
+              role="button"
+              tabindex="0"
             >
               <span class="bg" [style.background]="item.bg"><svg [appIcon]="item.icon"></svg></span>
               <span>{{ i18n.t(item.name) }}</span>
@@ -68,11 +73,13 @@
       <div class="st-head" data-drag>
         <h2 data-sttitle>{{ i18n.t(section().name) }}</h2>
       </div>
-      <div class="st-body" data-stbody>
+      <div class="st-body" #body data-stbody>
         @if (store.saveFailed()) {
           <div data-settings-unsaved role="alert">
             {{ i18n.t('settings.saveFailed') }}
-            <button class="btn" (click)="store.retry()" type="button">{{ i18n.t('shell.window.tryAgain') }}</button>
+            <button class="btn" (click)="store.retry()" tabindex="0" type="button">
+              {{ i18n.t('shell.window.tryAgain') }}
+            </button>
           </div>
         }
         @for (render of renders(); track render.id) {

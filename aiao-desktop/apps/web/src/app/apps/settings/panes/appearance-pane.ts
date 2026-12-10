@@ -60,11 +60,14 @@ const SWATCHES = [
         @for (swatch of swatches; track swatch.mode) {
           <div
             class="opt"
+            [attr.aria-pressed]="system.appearance() === swatch.mode"
             [attr.data-appear]="swatch.mode"
             [class.on]="system.appearance() === swatch.mode"
             (click)="choose(swatch.mode)"
             (keydown.enter)="choose(swatch.mode)"
-            tabindex="-1"
+            (keydown.space)="$event.preventDefault(); choose(swatch.mode)"
+            role="button"
+            tabindex="0"
           >
             <div class="sw2" [style.background]="swatch.background">
               <div class="bar" [style.background]="swatch.bar"></div>
@@ -80,11 +83,14 @@ const SWATCHES = [
         }
         <div
           class="opt"
+          [attr.aria-pressed]="system.appearance() === 'auto'"
           [class.on]="system.appearance() === 'auto'"
           (click)="choose('auto')"
           (keydown.enter)="choose('auto')"
+          (keydown.space)="$event.preventDefault(); choose('auto')"
           data-appear="auto"
-          tabindex="-1"
+          role="button"
+          tabindex="0"
         >
           <div class="sw2" style="background: linear-gradient(110deg, #a8d8ea 0 50%, #243b55 50% 100%)">
             <div
@@ -105,13 +111,17 @@ const SWATCHES = [
             @for (dot of accentDots(); track dot.key) {
               <span
                 class="acc"
+                [attr.aria-label]="dot.name"
+                [attr.aria-pressed]="system.accent() === dot.key"
                 [attr.data-accent]="dot.key"
                 [class.on]="system.accent() === dot.key"
                 [style.background]="dot.background"
                 [title]="dot.name"
                 (click)="setAccent(dot.key)"
                 (keydown.enter)="setAccent(dot.key)"
-                tabindex="-1"
+                (keydown.space)="$event.preventDefault(); setAccent(dot.key)"
+                role="button"
+                tabindex="0"
               ></span>
             }
           </div>
@@ -124,13 +134,17 @@ const SWATCHES = [
             @for (dot of highlightDots(); track dot.key) {
               <span
                 class="acc"
+                [attr.aria-label]="dot.name"
+                [attr.aria-pressed]="system.highlight() === dot.key"
                 [attr.data-hilite]="dot.key"
                 [class.on]="system.highlight() === dot.key"
                 [style.background]="dot.background"
                 [title]="dot.name"
                 (click)="setHighlight(dot.key)"
                 (keydown.enter)="setHighlight(dot.key)"
-                tabindex="-1"
+                (keydown.space)="$event.preventDefault(); setHighlight(dot.key)"
+                role="button"
+                tabindex="0"
               ></span>
             }
           </div>
@@ -139,7 +153,14 @@ const SWATCHES = [
       <div class="st-item">
         <div class="lb">{{ i18n.t('settings.appearance.sidebarIcons') }}</div>
         <div class="rt">
-          <button class="btn" #sizes (click)="pickSidebarIcons(sizes)" data-pick="sidebarIcons">
+          <button
+            class="btn"
+            #sizes
+            (click)="pickSidebarIcons(sizes)"
+            data-pick="sidebarIcons"
+            tabindex="0"
+            type="button"
+          >
             {{ sidebarIconLabel() }} <svg appIcon="g-chev-d"></svg>
           </button>
         </div>
@@ -147,7 +168,7 @@ const SWATCHES = [
       <div class="st-item">
         <div class="lb">{{ i18n.t('settings.appearance.scrollbars') }}</div>
         <div class="rt">
-          <button class="btn" #bars (click)="pickScrollbars(bars)" data-pick="scrollbars">
+          <button class="btn" #bars (click)="pickScrollbars(bars)" data-pick="scrollbars" tabindex="0" type="button">
             {{ scrollbarLabel() }} <svg appIcon="g-chev-d"></svg>
           </button>
         </div>

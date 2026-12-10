@@ -1,18 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   Alarm,
   WORLD_CLOCK_DIRECTORY,
+  dueAlarms,
+  formatAlarmTime,
   formatClockOffset,
   formatDuration,
   formatElapsed,
   isAlarmList,
-  minuteKey,
   nextWorldClockPosition,
   parseAlarmTime,
   parseDurationSeconds,
   removeAlarm,
-  shouldRing,
   stopwatchElapsed,
   stopwatchLap,
   timerRemaining,
@@ -70,20 +70,46 @@ describe('parseAlarmTime', () => {
   });
 });
 
-describe('shouldRing', () => {
+describe('dueAlarms', () => {
   const alarm: Alarm = { id: 'a', hour: 7, minute: 30, enabled: true };
+  const at = (day: number, hour: number, minute: number, second = 0) => new Date(2026, 10, day, hour, minute, second);
 
-  it('启用、时刻吻合、这一分钟还没响过才响', () => {
-    const now = new Date(2026, 10, 24, 7, 30, 10);
-    expect(shouldRing(alarm, now, undefined)).toBe(true);
-    expect(shouldRing(alarm, now, minuteKey(now))).toBe(false);
-    expect(shouldRing(alarm, now, minuteKey(new Date(2026, 10, 23, 7, 30)))).toBe(true);
+  it('上次检查（不含）到这次（含）之间到点的启用闹钟才响', () => {
+    expect(dueAlarms([alarm], at(24, 7, 29, 59), at(24, 7, 30, 0))).toEqual([alarm]);
+    expect(dueAlarms([alarm], at(24, 7, 30, 0), at(24, 7, 30, 1))).toEqual([]);
+    expect(dueAlarms([alarm], at(24, 7, 30, 1), at(24, 7, 31, 0))).toEqual([]);
   });
 
-  it('停用或时刻不符不响', () => {
-    const now = new Date(2026, 10, 24, 7, 31, 0);
-    expect(shouldRing({ ...alarm, enabled: false }, now, undefined)).toBe(false);
-    expect(shouldRing(alarm, now, undefined)).toBe(false);
+  it('停用或还没到点不响', () => {
+    expect(dueAlarms([{ ...alarm, enabled: false }], at(24, 7, 29, 59), at(24, 7, 30, 0))).toEqual([]);
+    expect(dueAlarms([alarm], at(24, 7, 28, 0), at(24, 7, 29, 59))).toEqual([]);
+  });
+
+  it('后台节流或休眠跨过了响铃那一分钟：醒来后补响，且只响一次', () => {
+    expect(dueAlarms([alarm], at(24, 7, 29, 10), at(24, 7, 31, 20))).toEqual([alarm]);
+    expect(dueAlarms([alarm], at(23, 23, 0, 0), at(24, 8, 0, 0))).toEqual([alarm]);
+    expect(dueAlarms([alarm], at(21, 23, 0, 0), at(24, 8, 0, 0))).toEqual([alarm]);
+  });
+
+  it('跨午夜的窗口按日期算：23:59 → 00:01 之间的 00:00 闹钟会响', () => {
+    const midnight: Alarm = { id: 'm', hour: 0, minute: 0, enabled: true };
+    expect(dueAlarms([midnight], at(23, 23, 59, 30), at(24, 0, 0, 30))).toEqual([midnight]);
+    expect(dueAlarms([midnight], at(24, 0, 0, 30), at(24, 0, 1, 0))).toEqual([]);
+  });
+
+  it('一个窗口里多座闹钟各响各的', () => {
+    const later: Alarm = { id: 'b', hour: 7, minute: 45, enabled: true };
+    expect(dueAlarms([alarm, later], at(24, 7, 0, 0), at(24, 8, 0, 0))).toEqual([alarm, later]);
+  });
+});
+
+describe('formatAlarmTime', () => {
+  it('按 UTC 构造时刻再交给格式化函数，结果不受设备时区影响', () => {
+    const format = vi.fn((date: Date, options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat('en-US', options).format(date)
+    );
+    expect(formatAlarmTime({ id: 'a', hour: 7, minute: 5, enabled: true }, format)).toBe('7:05 AM');
+    expect(format.mock.calls[0]?.[1]).toMatchObject({ timeZone: 'UTC' });
   });
 });
 

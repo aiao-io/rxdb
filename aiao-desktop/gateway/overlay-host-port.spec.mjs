@@ -1,5 +1,12 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { mock, test } from 'node:test';
+import { promisify } from 'node:util';
+import { overlayCapture } from './overlay-capture.mjs';
+import { overlayChannel } from './overlay-channel.mjs';
 import { serveOverlayHostPort } from './overlay-host-port.mjs';
 import { OVERLAY_MAX_BYTES } from './overlay-limits.mjs';
 
@@ -400,6 +407,48 @@ test('非版本过期的读取失败会关闭观察连接，不重试', async ()
   } finally {
     mock.timers.reset();
   }
+});
+
+test('工作树里的空文件按网关的区间口径读取，不让整批快照失败', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'adesk-host-port-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const git = (...args) =>
+    promisify(execFile)(
+      'git',
+      ['-c', 'user.name=Fixture', '-c', 'user.email=a@example.invalid', '-c', 'commit.gpgsign=false', ...args],
+      { cwd: root }
+    );
+  await git('init', '-b', 'main');
+  await git('remote', 'add', 'origin', 'git@github.com:example/fixture.git');
+  await git('commit', '--allow-empty', '-m', 'base');
+  await writeFile(join(root, 'empty.txt'), '');
+  await writeFile(join(root, 'note.txt'), 'remote');
+  const capture = overlayCapture(root);
+  const { identity } = await capture.snapshot();
+  let respond;
+  const gateway = overlayChannel(capture, frame => respond(frame));
+  const wire = {
+    ready: { workbenchOrigin: 'https://vscode.aiao.io', repository: identity },
+    request(frame) {
+      const pending = Promise.withResolvers();
+      respond = pending.resolve;
+      void gateway(frame);
+      return pending.promise;
+    },
+    close: () => undefined
+  };
+  const sent = Promise.withResolvers();
+  const port = { postMessage: message => message.type !== 'ready' && sent.resolve(message), onmessage: null };
+  const host = serveOverlayHostPort({ port, parentOrigin: 'https://vscode.aiao.io', connect: async () => wire });
+  t.after(() => host.dispose());
+  port.onmessage({ data: { type: 'auth', ticket: 'ticket' } });
+  await new Promise(resolve => setImmediate(resolve));
+  port.onmessage({ data: { type: 'call', id: 1, method: 'snapshot' } });
+  const reply = await sent.promise;
+  assert.equal(reply.type, 'result', JSON.stringify(reply));
+  assert.deepEqual(Object.keys(reply.batch.files).sort(), ['empty.txt', 'note.txt']);
+  assert.equal(reply.batch.files['empty.txt'].length, 0);
+  assert.equal(Buffer.from(reply.batch.files['note.txt']).toString(), 'remote');
 });
 
 test('teardown 关闭底层连接，未经认证的调用被拒', async () => {

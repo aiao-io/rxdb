@@ -36,14 +36,22 @@ import { ToggleSwitch } from '../toggle-switch';
         <div class="rt">
           <svg appIcon="g-lock"></svg>
           <app-wifi-bars [strength]="3" />
-          <button class="btn">{{ i18n.t('settings.wifi.details') }}</button>
+          <button class="btn" tabindex="0" type="button">{{ i18n.t('settings.wifi.details') }}</button>
         </div>
       </div>
     </div>
     <div class="st-label">{{ i18n.t('settings.wifi.otherNetworks') }}</div>
     <div class="st-group">
       @for (net of others(); track net.n) {
-        <div class="st-item" [attr.data-net]="net.n" (click)="join(net.n)" (keydown.enter)="join(net.n)" tabindex="-1">
+        <div
+          class="st-item"
+          [attr.data-net]="net.n"
+          (click)="join(net.n)"
+          (keydown.enter)="joinByKey($event, net.n)"
+          (keydown.space)="joinByKey($event, net.n)"
+          role="button"
+          tabindex="0"
+        >
           <div class="lb" style="min-width: 0; flex: 1">{{ net.n }}</div>
           <div class="rt">
             @if (net.lock) {
@@ -63,6 +71,12 @@ export class WifiPane {
 
   /** 换网络后面板整块重绘（原来的行为）。 */
   readonly rerender = output<void>();
+
+  /** 网络行是自绘按钮：Enter 与空格都加入，空格不滚动面板。 */
+  protected joinByKey(event: Event, name: string): void {
+    event.preventDefault();
+    this.join(name);
+  }
 
   protected join(name: string): void {
     this.system.wifiName.set(name);

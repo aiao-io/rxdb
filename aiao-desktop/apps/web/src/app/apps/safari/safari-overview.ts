@@ -24,7 +24,14 @@ export interface SafariOverviewTab {
     </div>
     <div class="sf-ov">
       @for (tab of tabs(); track $index) {
-        <button [attr.data-ovi]="$index" [class.on]="$index === current()" (click)="choose($index)">
+        <button
+          [attr.aria-current]="$index === current() ? 'page' : null"
+          [attr.data-ovi]="$index"
+          [class.on]="$index === current()"
+          (click)="choose($index)"
+          tabindex="0"
+          type="button"
+        >
           <span class="pv">{{ tab.title[0] || '?' }}</span>
           <span class="lb">
             @if (tab.color) {
@@ -41,7 +48,7 @@ export interface SafariOverviewTab {
           </span>
         </button>
       }
-      <button (click)="add()" data-ovnew>
+      <button (click)="add()" data-ovnew tabindex="0" type="button">
         <span class="pv add"><svg appIcon="g-plus"></svg></span
         ><span class="lb">{{ i18n.t('apps.safari.newTab') }}</span>
       </button>

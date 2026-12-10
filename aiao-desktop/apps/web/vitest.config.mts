@@ -43,6 +43,7 @@ export default defineConfig({
         'src/app/apps/local-chat/local-chat-session.ts',
         'src/app/apps/local-chat/local-chat.worker.ts',
         'src/app/apps/clock/clock-model.ts',
+        'src/app/apps/clock/clock-alarms.ts',
         'src/app/apps/voice-memos/voice-capture.ts',
         'src/app/apps/shelf/tv/tv-playback.ts',
         'src/app/apps/shelf/tv/tv-progress.ts',

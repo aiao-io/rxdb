@@ -89,26 +89,33 @@
           !password &&
           ((protocol === 'tauri:' && hostname === 'localhost') ||
             ((protocol === 'http:' || protocol === 'https:') && hostname === 'tauri.localhost'));
+        /* 启动问题界面：安装版的入口与启动失败都用它；网页版只在没有登录壳可显示错误时（跳过开机的入口）由 main.ts 叫出。 */
+        const showStartupProblem = () => {
+          const problem = document.getElementById('native-startup-problem');
+          if (!problem.hidden) return;
+          const retry = problem.querySelector('button');
+          const zh = /^zh(?:-|$)/i.test(navigator.language);
+          if (zh) {
+            problem.lang = 'zh-Hans';
+            problem.querySelector('h1').textContent = 'Aiao Desktop 无法启动';
+            problem.querySelector('p').textContent =
+              native ?
+                '请重试。若仍无法启动，请用已验证的安装包重新安装，不要删除工作区。'
+              : '请重试。若仍无法启动，请检查网络连接后再试。';
+            retry.textContent = '重试启动';
+          } else if (!native) {
+            problem.querySelector('p').textContent =
+              'Retry startup. If the problem persists, check your network connection and try again.';
+          }
+          document.getElementById('boot-splash')?.remove();
+          document.querySelector('app-startup-shell')?.setAttribute('inert', '');
+          document.querySelector('app-root').inert = true;
+          retry.addEventListener('click', () => location.reload());
+          problem.hidden = false;
+          retry.focus();
+        };
+        window.addEventListener('aiao-startup-failed', showStartupProblem);
         if (native) {
-          const showStartupProblem = () => {
-            const problem = document.getElementById('native-startup-problem');
-            if (!problem.hidden) return;
-            const retry = problem.querySelector('button');
-            if (/^zh(?:-|$)/i.test(navigator.language)) {
-              problem.lang = 'zh-Hans';
-              problem.querySelector('h1').textContent = 'Aiao Desktop 无法启动';
-              problem.querySelector('p').textContent =
-                '请重试。若仍无法启动，请用已验证的安装包重新安装，不要删除工作区。';
-              retry.textContent = '重试启动';
-            }
-            document.getElementById('boot-splash')?.remove();
-            document.querySelector('app-startup-shell')?.setAttribute('inert', '');
-            document.querySelector('app-root').inert = true;
-            retry.addEventListener('click', () => location.reload());
-            problem.hidden = false;
-            retry.focus();
-          };
-          window.addEventListener('aiao-native-startup-failed', showStartupProblem);
           window.addEventListener(
             'error',
             event => {

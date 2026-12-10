@@ -195,13 +195,28 @@
         </button>
       </div>
     </div>
-    <div class="sf-tabs" (reorder)="reorderTabs($event)" appSafariTabDrag data-nodrag data-tabs>
+    <!--
+      标签条按 WAI-ARIA tabs 做 roving tabindex：整条只有激活标签 tabindex="0"，其余 -1，方向键在标签间移动焦点（见 tabKey）。
+      关闭钮只是鼠标的快捷方式（role="tab" 里不能再嵌可聚焦的按钮），键盘关标签用 Delete、⌘W 或右键菜单。
+    -->
+    <div
+      class="sf-tabs"
+      [attr.aria-label]="i18n.t('apps.safari.tabs')"
+      (reorder)="reorderTabs($event)"
+      appSafariTabDrag
+      data-nodrag
+      data-tabs
+      role="tablist"
+    >
       @if (tabs().length > 1) {
         @for (item of tabs(); track item; let i = $index) {
           <div
             class="sf-tab"
+            [attr.aria-label]="titleOf(item.url)"
+            [attr.aria-selected]="i === current()"
             [attr.data-i]="i"
             [attr.data-pinned]="item.pinned ? '' : null"
+            [attr.tabindex]="i === current() ? 0 : -1"
             [class.on]="i === current()"
             [style.flex]="item.pinned ? '0 0 auto' : null"
             [style.justify-content]="item.pinned ? 'center' : null"
@@ -209,16 +224,11 @@
             [style.width]="item.pinned ? '27px' : null"
             (appContextMenu)="tabMenu($event, i)"
             (click)="selectTab(i)"
-            (keydown.enter)="selectTab(i)"
-            tabindex="-1"
+            (keydown)="tabKey($event, i)"
+            role="tab"
           >
             @if (!item.pinned) {
-              <span
-                class="x"
-                (click)="closeTabButton($event, i)"
-                (keydown.enter)="closeTabButton($event, i)"
-                tabindex="-1"
-              >
+              <span class="x" (click)="closeTabButton($event, i)" aria-hidden="true">
                 <svg appIcon="g-x"></svg>
               </span>
             }
@@ -238,7 +248,14 @@
     <div class="sf-fav" data-favbar data-nodrag>
       @if (system.safariFavs()) {
         @for (fav of favourites(); track fav.name) {
-          <a [attr.data-fav]="fav.name" (click)="go(fav.url)" (keydown.enter)="go(fav.url)" tabindex="-1">
+          <a
+            [attr.data-fav]="fav.name"
+            (click)="go(fav.url)"
+            (keydown.enter)="goByKey($event, fav.url)"
+            (keydown.space)="goByKey($event, fav.url)"
+            role="button"
+            tabindex="0"
+          >
             <i [style.background]="fav.color"></i>
             {{ fav.name }}
           </a>
@@ -318,11 +335,14 @@
             @for (fav of favourites(); track fav.name) {
               <div
                 class="si"
+                [attr.aria-current]="fav.url === tab().url ? 'page' : null"
                 [attr.data-goto]="fav.url"
                 [class.on]="fav.url === tab().url"
                 (click)="go(fav.url)"
-                (keydown.enter)="go(fav.url)"
-                tabindex="-1"
+                (keydown.enter)="goByKey($event, fav.url)"
+                (keydown.space)="goByKey($event, fav.url)"
+                role="button"
+                tabindex="0"
               >
                 <ng-container
                   [ngTemplateOutlet]="favicon"
@@ -337,11 +357,14 @@
             @for (item of reading(); track item.id) {
               <div
                 class="si"
+                [attr.aria-current]="item.url === tab().url ? 'page' : null"
                 [attr.data-goto]="item.url"
                 [class.on]="item.url === tab().url"
                 (click)="go(item.url)"
-                (keydown.enter)="go(item.url)"
-                tabindex="-1"
+                (keydown.enter)="goByKey($event, item.url)"
+                (keydown.space)="goByKey($event, item.url)"
+                role="button"
+                tabindex="0"
               >
                 <svg class="ico" appIcon="g-glasses"></svg>
                 <span class="nm">{{ item.title }}</span>
@@ -432,10 +455,10 @@
               <h3>{{ i18n.t('apps.safari.embed.title') }}</h3>
               <p>{{ i18n.t('apps.safari.embed.body') }}</p>
               <div style="display: flex; gap: 9px; margin-top: 6px">
-                <button class="btn pri" [attr.data-openext]="'https://www.youtube.com/watch?v=' + page.id">
+                <button class="btn pri" [attr.data-openext]="'https://www.youtube.com/watch?v=' + page.id" tabindex="0">
                   {{ i18n.t('apps.safari.embed.watchOnYoutube') }}
                 </button>
-                <button class="btn" [attr.data-tryframe]="'youtube.com/embed/' + page.id">
+                <button class="btn" [attr.data-tryframe]="'youtube.com/embed/' + page.id" tabindex="0">
                   {{ i18n.t('apps.safari.embed.tryAnyway') }}
                 </button>
               </div>
@@ -489,7 +512,7 @@
               <div class="ico"><svg appIcon="g-globe"></svg></div>
               <h3>{{ i18n.t('apps.safari.wikiError.title') }}</h3>
               <p>{{ i18n.t('apps.safari.wikiError.body') }}</p>
-              <button class="btn pri" data-goto="">{{ i18n.t('apps.safari.startPage') }}</button>
+              <button class="btn pri" data-goto="" tabindex="0">{{ i18n.t('apps.safari.startPage') }}</button>
             </div>
           }
           @case ('file') {
@@ -506,7 +529,7 @@
               <div class="ico"><svg appIcon="f-txt"></svg></div>
               <h3>{{ i18n.t('apps.safari.fileError.title') }}</h3>
               <p>{{ page.reason }}</p>
-              <button class="btn pri" data-goto="">{{ i18n.t('apps.safari.startPage') }}</button>
+              <button class="btn pri" data-goto="" tabindex="0">{{ i18n.t('apps.safari.startPage') }}</button>
             </div>
           }
         }

@@ -65,16 +65,34 @@ export const parseAlarmTime = (value: string): { hour: number; minute: number } 
   return { hour, minute };
 };
 
-/** 某一分钟的键：同一分钟内只响一次。 */
-export const minuteKey = (date: Date): string =>
-  `${date.getFullYear()}-${date.getMonth()}-${date.getDate()} ${date.getHours()}:${date.getMinutes()}`;
+/** 闹钟列表存在系统偏好的这个键里（JSON 数组，逐项经 {@link isAlarmList} 校验）。 */
+export const ALARMS_KEY = 'clock:alarms';
 
-/** 这一秒该不该响：启用、时刻吻合、这一分钟还没响过。 */
-export const shouldRing = (alarm: Alarm, now: Date, lastRung: string | undefined): boolean => {
-  if (!alarm.enabled) return false;
-  if (now.getHours() !== alarm.hour || now.getMinutes() !== alarm.minute) return false;
-  return lastRung !== minuteKey(now);
+/** 闹钟在 `now` 及之前最近一次到点的时刻（本地时间的整分）。 */
+const lastAlarmTime = (alarm: Alarm, now: Date): number => {
+  const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), alarm.hour, alarm.minute);
+  if (at.getTime() > now.getTime()) at.setDate(at.getDate() - 1);
+  return at.getTime();
 };
+
+/**
+ * 上次检查（`since`，不含）到这次（`now`，含）之间到点的启用闹钟。
+ * 窗口按实际流逝的时间算：后台标签页被节流、系统休眠跨过了响铃那一分钟，醒来后的第一次检查补响；
+ * 每座闹钟在一个窗口里最多响一次（休眠好几天也只补最近的一次）。
+ */
+export const dueAlarms = (alarms: readonly Alarm[], since: Date, now: Date): readonly Alarm[] =>
+  alarms.filter(alarm => alarm.enabled && lastAlarmTime(alarm, now) > since.getTime());
+
+/** 闹钟时刻的显示：按 UTC 的固定日期构造、以 UTC 格式化，结果不受设备时区与夏令时影响。 */
+export const formatAlarmTime = (
+  alarm: Alarm,
+  format: (date: Date, options: Intl.DateTimeFormatOptions) => string
+): string =>
+  format(new Date(Date.UTC(2000, 0, 1, alarm.hour, alarm.minute)), {
+    timeZone: 'UTC',
+    hour: 'numeric',
+    minute: '2-digit'
+  });
 
 /** 新增或覆盖一座闹钟：同 id 替换，不同 id 追加。 */
 export const upsertAlarm = (alarms: readonly Alarm[], next: Alarm): readonly Alarm[] => {

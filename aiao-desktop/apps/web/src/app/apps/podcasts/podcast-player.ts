@@ -31,8 +31,8 @@ export class PodcastPlayer {
   readonly playback = input.required<PodcastPlayback>();
   readonly dismiss = output<void>();
 
-  open(track: PodcastTrack, autoplay: boolean): void {
-    this.playback().open(this.media().nativeElement, track, autoplay);
+  open(track: PodcastTrack, autoplay: boolean, from = 0): void {
+    this.playback().open(this.media().nativeElement, track, autoplay, from);
   }
 
   protected previewPosition(value: number | number[]): void {

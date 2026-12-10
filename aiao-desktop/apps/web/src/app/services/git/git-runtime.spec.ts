@@ -343,7 +343,11 @@ function createRuntimeFixture() {
     } else if (command === 'cat-file') {
       const target = parameters.at(-1);
       const commit = commits.find(entry => entry.oid === target);
-      if (commit && parameters[0] === '-p') {
+      if (parameters[0] === '-t') {
+        const kind = commit ? 'commit' : store.get(target ?? '')?.kind;
+        if (!kind) return 1;
+        print(kind);
+      } else if (commit && parameters[0] === '-p') {
         print(
           `tree ${commit.tree}\n${commit.parent ? `parent ${commit.parent}\n` : ''}author Fixture Author <fixture@example.invalid> 1700000000 +0000\ncommitter Fixture Author <fixture@example.invalid> 1700000000 +0000\n\n${commit.message}`
         );
@@ -535,10 +539,17 @@ function createRuntimeFixture() {
 
 const loader = 'https://assets.example/git/';
 const file = (path: string, text: string) => ({ path, bytes: new TextEncoder().encode(text) });
+const PROJECT_ROOT = '/aiao-browser-workbench/projects/project/repository';
 
 describe('Git workspace operation contract', () => {
   let fixture: ReturnType<typeof createRuntimeFixture>;
   let runtime: GitWorkbenchRuntime;
+  /** 模拟打包：删掉持久化仓库里全部 loose 对象（像真实 clone 只有 .git/objects/pack），下次装入后只能经 cat-file 读。 */
+  const packObjects = (): void => {
+    const objects = `${PROJECT_ROOT}/.git/objects/`;
+    for (const path of [...fixture.disk.nodes.keys()])
+      if (path.startsWith(objects) && !path.startsWith(`${objects}pack`)) fixture.disk.nodes.delete(path);
+  };
   beforeEach(async () => {
     fixture = createRuntimeFixture();
     vi.stubGlobal('isSecureContext', true);
@@ -968,6 +979,79 @@ describe('Git workspace operation contract', () => {
     expect(fixture.commands.filter(command => command[0] === 'init')).toHaveLength(1);
     fixture.disk.nodes.delete('/aiao-browser-workbench/projects');
     await runtime.deleteProject('any-project');
+  });
+
+  it('删除项目连内存里的工作树一起清掉：同 id 重建不会复活已删除的文件与历史', async () => {
+    await runtime.initialize('project', [file('old.txt', 'stale')]);
+    await runtime.stage('project', ['old.txt']);
+    await runtime.commit('project', 'old');
+    await runtime.deleteProject('project');
+    expect(fixture.fs.analyzePath(`/opfs${PROJECT_ROOT}`).exists).toBe(false);
+
+    expect((await runtime.initialize('project', [file('new.txt', 'fresh')])).files).toEqual([file('new.txt', 'fresh')]);
+    await expect(runtime.history('project')).resolves.toEqual([]);
+    expect([...fixture.disk.nodes.keys()].filter(path => path.endsWith('/old.txt'))).toEqual([]);
+  });
+
+  it('新建项目前清掉内存里残留的同路径工作树', async () => {
+    fixture.fs.ensure(`/opfs${PROJECT_ROOT}`);
+    fixture.fs.writeFile(`/opfs${PROJECT_ROOT}/ghost.txt`, new TextEncoder().encode('left behind'));
+    expect((await runtime.initialize('project', [file('main.ts', 'hello')])).files).toEqual([file('main.ts', 'hello')]);
+  });
+
+  it('对象被打包（没有 loose 文件）时按 cat-file -t 的真实类型展开树：推送、历史、恢复、暂存差异与取消暂存都可用', async () => {
+    await runtime.initialize('project', [file('a.txt', 'one'), file('b.txt', 'same')]);
+    await runtime.stage('project', ['a.txt', 'b.txt']);
+    const first = await runtime.commit('project', 'first');
+    await runtime.save('project', [file('a.txt', 'two')]);
+    await runtime.stage('project', ['a.txt']);
+    const second = await runtime.commit('project', 'second');
+    await runtime.save('project', [file('a.txt', 'three')]);
+    await runtime.stage('project', ['a.txt']);
+    packObjects();
+
+    expect((await runtime.committed('project')).files).toEqual([file('a.txt', 'two'), file('b.txt', 'same')]);
+    await expect(runtime.commitChanges('project', second)).resolves.toEqual([
+      expect.objectContaining({
+        path: 'a.txt',
+        status: 'modified',
+        base: expect.objectContaining({ text: 'one' }),
+        modified: expect.objectContaining({ text: 'two' })
+      })
+    ]);
+    await expect(runtime.readDiff('project', 'a.txt', 'staged')).resolves.toMatchObject({
+      base: { text: 'two' },
+      modified: { text: 'three' }
+    });
+    await expect(runtime.pathsAtAncestor('project', first, ['a.txt', 'gone.txt'])).resolves.toEqual(['a.txt']);
+    await runtime.unstage('project', ['a.txt']);
+    await expect(runtime.readDiff('project', 'a.txt', 'staged')).resolves.toMatchObject({
+      base: { text: 'two' },
+      modified: { text: 'two' }
+    });
+  });
+
+  it('提交差异与暂存差异只读需要的 blob：同 id 的文件不解压、不比较', async () => {
+    await runtime.initialize('project', [file('a.txt', 'one'), file('b.txt', 'same'), file('c.txt', 'also same')]);
+    await runtime.stage('project', ['a.txt', 'b.txt', 'c.txt']);
+    await runtime.commit('project', 'first');
+    await runtime.save('project', [file('a.txt', 'two')]);
+    await runtime.stage('project', ['a.txt']);
+    const second = await runtime.commit('project', 'second');
+    packObjects();
+    /* 夹具的提交与树 id 都是补零的序号，blob id 是内容哈希。 */
+    const blobReads = (): number =>
+      fixture.commands.filter(
+        ([command, flag, oid]) => command === 'cat-file' && flag === '-p' && !oid.startsWith('0'.repeat(30))
+      ).length;
+
+    const before = blobReads();
+    await runtime.commitChanges('project', second);
+    expect(blobReads() - before).toBe(2);
+
+    const staged = blobReads();
+    await runtime.readDiff('project', 'b.txt', 'staged');
+    expect(blobReads() - staged).toBe(2);
   });
 
   it.each(['create', 'write', 'close'])(

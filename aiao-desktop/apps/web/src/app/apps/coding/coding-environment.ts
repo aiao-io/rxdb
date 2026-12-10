@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 
 import { useCodingI18n } from '../../i18n/coding-catalog';
 import { PopoverService } from '../../services/popover';
@@ -19,6 +19,7 @@ import { environmentMenu, environmentName, environmentTitle } from './coding-env
 export class CodingEnvironment {
   private readonly popover = inject(PopoverService);
   private readonly menuOpenState = signal(false);
+  private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
 
   protected readonly i18n = useCodingI18n();
   protected readonly menuOpen = this.menuOpenState.asReadonly();
@@ -37,6 +38,11 @@ export class CodingEnvironment {
   readonly chosen = output<string | null>();
   /** 菜单最下面的「新建环境」被点击。 */
   readonly newEnvironment = output<void>();
+
+  /** 把焦点放回环境行：从这里打开的「新建环境」对话框关闭后由宿主调用。 */
+  focus(): void {
+    this.trigger().nativeElement.focus({ preventScroll: true });
+  }
 
   protected label(): string {
     return environmentName(this.targets(), this.currentId(), this.i18n.t('apps.coding.localEnvironment'));

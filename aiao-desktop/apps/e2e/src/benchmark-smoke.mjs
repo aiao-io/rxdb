@@ -109,7 +109,13 @@ const run = (kind, round) =>
         .trim()
         .split('\n')
         .findLast(line => line.startsWith('{'));
-      const result = json ? JSON.parse(json) : {};
+      let result = {};
+      let parseError;
+      try {
+        if (json) result = JSON.parse(json);
+      } catch (error) {
+        parseError = `stdout 末尾的 JSON 行无法解析：${error.message}`;
+      }
       const keys = compareKeys(baselineKeys, flattenKeys(result));
       const failed = failedChecks(result);
       const sample = {
@@ -120,7 +126,7 @@ const run = (kind, round) =>
         missing: keys.missing,
         extra: keys.extra,
         failed,
-        stderr,
+        stderr: parseError ? `${stderr}\n${parseError}` : stderr,
         result
       };
       console.error(

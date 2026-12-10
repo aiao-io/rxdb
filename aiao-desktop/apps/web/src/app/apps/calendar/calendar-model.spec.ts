@@ -1,6 +1,51 @@
 import { describe, expect, it } from 'vitest';
 
-import { EventDate, miniMonth, monthCells, pickStep, timeDragMinutes } from './calendar-model';
+import {
+  EventDate,
+  HOUR_ROW,
+  dateKey,
+  miniMonth,
+  minuteOf,
+  monthCells,
+  nowLineTop,
+  pickStep,
+  rovingDateKey,
+  timeDragMinutes
+} from './calendar-model';
+
+describe('rovingDateKey：月历只有一格可 Tab 停靠', () => {
+  const cells = monthCells(2026, 10);
+
+  it('优先选中的格子，键与 pickStep 的结果同形', () => {
+    expect(rovingDateKey(cells, pickStep([2026, 10, 14], 'ArrowRight').join('-'), 3)).toBe('2026-10-15');
+  });
+
+  it('选中的格子不在这个月（翻月之后）就用窗口显示的那一天', () => {
+    expect(rovingDateKey(cells, '2026-9-5', 20)).toBe('2026-10-20');
+  });
+
+  it('那一天这个月没有（31 号翻到 11 月）就停在当月第一天；补位格从不停靠', () => {
+    expect(rovingDateKey(cells, null, 31)).toBe('2026-10-1');
+    expect(rovingDateKey(cells, dateKey(cells[0]!), 31)).toBe('2026-10-1');
+  });
+
+  it('迷你月历同样适用，月初前的空位不停靠', () => {
+    const { cells: mini } = miniMonth(2026, 10, new Date(2026, 10, 15));
+    expect(rovingDateKey(mini, null, 0)).toBe('2026-10-1');
+    expect(rovingDateKey(mini, null, 9)).toBe('2026-10-9');
+  });
+});
+
+describe('「现在」红线', () => {
+  it('截到整分：同一分钟内的时刻相等，跨分钟才变', () => {
+    expect(minuteOf(new Date(2026, 10, 24, 9, 5, 59, 999)).getTime()).toBe(new Date(2026, 10, 24, 9, 5).getTime());
+  });
+
+  it('按当前时刻定位：上午 9 点与下午 5 点半的位置不同', () => {
+    expect(nowLineTop(new Date(2026, 10, 24, 9, 0))).toBe(9 * HOUR_ROW);
+    expect(nowLineTop(new Date(2026, 10, 24, 17, 30))).toBe(17.5 * HOUR_ROW);
+  });
+});
 
 describe('pickStep', () => {
   it('左右移动一天，跨月与跨年自动进位', () => {

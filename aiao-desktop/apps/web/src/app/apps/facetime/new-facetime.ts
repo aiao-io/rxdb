@@ -28,13 +28,16 @@ import { PopoverService } from '../../services/popover';
             [attr.data-pick]="name"
             [disabled]="busy()"
             (click)="field.value = name; go(name)"
+            tabindex="0"
             type="button"
           >
             {{ name }}
           </button>
         }
       </div>
-      <button class="btn pri" [disabled]="busy()" data-go type="submit">{{ i18n.t('apps.facetime.faceTime') }}</button>
+      <button class="btn pri" [disabled]="busy()" data-go tabindex="0" type="submit">
+        {{ i18n.t('apps.facetime.faceTime') }}
+      </button>
     </form>
   `
 })

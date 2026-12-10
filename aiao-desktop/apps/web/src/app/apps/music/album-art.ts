@@ -21,7 +21,7 @@ const DIAGONALS = Array.from({ length: 8 }, (_, k) => `M${-30 + k * 22} 110L${20
   selector: 'app-album-art',
   host: { style: 'display: contents' },
   template: `
-    <svg preserveAspectRatio="none" style="width: 100%; height: 100%" viewBox="0 0 100 100">
+    <svg aria-hidden="true" preserveAspectRatio="none" style="width: 100%; height: 100%" viewBox="0 0 100 100">
       <defs>
         <linearGradient [attr.id]="gradientId()" x1="0" x2=".7" y1="0" y2="1">
           <stop [attr.stop-color]="art().gradient[0]" offset="0" />

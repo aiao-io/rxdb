@@ -63,6 +63,8 @@ export class FaceTimeApp {
   /** 刚拨出、已经落库但还没出现在通话记录里的那条的 id：出现之后才选中它并开始通话，界面不会空一下。 */
   private readonly dialing = signal<string | null>(null);
   private readonly pendingRecord = signal<{ call: FaceTimeCall; duration: number; startedAt: Date } | null>(null);
+  /** 方向键移到的那条记录的 id：只移动焦点，不选中（选中会悄悄结束进行中的通话）。 */
+  private readonly focusedId = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly saveError = signal('');
   protected readonly recordPending = computed(() => this.pendingRecord() !== null);
@@ -83,6 +85,11 @@ export class FaceTimeApp {
   protected readonly selected = computed(() => {
     const id = this.pickedId();
     return id === null ? 0 : this.calls().findIndex(call => call.id === id);
+  });
+  /** 通话列表的 roving tabindex 停靠行：方向键移到的那条，否则选中的那条，否则第一条。 */
+  protected readonly stopRow = computed(() => {
+    const focused = this.calls().findIndex(call => call.id === this.focusedId());
+    return focused >= 0 ? focused : Math.max(this.selected(), 0);
   });
   protected readonly live = signal(false);
   protected readonly seconds = signal(0);
@@ -120,7 +127,22 @@ export class FaceTimeApp {
   /** 点另一条记录会悄悄结束当前通话，不记入通话记录。 */
   protected select(index: number): void {
     this.pickedId.set(this.calls()[index].id);
+    this.focusedId.set(null);
     this.live.set(false);
+  }
+
+  /** 通话列表里的上下方向键：焦点移到相邻一条（Enter / 空格才选中它）。 */
+  protected rowKey(event: KeyboardEvent, index: number): void {
+    const step =
+      event.key === 'ArrowDown' ? 1
+      : event.key === 'ArrowUp' ? -1
+      : 0;
+    const next = step ? this.calls()[index + step] : undefined;
+    if (!next) return;
+    event.preventDefault();
+    this.focusedId.set(next.id);
+    const list = (event.currentTarget as HTMLElement).parentElement;
+    list?.querySelector<HTMLElement>(`[data-fti="${index + step}"]`)?.focus();
   }
 
   protected start(): void {

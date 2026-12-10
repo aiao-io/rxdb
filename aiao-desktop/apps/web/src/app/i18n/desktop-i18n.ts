@@ -20,12 +20,19 @@ export const DESKTOP_CATALOGS_EN: readonly MessageCatalog[] = [
  * zh 目录 chunk 的取回 promise：中文消息双注册为 zh 与 zh-Hans（同一份 messages 对象）——
  * BCP 47 父链 zh-CN→zh 推不出 zh-Hans，只注册 zh-Hans 会让中文系统首启显示英文（zh-CN/zh-TW/zh-HK
  * 经父链命中 zh）；直接上报 zh-Hans 的设备命中第二份。Language & Region 面板把两者归并展示。
+ *
+ * chunk 取不回来（离线、缓存失效、发布窗口期 404）时不拒绝：不注册 zh 目录，界面回退英文基线，
+ * zh 设备照常启动，非 zh 设备也不留下未处理的 rejection；下次加载页面再取。
  */
 export const DESKTOP_ZH_CATALOGS: Promise<readonly MessageCatalog[]> = import('./messages-zh').then(
   ({ DESKTOP_MESSAGES_ZH }) => [
     { locale: 'zh', namespace: DESKTOP_I18N_NAMESPACE, messages: DESKTOP_MESSAGES_ZH },
     { locale: 'zh-Hans', namespace: DESKTOP_I18N_NAMESPACE, messages: DESKTOP_MESSAGES_ZH }
-  ]
+  ],
+  (error: unknown) => {
+    console.warn('The Chinese message catalog could not be loaded; showing English.', error);
+    return [];
+  }
 );
 
 /** 预热 zh 目录 chunk：zh 系设备由 `main.ts` 在 bootstrap 前 await（见 `shouldAwaitZhCatalog`），注册即刻生效（首屏中文）。 */

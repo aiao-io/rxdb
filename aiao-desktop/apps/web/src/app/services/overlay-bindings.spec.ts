@@ -79,4 +79,51 @@ describe('OverlayBindings', () => {
     stop();
     expect(bindings.bindings()).toEqual([]);
   });
+
+  it('同一项目的旧登记先注销，不会撤下后来登记、仍在使用的绑定，换发照常进行', async () => {
+    vi.useFakeTimers();
+    try {
+      const bindings = setup();
+      let token = 'f';
+      const older = vi.fn(() => Promise.resolve({ token: token.repeat(43), expiresAt: Date.now() + 1_000 }));
+      const newer = vi.fn(() => Promise.resolve({ token: token.repeat(43), expiresAt: Date.now() + 1_000 }));
+      const stopOlder = bindings.bind(input({ issue: older }));
+      bindings.bind(input({ issue: newer }));
+      await vi.advanceTimersByTimeAsync(0);
+      stopOlder();
+      stopOlder();
+      expect(bindings.bindings()).toHaveLength(1);
+      token = 'g';
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(newer).toHaveBeenCalledTimes(2);
+      expect(older).toHaveBeenCalledTimes(1);
+      expect(bindings.bindings()[0].ticket).toBe('g'.repeat(43));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('后来的登记先注销时，前一份接着换发；最后一份注销才撤下绑定', async () => {
+    vi.useFakeTimers();
+    try {
+      const bindings = setup();
+      const older = vi.fn(() => Promise.resolve({ token: 'h'.repeat(43), expiresAt: Date.now() + 60_000 }));
+      const newer = vi.fn(() => Promise.resolve({ token: 'i'.repeat(43), expiresAt: Date.now() + 60_000 }));
+      const stopOlder = bindings.bind(input({ issue: older }));
+      const stopNewer = bindings.bind(input({ issue: newer }));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(bindings.bindings().map(binding => binding.ticket)).toEqual(['i'.repeat(43)]);
+      stopNewer();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(older).toHaveBeenCalledTimes(2);
+      expect(bindings.bindings().map(binding => binding.ticket)).toEqual(['h'.repeat(43)]);
+      stopOlder();
+      expect(bindings.bindings()).toEqual([]);
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(older).toHaveBeenCalledTimes(2);
+      expect(newer).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

@@ -7,6 +7,7 @@
         class="model-select-trigger"
         [attr.aria-label]="i18n.t('apps.coding.model') + ': ' + currentModel"
         [disabled]="locked() || choices.models.length === 0"
+        tabindex="0"
         type="button"
         uiSelectTrigger
       >
@@ -32,6 +33,7 @@
           (choices.effort ? effortLabel(choices.effort) : i18n.t('apps.coding.defaultEffort'))
         "
         [disabled]="locked() || choices.efforts.length === 0"
+        tabindex="0"
         type="button"
         uiSelectTrigger
       >
@@ -71,6 +73,7 @@
           [disabled]="locked() || catalog === 'loading'"
           [title]="i18n.t('apps.coding.refreshModels')"
           (click)="chat.refreshModels()"
+          tabindex="0"
           type="button"
         >
           <svg appIcon="g-reload"></svg>

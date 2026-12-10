@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { DESKTOP, DiskPath } from './disk-path';
 import { MemoryDiskStore } from './memory-disk-store';
-import { ZipResult, compressToZip, compressToZipFile, crc32 } from './zip';
+import { MAX_ZIP_BYTES, ZipResult, compressToZip, compressToZipFile, crc32 } from './zip';
 
 const bytes = (value: string): Uint8Array => new TextEncoder().encode(value);
 
@@ -128,6 +128,17 @@ describe('compressToZip', () => {
     await expect(compressToZip(disk, [[...DESKTOP, 'missing']], { now: clock })).rejects.toMatchObject({
       code: 'ENOENT'
     });
+  });
+
+  it('读文件之前先按大小记账：选中的内容超过上限就报错，后面的文件不再读进内存', async () => {
+    const disk = store();
+    const dir = [...DESKTOP, 'large'];
+    for (const name of ['a.bin', 'b.bin', 'c.bin']) await disk.write([...dir, name], bytes(name));
+    const info = disk.info.bind(disk);
+    vi.spyOn(disk, 'info').mockImplementation(async path => ({ ...(await info(path)), size: MAX_ZIP_BYTES / 2 }));
+    const read = vi.spyOn(disk, 'read');
+    await expect(compressToZip(disk, [dir], { now: clock })).rejects.toThrow('Compress up to 256 MiB at a time.');
+    expect(read.mock.calls.map(([path]) => path.at(-1))).toEqual(['a.bin', 'b.bin']);
   });
 
   it('修改时间写进 DOS 日期与时间字段', async () => {

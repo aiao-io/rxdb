@@ -18,11 +18,30 @@ struct DragFiles {
     dropped: Vec<StagedFile>,
 }
 
+/// 已成功拖出的文件最多保留的份数：目标应用可能事后才读取，但临时盘占用不能随拖出次数无界增长。
+const MAX_DROPPED_FILES: usize = 4;
+
 impl FileDragState {
+    /// 占用拖出会话；上一次会话未结束或左键已松开时拒绝，由调用方把原因报告给前端。
+    fn begin(&self, file: StagedFile, button_pressed: bool) -> Result<(), String> {
+        let mut files = self.0.lock().unwrap();
+        if files.active.is_some() {
+            return Err("Another file drag is still in progress.".into());
+        }
+        if !button_pressed {
+            return Err("The mouse button was released before the file drag could start.".into());
+        }
+        files.active = Some(file);
+        Ok(())
+    }
+
     fn complete(&self, dropped: bool) {
         let mut files = self.0.lock().unwrap();
         if let (Some(file), true) = (files.active.take(), dropped) {
             files.dropped.push(file);
+            if files.dropped.len() > MAX_DROPPED_FILES {
+                files.dropped.remove(0);
+            }
         }
     }
 
@@ -133,13 +152,7 @@ fn start_drag(window: WebviewWindow, file: StagedFile) -> Result<(), String> {
     let state = window.state::<FileDragState>();
     let item = drag::DragItem::Files(vec![file.path.clone()]);
     let image = drag::Image::Raw(include_bytes!("../icons/32x32.png").to_vec());
-    {
-        let mut files = state.0.lock().unwrap();
-        if files.active.is_some() || !left_button_pressed() {
-            return Ok(());
-        }
-        files.active = Some(file);
-    }
+    state.begin(file, left_button_pressed())?;
     let app = window.app_handle().clone();
     let started = drag::start_drag(
         &window,
@@ -255,5 +268,30 @@ mod tests {
             state.clear();
             assert!(!path.exists());
         }
+    }
+
+    #[test]
+    fn refuses_to_begin_when_busy_or_button_released_instead_of_silently_succeeding() {
+        let state = FileDragState::default();
+        let file = || stage_file("file.mp3", b"bytes").unwrap();
+        assert!(state.begin(file(), false).is_err());
+        assert!(state.0.lock().unwrap().active.is_none());
+        assert!(state.begin(file(), true).is_ok());
+        assert!(state.begin(file(), true).is_err());
+    }
+
+    #[test]
+    fn keeps_only_the_most_recent_dropped_files() {
+        let state = FileDragState::default();
+        let mut paths = Vec::new();
+        for _ in 0..=MAX_DROPPED_FILES {
+            let file = stage_file("file.mp3", b"bytes").unwrap();
+            paths.push(file.path.clone());
+            state.begin(file, true).unwrap();
+            state.complete(true);
+        }
+        assert!(!paths[0].exists());
+        assert!(paths[1..].iter().all(|path| path.exists()));
+        assert_eq!(state.0.lock().unwrap().dropped.len(), MAX_DROPPED_FILES);
     }
 }

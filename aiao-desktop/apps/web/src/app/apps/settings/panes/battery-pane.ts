@@ -53,7 +53,14 @@ const LOW_POWER_LABELS: Readonly<Record<LowPowerMode, string>> = {
       <div class="st-item">
         <div class="lb">{{ i18n.t('settings.battery.lowPower') }}</div>
         <div class="rt">
-          <button class="btn" #mode (click)="pickLowPowerMode(mode)" data-pick="lowPowerMode">
+          <button
+            class="btn"
+            #mode
+            (click)="pickLowPowerMode(mode)"
+            data-pick="lowPowerMode"
+            tabindex="0"
+            type="button"
+          >
             {{ lowPowerLabel() }} <svg appIcon="g-chev-d"></svg>
           </button>
         </div>

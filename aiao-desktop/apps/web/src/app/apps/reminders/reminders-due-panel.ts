@@ -18,7 +18,7 @@ import { dueLabel, dueOptions } from './reminders-model';
     <div
       class="mac-dialog mac-dialog--sheet"
       [attr.aria-label]="i18n.t('apps.reminders.setDueDate')"
-      (keydown.escape)="popover.close()"
+      (keydown.escape)="popover.close(true, 'escape')"
       appFocusTrap
       aria-modal="true"
       role="dialog"
@@ -77,8 +77,9 @@ export class ReminderDuePanel {
   /** 选定后回调，参数是显示用时间说明。 */
   readonly submit = input.required<(due: string) => void>();
 
+  /** 选定即执行命令：以 `command` 关闭，焦点回到打开面板的按钮。 */
   protected choose(due: string): void {
-    this.popover.close(true);
+    this.popover.close(true, 'command');
     this.submit()(due);
   }
 

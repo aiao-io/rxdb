@@ -18,13 +18,22 @@ function matches(record, candidate, now) {
   );
 }
 
+/**
+ * 固定码是局域网端点唯一的认证屏障，且失败限速只有每分钟 8 次：
+ * 至少 16 位且不少于 8 个不同字符，挡住常见口令与重复字符。
+ */
+const strongFixedCode = code =>
+  typeof code === 'string' && /^[A-Za-z0-9_-]{16,64}$/u.test(code) && new Set(code).size >= 8;
+
 /** 本机单用户配对；配对码只由本机操作者签发，不经网络提供。 */
 export function createPairing(origin, now = Date.now, fixedCode) {
   const url = new URL(origin);
   if (!['https:', 'http:'].includes(url.protocol) || url.origin !== origin)
     throw new Error('Expected an exact HTTP origin');
-  if (fixedCode !== undefined && (typeof fixedCode !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/u.test(fixedCode)))
-    throw new Error('The fixed pairing code must use 8–64 letters, digits, underscores or hyphens');
+  if (fixedCode !== undefined && !strongFixedCode(fixedCode))
+    throw new Error(
+      'The fixed pairing code must use 16–64 letters, digits, underscores or hyphens with at least 8 distinct characters'
+    );
   const fixed = fixedCode === undefined ? null : { digest: digest(fixedCode), expires: Infinity };
   let tries = 0;
   let windowEnd = 0;

@@ -1,6 +1,7 @@
 import { I18N, useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, DestroyRef, ViewEncapsulation, afterNextRender, effect, inject } from '@angular/core';
 
+import { ClockAlarms } from '../apps/clock/clock-alarms';
 import { FinderClipboard } from '../apps/finder/finder-clipboard';
 import { FinderSidebarOrder } from '../apps/finder/finder-sidebar-order';
 import { MailComposer } from '../apps/mail/mail-composer';
@@ -188,6 +189,8 @@ export class DesktopPage {
           this.toast.show(`Restore cleanup failed: ${error instanceof Error ? error.message : String(error)}`)
         );
     });
+    /* 闹钟按桌面响铃：页面一加载就开始检查，不等时钟窗口打开（窗口关掉也照响）。 */
+    inject(DesktopAppServices).get(ClockAlarms);
     /* 电量缓慢下降，桌面永远不会完全静止。 */
     const drift = setInterval(() => this.driftBattery(), 42000);
     inject(DestroyRef).onDestroy(() => clearInterval(drift));

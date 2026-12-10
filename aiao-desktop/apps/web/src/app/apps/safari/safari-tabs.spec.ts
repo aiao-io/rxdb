@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { SafariTab, blankTab, moveTab, setTabPinned } from './safari-tabs';
+import { SafariTab, blankTab, indexAfterClose, moveTab, setTabPinned, tabKeyTarget } from './safari-tabs';
 
 const tab = (url: string, pinned = false): SafariTab => ({ url, history: [url], index: 0, pinned });
 
@@ -42,6 +42,41 @@ describe('moveTab 拖动重排', () => {
     expect(next[0]).toBe(tabs[1]);
     expect(next[1]).toBe(tabs[0]);
     expect(next[2]).toBe(tabs[2]);
+  });
+});
+
+describe('indexAfterClose 关标签后的激活下标', () => {
+  it('关掉激活标签左边的后台标签：仍指向原来那个标签', () => {
+    const tabs = [tab('a'), tab('b'), tab('c'), tab('d')];
+    const rest = tabs.filter((_, i) => i !== 0);
+    const at = indexAfterClose(2, 0, rest.length);
+    expect(at).toBe(1);
+    expect(rest[at]).toBe(tabs[2]);
+  });
+
+  it('关掉右边的后台标签不动', () => {
+    expect(indexAfterClose(1, 3, 3)).toBe(1);
+  });
+
+  it('关掉激活标签：右边那个顶上来，最后一个时退到新的末尾', () => {
+    expect(indexAfterClose(1, 1, 3)).toBe(1);
+    expect(indexAfterClose(3, 3, 3)).toBe(2);
+    expect(indexAfterClose(0, 0, 1)).toBe(0);
+  });
+});
+
+describe('tabKeyTarget 标签条方向键', () => {
+  it('←/→ 循环到相邻标签', () => {
+    expect(tabKeyTarget('ArrowRight', 1, 3)).toBe(2);
+    expect(tabKeyTarget('ArrowRight', 2, 3)).toBe(0);
+    expect(tabKeyTarget('ArrowLeft', 0, 3)).toBe(2);
+    expect(tabKeyTarget('ArrowLeft', 2, 3)).toBe(1);
+  });
+
+  it('Home/End 到两端，其他键不处理', () => {
+    expect(tabKeyTarget('Home', 2, 3)).toBe(0);
+    expect(tabKeyTarget('End', 0, 3)).toBe(2);
+    expect(tabKeyTarget('Enter', 0, 3)).toBeNull();
   });
 });
 

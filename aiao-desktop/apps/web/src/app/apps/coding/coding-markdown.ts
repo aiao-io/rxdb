@@ -65,7 +65,7 @@ const markdown = new Marked({
       const label = this.parser.parseInline(tokens);
       const url = URL.parse(href);
       if (!url || (url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return label;
-      return `<a href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+      return `<a href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer" tabindex="0">${label}</a>`;
     }
   }
 });

@@ -1,9 +1,10 @@
 <section
   class="new-environment-dialog"
   [attr.aria-label]="coding.t('apps.coding.newEnvironment')"
+  (keydown.escape)="escape($event)"
+  appFocusTrap
   aria-modal="true"
   role="dialog"
-  tabindex="-1"
 >
   <header class="dialog-header">
     <h2>{{ coding.t('apps.coding.newEnvironment') }}</h2>
@@ -12,6 +13,7 @@
       [attr.aria-label]="coding.t('apps.coding.newEnvironmentClose')"
       [title]="coding.t('apps.coding.newEnvironmentClose')"
       (click)="back.emit()"
+      tabindex="0"
       type="button"
     >
       <svg appIcon="g-x"></svg>
@@ -20,14 +22,14 @@
   <div class="dialog-body">
     <p class="dialog-note">{{ coding.t('apps.coding.settingsWorkspaceHint') }}</p>
     @if (!adding()) {
-      <button class="option" #localOption (click)="chooseLocal()" type="button">
+      <button class="option" #localOption (click)="chooseLocal()" data-autofocus tabindex="0" type="button">
         <span class="option-icon"><svg appIcon="g-desktop"></svg></span>
         <span class="option-label">
           <strong>{{ coding.t('apps.coding.newEnvironmentLocal') }}</strong>
           <small>{{ coding.t('apps.coding.localGateway') }}</small>
         </span>
       </button>
-      <button class="option" (click)="startRegistration()" type="button">
+      <button class="option" (click)="startRegistration()" tabindex="0" type="button">
         <span class="option-icon"><svg appIcon="g-network"></svg></span>
         <span class="option-label">
           <strong>{{ coding.t('apps.coding.newEnvironmentRemote') }}</strong>
@@ -35,7 +37,9 @@
         </span>
       </button>
       <div class="dialog-actions">
-        <button class="control" (click)="back.emit()" type="button">{{ coding.t('apps.coding.cancel') }}</button>
+        <button class="control" (click)="back.emit()" tabindex="0" type="button">
+          {{ coding.t('apps.coding.cancel') }}
+        </button>
       </div>
     } @else {
       <form
@@ -75,10 +79,10 @@
           <p class="error" role="alert">{{ i18n.t(key) }}</p>
         }
         <div class="form-actions">
-          <button class="control" [disabled]="saving()" (click)="cancelRegistration()" type="button">
+          <button class="control" [disabled]="saving()" (click)="cancelRegistration()" tabindex="0" type="button">
             {{ i18n.t('targets.cancel') }}
           </button>
-          <button class="control primary" [disabled]="saving()" type="submit">
+          <button class="control primary" [disabled]="saving()" tabindex="0" type="submit">
             {{ i18n.t(saving() ? 'targets.saving' : 'targets.register') }}
           </button>
         </div>

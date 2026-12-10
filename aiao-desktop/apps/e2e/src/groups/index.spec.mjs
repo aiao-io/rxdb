@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { flattenKeys } from '../harness/keys.mjs';
@@ -55,4 +55,18 @@ test('当前默认组的检查项与现行清单一致', () => {
   const file = new URL('../baseline/smoke-keys-current.json', import.meta.url);
   const { keys } = JSON.parse(readFileSync(file, 'utf8'));
   assert.deepEqual(defaults.flatMap(group => group.keys).sort(), keys);
+});
+
+test('groups/ 目录下的每个检查组文件都登记在 index.mjs，不会漏登记而静默不跑', () => {
+  const source = readFileSync(new URL('./index.mjs', import.meta.url), 'utf8');
+  const files = readdirSync(new URL('.', import.meta.url)).filter(
+    file => file.endsWith('.mjs') && file !== 'index.mjs' && !file.endsWith('.spec.mjs')
+  );
+  assert.ok(files.length > 0);
+  const unregistered = files.filter(file => !source.includes(`from './${file}'`));
+  assert.deepEqual(unregistered, []);
+});
+
+test('github-app 依赖 Chromium 的 CDP 拖放，声明仅 chromium 引擎', () => {
+  assert.deepEqual(GROUPS.find(group => group.name === 'github-app')?.engines, ['chromium']);
 });

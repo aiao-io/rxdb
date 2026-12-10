@@ -24,3 +24,30 @@
   inset: 0;
   z-index: 2;
 }
+/* 游戏文档没有桥接（入口缺失、加载失败）时的失败面板：盖住黑底的 iframe，给出原因与重试。 */
+.saltline-status {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+  text-align: center;
+  background: var(--win);
+  color: var(--txt);
+  font-size: 13px;
+}
+.saltline-status h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.saltline-status p {
+  margin: 0;
+  max-width: 440px;
+  color: var(--txt-2);
+  line-height: 1.45;
+}

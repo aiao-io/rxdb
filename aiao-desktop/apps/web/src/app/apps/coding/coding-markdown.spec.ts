@@ -17,6 +17,8 @@ describe('编码对话 Markdown', () => {
     expect(rendered).toContain('<ol>');
     expect(rendered).toContain('<li>修改 <code>app.ts</code> 的<strong>标题</strong></li>');
     expect(rendered).toContain('href="https://example.test/docs"');
+    /* WebKit 默认只 Tab 到带显式 tabindex 的元素：回复里的链接也要能用键盘到达。 */
+    expect(rendered).toMatch(/<a href="https:\/\/example\.test\/docs"[^>]* tabindex="0">/u);
     expect(rendered).toContain('<div class="reply-table"><table>');
     expect(rendered).toContain('<th align="right">状态</th>');
     expect(rendered).toContain('<td align="left">文档</td>');

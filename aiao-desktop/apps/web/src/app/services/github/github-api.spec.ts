@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GitHubApiError, createGitHubApi } from './github-api.js';
+import { GITHUB_RESPONSE_CACHE_LIMITS, GitHubApiError, createGitHubApi } from './github-api.js';
 
 function jsonResponse(body: unknown, init: { status?: number; headers?: Record<string, string> } = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -464,6 +464,47 @@ describe('GitHub API client', () => {
     const pending = api.getAuthenticatedUser();
     await expect(pending).rejects.toBeInstanceOf(GitHubApiError);
     await expect(pending).rejects.toMatchObject({ code: 'invalid_response' });
+  });
+
+  describe('ETag 缓存有上限（长会话不无界增长）', () => {
+    const blob = (sha: string, content = 'x'): Response =>
+      jsonResponse({ content: btoa(content), encoding: 'base64' }, { headers: { ETag: `"${sha}"` } });
+    const read = async (sha: string, response: Response): Promise<RequestInit> => {
+      fetchMock.mockResolvedValueOnce(response);
+      await api.getBlobContents('octo', 'repo', sha);
+      return calledUrl(fetchMock.mock.calls.length - 1).init;
+    };
+
+    it('条目数超出时淘汰最久没用到的条目，刚用过的留下', async () => {
+      const { entries } = GITHUB_RESPONSE_CACHE_LIMITS;
+      for (let index = 0; index < entries; index++) await read(`sha-${index}`, blob(`sha-${index}`));
+      expect((await read('sha-0', new Response(null, { status: 304 }))).headers).toMatchObject({
+        'If-None-Match': '"sha-0"'
+      });
+      await read('sha-new', blob('sha-new'));
+
+      expect((await read('sha-1', blob('sha-1'))).headers).not.toHaveProperty('If-None-Match');
+      expect((await read('sha-0', new Response(null, { status: 304 }))).headers).toMatchObject({
+        'If-None-Match': '"sha-0"'
+      });
+      expect((await read('sha-new', new Response(null, { status: 304 }))).headers).toMatchObject({
+        'If-None-Match': '"sha-new"'
+      });
+    });
+
+    it('正文总量超出上限时从最旧的淘汰；单个超过上限的响应不进缓存', async () => {
+      const half = 'a'.repeat(Math.ceil((GITHUB_RESPONSE_CACHE_LIMITS.chars * 3) / 8));
+      await read('large-1', blob('large-1', half));
+      await read('large-2', blob('large-2', half));
+      expect((await read('large-1', blob('large-1', half))).headers).not.toHaveProperty('If-None-Match');
+      expect((await read('large-1', new Response(null, { status: 304 }))).headers).toMatchObject({
+        'If-None-Match': '"large-1"'
+      });
+
+      const huge = 'b'.repeat(GITHUB_RESPONSE_CACHE_LIMITS.chars);
+      await read('huge', blob('huge', huge));
+      expect((await read('huge', blob('huge', 'b'))).headers).not.toHaveProperty('If-None-Match');
+    });
   });
 
   it('clears the cache', async () => {

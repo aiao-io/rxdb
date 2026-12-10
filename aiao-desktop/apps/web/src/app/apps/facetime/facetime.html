@@ -15,20 +15,37 @@
         (click)="openNew(newButton)"
         data-ftnew
         style="width: 100%; height: 28px"
+        tabindex="0"
+        type="button"
       >
         {{ i18n.t('apps.facetime.newFaceTime') }}
       </button>
     </div>
-    <div class="sidebar-scroll scroll" data-ftlist data-nodrag style="padding: 0 8px">
+    <!--
+      通话记录是单选列表：roving tabindex 只有停靠行（stopRow）是 0，其余行 -1；
+      上下方向键只移动焦点（rowKey），Enter / 空格才选中——选中会结束进行中的通话，不能随焦点走。
+    -->
+    <div
+      class="sidebar-scroll scroll"
+      [attr.aria-label]="calls().length ? i18n.t('apps.facetime.name') : null"
+      [attr.role]="calls().length ? 'listbox' : null"
+      data-ftlist
+      data-nodrag
+      style="padding: 0 8px"
+    >
       @for (call of calls(); track $index; let i = $index) {
         <div
           class="si"
+          [attr.aria-selected]="i === selected()"
           [attr.data-fti]="i"
+          [attr.tabindex]="i === stopRow() ? 0 : -1"
           [class.on]="i === selected()"
           (click)="select(i)"
           (keydown.enter)="select(i)"
+          (keydown.space)="$event.preventDefault(); select(i)"
+          (keydown)="rowKey($event, i)"
+          role="option"
           style="height: 46px; align-items: center"
-          tabindex="-1"
         >
           <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
             <b style="font-size: 13px; font-weight: 600">{{ call.name }}</b>
@@ -58,10 +75,10 @@
     >
       @if (saveError(); as message) {
         <div role="alert">{{ message }}</div>
-        <button class="btn" [disabled]="saving()" (click)="saveRecord()" type="button">
+        <button class="btn" [disabled]="saving()" (click)="saveRecord()" tabindex="0" type="button">
           {{ i18n.t('apps.facetime.retryRecord') }}
         </button>
-        <button class="btn" [disabled]="saving()" (click)="discardRecord()" type="button">
+        <button class="btn" [disabled]="saving()" (click)="discardRecord()" tabindex="0" type="button">
           {{ i18n.t('apps.facetime.discardDuration') }}
         </button>
       }
@@ -94,6 +111,7 @@
           <div style="display: flex; gap: 12px; margin-top: 6px">
             <button
               class="btn"
+              [attr.aria-label]="muted() ? i18n.t('apps.facetime.unmute') : i18n.t('apps.facetime.mute')"
               [attr.aria-pressed]="muted()"
               [style.background]="muted() ? '#fff' : '#2c2c30'"
               [style.color]="muted() ? '#111' : '#fff'"
@@ -101,6 +119,8 @@
               (click)="toggleMute()"
               data-ftmute
               style="box-shadow: none; height: 38px; width: 38px; border-radius: 50%; padding: 0"
+              tabindex="0"
+              type="button"
             >
               <svg [appIcon]="muted() ? 'g-vol-mute' : 'g-vol-hi'"></svg>
             </button>
@@ -116,11 +136,14 @@
                 padding: 0 20px;
                 border-radius: 19px;
               "
+              tabindex="0"
+              type="button"
             >
               {{ i18n.t('apps.facetime.end') }}
             </button>
             <button
               class="btn"
+              [attr.aria-label]="camera() ? i18n.t('apps.facetime.turnOffVideo') : i18n.t('apps.facetime.turnOnVideo')"
               [attr.aria-pressed]="camera()"
               [style.background]="camera() ? '#fff' : '#2c2c30'"
               [style.color]="camera() ? '#111' : '#fff'"
@@ -128,6 +151,8 @@
               (click)="toggleCamera()"
               data-ftcam
               style="box-shadow: none; height: 38px; width: 38px; border-radius: 50%; padding: 0"
+              tabindex="0"
+              type="button"
             >
               <svg appIcon="g-display"></svg>
             </button>
@@ -158,6 +183,8 @@
             (click)="start()"
             data-ftcall
             style="height: 34px; padding: 0 22px; border-radius: 17px; margin-top: 4px"
+            tabindex="0"
+            type="button"
           >
             <svg appIcon="g-facetime"></svg>
             <span style="margin-left: 6px">{{ i18n.t('apps.facetime.faceTime') }}</span>

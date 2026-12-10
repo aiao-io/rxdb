@@ -1,5 +1,6 @@
 import { DiskPath, uniqueName } from './disk-path';
 import { DiskError, DiskStore } from './disk-store';
+import { MAX_IMPORT_BYTES } from './file-operations';
 
 /** 一次压缩的结果：归档文件名与完整字节。 */
 export interface ZipResult {
@@ -115,24 +116,34 @@ function entryRoots(paths: readonly DiskPath[]): readonly string[] {
   });
 }
 
+/**
+ * 压缩包整份在内存里拼出来（收集、拼接、落盘各一份），内容上限与导入、备份一致：
+ * 读文件之前先按大小记账，超限就不再往下读，而不是读完整个选择集才发现放不下。
+ */
+export const MAX_ZIP_BYTES = MAX_IMPORT_BYTES;
+
 /** 递归收集条目；目录自己也是条目（名字以 `/` 结尾），隐藏条目一并收进。 */
-async function collect(
-  store: DiskStore,
-  path: DiskPath,
-  entryName: string,
-  now: number,
-  out: ZipEntry[]
-): Promise<void> {
-  const kind = await store.kindOf(path);
-  if (!kind) throw new DiskError('ENOENT', path);
-  if (kind === 'file') {
-    const data = await store.read(path);
-    out.push({ name: entryName, data, ...dosDateTime((await store.info(path)).modified) });
-    return;
+class ZipCollector {
+  private bytes = 0;
+  readonly entries: ZipEntry[] = [];
+
+  constructor(private readonly store: DiskStore) {}
+
+  async add(path: DiskPath, entryName: string, now: number): Promise<void> {
+    const kind = await this.store.kindOf(path);
+    if (!kind) throw new DiskError('ENOENT', path);
+    if (kind === 'directory') return this.addDirectory(path, entryName, now);
+    const { size, modified } = await this.store.info(path);
+    this.bytes += size;
+    if (this.bytes > MAX_ZIP_BYTES) throw new Error('Compress up to 256 MiB at a time. Choose fewer items.');
+    this.entries.push({ name: entryName, data: await this.store.read(path), ...dosDateTime(modified) });
   }
-  out.push({ name: `${entryName}/`, data: null, ...dosDateTime(now) });
-  for (const child of await store.list(path))
-    await collect(store, [...path, child.name], `${entryName}/${child.name}`, now, out);
+
+  private async addDirectory(path: DiskPath, entryName: string, now: number): Promise<void> {
+    this.entries.push({ name: `${entryName}/`, data: null, ...dosDateTime(now) });
+    for (const child of await this.store.list(path))
+      await this.add([...path, child.name], `${entryName}/${child.name}`, now);
+  }
 }
 
 const archiveName = (paths: readonly DiskPath[]): string =>
@@ -150,11 +161,10 @@ export async function compressToZip(
   if (!paths.length) throw new Error('Select items to compress.');
   const now = options.now ?? Date.now;
   const roots = entryRoots(paths);
-  const entries: ZipEntry[] = [];
-  for (const [index, path] of paths.entries()) await collect(store, path, roots[index], now(), entries);
+  const collector = new ZipCollector(store);
+  for (const [index, path] of paths.entries()) await collector.add(path, roots[index], now());
+  const { entries } = collector;
 
-  const contentBytes = entries.reduce((sum, entry) => sum + (entry.data?.byteLength ?? 0), 0);
-  if (contentBytes > 0xffffffff) throw new Error('The selection is larger than a ZIP archive can hold (4 GiB).');
   if (entries.some(entry => encoder.encode(entry.name).byteLength > 0xffff))
     throw new Error('An item name is too long for a ZIP archive.');
 

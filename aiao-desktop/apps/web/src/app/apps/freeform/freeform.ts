@@ -1,5 +1,15 @@
 import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
 import {
   LucideGitFork,
   LucideKeyboard,
@@ -17,15 +27,18 @@ import { BasicShapes } from '@plait/draw';
 
 import { ALL_ROWS, liveQuery } from '../../data/live-query';
 import { localWriteFailureMessage } from '../../data/local-write-error';
+import { formatSize } from '../../disk/disk-kinds';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
 import type { MenuEntry } from '../../services/menu';
 import { PopoverService, RETURNS_FOCUS } from '../../services/popover';
 import { SystemState } from '../../services/system-state';
+import { Toast } from '../../services/toast';
 import { CollapsibleSidebar } from '../../shared/collapsible-sidebar';
 import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { FreeformClearPanel } from './freeform-clear';
+import { MAX_BOARD_IMAGE_BYTES } from './freeform-images';
 import { FreeformLibrary } from './freeform-library';
 import { FreeformSave } from './freeform-save';
 import { FREEFORM_EDIT_SHORTCUTS, FREEFORM_TOOL_SHORTCUTS } from './freeform-shortcuts';
@@ -83,6 +96,7 @@ export class FreeformApp {
   private readonly library = inject(FreeformLibrary);
   private readonly popover = inject(PopoverService);
   private readonly system = inject(SystemState);
+  private readonly toast = inject(Toast);
   private readonly boards = liveQuery(
     () => FreeformBoard.findAll({ where: ALL_ROWS, orderBy: [{ field: 'updatedAt', sort: 'desc' }] }),
     [],
@@ -156,6 +170,12 @@ export class FreeformApp {
         })
       )
     );
+    this.win.confirmClose = () => this.confirmClose();
+    effect(() => this.win.hasUnsavedChanges.set(this.writing() || this.active()?.save.failure() != null));
+    destroy.onDestroy(() => {
+      this.win.confirmClose = null;
+      this.win.hasUnsavedChanges.set(false);
+    });
     void this.openFirst();
   }
 
@@ -298,6 +318,10 @@ export class FreeformApp {
     surface?.setZoom(surface.zoom() + delta);
   }
 
+  protected imageTooLarge(file: File): void {
+    this.toast.show('apps.freeform.imageTooLarge', { name: file.name, size: formatSize(MAX_BOARD_IMAGE_BYTES) });
+  }
+
   protected async addImage(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
     input.value = '';
@@ -344,6 +368,14 @@ export class FreeformApp {
       return;
     }
     if (this.retryAction) await this.run(this.retryAction);
+  }
+
+  /** 关窗前等画板写入落盘；写不进去时拦下并提示，同一次失败再关一次才放弃最近的编辑。 */
+  private async confirmClose(): Promise<boolean> {
+    const save = this.active()?.save;
+    if (!save || (await save.confirmClose())) return true;
+    this.toast.show('apps.freeform.unsavedClose');
+    return false;
   }
 
   private canNavigate(): boolean {

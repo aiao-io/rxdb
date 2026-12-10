@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FEATURED_EPISODE } from './podcast-catalog';
-import { PodcastPlayback, podcastTime } from './podcast-playback';
+import { PodcastPlayback, isPodcastRate, podcastTime } from './podcast-playback';
 
 function setup() {
   const media = {
@@ -99,5 +99,33 @@ describe('播客播放', () => {
     expect(podcastTime(0)).toBe('0:00');
     expect(podcastTime(67)).toBe('1:07');
     expect(podcastTime(3661)).toBe('1:01:01');
+  });
+
+  it('从上次听到的地方接着播，倍速沿用已设置的档位', () => {
+    const { audio, media, player, episode } = setup();
+    player.rate.set(1.5);
+    player.open(audio, episode, false, 754);
+    expect(media.currentTime).toBe(754);
+    expect(player.position()).toBe(754);
+    expect(media.playbackRate).toBe(1.5);
+  });
+
+  it('只记在线单集且已知时长的进度', () => {
+    const { audio, media, player, episode } = setup();
+    player.open(audio, episode, false);
+    expect(player.progress()).toBeNull();
+    media.duration = 3600;
+    media.currentTime = 90;
+    player.sync();
+    expect(player.progress()).toEqual({ id: episode.entry.episode.id, position: 90, duration: 3600 });
+    player.open(audio, { title: 'A.wav', url: 'blob:a', local: true }, false);
+    player.sync();
+    expect(player.progress()).toBeNull();
+  });
+
+  it('只接受播放器支持的倍速档位', () => {
+    expect(isPodcastRate(1.25)).toBe(true);
+    expect(isPodcastRate(3)).toBe(false);
+    expect(isPodcastRate('2')).toBe(false);
   });
 });

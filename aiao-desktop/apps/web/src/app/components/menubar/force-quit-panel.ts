@@ -28,6 +28,7 @@ import { Icon } from '../../shared/icon';
       <div class="apps" aria-labelledby="force-quit-instructions" role="radiogroup">
         @for (id of running(); track id) {
           <label class="app-row" [class.selected]="selected() === id">
+            <!-- roving tabindex：整组单选只有选中项是 Tab 停靠点（0），其余 -1，方向键在组内移动选择（原生单选组的行为）。 -->
             <input
               [attr.data-autofocus]="selected() === id ? '' : null"
               [attr.data-q]="id"

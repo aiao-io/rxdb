@@ -1,9 +1,9 @@
 <section
   class="settings-dialog"
   [attr.aria-label]="i18n.t('apps.coding.settings')"
+  appFocusTrap
   aria-modal="true"
   role="dialog"
-  tabindex="-1"
 >
   <header class="settings-header">
     <h2>{{ i18n.t('apps.coding.settings') }}</h2>
@@ -12,6 +12,7 @@
       [attr.aria-label]="i18n.t('apps.coding.settingsClose')"
       [title]="i18n.t('apps.coding.settingsClose')"
       (click)="back.emit()"
+      tabindex="0"
       type="button"
     >
       <svg appIcon="g-x"></svg>
@@ -31,7 +32,7 @@
             </span>
           </div>
           @if (localConnected()) {
-            <button class="control" (click)="disconnect()" type="button">
+            <button class="control" (click)="disconnect()" tabindex="0" type="button">
               {{ i18n.t('apps.coding.disconnect') }}
             </button>
           }
@@ -56,6 +57,7 @@
             <button
               class="control primary"
               [disabled]="!chat.canSwitchSession() || chat.status() === 'connecting'"
+              tabindex="0"
               type="submit"
             >
               {{ i18n.t(chat.status() === 'connecting' ? 'apps.coding.connecting' : 'apps.coding.connect') }}
@@ -79,6 +81,7 @@
                     chat.environmentSwitch() === 'connecting'
                   "
                   (click)="connectSavedRuntime(runtime)"
+                  tabindex="0"
                   type="button"
                 >
                   {{ i18n.t('apps.coding.localEnvironment') }} · {{ runtime.port }}
@@ -117,7 +120,7 @@
     <section class="settings-section quit-section" aria-labelledby="cladue-settings-quit">
       <h3 id="cladue-settings-quit">{{ i18n.t('apps.coding.quit') }}</h3>
       <p class="settings-note">{{ i18n.t('apps.coding.quitHint') }}</p>
-      <button class="control quit-button" (click)="quitApp()" type="button">
+      <button class="control quit-button" (click)="quitApp()" tabindex="0" type="button">
         {{ i18n.t('apps.coding.quitApp') }}
       </button>
     </section>

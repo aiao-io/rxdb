@@ -27,10 +27,10 @@
         <h2>{{ i18n.t('shell.window.cannotOpen', { name: app.name }) }}</h2>
         <p data-webapp-reason>{{ reason() }}</p>
         <div class="webapp-actions">
-          <button class="btn pri" (click)="retry()" data-webapp-retry type="button">
+          <button class="btn pri" (click)="retry()" data-webapp-retry tabindex="0" type="button">
             {{ i18n.t('shell.window.tryAgain') }}
           </button>
-          <a class="btn" [href]="app.web.url" data-webapp-open rel="noopener" target="_blank">
+          <a class="btn" [href]="app.web.url" data-webapp-open rel="noopener" tabindex="0" target="_blank">
             {{ i18n.t('apps.webApp.openInNewTab') }}
           </a>
         </div>

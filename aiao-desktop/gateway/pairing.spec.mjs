@@ -87,3 +87,19 @@ test('fixed code validation and pacing reject short values and repeated failed g
   time += 60_000;
   assert.ok(gateway.exchange(origin, code));
 });
+
+test('fixed codes guessable within the LAN pacing budget are refused at startup', () => {
+  const weak = [
+    'password',
+    'admin123',
+    'fixture-code-15',
+    'aaaaaaaaaaaaaaaa',
+    'passwordpassword',
+    'fixture code 16x',
+    'a'.repeat(58) + 'bcdefgh'
+  ];
+  for (const code of weak) assert.throws(() => createPairing(origin, Date.now, code), /16–64 .* 8 distinct/u, code);
+  for (const code of ['fixture-code-16x', 'Zx9_-Qw3Er5Ty7Ui', 'a'.repeat(57) + 'bcdefgh']) {
+    assert.equal(createPairing(origin, Date.now, code).issue(), code);
+  }
+});

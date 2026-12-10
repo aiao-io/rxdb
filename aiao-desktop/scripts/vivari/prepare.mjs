@@ -128,7 +128,10 @@ async function prepareSqliteWasm(outputDir, spec, fetchAsset) {
   if (bytes.length !== spec.bytes || createHash('sha256').update(bytes).digest('hex') !== spec.sha256)
     throw new Error('sqlite3.wasm 下载内容与钉死的字节数或 SHA-256 不符');
   await mkdir(dirname(target), { recursive: true });
-  await writeFile(target, bytes);
+  /* 与工具包、运行时同样先写暂存再改名：中断的写入不能留下截断文件，被下次准备当成损坏缓存。 */
+  const staged = `${target}.${process.pid}.tmp`;
+  await writeFile(staged, bytes);
+  await rename(staged, target);
 }
 
 /** 从固定版本与 SHA-512 校验过的 npm 发布包生成同源资源；已有合格资源时可以离线构建。 */

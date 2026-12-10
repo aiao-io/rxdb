@@ -56,9 +56,9 @@ export class WallpaperService {
       info.url,
       image => {
         done = true;
-        if (ticket !== this.gen) return;
+        if (ticket !== this.gen) return false;
         this.sampleInk(image);
-        this.paint(ticket, key, image.currentSrc, true);
+        return this.paint(ticket, key, image.currentSrc, true);
       },
       () => {
         done = true;
@@ -71,9 +71,7 @@ export class WallpaperService {
     setTimeout(() => {
       if (done || ticket !== this.gen) return;
       const thumb = wallpaperThumb(info);
-      this.load(thumb, image => {
-        if (!done) this.paint(ticket, key, image.currentSrc, false);
-      });
+      this.load(thumb, image => !done && this.paint(ticket, key, image.currentSrc, false));
     }, 140);
   }
 
@@ -86,12 +84,14 @@ export class WallpaperService {
     return `url("${live?.src ?? WALLPAPERS[this.system.wallpaper()].url}")`;
   }
 
-  private paint(ticket: number, key: WallpaperKey, src: string, full: boolean): void {
-    if (ticket !== this.gen) return;
+  /** 把加载好的图入列成新图层；票已过期时不入列，返回 `false`（调用方据此放掉地址）。 */
+  private paint(ticket: number, key: WallpaperKey, src: string, full: boolean): boolean {
+    if (ticket !== this.gen) return false;
     const layer: WallpaperLayer = { id: ++this.seq, key, src, full, on: signal(false) };
     this.layersState.update(layers => [...layers, layer]);
     this.keep = layer;
     requestAnimationFrame(() => requestAnimationFrame(() => this.reveal(layer)));
+    return true;
   }
 
   /* 按当时的 keep 收尾，而不是按闭包：淡入结束时同一张图的高清版可能已经接替。 */
@@ -123,10 +123,12 @@ export class WallpaperService {
    * 下载一张壁纸并解码。用 `fetch` 而不是 `Image.src`，因为换选择时才能经中止信号真正取消旧请求
    * （`Image` 的加载停不下来）；下载完把字节转成 blob 地址再交给 `Image` 解码，展示与取样用的还是同一个元素。
    * 带 `medium` 时按铺满视口所需的设备像素挑小图或原图，与 `<img srcset>` 的选择一致。
+   * blob 地址归入列的图层所有（{@link discard} 放掉）：`ok` 返回 `false`（票过期、原图已经到了，图没有入列）
+   * 或解码失败时，这里当场放掉，免得快速切换时每次漏掉一整张图。
    */
   private load(
     src: string,
-    ok: (image: HTMLImageElement) => void,
+    ok: (image: HTMLImageElement) => boolean,
     fail: () => void = () => undefined,
     medium?: string
   ): void {
@@ -139,22 +141,30 @@ export class WallpaperService {
         return response.blob();
       })
       .then(blob => {
-        if (controller.signal.aborted) return;
-        const address = URL.createObjectURL(blob);
-        const image = new Image();
-        image.decoding = 'async';
-        image.onerror = fail;
-        image.onload = () => {
-          const ready = () => ok(image);
-          void image.decode().then(ready, ready);
-        };
-        image.src = address;
+        if (!controller.signal.aborted) this.decode(URL.createObjectURL(blob), ok, fail);
       })
       .catch(() => {
         /* 中止是换选择，不是加载失败：不提示。 */
         if (!controller.signal.aborted) fail();
       })
       .finally(() => this.inflight.delete(controller));
+  }
+
+  /** 把下载好的 blob 地址交给 `Image` 解码；图没有被采用或解码失败时放掉地址（中止停不下已经开始的解码）。 */
+  private decode(address: string, ok: (image: HTMLImageElement) => boolean, fail: () => void): void {
+    const image = new Image();
+    const ready = () => {
+      if (!ok(image)) URL.revokeObjectURL(address);
+    };
+    image.decoding = 'async';
+    image.onerror = () => {
+      URL.revokeObjectURL(address);
+      fail();
+    };
+    image.onload = () => {
+      void image.decode().then(ready, ready);
+    };
+    image.src = address;
   }
 
   /** 按铺满视口所需的设备像素挑源图：1600w 小图够用就取小图，视网膜屏取原图。 */

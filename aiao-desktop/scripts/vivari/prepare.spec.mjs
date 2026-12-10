@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import fsPromises, { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -223,6 +224,34 @@ test('sqlite 引擎按钉死的字节数与 SHA-256 生成，已有合格产物�
       throw new Error('不得联网');
     }
   });
+});
+
+test('sqlite 引擎写入中断不留下截断缓存，下次准备重新下载', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'aiao-vivari-sqlite-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const outputDir = join(root, 'vendor');
+  const wasm = Buffer.from([0, 97, 115, 109, 5, 6, 7, 8]);
+  const spec = {
+    url: 'https://example.test/sqlite3.wasm',
+    bytes: wasm.length,
+    sha256: createHash('sha256').update(wasm).digest('hex')
+  };
+  const fetchAsset = async () => new Response(wasm);
+  const original = fsPromises.writeFile;
+  t.mock.method(fsPromises, 'writeFile', async (path, data, ...rest) => {
+    await original(path, data.subarray(0, 3), ...rest);
+    throw new Error('写入被中断');
+  });
+  syncBuiltinESMExports();
+  try {
+    await assert.rejects(prepareVendor({ outputDir, tools: [], sqliteWasm: spec, fetchAsset }), /写入被中断/);
+  } finally {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  }
+  await assert.rejects(readFile(join(outputDir, 'sqlite', 'sqlite3.wasm')), { code: 'ENOENT' });
+  await prepareVendor({ outputDir, tools: [], sqliteWasm: spec, fetchAsset });
+  assert.deepEqual(await readFile(join(outputDir, 'sqlite', 'sqlite3.wasm')), wasm);
 });
 
 test('sqlite 引擎下载不符或缓存损坏时失败，不覆盖合格产物', async t => {

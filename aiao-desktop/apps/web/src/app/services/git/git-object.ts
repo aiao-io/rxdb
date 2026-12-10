@@ -48,6 +48,26 @@ export interface GitTreeEntry {
   readonly name: string;
 }
 
+const TREE_LISTING_LINE = /^([0-7]+) (?:blob|tree|commit) ([0-9a-f]{40})\t(.+)$/;
+
+/**
+ * 把 lg2 `cat-file -p <tree>` 的文本清单（每行 `<mode> <type> <oid>\t<name>`）转回树对象的二进制条目：
+ * 打包对象只能经 cat-file 读出，转回来后与 loose 树走同一个 {@link parseGitTree}。
+ */
+export function gitTreeFromListing(listing: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
+  const encoder = new TextEncoder();
+  const bytes: number[] = [];
+  for (const line of new TextDecoder('utf-8', { fatal: true }).decode(listing).split('\n')) {
+    if (!line) continue;
+    const match = TREE_LISTING_LINE.exec(line);
+    if (!match) throw new GitWorkbenchError('git_failed', 'Git tree listing is malformed');
+    const [, mode, oid, name] = match;
+    bytes.push(...encoder.encode(`${Number.parseInt(mode, 8).toString(8)} ${name}\0`));
+    for (let index = 0; index < oid.length; index += 2) bytes.push(Number.parseInt(oid.slice(index, index + 2), 16));
+  }
+  return Uint8Array.from(bytes);
+}
+
 /** 解析树对象的二进制条目：`<mode> <name>\0<20 字节 sha>` 依次排列（git 的排序即目录序遍历序）。 */
 export function parseGitTree(bytes: Uint8Array<ArrayBuffer>): readonly GitTreeEntry[] {
   const entries: GitTreeEntry[] = [];

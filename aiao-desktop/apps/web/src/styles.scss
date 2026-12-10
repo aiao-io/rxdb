@@ -7561,29 +7561,3 @@ app-mail-compose input:focus-visible {
   background: var(--win-2);
   box-shadow: inset 0 0 0 2px var(--blue);
 }
-
-/* [impl:apps-b2] App Store 安装中的不确定进度条（app-store.html busy 时渲染，keyframes 必须进全局 styles.scss） */
-.store-progress,
-.store-progress-fill {
-  .store-progress {
-    height: 4px;
-    border-radius: 2px;
-    background: var(--win-2);
-    overflow: hidden;
-  }
-  .store-progress-fill {
-    width: 40%;
-    height: 100%;
-    border-radius: 2px;
-    background: var(--blue);
-    animation: store-progress-slide 1.2s ease-in-out infinite;
-  }
-  @keyframes store-progress-slide {
-    0% {
-      margin-left: -40%;
-    }
-    100% {
-      margin-left: 100%;
-    }
-  }
-}

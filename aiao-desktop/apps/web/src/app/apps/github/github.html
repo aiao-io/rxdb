@@ -32,6 +32,7 @@
         (click)="toggleRepositoryMenu()"
         aria-haspopup="menu"
         data-github-repository-menu
+        tabindex="0"
         type="button"
       >
         <svg [lucideIcon]="Monitor" aria-hidden="true" size="16"></svg>
@@ -55,6 +56,9 @@
         <div
           class="gd-menu gh-repository-menu"
           [attr.aria-label]="i18n.t('apps.github.repositoryList')"
+          [trapInitialFocus]="false"
+          (keydown.escape)="escapeRepositoryMenu()"
+          appFocusTrap
           data-github-repository-menu-popup
           role="dialog"
         >
@@ -75,6 +79,7 @@
               [attr.aria-expanded]="addRepositoryMenuOpen()"
               (click)="addRepositoryMenuOpen.set(!addRepositoryMenuOpen())"
               aria-haspopup="menu"
+              tabindex="0"
               type="button"
             >
               {{ i18n.t('apps.github.add') }}
@@ -136,6 +141,7 @@
                   [attr.data-project-id]="record.projectId"
                   [class.gh-repository-menu-row-selected]="activeRecord()?.projectId === record.projectId"
                   (click)="openStored(record)"
+                  tabindex="0"
                   type="button"
                 >
                   <svg [lucideIcon]="Monitor" aria-hidden="true" size="16"></svg>
@@ -162,6 +168,7 @@
       (pointerdown)="startToolbarResize($event, 'repository')"
       data-github-toolbar-resizer="repository"
       role="separator"
+      tabindex="0"
       type="button"
     ></button>
 
@@ -173,6 +180,7 @@
         (click)="toggleWorktreeMenu()"
         aria-haspopup="menu"
         data-github-worktree-menu
+        tabindex="0"
         type="button"
       >
         <svg [lucideIcon]="Folder" size="17"></svg>
@@ -193,11 +201,16 @@
           role="button"
           tabindex="0"
         ></div>
+        <!-- tabindex="-1"：脚本聚焦的浮层容器（FocusTrap 的宿主），本身不进 Tab 顺序。 -->
         <div
           class="gd-menu gh-worktree-menu"
           [attr.aria-label]="i18n.t('apps.github.worktreeList')"
+          [trapInitialFocus]="false"
+          (keydown.escape)="closeWorktreeMenu()"
+          appFocusTrap
           data-github-worktree-menu-popup
           role="menu"
+          tabindex="-1"
         >
           <div class="gh-foldout-filter">
             <label class="gh-menu-search">
@@ -221,6 +234,7 @@
               (click)="closeWorktreeMenu()"
               aria-current="true"
               role="menuitem"
+              tabindex="0"
               type="button"
             >
               <svg [lucideIcon]="Folder" size="16"></svg>
@@ -241,6 +255,7 @@
       (pointerdown)="startToolbarResize($event, 'worktree')"
       data-github-toolbar-resizer="worktree"
       role="separator"
+      tabindex="0"
       type="button"
     ></button>
 
@@ -251,6 +266,7 @@
         (click)="toggleBranchMenu()"
         aria-haspopup="dialog"
         data-github-branch-menu
+        tabindex="0"
         type="button"
       >
         <svg [lucideIcon]="GitBranch" size="17"></svg>
@@ -261,11 +277,16 @@
         <svg class="gh-toolbar-chevron" [lucideIcon]="ChevronDown" aria-hidden="true" size="12"></svg>
       </button>
 
+      <!--
+        冒烟用 selectOption 驱动切换分支的钩子，用户走上面的分支菜单：视觉隐藏，
+        tabindex="-1" 不进 Tab 顺序，aria-hidden 不让读屏读到一份重复的「当前分支」。
+      -->
       <select
         class="gh-legacy-branch-select"
         [attr.aria-label]="i18n.t('apps.github.currentBranch')"
         [value]="currentBranch()"
         (change)="checkoutFromEvent($event)"
+        aria-hidden="true"
         data-github-branch-select
         tabindex="-1"
       >
@@ -287,6 +308,9 @@
         <div
           class="gd-menu gh-branch-menu"
           [attr.aria-label]="i18n.t('apps.github.branchList')"
+          [trapInitialFocus]="false"
+          (keydown.escape)="closeBranchMenu()"
+          appFocusTrap
           data-github-branch-menu-popup
           role="dialog"
         >
@@ -306,6 +330,7 @@
               class="gd-btn-secondary"
               [disabled]="!status()?.head || busy()"
               (click)="createBranchOpen.set(!createBranchOpen())"
+              tabindex="0"
               type="button"
             >
               {{ i18n.t('apps.github.newBranchButton') }}
@@ -324,7 +349,13 @@
                   data-github-new-branch
                   type="text"
                 />
-                <button [disabled]="busy()" (click)="createBranch()" data-github-create-branch type="button">
+                <button
+                  [disabled]="busy()"
+                  (click)="createBranch()"
+                  data-github-create-branch
+                  tabindex="0"
+                  type="button"
+                >
                   {{ i18n.t('apps.github.create') }}
                 </button>
               </div>
@@ -341,6 +372,7 @@
                   (appContextMenu)="openContextMenu($event, { kind: 'branch', name: branch.name })"
                   (click)="checkout(branch.name)"
                   (keydown.shift.f10)="openContextMenu($event, { kind: 'branch', name: branch.name })"
+                  tabindex="0"
                   type="button"
                 >
                   <svg [lucideIcon]="branch.current ? Check : GitBranch" size="14"></svg>
@@ -361,6 +393,7 @@
       (pointerdown)="startToolbarResize($event, 'branch')"
       data-github-toolbar-resizer="branch"
       role="separator"
+      tabindex="0"
       type="button"
     ></button>
 
@@ -371,6 +404,7 @@
         [attr.data-github-sync-action]="syncAction()"
         [disabled]="busy() || !activeRecord() || !status() || syncAction() === 'detached'"
         (click)="runSyncAction()"
+        tabindex="0"
         type="button"
       >
         <svg
@@ -395,6 +429,7 @@
           (keydown.arrowdown)="openSyncMenu($event)"
           aria-haspopup="menu"
           data-github-sync-options
+          tabindex="0"
           type="button"
         >
           <svg class="gh-toolbar-chevron" [lucideIcon]="ChevronDown" aria-hidden="true" size="12"></svg>
@@ -419,6 +454,7 @@
             (click)="setTab('changes')"
             data-github-tab="changes"
             role="tab"
+            tabindex="0"
             type="button"
           >
             {{ i18n.t('apps.github.changes') }}
@@ -430,6 +466,7 @@
             (click)="setTab('history')"
             data-github-tab="history"
             role="tab"
+            tabindex="0"
             type="button"
           >
             {{ i18n.t('apps.github.history') }}
@@ -446,6 +483,7 @@
                   [attr.aria-label]="i18n.t('apps.github.filterOptions')"
                   (click)="toggleChangeKind()"
                   aria-haspopup="dialog"
+                  tabindex="0"
                   type="button"
                 >
                   <svg [lucideIcon]="Filter" size="13"></svg>
@@ -474,6 +512,7 @@
                         class="gd-menu-row"
                         [class.gh-change-kind-selected]="changeKind() === kind"
                         (click)="setChangeKind(kind)"
+                        tabindex="0"
                         type="button"
                       >
                         <span>
@@ -534,6 +573,7 @@
                     [class.selected]="selectedPath() === file.path"
                     (click)="selectFile(file.path, entry)"
                     data-context-menu-target
+                    tabindex="0"
                     type="button"
                   >
                     <span
@@ -584,6 +624,7 @@
                     class="gd-btn-ghost"
                     [attr.aria-label]="i18n.t('apps.github.addCoAuthors')"
                     [title]="i18n.t('apps.github.addCoAuthors')"
+                    tabindex="0"
                     type="button"
                   >
                     <svg [lucideIcon]="UserPlus" size="16"></svg>
@@ -593,6 +634,7 @@
                     [attr.aria-label]="i18n.t('apps.github.generateCommitMessageWithCopilot')"
                     [title]="i18n.t('apps.github.generateCommitMessageWithCopilot')"
                     disabled
+                    tabindex="0"
                     type="button"
                   >
                     <svg [lucideIcon]="UsersRound" size="16"></svg>
@@ -602,6 +644,7 @@
                     class="gd-btn-ghost"
                     [attr.aria-label]="i18n.t('apps.github.configureCommitOptions')"
                     [title]="i18n.t('apps.github.configureCommitOptions')"
+                    tabindex="0"
                     type="button"
                   >
                     <svg [lucideIcon]="Settings2" size="16"></svg>
@@ -612,6 +655,7 @@
                       [disabled]="busy()"
                       (click)="pull()"
                       data-github-pull
+                      tabindex="0"
                       type="button"
                     >
                       {{ i18n.t('apps.github.pull') }}
@@ -621,6 +665,7 @@
                       [disabled]="busy() || hasChanges()"
                       (click)="push()"
                       data-github-push
+                      tabindex="0"
                       type="button"
                     >
                       {{ i18n.t('apps.github.push') }}
@@ -634,6 +679,7 @@
               [disabled]="busy() || !commitReady()"
               (click)="commit()"
               data-github-commit
+              tabindex="0"
               type="button"
             >
               {{ i18n.t('apps.github.commitTo', { branch: currentBranch() }) }}
@@ -665,6 +711,7 @@
                   class="gd-btn-ghost"
                   [attr.aria-label]="i18n.t('apps.github.clearBranchComparison')"
                   (click)="stopComparing()"
+                  tabindex="0"
                   type="button"
                 >
                   ×
@@ -676,6 +723,7 @@
                 <button
                   [attr.aria-pressed]="compareDirection() === 'ahead'"
                   (click)="showCompareDirection('ahead')"
+                  tabindex="0"
                   type="button"
                 >
                   {{ i18n.t('apps.github.ahead') }}
@@ -684,6 +732,7 @@
                 <button
                   [attr.aria-pressed]="compareDirection() === 'behind'"
                   (click)="showCompareDirection('behind')"
+                  tabindex="0"
                   type="button"
                 >
                   {{ i18n.t('apps.github.behind') }}
@@ -738,6 +787,7 @@
         (pointerdown)="startAsideResize($event)"
         aria-orientation="vertical"
         role="separator"
+        tabindex="0"
         type="button"
       ></button>
 
@@ -765,13 +815,16 @@
                       <h3>{{ i18n.t('apps.github.openRepositoryInExternalEditor') }}</h3>
                       <p>
                         {{ i18n.t('apps.github.selectYourEditorIn') }}
-                        <button class="gh-inline-link" type="button">{{ i18n.t('apps.github.settings') }}</button>
+                        <button class="gh-inline-link" tabindex="0" type="button">
+                          {{ i18n.t('apps.github.settings') }}
+                        </button>
                       </p>
                     </div>
                     <button
                       class="gd-btn-secondary"
                       [disabled]="busy()"
                       (click)="openRepositoryInEditor()"
+                      tabindex="0"
                       type="button"
                     >
                       {{ i18n.t('apps.github.openInAiaoCode') }}
@@ -789,6 +842,7 @@
                       class="gd-btn-secondary"
                       [disabled]="busy()"
                       (click)="showRepositoryInFinder()"
+                      tabindex="0"
                       type="button"
                     >
                       {{ i18n.t('apps.github.showInFinder') }}
@@ -806,6 +860,7 @@
                       class="gd-btn-secondary"
                       [disabled]="busy()"
                       (click)="openExternal('repository')"
+                      tabindex="0"
                       type="button"
                     >
                       {{ i18n.t('apps.github.viewOnGithub') }}
@@ -836,6 +891,7 @@
                       class="gd-btn-ghost"
                       [attr.aria-label]="i18n.t('apps.github.closeDiff')"
                       (click)="closeDiff()"
+                      tabindex="0"
                       type="button"
                     >
                       {{ i18n.t('apps.github.close') }}
@@ -856,7 +912,7 @@
                         <span>{{ i18n.t('apps.github.previous') }}</span>
                         <span>{{ i18n.t('apps.github.workingTree') }}</span>
                       </div>
-                      @for (hunk of diffHunks(); track $index) {
+                      @for (hunk of workingDiff().hunks; track $index) {
                         <div class="gh-diff-hunk">{{ hunk.label }}</div>
                         @for (line of hunk.lines; track $index) {
                           <div class="gh-diff-line" [class.gh-diff-line-same]="line.same">
@@ -893,6 +949,11 @@
                       } @empty {
                         <div class="gh-empty-editor">{{ i18n.t('apps.github.noTextChanges') }}</div>
                       }
+                      @if (workingDiff().omitted; as omitted) {
+                        <p class="gh-diff-omitted" role="status">
+                          {{ i18n.t('apps.github.diffLinesOmitted', { count: omitted }) }}
+                        </p>
+                      }
                     </div>
                   }
                 </section>
@@ -909,6 +970,7 @@
                         [disabled]="busy() || !editorDirty()"
                         (click)="saveFile()"
                         data-github-save
+                        tabindex="0"
                         type="button"
                       >
                         {{ i18n.t('apps.github.save') }}
@@ -918,6 +980,7 @@
                         [disabled]="busy()"
                         (click)="removeSelectedFile()"
                         data-github-delete
+                        tabindex="0"
                         type="button"
                       >
                         {{ i18n.t('apps.github.delete') }}
@@ -958,6 +1021,7 @@
                         : i18n.t('apps.github.expandCommitDetails')
                       "
                       (click)="toggleHistoryDetails()"
+                      tabindex="0"
                       type="button"
                     >
                       <svg [lucideIcon]="ChevronsUpDown" aria-hidden="true" size="14"></svg>
@@ -977,6 +1041,7 @@
                     [attr.aria-label]="i18n.t('apps.github.copyTheFullSha')"
                     [title]="i18n.t('apps.github.copyTheFullSha')"
                     (click)="copyValue(commit.oid)"
+                    tabindex="0"
                     type="button"
                   >
                     <svg [lucideIcon]="Copy" size="12"></svg>
@@ -1005,6 +1070,7 @@
                         [attr.data-history-file-path]="change.path"
                         [class.gh-history-file-row-selected]="selectedHistoryPath() === change.path"
                         (click)="selectHistoryFile(change)"
+                        tabindex="0"
                         type="button"
                       >
                         <span class="gh-history-file-name" [title]="change.path">{{ change.path }}</span>
@@ -1039,6 +1105,7 @@
                           [attr.aria-label]="i18n.t('apps.github.diffSettings')"
                           [title]="i18n.t('apps.github.diffSettings')"
                           (click)="toggleHistoryDiffSettings()"
+                          tabindex="0"
                           type="button"
                         >
                           <svg [lucideIcon]="Settings" aria-hidden="true" size="16"></svg>
@@ -1060,6 +1127,7 @@
                             <button
                               [attr.aria-pressed]="!sideBySideHistory()"
                               (click)="setHistoryDiffLayout(false)"
+                              tabindex="0"
                               type="button"
                             >
                               {{ i18n.t('apps.github.unifiedDiff') }}
@@ -1067,6 +1135,7 @@
                             <button
                               [attr.aria-pressed]="sideBySideHistory()"
                               (click)="setHistoryDiffLayout(true)"
+                              tabindex="0"
                               type="button"
                             >
                               {{ i18n.t('apps.github.splitDiff') }}
@@ -1163,6 +1232,11 @@
                         } @empty {
                           <div class="gh-empty-editor">{{ i18n.t('apps.github.noTextChanges') }}</div>
                         }
+                        @if (historyDiffOmitted(); as omitted) {
+                          <p class="gh-diff-omitted" role="status">
+                            {{ i18n.t('apps.github.diffLinesOmitted', { count: omitted }) }}
+                          </p>
+                        }
                       </div>
                     }
                   } @else {
@@ -1185,7 +1259,7 @@
       <h2>{{ i18n.t('apps.github.missingRepositoryTitle', { name: missing.name }) }}</h2>
       <p class="gh-missing-details">
         {{ i18n.t('apps.github.missingRepositoryDetails', { path: vmPathOf(missing) }) }}
-        <button class="gh-missing-check" [disabled]="busy()" (click)="checkMissingAgain()" type="button">
+        <button class="gh-missing-check" [disabled]="busy()" (click)="checkMissingAgain()" tabindex="0" type="button">
           {{ i18n.t('apps.github.checkAgain') }}
         </button>
       </p>
@@ -1195,6 +1269,7 @@
           [disabled]="busy()"
           (click)="openLocateRepository()"
           data-github-locate
+          tabindex="0"
           type="button"
         >
           {{ i18n.t('apps.github.locate') }}
@@ -1204,6 +1279,7 @@
           [disabled]="busy()"
           (click)="openRemoveMissing()"
           data-github-remove
+          tabindex="0"
           type="button"
         >
           {{ i18n.t('apps.github.remove') }}
@@ -1215,7 +1291,7 @@
       <div class="gh-mark"><img alt="" data-github-system-icon src="icons/desktop/app-github.webp" /></div>
       <h2>{{ i18n.t('apps.github.githubWorkbench') }}</h2>
       <p>{{ i18n.t('apps.github.emptyWorkbenchMessage') }}</p>
-      <button class="gd-btn-primary" (click)="toggleRepositoryMenu()" type="button">
+      <button class="gd-btn-primary" (click)="toggleRepositoryMenu()" tabindex="0" type="button">
         {{ i18n.t('apps.github.chooseARepository') }}
       </button>
     </div>
@@ -1245,12 +1321,18 @@
     >
       @if (menu.kind === 'file') {
         @let entry = statusEntryForPath(menu.path);
-        <button class="gd-menu-row" (click)="contextSelectFile(menu.path)" data-github-open-file type="button">
+        <button
+          class="gd-menu-row"
+          (click)="contextSelectFile(menu.path)"
+          data-github-open-file
+          tabindex="0"
+          type="button"
+        >
           <svg [lucideIcon]="FileDiff" size="14"></svg>
           {{ i18n.t('apps.github.openPath', { path: menu.path }) }}
         </button>
         @if (entry) {
-          <button class="gd-menu-row" (click)="contextShowDiff(menu.path)" type="button">
+          <button class="gd-menu-row" (click)="contextShowDiff(menu.path)" tabindex="0" type="button">
             <svg [lucideIcon]="FileDiff" size="14"></svg>
             {{ i18n.t('apps.github.showDiff') }}
           </button>
@@ -1258,6 +1340,7 @@
             class="gd-menu-row"
             [disabled]="busy()"
             (click)="entry && isStaged(entry) ? contextUnstage(menu.path) : contextStage(menu.path)"
+            tabindex="0"
             type="button"
           >
             {{ isStaged(entry) ? i18n.t('apps.github.unstageFile') : i18n.t('apps.github.stageFile') }}
@@ -1267,6 +1350,7 @@
               class="gd-menu-row gh-row-danger"
               [disabled]="busy()"
               (click)="contextDiscard(menu.path)"
+              tabindex="0"
               type="button"
             >
               <svg [lucideIcon]="Trash2" size="14"></svg>
@@ -1275,12 +1359,12 @@
           }
         }
         <div class="gd-menu-divider"></div>
-        <button class="gd-menu-row" (click)="copyValue(menu.path)" type="button">
+        <button class="gd-menu-row" (click)="copyValue(menu.path)" tabindex="0" type="button">
           <svg [lucideIcon]="Copy" size="14"></svg>
           {{ i18n.t('apps.github.copyPath') }}
         </button>
       } @else {
-        <button class="gd-menu-row" (click)="copyValue(menu.name)" type="button">
+        <button class="gd-menu-row" (click)="copyValue(menu.name)" tabindex="0" type="button">
           <svg [lucideIcon]="Copy" size="14"></svg>
           {{ i18n.t('apps.github.copyBranchName') }}
         </button>
@@ -1288,6 +1372,7 @@
           class="gd-menu-row gh-row-danger"
           [disabled]="busy() || menu.name === currentBranch()"
           (click)="deleteBranch(menu.name)"
+          tabindex="0"
           type="button"
         >
           <svg [lucideIcon]="Trash2" size="14"></svg>
@@ -1300,7 +1385,12 @@
   @if (!repositoryModalOpen() && canDiscardBranch()) {
     <div class="gh-conflict" role="alert">
       <span>{{ i18n.t('apps.github.uncommittedChangesPreventSwitching') }}</span>
-      <button class="gd-btn-secondary" (click)="checkout(pendingBranch() ?? currentBranch(), true)" type="button">
+      <button
+        class="gd-btn-secondary"
+        (click)="checkout(pendingBranch() ?? currentBranch(), true)"
+        tabindex="0"
+        type="button"
+      >
         {{ i18n.t('apps.github.discardAndSwitch') }}
       </button>
     </div>
@@ -1427,6 +1517,7 @@
             class="gd-btn-ghost"
             [attr.aria-label]="i18n.t('apps.github.closeRepositoryDialog')"
             (click)="closeRepositoryMenu()"
+            tabindex="0"
             type="button"
           >
             ×
@@ -1451,6 +1542,7 @@
                   class="gh-search-action"
                   (click)="searchRemoteRepositories()"
                   data-github-search-submit
+                  tabindex="0"
                   type="button"
                 >
                   {{ i18n.t('apps.github.search') }}
@@ -1464,6 +1556,7 @@
                     class="gh-clone-result"
                     [attr.data-github-search-result]="result.fullName"
                     (click)="selectRemoteRepository(result)"
+                    tabindex="0"
                     type="button"
                   >
                     <img alt="" data-github-system-icon src="icons/desktop/app-github.webp" />
@@ -1519,6 +1612,7 @@
                         class="gh-branch-select-trigger"
                         [attr.aria-label]="i18n.t('apps.github.githubRemoteBranch')"
                         data-github-remote-branch
+                        tabindex="0"
                         type="button"
                         uiSelectTrigger
                       >
@@ -1542,6 +1636,7 @@
                     [disabled]="busy()"
                     (click)="loadRemoteBranches()"
                     data-github-load-branches
+                    tabindex="0"
                     type="button"
                   >
                     {{ i18n.t('apps.github.loadBranches') }}
@@ -1557,7 +1652,13 @@
               @if (session(); as account) {
                 <div class="gh-account-row">
                   <span class="gh-account" data-github-account>{{ account.login }}</span>
-                  <button class="gd-btn-secondary" [disabled]="authBusy()" (click)="logout()" type="button">
+                  <button
+                    class="gd-btn-secondary"
+                    [disabled]="authBusy()"
+                    (click)="logout()"
+                    tabindex="0"
+                    type="button"
+                  >
                     {{ i18n.t('apps.github.signOut') }}
                   </button>
                 </div>
@@ -1576,6 +1677,7 @@
                     [disabled]="authBusy()"
                     (click)="loginWithPat()"
                     data-github-pat-login
+                    tabindex="0"
                     type="button"
                   >
                     {{ i18n.t('apps.github.signIn') }}
@@ -1586,6 +1688,7 @@
                   [disabled]="authBusy()"
                   (click)="loginWithOAuth()"
                   data-github-oauth-login
+                  tabindex="0"
                   type="button"
                 >
                   {{ i18n.t('apps.github.continueWithGithub') }}
@@ -1604,13 +1707,20 @@
               <p class="gh-repository-error" data-github-error role="alert">{{ failure }}</p>
             }
             <footer class="mac-dialog-actions gh-repository-actions">
-              <button class="mac-dialog-button" [disabled]="busy()" (click)="closeRepositoryMenu()" type="button">
+              <button
+                class="mac-dialog-button"
+                [disabled]="busy()"
+                (click)="closeRepositoryMenu()"
+                tabindex="0"
+                type="button"
+              >
                 {{ i18n.t('apps.github.cancel') }}
               </button>
               <button
                 class="mac-dialog-button mac-dialog-button--primary"
                 [disabled]="busy()"
                 data-github-open-remote
+                tabindex="0"
                 type="submit"
               >
                 {{ i18n.t('apps.github.cloneAction') }}
@@ -1642,13 +1752,20 @@
               <p class="gh-create-path">
                 {{ i18n.t('apps.github.createRepositoryAtPath', { path: createPathPreview() }) }}
               </p>
-              <button class="mac-dialog-button" [disabled]="busy()" (click)="closeRepositoryMenu()" type="button">
+              <button
+                class="mac-dialog-button"
+                [disabled]="busy()"
+                (click)="closeRepositoryMenu()"
+                tabindex="0"
+                type="button"
+              >
                 {{ i18n.t('apps.github.cancel') }}
               </button>
               <button
                 class="mac-dialog-button mac-dialog-button--primary"
                 [disabled]="busy()"
                 data-github-create
+                tabindex="0"
                 type="submit"
               >
                 {{ i18n.t('apps.github.createRepositoryAction') }}

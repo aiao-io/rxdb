@@ -85,10 +85,10 @@
       </div>
       <app-backup-panel />
       @if (native) {
-        <button class="btn" (click)="checkForUpdates($event)" data-native-update type="button">
+        <button class="btn" (click)="checkForUpdates($event)" data-native-update tabindex="0" type="button">
           {{ i18n.t('apps.diskutil.update') }}
         </button>
-        <button class="btn" (click)="uninstall($event)" data-native-uninstall type="button">
+        <button class="btn" (click)="uninstall($event)" data-native-uninstall tabindex="0" type="button">
           {{ i18n.t('apps.diskutil.uninstall') }}
         </button>
       }

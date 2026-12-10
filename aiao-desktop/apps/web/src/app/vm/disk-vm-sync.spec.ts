@@ -3,11 +3,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { DiskStore } from '../disk/disk-store';
 import { MemoryDiskStore } from '../disk/memory-disk-store';
 import { FakeVm } from '../testing/fake-vm';
-import { DiskVmSync, PulledChange, SyncOptions, VmSnapshot, diffSnapshots } from './disk-vm-sync';
-import type { VmStat } from './vm-fs';
+import { DiskVmSync, MOUNT_BATCH_BYTES, PulledChange, SyncOptions, VmSnapshot, diffSnapshots } from './disk-vm-sync';
+import type { VmStat, VmTree } from './vm-fs';
 
 const text = (value: string): Uint8Array => new TextEncoder().encode(value);
 const decode = (value: Uint8Array): string => new TextDecoder().decode(value);
+
+/** 一棵待挂载的树里文件体的总字节数。 */
+const treeBytes = (tree: VmTree): number =>
+  Object.values(tree).reduce(
+    (sum, node) => sum + ('file' in node ? node.file.contents.byteLength : treeBytes(node.directory)),
+    0
+  );
 
 const access = (store: DiskStore) => ({ run: <T>(task: (s: DiskStore) => Promise<T>) => task(store) });
 
@@ -134,6 +141,41 @@ describe('DiskVmSync', () => {
     expect(vm.files.has('/Users/me/Desktop/note.txt')).toBe(false);
     expect(decode(await vm.read('/Users/me/.Trash/note.txt'))).toBe('hello');
     expect(vm.dirs.has('/Users/me/Desktop/untitled folder')).toBe(true);
+    expect(await sync.pull()).toBe(false);
+  });
+
+  it('开机挂载分批进行：攒够一批字节就先挂进去，内存里不同时攒着整块磁盘的文件体', async () => {
+    const store = new MemoryDiskStore();
+    const body = new Uint8Array(MOUNT_BATCH_BYTES / 2 + 1);
+    const names = ['a.bin', 'b.bin', 'c.bin', 'd.bin', 'e.bin'];
+    for (const name of names) await store.write(['Users', 'me', 'Movies', name], body);
+    await store.write(['Users', 'me', 'note.txt'], text('hello'));
+    await store.mkdir(['Users', 'me', 'Empty']);
+    const vm = new FakeVm();
+    const mount = vi.spyOn(vm, 'mount');
+    const sync = new DiskVmSync(access(store), vm, { roots: ['Users'], ignore: () => false, onFailed: vi.fn() });
+    await sync.attach();
+
+    const batches = mount.mock.calls.map(([tree]) => treeBytes(tree));
+    expect(batches.length).toBeGreaterThan(2);
+    for (const bytes of batches) expect(bytes).toBeLessThan(MOUNT_BATCH_BYTES + body.byteLength);
+    for (const name of names) expect((await vm.read(`/Users/me/Movies/${name}`)).byteLength).toBe(body.byteLength);
+    expect(decode(await vm.read('/Users/me/note.txt'))).toBe('hello');
+    expect(vm.dirs.has('/Users/me/Empty')).toBe(true);
+    expect(await sync.pull()).toBe(false);
+  });
+
+  it('桌面推进来的目录同样分批挂载，内容完整', async () => {
+    const { store, vm, sync } = await setup();
+    const body = new Uint8Array(MOUNT_BATCH_BYTES / 2 + 1);
+    for (const name of ['a.bin', 'b.bin', 'c.bin'])
+      await store.write(['Users', 'me', 'Desktop', 'Shots', 'raw', name], body);
+    await store.mkdir(['Users', 'me', 'Desktop', 'Shots', 'empty']);
+    const mount = vi.spyOn(vm, 'mount');
+    await sync.push([['Users', 'me', 'Desktop', 'Shots']]);
+    expect(mount.mock.calls.length).toBeGreaterThan(1);
+    expect((await vm.read('/Users/me/Desktop/Shots/raw/c.bin')).byteLength).toBe(body.byteLength);
+    expect(vm.dirs.has('/Users/me/Desktop/Shots/empty')).toBe(true);
     expect(await sync.pull()).toBe(false);
   });
 

@@ -112,10 +112,10 @@ export class CalculatorApp {
     const text = formatCalc(this.state().cur);
     return text === 'Error' ? this.i18n.t('apps.calculator.error') : text;
   });
-  /** 刚按下的运算符保持高亮，直到输入下一个数。 */
+  /** 刚按下的运算符保持高亮，直到给出下一个数（输入数字或按 %）。 */
   protected readonly armed = computed(() => {
-    const { op, fresh } = this.state();
-    return op && fresh ? op : null;
+    const { op, operand } = this.state();
+    return op && !operand ? op : null;
   });
   protected readonly clearLabel = computed(() => (this.state().cur !== '0' || this.state().op ? 'C' : 'AC'));
 

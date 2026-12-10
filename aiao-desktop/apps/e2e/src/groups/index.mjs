@@ -129,7 +129,7 @@ export const GROUPS = [
   { ...integratedApp, weight: 25 },
   { ...transparentWindow, weight: 12 },
   { ...game, weight: 60, exclusive: true },
-  { ...githubApp, weight: 80, exclusive: true },
+  { ...githubApp, engines: ['chromium'], weight: 80, exclusive: true },
   { ...apps, weight: 15 },
   { ...dock, weight: 25 },
   { ...persistence, weight: 30 },

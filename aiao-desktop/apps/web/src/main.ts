@@ -1,4 +1,4 @@
-import { CSP_NONCE, signal } from '@angular/core';
+import { ApplicationRef, CSP_NONCE, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { isNativeDesktop } from './app/data/desktop-runtime';
 import { DESKTOP_MOUNTED, DESKTOP_REVEALED } from './app/desktop-startup';
@@ -13,9 +13,11 @@ const failed = signal(false);
 const revealed = signal(false);
 const login = Promise.withResolvers<void>();
 const mounted = Promise.withResolvers<void>();
+/** 登录壳；跳过开机（`?boot=0`、`#noboot`）或登录壳自己没起来时为 `undefined`。 */
+let startup: ApplicationRef | undefined;
 
 try {
-  const startup =
+  startup =
     document.getElementById('boot-splash') ?
       await bootstrapApplication(StartupShell, {
         providers: [
@@ -42,6 +44,7 @@ try {
   desktop.startDesktopPrefetch(native);
 } catch (error) {
   failed.set(true);
-  if (native) window.dispatchEvent(new Event('aiao-native-startup-failed'));
+  /* 登录壳在时由它显示错误与重试；安装版、或者没有登录壳可显示错误时，交给 index.html 里的启动问题界面，不留黑屏。 */
+  if (native || !startup) window.dispatchEvent(new Event('aiao-startup-failed'));
   console.error(error);
 }

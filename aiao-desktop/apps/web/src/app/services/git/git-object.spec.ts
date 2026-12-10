@@ -1,6 +1,6 @@
 import { deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { GitObjectFilesystem, parseGitTree, readLooseObject } from './git-object.js';
+import { GitObjectFilesystem, gitTreeFromListing, parseGitTree, readLooseObject } from './git-object.js';
 
 const encoder = new TextEncoder();
 
@@ -99,5 +99,22 @@ describe('parseGitTree', () => {
   it('空树与截断条目按预期处理', () => {
     expect(parseGitTree(new Uint8Array())).toEqual([]);
     expect(() => parseGitTree(encoder.encode('100644 main.ts'))).toThrow(/malformed|truncated/);
+  });
+});
+
+describe('gitTreeFromListing', () => {
+  it('把 lg2 cat-file -p 的树清单转回二进制条目，与 loose 树走同一个解析', () => {
+    const listing = encoder.encode(
+      `040000 tree ${'cd'.repeat(20)}\tnested dir\n100644 blob ${'ef'.repeat(20)}\tmain\tfile.ts\n`
+    );
+    expect(parseGitTree(gitTreeFromListing(listing))).toEqual([
+      { mode: '40000', kind: 'tree', oid: 'cd'.repeat(20), name: 'nested dir' },
+      { mode: '100644', kind: 'blob', oid: 'ef'.repeat(20), name: 'main\tfile.ts' }
+    ]);
+  });
+
+  it('空树为空；看不懂的行报错而不是丢条目', () => {
+    expect(gitTreeFromListing(new Uint8Array())).toEqual(new Uint8Array());
+    expect(() => gitTreeFromListing(encoder.encode('not a tree listing\n'))).toThrow(/malformed/);
   });
 });

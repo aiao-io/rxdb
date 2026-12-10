@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { startDevGateway } from './gateway.mjs';
 import { services } from './services.mjs';
 
-const modelEnv = { ANTHROPIC_API_KEY: 'fixture', AIAO_GATEWAY_PAIRING_CODE: 'fixture-code' };
+const modelEnv = { ANTHROPIC_API_KEY: 'fixture', AIAO_GATEWAY_PAIRING_CODE: 'fixture-dev-code' };
 
 async function sandbox(t) {
   const directory = await mkdtemp(join(os.tmpdir(), 'adesk-dev-gateway-'));

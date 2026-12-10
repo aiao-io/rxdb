@@ -223,5 +223,27 @@ export function pickStep(current: EventDate, key: 'ArrowLeft' | 'ArrowRight' | '
   return [base.getFullYear(), base.getMonth(), base.getDate()];
 }
 
+/** 日期格的键 `年-月-日`（月从 0 起），与 `pickStep(...).join('-')` 同形。 */
+export const dateKey = (cell: { readonly y: number; readonly m: number; readonly d: number }): string =>
+  `${cell.y}-${cell.m}-${cell.d}`;
+
+/**
+ * 月历（月视图网格、侧栏迷你月历）的 roving tabindex 停靠格：整张月历只有这一格可 Tab 到，方向键移动它。
+ * 依次取：选中的格子、窗口显示的那一天、当月第一天；补位格（相邻月份、月初前的空位）不停靠。
+ */
+export function rovingDateKey(cells: readonly (MonthCell | MiniCell)[], picked: string | null, day: number): string {
+  const days = cells.filter(cell => !cell.out && cell.d > 0);
+  const active = days.find(cell => dateKey(cell) === picked) ?? days.find(cell => cell.d === day) ?? days[0];
+  return active ? dateKey(active) : '';
+}
+
+/** 截到整分的时刻：日历里「现在」相关的显示按分钟变化，时钟每秒跳动不触发重算。 */
+export const minuteOf = (date: Date): Date =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes());
+
+/** 日、周视图里「现在」红线的纵向位置（像素）。 */
+export const nowLineTop = (now: Date): number =>
+  ((now.getHours() * 60 + now.getMinutes()) / 60 - FIRST_HOUR) * HOUR_ROW;
+
 /** 时间轴上拖动事件条的纵向位移换算成 15 分钟一档的分钟数（向上拖动是负数）。 */
 export const timeDragMinutes = (dy: number): number => Math.round(((dy / HOUR_ROW) * 60) / 15) * 15;

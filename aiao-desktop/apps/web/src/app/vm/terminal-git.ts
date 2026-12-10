@@ -1,6 +1,6 @@
 import { HOME, fromVmPath, isRequiredDiskPath, isWithin } from '../disk/disk-path';
 import { assertGitFileLimits } from '../services/git/git-archive';
-import type { GitFile } from '../services/git/git-protocol';
+import { GIT_WORKBENCH_LIMITS, GitWorkbenchError, type GitFile } from '../services/git/git-protocol';
 import {
   GIT_TERMINAL_VERSION,
   GitWorkbenchRuntime,
@@ -27,20 +27,53 @@ const childPath = (directory: string, name: string): string =>
 
 const relativeVmPath = (root: string, path: string): string => path.slice(root === '/' ? 1 : root.length + 1);
 
-async function collectVmTree(fs: VmFs, root: string): Promise<GitTerminalTree> {
+/**
+ * 边收集边执行 {@link GIT_WORKBENCH_LIMITS}：读内容之前先按 stat 的大小记账，超限立刻抛错，
+ * 不把整棵树（几万个文件、几百 MB）读进内存后才报错。
+ */
+function gitFileBudget(): (path: string, size: number) => void {
+  let count = 0;
+  let total = 0;
+  return (path, size) => {
+    if (++count > GIT_WORKBENCH_LIMITS.files)
+      throw new GitWorkbenchError('resource_limit', 'Project file count exceeds limit');
+    if (size > GIT_WORKBENCH_LIMITS.fileBytes)
+      throw new GitWorkbenchError('resource_limit', `File exceeds limit: ${path}`);
+    total += size;
+    if (total > GIT_WORKBENCH_LIMITS.totalBytes)
+      throw new GitWorkbenchError('resource_limit', 'Project byte count exceeds limit');
+  };
+}
+
+/** 先按 stat 记账再读内容：超限的文件一个字节也不读（列出之后才消失的文件由 read 报错）。 */
+async function readWithinBudget(
+  fs: VmFs,
+  absolute: string,
+  path: string,
+  admit: (path: string, size: number) => void
+): Promise<GitFile> {
+  const stat = await fs.stat(absolute);
+  if (stat) admit(path, stat.size);
+  return { path, bytes: new Uint8Array(await fs.read(absolute)) };
+}
+
+/** 收集 Git 工作区（含 .git）；`ignore` 与磁盘同步同一口径（`node_modules`），任何深度都跳过。 */
+async function collectVmTree(fs: VmFs, root: string, ignore: (name: string) => boolean): Promise<GitTerminalTree> {
   const files: GitFile[] = [];
   const directories: string[] = [];
+  const admit = gitFileBudget();
   const pending = [{ absolute: root, relative: '' }];
   while (pending.length) {
     const current = pending.pop() as { absolute: string; relative: string };
     for (const entry of await fs.list(current.absolute)) {
+      if (ignore(entry.name)) continue;
       const relative = current.relative ? `${current.relative}/${entry.name}` : entry.name;
       const absolute = childPath(current.absolute, entry.name);
       if (entry.kind === 'directory') {
         directories.push(relative);
         pending.push({ absolute, relative });
       } else if (entry.kind === 'file') {
-        files.push({ path: relative, bytes: new Uint8Array(await fs.read(absolute)) });
+        files.push(await readWithinBudget(fs, absolute, relative, admit));
       }
     }
   }
@@ -60,7 +93,9 @@ export class TerminalGit {
     name: string,
     private readonly fs: VmFs,
     private readonly sync: () => Promise<boolean>,
-    private readonly shared: (request: TerminalCommandRequest, root?: string) => Promise<TerminalCommandResponse>
+    private readonly shared: (request: TerminalCommandRequest, root?: string) => Promise<TerminalCommandResponse>,
+    /** 不进 Git 工作树的名字，与磁盘同步的 `ignore` 同一口径。 */
+    private readonly ignore: (name: string) => boolean
   ) {
     this.channel = new TerminalCommandChannel(name, request => this.execute(request));
   }
@@ -87,7 +122,7 @@ export class TerminalGit {
           return await this.shared(resolved, root);
       }
       const runtime = await this.getGitRuntime();
-      const tree = await collectVmTree(this.fs, root);
+      const tree = await collectVmTree(this.fs, root, this.ignore);
       const result = await runtime.runTerminal({
         worktree: root,
         cwd: relativeVmPath(root, cwd),

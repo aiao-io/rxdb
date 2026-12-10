@@ -1119,6 +1119,56 @@ it('回显拉取与读取按当前仓库发请求，在途只允许一个并拒�
   session.disconnect();
 });
 
+it('回显请求超时只让这次请求失败，不拆连接也不打断进行中的回合；迟到的应答不会错配给下一个请求', async () => {
+  vi.useFakeTimers();
+  const { session } = await pairedSession();
+  try {
+    const target = {
+      id: 'overlay',
+      address: 'https://test.invalid',
+      system: 'Linux',
+      name: 'Build',
+      capabilities: ['coding', 'overlay'] as const
+    };
+    await session.connectTarget({ entries: () => [target] }, target.id, 'code');
+    const ws = Socket.latest;
+    ws.frame({ kind: 'ready', overlaySync: true, repositoryInspection: true });
+    session.inspectRepository();
+    ws.frame({
+      kind: 'repository',
+      identity: { origin: 'https://github.com/example/notebook', branch: 'main', baseCommit: 'a'.repeat(40) }
+    });
+    session.submit('long task');
+    ws.frame({ kind: 'started', turnId: 'long', sessionId: 'session-long' });
+
+    const stalled = session.pullOverlay('cursor-1');
+    const timedOut = expect(stalled).rejects.toThrow('Overlay timeout');
+    await vi.advanceTimersByTimeAsync(29_999);
+    expect(session.ready()).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+    await timedOut;
+    expect(session.ready()).toBe(true);
+    expect(session.busy()).toBe(true);
+    expect(session.status()).toBe('running');
+    expect(ws.close).not.toHaveBeenCalled();
+
+    await expect(session.pullOverlay('cursor-1')).rejects.toThrow('Overlay unavailable');
+    ws.frame({ kind: 'overlay_changes', cursor: 'stale' });
+    await vi.advanceTimersByTimeAsync(0);
+    const next = session.pullOverlay('cursor-1');
+    ws.frame({ kind: 'overlay_changes', cursor: 'fresh' });
+    await expect(next).resolves.toEqual({ kind: 'overlay_changes', cursor: 'fresh' });
+
+    /* 迟到的应答一直没来时，断线（finally）拒绝并清掉占位，不留下未处理的拒绝。 */
+    const abandoned = expect(session.pullOverlay('cursor-2')).rejects.toThrow('Overlay timeout');
+    await vi.advanceTimersByTimeAsync(30_000);
+    await abandoned;
+  } finally {
+    session.disconnect();
+    vi.useRealTimers();
+  }
+});
+
 it('延续会话的提交带 resume；没有会话与提问时取消和答复不发消息', async () => {
   const { session, socket } = await pairedSession();
   const sent = socket.send.mock.calls.length;
@@ -1682,4 +1732,44 @@ it('项目模式在选择后才发送请求，切换后按项目加载历史并�
   session.submit('hello');
   expect(JSON.parse(ws.send.mock.lastCall?.[0] ?? 'null')).toEqual({ kind: 'prompt', text: 'hello', project: beta.id });
   session.disconnect();
+});
+
+it('网关不回 project_selected 时超时解锁界面并提示项目不可用，迟到的应答不再切换项目', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(tokenReply()));
+  vi.stubGlobal('WebSocket', Socket);
+  const session = new CodingSession();
+  try {
+    await session.connect('1234', 'code');
+    const ws = Socket.latest;
+    const alpha = { id: 'a'.repeat(64), name: 'alpha' };
+    ws.frame({ kind: 'ready', projectSelection: true });
+    ws.frame({ kind: 'projects', rows: [alpha] });
+    const requestOf = (): { requestId: string } => JSON.parse(ws.send.mock.lastCall?.[0] ?? 'null');
+
+    expect(session.selectProject(alpha.id)).toBe(true);
+    const stalled = requestOf();
+    expect(stalled).toMatchObject({ kind: 'project_select', id: alpha.id });
+    expect(session.canSwitchSession()).toBe(false);
+    await vi.advanceTimersByTimeAsync(49_999);
+    expect(session.projectSwitching()).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(session.projectSwitching()).toBe(false);
+    expect(session.projectStatus()).toBe('unavailable');
+    expect(session.canSwitchSession()).toBe(true);
+    expect(session.ready()).toBe(true);
+
+    ws.frame({ kind: 'project_selected', id: alpha.id, requestId: stalled.requestId });
+    expect(session.projectId()).toBeNull();
+
+    expect(session.selectProject(alpha.id)).toBe(true);
+    ws.frame({ kind: 'project_selected', id: alpha.id, requestId: requestOf().requestId });
+    expect(session.projectId()).toBe(alpha.id);
+    await vi.advanceTimersByTimeAsync(50_000);
+    expect(session.projectStatus()).toBeNull();
+    expect(session.canSubmitToProject()).toBe(true);
+  } finally {
+    session.disconnect();
+    vi.useRealTimers();
+  }
 });

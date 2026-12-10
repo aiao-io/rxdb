@@ -2,17 +2,30 @@ export type CalcOperator = 'add' | 'sub' | 'mul' | 'div';
 export type CalcKey =
   `n${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}` | CalcOperator | 'dot' | 'del' | 'ac' | 'neg' | 'pct' | 'eq';
 
-/** 计算器状态：`cur` 是屏幕上的字符串，`fresh` 表示下一次输入会替换它。 */
+/**
+ * 计算器状态：`cur` 是屏幕上的字符串，`fresh` 表示下一次输入会替换它；
+ * `operand` 表示 `cur` 已作为挂起运算的右操作数给出（输入过数字，或在算式中按了 %），再按运算符要先把挂起的运算算完。
+ * 二者不等价：算式中的 % 结果既是操作数，下一次输入又会替换它。
+ */
 export interface CalcState {
   readonly acc: number | null;
   readonly op: CalcOperator | null;
   readonly cur: string;
   readonly fresh: boolean;
+  readonly operand: boolean;
   readonly lastOp: CalcOperator | null;
   readonly lastArg: number | null;
 }
 
-export const CALC_RESET: CalcState = { acc: null, op: null, cur: '0', fresh: true, lastOp: null, lastArg: null };
+export const CALC_RESET: CalcState = {
+  acc: null,
+  op: null,
+  cur: '0',
+  fresh: true,
+  operand: false,
+  lastOp: null,
+  lastArg: null
+};
 
 const OPERATORS: readonly string[] = ['add', 'sub', 'mul', 'div'];
 
@@ -42,14 +55,14 @@ export function formatCalc(text: string): string {
 }
 
 const digit = (state: CalcState, d: string): CalcState => {
-  if (state.fresh) return { ...state, cur: d, fresh: false };
+  if (state.fresh) return { ...state, cur: d, fresh: false, operand: true };
   if (state.cur === '0') return { ...state, cur: d };
   return state.cur.replace(/[^\d.-]/g, '').length < 16 ? { ...state, cur: state.cur + d } : state;
 };
 
 const equals = (state: CalcState): CalcState => {
   const b = parseFloat(state.cur);
-  const done = { ...state, acc: null, op: null, fresh: true };
+  const done = { ...state, acc: null, op: null, fresh: true, operand: false };
   if (state.op !== null && state.acc !== null) {
     return { ...done, cur: toText(apply(state.acc, b, state.op)), lastOp: state.op, lastArg: b };
   }
@@ -60,15 +73,15 @@ const equals = (state: CalcState): CalcState => {
 /** 连按运算符时先把前一步算完，和真机一样。 */
 const operator = (state: CalcState, op: CalcOperator): CalcState => {
   const b = parseFloat(state.cur);
-  if (state.op !== null && state.acc !== null && !state.fresh) {
+  if (state.op !== null && state.acc !== null && state.operand) {
     const acc = apply(state.acc, b, state.op);
-    return { ...state, acc, cur: toText(acc), op, fresh: true, lastOp: null };
+    return { ...state, acc, cur: toText(acc), op, fresh: true, operand: false, lastOp: null };
   }
-  return { ...state, acc: b, op, fresh: true, lastOp: null };
+  return { ...state, acc: b, op, fresh: true, operand: false, lastOp: null };
 };
 
 const clearKey = (state: CalcState): CalcState =>
-  state.cur !== '0' && !state.fresh ? { ...state, cur: '0', fresh: true } : CALC_RESET;
+  state.cur !== '0' && !state.fresh ? { ...state, cur: '0', fresh: true, operand: false } : CALC_RESET;
 
 const backspace = (state: CalcState): CalcState => {
   if (state.fresh) return state;
@@ -82,15 +95,17 @@ const negate = (state: CalcState): CalcState => {
 };
 
 const decimalPoint = (state: CalcState): CalcState => {
-  if (state.fresh) return { ...state, cur: '0.', fresh: false };
+  if (state.fresh) return { ...state, cur: '0.', fresh: false, operand: true };
   return state.cur.includes('.') ? state : { ...state, cur: `${state.cur}.` };
 };
 
-/** 百分比：算式中按累计值的百分比（200+10% → 20），单独按下维持 ÷100。 */
+/** 百分比：算式中按累计值的百分比（200+10% → 20，仍留在挂起的运算里），单独按下维持 ÷100。 */
 const percent = (state: CalcState): CalcState => {
   const b = parseFloat(state.cur);
-  if (state.op !== null && state.acc !== null) return { ...state, cur: toText((state.acc * b) / 100), fresh: true };
-  return { ...state, cur: toText(b / 100), fresh: false };
+  if (state.op !== null && state.acc !== null) {
+    return { ...state, cur: toText((state.acc * b) / 100), fresh: true, operand: true };
+  }
+  return { ...state, cur: toText(b / 100), fresh: false, operand: true };
 };
 
 const ACTIONS: Readonly<Record<string, (state: CalcState) => CalcState>> = {

@@ -49,7 +49,8 @@ export function serveOverlayHostPort({ port, parentOrigin, connect }) {
     let offset = 0;
     do {
       const length = Math.min(OVERLAY_CHUNK_BYTES, size - offset);
-      const frame = await wire.request({ kind: 'overlay_read', path, version, offset, length });
+      /* 网关不受理长度为 0 的区间：空文件按首段 1 字节请求、收到 0 字节，与桌面 overlay-content.ts 同口径。 */
+      const frame = await wire.request({ kind: 'overlay_read', path, version, offset, length: Math.max(1, length) });
       if (frame?.kind === 'overlay_error' && frame.error === 'stale_version') throw staleVersion;
       if (
         frame.kind !== 'overlay_content' ||

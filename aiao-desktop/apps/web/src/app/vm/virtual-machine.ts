@@ -40,6 +40,24 @@ import { vivariFs } from './vm-fs';
 const SETTLE_DELAY = 300;
 /** 不打印任何东西的后台进程写的文件，靠定时扫描发现。 */
 const POLL_INTERVAL = 3_000;
+/**
+ * 关机时最多等进行中的终端命令这么久：远端操作（git push/pull）可能因网络悬挂而永不落定，
+ * 等满就照常写回最后的改动、拆机，后续开机不被它卡住。
+ */
+export const SHUTDOWN_COMMAND_TIMEOUT = 30_000;
+/** 与磁盘同步同一口径：任何深度的 `node_modules` 不进磁盘，也不进终端 git 的工作树。 */
+const ignoreInSync = (name: string): boolean => name === 'node_modules';
+
+/** 等 `task` 落定（成功或失败都算），最多等 `ms` 毫秒。 */
+const settleWithin = (task: Promise<unknown>, ms: number): Promise<void> =>
+  new Promise(resolve => {
+    const timer = setTimeout(resolve, ms);
+    const done = (): void => {
+      clearTimeout(timer);
+      resolve();
+    };
+    task.then(done, done);
+  });
 
 /** 终端里的用户与主目录：和 Finder 的 Macintosh HD 是同一块磁盘。 */
 export const SHELL_HOME = toVmPath(HOME);
@@ -226,7 +244,7 @@ export class VirtualMachine {
     try {
       const sync = new DiskVmSync({ run: task => this.fs.run(task) }, vivariFs(vivari), {
         roots: DISK_ROOTS,
-        ignore: name => name === 'node_modules',
+        ignore: ignoreInSync,
         onPulled: paths => this.fs.notifyChanges(paths, 'terminal'),
         veto: (path, change) =>
           this.catalog.violation(change === 'remove' ? { kind: 'remove', path } : { kind: 'write', path }),
@@ -253,7 +271,8 @@ export class VirtualMachine {
           const result = await workspace.runTerminal(request);
           await sync.push([]);
           return { exitCode: result.code, stdout: result.stdout.trimEnd(), stderr: result.stderr.trimEnd() };
-        }
+        },
+        ignoreInSync
       );
       const defaults = new TerminalCommandChannel(this.shellEnv.AIAO_DEFAULTS_CHANNEL, ({ args }) =>
         writeFinderDefaults(args, shown => this.finderPreferences.setShowHiddenFiles(shown))
@@ -284,7 +303,10 @@ export class VirtualMachine {
     if (!machine) return;
     clearInterval(machine.ticker);
     machine.subscription.unsubscribe();
-    await Promise.all([machine.git.close(), machine.defaults.close(), machine.code.close()]);
+    await settleWithin(
+      Promise.all([machine.git.close(), machine.defaults.close(), machine.code.close()]),
+      SHUTDOWN_COMMAND_TIMEOUT
+    );
     await machine.sync
       .pull()
       .catch((error: unknown) => this.toast.show(`Terminal sync failed: ${describeDiskError(error)}`));

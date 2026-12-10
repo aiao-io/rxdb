@@ -1,6 +1,6 @@
 <div class="file-checkout" [attr.aria-label]="i18n.t('apps.coding.fileCheckoutVersion')" role="group">
   <details>
-    <summary>{{ i18n.t(versionKey()) }}</summary>
+    <summary tabindex="0">{{ i18n.t(versionKey()) }}</summary>
     <dl>
       <dt>{{ i18n.t('apps.coding.remotePreviewBase') }}</dt>
       <dd>
@@ -22,7 +22,7 @@
     <p>{{ i18n.t('apps.coding.fileCheckoutScope') }}</p>
   </details>
   @if (versionKey() === 'apps.coding.commitDiffers') {
-    <button (click)="checkoutRequested.emit()" type="button">
+    <button (click)="checkoutRequested.emit()" tabindex="0" type="button">
       {{ i18n.t('apps.coding.openGithubCheckout') }}
     </button>
   }

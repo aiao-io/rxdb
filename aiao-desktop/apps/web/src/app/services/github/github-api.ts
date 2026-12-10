@@ -180,13 +180,59 @@ function parseRepoSummary(json: JsonRecord): GitHubRepoSummary {
   };
 }
 
+/** ETag 响应缓存的上限：条目数与响应正文的字符总量，超出时先淘汰最久没用到的条目。 */
+export const GITHUB_RESPONSE_CACHE_LIMITS = Object.freeze({ entries: 256, chars: 16 * 1024 * 1024 });
+
+interface CachedResponse {
+  readonly etag: string;
+  readonly json: unknown;
+  /** 响应正文的字符数，计入 {@link GITHUB_RESPONSE_CACHE_LIMITS.chars}。 */
+  readonly size: number;
+}
+
+/** 按最近使用排序的 ETag 缓存（Map 的插入序即使用序）：长会话里浏览再多仓库也不超过上限。 */
+function createResponseCache() {
+  const entries = new Map<string, CachedResponse>();
+  let chars = 0;
+  const remove = (key: string): void => {
+    const entry = entries.get(key);
+    if (!entry) return;
+    entries.delete(key);
+    chars -= entry.size;
+  };
+  return {
+    get(key: string): CachedResponse | undefined {
+      const entry = entries.get(key);
+      if (entry) {
+        entries.delete(key);
+        entries.set(key, entry);
+      }
+      return entry;
+    },
+    set(key: string, entry: CachedResponse): void {
+      remove(key);
+      if (entry.size > GITHUB_RESPONSE_CACHE_LIMITS.chars) return;
+      entries.set(key, entry);
+      chars += entry.size;
+      for (const oldest of entries.keys()) {
+        if (entries.size <= GITHUB_RESPONSE_CACHE_LIMITS.entries && chars <= GITHUB_RESPONSE_CACHE_LIMITS.chars) break;
+        remove(oldest);
+      }
+    },
+    clear(): void {
+      entries.clear();
+      chars = 0;
+    }
+  };
+}
+
 /** 创建针对 api.github.com 的 REST 客户端；token 由调用方按需提供，公开仓库可以匿名访问。 */
 export function createGitHubApi(options: GitHubApiOptions): GitHubApi {
   const getToken = options.getToken;
   const apiBase = (options.apiBase ?? 'https://api.github.com').replace(/\/+$/, '');
   const fetchFn = options.fetchFn ?? fetch;
   const userAgent = options.userAgent ?? 'aiao-vscode';
-  const cache = new Map<string, { etag: string; json: unknown }>();
+  const cache = createResponseCache();
   let quotaState: GitHubQuota = { remaining: null, limit: null, resetAt: null };
 
   function trackQuota(response: Response): void {
@@ -273,9 +319,11 @@ export function createGitHubApi(options: GitHubApiOptions): GitHubApi {
     return { response, cacheKey };
   }
 
-  async function readJson(response: Response): Promise<unknown> {
+  /** 读出 JSON 正文；`size` 是正文的字符数，供 ETag 缓存记账。 */
+  async function readJson(response: Response): Promise<{ json: unknown; size: number }> {
     try {
-      return await response.json();
+      const text = await response.text();
+      return { json: JSON.parse(text) as unknown, size: text.length };
     } catch (cause) {
       throw new GitHubApiError('invalid_response', 'GitHub API 返回了无法解析的内容', response.status, { cause });
     }
@@ -298,10 +346,10 @@ export function createGitHubApi(options: GitHubApiOptions): GitHubApi {
       if (hit) return hit.json;
       throw new GitHubApiError('invalid_response', 'GitHub API 返回了没有对应缓存的 304');
     }
-    const json = await readJson(response);
+    const { json, size } = await readJson(response);
     if (cacheable) {
       const etag = response.headers.get('etag');
-      if (etag && cacheKey) cache.set(cacheKey, { etag, json });
+      if (etag && cacheKey) cache.set(cacheKey, { etag, json, size });
     }
     return json;
   }
@@ -323,7 +371,7 @@ export function createGitHubApi(options: GitHubApiOptions): GitHubApi {
     while (next) {
       const { response } = await requestRaw(next);
       if (response.status === 204) break;
-      const value = await readJson(response);
+      const { json: value } = await readJson(response);
       if (!Array.isArray(value)) throw new GitHubApiError('invalid_response', 'GitHub API 分页响应不是数组');
       for (const item of value) result.push(parse(item));
       next = nextPage(response.headers.get('link'));

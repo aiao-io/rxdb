@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   Renderer2,
   afterNextRender,
   afterRenderEffect,
@@ -38,7 +39,6 @@ import { SystemState } from '../../services/system-state';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
 import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
-import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import type { ContextMenuRequest } from '../../shared/touch-context-menu';
@@ -51,7 +51,7 @@ import { SafariOverview } from './safari-overview';
 import { SafariHit, SafariPage, SafariProgress, SafariTile } from './safari-page';
 import { suggestAddresses } from './safari-suggest';
 import { SafariTabDrag, TabReorder } from './safari-tab-drag';
-import { SafariTab, blankTab, moveTab, setTabPinned } from './safari-tabs';
+import { SafariTab, blankTab, indexAfterClose, moveTab, setTabPinned, tabKeyTarget } from './safari-tabs';
 import {
   LOCAL_SITES,
   decodeHtmlFile,
@@ -149,6 +149,7 @@ export class SafariApp {
   private readonly browsers = inject(SafariBrowsers);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly renderer = inject(Renderer2);
+  private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly urlField = viewChild.required<ElementRef<HTMLInputElement>>('urlField');
   private readonly pageBox = viewChild.required<ElementRef<HTMLElement>>('pageBox');
@@ -278,6 +279,12 @@ export class SafariApp {
     this.render();
   }
 
+  /** 侧栏与收藏栏的自绘按钮：Enter 与空格都打开地址，空格不滚动页面。 */
+  protected goByKey(event: Event, url: string): void {
+    event.preventDefault();
+    this.go(url);
+  }
+
   protected back(): void {
     this.step(-1);
   }
@@ -314,7 +321,10 @@ export class SafariApp {
     this.render();
   }
 
-  /** 关掉最后一个标签就关窗口；固定标签没有关闭钮，也关不掉。 */
+  /**
+   * 关掉最后一个标签就关窗口；固定标签没有关闭钮，也关不掉。
+   * 关的是后台标签时激活标签不变，页面也不重新载入；关的是激活标签才换到相邻标签并载入它。
+   */
   protected closeTab(index = this.current()): void {
     const tabs = this.tabs();
     const tab = tabs[index];
@@ -323,10 +333,33 @@ export class SafariApp {
       this.wm.close(this.win.id);
       return;
     }
+    const active = tabs[this.current()];
     this.closedTabs.update(list => [...list.slice(1 - CLOSED_LIMIT), { tab, at: index }]);
     this.tabs.set(tabs.filter((_, i) => i !== index));
-    this.current.update(i => clamp(i, 0, this.tabs().length - 1));
-    this.render();
+    this.current.set(indexAfterClose(this.current(), index, this.tabs().length));
+    if (this.tab() !== active) this.render();
+  }
+
+  /**
+   * 标签条键盘（WAI-ARIA tabs，手动激活）：←/→/Home/End 只移动焦点，Enter/空格才切过去（切标签要重新载入页面，
+   * 方向键扫过时不逐个载入）；Delete/Backspace 关掉聚焦的标签，焦点随后交给激活标签。
+   */
+  protected tabKey(event: KeyboardEvent, index: number): void {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.selectTab(index);
+      return;
+    }
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      event.preventDefault();
+      this.closeTab(index);
+      this.focusActiveTab();
+      return;
+    }
+    const target = tabKeyTarget(event.key, index, this.tabs().length);
+    if (target === null) return;
+    event.preventDefault();
+    this.tabElement(target)?.focus();
   }
 
   /** ⇧⌘T：重开最近关掉的标签，回到它原来的位置。 */
@@ -734,6 +767,17 @@ export class SafariApp {
   private tryFrame(url: string): void {
     this.setPage(this.frame(url));
     this.bar.set({ id: ++this.barSeq, on: false, width: '' });
+  }
+
+  private tabElement(index: number): HTMLElement | null {
+    return this.host.querySelector<HTMLElement>(`.sf-tab[data-i="${index}"]`);
+  }
+
+  /** 渲染后把焦点交给激活标签；只剩一个标签时标签条收起，焦点回到窗口本身。 */
+  private focusActiveTab(): void {
+    afterNextRender(() => (this.tabElement(this.current()) ?? this.host.closest<HTMLElement>('.win'))?.focus(), {
+      injector: this.injector
+    });
   }
 
   private render(): void {

@@ -14,6 +14,7 @@ import {
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 
 import { CalendarEvent, CalendarEventDraft, CalendarStore, clockLabel, eventTime } from '../../services/calendar-store';
+import { Clock } from '../../services/clock';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
 import { isKeyboardClick } from '../../services/focus-order';
@@ -35,15 +36,22 @@ import {
   HOUR_ROW,
   MiniCell,
   MonthCell,
+  dateKey,
   hourLabel,
   layoutDay,
   miniMonth,
+  minuteOf,
   monthCells,
+  nowLineTop,
   pickStep,
+  rovingDateKey,
   timeDragMinutes,
   viewTitle,
   weekOf
 } from './calendar-model';
+
+type ArrowKey = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown';
+const ARROWS: readonly string[] = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 
 /** 月视图与全天横条里的事件条。 */
 interface ChipView {
@@ -56,6 +64,8 @@ interface ChipView {
 
 interface CellView extends MonthCell {
   readonly key: string;
+  /** 读屏念的日期全称。 */
+  readonly label: string;
   readonly today: boolean;
   readonly chips: readonly ChipView[];
   readonly more: number;
@@ -140,6 +150,14 @@ export class CalendarApp {
     : [new Date(this.year(), this.month(), this.day() || 1)]
   );
   private readonly start = new Date();
+  private readonly clock = inject(Clock);
+  /**
+   * 跟着桌面时钟走、截到整分的当前时刻：「现在」红线、今天高亮与即将到来的列表在窗口一直开着时也随时间更新
+   * （跨过午夜今天高亮跟着翻），每分钟只重算一次。
+   */
+  private readonly now = computed(() => minuteOf(this.clock.now()), {
+    equal: (a, b) => a.getTime() === b.getTime()
+  });
   private drag: PointerDrag | null = null;
   private dragAbort: AbortController | null = null;
   private timeDrag: PointerTimeDrag | null = null;
@@ -152,6 +170,7 @@ export class CalendarApp {
   protected readonly views = VIEWS;
   protected readonly compactSidebar = signal(false);
   protected readonly letters = LETTERS;
+  protected readonly dateKey = dateKey;
   protected readonly days3 = DAYS3;
   protected readonly hours = computed(() =>
     HOURS.map(hour => ({ hour, label: hourLabel(hour, this.i18n.formatDate) }))
@@ -173,9 +192,11 @@ export class CalendarApp {
   protected readonly heading = computed(() =>
     viewTitle(this.view(), this.year(), this.month(), this.day(), this.i18n.formatDate)
   );
-  protected readonly mini = computed(() => miniMonth(this.year(), this.month(), new Date(), this.i18n.formatDate));
+  protected readonly mini = computed(() => miniMonth(this.year(), this.month(), this.now(), this.i18n.formatDate));
+  /** 迷你月历的 roving tabindex 停靠格（见 {@link rovingDateKey}）。 */
+  protected readonly miniActive = computed(() => rovingDateKey(this.mini().cells, null, this.day()));
   protected readonly upcoming = computed(() =>
-    this.store.upcoming(new Date(), 4).map(event => ({
+    this.store.upcoming(this.now(), 4).map(event => ({
       id: event.id,
       title: event.t,
       color: this.store.colorOf(event),
@@ -183,22 +204,28 @@ export class CalendarApp {
     }))
   );
   protected readonly cells = computed<readonly CellView[]>(() => {
-    const now = new Date();
+    const now = this.now();
     return monthCells(this.year(), this.month()).map(cell => {
       const events = this.store.on(cell.y, cell.m, cell.d);
       const today = !cell.out && cell.d === now.getDate() && cell.m === now.getMonth() && cell.y === now.getFullYear();
       return {
         ...cell,
-        key: `${cell.y}-${cell.m}-${cell.d}`,
+        key: dateKey(cell),
+        label: this.i18n.formatDate(new Date(cell.y, cell.m, cell.d), { dateStyle: 'full' }),
         today,
         chips: events.slice(0, 3).map(event => this.chip(event)),
         more: events.length - 3
       };
     });
   });
+  /**
+   * 月视图网格的 roving tabindex 停靠格：整张网格只有这一格（连同格子里的事件条与「N more」）可 Tab 到，
+   * 方向键移动它（{@link monthKey}），焦点跟着走。
+   */
+  protected readonly activeCell = computed(() => rovingDateKey(this.cells(), this.picked(), this.day()));
   protected readonly months = computed(() => {
     const y = this.year();
-    const now = new Date();
+    const now = this.now();
     return MONS.map((name, index) => {
       const dim = new Date(y, index + 1, 0).getDate();
       return {
@@ -217,8 +244,7 @@ export class CalendarApp {
     });
   });
   protected readonly columns = computed<readonly ColumnView[]>(() => {
-    const now = new Date();
-    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    const now = this.now();
     return this.days().map(date => {
       const today = date.toDateString() === now.toDateString();
       const events = this.store.on(date.getFullYear(), date.getMonth(), date.getDate());
@@ -231,7 +257,7 @@ export class CalendarApp {
         short: `${DAYS3[date.getDay()]} ${date.getDate()}`,
         long: `${DAYS[date.getDay()]} ${date.getDate()}`,
         placed: layoutDay(events).map(({ event, x, w }) => this.placed(event, x, w)),
-        nowTop: today ? (nowMinutes / 60 - FIRST_HOUR) * HOUR_ROW : null
+        nowTop: today ? nowLineTop(now) : null
       };
     });
   });
@@ -440,7 +466,8 @@ export class CalendarApp {
    * 保持单击即开编辑器：calendar-drafts e2e 依赖一次点击后编辑器可见，双击与回车也走同一入口。
    * 阻止冒泡，避免格子的 click 又把事件选中清掉。
    */
-  protected chipClick(event: MouseEvent, cell: CellView, id: string): void {
+  protected chipClick(event: Event, cell: CellView, id: string): void {
+    event.preventDefault();
     event.stopPropagation();
     this.pick(cell);
     this.pickedEvent.set(id);
@@ -545,23 +572,46 @@ export class CalendarApp {
     addEventListener('pointerup', (up: PointerEvent) => this.timeDragEnd(up), { signal });
   }
 
+  /**
+   * 迷你月历里的方向键：按天、按周移动选中的日期，焦点跟着 roving 停靠格走。
+   * 不冒泡到窗口级的方向键处理（日、周视图里那里的左右键是翻页）。
+   */
+  protected miniKey(event: KeyboardEvent, cell: MiniCell): void {
+    if (!ARROWS.includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.stepTo(pickStep([cell.y, cell.m, cell.d], event.key as ArrowKey));
+    this.followFocus(event, '[data-mini]', 'i[tabindex="0"]');
+  }
+
   /** 原版每次重绘都会把时间轴滚回起始小时；这里等新的 DOM 渲染出来再对齐。 */
   private render(): void {
     afterNextRender(() => this.scrollToHour(), { injector: this.injector });
   }
 
-  /** 月视图里方向键移动选中的格子，选中格翻出当月就跟着翻月。 */
+  /** 月视图里方向键移动选中的格子，选中格翻出当月就跟着翻月；焦点在网格里时跟着停靠格走。 */
   private monthKey(event: KeyboardEvent): void {
-    const key = event.key;
-    if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'ArrowUp' && key !== 'ArrowDown') return;
+    if (!ARROWS.includes(event.key)) return;
     event.preventDefault();
-    const step = pickStep(this.pickedDate(), key);
-    this.year.set(step[0]);
-    this.month.set(step[1]);
-    this.day.set(step[2]);
-    this.picked.set(step.join('-'));
+    this.stepTo(pickStep(this.pickedDate(), event.key as ArrowKey));
+    this.followFocus(event, '[data-grid]', '.cal-cell[tabindex="0"]');
+  }
+
+  private stepTo(date: EventDate): void {
+    this.year.set(date[0]);
+    this.month.set(date[1]);
+    this.day.set(date[2]);
+    this.picked.set(date.join('-'));
     this.pickedEvent.set(null);
     this.render();
+  }
+
+  /** roving tabindex 的焦点跟随：按键发生在这块月历里，渲染出新的停靠格后把焦点交给它。 */
+  private followFocus(event: KeyboardEvent, area: string, stop: string): void {
+    if (!(event.target as Element).closest(area)) return;
+    afterNextRender(() => this.frame.nativeElement.querySelector<HTMLElement>(`${area} ${stop}`)?.focus(), {
+      injector: this.injector
+    });
   }
 
   /** 当前选中的日期：格子点过用格子，否则用窗口显示的那一天。 */

@@ -1,5 +1,16 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  untracked,
+  viewChild
+} from '@angular/core';
 
 import { useSettingsCatalog } from '../../i18n/settings-catalog';
 import { DesktopMenus } from '../../services/desktop-menus';
@@ -25,7 +36,7 @@ import { RemoteTargetPane } from './panes/remote-target-pane';
 import { SoundPane } from './panes/sound-pane';
 import { WallpaperPane } from './panes/wallpaper-pane';
 import { WifiPane } from './panes/wifi-pane';
-import { filterSettingsGroups, findSection, SETTINGS_GROUPS } from './settings-data';
+import { controlKey, filterSettingsGroups, findControl, findSection, SETTINGS_GROUPS } from './settings-data';
 
 /** 系统设置：侧栏选分区，右侧按分区换面板。 */
 @Component({
@@ -60,6 +71,8 @@ export class SettingsApp {
     () => this.win.restoreOptions()?.section || this.win.options.section || 'appearance'
   );
   private readonly generation = signal(0);
+  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
+  private readonly injector = inject(Injector);
 
   protected readonly query = signal('');
   /* 分区名与搜索按当前语言解析：语言切换时 computed 自动重算侧栏与筛选结果。 */
@@ -84,7 +97,7 @@ export class SettingsApp {
       const next = this.system.theme();
       if (next === theme) return;
       theme = next;
-      if (untracked(this.section).id === 'appearance') this.refresh();
+      if (untracked(this.section).id === 'appearance') untracked(() => this.refresh());
     });
   }
 
@@ -93,7 +106,18 @@ export class SettingsApp {
     this.refresh();
   }
 
+  /** 侧栏行是自绘按钮：Enter 与空格都切换分区，空格不滚动侧栏。 */
+  protected selectByKey(event: Event, id: string): void {
+    event.preventDefault();
+    this.select(id);
+  }
+
+  /** 面板整块重建；焦点原在面板里的某个控件上时，重建后交给新面板里的同一个控件，键盘操作不会掉回页面开头。 */
   protected refresh(): void {
+    const body = this.body().nativeElement;
+    const active = body.ownerDocument.activeElement;
+    const key = active && body.contains(active) ? controlKey(active) : null;
     this.generation.update(count => count + 1);
+    if (key) afterNextRender(() => findControl<HTMLElement>(body, key)?.focus(), { injector: this.injector });
   }
 }

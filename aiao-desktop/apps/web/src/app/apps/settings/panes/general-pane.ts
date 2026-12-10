@@ -29,6 +29,7 @@ interface GeneralRow {
           [attr.tabindex]="row.run ? 0 : null"
           (click)="row.run?.()"
           (keydown.enter)="row.run?.()"
+          (keydown.space)="$event.preventDefault(); row.run?.()"
         >
           <span
             class="bg"
@@ -58,7 +59,7 @@ interface GeneralRow {
           <div class="hint">{{ i18n.t(edition) }}</div>
         </div>
         <div class="rt">
-          <button class="btn pri" (click)="about()">{{ i18n.t('general.moreInfo') }}</button>
+          <button class="btn pri" (click)="about()" tabindex="0" type="button">{{ i18n.t('general.moreInfo') }}</button>
         </div>
       </div>
     </div>

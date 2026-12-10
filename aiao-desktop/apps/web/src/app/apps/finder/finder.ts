@@ -83,7 +83,13 @@ import { TrafficLights } from '../../shared/traffic-lights';
 import { USER_PROFILE } from '../../shared/user-profile';
 import { MailComposer } from '../mail/mail-composer';
 import { FileOperationDialog } from './file-operation-dialog';
-import { FinderClipboard } from './finder-clipboard';
+import {
+  FinderClipboard,
+  FinderClipboardEntry,
+  FinderClipboardSnapshot,
+  PasteOutcome,
+  pasteEach
+} from './finder-clipboard';
 import { setFinderDrag } from './finder-drag-registry';
 import {
   ItemRect,
@@ -615,21 +621,9 @@ export class FinderApp implements FinderCommands {
       this.toast.show('apps.finder.pasteOnlyLocal');
       return;
     }
-    void snapshot.entries
-      .reduce(
-        (task, entry) =>
-          task.then(() =>
-            snapshot.mode === 'copy' ? this.fs.copyTo(entry.path, dir) : this.fs.moveTo(entry.path, dir)
-          ),
-        Promise.resolve<DiskPath | undefined>(undefined)
-      )
-      .then(
-        path => {
-          if (snapshot.mode === 'cut') this.clipboard.clear();
-          if (path) this.selectPath(path);
-        },
-        (error: unknown) => this.toast.show(describeDiskError(error))
-      );
+    const transfer = (entry: FinderClipboardEntry) =>
+      snapshot.mode === 'copy' ? this.fs.copyTo(entry.path, dir) : this.fs.moveTo(entry.path, dir);
+    void pasteEach(snapshot.entries, transfer).then(outcome => this.finishPaste(snapshot, outcome));
   }
 
   selectAll(): void {
@@ -1408,6 +1402,25 @@ export class FinderApp implements FinderCommands {
       },
       (error: unknown) => this.toast.show(describeDiskError(error))
     );
+  }
+
+  /**
+   * 粘贴做完：剪切模式只把失败的条目留在剪贴板（粘贴期间剪贴板换过就不动），选中最后一个落点；
+   * 有失败时提示原因，多条目粘贴还说明有几条没成功。
+   */
+  private finishPaste(snapshot: FinderClipboardSnapshot, { pasted, failed }: PasteOutcome): void {
+    if (snapshot.mode === 'cut' && this.clipboard.snapshot() === snapshot)
+      this.clipboard.set(
+        'cut',
+        failed.map(item => item.entry)
+      );
+    const last = pasted.at(-1);
+    if (last) this.selectPath(last);
+    if (!failed.length) return;
+    const reason = describeDiskError(failed[0].error);
+    const total = snapshot.entries.length;
+    if (total === 1) this.toast.show(reason);
+    else this.toast.show('apps.finder.pastePartial', { failed: failed.length, total, reason });
   }
 
   private releaseForNativeDrag(): void {

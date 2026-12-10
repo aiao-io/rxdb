@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { realpath, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { readHistory } from './history-reader.mjs';
 import { CODING_EFFORT_LEVELS } from './operator-config.mjs';
@@ -206,6 +207,32 @@ for (const outcome of ['cancelled', 'failed']) {
     }
   });
 }
+
+test('投递日志落盘失败时回合以失败终帧结束，不留下无人处理的拒绝', { timeout: 20_000 }, async t => {
+  const config = await modelFixture(t, textReply);
+  const lock = new DatabaseSync(join(config.cwd, '.aiao-delivery.sqlite'));
+  t.after(() => lock.isOpen && lock.close());
+  const frames = [];
+  let done = Promise.withResolvers();
+  const channel = turnChannel(config, frame => {
+    frames.push(frame);
+    /* 另一进程短暂持有写锁：DatabaseSync 不等待，下一次增量提交立即 SQLITE_BUSY。 */
+    if (frame.kind === 'environment' && frames.length === 2) lock.exec('BEGIN IMMEDIATE');
+    if (['complete', 'failed', 'cancelled', 'error'].includes(frame.kind)) done.resolve(frame);
+  });
+  try {
+    channel.command({ kind: 'prompt', text: 'Journal is locked' });
+    const failed = await done.promise;
+    assert.equal(failed.kind, 'failed', JSON.stringify(frames));
+    assert.equal(failed.reason, 'driver_error');
+    lock.exec('ROLLBACK');
+    done = Promise.withResolvers();
+    channel.command({ kind: 'prompt', text: 'Journal is free again' });
+    assert.equal((await done.promise).kind, 'complete', JSON.stringify(frames));
+  } finally {
+    await channel.cancel();
+  }
+});
 
 test('settings 帧只接受白名单内的模型与强度，逐字段回显快照', async t => {
   const config = await modelFixture(t, textReply);

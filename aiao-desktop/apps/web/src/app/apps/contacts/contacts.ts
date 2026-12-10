@@ -51,19 +51,33 @@ type ContactField = readonly [label: string, value: string];
             />
           </div>
         </div>
-        <div class="sidebar-scroll scroll" data-nodrag style="padding: 0 8px">
+        <!--
+          单选列表：选中的那一行是 roving tabindex 的唯一停靠点（0），其余行 -1，上下方向键移动选择与焦点（rowKey）。
+          没有结果时不挂 listbox 角色：listbox 必须含 option，空状态的提示文字不是选项。
+        -->
+        <div
+          class="sidebar-scroll scroll"
+          [attr.aria-label]="filteredContacts().length ? i18n.t('apps.contacts.name') : null"
+          [attr.role]="filteredContacts().length ? 'listbox' : null"
+          data-nodrag
+          style="padding: 0 8px"
+        >
           @for (contact of filteredContacts(); track contact.id; let i = $index) {
+            @let chosen = contact.id === current()?.id;
             <div
               class="si"
+              [attr.aria-selected]="chosen"
               [attr.data-ci2]="i"
               [attr.data-contact-id]="contact.id"
-              [class.on]="contact.id === current()?.id"
+              [attr.tabindex]="chosen ? 0 : -1"
+              [class.on]="chosen"
               (appContextMenu)="menu($event, contact.id)"
               (click)="select(contact.id)"
               (keydown.enter)="select(contact.id)"
+              (keydown.space)="$event.preventDefault(); select(contact.id)"
               (keydown)="rowKey($event)"
+              role="option"
               style="height: 30px"
-              tabindex="0"
             >
               <span class="nm">{{ contact.name }}</span>
             </div>
@@ -86,6 +100,8 @@ type ContactField = readonly [label: string, value: string];
               [title]="i18n.t('apps.contacts.newContact')"
               (click)="create()"
               data-new-contact
+              tabindex="0"
+              type="button"
             >
               <svg appIcon="g-plus"></svg>
             </button>
@@ -173,7 +189,13 @@ type ContactField = readonly [label: string, value: string];
                 </div>
               }
               <div style="display: flex; gap: 8px; margin-top: 18px">
-                <button class="btn pri" [disabled]="busy() || win.closePending()" data-contact-save type="submit">
+                <button
+                  class="btn pri"
+                  [disabled]="busy() || win.closePending()"
+                  data-contact-save
+                  tabindex="0"
+                  type="submit"
+                >
                   {{ busy() ? i18n.t('apps.contacts.saving') : i18n.t('apps.contacts.save') }}
                 </button>
                 <button
@@ -181,6 +203,7 @@ type ContactField = readonly [label: string, value: string];
                   [disabled]="busy() || win.closePending()"
                   (click)="cancel()"
                   data-contact-cancel
+                  tabindex="0"
                   type="button"
                 >
                   {{ i18n.t('apps.contacts.cancel') }}
@@ -225,10 +248,24 @@ type ContactField = readonly [label: string, value: string];
               </div>
             }
             <div style="display: flex; gap: 8px; margin-top: 18px">
-              <button class="btn pri" [disabled]="busy() || win.closePending()" (click)="edit()" data-contact-edit>
+              <button
+                class="btn pri"
+                [disabled]="busy() || win.closePending()"
+                (click)="edit()"
+                data-contact-edit
+                tabindex="0"
+                type="button"
+              >
                 {{ i18n.t('apps.contacts.edit') }}
               </button>
-              <button class="btn" [disabled]="busy() || win.closePending()" (click)="remove()" data-contact-delete>
+              <button
+                class="btn"
+                [disabled]="busy() || win.closePending()"
+                (click)="remove()"
+                data-contact-delete
+                tabindex="0"
+                type="button"
+              >
                 {{ i18n.t('apps.contacts.delete') }}
               </button>
             </div>

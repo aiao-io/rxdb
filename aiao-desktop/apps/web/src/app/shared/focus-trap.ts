@@ -1,5 +1,16 @@
 import { DOCUMENT } from '@angular/common';
-import { Directive, ElementRef, OnDestroy, afterNextRender, computed, effect, inject, input } from '@angular/core';
+import {
+  Directive,
+  ElementRef,
+  Injector,
+  OnDestroy,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  untracked
+} from '@angular/core';
 
 import { tabTarget } from '../services/focus-order';
 import { WindowManager } from '../services/window-manager';
@@ -33,6 +44,23 @@ export function tabbablesIn(root: HTMLElement): HTMLElement[] {
 }
 
 /**
+ * 一条移除记录里被移除的节点原来所在的位置：返回「某个节点在这个位置之后」的判定。位置由记录里还在文档里的
+ * 后一个兄弟、前一个兄弟或父节点确定（同一批变更里兄弟节点可能也被移除了）；三者都不在文档里时为 `null`。
+ */
+function afterRemoved(record: MutationRecord): ((node: Node) => boolean) | null {
+  const { nextSibling: next, previousSibling: previous, target } = record;
+  const follows = (anchor: Node, node: Node) =>
+    (anchor.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  if (next?.isConnected) return node => node === next || follows(next, node);
+  if (previous?.isConnected) return node => node !== previous && !previous.contains(node) && follows(previous, node);
+  if (target.isConnected) return node => target.contains(node);
+  return null;
+}
+
+/** 宿主元素到陷阱：嵌套的陷阱里丢了焦点，由最里层生效中的那个接手。 */
+const TRAPS = new WeakMap<Node, FocusTrap>();
+
+/**
  * 焦点陷阱：浮层（启动台、聚焦搜索、通知中心）打开时，Tab / Shift+Tab 只在浮层里循环，不会漏到下面的桌面；
  * 浮层关闭时把焦点还给打开它之前的元素。用法是把它加在浮层组件的标签上：
  *
@@ -43,22 +71,31 @@ export function tabbablesIn(root: HTMLElement): HTMLElement[] {
  * 宿主元素会得到 `tabindex="-1"`：没有任何可 Tab 的元素时焦点停在容器本身；点在浮层里的空白处，焦点也落在容器上，
  * 不会掉回 `body`（那样下一次 Tab 会从页面开头走起）。
  *
+ * 拿着焦点的元素被移出文档（键盘按下的按钮随条件渲染消失：清除通知、返回主网格……）、焦点掉回 `body` 时，
+ * 陷阱把焦点接到原位置之后的第一个可 Tab 元素，没有就接到之前的最后一个，都没有就回到初始位置；
+ * 组件自己已经把焦点放到别处时不插手。
+ *
  * 还焦点只在焦点还留在浮层里（或已经丢了）的时候做：浮层关闭的同时用户已经去了别处（比如从聚焦搜索打开了一个应用，
  * 新窗口拿到了焦点）就不去抢。没有可还的元素（浮层是用鼠标在没有焦点的页面上打开的）时，焦点交给前台窗口。
+ * 关闭途中重新打开（通知中心允许）时陷阱重新生效：重新记下打开它的元素，按 `trapInitialFocus` 把焦点移进浮层。
  */
 @Directive({
   selector: '[appFocusTrap]',
   exportAs: 'appFocusTrap',
-  host: { tabindex: '-1', '(keydown)': 'trap($event)' }
+  host: { tabindex: '-1', '(keydown)': 'trap($event)', '(focusin)': 'track($event)' }
 })
 export class FocusTrap implements OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   private readonly windows = inject(WindowManager);
+  private readonly injector = inject(Injector);
   private readonly active = computed(() => this.appFocusTrap() !== false);
   /** 打开浮层之前拿着焦点的元素；页面上没有焦点时为 `null`。 */
-  private readonly opener = this.currentFocus();
+  private opener = this.currentFocus();
   private released = false;
+  /** 浮层里最近拿到焦点的元素：它被移出文档时据此找回焦点。 */
+  private focused: Element | null = null;
+  private readonly removals = new MutationObserver(records => this.recover(records));
 
   /** 陷阱是否生效。浮层一开始关闭动画就置为 `false`：焦点此刻交还，不等节点真的被移除。 */
   readonly appFocusTrap = input<boolean | ''>(true);
@@ -70,12 +107,21 @@ export class FocusTrap implements OnDestroy {
       if (this.active() && this.trapInitialFocus()) this.focusInitial();
     });
     effect(() => {
-      if (!this.active()) this.release();
+      const active = this.active();
+      untracked(() => (active ? this.engage() : this.release()));
     });
+    this.removals.observe(this.host, { childList: true, subtree: true });
+    TRAPS.set(this.host, this);
   }
 
   ngOnDestroy(): void {
+    TRAPS.delete(this.host);
+    this.removals.disconnect();
     this.release();
+  }
+
+  protected track(event: FocusEvent): void {
+    this.focused = event.target as Element;
   }
 
   protected trap(event: KeyboardEvent): void {
@@ -98,6 +144,38 @@ export class FocusTrap implements OnDestroy {
   private focusInitial(): void {
     const target = this.host.querySelector<HTMLElement>('[data-autofocus]') ?? tabbablesIn(this.host)[0] ?? this.host;
     target.focus({ preventScroll: true });
+  }
+
+  /** 拿着焦点的元素被移除、焦点掉回 `body`：接到被移除位置的邻居上。 */
+  private recover(records: readonly MutationRecord[]): void {
+    const lost = this.focused;
+    if (!lost || lost.isConnected || !this.active() || this.currentFocus()) return;
+    this.focused = null;
+    const record = records.find(item => [...item.removedNodes].some(node => node.contains(lost)));
+    if (record && this.nested(record.target)) return;
+    const after = record ? afterRemoved(record) : null;
+    if (!after) return this.focusInitial();
+    const items = tabbablesIn(this.host);
+    const neighbour = items.find(after) ?? items.findLast(item => !after(item));
+    if (neighbour) neighbour.focus({ preventScroll: true });
+    else this.focusInitial();
+  }
+
+  /** 被移除的节点原来在里层一个生效中的陷阱里：交给那个陷阱处理。 */
+  private nested(node: Node): boolean {
+    for (let at: Node | null = node; at && at !== this.host; at = at.parentNode) {
+      if (TRAPS.get(at)?.active()) return true;
+    }
+    return false;
+  }
+
+  /** 关闭途中重新打开：重新记下打开它的元素（还在浮层里的焦点不算），需要时把焦点移进浮层。 */
+  private engage(): void {
+    if (!this.released) return;
+    this.released = false;
+    const current = this.currentFocus();
+    if (current && !this.host.contains(current)) this.opener = current;
+    if (this.trapInitialFocus()) afterNextRender(() => this.focusInitial(), { injector: this.injector });
   }
 
   private release(): void {

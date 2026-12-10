@@ -213,29 +213,6 @@
   outline-offset: -2px;
 }
 
-.gh-system-icon {
-  display: inline-flex;
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 5px;
-}
-
-.gh-system-icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.gh-system-icon svg {
-  width: 100%;
-  height: 100%;
-  color: currentColor;
-}
-
 .gh-toolbar-copy {
   display: block;
   min-width: 0;
@@ -267,8 +244,7 @@
   white-space: nowrap;
 }
 
-.gh-toolbar-chevron,
-.gh-fetch-icon {
+.gh-toolbar-chevron {
   flex: 0 0 auto;
 }
 
@@ -340,68 +316,6 @@
   white-space: nowrap;
 }
 
-.gh-branch-control {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  align-items: center;
-  gap: 8px;
-  padding: 0 10px;
-}
-
-.gh-branch-control .gh-toolbar-copy {
-  flex: 1 1 115px;
-}
-
-.gh-branch-control select {
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: var(--gd-toolbar-fg);
-  cursor: pointer;
-}
-
-.gh-branch-create {
-  display: flex;
-  min-width: 0;
-  flex: 1 1 145px;
-  gap: 4px;
-}
-
-.gh-branch-create input,
-.gh-auth-pat {
-  min-width: 0;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.18);
-  color: var(--gd-toolbar-fg);
-  outline: none;
-}
-
-.gh-branch-create input {
-  width: 100%;
-  padding: 4px 6px;
-  font-size: 11px;
-}
-
-.gh-branch-create button,
-.gh-auth-button {
-  white-space: nowrap;
-}
-
-.gh-branch-create button {
-  padding: 3px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--gd-toolbar-fg);
-  font-size: 11px;
-}
-
-.gh-branch-create button:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
 .gh-sync-section {
   display: flex;
   min-width: 180px;
@@ -437,18 +351,6 @@
   }
 }
 
-.gh-auth {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 6px;
-  padding: 0 12px 0 8px;
-}
-
-.gh-toolbar > .gh-auth {
-  display: none;
-}
-
 .gh-menu-auth {
   gap: 7px;
 }
@@ -471,12 +373,6 @@
   color: var(--gd-toolbar-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.gh-auth-pat {
-  width: 72px;
-  padding: 4px 6px;
-  font-size: 11px;
 }
 
 .gd-btn-primary,
@@ -532,15 +428,6 @@
 .gd-btn-ghost:hover {
   background: var(--gd-hover);
   color: var(--gd-fg);
-}
-
-.gh-auth .gd-btn-ghost {
-  color: var(--gd-toolbar-muted);
-}
-
-.gh-auth .gd-btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--gd-toolbar-fg);
 }
 
 .gh-menu-overlay {
@@ -624,12 +511,6 @@
   font-size: 11px;
 }
 
-.gh-menu-check {
-  color: var(--gd-accent);
-  font-size: 15px;
-  font-weight: 700;
-}
-
 .gh-menu-empty {
   margin: 0;
   padding: 12px;
@@ -649,15 +530,10 @@
   font-weight: 600;
 }
 
-.gh-menu-form-row,
-.gh-menu-actions {
+.gh-menu-form-row {
   display: flex;
   min-width: 0;
   gap: 6px;
-}
-
-.gh-menu-actions {
-  flex-wrap: wrap;
 }
 
 :is(.gh-menu-form-row, .gh-local-path-row) > input,
@@ -1458,7 +1334,6 @@
   background: var(--gd-selection-idle);
 }
 
-.gh-menu-actions > button,
 .gh-menu-form-row > button {
   min-width: 0;
   flex: 1 1 120px;
@@ -1524,15 +1399,6 @@
   border-radius: 1px 1px 0 0;
   background: var(--gd-accent);
   content: '';
-}
-
-.gd-pill {
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--gd-pill-bg);
-  color: var(--gd-muted);
-  font-size: 11px;
-  font-weight: 500;
 }
 
 .gh-changes-panel,
@@ -1959,8 +1825,7 @@
   white-space: nowrap;
 }
 
-.gh-editor-head span,
-.gh-eyebrow {
+.gh-editor-head span {
   color: var(--gd-muted);
   font-size: 11px;
 }
@@ -1969,13 +1834,6 @@
   display: flex;
   flex: 0 0 auto;
   gap: 5px;
-}
-
-.gh-diff-grid {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  overflow: auto;
 }
 
 .gh-diff-lines {
@@ -2071,50 +1929,6 @@
 
 .gh-diff-line-same .gh-diff-side {
   background: var(--gd-panel);
-}
-
-.gd-split-cell {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  flex: 1 1 50%;
-  flex-direction: column;
-  gap: 5px;
-  padding: 9px 12px;
-  overflow: auto;
-}
-
-.gd-split-cell + .gd-split-cell {
-  border-left: 1px solid var(--gd-border);
-}
-
-.gd-split-old {
-  background: var(--gd-del-bg);
-}
-
-.gd-split-new {
-  background: var(--gd-add-bg);
-}
-
-.gh-diff-label {
-  flex: 0 0 auto;
-  color: var(--gd-muted);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.gd-diff-content {
-  min-width: 0;
-  margin: 0;
-  color: var(--gd-fg);
-  font:
-    12px/1.55 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    Consolas,
-    monospace;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .gh-editor-pane textarea {
@@ -2689,6 +2503,15 @@
     monospace;
 }
 
+.gh-diff-omitted {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 8px 10px;
+  border-top: 1px solid var(--gd-border);
+  color: var(--gd-muted);
+  font-size: 12px;
+}
+
 .gh-context-backdrop {
   position: fixed;
   z-index: 70;
@@ -2797,8 +2620,6 @@
 }
 
 @container app-window (width < 900px) {
-  .gh-auth-pat,
-  .gh-branch-create input,
   .gh-toolbar-handle {
     display: none;
   }
@@ -2842,15 +2663,6 @@
 
   .gh-workspace {
     grid-template-columns: minmax(240px, 42vw) minmax(0, 1fr);
-  }
-
-  .gh-diff-grid {
-    flex-direction: column;
-  }
-
-  .gd-split-cell + .gd-split-cell {
-    border-top: 1px solid var(--gd-border);
-    border-left: 0;
   }
 
   .gh-no-changes-content {

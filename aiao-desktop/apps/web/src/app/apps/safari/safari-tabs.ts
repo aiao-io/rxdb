@@ -27,6 +27,31 @@ export function moveTab(tabs: readonly SafariTab[], from: number, to: number): r
 }
 
 /**
+ * 关掉 `closed` 处的标签后，激活标签（原下标 `current`）的新下标；剩下 `remaining` 个标签。
+ * 关在它左边：整体左移一位，仍是同一个标签；关的就是它：右边那个顶上来，它是最后一个时退到新的末尾；关在右边：不动。
+ */
+export function indexAfterClose(current: number, closed: number, remaining: number): number {
+  const shifted = closed < current ? current - 1 : current;
+  return Math.max(0, Math.min(shifted, remaining - 1));
+}
+
+/** 标签条的方向键（WAI-ARIA tabs）：←/→ 循环到相邻标签，Home/End 到两端；其他键返回 `null`。 */
+export function tabKeyTarget(key: string, index: number, count: number): number | null {
+  switch (key) {
+    case 'ArrowLeft':
+      return (index - 1 + count) % count;
+    case 'ArrowRight':
+      return (index + 1) % count;
+    case 'Home':
+      return 0;
+    case 'End':
+      return count - 1;
+    default:
+      return null;
+  }
+}
+
+/**
  * 切换 `at` 处标签的固定状态：固定标签整体排到最前（组内保持原有顺序），其余标签保持对象身份；
  * 状态相同或下标越界时原样返回。
  */

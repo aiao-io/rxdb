@@ -233,3 +233,33 @@ export function filterSettingsGroups(
     )
     .filter(group => group.length);
 }
+
+/** 面板重绘后要找回焦点的控件，按这些 data 属性认：属性名与值都相同就是同一个控件。 */
+const CONTROL_KEYS = ['data-appear', 'data-accent', 'data-hilite', 'data-pick', 'data-net', 'data-k'] as const;
+
+/** 面板里一个可聚焦控件的身份：重绘前后元素换了，这对属性名与值不变。 */
+export interface ControlKey {
+  readonly name: (typeof CONTROL_KEYS)[number];
+  readonly value: string;
+}
+
+/** 取控件的身份；不是面板里登记过的控件时为 `null`。 */
+export function controlKey(element: Pick<Element, 'getAttribute'>): ControlKey | null {
+  for (const name of CONTROL_KEYS) {
+    const value = element.getAttribute(name);
+    if (value !== null) return { name, value };
+  }
+  return null;
+}
+
+/**
+ * 在重绘后的面板里找回同一个控件。它已经不在（例如刚加入的 Wi‑Fi 网络从「其他网络」移到了上面），
+ * 就落到同一组控件的第一个，焦点仍留在原来那一组里。
+ */
+export function findControl<E extends Pick<Element, 'getAttribute'>>(
+  root: { querySelectorAll(selector: string): Iterable<E> },
+  key: ControlKey
+): E | null {
+  const group = [...root.querySelectorAll(`[${key.name}]`)];
+  return group.find(element => element.getAttribute(key.name) === key.value) ?? group[0] ?? null;
+}

@@ -26,6 +26,8 @@ export class ReminderDrafts {
   private readonly state = signal<readonly ReminderDraftState[]>([]);
   private readonly writes = new Map<string, Promise<boolean>>();
   private readonly writing = signal(0);
+  /** 正被行上打开的面板（到期日）占着焦点的草稿。 */
+  private readonly held = new Set<string>();
   private disposed = false;
 
   readonly rows = this.state.asReadonly();
@@ -69,6 +71,23 @@ export class ReminderDrafts {
     if (this.writes.has(id)) return false;
     this.state.update(rows => rows.filter(row => row.id !== id));
     return true;
+  }
+
+  /**
+   * 从草稿行上打开的面板（到期日）要拿走焦点：期间焦点离开行不算编辑结束，否则面板里的选择会落在已经结束编辑的行上被丢掉。
+   * 面板关闭时调用 {@link release}。
+   */
+  hold(id: string): void {
+    this.held.add(id);
+  }
+
+  release(id: string): void {
+    this.held.delete(id);
+  }
+
+  /** 焦点离开草稿行：没被面板占着就结束编辑并保存（空标题直接丢弃）。 */
+  leave(id: string): void {
+    if (!this.held.has(id)) void this.save(id);
   }
 
   reconcile(known: ReadonlySet<string>): void {
@@ -117,6 +136,7 @@ export class ReminderDrafts {
 
   dispose(): void {
     this.disposed = true;
+    this.held.clear();
     this.state.set([]);
   }
 

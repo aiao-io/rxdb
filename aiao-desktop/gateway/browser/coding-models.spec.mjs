@@ -101,8 +101,8 @@ test('cladue 退出或刷新后自动恢复本机运行时，显式断开时忘�
     gateway.issue();
     return { gateway, model, pairingCode, port: new URL(gateway.url).port };
   }
-  const first = await makeRuntime('kimi-k3', 'fixture-first');
-  const second = await makeRuntime('deepseek-flash', 'fixture-second');
+  const first = await makeRuntime('kimi-k3', 'fixture-first-code');
+  const second = await makeRuntime('deepseek-flash', 'fixture-second-code');
   const browser = await chromium.launch({ args: ['--disable-gpu'] });
   t.after(() => browser.close());
   const page = await browser.newPage({

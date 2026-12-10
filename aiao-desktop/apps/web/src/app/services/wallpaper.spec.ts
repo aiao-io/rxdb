@@ -320,6 +320,41 @@ describe('WallpaperService 切换壁纸', () => {
     expect(wallpaper.layers().map(layer => layer.key)).toEqual(['night']);
   });
 
+  it('下载完、解码中被新选择接替的旧图：解码完成后不入列，blob 地址当场放掉', async () => {
+    const { wallpaper } = setup();
+    wallpaper.set('forest');
+    fetchFor(WALLPAPERS.forest.url).resolve();
+    await vi.advanceTimersByTimeAsync(0);
+    wallpaper.set('night');
+    imageFor(WALLPAPERS.forest.url).onload?.();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith(`blob:${WALLPAPERS.forest.url}`);
+    await finishLoading(WALLPAPERS.night.url);
+    await vi.advanceTimersByTimeAsync(900);
+    expect(wallpaper.layers().map(layer => layer.key)).toEqual(['night']);
+  });
+
+  it('原图先到、小图晚到：小图不显示，它的 blob 地址当场放掉', async () => {
+    const { wallpaper } = setup();
+    wallpaper.set('valley');
+    await vi.advanceTimersByTimeAsync(140);
+    const thumb = wallpaperThumb(WALLPAPERS.valley);
+    await finishLoading(WALLPAPERS.valley.url);
+    await finishLoading(thumb);
+    expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith(`blob:${thumb}`);
+    expect(wallpaper.layers().map(layer => layer.full)).toEqual([true]);
+  });
+
+  it('图片解码失败按加载失败处理，并放掉 blob 地址', async () => {
+    const { wallpaper, toast } = setup();
+    wallpaper.set('ridges');
+    fetchFor(WALLPAPERS.ridges.url).resolve();
+    await vi.advanceTimersByTimeAsync(0);
+    imageFor(WALLPAPERS.ridges.url).onerror?.();
+    expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith(`blob:${WALLPAPERS.ridges.url}`);
+    expect(toast.show).toHaveBeenCalledExactlyOnceWith('error.wallpaper.loadFailed', { name: 'Blue Ridges' });
+  });
+
   it('被中止的下载不算失败：不提示，屏幕上也不留下旧图', async () => {
     const { wallpaper, toast } = setup();
     wallpaper.set('tahoe');

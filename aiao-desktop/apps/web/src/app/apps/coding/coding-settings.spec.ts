@@ -18,6 +18,7 @@ import { CladuePairing } from '../../services/cladue-pairing';
 import { DesktopWindow } from '../../services/desktop-window';
 import { RemoteTargets } from '../../services/remote-targets';
 import { WindowManager } from '../../services/window-manager';
+import { FocusTrap } from '../../shared/focus-trap';
 import { configureServices } from '../../testing/angular';
 import { CodingModelControls } from './coding-model-controls';
 import modelControlsTemplate from './coding-model-controls.html?raw';
@@ -51,7 +52,7 @@ function fakeChat() {
 
 async function render(remembered: { port: string; code: string } | null = null) {
   const chat = fakeChat();
-  const windows = { close: vi.fn() };
+  const windows = { close: vi.fn(), focusFront: vi.fn() };
   const back = vi.fn();
   const pairing = {
     record: signal<{ port: string; code: string } | null>(remembered),
@@ -68,7 +69,7 @@ async function render(remembered: { port: string; code: string } | null = null) 
   TestBed.overrideComponent(CodingSettings, {
     set: {
       // Icon 不注册：JIT 下它的必需 signal input 会抛 NG0950，模板里的 appIcon 保持普通属性即可。
-      imports: [CodingModelControls, RemoteTargetPaneStub],
+      imports: [CodingModelControls, FocusTrap, RemoteTargetPaneStub],
       template,
       templateUrl: undefined,
       styleUrl: undefined
@@ -131,6 +132,25 @@ it('关闭按钮与 Escape 都触发 back', async () => {
   expect(back).toHaveBeenCalledTimes(1);
   await escape();
   expect(back).toHaveBeenCalledTimes(2);
+});
+
+it('打开时焦点进入弹窗，Tab 与 Shift+Tab 在弹窗两端绕回，不漏到被遮住的界面', async () => {
+  const { root, buttons } = await render();
+  const dialog = root.querySelector<HTMLElement>('[role="dialog"]');
+  const close = buttons().find(item => item.getAttribute('aria-label') === 'apps.coding.settingsClose');
+  const quit = buttons().find(item => item.textContent?.includes('apps.coding.quitApp'));
+  expect(dialog?.hasAttribute('appFocusTrap')).toBe(true);
+  expect(document.activeElement).toBe(close);
+  const tab = (from: HTMLElement, shiftKey: boolean) => {
+    from.focus();
+    const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+    from.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  expect(tab(quit!, false)).toBe(true);
+  expect(document.activeElement).toBe(close);
+  expect(tab(close!, true)).toBe(true);
+  expect(document.activeElement).toBe(quit);
 });
 
 it('未连接时本地项目卡提供端口与配对码并连接本机网关', async () => {

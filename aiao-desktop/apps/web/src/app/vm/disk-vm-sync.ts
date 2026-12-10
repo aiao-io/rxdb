@@ -1,6 +1,6 @@
 import { DiskPath, fromVmPath, toVmPath } from '../disk/disk-path';
 import { DiskStore } from '../disk/disk-store';
-import { VmFs, VmStat, VmTree } from './vm-fs';
+import { VmFs, VmStat } from './vm-fs';
 
 /** 虚拟机里卷目录的一次扫描：路径 → 类型、大小与修改时间。 */
 export type VmSnapshot = ReadonlyMap<string, VmStat>;
@@ -78,17 +78,60 @@ export function diffSnapshots(before: VmSnapshot, after: VmSnapshot): VmDiff {
   };
 }
 
-async function readTree(store: DiskStore, dir: DiskPath, ignore: (name: string) => boolean): Promise<VmTree> {
-  const tree: Record<string, VmTree[string]> = {};
+/** 挂载时攒够这么多字节的文件体就先挂进虚拟机一批：内存峰值约为一批，不随磁盘总量增长。 */
+export const MOUNT_BATCH_BYTES = 16 * 1024 * 1024;
+
+type MountNode = { readonly file: { readonly contents: Uint8Array } } | { readonly directory: MountTree };
+type MountTree = Record<string, MountNode>;
+
+/**
+ * 一批待挂载的目录树，路径从虚拟机根目录起算。Vivari 的挂载是逐项建目录、写文件（合并进已有目录），
+ * 所以同一棵树可以分成多批挂进去。
+ */
+class MountBatch {
+  private tree: MountTree = {};
+  private bytes = 0;
+
+  constructor(private readonly vm: VmFs) {}
+
+  directory(path: DiskPath): MountTree {
+    let tree = this.tree;
+    for (const name of path) {
+      const node = (tree[name] ??= { directory: {} });
+      if ('file' in node) throw new Error(`Not a directory: ${toVmPath(path)}`);
+      tree = node.directory;
+    }
+    return tree;
+  }
+
+  async file(dir: DiskPath, name: string, contents: Uint8Array): Promise<void> {
+    this.directory(dir)[name] = { file: { contents } };
+    this.bytes += contents.byteLength;
+    if (this.bytes >= MOUNT_BATCH_BYTES) await this.flush();
+  }
+
+  async flush(): Promise<void> {
+    const tree = this.tree;
+    this.tree = {};
+    this.bytes = 0;
+    if (Object.keys(tree).length) await this.vm.mount(tree, '/');
+  }
+}
+
+/** 把磁盘上的一个目录（连同它自己）按批挂进虚拟机。 */
+async function mountTree(
+  store: DiskStore,
+  dir: DiskPath,
+  ignore: (name: string) => boolean,
+  batch: MountBatch
+): Promise<void> {
+  batch.directory(dir);
   for (const entry of await store.list(dir)) {
     if (ignore(entry.name)) continue;
     const path = [...dir, entry.name];
-    tree[entry.name] =
-      entry.kind === 'directory' ?
-        { directory: await readTree(store, path, ignore) }
-      : { file: { contents: await store.read(path) } };
+    if (entry.kind === 'directory') await mountTree(store, path, ignore, batch);
+    else await batch.file(dir, entry.name, await store.read(path));
   }
-  return tree;
 }
 
 /**
@@ -111,11 +154,11 @@ export class DiskVmSync {
     private readonly options: SyncOptions
   ) {}
 
-  /** 清掉虚拟机里上一轮残留的卷目录（Vivari 会从它自己的 OPFS 镜像恢复旧内容），再挂上整块磁盘。 */
+  /** 清掉虚拟机里上一轮残留的卷目录（Vivari 会从它自己的 OPFS 镜像恢复旧内容），再分批挂上整块磁盘。 */
   attach(): Promise<void> {
     return this.serial(async () => {
       for (const root of this.options.roots) await this.vm.remove(`/${root}`);
-      await this.vm.mount(await this.disk.run(store => this.rootsTree(store)), '/');
+      await this.disk.run(store => this.mountRoots(store));
       this.snapshot = await this.scan(this.rootPaths());
     });
   }
@@ -136,12 +179,17 @@ export class DiskVmSync {
     return this.options.roots.map(root => `/${root}`);
   }
 
-  private async rootsTree(store: DiskStore): Promise<VmTree> {
-    const tree: Record<string, VmTree[string]> = {};
+  private async mountRoots(store: DiskStore): Promise<void> {
+    const batch = new MountBatch(this.vm);
     for (const root of this.options.roots)
-      if ((await store.kindOf([root])) === 'directory')
-        tree[root] = { directory: await readTree(store, [root], this.options.ignore) };
-    return tree;
+      if ((await store.kindOf([root])) === 'directory') await mountTree(store, [root], this.options.ignore, batch);
+    await batch.flush();
+  }
+
+  private async mountDirectory(store: DiskStore, dir: DiskPath): Promise<void> {
+    const batch = new MountBatch(this.vm);
+    await mountTree(store, dir, this.options.ignore, batch);
+    await batch.flush();
   }
 
   private async pullChanges(): Promise<boolean> {
@@ -227,10 +275,7 @@ export class DiskVmSync {
     const kind = await this.disk.run(store => store.kindOf(path));
     await this.vm.remove(vmPath);
     if (kind === 'file') await this.vm.write(vmPath, await this.disk.run(store => store.read(path)));
-    if (kind === 'directory') {
-      await this.vm.mkdir(vmPath);
-      await this.vm.mount(await this.disk.run(store => readTree(store, path, this.options.ignore)), vmPath);
-    }
+    if (kind === 'directory') await this.disk.run(store => this.mountDirectory(store, path));
     const next = new Map([...this.snapshot].filter(([key]) => !within(key, vmPath)));
     if (kind !== null) for (const [key, stat] of await this.scan([vmPath])) next.set(key, stat);
     /* 写文件会顺带建出父目录（例如第一次移进废纸篓时的 .Trash），基线里也要有它们。 */

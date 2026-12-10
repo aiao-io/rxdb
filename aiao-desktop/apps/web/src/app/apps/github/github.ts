@@ -105,7 +105,7 @@ import {
   type GithubAppearance
 } from './github-appearance';
 import { IMPORT_ARCHIVE_ERROR, importedRepositoryName } from './github-archive';
-import { diffHunksOf, diffLinesOf } from './github-diff';
+import { diffHunksOf, diffLinesOf, limitDiffHunks } from './github-diff';
 import { GithubSettings } from './github-settings';
 import { historyDiffRows } from './history-diff';
 import { syncActionOf, type GithubSyncAction } from './sync-action';
@@ -298,7 +298,7 @@ export class GithubApp {
   private readonly lastLocalRefresh = signal<{ readonly projectId: string; readonly at: number } | null>(null);
 
   private readonly historyLineHunks = computed(() =>
-    diffHunksOf(diffLinesOf(this.historyDiff(), this.ignoreHistoryWhitespace()))
+    limitDiffHunks(diffHunksOf(diffLinesOf(this.historyDiff(), this.ignoreHistoryWhitespace())))
   );
 
   protected readonly i18n = useI18n();
@@ -511,10 +511,12 @@ export class GithubApp {
     const needle = this.branchFilter().trim().toLowerCase();
     return this.branches().filter(branch => branch.name.toLowerCase().includes(needle));
   });
-  protected readonly diffHunks = computed(() => diffHunksOf(diffLinesOf(this.diff())));
+  /** 工作区差异：超大文件只渲染前 `DIFF_RENDER_LIMIT` 行，其余报个数。 */
+  protected readonly workingDiff = computed(() => limitDiffHunks(diffHunksOf(diffLinesOf(this.diff()))));
+  protected readonly historyDiffOmitted = computed(() => this.historyLineHunks().omitted);
   protected readonly historyDiffHunks = computed(() => {
     const split = this.sideBySideHistory();
-    return this.historyLineHunks().map(hunk => ({
+    return this.historyLineHunks().hunks.map(hunk => ({
       label: hunk.label,
       lines: historyDiffRows(hunk.lines, split)
     }));
@@ -885,6 +887,11 @@ export class GithubApp {
   protected closeRepositoryMenu(): void {
     this.repositoryMenuOpen.set(false);
     this.localSystemFolder.set(null);
+  }
+
+  /** 仓库菜单里的 Esc：「添加」子菜单开着时由子菜单自己收起，否则关掉整个仓库菜单（焦点由 FocusTrap 还给触发按钮）。 */
+  protected escapeRepositoryMenu(): void {
+    if (!this.addRepositoryMenuOpen()) this.closeRepositoryMenu();
   }
 
   protected toggleWorktreeMenu(): void {

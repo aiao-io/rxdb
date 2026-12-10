@@ -13,6 +13,7 @@
         [attr.aria-expanded]="sidebar.visible()"
         [attr.aria-label]="i18n.t('apps.coding.sidebar')"
         (click)="sidebar.toggle()"
+        tabindex="0"
         type="button"
       >
         <svg appIcon="g-sidebar"></svg>
@@ -24,6 +25,7 @@
           [disabled]="changingEnvironment() || !chat.canNavigateBack()"
           [title]="i18n.t('apps.coding.sessionBack')"
           (click)="navigateSession(-1)"
+          tabindex="0"
           type="button"
         >
           <svg appIcon="g-chev-l"></svg>
@@ -34,6 +36,7 @@
           [disabled]="changingEnvironment() || !chat.canNavigateForward()"
           [title]="i18n.t('apps.coding.sessionForward')"
           (click)="navigateSession(1)"
+          tabindex="0"
           type="button"
         >
           <svg appIcon="g-chev-r"></svg>
@@ -61,6 +64,7 @@
           <button
             class="icon-button"
             [attr.aria-label]="i18n.t('apps.coding.transcriptView')"
+            tabindex="0"
             type="button"
             uiSelectTrigger
           >
@@ -92,6 +96,7 @@
           [attr.aria-label]="i18n.t('apps.coding.files')"
           [title]="i18n.t('apps.coding.files')"
           (click)="sidePanel.set(filesVisible() ? null : 'files')"
+          tabindex="0"
           type="button"
         >
           <svg appIcon="g-docs"></svg>
@@ -105,6 +110,7 @@
           [attr.aria-label]="i18n.t('apps.coding.changes')"
           [title]="i18n.t('apps.coding.changes')"
           (click)="sidePanel.set(changesVisible() ? null : 'changes')"
+          tabindex="0"
           type="button"
         >
           <svg appIcon="g-list"></svg>
@@ -121,6 +127,7 @@
           (click)="toggleInspectorSize()"
           (keydown.escape)="closeInspector($event)"
           aria-controls="cladue-inspector"
+          tabindex="0"
           type="button"
         >
           <span aria-hidden="true">{{ inspectorExpanded() ? '⤡' : '⤢' }}</span>
@@ -177,6 +184,7 @@
             class="nav-button list-heading"
             [disabled]="chat.loadingHistory() || !chat.canSubmitToProject()"
             (click)="chat.listSessions()"
+            tabindex="0"
             type="button"
           >
             {{ i18n.t('apps.coding.sessions') }}
@@ -204,6 +212,7 @@
                   class="nav-button"
                   [disabled]="chat.loadingHistory()"
                   (click)="loadMoreSessions()"
+                  tabindex="0"
                   type="button"
                 >
                   {{ i18n.t('apps.coding.more') }}
@@ -234,6 +243,7 @@
           [attr.aria-label]="i18n.t('apps.coding.settings')"
           [title]="i18n.t('apps.coding.settings')"
           (click)="toggleSettings()"
+          tabindex="0"
           type="button"
         >
           <svg appIcon="g-gear"></svg>
@@ -296,7 +306,12 @@
                 <div class="start-card">
                   @if (chat.canReconnect()) {
                     <div class="pairing-form">
-                      <button [disabled]="chat.status() === 'connecting'" (click)="chat.reconnect()" type="button">
+                      <button
+                        [disabled]="chat.status() === 'connecting'"
+                        (click)="chat.reconnect()"
+                        tabindex="0"
+                        type="button"
+                      >
                         {{ i18n.t('apps.coding.reconnect') }}
                       </button>
                     </div>
@@ -319,6 +334,7 @@
                           <button
                             class="coding-select-trigger"
                             [disabled]="chat.environmentSwitch() === 'connecting'"
+                            tabindex="0"
                             type="button"
                             uiSelectTrigger
                           >
@@ -378,6 +394,7 @@
                         <button
                           [attr.aria-label]="i18n.t('apps.coding.cancelEnvironmentChange')"
                           (click)="cancelEnvironmentChange($event)"
+                          tabindex="0"
                           type="button"
                         >
                           {{ i18n.t('apps.coding.cancel') }}
@@ -388,6 +405,7 @@
                         [disabled]="
                           chat.status() === 'connecting' || (changingEnvironment() && !chat.canSwitchSession())
                         "
+                        tabindex="0"
                         type="submit"
                       >
                         {{
@@ -411,7 +429,7 @@
                     @if (
                       !chat.canReconnect() && (chat.status() === 'unreachable' || chat.status() === 'disconnected')
                     ) {
-                      <button class="pairing-retry" (click)="retryAutoConnect()" type="button">
+                      <button class="pairing-retry" (click)="retryAutoConnect()" tabindex="0" type="button">
                         {{ i18n.t('apps.coding.reconnect') }}
                       </button>
                     }
@@ -424,7 +442,13 @@
                 <div class="start-card">
                   <ul class="environment-shortcuts" [attr.aria-label]="i18n.t('apps.coding.environments')" role="list">
                     <li>
-                      <button class="environment-row" (click)="focusComposer()" aria-current="true" type="button">
+                      <button
+                        class="environment-row"
+                        (click)="focusComposer()"
+                        aria-current="true"
+                        tabindex="0"
+                        type="button"
+                      >
                         <svg appIcon="g-desktop"></svg>
                         <span>{{ target()?.name || i18n.t('apps.coding.localEnvironment') }}</span>
                         <span class="environment-online" aria-hidden="true"></span>
@@ -442,6 +466,7 @@
                           [title]="item.address"
                           [value]="item.id"
                           (click)="changeEnvironment('start', item.id)"
+                          tabindex="0"
                           type="button"
                         >
                           <svg appIcon="g-desktop"></svg>
@@ -458,6 +483,7 @@
                     #environmentChoice
                     [disabled]="!chat.canSwitchSession()"
                     (click)="changeEnvironment('start')"
+                    tabindex="0"
                     type="button"
                   >
                     {{ i18n.t('apps.coding.chooseEnvironment') }}
@@ -470,7 +496,7 @@
           @if (chat.selected(); as id) {
             <section class="replay" [attr.aria-label]="i18n.t('apps.coding.playback')">
               @if (chat.canReadLatestHistory() && chat.moreMessages()) {
-                <button [disabled]="chat.loadingHistory()" (click)="loadMoreMessages(id)" type="button">
+                <button [disabled]="chat.loadingHistory()" (click)="loadMoreMessages(id)" tabindex="0" type="button">
                   {{ i18n.t('apps.coding.loadEarlierMessages') }}
                 </button>
               }
@@ -498,7 +524,7 @@
                 }
               }
               @if (!chat.canReadLatestHistory() && chat.moreMessages()) {
-                <button [disabled]="chat.loadingHistory()" (click)="loadMoreMessages(id)" type="button">
+                <button [disabled]="chat.loadingHistory()" (click)="loadMoreMessages(id)" tabindex="0" type="button">
                   {{ i18n.t('apps.coding.more') }}
                 </button>
               }
@@ -507,6 +533,7 @@
                   [attr.aria-pressed]="chat.continuation() === id"
                   [disabled]="chat.busy() || chat.loadingHistory()"
                   (click)="chat.continuation.set(id)"
+                  tabindex="0"
                   type="button"
                 >
                   {{ i18n.t('apps.coding.continue') }}
@@ -584,7 +611,7 @@
                   @if (file.operation === 'worktree' && file.previous !== undefined) {
                     <app-coding-edit-review [previous]="file.previous" [proposed]="proposedContent()" />
                     <details>
-                      <summary>{{ i18n.t('apps.coding.editProposedContent') }}</summary>
+                      <summary tabindex="0">{{ i18n.t('apps.coding.editProposedContent') }}</summary>
                       <label>
                         {{ i18n.t('apps.coding.fileContent') }}
                         <textarea
@@ -619,7 +646,7 @@
                   @if (fileHint(); as hint) {
                     <p role="alert">{{ i18n.t(hint) }}</p>
                   }
-                  <button type="submit">
+                  <button tabindex="0" type="submit">
                     {{
                       i18n.t(
                         file.operation === 'worktree' ? 'apps.coding.allowEdit'
@@ -628,7 +655,7 @@
                       )
                     }}
                   </button>
-                  <button (click)="chat.answer({ action: 'deny', reason: reason.value })" type="button">
+                  <button (click)="chat.answer({ action: 'deny', reason: reason.value })" tabindex="0" type="button">
                     {{ i18n.t('apps.coding.decline') }}
                   </button>
                 </fieldset>
@@ -756,7 +783,13 @@
               }
               <div class="composer-controls">
                 @if (chat.pending(); as pending) {
-                  <button class="turn-approval" (click)="focusApproval()" aria-controls="cladue-approval" type="button">
+                  <button
+                    class="turn-approval"
+                    (click)="focusApproval()"
+                    aria-controls="cladue-approval"
+                    tabindex="0"
+                    type="button"
+                  >
                     {{
                       i18n.t(
                         pending.file?.operation === 'worktree' ? 'apps.coding.reviewRequestedEdit'
@@ -806,6 +839,7 @@
                         [attr.aria-label]="i18n.t('apps.coding.cancel')"
                         [title]="i18n.t('apps.coding.cancel')"
                         (click)="chat.cancel()"
+                        tabindex="0"
                         type="button"
                       >
                         <span class="stop-icon" aria-hidden="true"></span>
@@ -823,6 +857,7 @@
                           (chat.selected() !== null && (chat.loadingHistory() || !chat.selectedCanResume()))
                         "
                         [title]="i18n.t('apps.coding.send')"
+                        tabindex="0"
                         type="submit"
                       >
                         <svg appIcon="g-chev-u"></svg>
@@ -836,7 +871,7 @@
           <div class="composer-footer">
             @if (chat.ready()) {
               <details class="environment-info" #environmentInfo>
-                <summary>
+                <summary tabindex="0">
                   <svg appIcon="g-desktop"></svg>
                   {{ target()?.name || i18n.t('apps.coding.localEnvironment') }}
                 </summary>
@@ -854,12 +889,13 @@
                     class="context-button"
                     [disabled]="!chat.canSwitchSession()"
                     (click)="changeEnvironment('composer')"
+                    tabindex="0"
                     type="button"
                   >
                     <svg appIcon="g-desktop"></svg>
                     {{ i18n.t('apps.coding.changeEnvironment') }}
                   </button>
-                  <button class="context-button" (click)="openSettings()" type="button">
+                  <button class="context-button" (click)="openSettings()" tabindex="0" type="button">
                     <svg appIcon="g-gear"></svg>
                     {{ i18n.t('apps.coding.settings') }}
                   </button>
@@ -1005,7 +1041,9 @@
             <div class="repo-body">
               @if (chat.repository(); as repository) {
                 <div class="repo-identity">
-                  <a [href]="repository.origin" rel="noopener noreferrer" target="_blank">{{ repository.origin }}</a>
+                  <a [href]="repository.origin" rel="noopener noreferrer" tabindex="0" target="_blank">
+                    {{ repository.origin }}
+                  </a>
                   <div class="repo-revision">
                     <span>
                       <svg appIcon="g-folder-g"></svg>
@@ -1029,6 +1067,7 @@
                       <button
                         class="coding-select-trigger"
                         [disabled]="chat.syncingWorktree() || desktopImport() === 'running'"
+                        tabindex="0"
                         type="button"
                         uiSelectTrigger
                       >
@@ -1082,7 +1121,7 @@
                           </p>
                         </div>
                       }
-                      <button (click)="openCheckout(project.projectId)" type="button">
+                      <button (click)="openCheckout(project.projectId)" tabindex="0" type="button">
                         {{ i18n.t('apps.coding.openCheckout') }}
                       </button>
                       @if (chat.taskWorktree()) {
@@ -1093,6 +1132,7 @@
                             checkoutHeads().get(project.projectId)?.upstream === repository.baseCommit
                           "
                           (click)="pullHostProject(project.projectId)"
+                          tabindex="0"
                           type="button"
                         >
                           {{ i18n.t('apps.coding.pullHostProject') }}
@@ -1107,6 +1147,7 @@
                               upstream === repository.baseCommit
                             "
                             (click)="syncDesktopProject(project.projectId)"
+                            tabindex="0"
                             type="button"
                           >
                             {{ i18n.t('apps.coding.syncDesktopProject') }}
@@ -1118,7 +1159,7 @@
                     @if (unmatchedDesktopProject(); as project) {
                       <li>
                         <p>{{ i18n.t('apps.coding.desktopProjectMismatch') }}</p>
-                        <button (click)="openCheckout(project.projectId)" type="button">
+                        <button (click)="openCheckout(project.projectId)" tabindex="0" type="button">
                           {{ i18n.t('apps.coding.openCheckout') }}
                         </button>
                       </li>
@@ -1136,14 +1177,14 @@
                   <p role="status">{{ i18n.t('apps.coding.desktopImport.' + result) }}</p>
                 }
                 @if (!matchingProjects().length) {
-                  <button (click)="openClone(repository.origin, repository.branch)" type="button">
+                  <button (click)="openClone(repository.origin, repository.branch)" tabindex="0" type="button">
                     {{ i18n.t('apps.coding.openClone') }}
                   </button>
                 }
                 @if (matchingProjects().length && chat.canSyncOverlay()) {
                   <section class="workspace-overlay">
                     <div class="workspace-repo-actions">
-                      <button [disabled]="syncing()" (click)="refreshOverlay()" type="button">
+                      <button [disabled]="syncing()" (click)="refreshOverlay()" tabindex="0" type="button">
                         {{ i18n.t('apps.coding.refreshOverlay') }}
                       </button>
                       <label>
@@ -1170,7 +1211,7 @@
                         @if (row.remoteMissing) {
                           {{ i18n.t('apps.coding.checkLocalHead') }}
                         } @else if (row.oid && row.size <= previewLimit) {
-                          <button [disabled]="syncing()" (click)="openPreview(row)" type="button">
+                          <button [disabled]="syncing()" (click)="openPreview(row)" tabindex="0" type="button">
                             {{ i18n.t('apps.coding.previewFile') }}
                           </button>
                         } @else if (row.size > previewLimit) {

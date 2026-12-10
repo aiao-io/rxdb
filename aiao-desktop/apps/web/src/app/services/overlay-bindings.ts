@@ -27,18 +27,23 @@ const RENEW_INTERVAL_MS = 10_000;
 
 interface OverlayHandle {
   readonly input: OverlayBindingInput;
-  readonly timer: ReturnType<typeof setInterval>;
+  timer?: ReturnType<typeof setInterval>;
   pending: boolean;
 }
 
 /**
  * 桌面侧 overlay 绑定登记：编码窗口每次 overlay 同步成功后报告配对的项目，
  * 这里向网关换发一次性宿主票据并推进绑定；Aiao Code 窗口的会话按项目订阅它。
+ *
+ * 多个编码窗口可能同时登记同一个项目（会话是环境级单例，配对算出来的项目相同）：按登记先后排队，
+ * 最后登记的那份在换发票据；每个窗口的注销函数只撤下自己那份，撤下的正好在换发时，交给前一份接着换发，
+ * 最后一份撤下才把绑定从 Aiao Code 侧撤下。
  */
 @Service({ autoProvided: false })
 export class OverlayBindings {
   private readonly entries = signal<readonly OverlayBinding[]>([]);
-  private readonly handles = new Map<string, OverlayHandle>();
+  /** 每个项目的登记，按先后排列；最后一份在换发票据。 */
+  private readonly handles = new Map<string, readonly OverlayHandle[]>();
 
   readonly bindings = this.entries.asReadonly();
 
@@ -47,30 +52,50 @@ export class OverlayBindings {
     return computed(() => this.entries().find(binding => binding.projectId === projectId));
   }
 
-  /** 登记（替换）一个项目的绑定；返回注销函数。票据过期前自动换发。 */
+  /** 登记一个项目的绑定并由它换发票据（替换同项目当前在用的那份）；返回只撤下这份登记的注销函数。票据过期前自动换发。 */
   bind(input: OverlayBindingInput): () => void {
-    this.unbind(input.projectId);
-    const handle: OverlayHandle = {
-      input,
-      timer: setInterval(() => this.renew(handle), RENEW_INTERVAL_MS),
-      pending: false
-    };
-    this.handles.set(input.projectId, handle);
-    this.renew(handle);
-    return () => this.unbind(input.projectId);
+    const handle: OverlayHandle = { input, pending: false };
+    this.handles.set(input.projectId, [...(this.handles.get(input.projectId) ?? []), handle]);
+    this.activate(input.projectId);
+    return () => this.release(handle);
   }
 
-  /** 取消绑定并从 Aiao Code 侧撤下。 */
+  /** 撤下一个项目的全部登记，并从 Aiao Code 侧撤下绑定。 */
   unbind(projectId: string): void {
-    const handle = this.handles.get(projectId);
-    if (!handle) return;
-    clearInterval(handle.timer);
+    for (const item of this.handles.get(projectId) ?? []) clearInterval(item.timer);
     this.handles.delete(projectId);
     this.entries.update(rows => rows.filter(binding => binding.projectId !== projectId));
   }
 
+  /** 撤下一份登记：已经撤下过的不再动；它正在换发时交给前一份，没有前一份就整体撤下。 */
+  private release(handle: OverlayHandle): void {
+    const { projectId } = handle.input;
+    const handles = this.handles.get(projectId) ?? [];
+    if (!handles.includes(handle)) return;
+    const rest = handles.filter(item => item !== handle);
+    if (rest.length === 0) return this.unbind(projectId);
+    clearInterval(handle.timer);
+    this.handles.set(projectId, rest);
+    if (handles.at(-1) === handle) this.activate(projectId);
+  }
+
+  /** 由项目最后一份登记换发票据：旧票据来自别的登记，撤下重换。 */
+  private activate(projectId: string): void {
+    const handles = this.handles.get(projectId) ?? [];
+    for (const item of handles) clearInterval(item.timer);
+    const handle = handles.at(-1);
+    if (!handle) return;
+    this.entries.update(rows => rows.filter(binding => binding.projectId !== projectId));
+    handle.timer = setInterval(() => this.renew(handle), RENEW_INTERVAL_MS);
+    this.renew(handle);
+  }
+
+  private current(projectId: string): OverlayHandle | undefined {
+    return this.handles.get(projectId)?.at(-1);
+  }
+
   private renew(handle: OverlayHandle): void {
-    if (handle.pending || !this.handles.get(handle.input.projectId)) return;
+    if (handle.pending || this.current(handle.input.projectId) !== handle) return;
     const current = this.entries().find(binding => binding.projectId === handle.input.projectId);
     if (current && current.expiresAt - Date.now() > RENEW_BEFORE_MS) return;
     handle.pending = true;
@@ -78,8 +103,8 @@ export class OverlayBindings {
       .issue()
       .then(({ token, expiresAt }) => {
         handle.pending = false;
-        /* 换发期间被注销的绑定不再推进。 */
-        if (this.handles.get(handle.input.projectId) !== handle) return;
+        /* 换发期间被注销或被后来的登记接替的那份不再推进。 */
+        if (this.current(handle.input.projectId) !== handle) return;
         this.entries.update(rows => [
           ...rows.filter(binding => binding.projectId !== handle.input.projectId),
           {

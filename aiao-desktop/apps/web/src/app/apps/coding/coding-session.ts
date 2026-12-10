@@ -228,13 +228,14 @@ interface PairingStore {
 }
 
 type TargetRegistry = { entries(): readonly RemoteTarget[] };
+type OverlayResolvers = PromiseWithResolvers<Record<string, unknown>>;
 
 /** 本页只在内存中保留对话视图；不持久化网关凭据、问题或模型输出。 */
 export class CodingSession {
   private connection?: GatewayConnection;
   private environmentAttempt?: EnvironmentAttempt;
   private turnId?: string;
-  private projectRequest?: { id: string; requestId: string };
+  private projectRequest?: { id: string; requestId: string; timeout: ReturnType<typeof setTimeout> };
   private recoveryProject: string | null = null;
   private readonly projectDrafts = new Map<string, ReadonlyMap<string | null, string>>();
   private liveSession?: string;
@@ -245,7 +246,7 @@ export class CodingSession {
   private readonly sessionNavigation = signal(initialNavigation);
   private readonly drafts = signal<ReadonlyMap<string | null, string>>(new Map());
   private overlayAuthorized = false;
-  private overlayRequest?: ReturnType<typeof Promise.withResolvers<Record<string, unknown>>>;
+  private overlayRequest?: OverlayResolvers;
   private gatewayOrigin: string | null = null;
   private hostTicketRequest?: ReturnType<typeof Promise.withResolvers<{ token: string; expiresAt: number }>>;
   private worktreeSyncRequest?: {
@@ -542,7 +543,9 @@ export class CodingSession {
     if (!this.ready() || !this.projectSelection() || !this.canSwitchSession() || id === this.projectId()) return false;
     if (!this.projects().some(project => project.id === id)) return false;
     const requestId = crypto.randomUUID();
-    this.projectRequest = { id, requestId };
+    /* 网关打开项目要建任务工作树（大仓库检出可能较久），超时按网关报错处理：解锁界面并提示项目不可用。 */
+    const timeout = setTimeout(() => this.receiveProjectSelection({ requestId, error: 'timeout' }), 50_000);
+    this.projectRequest = { id, requestId, timeout };
     this.projectSwitching.set(true);
     this.projectStatus.set(null);
     this.send({ kind: 'project_select', id, requestId });
@@ -836,6 +839,7 @@ export class CodingSession {
     this.projects.set([]);
     this.projectId.set(null);
     this.projectStatus.set(null);
+    clearTimeout(this.projectRequest?.timeout);
     this.projectRequest = undefined;
     this.projectSwitching.set(false);
     this.repository.set(null);
@@ -945,7 +949,7 @@ export class CodingSession {
       throw new Error('Overlay unavailable');
     const request = Promise.withResolvers<Record<string, unknown>>();
     this.overlayRequest = request;
-    const timeout = setTimeout(() => this.disconnect('unreachable'), 30_000);
+    const timeout = setTimeout(() => this.expireOverlay(request), 30_000);
     try {
       this.send(frame);
       return await request.promise;
@@ -953,6 +957,21 @@ export class CodingSession {
       clearTimeout(timeout);
       if (this.overlayRequest === request) this.overlayRequest = undefined;
     }
+  }
+
+  /**
+   * 回显请求超时只让这一次请求失败，不拆整条连接（进行中的回合不受后台回显卡顿牵连）。
+   * 回显应答不带请求号：超时后的那一条迟到应答由占位吸收，新请求在它到达（或断线、换项目）前一律拒绝，免得错配。
+   */
+  private expireOverlay(request: OverlayResolvers): void {
+    const late: OverlayResolvers = Promise.withResolvers();
+    this.overlayRequest = late;
+    void late.promise
+      .catch(() => undefined)
+      .finally(() => {
+        if (this.overlayRequest === late) this.overlayRequest = undefined;
+      });
+    request.reject(new Error('Overlay timeout'));
   }
 
   private async requestWorktree(kind: WorktreeReviewKind, file?: { path: string; head: string }): Promise<unknown> {
@@ -1096,6 +1115,7 @@ export class CodingSession {
   private receiveProjectSelection(frame: Record<string, unknown>): void {
     const request = this.projectRequest;
     if (!request || request.requestId !== frame['requestId']) return;
+    clearTimeout(request.timeout);
     this.projectRequest = undefined;
     this.projectSwitching.set(false);
     if (request.id !== frame['id']) {

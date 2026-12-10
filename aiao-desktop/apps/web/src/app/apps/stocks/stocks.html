@@ -111,11 +111,14 @@
           @for (item of ranges; track item[0]) {
             <button
               class="btn"
+              [attr.aria-pressed]="item[0] === range()"
               [attr.data-range]="item[0]"
               [style.background]="item[0] === range() ? 'var(--blue)' : null"
               [style.color]="item[0] === range() ? '#fff' : null"
               (click)="range.set(item[0])"
               style="height: 22px; padding: 0 9px; font-size: 11px"
+              tabindex="0"
+              type="button"
             >
               {{ item[0] }}
             </button>

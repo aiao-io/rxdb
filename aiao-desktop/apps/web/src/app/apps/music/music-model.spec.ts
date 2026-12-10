@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { AlbumFields, EMPTY_LIBRARY, TrackFields, buildLibrary } from './music-model';
+import { AlbumFields, EMPTY_LIBRARY, TrackFields, buildLibrary, nextSong, songTabStop } from './music-model';
 
 const album = (id: string, title: string, artist: string, position: number): AlbumFields => ({
   id,
@@ -60,5 +60,52 @@ describe('buildLibrary', () => {
 
   it('空库得到空曲库', () => {
     expect(buildLibrary([], [])).toEqual(EMPTY_LIBRARY);
+  });
+});
+
+describe('nextSong 播放顺序', () => {
+  const none = new Set<number>();
+  const off = { shuffle: false, repeat: false };
+  const repeat = { shuffle: false, repeat: true };
+
+  it('顺序播放：接下一首；最后一首之后重复开着回到第一首，关着停', () => {
+    expect(nextSong(0, 3, off, none)).toBe(1);
+    expect(nextSong(2, 3, off, none)).toBeNull();
+    expect(nextSong(2, 3, repeat, none)).toBe(0);
+  });
+
+  it('空曲库没有下一首', () => {
+    expect(nextSong(0, 0, repeat, none)).toBeNull();
+  });
+
+  it('随机播放只从这一轮没播过的歌里挑', () => {
+    const order = { shuffle: true, repeat: false };
+    expect(nextSong(0, 4, order, new Set([0, 1]), () => 0)).toBe(2);
+    expect(nextSong(0, 4, order, new Set([0, 1]), () => 0.99)).toBe(3);
+  });
+
+  it('一轮都播过了：重复关着停，开着从其余的歌里开始新一轮', () => {
+    const all = new Set([0, 1, 2]);
+    expect(nextSong(1, 3, { shuffle: true, repeat: false }, all, () => 0)).toBeNull();
+    expect(nextSong(1, 3, { shuffle: true, repeat: true }, all, () => 0.99)).toBe(2);
+  });
+
+  it('只有一首歌：随机加重复就再播它，不重复就停', () => {
+    expect(nextSong(0, 1, { shuffle: true, repeat: true }, new Set([0]))).toBe(0);
+    expect(nextSong(0, 1, { shuffle: true, repeat: false }, new Set([0]))).toBeNull();
+  });
+});
+
+describe('songTabStop 歌曲列表的 Tab 停靠点', () => {
+  const rows = [{ index: 4 }, { index: 7 }, { index: 9 }];
+
+  it('选中的行优先，其次正在播的行', () => {
+    expect(songTabStop(rows, 9, 7)).toBe(9);
+    expect(songTabStop(rows, null, 7)).toBe(7);
+  });
+
+  it('都不在列表里时是第一行，列表为空时没有', () => {
+    expect(songTabStop(rows, 1, 2)).toBe(4);
+    expect(songTabStop([], 1, 2)).toBeNull();
   });
 });

@@ -15,6 +15,7 @@ import type { RenderTask } from 'pdfjs-dist';
 import { GlobalWorkerOptions, RenderingCancelledException } from 'pdfjs-dist';
 
 import { extensionOf, fileKind, mimeTypeOf } from '../../disk/disk-kinds';
+import { MAX_IMPORT_BYTES } from '../../disk/file-operations';
 import { ContentActions } from '../../services/content-actions';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
@@ -55,6 +56,12 @@ const IMAGE_TYPES: Readonly<Record<string, string>> = {
   heic: 'image/heic'
 };
 const OPEN_TYPES = ['.pdf', ...Object.keys(IMAGE_TYPES).map(extension => `.${extension}`), 'video/*'];
+
+/**
+ * 预览能打开的文件上限，与浏览器一次导入的上限一致。文件整个读进内存，视频还要再复制一份拼成 Blob、PDF 交给 pdf.js
+ * 时也会复制，瞬时内存是文件大小的两三倍；更大的文件（例如宿主文件系统里的影片）读之前就拦下，不让标签页被撑爆。
+ */
+const MAX_PREVIEW_BYTES = MAX_IMPORT_BYTES;
 
 /** 缩略图宽度（CSS 像素）。 */
 const THUMB_WIDTH = 72;
@@ -327,7 +334,7 @@ export class PreviewApp {
       mode: 'open',
       app: this.win.app,
       accept: OPEN_TYPES,
-      maxBytes: Number.MAX_SAFE_INTEGER,
+      maxBytes: MAX_PREVIEW_BYTES,
       suggestedName: '',
       nameLength: 255,
       initialDir: this.win.options.node?.path?.slice(0, -1)
@@ -553,6 +560,10 @@ export class PreviewApp {
       this.view.set(
         this.win.options.file ? { kind: 'failed', reason: this.i18n.t('error.preview.notOnHd') } : { kind: 'empty' }
       );
+      return;
+    }
+    if ((this.fs.nodeAt(path)?.bytes ?? 0) > MAX_PREVIEW_BYTES) {
+      this.view.set({ kind: 'failed', reason: this.i18n.t('apps.preview.tooLarge', { name: this.name }) });
       return;
     }
     try {

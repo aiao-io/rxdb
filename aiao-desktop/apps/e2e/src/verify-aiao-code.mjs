@@ -54,7 +54,12 @@ const MIME = {
 /** 本地构建产物顶替 vscode.aiao.io：找不到的导航回退到 index.html，与 Pages 的单页应用行为一致。 */
 function serveLocalVscode(route) {
   const request = route.request();
-  const pathname = decodeURIComponent(new URL(request.url()).pathname);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(request.url()).pathname);
+  } catch {
+    return route.fulfill({ status: 400 });
+  }
   const candidate = normalize(join(vscodeDist, pathname.endsWith('/') ? `${pathname}index.html` : pathname));
   const found = candidate.startsWith(`${vscodeDist}/`) && existsSync(candidate) && statSync(candidate).isFile();
   if (!found && request.resourceType() !== 'document') return route.fulfill({ status: 404 });
@@ -98,42 +103,44 @@ const report = {
   appConsoleErrors: [],
   appPageErrors: []
 };
-const desktop =
-  desktopUrl ? { origin: new URL(desktopUrl).origin, close: () => undefined } : await startDesktopServer();
-const browser = await chromium.launch({ headless: !process.argv.includes('--headed') });
-report.environment.browser = browser.version();
-const context = await browser.newContext({
-  viewport: { width: 1440, height: 900 },
-  serviceWorkers: vscodeDist ? 'block' : 'allow'
-});
-if (vscodeDist) await context.route(`${VSCODE}/**`, serveLocalVscode);
-const page = await context.newPage();
-page.on('pageerror', error => {
-  const fromApp = [...(error.stack ?? '').matchAll(/https?:\/\/[^\s)]+/g)].some(
-    match => new URL(match[0]).origin === VSCODE
-  );
-  (fromApp ? report.appPageErrors : report.desktopErrors).push(error.message);
-});
-page.on('console', message => {
-  if (message.type() !== 'error') return;
-  recordConsoleError(report, { text: message.text(), url: message.location().url }, desktop.origin);
-});
-
-const vscodeWin = page.locator('.win[data-app="vscode"]:not(.closing)');
-const appFrame = () => page.frames().find(frame => frame.url().startsWith(`${VSCODE}/`));
-/** 等桌面窗口进入就绪（应用向桌面报告），返回耗时毫秒；窗口显示失败时带上窗口里的原因抛错。 */
-const openedWithin = async open => {
-  const started = Date.now();
-  await open();
-  const settled = vscodeWin.locator('.webapp[data-webapp-state="ready"], .webapp[data-webapp-state="failed"]');
-  await settled.waitFor({ state: 'attached', timeout: 90_000 });
-  if ((await vscodeWin.locator('.webapp').getAttribute('data-webapp-state')) === 'failed')
-    throw new Error(`Aiao Code 打开失败：${await vscodeWin.locator('[data-webapp-reason]').textContent()}`);
-  return Date.now() - started;
-};
-const workbench = frame => frame.getByRole('region', { name: '浏览器开发工作台', exact: true });
-
+let desktop;
+let browser;
+let page;
 try {
+  desktop = desktopUrl ? { origin: new URL(desktopUrl).origin, close: () => undefined } : await startDesktopServer();
+  browser = await chromium.launch({ headless: !process.argv.includes('--headed') });
+  report.environment.browser = browser.version();
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    serviceWorkers: vscodeDist ? 'block' : 'allow'
+  });
+  if (vscodeDist) await context.route(`${VSCODE}/**`, serveLocalVscode);
+  page = await context.newPage();
+  page.on('pageerror', error => {
+    const fromApp = [...(error.stack ?? '').matchAll(/https?:\/\/[^\s)]+/g)].some(
+      match => new URL(match[0]).origin === VSCODE
+    );
+    (fromApp ? report.appPageErrors : report.desktopErrors).push(error.message);
+  });
+  page.on('console', message => {
+    if (message.type() !== 'error') return;
+    recordConsoleError(report, { text: message.text(), url: message.location().url }, desktop.origin);
+  });
+
+  const vscodeWin = page.locator('.win[data-app="vscode"]:not(.closing)');
+  const appFrame = () => page.frames().find(frame => frame.url().startsWith(`${VSCODE}/`));
+  /** 等桌面窗口进入就绪（应用向桌面报告），返回耗时毫秒；窗口显示失败时带上窗口里的原因抛错。 */
+  const openedWithin = async open => {
+    const started = Date.now();
+    await open();
+    const settled = vscodeWin.locator('.webapp[data-webapp-state="ready"], .webapp[data-webapp-state="failed"]');
+    await settled.waitFor({ state: 'attached', timeout: 90_000 });
+    if ((await vscodeWin.locator('.webapp').getAttribute('data-webapp-state')) === 'failed')
+      throw new Error(`Aiao Code 打开失败：${await vscodeWin.locator('[data-webapp-reason]').textContent()}`);
+    return Date.now() - started;
+  };
+  const workbench = frame => frame.getByRole('region', { name: '浏览器开发工作台', exact: true });
+
   const entry = await page.goto(`${desktop.origin}/?boot=0`);
   const observed = await observeEntrypoint(page, desktop.origin, entry, expected);
   report.artifact = { entryUrl: entry.url(), ...observed };
@@ -245,10 +252,10 @@ try {
   report.checks.noDesktopErrors = report.desktopErrors.length === 0;
 } catch (error) {
   report.error = error instanceof Error ? error.message.split('\n')[0] : String(error);
-  await page.screenshot({ path: '/tmp/aiao-desktop-verify-aiao-code.png' }).catch(() => undefined);
+  await page?.screenshot({ path: '/tmp/aiao-desktop-verify-aiao-code.png' }).catch(() => undefined);
 } finally {
-  await browser.close();
-  desktop.close();
+  await browser?.close().catch(() => undefined);
+  desktop?.close();
 }
 
 const passed = isPassed(report);

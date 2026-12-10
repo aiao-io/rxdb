@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/angular/tabs';
 
 import { useI18n } from '@aiao/rxdb-i18n-angular';
@@ -9,6 +9,7 @@ import { localWriteFailureMessage } from '../../data/local-write-error';
 import { Preferences } from '../../data/preferences';
 import { AppNotifications } from '../../services/app-notifications';
 import { Clock } from '../../services/clock';
+import { DesktopAppServices } from '../../services/desktop-app-services';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
 import { PopoverService } from '../../services/popover';
@@ -17,20 +18,21 @@ import { AnalogClock } from '../../shared/analog-clock';
 import { FocusTrap } from '../../shared/focus-trap';
 import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
+import { ClockAlarms } from './clock-alarms';
 import {
+  ALARMS_KEY,
   Alarm,
   StopwatchLap,
   WORLD_CLOCK_DIRECTORY,
+  formatAlarmTime,
   formatClockOffset,
   formatDuration,
   formatElapsed,
   isAlarmList,
-  minuteKey,
   nextWorldClockPosition,
   parseAlarmTime,
   parseDurationSeconds,
   removeAlarm,
-  shouldRing,
   stopwatchElapsed,
   stopwatchLap,
   timerRemaining,
@@ -40,7 +42,6 @@ import {
 import { playAlarmTone } from './clock-tone';
 import { WorldClock } from './clock.entities';
 
-const ALARMS_KEY = 'clock:alarms';
 const TABS = [
   { id: 'world', label: 'apps.clock.worldClock', key: '⌘1' },
   { id: 'alarm', label: 'apps.clock.alarm', key: '⌘2' },
@@ -54,7 +55,7 @@ type Timer =
   | { readonly state: 'paused'; readonly duration: number; readonly remaining: number }
   | { readonly state: 'finished'; readonly duration: number };
 
-/** 世界时钟与闹钟保存在本地，秒表和计时器跟随窗口实例。 */
+/** 世界时钟与闹钟保存在本地，闹钟响铃按桌面共享（{@link ClockAlarms}），秒表和计时器跟随窗口实例。 */
 @Component({
   selector: 'app-clock',
   imports: [Tabs, TabsList, TabsPanel, TabsTab, AnalogClock, FocusTrap, TrafficLights, Icon],
@@ -74,7 +75,6 @@ export class ClockApp {
     [],
     WorldClock
   );
-  private readonly lastRung = new Map<string, string>();
   private readonly stopwatchStarted = signal<number | null>(null);
   private readonly stopwatchAccumulated = signal(0);
   private readonly stopwatchTick = signal(0);
@@ -130,6 +130,8 @@ export class ClockApp {
   protected readonly timerPercent = computed(() => (this.remaining() / (this.timer()?.duration ?? 1)) * 100);
 
   constructor() {
+    /* 闹钟响铃挂在桌面上：首次打开时钟后，关掉窗口闹钟照样到点提醒。 */
+    inject(DesktopAppServices).get(ClockAlarms);
     const menus = inject(DesktopMenus);
     const wm = inject(WindowManager);
     this.window.setMenus(
@@ -150,14 +152,6 @@ export class ClockApp {
         })
       )
     );
-    effect(() => {
-      const now = this.clock.now();
-      for (const alarm of this.alarms()) {
-        if (!shouldRing(alarm, now, this.lastRung.get(alarm.id))) continue;
-        this.lastRung.set(alarm.id, minuteKey(now));
-        untracked(() => this.ring(alarm.label || this.i18n.t('apps.clock.alarm'), this.alarmLabel(alarm)));
-      }
-    });
     effect(onCleanup => {
       if (!this.stopwatchRunning() || this.tab() !== 'stopwatch') return;
       const update = () => this.stopwatchTick.set(performance.now());
@@ -225,8 +219,7 @@ export class ClockApp {
   }
 
   protected alarmLabel(alarm: Alarm): string {
-    const time = new Date(Date.UTC(2000, 0, 1, alarm.hour, alarm.minute));
-    return this.i18n.formatDate(time, { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' });
+    return formatAlarmTime(alarm, (date, options) => this.i18n.formatDate(date, options));
   }
 
   protected async saveAlarm(event: Event, value: string, label: string): Promise<void> {

@@ -14,6 +14,7 @@ import { DESKTOP_APPS } from '../services/desktop-apps';
 import { FileOpener } from '../services/file-opener';
 import { FileSystem, type DiskChange } from '../services/file-system';
 import { FinderPreferences } from '../services/finder-preferences';
+import { GIT_WORKBENCH_LIMITS } from '../services/git/git-protocol';
 import {
   GIT_TERMINAL_VERSION,
   GitWorkbenchRuntime,
@@ -29,7 +30,7 @@ import { FakeVm } from '../testing/fake-vm';
 import { createWindowManagerStub } from '../testing/stubs';
 import { OPEN_OSC } from './coreutils';
 import type { TerminalCommandResponse } from './terminal-command';
-import { SHELL_ENV, SHELL_HOME, VirtualMachine } from './virtual-machine';
+import { SHELL_ENV, SHELL_HOME, SHUTDOWN_COMMAND_TIMEOUT, VirtualMachine } from './virtual-machine';
 import type { GithubTerminalRequest, GithubTerminalResult } from './workspace-git';
 
 const mocks = vi.hoisted(() => ({ boot: vi.fn(), vm: { current: undefined as unknown } }));
@@ -207,6 +208,27 @@ describe('VirtualMachine 开机与关机', () => {
     await settle();
     expect(vivari.teardown).toHaveBeenCalledTimes(1);
     expect(decode(await store.read([...DESKTOP, 'from-terminal.txt']))).toBe('written in the VM');
+  });
+
+  it('关机时进行中的终端命令悬挂（远端无响应）：等满时限就写回最后的改动并拆机，之后还能再开机', async () => {
+    const { machine, vm, store, vivari, workspace } = await setup();
+    await machine.acquire();
+    const { run: git } = terminalChannel(machine.shellEnv.AIAO_GIT_CHANNEL);
+    const project = [...DESKTOP, 'registered'];
+    await vm.write(toVmPath([...project, '.git']), text('gitdir: /opfs/registered/.git\n'));
+    workspace.runTerminal.mockImplementationOnce(() => new Promise(() => undefined));
+    void git(['push'], toVmPath(project));
+    await vi.waitUntil(() => workspace.runTerminal.mock.calls.length > 0);
+    await vm.write(toVmPath([...DESKTOP, 'last-edit.txt']), text('unsaved'));
+
+    machine.release();
+    await vi.advanceTimersByTimeAsync(SHUTDOWN_COMMAND_TIMEOUT - 1);
+    expect(vivari.teardown).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(vivari.teardown).toHaveBeenCalledTimes(1);
+    expect(decode(await store.read([...DESKTOP, 'last-edit.txt']))).toBe('unsaved');
+    await expect(machine.acquire()).resolves.toBe(vivari);
+    expect(mocks.boot).toHaveBeenCalledTimes(2);
   });
 
   it('拆机之后立刻再 acquire，要等上一台机器拆完才开新的', async () => {
@@ -720,6 +742,73 @@ describe('VirtualMachine 终端里的 git', () => {
       expect(second.directories).toContain('new/empty');
       expect(decode(await store.read([...DESKTOP, 'git-project', 'nested', 'README.md']))).toBe('after');
       expect(await store.kindOf([...DESKTOP, 'git-project', 'new', 'empty'])).toBe('directory');
+    } finally {
+      create.mockRestore();
+    }
+  });
+
+  /** 让终端 git 走桌面层的 Git 运行时（假的 runTerminal 原样回传工作树）。 */
+  function stubRuntime() {
+    const runTerminal = vi.fn(async (command: GitTerminalCommand): Promise<GitTerminalResult> => ({
+      files: command.files,
+      directories: command.directories,
+      exitCode: 0,
+      stdout: 'ok',
+      stderr: ''
+    }));
+    vi.stubGlobal('location', { origin: 'https://desktop.example' });
+    const create = vi
+      .spyOn(GitWorkbenchRuntime, 'create')
+      .mockResolvedValue({ runTerminal } as unknown as GitWorkbenchRuntime);
+    return { runTerminal, create };
+  }
+
+  it('与磁盘同步口径一致：任何深度的 node_modules 都不读进 Git 工作树，也不会被写回时删掉', async () => {
+    const { git, vm } = await terminal();
+    const root = `${SHELL_HOME}/Desktop/node-project`;
+    await vm.mkdir(`${root}/.git`);
+    await vm.write(`${root}/package.json`, text('{}'));
+    await vm.write(`${root}/node_modules/left-pad/index.js`, text('module.exports = 1;'));
+    await vm.write(`${root}/packages/app/node_modules/dep/index.js`, text('nested'));
+    const { runTerminal, create } = stubRuntime();
+    const read = vi.spyOn(vm, 'read');
+    try {
+      await expect(git(['status'], root)).resolves.toMatchObject({ exitCode: 0, stdout: 'ok' });
+      const command = runTerminal.mock.calls[0][0];
+      expect(command.files.map(file => file.path)).toEqual(['package.json']);
+      expect(command.directories).toEqual(['.git', 'packages', 'packages/app']);
+      expect(read.mock.calls.map(([path]) => path).filter(path => path.includes('node_modules'))).toEqual([]);
+      expect(decode(await vm.read(`${root}/node_modules/left-pad/index.js`))).toBe('module.exports = 1;');
+      expect(decode(await vm.read(`${root}/packages/app/node_modules/dep/index.js`))).toBe('nested');
+    } finally {
+      create.mockRestore();
+    }
+  });
+
+  it('收集工作树时边读边查上限：超大的文件不读内容，文件数超限立刻停下，不把整棵树读进内存再报错', async () => {
+    const { git, vm } = await terminal();
+    const root = `${SHELL_HOME}/Desktop/large-project`;
+    await vm.mkdir(`${root}/.git`);
+    await vm.write(`${root}/huge.bin`, new Uint8Array(GIT_WORKBENCH_LIMITS.fileBytes + 1));
+    const { runTerminal, create } = stubRuntime();
+    const read = vi.spyOn(vm, 'read');
+    try {
+      await expect(git(['status'], root)).resolves.toMatchObject({
+        exitCode: 1,
+        stderr: 'git: File exceeds limit: huge.bin'
+      });
+      expect(read).not.toHaveBeenCalledWith(`${root}/huge.bin`);
+
+      await vm.remove(`${root}/huge.bin`);
+      for (let index = 0; index <= GIT_WORKBENCH_LIMITS.files; index++)
+        await vm.write(`${root}/file-${index}.txt`, text('x'));
+      read.mockClear();
+      await expect(git(['status'], root)).resolves.toMatchObject({
+        exitCode: 1,
+        stderr: 'git: Project file count exceeds limit'
+      });
+      expect(read.mock.calls.length).toBeLessThanOrEqual(GIT_WORKBENCH_LIMITS.files);
+      expect(runTerminal).not.toHaveBeenCalled();
     } finally {
       create.mockRestore();
     }

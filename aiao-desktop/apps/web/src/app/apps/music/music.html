@@ -10,11 +10,14 @@
               @for (item of group.items; track item[0]) {
                 <div
                   class="si"
+                  [attr.aria-current]="view() === item[0] ? 'page' : null"
                   [attr.data-mv]="item[0]"
                   [class.on]="view() === item[0]"
                   (click)="open(item[0])"
                   (keydown.enter)="open(item[0])"
-                  tabindex="-1"
+                  (keydown.space)="$event.preventDefault(); open(item[0])"
+                  role="button"
+                  tabindex="0"
                 >
                   <svg class="ico" [appIcon]="item[1]"></svg>
                   <span class="nm">{{ item[2] ? i18n.t(item[2]) : item[0] }}</span>
@@ -28,28 +31,40 @@
         <div class="tbar" data-drag style="height: 52px; border-bottom: 0.5px solid var(--line)">
           <button
             class="tbtn"
+            [attr.aria-label]="i18n.t('apps.music.back')"
             [class.dis]="!canGoBack()"
             [title]="i18n.t('apps.music.back')"
             (click)="navigate(-1)"
             data-mnav="-1"
             data-nodrag
+            tabindex="0"
+            type="button"
           >
             <svg appIcon="g-chev-l"></svg>
           </button>
           <button
             class="tbtn"
+            [attr.aria-label]="i18n.t('apps.music.forward')"
             [class.dis]="!canGoForward()"
             [title]="i18n.t('apps.music.forward')"
             (click)="navigate(1)"
             data-mnav="1"
             data-nodrag
+            tabindex="0"
+            type="button"
           >
             <svg appIcon="g-chev-r"></svg>
           </button>
           <div class="grow" style="flex: 1"></div>
           <div class="sfield" data-nodrag style="width: 180px">
             <span><svg appIcon="g-search"></svg></span>
-            <input #search [placeholder]="i18n.t('apps.music.search')" (input)="find(search.value)" data-msearch />
+            <input
+              #search
+              [attr.aria-label]="i18n.t('apps.music.search')"
+              [placeholder]="i18n.t('apps.music.search')"
+              (input)="find(search.value)"
+              data-msearch
+            />
           </div>
         </div>
         <div class="mu-hd">
@@ -65,18 +80,21 @@
               {{ i18n.t('apps.music.noResults', { query: query() }) }}
             </div>
           } @else if (body() === 'search' || body() === 'songs') {
-            <div class="mu-songs scroll">
+            <!-- 歌曲列表是 roving tabindex：整个列表只有一行 tabindex="0"（songStop），其余 -1，↑/↓ 移动选中，Enter 播放（见 rowKey）。 -->
+            <div class="mu-songs scroll" [attr.aria-label]="title()" role="listbox">
               @for (row of rows(); track row.index; let n = $index) {
                 <div
                   class="mu-song"
+                  [attr.aria-selected]="row.index === picked()"
                   [attr.data-si]="row.index"
+                  [attr.tabindex]="row.index === songStop() ? 0 : -1"
                   [class.on]="!fileName() && row.index === index()"
                   [class.pick]="row.index === picked()"
                   (appContextMenu)="menu($event, row)"
                   (click)="picked.set(row.index)"
                   (dblclick)="play(row.index)"
                   (keydown)="rowKey($event, n)"
-                  tabindex="-1"
+                  role="option"
                 >
                   <span class="n">{{ n + 1 }}</span>
                   <span class="cv"><app-album-art [index]="row.album" /></span>
@@ -96,7 +114,9 @@
                   [attr.data-al]="artist.album"
                   (click)="playAlbum(artist.album)"
                   (keydown.enter)="playAlbum(artist.album)"
-                  tabindex="-1"
+                  (keydown.space)="$event.preventDefault(); playAlbum(artist.album)"
+                  role="button"
+                  tabindex="0"
                 >
                   <div class="cv" style="border-radius: 50%">
                     <app-album-art [index]="artist.art" />
@@ -116,7 +136,9 @@
                   [class.on]="!fileName() && song()?.album === album.position"
                   (click)="playAlbum(album.position)"
                   (keydown.enter)="playAlbum(album.position)"
-                  tabindex="-1"
+                  (keydown.space)="$event.preventDefault(); playAlbum(album.position)"
+                  role="button"
+                  tabindex="0"
                 >
                   <div class="cv">
                     <app-album-art [index]="album.position" />
@@ -199,7 +221,7 @@
         [attr.aria-label]="i18n.t('apps.music.shuffle')"
         [attr.aria-pressed]="shuffle()"
         [class.on]="shuffle()"
-        (click)="shuffle.set(!shuffle())"
+        (click)="toggleShuffle()"
         data-c="shuffle"
         tabindex="0"
         type="button"
@@ -211,7 +233,7 @@
         [attr.aria-label]="i18n.t('apps.music.repeat')"
         [attr.aria-pressed]="repeat()"
         [class.on]="repeat()"
-        (click)="repeat.set(!repeat())"
+        (click)="toggleRepeat()"
         data-c="repeat"
         tabindex="0"
         type="button"

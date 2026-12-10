@@ -9,13 +9,19 @@
         maxlength="120"
         required
       />
-      <button [attr.aria-label]="i18n.t('apps.coding.saveSessionTitle')" [disabled]="chat.renaming()" type="submit">
+      <button
+        [attr.aria-label]="i18n.t('apps.coding.saveSessionTitle')"
+        [disabled]="chat.renaming()"
+        tabindex="0"
+        type="submit"
+      >
         <svg appIcon="g-check"></svg>
       </button>
       <button
         [attr.aria-label]="i18n.t('apps.coding.cancel')"
         [disabled]="chat.renaming()"
         (click)="finish()"
+        tabindex="0"
         type="button"
       >
         <svg appIcon="g-x"></svg>
@@ -32,6 +38,7 @@
       [disabled]="chat.busy() || chat.loadingHistory() || chat.renaming()"
       [title]="title()"
       (click)="begin()"
+      tabindex="0"
       type="button"
     >
       <span>{{ title() }}</span>

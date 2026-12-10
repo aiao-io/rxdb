@@ -272,6 +272,7 @@
             [label]="i18n.t('apps.freeform.canvas')"
             [locked]="canvasLocked()"
             (changed)="capture(session, $event)"
+            (imageRejected)="imageTooLarge($event)"
           />
         }
         @if (surface()?.canAddMindBranch()) {

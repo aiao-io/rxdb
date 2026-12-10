@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { DESKTOP_MESSAGES_EN } from '../../i18n/messages-en';
 import { DESKTOP_MESSAGES_ZH } from '../../i18n/messages-zh';
-import { ACCOUNT_SECTION, filterSettingsGroups, findSection, SETTINGS_GROUPS } from './settings-data';
+import {
+  ACCOUNT_SECTION,
+  controlKey,
+  filterSettingsGroups,
+  findControl,
+  findSection,
+  SETTINGS_GROUPS
+} from './settings-data';
 
 /** 单测用的英文显示名解析：目录值兜底 key。 */
 const en = (name: string): string => DESKTOP_MESSAGES_EN[name] ?? name;
@@ -95,5 +102,40 @@ describe('账户分区', () => {
 
   it('不认识的分区仍落到通用', () => {
     expect(findSection('missing')).toBe(SETTINGS_GROUPS[1][0]);
+  });
+});
+
+describe('面板重绘后找回焦点控件', () => {
+  /** 只带属性的替身元素：单测在 Node 下跑，没有 DOM。 */
+  const control = (attributes: Record<string, string>) => ({
+    attributes,
+    getAttribute: (name: string) => attributes[name] ?? null
+  });
+  const panel = (...controls: ReturnType<typeof control>[]) => ({
+    querySelectorAll: (selector: string) => {
+      const name = /^\[(.+)\]$/.exec(selector)?.[1] ?? '';
+      return controls.filter(item => name in item.attributes);
+    }
+  });
+
+  it('按登记过的 data 属性认控件，别的元素没有身份', () => {
+    expect(controlKey(control({ 'data-accent': 'green', class: 'acc' }))).toEqual({
+      name: 'data-accent',
+      value: 'green'
+    });
+    expect(controlKey(control({ 'data-sec': 'wifi' }))).toBeNull();
+  });
+
+  it('重绘后按属性名与值找回同一个控件', () => {
+    const green = control({ 'data-accent': 'green' });
+    const root = panel(control({ 'data-accent': 'blue' }), green, control({ 'data-hilite': 'green' }));
+    expect(findControl(root, { name: 'data-accent', value: 'green' })).toBe(green);
+  });
+
+  it('控件已经不在时落到同一组的第一个；整组都不在时为 null', () => {
+    const first = control({ 'data-net': 'Cafe' });
+    const root = panel(first, control({ 'data-net': 'Library' }));
+    expect(findControl(root, { name: 'data-net', value: 'Home' })).toBe(first);
+    expect(findControl(root, { name: 'data-appear', value: 'dark' })).toBeNull();
   });
 });

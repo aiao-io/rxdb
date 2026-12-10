@@ -73,4 +73,38 @@ describe('FreeformSave', () => {
     expect(reset).toHaveBeenCalledOnce();
     expect(save.failure()).toBeNull();
   });
+
+  it('lets the window close once queued edits are written', async () => {
+    const gate = Promise.withResolvers<void>();
+    const save = new FreeformSave(vi.fn().mockReturnValueOnce(gate.promise));
+    void save.capture(first);
+    const closing = save.confirmClose();
+    gate.resolve();
+    await expect(closing).resolves.toBe(true);
+  });
+
+  it('blocks the first close after a failed write and discards on a second close for the same failure', async () => {
+    const write = vi.fn().mockRejectedValue(new Error('storage unavailable'));
+    const save = new FreeformSave(write);
+    await save.capture(first);
+    await expect(save.confirmClose()).resolves.toBe(false);
+    await expect(save.confirmClose()).resolves.toBe(true);
+  });
+
+  it('asks again when a retry fails with a new error', async () => {
+    const write = vi.fn().mockRejectedValueOnce(new Error('first')).mockRejectedValueOnce(new Error('second'));
+    const save = new FreeformSave(write);
+    await save.capture(first);
+    await expect(save.confirmClose()).resolves.toBe(false);
+    await save.retry();
+    await expect(save.confirmClose()).resolves.toBe(false);
+    await expect(save.confirmClose()).resolves.toBe(true);
+  });
+
+  it('treats a falsy rejection reason as a failure that still needs confirming', async () => {
+    const save = new FreeformSave(vi.fn().mockRejectedValue(undefined));
+    await save.capture(first);
+    expect(save.failure()).toBeUndefined();
+    await expect(save.confirmClose()).resolves.toBe(false);
+  });
 });

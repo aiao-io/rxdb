@@ -29,7 +29,13 @@ import { WALLPAPERS, wallpaperThumb } from '../../shared/wallpaper-catalog';
           <dt>{{ i18n.t('apps.about.display') }}</dt>
           <dd>{{ i18n.t('apps.about.displaySize', display) }}</dd>
         </dl>
-        <button class="btn more-info" (click)="wm.open('settings', { section: 'general' })" data-more type="button">
+        <button
+          class="btn more-info"
+          (click)="wm.open('settings', { section: 'general' })"
+          data-more
+          tabindex="0"
+          type="button"
+        >
           {{ i18n.t('apps.about.moreInfo') }}
         </button>
       </div>

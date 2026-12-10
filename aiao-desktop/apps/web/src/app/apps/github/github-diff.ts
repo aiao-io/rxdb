@@ -80,6 +80,29 @@ export function diffHunksOf(lines: readonly GithubDiffLine[]): readonly GithubDi
   });
 }
 
+/**
+ * 差异视图最多渲染的行数。每行是一组网格节点，2 MiB 的整文件改动（约 10 万行）全量渲染会一次插入几十万个节点、
+ * 冻住主线程；计算端有 {@link DIFF_EDIT_LIMIT}，渲染端在这里截断，其余行只报个数。
+ */
+export const DIFF_RENDER_LIMIT = 2000;
+
+/** 按块的顺序截到前 `limit` 行（跨过上限的块截断，之后的块不渲染）；`omitted` 是没渲染的行数。 */
+export function limitDiffHunks<T extends { readonly lines: readonly unknown[] }>(
+  hunks: readonly T[],
+  limit = DIFF_RENDER_LIMIT
+): { readonly hunks: readonly T[]; readonly omitted: number } {
+  const shown: T[] = [];
+  let remaining = limit;
+  let omitted = 0;
+  for (const hunk of hunks) {
+    const kept = Math.min(remaining, hunk.lines.length);
+    if (kept) shown.push(kept === hunk.lines.length ? hunk : { ...hunk, lines: hunk.lines.slice(0, kept) });
+    remaining -= kept;
+    omitted += hunk.lines.length - kept;
+  }
+  return { hunks: shown, omitted };
+}
+
 function diffRange(lines: readonly GithubDiffLine[], side: 'oldNumber' | 'newNumber'): string {
   const numbers = lines.flatMap(line => (line[side] === null ? [] : [line[side]]));
   const start = numbers[0] ?? 0;

@@ -70,7 +70,8 @@ interface LaunchpadDrag {
  * 启动台：分页网格、搜索、应用文件夹、网格内拖拽重排、方向键与横向滚轮翻页、可点击的分页圆点、卸载目录应用。
  * 顺序与文件夹持久化在 `launchpad:order` / `launchpad:folders`（启动时与登记表对账，跨标签页共享）。
  * 无障碍（ADESK-US-108）：整个启动台是模态 `dialog`（焦点陷阱在 `OverlayLayer` 里加），搜索框有名称，应用图标是按钮
- * （名称是应用名）；打开动画走完焦点进搜索框，Esc 在文件夹视图里先返回，主视图里关闭并交还焦点。
+ * （名称是应用名）；打开动画走完焦点进搜索框，Esc 在文件夹视图里先返回（焦点在哪都一样），主视图里关闭并交还焦点。
+ * 进出文件夹、关掉卸载确认时，按下的元素随视图切换消失，焦点交给新视图里对应的瓦片，没有就交给搜索框。
  */
 @Component({
   selector: 'app-launchpad',
@@ -87,6 +88,7 @@ interface LaunchpadDrag {
     '[class.measuring]': 'gridRows() === null',
     '[style.--lpad-columns]': 'columns()',
     '(click)': 'backdrop($event)',
+    '(keydown.escape)': 'escape($event)',
     '(window:resize)': 'resize()',
     '(wheel)': 'wheel($event)'
   },
@@ -394,14 +396,8 @@ export class Launchpad {
   }
 
   protected key(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      /* 文件夹视图里 Esc 先返回主网格，主网格里才关闭启动台。 */
-      if (this.folderId()) {
-        this.openFolder(null);
-        return;
-      }
-      this.overlays.closeLaunchpad();
-    }
+    /* 主网格里 Esc 关闭启动台；文件夹视图里的 Esc 归宿主的 escape()。 */
+    if (event.key === 'Escape' && !this.folderId()) this.overlays.closeLaunchpad();
     const first = this.visible()[0];
     if (event.key === 'Enter' && first) {
       if (this.isAppEntry(first)) this.launch(first);
@@ -411,6 +407,16 @@ export class Launchpad {
       event.preventDefault();
       this.turn(event.key === 'ArrowRight' ? 1 : -1);
     }
+  }
+
+  /**
+   * 文件夹视图里 Esc 先返回主网格，焦点在搜索框、瓦片还是返回按钮上都一样；同一次按键不再冒泡到桌面的 Esc 分发，
+   * 否则启动台会跟着一起关掉。主网格里不拦，交给搜索框或桌面关闭启动台。
+   */
+  protected escape(event: Event): void {
+    if (!this.folderId()) return;
+    event.stopPropagation();
+    this.openFolder(null);
   }
 
   protected launch(id: DesktopAppId): void {
@@ -462,10 +468,14 @@ export class Launchpad {
     return entry.slice(FOLDER_PREFIX.length);
   }
 
-  /** 打开（或返回）一个文件夹；`null` 回到主网格。 */
+  /** 打开（或返回）一个文件夹；`null` 回到主网格。焦点随按下的瓦片丢了时，进文件夹落在第一个应用，返回落在这个文件夹的瓦片。 */
   protected openFolder(name: string | null): void {
+    const previous = this.folderId();
     this.folderId.set(name);
     this.showPage(0);
+    this.refocus(() =>
+      name !== null ? (this.tiles().at(0) ?? this.backButton()) : this.tile(`${FOLDER_PREFIX}${previous}`)
+    );
   }
 
   protected folderByKey(event: Event, name: string): void {
@@ -493,13 +503,18 @@ export class Launchpad {
     afterNextRender({ write: () => this.deleteCancelBtn()?.nativeElement.focus() }, { injector: this.injector });
   }
 
+  /** 取消卸载：确认弹层随之消失，焦点回到那个应用的瓦片。 */
   protected cancelDelete(): void {
+    const id = this.deletePending();
     this.deletePending.set(null);
+    this.refocus(() => (id ? this.tile(id) : null));
   }
 
+  /** 确认卸载：瓦片随后也会消失，焦点直接交给搜索框。 */
   protected async confirmDelete(): Promise<void> {
     const id = this.deletePending();
     this.deletePending.set(null);
+    this.refocus(() => null);
     if (!id) return;
     this.flow.request(id as CatalogAppId, null);
     await this.flow.confirm();
@@ -543,6 +558,36 @@ export class Launchpad {
 
   private showPage(page: number): void {
     this.pageAnchor.set(page * this.perPage());
+  }
+
+  /**
+   * 键盘（或鼠标）按下的元素随视图切换被移除、焦点掉回 `body` 时，渲染完把焦点交给新视图里的 `target()`，
+   * 没有就交给搜索框；焦点还在别处（比如在搜索框里按 Enter 进文件夹）就不动。
+   */
+  private refocus(target: () => HTMLElement | null | undefined): void {
+    afterNextRender(
+      {
+        write: () => {
+          const active = this.document.activeElement;
+          if (active && active !== this.document.body) return;
+          (target() ?? this.queryInput().nativeElement).focus({ preventScroll: true });
+        }
+      },
+      { injector: this.injector }
+    );
+  }
+
+  /** 当前页上的瓦片（应用与文件夹），文档顺序。 */
+  private tiles(): HTMLElement[] {
+    return [...this.gridBox().nativeElement.querySelectorAll<HTMLElement>('[data-app]')];
+  }
+
+  private tile(entry: string): HTMLElement | undefined {
+    return this.tiles().find(tile => tile.dataset['app'] === entry);
+  }
+
+  private backButton(): HTMLElement | null {
+    return this.host.querySelector<HTMLElement>('[data-lback]');
   }
 
   private turn(delta: number): void {
@@ -655,9 +700,11 @@ export class Launchpad {
     this.save(order, folders);
   }
 
+  /** 顺序与文件夹是两行偏好，任何一行没写进去布局都不完整（文件夹会在下次对账时散回网格）：都要提示。 */
   private save(order: LaunchpadOrder, folders: LaunchpadFolders): void {
-    this.preferences.set(ORDER_KEY, order).catch(() => this.toast.show('shell.toast.launchpadLayoutFailed'));
-    this.preferences.set(FOLDERS_KEY, folders).catch(() => undefined);
+    Promise.all([this.preferences.set(ORDER_KEY, order), this.preferences.set(FOLDERS_KEY, folders)]).catch(() =>
+      this.toast.show('shell.toast.launchpadLayoutFailed')
+    );
   }
 
   /** 松手落在网格里：拖到另一个应用上合成文件夹、拖进文件夹瓦片、拖到空位重排；搜索过滤时不动。 */

@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { DIFF_EDIT_LIMIT, diffHunksOf, diffLines, diffLinesOf, linesOf, type GithubDiffValue } from './github-diff';
+import {
+  DIFF_EDIT_LIMIT,
+  DIFF_RENDER_LIMIT,
+  diffHunksOf,
+  diffLines,
+  diffLinesOf,
+  limitDiffHunks,
+  linesOf,
+  type GithubDiffValue
+} from './github-diff';
 import type { GithubDiffLine } from './history-diff';
 
 /**
@@ -421,5 +430,31 @@ describe('diffHunksOf', () => {
   it('只有一侧有行号时范围从 0 起算（新增文件）', () => {
     const [hunk] = diffHunksOf(diffLines([], ['a', 'b']));
     expect(hunk.label).toBe('@@ -0,0 +1,2 @@');
+  });
+});
+
+describe('limitDiffHunks（差异视图的渲染上限）', () => {
+  const hunk = (label: string, count: number) => ({ label, lines: Array.from({ length: count }, (_, index) => index) });
+
+  it('不超过上限时原样返回，没有省略', () => {
+    const hunks = [hunk('a', 3), hunk('b', 2)];
+    expect(limitDiffHunks(hunks, 5)).toEqual({ hunks, omitted: 0 });
+  });
+
+  it('按块的顺序截到上限：跨过上限的块截断，后面的块整块不渲染，并报出省略了多少行', () => {
+    const limited = limitDiffHunks([hunk('a', 3), hunk('b', 4), hunk('c', 5)], 5);
+    expect(limited.hunks).toEqual([hunk('a', 3), { label: 'b', lines: [0, 1] }]);
+    expect(limited.omitted).toBe(7);
+  });
+
+  it('2 MiB 级的整文件改动（约 10 万行）只渲染默认上限那么多行', () => {
+    const text = Array.from({ length: 100_000 }, (_, index) => `line ${index}`).join('\n');
+    const value: GithubDiffValue = {
+      base: { binary: false, text: null },
+      modified: { binary: false, text }
+    };
+    const limited = limitDiffHunks(diffHunksOf(diffLinesOf(value)));
+    expect(limited.hunks.reduce((sum, item) => sum + item.lines.length, 0)).toBe(DIFF_RENDER_LIMIT);
+    expect(limited.omitted).toBe(100_000 - DIFF_RENDER_LIMIT);
   });
 });

@@ -35,8 +35,9 @@ import { VOICE_EN, VOICE_ZH } from './voice-catalog';
  */
 const SRC_ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-const usedKeys = (): Set<string> => {
-  const keys = new Set<string>();
+/** 逐个读出 src/app 下参与扫描的源文件（排除 spec 与目录文件自身）。 */
+const sourceFiles = (): string[] => {
+  const contents: string[] = [];
   const walk = (dir: string): void => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const path = join(dir, entry.name);
@@ -45,76 +46,125 @@ const usedKeys = (): Set<string> => {
         continue;
       }
       if (!entry.isFile() || !/\.(ts|html)$/.test(entry.name) || entry.name.endsWith('.spec.ts')) continue;
-      const content = readFileSync(path, 'utf8');
-      // 只匹配完整的字面量参数，避免把拼接表达式的前缀视为目录键。
-      const re = /(?:^|[^A-Za-z0-9_])t\('((?:[^'\\]|\\.)*)'(?=\s*[,)])/g;
-      for (const match of content.matchAll(re)) {
-        const key = match[1];
-        if (!key || key.length > 90 || /[\\\n\r]/.test(key)) continue;
-        keys.add(key);
-      }
-      // resolve 是搜索用的裸回调，排除 Promise 等对象的同名方法。
-      for (const match of content.matchAll(/(?:^|[^.A-Za-z0-9_])resolve\('((?:[^'\\]|\\.)*)'/g)) {
-        const key = match[1];
-        if (!key || key.length > 90 || /[\\\n\r]/.test(key)) continue;
-        keys.add(key);
-      }
+      contents.push(readFileSync(path, 'utf8'));
     }
   };
   walk(SRC_ROOT);
+  return contents;
+};
+
+const usedKeys = (): Set<string> => {
+  const keys = new Set<string>();
+  for (const content of sourceFiles()) {
+    // 只匹配完整的字面量参数，避免把拼接表达式的前缀视为目录键。
+    const re = /(?:^|[^A-Za-z0-9_])t\('((?:[^'\\]|\\.)*)'(?=\s*[,)])/g;
+    for (const match of content.matchAll(re)) {
+      const key = match[1];
+      if (!key || key.length > 90 || /[\\\n\r]/.test(key)) continue;
+      keys.add(key);
+    }
+    // resolve 是搜索用的裸回调，排除 Promise 等对象的同名方法。
+    for (const match of content.matchAll(/(?:^|[^.A-Za-z0-9_])resolve\('((?:[^'\\]|\\.)*)'/g)) {
+      const key = match[1];
+      if (!key || key.length > 90 || /[\\\n\r]/.test(key)) continue;
+      keys.add(key);
+    }
+  }
   return keys;
 };
 
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * 运行时拼出来的 key（模板串 t(`a.${x}.b`) 与拼接 t('a.' + x)）按「家族」登记：插值处换成通配，
+ * 得到能匹配整个家族的模式。字面量扫描看不到它们，这里至少保证每个家族在中英目录里都有、且中英两边一样多。
+ */
+const dynamicKeyFamilies = (): Map<string, RegExp> => {
+  const families = new Map<string, RegExp>();
+  const add = (source: string, pattern: string): void => {
+    families.set(source, new RegExp(`^${pattern}$`));
+  };
+  for (const content of sourceFiles()) {
+    for (const match of content.matchAll(/(?:^|[^A-Za-z0-9_])t\(`((?:[^`\\]|\\.)*)`(?=\s*[,)])/g))
+      if (match[1].includes('${'))
+        add(
+          match[1],
+          match[1]
+            .split(/\$\{[^}]*\}/)
+            .map(escapeRegExp)
+            .join('.+')
+        );
+    for (const match of content.matchAll(/(?:^|[^A-Za-z0-9_])t\('((?:[^'\\]|\\.)*)'\s*\+/g))
+      add(`${match[1]}…`, `${escapeRegExp(match[1])}.+`);
+  }
+  return families;
+};
+
 describe('desktop 目录覆盖门禁', () => {
+  const en = new Set([
+    ...Object.keys(DESKTOP_MESSAGES_EN),
+    ...Object.keys(HELP_EN),
+    ...Object.keys(ABOUT_EN),
+    ...Object.keys(EXTERNAL_CONTENT_EN),
+    ...Object.keys(BOOKS_EN),
+    ...Object.keys(CALCULATOR_EN),
+    ...Object.keys(CODING_EN),
+    ...Object.keys(DISK_UTILITY_EN),
+    ...Object.keys(LOCAL_CHAT_EN),
+    ...Object.keys(PHOTOS_EN),
+    ...Object.keys(PODCASTS_EN),
+    ...Object.keys(REMOTE_TERMINAL_EN),
+    ...Object.keys(SETTINGS_EN),
+    ...Object.keys(SHELF_EN),
+    ...Object.keys(APP_STORE_EN),
+    ...Object.keys(MAPS_EN),
+    ...Object.keys(PREVIEW_EN),
+    ...Object.keys(SAFARI_EN),
+    ...Object.keys(TEXTEDIT_EN),
+    ...Object.keys(TARGETS_EN),
+    ...Object.keys(VOICE_EN)
+  ]);
+  const zh = new Set([
+    ...Object.keys(DESKTOP_MESSAGES_ZH),
+    ...Object.keys(HELP_ZH),
+    ...Object.keys(ABOUT_ZH),
+    ...Object.keys(EXTERNAL_CONTENT_ZH),
+    ...Object.keys(BOOKS_ZH),
+    ...Object.keys(CALCULATOR_ZH),
+    ...Object.keys(CODING_ZH),
+    ...Object.keys(DISK_UTILITY_ZH),
+    ...Object.keys(LOCAL_CHAT_ZH),
+    ...Object.keys(PHOTOS_ZH),
+    ...Object.keys(PODCASTS_ZH),
+    ...Object.keys(REMOTE_TERMINAL_ZH),
+    ...Object.keys(SETTINGS_ZH),
+    ...Object.keys(SHELF_ZH),
+    ...Object.keys(APP_STORE_ZH),
+    ...Object.keys(MAPS_ZH),
+    ...Object.keys(PREVIEW_ZH),
+    ...Object.keys(SAFARI_ZH),
+    ...Object.keys(TEXTEDIT_ZH),
+    ...Object.keys(TARGETS_ZH),
+    ...Object.keys(VOICE_ZH)
+  ]);
+
   it('源码里 t() 用到的每个 key 都同时存在于中英目录', () => {
-    const en = new Set([
-      ...Object.keys(DESKTOP_MESSAGES_EN),
-      ...Object.keys(HELP_EN),
-      ...Object.keys(ABOUT_EN),
-      ...Object.keys(EXTERNAL_CONTENT_EN),
-      ...Object.keys(BOOKS_EN),
-      ...Object.keys(CALCULATOR_EN),
-      ...Object.keys(CODING_EN),
-      ...Object.keys(DISK_UTILITY_EN),
-      ...Object.keys(LOCAL_CHAT_EN),
-      ...Object.keys(PHOTOS_EN),
-      ...Object.keys(PODCASTS_EN),
-      ...Object.keys(REMOTE_TERMINAL_EN),
-      ...Object.keys(SETTINGS_EN),
-      ...Object.keys(SHELF_EN),
-      ...Object.keys(APP_STORE_EN),
-      ...Object.keys(MAPS_EN),
-      ...Object.keys(PREVIEW_EN),
-      ...Object.keys(SAFARI_EN),
-      ...Object.keys(TEXTEDIT_EN),
-      ...Object.keys(TARGETS_EN),
-      ...Object.keys(VOICE_EN)
-    ]);
-    const zh = new Set([
-      ...Object.keys(DESKTOP_MESSAGES_ZH),
-      ...Object.keys(HELP_ZH),
-      ...Object.keys(ABOUT_ZH),
-      ...Object.keys(EXTERNAL_CONTENT_ZH),
-      ...Object.keys(BOOKS_ZH),
-      ...Object.keys(CALCULATOR_ZH),
-      ...Object.keys(CODING_ZH),
-      ...Object.keys(DISK_UTILITY_ZH),
-      ...Object.keys(LOCAL_CHAT_ZH),
-      ...Object.keys(PHOTOS_ZH),
-      ...Object.keys(PODCASTS_ZH),
-      ...Object.keys(REMOTE_TERMINAL_ZH),
-      ...Object.keys(SETTINGS_ZH),
-      ...Object.keys(SHELF_ZH),
-      ...Object.keys(APP_STORE_ZH),
-      ...Object.keys(MAPS_ZH),
-      ...Object.keys(PREVIEW_ZH),
-      ...Object.keys(SAFARI_ZH),
-      ...Object.keys(TEXTEDIT_ZH),
-      ...Object.keys(TARGETS_ZH),
-      ...Object.keys(VOICE_ZH)
-    ]);
     const missing = [...usedKeys()].filter(key => !en.has(key) || !zh.has(key)).sort();
     expect(missing).toEqual([]);
+  });
+
+  it('运行时拼出来的 key 按家族检查：每个家族在中英目录里都有，且中英两边登记的成员一致', () => {
+    const families = dynamicKeyFamilies();
+    expect(families.size).toBeGreaterThan(0);
+    const members = (keys: Set<string>, pattern: RegExp): string[] => [...keys].filter(key => pattern.test(key)).sort();
+    const broken = [...families]
+      .filter(([, pattern]) => {
+        const english = members(en, pattern);
+        return !english.length || english.join('\n') !== members(zh, pattern).join('\n');
+      })
+      .map(([source]) => source)
+      .sort();
+    expect(broken).toEqual([]);
   });
 
   it('壳层保留启动台名称与帮助窗口共用的完成按钮', () => {

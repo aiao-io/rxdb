@@ -82,7 +82,7 @@ export const freeformWorkflow = {
       const dialog = page.getByRole('dialog', { name: 'Clear board', exact: true });
       const cancel = dialog.getByRole('button', { name: 'Cancel' });
       await openConfirm();
-      await expect(dialog.getByRole('heading')).toHaveCSS('text-align', 'center');
+      await expect(dialog.getByRole('heading')).toHaveCSS('text-align', 'start');
       await expect(cancel).toBeFocused();
       await cancel.press('Escape');
       await expect(dialog).toHaveCount(0);

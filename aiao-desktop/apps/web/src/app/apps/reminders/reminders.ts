@@ -168,7 +168,7 @@ export class RemindersApp {
     if (!item.fresh) return;
     const row = event.currentTarget as HTMLElement;
     if (event.relatedTarget instanceof Node && row.contains(event.relatedTarget)) return;
-    void this.drafts.save(item.id);
+    this.drafts.leave(item.id);
   }
 
   protected finish(event: Event, id: string): void {
@@ -218,10 +218,15 @@ export class RemindersApp {
     this.openDeleteConfirm(item);
   }
 
-  /** 打开到期日面板；草稿只改草稿，库里的写回实体。 */
+  /**
+   * 打开到期日面板；草稿只改草稿，库里的写回实体。
+   * 面板拿走焦点期间草稿保持编辑（{@link ReminderDrafts.hold}），选完、Esc 或点外面（遮罩吞掉了那一下点击）都把焦点还给按钮，
+   * 草稿继续编辑；焦点去了别处（被别的弹出层顶掉）就按离开行处理。
+   */
   protected openDue(event: Event, item: ReminderRow): void {
     const anchor = event.currentTarget as HTMLElement;
     const rect = anchor.getBoundingClientRect();
+    if (item.fresh) this.drafts.hold(item.id);
     this.popover.openComponent(
       ReminderDuePanel,
       {
@@ -230,7 +235,9 @@ export class RemindersApp {
         origin: 'top left',
         focus: true,
         onClose: reason => {
-          if (reason === 'escape' || reason === 'tab' || reason === 'command') anchor.focus();
+          this.drafts.release(item.id);
+          if (anchor.isConnected && (RETURNS_FOCUS.has(reason) || reason === 'outside')) anchor.focus();
+          else if (item.fresh) this.drafts.leave(item.id);
         }
       },
       {

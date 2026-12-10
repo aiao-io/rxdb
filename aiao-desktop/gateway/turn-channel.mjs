@@ -47,6 +47,11 @@ export function turnChannel({ cwd, env, worktree, readRepository, capture, mintH
     });
   }
 
+  function failed(turn) {
+    turn.controller.abort();
+    return { kind: 'failed', turnId: turn.id, reason: 'driver_error' };
+  }
+
   async function run(turn, text) {
     let terminal;
     let delivery;
@@ -77,12 +82,15 @@ export function turnChannel({ cwd, env, worktree, readRepository, capture, mintH
       if (terminal?.kind === 'complete') delivery.complete(terminal);
       else if (terminal && turn.controller.signal.reason !== disconnected) delivery.finish(terminal.kind, terminal);
     } catch {
-      turn.controller.abort();
-      terminal = { kind: 'failed', turnId: turn.id, reason: 'driver_error' };
-    } finally {
-      delivery?.close();
-      if (turn.rules.size) fileRules.set(turn.sessionId, turn.rules);
+      terminal = failed(turn);
     }
+    /* 收尾会重试未提交的增量；日志被锁或磁盘写满时仍要发出终帧并释放回合，不能拒绝成无人处理的 promise。 */
+    try {
+      delivery?.close();
+    } catch {
+      terminal ??= failed(turn);
+    }
+    if (turn.rules.size) fileRules.set(turn.sessionId, turn.rules);
     const sessionId = turn.sessionId;
     let canResume = terminal?.kind === 'complete' || resumable.has(sessionId);
     if (terminal && !canResume && turn.controller.signal.reason !== disconnected) {
