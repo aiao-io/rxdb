@@ -365,7 +365,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     const narrow = compact();
     root.dataset['tab'] = view.tab;
     root.className = narrow ? 'flex min-w-0 flex-col' : 'flex h-full min-h-[32rem] min-w-0 flex-col';
-    const attention = attentionView(state);
+    const attention = embedded ? null : attentionView(state);
     top.replaceChildren(...(attention ? [attention] : []));
     columns.className =
       narrow ?
@@ -377,23 +377,11 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     const shown = narrow ? [view.detailOpen ? main : sidebar] : [sidebar, main];
     if (columns.children.length !== shown.length || shown.some((node, index) => columns.children[index] !== node))
       columns.replaceChildren(...shown);
-    sidebarTop.replaceChildren(tabs(state));
+    // 弹窗里只有提交视图：没有页签，历史不在这里
+    sidebarTop.replaceChildren(...(embedded ? [] : [tabs(state)]));
     if (view.tab === 'changes') renderChanges(state);
     else renderHistory(state);
     refocus(root, focus);
-    claimPushBox();
-  };
-
-  // —— 去推送框 ——
-  /**
-   * 顶栏的「推送」发了请求（先发请求再导航，挂载时请求可能已经在了），在修改页签的列表一栏露出、页面已在文档里时认领它：焦点落在推送
-   * 说明框。页面还没挂进文档（从别的分区跳过来）、还在历史页签（随后的导航会换回修改页签）或窄屏上看着详情（左栏不在文档里，收到请求时
-   * 已退回列表）时不认领、请求留着，下一次重绘再看；只有真的落了焦点才认领，别的页面实例不会把请求抢走。
-   */
-  const claimPushBox = () => {
-    if (!hasPushBoxRequest() || view.tab !== 'changes' || view.detailOpen || !root.isConnected) return;
-    takePushBoxRequest();
-    message.focus();
   };
 
   // —— 需要处理（ADMIN-US-232）——
@@ -1291,6 +1279,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     if (outcome === 'done') edited = false;
     if (view.stale) await reloadChanges();
     render();
+    // 弹窗里：这一轮结束（成功或失败，失败的提示在顶栏）就关；捕获位过期时留着让用户核对
+    if (outcome === 'done') embedded?.done();
   };
 
   // —— 读取 ——
@@ -1389,7 +1379,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
       void reloadChanges();
     }
     const incoming = incomingKey();
-    if (incoming !== readIncomingKey) {
+    if (!embedded && incoming !== readIncomingKey) {
       readIncomingKey = incoming;
       void reloadIncoming();
     }
@@ -1425,13 +1415,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   };
   const followHistory = () => followAddress(window.location.search);
   const unsubscribeAddress = address?.subscribe(followRoute);
-  if (!address) window.addEventListener('popstate', followHistory);
+  if (!address && !embedded) window.addEventListener('popstate', followHistory);
 
-  // 页面已挂载时顶栏的「推送」发请求：窄屏看着详情时先退回列表，重绘末尾认领请求、落实焦点
-  const unsubscribePushBox = onPushBoxRequest(() => {
-    if (view.tab === 'changes') view.detailOpen = false;
-    render();
-  });
   const unsubscribe = workbench.subscribe(follow);
   const unsubscribeMobile = options.mobile?.subscribe(followMobile);
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
@@ -1440,7 +1425,6 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   return () => {
     disposed = true;
     unsubscribe();
-    unsubscribePushBox();
     unsubscribeMobile?.();
     unsubscribeLanguage?.();
     controller.removeEventListener('change', follow);
