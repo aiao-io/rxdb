@@ -3,7 +3,7 @@ import { ModelEditorI18n } from '../../i18n.js';
 import type { KVSchemaEntry } from '../columns/column-utils.js';
 import { readCellOrigin } from './cell-origin.js';
 import { DAISY_COLORS, positionOverlayPanel, refocusTable, scheduleEditorSetup } from './global-overlay-editor.js';
-import { createUiDateTimeField, isCalendarOpen } from './ui-date-controls.js';
+import { createUiDateTimeField, isPopupEscape } from './ui-date-controls.js';
 import { ensureUiEditorStyles } from './ui-editor-styles.js';
 
 /** 值控件：原生输入 / 下拉，或日期项的组合控件（对外只读 `value`）。 */
@@ -196,7 +196,7 @@ export class KeyValueEditor implements IEditor<unknown> {
         if (this.#commit()) this.#endEdit?.();
       } else if (e.key === 'Escape') {
         // 日期项的日历打开时 Escape 交给 ui-sdk 关日历，不取消编辑
-        if (e.defaultPrevented || isCalendarOpen(panel)) return;
+        if (isPopupEscape(panel, e)) return;
         e.preventDefault();
         e.stopPropagation();
         this.#value = this.#initialValue;

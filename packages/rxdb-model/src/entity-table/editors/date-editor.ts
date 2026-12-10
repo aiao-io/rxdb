@@ -8,7 +8,7 @@ import {
 import { ModelEditorI18n } from '../../i18n.js';
 import { readCellOrigin } from './cell-origin.js';
 import { DAISY_COLORS, positionOverlayPanel, refocusTable, scheduleEditorSetup } from './global-overlay-editor.js';
-import { createUiDatePicker, createUiTimeInput, isCalendarOpen, type UiValueElement } from './ui-date-controls.js';
+import { createUiDatePicker, createUiTimeInput, isPopupEscape, type UiValueElement } from './ui-date-controls.js';
 import { ensureUiEditorStyles } from './ui-editor-styles.js';
 
 let panelSequence = 0;
@@ -166,7 +166,7 @@ export class DateEditor implements IEditor<unknown> {
       this.#commit();
     } else if (e.key === 'Escape') {
       // 日历打开时 Escape 交给 ui-sdk 关日历，不取消编辑
-      if (e.defaultPrevented || isCalendarOpen(this.#panel)) return;
+      if (isPopupEscape(this.#panel, e)) return;
       e.preventDefault();
       e.stopPropagation();
       this.#value = this.#originalValue;

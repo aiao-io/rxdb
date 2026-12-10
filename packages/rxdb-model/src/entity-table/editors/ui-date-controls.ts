@@ -103,9 +103,17 @@ export function createUiTimeInput(options: {
   return timeInput;
 }
 
-/** 日历是否打开（Esc 此时只该关日历）。 */
-export function isCalendarOpen(root: ParentNode | null | undefined): boolean {
-  return !!root?.querySelector('ui-date-picker[data-open]');
+/**
+ * 这次 Escape 是否该交给 ui-sdk 关弹层：事件发生在日历 / 取色弹层里，或编辑器里还有打开的弹层。
+ * 不看 `defaultPrevented`：ui-sdk 在输入框上按 Escape 撤销键入时也会阻止默认行为，那时应取消编辑。
+ *
+ * @param root 编辑器浮层
+ * @param event 键盘事件
+ */
+export function isPopupEscape(root: ParentNode | null | undefined, event: Event): boolean {
+  const target = event.target as Element | null;
+  if (target?.closest?.('[data-slot=date-picker-content], [data-slot=popover-content]')) return true;
+  return !!root?.querySelector('ui-date-picker[data-open], ui-popover[data-open]');
 }
 
 /**
