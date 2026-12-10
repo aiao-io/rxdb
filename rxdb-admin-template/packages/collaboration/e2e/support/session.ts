@@ -111,10 +111,10 @@ export async function logout(page: Page) {
 }
 /**
  * 新设备上第一次打开任务的时限：要先把服务端共享分支镜像进全新的团队库，再从任务起点建分支、导入任务已有的提交并切过去，
- * 是一串串行的下发与本地写入；Edge 模式下每个请求还可能碰上函数冷启动。单跑约 1～2 秒，整轮负载下偶尔超过默认的 5 秒。
- * 只放宽「等它打开」的时间，打开之后的断言一条不变。
+ * 是一串串行的下发与本地写入；Edge 模式下每个请求还可能碰上函数冷启动。单跑约 1～2 秒，整轮负载下偶尔超过默认的 5 秒，
+ * 高负载分片（前一个用例刚失败、同栈多个新设备并发首开）实测可超过 20 秒。只放宽「等它打开」的时间，打开之后的断言一条不变。
  */
-export const firstOpenOnNewDevice = { timeout: 20_000 };
+export const firstOpenOnNewDevice = { timeout: 45_000 };
 /** 跟着登录会话走的本机键（登录会话、会话层的离线身份与公开配置）；协作的其余本机记录都属于这台设备。 */
 const sessionKeys = ['admin-collaboration-auth:', 'admin-collaboration-session:', 'admin-collaboration-config:'];
 /**

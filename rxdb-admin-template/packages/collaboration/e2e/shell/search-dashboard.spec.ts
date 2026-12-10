@@ -16,6 +16,7 @@ import {
   entityTab,
   expectList,
   expectUnpushed,
+  firstOpenOnNewDevice,
   insertCategory,
   listRecords,
   login,
@@ -477,7 +478,9 @@ test(
     // 建立索引期间（带搜索插件的连接停住几秒）：概览写明正在为搜索建立索引
     await page.evaluate(() => sessionStorage.setItem('__searchInstall', 'stall'));
     await page.goto('/dashboard');
-    await expect(page.getByTestId('search-indexing')).toBeVisible();
+    // 概览先于停点挂载；索引窗口只有几秒，主包变大后 CI 冷启动常超默认 5s 预算
+    await expect(page.getByTestId('dashboard-page')).toBeVisible(firstOpenOnNewDevice);
+    await expect(page.getByTestId('search-indexing')).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId('dashboard-page')).toBeVisible();
     await enterWorkbench(page);
     await search(page, '索引词');

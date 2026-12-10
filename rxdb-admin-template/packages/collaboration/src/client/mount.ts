@@ -705,14 +705,24 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   let stale = false;
   /** 指针按着：这次失焦多半由点击引起，补的重绘等点击落定再做，免得换掉正被点击的按钮。 */
   let pressing = false;
+  /**
+   * 上一次画出来的控制器快照修订号与内容代次：修订前进（广播、checkUpdates 的刷新采纳了新修订）或内容缓存交付了新数据（详情重读完成等）时，
+   * 打字也照常重绘，免得把数据变化一起冻住；两者都没变的纯提示噪音仍推迟（协作:81）。
+   */
+  let renderedRevision: number | undefined;
+  let renderedGeneration: number | undefined;
   const change = () => {
     landOnInvitation();
     enterRoute();
     prepareOffline();
-    if (controller.user && !busy && typing()) {
+    const revision = controller.snapshot?.revision;
+    const generation = controller.contentGeneration;
+    if (controller.user && !busy && typing() && revision === renderedRevision && generation === renderedGeneration) {
       stale = true;
       return;
     }
+    renderedRevision = revision;
+    renderedGeneration = generation;
     render();
   };
   const catchUp = () => {
@@ -852,12 +862,27 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   }
   /**
    * 界面里换了分区或选中的变更请求（打开任务、点开通知、建好变更请求、没有成员管理权时回到第一个页面）：
-   * 把地址带过去。导航放到下一个微任务，免得在这次重绘里重入。
+   * 把地址带过去。地址对变更请求分区的选中态有权威（协作:442）：地址已到列表而重绘时选中态还留着一条变更请求（送审后回到列表的竞态），
+   * 按地址清掉选中、留在列表，不把地址弹回详情；详情地址与选中不符时按地址取。按地址取完之后的下一个微任务再重绘并重估（列表的筛选变化
+   * 仍把地址带过去），导航同样放到下一个微任务，免得在这次重绘里重入。
    */
   function reconcileRoute() {
     if (!controller.snapshot || !controller.workspace) return;
     // 登记进工作台的自定义页面（ADMIN-US-242 AC#6）：协作界面只渲染上方的上下文区，地址留在页面上
     if (route.section === 'page' && view === 'workspace') return;
+    if (view === 'prs' && route.section === 'pulls') {
+      const stale =
+        route.changeId === null ? prs.selected !== null : prs.selected !== null && prs.selected !== route.changeId;
+      if (stale) {
+        // 地址是列表而选中态还留着一条，或地址的详情与选中不符：按地址取（与地址变化时的 fromRoute 同一套）
+        fromRoute();
+        queueMicrotask(() => {
+          reportViewing();
+          render();
+        });
+        return;
+      }
+    }
     const desired =
       view === 'prs' ? prsAddress(prs.selected, prs.tab, prs.group, prs.state) : workbenchPath(sectionOf(view));
     const shown =
@@ -869,7 +894,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
           changeRequestStateOf(route.search)
         )
       : workbenchPath(route.section);
-    if (desired !== shown) queueMicrotask(() => options.route.navigate(desired));
+    if (desired !== shown) {
+      queueMicrotask(() => options.route.navigate(desired));
+    }
   }
   /** 按登录状态与地址决定各区域的内容。 */
   function regions(): Regions {
@@ -1050,11 +1077,12 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   }
   /**
    * 历史页签从合并版本打开它的变更请求（ADMIN-US-275 AC#2）：切到变更请求分区并选中它，落在版本页签（D-33）——分支上的版本与作者不在主干的
-   * 祖先链里，在这里列出；地址随之跟上（`/pull/:id?tab=commits`）。
+   * 祖先链里，在这里列出；地址直接跟上（`/pull/:id?tab=commits`），不等重绘之后的 {@link reconcileRoute}（协作:442：地址对选中态有权威）。
    */
   function openChangeRequest(prId: string) {
     prs.show(prId, 'history');
     view = 'prs';
+    options.route.navigate(changeRequestPath(prId, 'commits'));
     render();
   }
   /**
@@ -1499,7 +1527,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const unsubscribeRoute = options.route.subscribe(applyRoute);
   // 移动端判定翻转时整体重绘：审计页等按宽窄取版式的分区跟着换版式
   const unsubscribeMobile = options.mobile?.subscribe(render);
-  // 离开工作台（去本机数据、后退）之前：编辑界面还有未保存的输入就拦下，提示先保存或取消并把焦点放回表单
+  // 离开工作台（例如后退）之前：编辑界面还有未保存的输入就拦下，提示先保存或取消并把焦点放回表单
   const unregisterLeave = registerSpaceLeaveGuard(pathname => {
     // 有未保存的输入时只放行留在那个实体页上的导航（只换查询参数）；去别的页面一律拦下，焦点回到打开着的表单。会话已失效（身份已清掉）
     // 时放行：各标签页都带着当前地址回到登录页，输入随页面丢失（D-10，ADMIN-US-232 AC#6）

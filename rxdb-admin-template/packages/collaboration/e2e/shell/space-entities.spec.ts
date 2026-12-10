@@ -593,9 +593,12 @@ test(
     await expect(editor(page)).toBeVisible();
     await openView(page, '我的修改');
     await expect(page.getByTestId('my-changes-discard')).toBeVisible();
-    // 「合并到主干」不挂「我的修改」页（2026-12-08 用户拍板）：推送框旁的挂载点空着，主动作在分支菜单里
+    // 「合并到主干」不挂「我的修改」页（2026-12-08 用户拍板）；其余主动作照挂，与分支菜单同一个判定
     await expect(page.getByTestId('my-changes-main-actions')).toHaveCount(1);
-    await expect(page.getByTestId('my-changes-main-action')).toHaveCount(0);
+    const mainAction = page.getByTestId('my-changes-main-action');
+    await expect(mainAction).toHaveCount(1);
+    // 未推送的修改、保护档「无需审核」（本夹具）：主动作是「推送并请求合并」（不是被排除的「合并到主干」）
+    await expect(mainAction).toHaveAttribute('data-action', 'push-and-request-merge');
   }
 );
 

@@ -142,7 +142,7 @@ async function openMergeDialog(page: Page) {
 }
 
 test(
-  '合并到主干（AC#10）：有未推送的修改时分支菜单的「合并到主干」保留、停用并读出先推送、「我的修改」页不挂它；推送只到「调价」、结果提示写明下一步是合并到主干，之后分支菜单的主动作是合并到主干、顶栏没有；对话框列出将进入主干的 2 条记录，写明不需要批准、合并后「调价」归档；确认后一条命令完成：云端主干多 1 个单父版本（合并人是我、历史写「合并：调价」），多 1 条已合并的变更请求（作者是我），审计写明策略修订号与合并人；「调价」为已合并、没有主动作，另一账号的 ↓N 加 1',
+  '合并到主干（AC#10）：有未推送的修改时分支菜单的「合并到主干」保留、停用并读出先推送、「我的修改」页不挂它；推送只到「调价」、成功不弹结果提示（静默成功），之后分支菜单的主动作是合并到主干、顶栏没有；对话框列出将进入主干的 2 条记录，写明不需要批准、合并后「调价」归档；确认后一条命令完成：云端主干多 1 个单父版本（合并人是我、历史写「合并：调价」），多 1 条已合并的变更请求（作者是我），审计写明策略修订号与合并人；「调价」为已合并、没有主动作，另一账号的 ↓N 加 1',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
@@ -173,14 +173,16 @@ test(
     await expect(branchMain).toHaveAttribute('data-action', 'merge-to-main');
     await expect(branchMain).toHaveAttribute('aria-disabled', 'true');
     await expect(branchMain).toHaveAttribute('data-disabled-reason', 'push-first');
-    await expect(page.getByTestId('branch-main-action-reason')).toHaveText(
+    // 停用原因挂在 menuitem 的 title/aria-description 上（branch-chip 的 item()），读屏经它读出
+    await expect(branchMain).toHaveAttribute(
+      'aria-description',
       reasonText('还有未推送的修改', '先推送，再合并到主干')
     );
     await page.keyboard.press('Escape');
     // 「我的修改」页不挂「合并到主干」：同一判定下那里没有主动作按钮
     await openView(page, '我的修改');
     await expect(myAction(page)).toHaveCount(0);
-    // 推送只到「调价」，主干不变，结果提示写明下一步是合并到主干
+    // 推送只到「调价」，主干不变，成功不弹结果提示（静默成功）
     const pushedHead = (await state(page, fixture, space)).head;
     const result = await pushRound(page);
     await expect(result).toHaveAttribute('data-kind', 'success');
@@ -550,7 +552,8 @@ test(
     await branchChip(page).click();
     await expect(mainAction(page)).toHaveAttribute('data-action', 'merge-to-main');
     await expect(mainAction(page)).not.toHaveAttribute('data-disabled-reason', 'pending-request');
-    await expect(page.getByTestId('branch-main-action-reason')).not.toHaveText(/确认结果|confirm the result/i);
+    // D-29：合并到主干不因结果待确认停用，原因也不写「确认结果」（原因挂在 aria-description 上）
+    await expect(mainAction(page)).not.toHaveAttribute('aria-description', /确认结果|confirm the result/i);
     await page.keyboard.press('Escape');
     expect((await state(page, fixture, space)).head).not.toBe(before.head);
     // 点拉取：发出之前先核对那次合并，服务端已写下，按成功处理、条目消失；落地按 ADMIN-US-235 AC#6（结果提示是合并的落地），

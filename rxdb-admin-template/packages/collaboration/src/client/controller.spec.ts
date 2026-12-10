@@ -37,7 +37,7 @@ import { autoRetryWindowMs, pendingPrefix, TaskLedger, type Context } from './ta
 import type { TeamScope } from './team-database.js';
 import { memoryDownload } from './team-server.testing.js';
 import { sharedBranchId, type SpaceCoordinator } from './team-tasks.js';
-import { accountHub, seedTaskBranch, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
+import { accountHub, memoryStorage, MemoryTeamDatabase, seedTaskBranch } from './team.testing.js';
 import { testPointsKey } from './test-points.js';
 import { teamPageOf, teamSummary } from './view.testing.js';
 vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
@@ -2560,6 +2560,18 @@ describe('合并之后的本机落地（ADMIN-US-235 步骤一）', () => {
     expect(switching).toHaveBeenCalledOnce();
     expect(controller.task).toMatchObject({ nameSource: 'unnamed' });
   });
+  it('落地回到「主干」时清掉来源分支账本里的陈旧 ↑N：分支下拉才按「已合并」过滤进「已归档」（AC#10）', async () => {
+    const { controller, ledger } = await setup();
+    ledger.setMainHead({ userId: 'alice', teamId: 'team', appId: 'assets' }, 'main-1');
+    vi.spyOn(controller.api, 'command').mockResolvedValue({ head: 'merged', taskId: 'task' });
+    landing(controller);
+    // 合并前账本里留着没清掉的陈旧 ↑N（例如推送之后重算还没写回）
+    const context = controller.task!.context;
+    ledger.write(context, current => ({ ...current!, unpushed: 2, unpushedSince: 1 }));
+    await controller.run(merge);
+    expect(ledger.read(context)).toMatchObject({ unpushed: 0 });
+    expect(ledger.read(context)?.unpushedSince).toBeUndefined();
+  });
   it('不落地：有未保存的输入、或落地没有完成时合并照常成功，不留待确认记录，这次合并留给 ↓N（AC#6）', async () => {
     const { controller, ledger } = await setup();
     ledger.setMainHead({ userId: 'alice', teamId: 'team', appId: 'assets' }, 'main-1');
@@ -3851,7 +3863,7 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
     expect(controller.snapshot!.presence.map(item => item.userId)).toEqual(['alice']);
     expect(controller.user?.id).toBe('alice');
     const client = vi.mocked(createClient).mock.results.at(-1)!.value as { removeChannel: ReturnType<typeof vi.fn> };
-    // 离开空间之后到重读空间清单之前，被移出的空间不再列为可访问：界面回到空间列表，不按地址重新进入它
+    // 离开工作台之后到重读工作台清单之前，被移出的工作台不再列为可访问：界面到无权访问页，不按地址重新进入它
     const reentrant: boolean[] = [];
     vi.mocked(controller.reader.workspaces).mockResolvedValue([]);
     controller.addEventListener('change', () =>
@@ -5083,6 +5095,38 @@ describe('本机副本自检与修复（ADMIN-US-236）', () => {
     ]);
   });
 
+  it('主干镜像写入触发的遮罩在清单读取在途时等它读完再取名：冷窗口不冻结回退名', async () => {
+    const { controller, database, storage } = await setup();
+    // 全新页面的冷窗口：清掉落盘清单与内存缓存（版本号保留），清单读取换成可控挂起
+    storage.removeItem(`admin-collaboration-schema-v1:${JSON.stringify([alice.id, 'team', 'assets', 1])}`);
+    (controller as unknown as { schemas: { reset(): void } }).schemas.reset();
+    let release!: (value: typeof assetSchema) => void;
+    vi.spyOn(controller.reader, 'schema').mockImplementation(
+      () => new Promise<typeof assetSchema>(resolve => (release = resolve))
+    );
+    await database.switchBranch(sharedBranchId);
+    // 字段顺序照真实记录：createdAt 在前、标题字段在后。没按清单取名时回退到第一个非空字段（时间戳）
+    await database.writeChanges(
+      [
+        {
+          operation: 'insert',
+          entity: 'AssetCategory',
+          id: 'm1',
+          fields: { createdAt: '2026-12-08T00:00:00.000Z', name: '甲' }
+        }
+      ],
+      order
+    );
+    // 清单读取还在途时遮罩不能拿回退名冻结；读取开始后放行，遮罩按标题字段取名
+    await vi.waitFor(() => {
+      if (typeof release === 'function') release(assetSchema);
+      expect(controller.gate).toEqual({
+        reason: 'mirror-dirty',
+        records: [{ entity: 'AssetCategory', name: '甲' }]
+      });
+    });
+  });
+
   it('本页的写入落在主干镜像上、进入时位置自检拦下：都起带记录名的 mirror-dirty 遮罩并登记误写条目', async () => {
     const { controller, database, storage, space, ledger } = await setup();
     ledger.markSpaceLoaded(scope);
@@ -5107,7 +5151,8 @@ describe('本机副本自检与修复（ADMIN-US-236）', () => {
     other.snapshot = teamSummary(space.state, alice);
     await other.tasks.login('alice');
     vi.spyOn(other.reader, 'team').mockResolvedValue(teamPageOf(other.snapshot));
-    vi.spyOn(other.reader, 'schema').mockResolvedValue(assetSchema);
+    const schemaSpy = vi.spyOn(other.reader, 'schema').mockResolvedValue(assetSchema);
+    schemaSpy.mockClear();
     await expect(other.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' })).rejects.toMatchObject({
       code: 'mirror-dirty'
     });
@@ -5182,6 +5227,48 @@ describe('本机副本自检与修复（ADMIN-US-236）', () => {
     await a.moveMirror('找回');
     await vi.waitFor(() => expect(b.task?.context.taskId).toBe('task'));
     expect(gates).toContain('busy');
+    expect(b.gate).toBeNull();
+    expect(a.task?.context.taskId).toBe('task');
+  });
+
+  it('另一个标签页搬到新分支时本页的团队页还没读到（本机副本路径）：不因没读到而当作没有编辑权，照样回到拉取前的位置', async () => {
+    const locks = new MemoryLocks();
+    const hub = new MemoryChannelHub();
+    const tab =
+      (id: string): SpaceCoordinator =>
+      space =>
+        new SpaceLock(JSON.stringify([space.userId, space.teamId, space.appId]), id, locks, hub.open());
+    const { controller: a, space, storage, databases, ledger, database } = await setup(tab('tab-a'));
+    ledger.markSpaceLoaded(scope);
+    await a.loadSchema();
+    // 注入：上一次拉取被一次保存打断后页面关了——库停在写脏的主干镜像上，拉取前的位置还记着
+    ledger.setPullOrigin(scope, a.task!.branchId);
+    await writeOnMirror(database, false);
+    const repairs = memoryRepairStore();
+    const b = new CollaborationController(
+      '/test',
+      databases.open,
+      new TaskLedger(storage),
+      undefined,
+      tab('tab-b'),
+      repairs
+    );
+    controllers.push(b);
+    b.user = alice;
+    b.snapshot = teamSummary(space.state, alice);
+    await b.tasks.login('alice');
+    vi.spyOn(b.reader, 'team').mockResolvedValue(teamPageOf(b.snapshot));
+    await expect(b.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' })).rejects.toMatchObject({
+      code: 'mirror-dirty'
+    });
+    expect(b.gate).toMatchObject({ reason: 'mirror-dirty' });
+    expect(b.task).toBeNull();
+    await vi.waitFor(() => expect([a.gate?.reason, a.task]).toEqual(['mirror-dirty', null]));
+    // 乙页的团队页此刻还没读到（打开本机副本后团队页在后台读，遮罩期间还没回来）
+    b.snapshot = null;
+    await a.moveMirror('找回');
+    await vi.waitFor(() => expect(b.task?.context.taskId).toBe('task'));
+    expect(b.task?.nameSource).toBe('user');
     expect(b.gate).toBeNull();
     expect(a.task?.context.taskId).toBe('task');
   });

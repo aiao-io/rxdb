@@ -283,7 +283,9 @@ test(
     await expect(branchChip(other)).toContainText(branchText('调价'));
     expect(commands()).toBe(sent);
     release();
-    await expect(await pushing).toHaveAttribute('data-kind', 'success');
+    await pushing;
+    // 静默成功改造后推送成功不渲染 sync-result，结果看同步组自身（pushRound 已等轮次加一）
+    await expect(syncGroup(page)).toHaveAttribute('data-kind', 'success');
     await expectUnpushed(page, 1);
     await expectUnpushed(other, 1);
     await expect(branchChip(other)).toHaveText(await branchChip(page).innerText());

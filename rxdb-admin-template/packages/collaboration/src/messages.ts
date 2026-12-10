@@ -1454,7 +1454,6 @@ export const collaborationEnglish: Record<string, string> = {
   此设备上的数据: 'Data on this device',
   此设备的存储不支持移除工作台副本: "This device's storage can't remove the workbench copy",
   移除工作台副本: 'Remove workbench copy',
-  移除本机数据: 'Remove local data',
   清除此账号的本机记录: "Clear this account's records on this device",
   移除失败: 'Removal failed',
   '只列出当前账号在此设备上的数据；其他账号的数据不在这里。':
@@ -1462,8 +1461,6 @@ export const collaborationEnglish: Record<string, string> = {
   '本站点共占用约 {v0} MB（整个站点的估算，不是单个副本）':
     'This site uses about {v0} MB (an estimate for the whole site, not one copy)',
   此设备上没有当前账号的数据: 'There is no data for the current account on this device',
-  本机数据: 'Local data',
-  未同步: 'Not synced',
   '工作台副本：{v0}': 'Workbench copy: {v0}',
   '未推送 {v0} 项': '{v0} unpushed',
   已锁定: 'Locked',
@@ -1490,8 +1487,6 @@ export const collaborationEnglish: Record<string, string> = {
     "Removes all of the current account's data on this device, then signs out. This can't be undone.",
   '工作台副本「{v0}」：将永久丢失 {v1} 项未推送的修改':
     'Workbench copy "{v0}": {v1} unpushed changes will be lost permanently',
-  '本机数据：未同步，移除后无法恢复': "Local data: not synced and can't be recovered after removal",
-  此前版本留下的设备共用本机库不在移除范围: 'The shared local database left by earlier versions is not removed',
   '可能还有标签页没有应答（例如被浏览器挂起的后台标签页），其中未保存的输入在退出后会丢失':
     'Some tabs may not have answered (for example background tabs the browser suspended); their unsaved input is lost when you sign out',
   工作台副本已移除: 'Workbench copy removed',

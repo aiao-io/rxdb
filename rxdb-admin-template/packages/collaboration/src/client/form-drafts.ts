@@ -104,6 +104,8 @@ export class FormDrafts {
         continue;
       control.value = draft.value;
       if (control instanceof HTMLInputElement) control.checked = draft.checked;
+      // 派发输入事件让依赖它的重算生效（如评论框发送按钮的启用判定），宿主上的 remember 重记同值无副作用
+      control.dispatchEvent(new Event('input', { bubbles: true }));
     }
   }
   private controls(): DraftControl[] {

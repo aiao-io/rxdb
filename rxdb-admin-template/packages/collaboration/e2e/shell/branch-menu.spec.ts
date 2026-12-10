@@ -65,6 +65,12 @@ test(
     await mergedElsewhere(page, fixture, account.id, '丙', insertCategory('丙的分类'));
     await page.reload();
     await enterWorkbench(page);
+    // 丙的合并已在云端推进主干：这一端重载后先从本机缓存恢复（丙还没合并进去的状态），等周期核对把云端刷新带进来（芯片出现落后标记）
+    // 再动界面——分支菜单才按云端状态列出，已合并的丙不在下拉里
+    await expect(branchChip(page)).toHaveText(
+      branchText('乙', t('已推送'), t('未推送 {v0}', { v0: 1 }), t('落后 {v0}', { v0: 1 })),
+      { timeout: 60_000 }
+    );
     // 甲：仅在此设备，2 项未推送
     await createTask(page, '甲');
     await createRecord(page, '资产分类', { 分类名: '甲一' });

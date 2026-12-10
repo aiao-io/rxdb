@@ -1332,7 +1332,8 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
     await pushBranch(page);
     await mergeToMain(page);
     await openView(page, '变更请求');
-    await page.locator('[data-testid="pulls-state"][data-state="closed"]').click();
+    // 成功的拉取结果提示浮在顶栏下方、暂时盖住列表右侧的状态切换，几秒后自动收起：放宽点击超时等它收起
+    await page.locator('[data-testid="pulls-state"][data-state="closed"]').click({ timeout: 30_000 });
     await expect(prShown(page, title, '已合并')).toBeVisible();
   };
   await createTask(page, '第一版');

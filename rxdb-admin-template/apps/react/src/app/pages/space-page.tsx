@@ -42,7 +42,7 @@ const ENTITY_VISIBILITY: WorkbenchEntityVisibility = { namespaces: appConfig.vis
  *
  * @remarks
  * 实体页（ADMIN-US-238）：协作界面只渲染上方的上下文区，下面的路由出口包在工作台库的 `RxDBProvider` 里，
- * 本机数据同一套实体壳与列表页读写工作台库。有编辑权但还没打开分支时（停在主干镜像上），出口整体停用并提示先新建或打开分支。
+ * 实体壳与列表页读写工作台库（本机工作台库已下线，ADMIN-US-267）。有编辑权但还没打开分支时（停在主干镜像上），出口整体停用并提示先新建或打开分支。
  */
 export default function SpacePage() {
   const { t } = useI18n();
@@ -71,7 +71,7 @@ export default function SpacePage() {
     () => bindWorkbenchRecordSource(workbench, ENTITY_VISIBILITY, workbenchShell, path => void navigate(path)),
     [navigate, workbench]
   );
-  // 离开工作台之前（去本机数据、后退）与工作台里换页：编辑界面还有未保存的输入就拦下，留在原地（ADMIN-US-237 AC#8）
+  // 离开工作台之前（例如后退）与工作台里换页：编辑界面还有未保存的输入就拦下，留在原地（ADMIN-US-237 AC#8）
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       currentLocation.pathname !== nextLocation.pathname && !canLeaveSpace(nextLocation.pathname)

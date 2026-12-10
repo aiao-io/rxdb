@@ -113,6 +113,23 @@ describe('pending form inputs across asynchronous refresh', () => {
     state.restore('bob/task');
     expect(other.control.value).toBe('Other task');
   });
+  it('写回草稿后派发 input 事件：依赖输入事件的重算（如评论发送按钮的启用判定）随草稿恢复', () => {
+    const host = document.createElement('div');
+    const state = new FormDrafts(host);
+    host.addEventListener('input', state.remember);
+    state.restore('alice/task');
+    const name = input('新分支名称', 'Default');
+    host.append(name.wrapper);
+    name.control.value = 'Keep my name';
+    name.control.dispatchEvent(new Event('input', { bubbles: true }));
+    const fresh = input('新分支名称', 'Default');
+    host.replaceChildren(fresh.wrapper);
+    const heard: string[] = [];
+    fresh.control.addEventListener('input', () => heard.push(fresh.control.value));
+    state.restore('alice/task');
+    expect(fresh.control.value).toBe('Keep my name');
+    expect(heard).toEqual(['Keep my name']);
+  });
   it('never replaces readonly outputs or a removed select choice', () => {
     const host = document.createElement('div');
     const state = new FormDrafts(host);

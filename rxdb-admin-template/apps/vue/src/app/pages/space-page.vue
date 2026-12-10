@@ -4,7 +4,7 @@
  * 路由桥）；段不在路由清单里或页面尚未交付时替换成第一段。挂载即进入部署里唯一的工作台。
  *
  * 实体页（ADMIN-US-238）：协作界面只渲染上方的上下文区，下面的路由出口在 `space-database.vue` 里，它提供工作台库，
- * 本机数据同一套实体壳与列表页读写工作台库。
+ * 实体壳与列表页读写工作台库（本机工作台库已下线，ADMIN-US-267）。
  */
 import { workbenchPageSettings } from '../shell/workbench-page-settings';
 import { workbenchShell } from '../shell/workbench-shell';

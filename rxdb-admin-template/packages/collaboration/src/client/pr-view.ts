@@ -256,10 +256,12 @@ function copied(node: HTMLElement): void {
 }
 /**
  * 评论框的提交辅助（照 GitHub 的评论框）：空内容时提交按钮停用，输入后启用；Ctrl/Cmd+Enter 直接提交。
+ * 停用的入口（离线等 gated 状态，aria-disabled 已设）保持非原生 disabled：原生 disabled 会吞掉点击，
+ * 读屏与键盘都到不了离线说明（ADMIN-US-263 AC#1 要求点停用的入口把焦点移到说明）。
  */
 function bindSubmit(body: HTMLTextAreaElement, submit: HTMLButtonElement): void {
   const update = () => {
-    submit.disabled = !body.value.trim();
+    submit.disabled = submit.getAttribute('aria-disabled') !== 'true' && !body.value.trim();
   };
   update();
   body.addEventListener('input', update);
@@ -382,8 +384,9 @@ const resolutionOutlet = '分支所有者或有合并权的成员重新处理这
  *
  * @remarks
  * 列表页：顶栏（照实体页的工具条，2026-12-08 用户拍板）——左边标题「变更请求」，右边依次是搜索框（按标题筛选）、状态切换（打开的 /
- * 已关闭的，GitHub 的 Open / Closed）、三组（全部、我发起的、待我审核，ADMIN-US-265）与「新建变更请求」；顶栏吸顶固定在滚动容器顶，下面
- * 内容滚动。下面是一个圆角 Box，每一行是状态图标、标题（链到详情）与一行说明。状态与分组写在地址的查询里（`change-request-path.ts`）。
+ * 已关闭的，GitHub 的 Open / Closed）、三组（全部、我发起的、待我审核，ADMIN-US-265）与「新建变更请求」；顶栏吸顶固定在滚动容器顶并
+ * 占满页面宽度，下面的内容左右留出边距、随页面滚动。下面是一个圆角 Box，每一行是状态图标、标题（链到详情）与一行说明。状态与分组写在
+ * 地址的查询里（`change-request-path.ts`）。
  *
  * 详情页：页头（标题与状态操作，状态胶囊与「谁请求把哪条分支合并进主干」，本机未推送与离线说明）下面是三个页签（GitHub 的 Conversation /
  * Commits / Files changed，页签写在地址的查询里）：对话——说明、讨论与审核结论的时间线、合并框（合并条件清单与结论动作，ADMIN-US-263）与整条
@@ -520,10 +523,13 @@ export class PullRequestView {
     page.dataset['testid'] = 'pulls-page';
     const groups = this.groups();
     const rows = groups[this.group];
-    page.append(this.listHeader(rows, groups), this.listBox(rows));
+    // 顶栏占满宽度，下面的内容左右留出与页头内边距相同的边距
+    const content = element('div', '', 'flex min-w-0 flex-col gap-4 px-4 md:px-6');
+    page.append(this.listHeader(rows, groups), content);
+    content.append(this.listBox(rows));
     const group = this.group;
     if (group !== 'review' && this.controller.changeRequestList(group)?.earlier)
-      page.append(
+      content.append(
         button(
           '加载更早的变更请求',
           () => this.perform(() => this.controller.loadEarlierChangeRequests(group)),
@@ -547,7 +553,7 @@ export class PullRequestView {
       '',
       'border-base-300 sticky top-0 z-20 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-base-100 px-4 py-1'
     );
-    header.append(element('h1', '变更请求', 'font-medium'));
+    header.append(element('h1', '变更请求', 'font-medium whitespace-nowrap'));
     const controls = element('div', '', 'flex flex-wrap items-center gap-x-3 gap-y-2');
     const searchHost = element('div', '', 'w-72 max-w-full');
     searchHost.append(this.listSearch());
@@ -581,6 +587,8 @@ export class PullRequestView {
     const outcome = await newRequest(this.controller, taskId, { unpushed: local?.id === taskId ? local.unpushed : 0 });
     if (outcome.kind !== 'submitted' && outcome.kind !== 'exists') return;
     this.show(outcome.prId);
+    // 地址直接跟上（协作:442：地址对选中态有权威，不等重绘之后的 reconcileRoute）
+    this.navigate(changeRequestPath(outcome.prId));
     this.render();
   }
   /**
@@ -772,11 +780,15 @@ export class PullRequestView {
     );
     return meta;
   }
-  /** 从列表打开一条：团队页窗口之外的先按标识读进来（详情、合并条件与讨论都从团队页里取），再选中；地址随之换到 `/pull/:id`。 */
+  /**
+   * 从列表打开一条：团队页窗口之外的先按标识读进来（详情、合并条件与讨论都从团队页里取），再选中；地址直接换到 `/pull/:id`
+   * （协作:442：地址对选中态有权威，不等重绘之后的 reconcileRoute）。
+   */
   private openFromList(prId: string): Promise<void> {
     return this.perform(async () => {
       if (!this.controller.snapshot!.prs.some(item => item.id === prId)) await this.controller.loadPr(prId);
       this.show(prId);
+      this.navigate(changeRequestPath(prId));
       this.render();
     });
   }
@@ -785,7 +797,7 @@ export class PullRequestView {
    * 详情，打开时才读取；读到之前只有页头、页签与占位。
    */
   private detail(pr: PullRequest): HTMLElement {
-    const view = element('div', '', '@container flex min-w-0 flex-col gap-4 pt-4');
+    const view = element('div', '', '@container flex min-w-0 flex-col gap-4 px-4 pt-4 md:px-6');
     view.dataset['testid'] = 'pr-detail';
     view.dataset['prId'] = pr.id;
     view.dataset['tab'] = this.tab;
@@ -1132,6 +1144,8 @@ export class PullRequestView {
     });
     if (outcome.kind !== 'submitted' && outcome.kind !== 'exists') return;
     this.show(outcome.prId);
+    // 地址直接跟上（协作:442：地址对选中态有权威，不等重绘之后的 reconcileRoute）；另一个标签页先送审时打开已有那一条的地址
+    this.navigate(changeRequestPath(outcome.prId));
     this.render();
   }
   /**
@@ -2378,11 +2392,12 @@ export class PullRequestView {
     box.append(head, items);
     return box;
   }
-  /** 打开同一条分支上的另一条变更请求（拦截项所在的那一条）：团队页窗口之外的先读进来，再选中它。 */
+  /** 打开同一条分支上的另一条变更请求（拦截项所在的那一条）：团队页窗口之外的先读进来，再选中它；地址直接跟上（协作:442）。 */
   private openRequest(prId: string): Promise<void> {
     return this.perform(async () => {
       await this.controller.loadPr(prId);
       this.show(prId);
+      this.navigate(changeRequestPath(prId));
       this.render();
     });
   }
@@ -2762,13 +2777,18 @@ export class PullRequestView {
         '引用',
         () => {
           const box = quote.closest<HTMLElement>('article[id^="thread-"]');
-          const target = box ?
+          const target =
+            box ?
               [...box.querySelectorAll<HTMLTextAreaElement>('textarea')].find(
                 node => node.dataset['formKey'] === `reply:${thread.id}`
               )
             : undefined;
           if (!target) return;
-          const quoted = comment.body.split('\n').map(line => `> ${line}`).join('\n') + '\n\n';
+          const quoted =
+            comment.body
+              .split('\n')
+              .map(line => `> ${line}`)
+              .join('\n') + '\n\n';
           target.value = target.value ? `${target.value.trimEnd()}\n\n${quoted}` : quoted;
           target.dispatchEvent(new Event('input', { bubbles: true }));
           target.focus();
@@ -3002,7 +3022,11 @@ export class PullRequestView {
    * 提及成员的多选（ADMIN-US-263 AC#8，`pr-mention`）：团队页里的有效成员（不含自己）每人一个复选框，按 Tab 与空格即可操作；`key` 区分
    * 页面上的几处（改动上的评论框、整条变更请求的评论、各条讨论的回复），表单状态在重绘之间按它保留。没有别的成员时没有这一项。
    */
-  private mentionPicker(key: string): { nodes: HTMLElement[]; boxes: readonly HTMLInputElement[]; chosen: () => string[] } {
+  private mentionPicker(key: string): {
+    nodes: HTMLElement[];
+    boxes: readonly HTMLInputElement[];
+    chosen: () => string[];
+  } {
     const userId = this.controller.user!.id;
     const others = this.controller.snapshot!.members.filter(member => member.id !== userId);
     if (!others.length) return { nodes: [], boxes: [], chosen: () => [] };
@@ -3019,7 +3043,11 @@ export class PullRequestView {
       node.append(label);
       return box;
     });
-    return { nodes: [node], boxes, chosen: () => boxes.filter(box => box.checked).map(box => box.dataset['memberId']!) };
+    return {
+      nodes: [node],
+      boxes,
+      chosen: () => boxes.filter(box => box.checked).map(box => box.dataset['memberId']!)
+    };
   }
   /**
    * 改动行上的「评论」（ADMIN-US-263 AC#8，`change-comment`，带 `data-record-id` 与 `data-field`）：功能可用（有评论权）、变更请求没有关闭或
@@ -3211,7 +3239,11 @@ export class PullRequestView {
     const row = element('div', '', 'flex items-start gap-3 text-sm');
     row.dataset['testid'] = 'pr-timeline-event';
     row.dataset['action'] = event.action;
-    const badge = element('span', '', `grid size-7 shrink-0 place-items-center rounded-full ${prEventTones[mark.tone]}`);
+    const badge = element(
+      'span',
+      '',
+      `grid size-7 shrink-0 place-items-center rounded-full ${prEventTones[mark.tone]}`
+    );
     badge.dataset['testid'] = 'pr-timeline-event-badge';
     badge.dataset['tone'] = mark.tone;
     badge.setAttribute('aria-hidden', 'true');

@@ -5,7 +5,7 @@
  * @remarks
  * 页头是一条顶栏（照实体页的工具条，2026-12-08 用户拍板）：左边标题「分支」，右边搜索框（`branches-search`，按名称过滤各分区，大小写
  * 不敏感）与绿色的「新建分支」（`branches-new`，同分支菜单里「新建分支…」的同一个对话框与判定，没有这项权限时不出现）；顶栏吸顶固定在
- * 滚动容器顶，下面内容滚动，页面左右全宽（外壳不再套内边距）。下面大屏是两栏：左侧页签竖排菜单（`branches-tab`，`data-tab` 取
+ * 滚动容器顶并占满页面宽度，下面的内容左右留出边距、随页面滚动。下面大屏是两栏：左侧页签竖排菜单（`branches-tab`，`data-tab` 取
  * `overview`、`mine`、`team`、`archived`、`all`，页面内状态、不进地址，`aria-orientation="vertical"`，吸顶在顶栏之下不随右栏滚动），
  * 右侧是分区内容；窄屏单列排布，页签是横排页签条、分区内容在下。概览依次是四个 Box：主干（`branches-trunk`）、我的分支（`branches-mine`）、
  * 团队分支（`branches-team`）与已归档（`branches-archived`），照旧全部列出、不截断；其余页签只显示对应的那一个，「全部」是我的、团队
@@ -169,23 +169,26 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
   // 外壳只建一次：重绘只换页头文字与按钮、页签与分区，搜索框留在原处（输入法组字与光标不被打断）
   const page = element('div', '', '@container flex min-w-0 flex-col gap-4');
   page.dataset['testid'] = 'branches-page';
-  // 顶栏（照实体页的工具条）：左边标题，右边搜索框与「新建分支」；吸顶固定在滚动容器顶（2026-12-08 用户拍板），下面内容滚动
+  // 顶栏（照实体页的工具条）：左边标题，右边搜索框与「新建分支」；吸顶固定在滚动容器顶（2026-12-08 用户拍板），下面内容滚动。
+  // 窄容器（页面左右收窄）里改成两行：标题与「新建分支」一行，搜索框占满下面一行，标题不会挤到搜索框下一行去
   const header = element(
     'header',
     '',
-    'border-base-300 sticky top-0 z-20 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-base-100 px-4 py-1'
+    'border-base-300 sticky top-0 z-20 grid min-h-10 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b bg-base-100 px-4 py-1 @lg:flex @lg:flex-wrap @lg:items-center @lg:gap-2'
   );
-  const titleHost = element('div', '', 'flex items-center gap-2 text-sm');
-  const controls = element('div', '', 'flex flex-wrap items-center gap-2');
+  const titleHost = element('div', '', 'flex shrink-0 items-center gap-2 text-sm');
   const search = searchBox(text => {
     query = text.trim().toLowerCase();
     paintPanel();
   });
-  const searchHost = element('div', '', 'w-72 max-w-full');
+  const searchHost = element('div', '', 'col-span-2 w-full min-w-0 @lg:col-auto @lg:ms-auto @lg:w-72');
   searchHost.append(search.node);
-  const createHost = element('div', '', 'flex items-center gap-2');
-  controls.append(searchHost, createHost);
-  header.append(titleHost, controls);
+  const createHost = element(
+    'div',
+    '',
+    'col-start-2 row-start-1 flex items-center gap-2 justify-self-end @lg:col-auto @lg:row-auto @lg:justify-self-auto'
+  );
+  header.append(titleHost, searchHost, createHost);
   const tabsHost = element('div', '', 'border-b border-base-300');
   const panel = element('div', '', 'flex flex-col gap-4');
   panel.id = 'branches-panel';
@@ -204,7 +207,9 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
     const focused = focusedKey();
     const wide = !options.mobile?.value;
     columns.className =
-      wide ? 'grid min-w-0 items-start gap-4 md:grid-cols-[13rem_minmax(0,1fr)]' : 'flex min-w-0 flex-col gap-4';
+      wide ?
+        'grid min-w-0 items-start gap-4 px-4 md:grid-cols-[13rem_minmax(0,1fr)] md:px-6'
+      : 'flex min-w-0 flex-col gap-4 px-4 md:px-6';
     aside.className = wide ? 'md:sticky md:top-14 flex min-w-0 flex-col gap-3' : 'flex min-w-0 flex-col gap-3';
     tabsHost.className = wide ? '' : 'border-b border-base-300';
     search.retitle();
@@ -224,7 +229,7 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
   }
   /** 页头：标题与「新建分支」（功能权限表放行时才有）。 */
   function paintHeading(): void {
-    titleHost.replaceChildren(element('h1', '分支', 'font-medium'));
+    titleHost.replaceChildren(element('h1', '分支', 'font-medium whitespace-nowrap'));
     const nodes: HTMLElement[] = [];
     if (source.newBranch()) {
       const create = button('新建分支', () => void newBranch(), false, {

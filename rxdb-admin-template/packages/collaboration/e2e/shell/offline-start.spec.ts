@@ -157,8 +157,8 @@ async function switchToTrunk(page: Page) {
 }
 
 /**
- * 点联网提示上的「推送」：打开推送确认条（提示不代替确认条），确认后等轮次号加一、结果为成功。
- * @returns 这一轮的结果提示
+ * 点联网提示上的「推送」：打开推送确认条（提示不代替确认条），确认后等轮次号加一、同步组结果为成功。
+ * 静默成功改造后推送成功不再渲染 sync-result 提示（showsSyncRoundResult），结果看同步组自身。
  */
 async function pushFromNotice(page: Page) {
   const group = syncGroup(page);
@@ -168,9 +168,8 @@ async function pushFromNotice(page: Page) {
   await expect(sheet).toBeVisible();
   await sheet.getByTestId('push-confirm-submit').click();
   await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
-  const result = page.getByTestId('sync-result');
-  await expect(result).toHaveAttribute('data-kind', 'success');
-  return result;
+  await expect(group).toHaveAttribute('data-kind', 'success');
+  return group;
 }
 
 /** 此设备上这个账号的分支记录（有名称的分支：是否已登记、未上传的版本数）与全部待确认请求的键。 */
@@ -296,6 +295,8 @@ test(
     await page.reload();
     await enterWorkbench(page);
     await expect.poll(() => branchMenuNames(page), { timeout: 30_000 }).toContain('丁');
+    // 等甲的重开恢复完成、芯片重新标出 ↑1（内核重算完，状态回到上次联网时的值）再切主干
+    await expectUnpushed(page, 1);
     await switchToTrunk(page);
     await readyForOffline(page);
     const { page: offline, cloud } = await reopenOffline(page.context());

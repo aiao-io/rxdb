@@ -126,7 +126,11 @@ async function resolveDiscussion(page: Page, title: string, status: '已关闭' 
   // 已关闭的变更请求上只能处理讨论，不能回复
   if (status === '已关闭') await expect(page.getByTestId('pr-reply')).toHaveCount(0);
   await resolve.click();
-  await expect(resolve).toHaveText(t('重新打开讨论'), live);
+  // 解决之后这条讨论折叠进「已解决」条目（D-33 的对话时间线），展开才看得到「重新打开讨论」
+  const collapsed = page.getByTestId('pr-thread-collapsed');
+  await expect(collapsed).toHaveAttribute('data-resolved', 'true', live);
+  await collapsed.click();
+  await expect(page.getByTestId('pr-resolve-thread')).toHaveText(t('重新打开讨论'), live);
 }
 /** 拦截项在另一条分支的哪条变更请求的哪几项上（AC#14：另存出的分支被原分支上的拦截项拦下时提示里的写法）。 */
 type OriginPlace =
@@ -173,10 +177,10 @@ test(
     await enterWorkbench(page);
     const reviewerSide = await accountContext(browser, baseURL, reviewer);
     const { a, taskId, source, threadId } = await blockedRequest(page, reviewerSide.page, fixture);
-    // 甲在变更请求页撤回 A：退回修改与讨论都留着
+    // 甲在变更请求页撤回 A：退回修改与讨论都留着；撤回命令回执与实时推送落地要等一会，用本文件的收敛超时（settled）
     await openPr(page, listed(a.title, '待审核'));
     await page.getByTestId('change-request-withdraw').click();
-    await expect(prShown(page, a.title, t('已关闭'))).toBeVisible();
+    await expect(prShown(page, a.title, t('已关闭'))).toBeVisible(settled);
     // 甲点「合并到主干」并确认：被拒，提示写明拦在 A 的退回修改与必须处理的讨论上；分支、主干与变更请求都不变
     const before = await spaceSnapshot(page, fixture, space);
     await confirmMergeToMain(page);

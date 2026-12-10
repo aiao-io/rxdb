@@ -140,7 +140,10 @@ export async function dispatch_switch_events(
     );
     const events: RxDBEntityLocalRemovedEventData<SwitchEntityType>[] = ids.map(id => {
       const change = requireChange(deleteAction, id);
-      const inversePatch = change.inversePatch ?? returnedById.get(id);
+      // 删除事件的 inversePatch 用 RETURNING 读回的删除时行，而不是历史的陈旧折叠快照：
+      // switch 重写不回写历史（getSwitchUpdatedAt），历史 updatedAt 可能早于实际行，
+      // 核心陈旧守卫会把带着旧快照的新鲜删除误判成乱序旧事件拦掉，活查询视图留下已删的行。
+      const inversePatch = returnedById.get(id) ?? change.inversePatch;
       return {
         namespace: metadata.namespace,
         entity: metadata.name,

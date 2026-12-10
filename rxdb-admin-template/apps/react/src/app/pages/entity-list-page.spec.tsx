@@ -40,7 +40,6 @@ const i18n = createWorkbenchI18n();
 function page(path: string) {
   const router = createMemoryRouter(
     [
-      { path: '/s/:space/entities/:namespace/:name', element: <EntityListPage /> },
       { path: '/entities/:namespace/:name', element: <EntityListPage /> },
       { path: '/pulls', element: <div data-testid='elsewhere' /> }
     ],
@@ -67,27 +66,27 @@ describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）
 
   it('地址的 filter 参数原样作为列表的初始筛选，没有固定条件与记录清单的说明', () => {
     const search = recordListSearch(['a', 'missing']);
-    const { view } = page(`/s/a~app/entities/assets/Asset${search}`);
+    const { view } = page(`/entities/assets/Asset${search}`);
     expect(probe(view)).toEqual({ initialFilter: JSON.stringify(recordIdsFilter(['a', 'missing'])), fixedQuery: null });
     expect(view.queryByTestId('space-entity-record-list')).toBeNull();
   });
 
   it('经内核暂存的记录清单：只列出清单里的记录并写明条数；点「显示全部」去掉清单，列出全部记录', async () => {
     const search = recordListSearch(many, () => 'spec-key');
-    const { view, router } = page(`/s/a~app/entities/assets/Asset${search}`);
+    const { view, router } = page(`/entities/assets/Asset${search}`);
     expect(probe(view).fixedQuery).toEqual(recordIdsFilter(many));
     const notice = view.getByTestId('space-entity-record-list');
     expect(notice.getAttribute('role')).toBe('status');
     expect(notice.textContent).toContain('400');
     await act(async () => view.getByTestId('space-entity-show-all').click());
     expect(router.state.location.search).toBe('');
-    expect(router.state.location.pathname).toBe('/s/a~app/entities/assets/Asset');
+    expect(router.state.location.pathname).toBe('/entities/assets/Asset');
     expect(view.queryByTestId('space-entity-record-list')).toBeNull();
     expect(probe(view).fixedQuery).toBeNull();
   });
 
   it('刷新后（暂存里已没有这份清单）列出全部记录，并提示这份记录清单已失效', () => {
-    const { view } = page('/s/a~app/entities/assets/Asset?records=gone');
+    const { view } = page('/entities/assets/Asset?records=gone');
     expect(probe(view).fixedQuery).toBeNull();
     expect(view.getByTestId('space-entity-record-list-expired').textContent).toBe(i18n.t('space.recordListExpired'));
     expect(view.queryByTestId('space-entity-show-all')).toBeNull();

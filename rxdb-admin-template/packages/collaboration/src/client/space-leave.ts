@@ -1,7 +1,7 @@
 /**
- * 离开空间的拦截（ADMIN-US-237 AC#8）：在轻量入口里，三端的导航守卫（React 的 `useBlocker`、Angular 的
- * `canActivateChild`、Vue 的 `beforeEach`）只问这里，不导入协作界面；协作界面挂在空间子树里时登记判定函数。
- * 实体页还有未保存的输入时，换空间、去本机数据、空间里的另一个菜单与后退都被拦下（ADMIN-US-238 AC#4）。
+ * 离开工作台的拦截（ADMIN-US-237 AC#8）：在轻量入口里，三端的导航守卫（React 的 `useBlocker`、Angular 的
+ * `canActivateChild`、Vue 的 `beforeEach`）只问这里，不导入协作界面；协作界面挂在工作台子树里时登记判定函数。
+ * 实体页还有未保存的输入时，工作台里的另一个菜单与后退都被拦下（ADMIN-US-238 AC#4）。
  */
 
 /** 判定函数：去这个站内地址是否放行。 */
@@ -39,7 +39,7 @@ let sink: SpaceUnsavedSink | null = null;
 
 /**
  * 登记接收方（ADMIN-US-238）：空间实体页把 `EntityList` 的未保存状态报到这里，协作界面据此标出、离开前提示，
- * 并拦下推送、拉取、切换分支与切换空间。
+ * 并拦下推送、拉取与切换分支。
  *
  * @param next - 接收方
  * @returns 撤销登记

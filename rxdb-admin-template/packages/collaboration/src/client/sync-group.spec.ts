@@ -295,6 +295,47 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(q('sync-result')).toBeNull();
   });
 
+  it('成功的拉取结果提示保留几秒后自动收起，不再一直盖住页面内容；失败的结果提示保留（协作:1319）', () => {
+    vi.useFakeTimers();
+    try {
+      const { q, workbench } = mount();
+      workbench.fake.set(
+        {},
+        {
+          round: 1,
+          lastResult: {
+            round: 1,
+            command: 'pull',
+            kind: 'success',
+            message: '已拉取 1 个主干版本',
+            branchHead: null,
+            pull: { versions: [], more: 0, added: 0, modified: 0, removed: 0, updated: new Map() }
+          }
+        }
+      );
+      expect(q('sync-result')).not.toBeNull();
+      vi.advanceTimersByTime(3_000);
+      // 内核随变化频繁通知、反复重绘：收起时钟不重置（同一轮只臂一次）
+      workbench.fake.set({ pushable: 1 }, { round: 1, lastResult: { round: 1, command: 'pull', kind: 'success', message: '已拉取 1 个主干版本', branchHead: null, pull: { versions: [], more: 0, added: 0, modified: 0, removed: 0, updated: new Map() } } });
+      vi.advanceTimersByTime(3_900);
+      expect(q('sync-result')).not.toBeNull();
+      vi.advanceTimersByTime(200);
+      expect(q('sync-result')).toBeNull();
+      workbench.fake.set(
+        {},
+        {
+          round: 2,
+          lastResult: { round: 2, command: 'push', kind: 'failure', message: '推送没有完成', branchHead: null }
+        }
+      );
+      expect(q('sync-result')).not.toBeNull();
+      vi.advanceTimersByTime(10_000);
+      expect(q('sync-result')).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('拉取结果：带落地后的主干头，写明增删改条数，逐个列出「合并：〈标题〉」、合并人与时间，标题是用户内容；超出上限写明其余数量；「查看本次更新」跳到实体页的记录清单（ADMIN-US-230 AC#2、AC#11）', () => {
     const navigate = vi.fn();
     const { q, host, workbench } = mount({}, { navigate });
@@ -393,6 +434,28 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     notice.querySelector<HTMLButtonElement>('button[aria-label="关闭"]')!.click();
     expect(q('merge-landing-result')).toBeNull();
     expect(q('sync-result')).toBeNull();
+  });
+
+  it('落地提示同样几秒后自动收起；重绘不重置收起时钟（协作:1319）', () => {
+    vi.useFakeTimers();
+    try {
+      const { q, workbench } = mount();
+      const landing = {
+        mainHead: 'm3',
+        message: '已合并到主干，本机已在这次合并上',
+        pull: { versions: [], more: 0, added: 0, modified: 0, removed: 0, updated: new Map() }
+      };
+      workbench.fake.set({}, { round: 1, landing });
+      expect(q('merge-landing-result')).not.toBeNull();
+      vi.advanceTimersByTime(3_000);
+      workbench.fake.set({ pushable: 1 }, { round: 1, landing });
+      vi.advanceTimersByTime(3_900);
+      expect(q('merge-landing-result')).not.toBeNull();
+      vi.advanceTimersByTime(200);
+      expect(q('merge-landing-result')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('检查更新成功或拉取不到新版本时只更新状态', () => {

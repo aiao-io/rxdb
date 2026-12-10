@@ -405,6 +405,7 @@ test(
         response.url().includes('/commands') &&
         (response.request().postDataJSON() as { type?: string }).type === 'upload'
     );
+    const round = Number(await syncGroup(page).getAttribute('data-sync-round'));
     release();
     await landed;
     const reviewerContext = await browser.newContext();
@@ -426,7 +427,9 @@ test(
     // 分支还是这一条，推送在途时存的 2 条都在；那条请求按原请求确认结果
     await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '往返的分支' }));
     // 那条请求的结果按原请求确认：推送成功，没有留下结果不确定的待确认请求
-    await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success', firstOpenOnNewDevice);
+    // （静默成功改造后推送成功不渲染 sync-result，结果看同步组自身）
+    await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
+    await expect(syncGroup(page)).toHaveAttribute('data-kind', 'success');
     await expect(syncGroup(page).getByTestId('sync-attention-link')).toHaveCount(0);
     await openView(page, '分支');
     await expectUnpushed(page, 2);

@@ -52,15 +52,15 @@ Chromium，每库 1,000 / 10,000 / 100,000 条真实 SQLite 日志，256 字符�
 
 在当前仓库根目录执行，先构建依赖并启动已有目标（四个 server 命令各用一个终端；测量结束后停止，避免端口冲突）：
 
+> 本节的三条 product 复跑命令已随概览与备份改版退役：产品应用的 `setup_rxdb.ts`、活动源、模型与备份入口模块已删除，脚本不再接受
+> `product` 布局（见下文布局说明）。「前」侧历史测量数据以[数据记录](evidence/dashboard-performance-2026-11-16.json)为准。
+
 ```bash
 NX_NO_CLOUD=true pnpm nx run-many -p rxdb-admin-template-react rxdb-admin-template-vue rxdb-admin-template-angular -t build --parallel=1 --skipRemoteCache
 NX_NO_CLOUD=true pnpm nx run rxdb-admin-template-react:serve --excludeTaskDependencies --port=8315 --host=127.0.0.1
 NX_NO_CLOUD=true pnpm nx run rxdb-admin-template-react:preview --excludeTaskDependencies --port=8312 --host=127.0.0.1 --strictPort
 NX_NO_CLOUD=true pnpm nx run rxdb-admin-template-vue:preview --excludeTaskDependencies --port=8314 --host=127.0.0.1 --strictPort
 NX_NO_CLOUD=true pnpm nx run rxdb-admin-template-angular:serve-e2e
-PROFILE_LAYOUT=product PROFILE_FIXTURE_DIR=/tmp/dashboard-product-fixtures NX_NO_CLOUD=true pnpm nx exec --projects=@aiao/source --excludeTaskDependencies --skipRemoteCache -- node rxdb-admin-template/apps/react/scripts/profile-dashboard-activity.mjs seed /tmp/dashboard-product-seed.json
-PROFILE_LAYOUT=product PROFILE_FIXTURE_DIR=/tmp/dashboard-product-fixtures NX_NO_CLOUD=true pnpm nx exec --projects=@aiao/source --excludeTaskDependencies --skipRemoteCache -- node rxdb-admin-template/apps/react/scripts/profile-dashboard-activity.mjs logic /tmp/dashboard-product-logic.json
-PROFILE_LAYOUT=product PROFILE_FIXTURE_DIR=/tmp/dashboard-product-fixtures NX_NO_CLOUD=true pnpm nx exec --projects=@aiao/source --excludeTaskDependencies --skipRemoteCache -- node rxdb-admin-template/apps/react/scripts/profile-dashboard-activity.mjs ui /tmp/dashboard-product-ui.json
 ```
 
 ### 旧基线布局
@@ -85,10 +85,10 @@ PROFILE_LAYOUT=legacy PROFILE_FIXTURE_DIR=/tmp/dashboard-baseline-fixtures NX_NO
 PROFILE_LAYOUT=legacy PROFILE_FIXTURE_DIR=/tmp/dashboard-baseline-fixtures NX_NO_CLOUD=true pnpm nx exec --projects=@aiao/source --excludeTaskDependencies --skipRemoteCache -- node apps/rxdb-admin-template-react/scripts/profile-dashboard-activity.mjs ui /tmp/dashboard-baseline-ui.json
 ```
 
-`PROFILE_LAYOUT` 仅接受 `product`（默认）和 `legacy`。脚本在启动浏览器前检查选定布局的数据库、活动源、模型和备份入口；选错布局或缺文件直接失败，不探测另一目录兜底。输出记录布局与实际应用根路径，便于核对是否测错检出。
+`PROFILE_LAYOUT` 只接受 `legacy`（默认）；`product` 已随产品应用里概览与备份入口模块的删除一并移除，传入即报错。脚本在启动浏览器前检查选定布局的数据库、活动源、模型和备份入口；缺文件直接失败，不探测另一目录兜底。输出记录布局与实际应用根路径，便于核对是否测错检出。
 
 其他参数仍为 `PROFILE_FIXTURE_DIR`、`PROFILE_FRAMEWORK`、`PROFILE_SIZE`、`PROFILE_ORIGIN` 与 `PROFILE_UI_REACT/ANGULAR/VUE`。seed 固定使用 React 配置生成跨端共用夹具；logic/ui 默认三端。两侧使用相同 seed 参数、各自独立夹具目录：旧端生成无新增索引的归档，当前端生成带索引的同数据归档，不能用当前归档预热旧基线。临时归档和构建产物不入库。
 
-布局回归通过 `pnpm nx run rxdb-admin-template-react:test-profile` 执行，并已纳入 React 的 `test` 前置；使用临时文件树覆盖三端两种布局、未知配置、选错目录和缺失入口。此次修订的运行验证见 [需求优化复核](requirements-refinement-verification.md)，不覆盖或改写上表历史性能数据。
+布局回归通过 `pnpm nx run rxdb-admin-template-react:test-profile` 执行，并已纳入 React 的 `test` 前置；使用临时文件树覆盖三端旧基线布局、未知布局、已移除的 product 布局、未知框架和缺失入口。此次修订的运行验证见 [需求优化复核](requirements-refinement-verification.md)，不覆盖或改写上表历史性能数据。
 
 测量脚本在收尾时将浏览器回调、夹具下载和 UI 测量拆成独立函数，减少执行循环的嵌套。整理后用独立的 1,000 条夹具重跑 seed、三端 logic 以及 React 开发宿主 UI（含刷新比对），全部通过；日志 `/tmp/nexus-profiler-refactor-smoke.log`。该次用于脚本冒烟，未替换上表 production 测量或将开发宿主计时用于性能结论。脚本 lint 零警告。

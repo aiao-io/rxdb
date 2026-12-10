@@ -293,9 +293,15 @@ test(
     // 375 像素：对话页签纵向排列，右侧栏排在合并框之后，没有横向滚动
     await openPrTab(page, 'conversation');
     await page.setViewportSize({ width: 375, height: 812 });
-    const top = async (testid: string) => (await page.getByTestId(testid).boundingBox())!.y;
-    expect(await top('pr-discussions')).toBeLessThan(await top('merge-checklist'));
-    expect(await top('merge-checklist')).toBeLessThan(await top('pr-sidebar'));
+    // 重绘（375 像素切版）期间元素可能瞬时没有包围盒：比较放进轮询，两侧都量得到且顺序成立才通过（与 pulls 的窄屏纵向比较同法）
+    await expect
+      .poll(async () => {
+        const discussions = await page.getByTestId('pr-discussions').boundingBox();
+        const checklist = await page.getByTestId('merge-checklist').boundingBox();
+        const sidebar = await page.getByTestId('pr-sidebar').boundingBox();
+        return discussions && checklist && sidebar && discussions.y < checklist.y && checklist.y < sidebar.y;
+      })
+      .toBe(true);
     await expectNoHorizontalScroll(page);
 
     // 断网：已读到的内容照常可读并写明离线；批准、退回修改、合并与评论保留但停用、读屏读出离线原因，点了不发请求

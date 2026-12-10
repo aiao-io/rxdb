@@ -193,8 +193,9 @@ test(
     const other = await page.context().newPage();
     await other.goto(page.url());
     await enterWorkbench(other);
-    await unsavedForm(other, '乙标签页的输入');
+    // 先开移除确认框再造未保存输入：有未保存输入时「移除」被拦（US-268 AC#6），确认框根本不开
     const confirm = await openRemoveConfirmation(page);
+    await unsavedForm(other, '乙标签页的输入');
     const commands = commandRequests(page.context());
     await page.evaluate(() => Object.assign(globalThis, { __holdSwitch: true }));
     const downloading = page.waitForEvent('download');

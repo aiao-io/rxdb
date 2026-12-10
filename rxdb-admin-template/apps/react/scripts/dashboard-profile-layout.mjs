@@ -19,17 +19,19 @@ async function validateAppRoot(root, layout, framework) {
   }
 }
 
-export async function resolveProfileAppRoots({ workspace, layout = 'product', frameworks }) {
-  assert(['product', 'legacy'].includes(layout), 'PROFILE_LAYOUT 必须是 product 或 legacy');
+/**
+ * 旧基线检出（`apps/rxdb-admin-template-{framework}/`）里的应用根。当前产品布局的概览与备份入口模块已随改版删除，本脚本只剩
+ * 旧基线复测一条通道（见 `dashboard-performance-verification.md` 的「旧基线布局」节）。
+ */
+export async function resolveProfileAppRoots({ workspace, layout = 'legacy', frameworks }) {
+  assert(layout === 'legacy', 'PROFILE_LAYOUT 只接受 legacy：当前产品布局的入口已随概览与备份改版删除');
   assert(
     frameworks.every(framework => ['react', 'angular', 'vue'].includes(framework)),
     'PROFILE_FRAMEWORK 必须是 react、angular 或 vue'
   );
   const roots = {};
   for (const framework of frameworks) {
-    const relative =
-      layout === 'product' ? `rxdb-admin-template/apps/${framework}` : `apps/rxdb-admin-template-${framework}`;
-    const root = resolve(workspace, relative, 'src/app');
+    const root = resolve(workspace, `apps/rxdb-admin-template-${framework}`, 'src/app');
     await validateAppRoot(root, layout, framework);
     roots[framework] = root;
   }

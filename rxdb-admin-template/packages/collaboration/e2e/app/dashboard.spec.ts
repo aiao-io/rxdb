@@ -48,7 +48,8 @@ test.describe('资产工作台 Dashboard', () => {
     await createCategory(page, '页面扩展保留分类');
     await dashboardLink(page).click();
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByTestId('dashboard-page').getByRole('heading', { name: '概览', exact: true })).toBeVisible();
+    // 概览页不再自带 h1 标题（2026-12-08 用户拍板：外壳页签栏已有「概览」，页内不重复）
+    await expect(page.getByTestId('dashboard-page')).toBeVisible();
     await expect(page).toHaveTitle('概览 · 工作台');
     const breadcrumb = page.getByTestId('admin-breadcrumb');
     await expect(breadcrumb).toContainText('概览');

@@ -2626,8 +2626,18 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
         code: 'offline',
         text: '当前离线：联网后再试，离线时不会发出请求'
       });
+    }
+    // 评论框离线停用是 aria-disabled（保留、停用、读出原因），不是原生 disabled：空评论框的发表按钮
+    // 仍可点击，点击不发命令、焦点移到离线说明（原生 disabled 会吞掉点击，读屏与键盘都到不了说明）。
+    // 点击处理器在执行期间会短暂自旋置 disabled，故在点击之前查属性；焦点要挂在文档上才生效
+    expect(testid(root, 'pr-comment')!.disabled).toBe(false);
+    document.body.replaceChildren(root);
+    for (const id of gated) {
       for (const node of all(root, id)) node.click();
     }
+    await flush();
+    expect(document.activeElement).toBe(testid(root, 'pr-offline'));
+    expect(value.run).not.toHaveBeenCalled();
     // 改动页签：差异表照常可读，行上的评论保留、停用；离线说明在页头，三个页签都有
     value.view.tab = 'files';
     const files = value.draw();

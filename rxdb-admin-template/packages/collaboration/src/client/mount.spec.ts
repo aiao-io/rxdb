@@ -62,6 +62,8 @@ const h = vi.hoisted(() => {
     retrySpaceLoad = vi.fn(async () => undefined);
     workspace: WorkspaceEntry | null = null;
     snapshot: unknown = null;
+    /** 内容缓存每次交付新内容都会前进（真实控制器据此让打字期间的「内容变了」照常重绘）。 */
+    contentGeneration = 0;
     task: unknown = null;
     /** 本页发出的合并之后的本机落地（ADMIN-US-235）：落地成功时换成新的一份。 */
     landing: unknown = null;
@@ -762,7 +764,9 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
   });
   it('界面里选中别的变更请求或打开分支时把地址带过去', async () => {
     const { controller, prs, route } = await inPullRequest();
+    // 协作:442 起地址对选中态有权威：变更请求页自己选中另一条时把地址一起带过去（视图选中时直接导航，不再靠重绘之后的对账）
     prs.show('p2');
+    prs.navigate('/pull/p2');
     controller.changed();
     await settle();
     expect(route.navigate).toHaveBeenLastCalledWith('/pull/p2');
@@ -1632,6 +1636,34 @@ describe('打字期间的重绘', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(host.textContent).toContain('团队访问已撤销');
   });
+  it('控制器快照的修订前进时（广播或刷新采纳了新修订），即使焦点在输入框里也照常重绘，不把数据变化一起推迟（协作:81）', async () => {
+    vi.useFakeTimers();
+    h.state.sharedInput = true;
+    const { controller, host } = setup(member, '/invite');
+    await vi.advanceTimersByTimeAsync(0);
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="邀请邮箱"]')!;
+    input.focus();
+    const snapshot = controller.snapshot as { revision: number };
+    snapshot.revision = (snapshot.revision ?? 0) + 1;
+    controller.notify('团队访问已撤销', 'error');
+    controller.changed();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.textContent).toContain('团队访问已撤销');
+  });
+  it('同修订下内容缓存交付了新数据（如详情重读完成）时，打字也照常重绘，不把数据变化一起推迟（协作:81）', async () => {
+    vi.useFakeTimers();
+    h.state.sharedInput = true;
+    const { controller, host } = setup(member, '/invite');
+    await vi.advanceTimersByTimeAsync(0);
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="邀请邮箱"]')!;
+    input.focus();
+    // 修订没动：是内容缓存（详情/讨论等）读完替换了内容之后的通知
+    controller.contentGeneration++;
+    controller.notify('团队访问已撤销', 'error');
+    controller.changed();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.textContent).toContain('团队访问已撤销');
+  });
   it('失焦由点击引起时等点击落定再补重绘，不换掉正被点击的按钮', async () => {
     vi.useFakeTimers();
     h.state.sharedInput = true;
@@ -1682,6 +1714,29 @@ describe('按地址上的状态与分组打开变更请求列表（D-33：照 Gi
     await settle();
     expect(page.route.navigate).toHaveBeenLastCalledWith('/pulls?state=closed&group=mine');
     expect([page.prs.group, page.prs.state]).toEqual(['mine', 'closed']);
+  });
+});
+
+describe('地址对变更请求分区的选中态有权威（协作:442：送审后回到列表的竞态）', () => {
+  it('列表地址下渲染时选中态还留着变更请求：按地址清掉选中、留在列表，不把地址弹回详情', async () => {
+    const page = setup(member, '/pulls');
+    await settle();
+    // 竞态窗口：地址已到列表，重绘时选中态还留着旧的那一条
+    page.prs.selected = 'p1';
+    page.controller.changed();
+    await settle();
+    expect(page.route.navigate).not.toHaveBeenCalledWith(expect.stringMatching(/^\/pull\//));
+    expect(page.prs.selected).toBeNull();
+    expect(page.view()).toBe('prs');
+  });
+  it('详情地址与选中不符：按地址取那一条，不把地址弹到选中留下的一条', async () => {
+    const page = setup(member, '/pull/p1');
+    await settle();
+    page.prs.selected = 'p2';
+    page.controller.changed();
+    await settle();
+    expect(page.route.navigate).not.toHaveBeenCalledWith('/pull/p2');
+    expect(page.prs.selected).toBe('p1');
   });
 });
 

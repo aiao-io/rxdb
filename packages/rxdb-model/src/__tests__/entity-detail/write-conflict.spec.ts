@@ -364,3 +364,58 @@ describe('用户明确切回表单打开时的分支：重新记下预期分支'
     expect(rxdb.workingTree.status).not.toHaveBeenCalled();
   });
 });
+
+describe('保存被预期分支不符拒绝：当前位置还是表单打开时的分支就按此刻的激活次数重试一次', () => {
+  /** 库位置可变的替身：第一次保存给预期分支不符，之后照常 */
+  const selfHealDatabase = () => {
+    const stale = new StaleActiveBranchError(TOKEN, { branchId: 'feature', activationRevision: 5 });
+    const fake = fakeDatabase({ capability: true, saves: [stale] });
+    let position = { ...TOKEN };
+    vi.mocked(fake.rxdb.workingTree.status).mockImplementation(async () => ({ ...position, entryCount: 0 }) as never);
+    return { ...fake, stale, moveTo: (next: typeof TOKEN) => (position = next) };
+  };
+
+  it('同一条分支、激活次数又变了（切回之后另一个标签页跟随，又激活一次）：按此刻的激活次数重试并保存成功', async () => {
+    const { rxdb, calls, moveTo } = selfHealDatabase();
+    const guard = new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create');
+    await Promise.resolve();
+    // 用户选了「切回原分支」：宿主按切回之后的激活次数明确续期
+    moveTo({ branchId: 'feature', activationRevision: 5 });
+    await renewEntityWriteExpectations(rxdb);
+    // 随后另一个标签页跟随切回，同一条分支又激活一次
+    moveTo({ branchId: 'feature', activationRevision: 6 });
+
+    await expect(guard.save()).resolves.toEqual({ kind: 'saved' });
+
+    expect(calls).toHaveLength(2);
+    expect(calls[0]?.expectedBranch).toEqual({ branchId: 'feature', activationRevision: 5 });
+    expect(calls[1]?.expectedBranch).toEqual({ branchId: 'feature', activationRevision: 6 });
+  });
+
+  it('此刻已在别的分支上：不重试，照旧按预期分支不符拒绝（甲 → 乙 → 甲的保护不变）', async () => {
+    const { rxdb, calls, stale, moveTo } = selfHealDatabase();
+    const guard = new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create');
+    await Promise.resolve();
+    moveTo({ branchId: 'feature', activationRevision: 5 });
+    await renewEntityWriteExpectations(rxdb);
+    moveTo({ branchId: 'main', activationRevision: 9 });
+
+    await expect(guard.save()).resolves.toEqual({ kind: 'rejected', error: stale });
+
+    expect(calls).toHaveLength(1);
+  });
+
+  it('没有明确续期过（用户没选切回）：不重试，甲 → 乙 → 甲的往返切换保护照旧', async () => {
+    const { rxdb, calls, stale } = selfHealDatabase();
+    const guard = new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create');
+    await Promise.resolve();
+    // 位置还是同一条分支但激活次数变了，且没有明确续期：照旧拒绝
+    vi.mocked(rxdb.workingTree.status).mockImplementation(
+      async () => ({ branchId: 'feature', activationRevision: 6, entryCount: 0 }) as never
+    );
+
+    await expect(guard.save()).resolves.toEqual({ kind: 'rejected', error: stale });
+
+    expect(calls).toHaveLength(1);
+  });
+});

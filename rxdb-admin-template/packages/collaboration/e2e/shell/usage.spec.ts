@@ -322,7 +322,9 @@ test(
     const round = Number(await syncGroup(bing.page).getAttribute('data-sync-round'));
     await sheet.getByTestId('push-confirm-submit').click();
     await expect(syncGroup(bing.page)).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
-    await expect(bing.page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
+    // 静默成功改造后推送成功不渲染 sync-result，结果看同步组自身
+    await expect(syncGroup(bing.page)).toHaveAttribute('data-kind', 'success');
+    await expect(bing.page.getByTestId('sync-result')).toHaveCount(0);
     for (const side of [yi, bing, reviewerSide]) await side.context.close();
   }
 );

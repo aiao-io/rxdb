@@ -1406,27 +1406,6 @@ describe('PostgREST 读取来源', () => {
   });
 });
 
-describe('本人在各空间的成员行（ADMIN-US-237）', () => {
-  it('只按本人的用户标识读、不按空间过滤，超过一页时翻页读完', async () => {
-    const rows = Array.from({ length: readPageSize + 2 }, (_, index) => ({
-      team_id: `team-${String(index).padStart(4, '0')}`,
-      app_id: 'assets',
-      user_id: 'alice',
-      permissions: ['read']
-    }));
-    const { source, queries } = memorySource({
-      admin_members: [...rows, { team_id: 'team-x', app_id: 'assets', user_id: 'bob', permissions: ['read', 'edit'] }]
-    });
-    const mine = await new CollaborationReader(() => source).memberships('alice');
-    expect(mine).toHaveLength(readPageSize + 2);
-    expect(mine[0]).toEqual({ teamId: 'team-0000', appId: 'assets', permissions: ['read'] });
-    expect(queries.map(item => item.query)).toEqual([
-      expect.objectContaining({ where: { user_id: { eq: 'alice' } }, offset: 0 }),
-      expect.objectContaining({ where: { user_id: { eq: 'alice' } }, offset: readPageSize })
-    ]);
-  });
-});
-
 describe('成员名下进行中的分支与变更请求（ADMIN-US-241 移除成员的确认框）', () => {
   const owned = (id: string, seq: number, owner = 'dave', extra: Row = {}) => ({ ...task(id, seq, owner), ...extra });
   const request = (id: string, seq: number, taskId: string, status: string, author = 'dave', extra: Row = {}) => ({

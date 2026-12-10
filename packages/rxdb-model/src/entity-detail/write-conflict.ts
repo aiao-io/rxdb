@@ -199,6 +199,8 @@ export class EntityWriteGuard {
   readonly #entity: object;
   /** 打开时的预期分支；库没启用提交能力时为 `undefined`，保存走实体自带的 `save()`，与没有本功能时一致 */
   #expected: Promise<WorkingTreeExpectedBranch> | undefined;
+  /** 宿主明确续期过（用户选了「切回原分支」）：续期之后同分支又发生一次激活（另一个标签页跟随）时保存可以自愈重试一次 */
+  #renewed = false;
   #baseline: WorkingTreeRecordBaseline | undefined;
   #conflict: ConflictState | null = null;
   readonly #choices = new Map<string, EntityWriteConflictChoice>();
@@ -243,6 +245,7 @@ export class EntityWriteGuard {
     const expected = this.#expected;
     if (!expected || (await expected).branchId !== position.branchId) return;
     this.#expected = Promise.resolve(position);
+    this.#renewed = true;
   }
 
   /**
@@ -312,11 +315,23 @@ export class EntityWriteGuard {
   async save(): Promise<EntityWriteOutcome> {
     if (!this.canSave) return { kind: 'conflict' };
     this.#applyChoices();
+    let renewed = false;
     for (;;) {
       try {
         await this.#write();
         break;
       } catch (error) {
+        // 宿主明确续期过（用户选了「切回原分支」）、库此刻还在表单打开时的那条分支上，只是激活次数又变了一次
+        // （另一个标签页跟随切回）：按此刻的激活次数重试一次。没有明确续期的照旧拒绝——甲 → 乙 → 甲 的往返切换保护不变
+        if (
+          isStaleActiveBranchError(error) &&
+          this.#renewed &&
+          !renewed &&
+          (await this.#renewExpectedOnSameBranch())
+        ) {
+          renewed = true;
+          continue;
+        }
         // 只是别人改了我没动的字段：已取当前值、基线前移，带新基线再写一次（再被拒照样分流）
         if (!this.#mergedUntouched(error)) return this.#reject(error);
       }
@@ -325,6 +340,21 @@ export class EntityWriteGuard {
     this.#choices.clear();
     if (this.#baseline) this.#baseline = baselineOf(this.#entity);
     return { kind: 'saved' };
+  }
+
+  /**
+   * 库还在表单打开时的那条分支上：按此刻的位置（激活次数）重新记下预期分支。
+   *
+   * @returns 是否续期了
+   */
+  async #renewExpectedOnSameBranch(): Promise<boolean> {
+    const expected = this.#expected;
+    if (!expected) return false;
+    const openBranch = (await expected).branchId;
+    const position = await readExpectedBranch(this.#rxdb);
+    if (position.branchId !== openBranch) return false;
+    this.#expected = Promise.resolve(position);
+    return true;
   }
 
   /** 把冲突区的选择落到实体上，基线前移到拒绝时读到的记录 */

@@ -550,6 +550,8 @@ export class TeamTasks {
         // 恢复在中途被打断（ADMIN-US-258 AC#10）：回到原分支、删掉没完成的新分支，再照常定位置
         await this.abandonRestore(database, scope);
         let current = await database.currentBranch();
+        // TEMP DEBUG local-copy:260
+        console.log(`[dbgld] locate current=${current} shared=${sharedBranchId}`);
         // 位置自检（ADMIN-US-250）：主干镜像上有本机修改时不切走、不放弃、不推送，交给界面起 mirror-dirty 遮罩；修复归 ADMIN-US-236
         const { entryCount } = await database.tree.status();
         if (current === sharedBranchId && entryCount)
@@ -795,7 +797,12 @@ export class TeamTasks {
     leaving?: { readonly context: Context; readonly unpushed: number; readonly saved?: number },
     now = Date.now()
   ): void {
-    if (!leaving || !this.ledger.read(leaving.context)) return;
+    if (!leaving) return;
+    const current = this.ledger.read(leaving.context);
+    if (!current) return;
+    // 没有待确认上传时的 0 是陈旧快照（重开后内核还没重算完、界面按旧菜单取值）：不覆盖已记下的 ↑N——
+    // 合法的推送归零经回执路径（controller.recordUnpushed 之后的重算）直接写账本，不经这里
+    if (!leaving.unpushed && current.unpushed > 0 && !current.uploads.length) return;
     // 最早一项未推送修改的保存时间（ADMIN-US-234）：从 0 变为正数时记下，已有就不动，归零时清除
     this.ledger.write(leaving.context, current => ({
       ...current!,
@@ -1116,6 +1123,8 @@ export class TeamTasks {
         entry ?? (await this.createWorkingBranch(database, scope, '', 'unnamed')),
         options.verified
       );
+      // TEMP DEBUG local-copy:260
+      console.log(`[dbgld] moveMirror done view=${view.branchId} current=${await database.currentBranch()}`);
       return { view, count: written.changes.length, name: written.name };
     });
   }
@@ -1963,15 +1972,22 @@ export class TeamTasks {
     pack: MirrorPackage,
     verified: boolean
   ): Promise<TaskEntry | undefined> {
+    // TEMP DEBUG local-copy:260
+    console.log(`[dbgld] moveTarget origin=${pack.origin ?? 'null'} taskId=${pack.taskId}`);
     const branches = new Set(await database.branchIds());
     const mine = this.entriesOf(scope).filter(entry => branches.has(entry.branchId));
     const openable = (entry: TaskEntry) =>
       verified || entry.nameSource === 'unnamed' || this.unlocked.has(contextKey(entry.context));
-    return (
+    const target = (
       mine.find(entry => entry.branchId === pack.origin && openable(entry)) ??
       mine.find(entry => entry.nameSource === 'unnamed') ??
       mine.find(entry => entry.context.taskId === pack.taskId)
     );
+    // TEMP DEBUG local-copy:260
+    console.log(
+      `[dbgld] moveTarget picked=${target ? `${target.name ?? 'unnamed'}/${target.branchId}` : 'undefined'} mine=[${mine.map(e => `${e.name ?? 'unnamed'}/${e.branchId}`).join(', ')}]`
+    );
+    return target;
   }
   /**
    * 续做中断的轻修复（ADMIN-US-236，同 ADMIN-US-273 的 {@link settleCarries}）：没有修复包时什么都不做。`captured`（新分支还没写完，主干

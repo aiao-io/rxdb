@@ -125,8 +125,8 @@ function entityTable(
 }
 
 /**
- * 只读记录表（共享数据、提交与候选的内容、匿名导入的预览）：按实体分组，实体按数据模式清单的顺序，每个实体一张表，
- * 字段成列、标签按清单与宿主应用的标签显示，用户数据原样显示。团队任务的编辑不在这里——由应用的模型驱动界面渲染（`renderEditor`）。
+ * 只读记录表（共享数据、提交与候选的内容）：按实体分组，实体按数据模式清单的顺序，每个实体一张表，
+ * 字段成列、标签按清单与宿主应用的标签显示，用户数据原样显示。团队任务的编辑不在这里——由应用的模型驱动界面渲染。
  */
 export function readOnlyRecords(records: Records, schema: SchemaManifest): HTMLElement {
   const entries = Object.entries(records);

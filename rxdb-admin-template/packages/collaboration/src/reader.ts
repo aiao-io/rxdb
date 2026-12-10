@@ -451,34 +451,6 @@ export class CollaborationReader {
     }
   }
   /**
-   * 本人在各空间的成员行（ADMIN-US-237 的切换器读角色用）：不按空间过滤，只读本人的那些行；只读投影按成员关系过滤，
-   * 所以只返回可读的空间。
-   *
-   * @param userId - 本人的用户标识
-   * @returns 每个空间的团队标识、应用标识与权限
-   */
-  async memberships(userId: string): Promise<{ teamId: string; appId: string; permissions: Permission[] }[]> {
-    const found: { team_id: string; app_id: string; permissions: Permission[] }[] = [];
-    for (;;) {
-      const page = await this.source().rows<{ team_id: string; app_id: string; permissions: Permission[] }>(
-        'admin_members',
-        {
-          columns: ['team_id', 'app_id', 'permissions'],
-          where: { user_id: { eq: userId } },
-          order: [
-            ['team_id', 'asc'],
-            ['app_id', 'asc']
-          ],
-          offset: found.length,
-          limit: readPageSize
-        }
-      );
-      found.push(...page);
-      if (page.length < readPageSize)
-        return found.map(row => ({ teamId: row.team_id, appId: row.app_id, permissions: row.permissions }));
-    }
-  }
-  /**
    * 某成员名下进行中的分支数与进行中的变更请求数（ADMIN-US-241 移除成员的确认框，C09 的口径）。不用团队页窗口内的列表：
    * 窗口之外的会漏，所以现读——分支按 `owner_id`（状态行里的当前所有者，ADMIN-US-253）翻页读完只读投影 `admin_tasks` 的标识、「被谁接替」
    * 与归档、删除时间，去掉已被接替的（ADMIN-US-256，同已合并是终态）与已归档、已删除的（ADMIN-US-253），再按任务标识分批读 `admin_prs` 的
@@ -612,7 +584,11 @@ export class CollaborationReader {
       schemaVersion: row.schema_version,
       head: row.head,
       root: row.root,
-      policy: { version: row.policy_version, stages: row.policy_stages, ...(row.policy_keep_approvals && { keepApprovals: true }) },
+      policy: {
+        version: row.policy_version,
+        stages: row.policy_stages,
+        ...(row.policy_keep_approvals && { keepApprovals: true })
+      },
       members: members.map(member => ({
         id: member.user_id,
         email: member.email,

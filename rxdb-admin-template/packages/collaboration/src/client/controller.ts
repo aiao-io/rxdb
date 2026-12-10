@@ -436,22 +436,27 @@ export class CollaborationController extends EventTarget {
   private catchUpTimer?: ReturnType<typeof setInterval>;
   /** 本页的退出命令在途（ADMIN-US-272）：期间收到自己的撤权事件不当作被移出，由退出的结果锁定 */
   private leaving = false;
+  /** 内容缓存交付了新内容：前进代次并照常通知挂载方。 */
+  private contentArrived = (): void => {
+    this.contentGeneration++;
+    this.changed();
+  };
   /** 提交不可变，按 ID 缓存；只在切换团队或锁定时丢弃。 */
   private readonly commits = new ContentCache<CommitContent>(
     async id => this.reader.commit(this.activeWorkspace(), this.sharedBranch(), id),
-    () => this.changed(),
+    this.contentArrived,
     error => this.contentFailed(error)
   );
   /** 候选不可变，按 ID 缓存；只在切换团队或锁定时丢弃。 */
   private readonly candidates = new ContentCache<Candidate>(
     async id => this.reader.candidate(this.activeWorkspace(), this.sharedBranch(), id),
-    () => this.changed(),
+    this.contentArrived,
     error => this.contentFailed(error)
   );
   /** 共享数据按摘要的头提交缓存，头变化即丢弃。 */
   private readonly shared = new ContentCache<SharedRecords>(
     head => this.fetchShared(head),
-    () => this.changed(),
+    this.contentArrived,
     error => this.contentFailed(error)
   );
   /**
@@ -468,31 +473,31 @@ export class CollaborationController extends EventTarget {
       this.tasks.ledger.setSchemaManifest(scope, version, fetched);
       return fetched;
     },
-    () => this.changed(),
+    this.contentArrived,
     error => this.contentFailed(error)
   );
   /** 讨论线程的处理历史，工作区修订号变化即丢弃。 */
   private readonly threads = new ContentCache<Audit[]>(
     threadId => this.fetchThreadEvents(threadId),
-    () => this.changed(),
+    this.contentArrived,
     error => this.contentFailed(error)
   );
   /** PR 详情按 PR 缓存：失效通知点到某个 PR 时标为过期，旧详情照常显示、后台重读。 */
   private readonly details = new ContentCache<PullRequestDetail>(
     prId => this.fetchDetail(prId),
-    () => this.changed(),
+    this.contentArrived,
     error => this.contentFailed(error)
   );
   /** 最近一窗审计事件，按工作区修订号缓存：修订号变化即丢弃，审计时间线展开时才读取。 */
   private readonly recentAudit = new ContentCache<Audit[]>(
     async () => this.reader.recentAudit(this.activeWorkspace()),
-    () => this.changed(),
+    this.contentArrived,
     error => this.contentFailed(error)
   );
   /** 提交历史按分支与头提交分页缓存：头变化即从第一页重读。 */
   private readonly history = new CommitHistory(
     (branch, before) => this.fetchHistory(branch, before),
-    () => this.changed(),
+    this.contentArrived,
     error => this.contentFailed(error)
   );
   private readonly timeline = new AuditTimeline();
@@ -503,7 +508,7 @@ export class CollaborationController extends EventTarget {
    */
   private readonly auditFirstPages = new ContentCache<AuditPage>(
     key => this.reader.audit(this.activeWorkspace(), auditQueryOf(auditFeedFilterOf(key))),
-    () => this.changed(),
+    this.contentArrived,
     error => this.contentFailed(error)
   );
   /** 历史行的记录数与来源（ADMIN-US-258）：版本不可变，读到就一直有效，换工作台时丢弃。 */
@@ -515,13 +520,13 @@ export class CollaborationController extends EventTarget {
         origins: ids => this.reader.versionOrigins(workspace, ids)
       };
     },
-    () => this.changed(),
+    this.contentArrived,
     error => this.contentFailed(error)
   );
   /** 历史页位置选择器的分支清单（ADMIN-US-258）：按「工作区修订号 + 要带上的分支」缓存，修订号变化即换键重读。 */
   private readonly branchLists = new ContentCache<{ tasks: Task[]; earlier: boolean }>(
     key => this.fetchBranches(key),
-    () => this.changed(),
+    this.contentArrived,
     error => this.contentFailed(error)
   );
   /** 位置选择器读到过的分支（ADMIN-US-258）：团队页窗口之外的分支按它找头与起点，读分支的版本列表。 */
@@ -533,6 +538,11 @@ export class CollaborationController extends EventTarget {
   private get visibility(): (EventTarget & { readonly visibilityState?: string }) | undefined {
     return typeof document === 'undefined' ? undefined : document;
   }
+  /**
+   * 内容缓存每次交付新内容都会前进（含修订号没变的详情重读完成）：挂载方据它与修订号区分「数据真变了」与「纯提示噪音」——
+   * 打字期间前者照常重绘，后者仍推迟到离开输入控件（协作:81）。
+   */
+  contentGeneration = 0;
   /** 团队库里的任务：按「用户 × 团队 × 应用」一个团队库，任务是其中的分支；退出或会话失效时锁定并关库。 */
   readonly tasks: TeamTasks;
   /** 公开配置与命令的 HTTP 客户端：命令携带当前会话令牌，由服务端本地验签。 */
@@ -809,7 +819,9 @@ export class CollaborationController extends EventTarget {
     const user = this.user;
     const workspace = this.rememberedWorkbench();
     if (!user || !workspace || !this.spaceLoadedOnDevice(workspace)) return null;
-    return this.tasks.ledger.list(user.id).some(entry => sameSpace(entry.context, workspace) && openableOffline(entry)) ?
+    return (
+        this.tasks.ledger.list(user.id).some(entry => sameSpace(entry.context, workspace) && openableOffline(entry))
+      ) ?
         workspace
       : null;
   }
@@ -882,8 +894,8 @@ export class CollaborationController extends EventTarget {
     await this.loadSpace(this.workspace, this.user, this.generation, true);
   }
   /**
-   * 离开当前空间（ADMIN-US-237：地址离开空间子树，到了空间列表页）：离开实时频道、关闭打开着的任务并丢弃团队页；
-   * 团队库在后台关闭，本机数据都保留。编辑界面里有未保存的输入时拒绝（`unsaved`）。
+   * 离开当前工作台（ADMIN-US-237：地址离开工作台子树）：离开实时频道、关闭打开着的任务并丢弃团队页；
+   * 团队库在后台关闭。编辑界面里有未保存的输入时拒绝（`unsaved`）。
    */
   async leaveWorkspace(): Promise<void> {
     this.assertSaved();
@@ -1888,7 +1900,7 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 锁定团队上下文（团队访问被撤销或越权：`forbidden`、`locked`）：离开实时频道、关闭任务与团队库、清空团队状态并锁定本机草稿，
-   * 账号保持登录，回到团队列表并重读可访问的团队。草稿要等联网验证身份与权限之后重新打开才解锁。
+   * 账号保持登录，界面到无权访问页。草稿要等联网验证身份与权限之后重新打开才解锁。
    */
   async lockTeam(revoked = false, directory?: WorkspaceEntry[]): Promise<void> {
     const user = this.user;
@@ -1899,7 +1911,7 @@ export class CollaborationController extends EventTarget {
     this.resetContents();
     this.closeTask();
     this.workspace = null;
-    // 被移出空间：在重读空间清单之前先把它从可访问的清单里去掉，界面随即回到空间列表，不再按地址重新进入它
+    // 被移出工作台：在重读工作台清单之前先把它从可访问的清单里去掉，界面随即到无权访问页，不再按地址重新进入它
     if (revoked && left) {
       this.authGeneration++;
       this.workspaces = (directory ?? this.workspaces).filter(entry => !sameSpace(entry, left));
@@ -3488,8 +3500,13 @@ export class CollaborationController extends EventTarget {
     this.landingSkip = null;
     this.landing = { head, summary: landed.summary };
     const view = landed.view;
-    if (result['taskId'] === open.context.taskId && view.nameSource !== 'unnamed' && settled(view))
+    if (result['taskId'] === open.context.taskId && view.nameSource !== 'unnamed' && settled(view)) {
+      // 来源分支落地后视图已稳定（settled）：账本里可能还留着合并前没清掉的陈旧 ↑N（记得的分支下拉按它把「已合并」也列出来），
+      // 显式清零，菜单才按「已合并 · 无未推送」过滤进「已归档」
+      if (this.tasks.ledger.read(open.context))
+        this.tasks.ledger.write(open.context, current => ({ ...current!, unpushed: 0, unpushedSince: undefined }));
       await this.switchBranch(null).catch(error => this.failure(error));
+    }
     this.changed();
   }
   /** 合并之后没有落地：记下原因、写进控制台（诊断用），合并照常成功，这次合并留给 ↓N（ADMIN-US-235 AC#6）。 */
@@ -3922,6 +3939,8 @@ export class CollaborationController extends EventTarget {
     const editable = this.editableIn(user.id);
     const epoch = ++this.generation;
     const view = await this.current(this.locateOrStrand({ userId: user.id, ...pick(workspace) }, editable), epoch);
+    // TEMP DEBUG local-copy:260
+    console.log(`[dbgld] relocate -> view branchId=${view?.branchId ?? 'null'} taskId=${view?.context.taskId ?? 'null'}`);
     if (view) this.showTask(view);
   }
   /**
@@ -3935,7 +3954,10 @@ export class CollaborationController extends EventTarget {
     const status = await database.tree.status();
     if (status.branchId !== sharedBranchId || (!status.entryCount && !status.restoring)) return;
     const { entries } = await database.tree.diff();
-    const records = mirrorRecords(entries, this.schema());
+    // 清单可能还在途（新开页面的冷窗口）：等它读完再取名，不用回退名冻结遮罩；版本未知时按没有清单取名（同原行为）
+    const version = this.currentSchemaVersion();
+    const schema = version === null ? undefined : await this.schemas.load(String(version));
+    const records = mirrorRecords(entries, schema);
     this.gate = { reason: 'mirror-dirty', records };
     this.queueLocalCopy({
       type: 'found',
@@ -4171,6 +4193,10 @@ export class CollaborationController extends EventTarget {
    * @param position - 发起页结束时所在的平台分支（{@link TeamTasks.waitTurn}）
    */
   private async followStranded(gate: SpaceGate, position: string | null | undefined): Promise<void> {
+    // TEMP DEBUG local-copy:260
+    console.log(
+      `[dbgld] followStranded position=${position} shared=${sharedBranchId} hasTask=${!!this.task} gate=${this.gate?.reason ?? 'none'}`
+    );
     if (position !== sharedBranchId) return this.relocate();
     if (!this.gate && !this.task) this.gate = gate;
     this.changed();
@@ -4262,11 +4288,16 @@ export class CollaborationController extends EventTarget {
     await this.current(this.refresh(), viewEpoch);
     this.changed();
   }
-  private async current<T>(request: Promise<T>, epoch: number | null = this.generation, authEpoch?: number): Promise<T> {
+  private async current<T>(
+    request: Promise<T>,
+    epoch: number | null = this.generation,
+    authEpoch?: number
+  ): Promise<T> {
     const assertCurrent = () =>
       demand(
         (epoch === null || epoch === this.generation) &&
-          (authEpoch === undefined || authEpoch === this.authGeneration) && !this.disposed,
+          (authEpoch === undefined || authEpoch === this.authGeneration) &&
+          !this.disposed,
         'cancelled',
         '上下文已切换'
       );

@@ -260,8 +260,13 @@ test(
       await page.goto(`/pull/${id}`);
       const detail = page.getByTestId('pr-detail');
       await expect(detail.getByTestId('pr-sidebar')).toBeVisible(live);
-      const top = async (testid: string) => (await detail.getByTestId(testid).boundingBox())!.y;
-      expect(await top('merge-checklist')).toBeLessThan(await top('pr-sidebar'));
+      // 打开瞬间「打开即重算」会整块重建右侧栏，一次性 boundingBox 可能读到被换下的节点（null）；
+      // 轮询到稳态再比纵向顺序
+      const yOf = async (testid: string) =>
+        (await detail.getByTestId(testid).boundingBox())?.y ?? Number.NEGATIVE_INFINITY;
+      await expect
+        .poll(async () => (await yOf('merge-checklist')) < (await yOf('pr-sidebar')), { timeout: 10_000 })
+        .toBe(true);
       await expectNoPageScroll(page);
       for (const tab of ['files', 'commits'] as const) {
         await openPrTab(page, tab);

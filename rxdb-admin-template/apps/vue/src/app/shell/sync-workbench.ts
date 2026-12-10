@@ -21,7 +21,7 @@ import { computed, getCurrentScope, onScopeDispose, shallowRef, type ComputedRef
 /** 状态键各是一个 ComputedRef，命令键 `C` 是普通函数。 */
 type Bound<T, C extends keyof T> = { readonly [K in keyof T]: K extends C ? T[K] : ComputedRef<T[K]> };
 
-/** `useSyncWorkbench()` 的返回值：状态键是 ComputedRef，`push` / `pull` / `toggleCenter` 是普通函数。 */
+/** `useSyncWorkbench()` 的返回值：状态键是 ComputedRef，`push` / `pull` / `check` / `dismissHint` 是普通函数。 */
 export type SyncWorkbenchRefs = Bound<SyncWorkbenchState, (typeof syncWorkbenchCommandKeys)[number]>;
 
 /** `useSpaceAccess()` 的返回值：状态键是 ComputedRef，`can` 是普通函数。 */
@@ -52,7 +52,7 @@ function bind<T extends object, C extends keyof T>(
 }
 
 /**
- * 当前同步工作台的状态与命令（推送、拉取、开合同步中心），须在组件 `setup` 或 `effectScope` 里调用。
+ * 当前同步工作台的状态与命令（推送、拉取、检查、收起提示），须在组件 `setup` 或 `effectScope` 里调用。
  *
  * @returns 键依次为 `syncWorkbenchKeys`：状态键是 ComputedRef，命令键是普通函数
  * @throws Error 没有活动的作用域

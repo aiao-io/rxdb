@@ -28,6 +28,7 @@ import {
   openView,
   pushBranch,
   pushRound,
+  runSyncCheck,
   secondTab,
   state,
   syncCheckedAt,
@@ -790,7 +791,9 @@ test(
       delivered += 1;
     });
     await expect(part(page, 'sync-action-menu')).toHaveCount(0);
-    await checkUpdates(page);
+    // 只发起核对、不等轮次完成：这条用例的设计就是让这一轮保持在途（回应在退出后才放行），
+    // 等轮次完成的 checkUpdates 在挂起路由下必死锁；按钮 aria-busy 即「正在核对」
+    void runSyncCheck(page).catch(() => undefined);
     await expect(action(page)).toHaveAttribute('aria-busy', 'true');
 
     // 甲退出：同步组从页面移除；放行那条回应，它落在已退出的页面上

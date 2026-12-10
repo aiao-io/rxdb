@@ -163,9 +163,9 @@ const feedFilterOf = (filter: AuditFilter): AuditFeedFilter => ({
  *
  * 呈现照 GitHub 拉取请求的列表与对话时间线（2026-12-08）：页头是一条顶栏（照实体页的工具条）——左边标题，右边类别
  * （`audit-filter-category`，「全部」加六个类别）与操作者（`audit-filter-actor`，「全部成员」加工作台的有效成员）两个无边框的下拉；顶栏
- * 吸顶固定在滚动容器顶，下面内容滚动，页面左右全宽。主体是一个圆角描边的 Box——表头行（类别的快捷切换）、按天分组的条目（组头「今天」
- * 「昨天」或日期，组内新的在上）与底部的分页区（加载更早 / 没有更早）。大屏时类别的快捷切换是左侧栏的竖排菜单（吸顶在顶栏之下，不随
- * 列表滚动），条目列表在右侧（`audit-columns`）。每条
+ * 吸顶固定在滚动容器顶并占满页面宽度，下面的内容左右留出边距、随页面滚动。主体是一个圆角描边的 Box——表头行（类别的快捷切换）、
+ * 按天分组的条目（组头「今天」「昨天」或日期，组内新的在上）与底部的分页区（加载更早 / 没有更早）。大屏时类别的快捷切换是左侧栏的竖排菜单（吸顶在
+ * 顶栏之下，不随列表滚动），条目列表在右侧（`audit-columns`）。每条
  * 左边是按动作着色的圆形图标徽章（{@link auditBadgeOf}），同一天里相邻的条用竖线串起来；右边第一行是头像、操作者与句子，第二行是相对时间、
  * 类别名与收起的技术详情。进入主干的条目整行紫色强调，合并追溯展开成 GitHub 详情页头式的卡片。
  *
@@ -188,6 +188,9 @@ export function auditView(
   // 离线冷启动没有工作台页：成员名单未知，操作者不判断，下面按这组条件没读到过写明需要联网
   const { filter, unknown } = auditFilterOf(options.search, snapshot?.members);
   page.append(pageHeader(controller, filter, options));
+  // 页头占满宽度，下面的内容左右留出与页头内边距相同的边距
+  const content = element('div', '', 'flex min-w-0 flex-col gap-4 px-4 md:px-6');
+  page.append(content);
   /** 内容区的外框：窄屏是原来的 Box（类别快捷切换的表头行在列表之上）；大屏左侧栏是类别快捷切换（竖排菜单，吸顶），右侧 Box 是列表。 */
   const frame = (...parts: HTMLElement[]): HTMLElement => {
     if (!wide) return box(filterBar(controller, filter, options), ...parts);
@@ -199,20 +202,20 @@ export function auditView(
     return columns;
   };
   if (unknown.length) {
-    page.append(frame(padded(unknownNote(unknown, options))));
+    content.append(frame(padded(unknownNote(unknown, options))));
     return page;
   }
   // 在线时读这组条件的第一页（未命中在后台读，修订号刚变时也是），读到之前与离线时交回本次已读到的条目，离线不发请求
   const feed = controller.auditFeed(feedFilterOf(filter));
   if (!feed && !controller.online) {
-    page.append(offlineNote(null));
+    content.append(offlineNote(null));
     return page;
   }
   if (!feed) {
-    page.append(frame(padded(loading())));
+    content.append(frame(padded(loading())));
     return page;
   }
-  if (!controller.online) page.append(offlineNote(feed.readAt));
+  if (!controller.online) content.append(offlineNote(feed.readAt));
   const context: AuditContext = {
     members: snapshot?.members ?? [],
     user: controller.user,
@@ -221,7 +224,7 @@ export function auditView(
   };
   const filtered = filter.category !== null || filter.actor !== null;
   const view: EntryView = { controller, perform, disclosures, navigate: options.navigate, context };
-  page.append(frame(timeline(feed.events, filtered, view), listEnd(controller, feed, filter, perform)));
+  content.append(frame(timeline(feed.events, filtered, view), listEnd(controller, feed, filter, perform)));
   return page;
 }
 
@@ -244,7 +247,7 @@ function pageHeader(controller: AuditViewSource, filter: AuditFilter, options: A
     'border-base-300 sticky top-0 z-20 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-base-100 px-4 py-1'
   );
   header.append(
-    element('h1', '审计', 'text-sm font-medium'),
+    element('h1', '审计', 'text-sm font-medium whitespace-nowrap'),
     filterFields(controller, filter, options, controller.online)
   );
   return header;

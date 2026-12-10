@@ -13,7 +13,7 @@ const origin = process.env.PROFILE_ORIGIN ?? 'http://127.0.0.1:8315';
 const frameworks = process.env.PROFILE_FRAMEWORK ? [process.env.PROFILE_FRAMEWORK] : ['react', 'angular', 'vue'];
 const sizes = process.env.PROFILE_SIZE ? [Number(process.env.PROFILE_SIZE)] : [1000, 10000, 100000];
 const ports = { react: 8312, angular: 8213, vue: 8314 };
-const layout = process.env.PROFILE_LAYOUT ?? 'product';
+const layout = process.env.PROFILE_LAYOUT ?? 'legacy';
 const appRoots = await resolveProfileAppRoots({
   workspace,
   layout,

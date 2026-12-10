@@ -1,6 +1,6 @@
 # 产品协作包
 
-`@rxdb-admin-template/collaboration` 是三个应用复用的产品私有包，不发布到 npm。一个部署一个共享工作台（D-25）：React、Angular、Vue 在站点根下的工作台路由（实体页、`/changes`、`/my-changes`（含历史页签）、`/audit`、`/branches`、`/members`，清单在 `src/client/space-directory.ts`；通知在顶栏铃铛里，旧地址 `/notifications` 转到 `/changes`，ADMIN-US-265）懒加载同一套分支、讨论与审核交互，旧地址 `/s`、`/s/:空间/<段>` 与 `/collaboration` 重定向到同名页面；本机数据（未同步，每个账号一个本机库，ADMIN-US-222）在 `/local/…` 子树，入口在账号菜单，页面顶部常驻横幅（`mountLocalDataBanner`）。
+`@rxdb-admin-template/collaboration` 是三个应用复用的产品私有包，不发布到 npm。一个部署一个共享工作台（D-25）：React、Angular、Vue 在站点根下的工作台路由（实体页、`/pulls` 与 `/pull/:id`、`/my-changes`（含历史页签）、`/audit`、`/branches`、`/members`，清单在 `src/client/space-directory.ts`；通知在顶栏铃铛里，旧地址 `/notifications` 转到 `/pulls`，ADMIN-US-265）懒加载同一套分支、讨论与审核交互，旧地址 `/s`、`/s/:空间/<段>` 与 `/collaboration` 重定向到同名页面；本机工作台库已下线（ADMIN-US-267），「此设备上的数据」入口在账号菜单（ADMIN-US-234）。
 
 ## 运行方式
 
@@ -281,35 +281,33 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 ### 替换顶栏按钮组
 
 只经 `useSyncWorkbench()` 取状态与命令，用该端原生组件渲染下表的标识与属性，然后对它跑同一份契约用例（标识与属性、停用标记与原因、
-轮次、折叠级别、键盘可达）。停用的按钮保留焦点（`aria-disabled="true"`，`aria-describedby` 指向原因文本），点击时再看一次
+轮次、紧凑形态、键盘可达）。停用的按钮保留焦点（`aria-disabled="true"`，`aria-describedby` 指向原因文本），点击时再看一次
 `pushDisabledReason` / `pullDisabledReason`，被拦下不调用命令。
 
 ### testid 契约
 
-| 标识                                                                   | 元素                                                 | 说明                                                                                                                                                                          |
-| ---------------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `workbench-sync-group`                                                 | 按钮组容器，`role="group"`，可访问名称「推送与拉取」 | 带 `data-sync-round`（已结束的轮数）与 `data-collapse`（0 / 1 / 2）                                                                                                           |
-| `sync-pull`、`sync-push`                                               | 拉取、推送按钮                                       | 停用时 `aria-disabled` 并关联原因                                                                                                                                             |
-| `sync-pullable-count`、`sync-pushable-count`                           | 两个按钮上的徽标                                     | 为 0 或未知时不渲染                                                                                                                                                           |
-| `sync-center-toggle`                                                   | 「我的修改」面板开关                                 | 有面板登记时才渲染；`aria-expanded` 反映开合，`aria-controls` 指向面板                                                                                                        |
-| `sync-status`                                                          | 状态标识                                             | 文字为在线、离线、同步中之一                                                                                                                                                  |
-| `sync-collapsed`                                                       | 折叠级别 2 的合并按钮                                | 展开后内部仍是上面的同名标识                                                                                                                                                  |
-| `sync-result`                                                          | 每轮的结果提示                                       | `data-source="sync-round-<轮次>"`，`data-kind` 区分成功与失败；只在推送、拉取一轮结束时出现                                                                                   |
-| `sync-reconnect`                                                       | 恢复联网后的联网提示（ADMIN-US-252）                 | 不是一轮、不带轮次；`data-pushable`、`data-pullable`，排在 `sync-result` 之后                                                                                                 |
-| `sync-reconnect-pull`、`sync-reconnect-push`、`sync-reconnect-dismiss` | 提示上的拉取、推送与关闭                             | 拉取只在有待拉取的版本时出现、排在推送之前；停用时 `aria-disabled` 并读出原因                                                                                                 |
-| `branch-menu-offline`                                                  | 离线时芯片下拉里的说明（ADMIN-US-252）               | 写明各分支的状态是上次联网时的值；经菜单的 `aria-describedby` 读出；此设备没有取回的分支、此设备上已锁定（退出账号后还没联网重新验证）的分支项 `aria-disabled` 并写明需要联网 |
-| `audit-page`                                                           | 审计页（`/audit`，ADMIN-US-259）                     | 侧栏「协作」组的 `space-audit` 进入；不显示事件总数                                                                                                                           |
-| `audit-entry`                                                          | 一条审计（按天分组的 `ol` 里的 `li`）                | `data-action`（动作名）、`data-category`（六个类别之一，未登记的事件不带）、`data-registered`（未登记为 `false`）、`data-event-id`                                            |
-| `audit-box`、`audit-filters`                                           | 审计页的 Box 与它的表头行（照 GitHub 拉取请求）      | 表头行左边是类别的快捷切换，右边是类别与操作者两个无边框下拉；离线时两者都停用并写明需要联网                                                                                  |
-| `audit-category-tab`                                                   | 类别的快捷切换（链接，「全部」加六个类别）           | `data-category`（空串是「全部」）、当前的带 `aria-current`；点了与在类别下拉里选它是同一个跳转，操作者的筛选保留                                                              |
-| `audit-day`                                                            | 按天分组的组头（二级标题，命名下面的 `ol`）          | `data-day` 是本地日期；今天与昨天写「今天」「昨天」，更早的写完整日期；组与组内都是新的在上                                                                                   |
-| `audit-entry-badge`、`audit-entry-category`                            | 条目左边按动作着色的徽章、第二行的类别名             | 徽章是装饰（`aria-hidden`），`data-tone`：`merged` / `success` / `danger` / `info` / `neutral`，`data-icon` 是图标名；未登记的事件没有类别名                                  |
-| `audit-entry-actor`、`audit-entry-change`                              | 条目里的操作者、改前与改后                           | 操作者带 `data-state`：`member` / `departed` / `departed-unknown` / `deploy` / `invitee`；改前与改后写作「改前 → 改后」，没有改前时「改为 改后」                              |
-| `audit-entry-details`                                                  | 条目里的技术详情（`details`，默认收起）              | 展开才生成：事件标识、操作标识、操作者标识、对象标识、部署运行标识（部署身份才有）与完整时间，不出现 JSON                                                                     |
-| `audit-trace-card`、`audit-trace-head`                                 | 合并追溯展开后的卡片与它的页头                       | 页头是「合并：〈标题〉」、紫色的「已合并」胶囊 `audit-trace-merged` 与一句话（合并人、分支名胶囊 `audit-trace-branch`）；卡片里是九行 `audit-trace-*`                         |
-| `audit-trace-open-request`、`audit-trace-open-version`                 | 卡片底部的两个链接（`audit-trace-links`）            | 打开变更请求（`/changes/<标识>`）、在历史里查看这个主干版本；事件里没有记下的那个不给                                                                                         |
-| `audit-load-more`、`audit-end`                                         | 加载更早的事件、到末尾时「没有更早的事件」           | 离线时 `audit-load-more` 保留、`aria-disabled`，`data-disabled-reason="offline"`，原因 `audit-load-more-reason`（需要联网）经 `aria-describedby` 读出                         |
-| `audit-offline`                                                        | 审计页的离线说明                                     | `data-reason="offline"` 写明已加载条目的读取时间；`data-reason="never-loaded"` 写明查看审计需要联网，不显示列表                                                               |
+| 标识                                                                   | 元素                                                            | 说明                                                                                                                                                                                |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workbench-sync-group`                                                 | 按钮组容器，`role="group"`，可访问名称「推送与拉取」            | 带 `data-sync-round`（已结束的轮数）                                                                                                                                                |
+| `sync-action`                                                          | 推送与拉取按钮（D-26 起合成一个）                           | `data-action` 按判定取 `pull` / `push` / `check`（先拉取，其次推送，都没有时检查更新）；停用时 `aria-disabled` 并关联原因                                                           |
+| `sync-pullable-count`、`sync-pushable-count`                           | 按钮上的徽标                                                    | 为 0 或未知时不渲染                                                                                                                                                                 |
+| `sync-status`                                                          | 底部状态栏的状态标识（ADMIN-US-249，D-26 随分支芯片改挂状态栏） | 文字按优先级表取：会话已过期 → 离线 → 同步中 → 在线（ADMIN-US-232），其余事实写进读屏描述；会话过期时另带「重新登录」`sync-relogin`，上次检查时间 `sync-checked-at`（ADMIN-US-230） |
+| `sync-result`                                                          | 每轮的结果提示                                                  | `data-source="sync-round-<轮次>"`，`data-kind` 区分成功与失败；推送或拉取失败、拉取带来新版本时出现（`showsSyncRoundResult()`）                                                           |
+| `sync-reconnect`                                                       | 恢复联网后的联网提示（ADMIN-US-252）                            | 不是一轮、不带轮次；`data-pushable`、`data-pullable`，排在 `sync-result` 之后                                                                                                       |
+| `sync-reconnect-pull`、`sync-reconnect-push`、`sync-reconnect-dismiss` | 提示上的拉取、推送与关闭                                        | 拉取只在有待拉取的版本时出现、排在推送之前；停用时 `aria-disabled` 并读出原因                                                                                                       |
+| `branch-menu-offline`                                                  | 离线时芯片下拉里的说明（ADMIN-US-252）                          | 写明各分支的状态是上次联网时的值；经菜单的 `aria-describedby` 读出；此设备没有取回的分支、此设备上已锁定（退出账号后还没联网重新验证）的分支项 `aria-disabled` 并写明需要联网       |
+| `audit-page`                                                           | 审计页（`/audit`，ADMIN-US-259）                                | 侧栏「协作」组的 `space-audit` 进入；不显示事件总数                                                                                                                                 |
+| `audit-entry`                                                          | 一条审计（按天分组的 `ol` 里的 `li`）                           | `data-action`（动作名）、`data-category`（六个类别之一，未登记的事件不带）、`data-registered`（未登记为 `false`）、`data-event-id`                                                  |
+| `audit-box`、`audit-filters`                                           | 审计页的 Box 与它的表头行（照 GitHub 拉取请求）                 | 表头行左边是类别的快捷切换，右边是类别与操作者两个无边框下拉；离线时两者都停用并写明需要联网                                                                                        |
+| `audit-category-tab`                                                   | 类别的快捷切换（链接，「全部」加六个类别）                      | `data-category`（空串是「全部」）、当前的带 `aria-current`；点了与在类别下拉里选它是同一个跳转，操作者的筛选保留                                                                    |
+| `audit-day`                                                            | 按天分组的组头（二级标题，命名下面的 `ol`）                     | `data-day` 是本地日期；今天与昨天写「今天」「昨天」，更早的写完整日期；组与组内都是新的在上                                                                                         |
+| `audit-entry-badge`、`audit-entry-category`                            | 条目左边按动作着色的徽章、第二行的类别名                        | 徽章是装饰（`aria-hidden`），`data-tone`：`merged` / `success` / `danger` / `info` / `neutral`，`data-icon` 是图标名；未登记的事件没有类别名                                        |
+| `audit-entry-actor`、`audit-entry-change`                              | 条目里的操作者、改前与改后                                      | 操作者带 `data-state`：`member` / `departed` / `departed-unknown` / `deploy` / `invitee`；改前与改后写作「改前 → 改后」，没有改前时「改为 改后」                                    |
+| `audit-entry-details`                                                  | 条目里的技术详情（`details`，默认收起）                         | 展开才生成：事件标识、操作标识、操作者标识、对象标识、部署运行标识（部署身份才有）与完整时间，不出现 JSON                                                                           |
+| `audit-trace-card`、`audit-trace-head`                                 | 合并追溯展开后的卡片与它的页头                                  | 页头是「合并：〈标题〉」、紫色的「已合并」胶囊 `audit-trace-merged` 与一句话（合并人、分支名胶囊 `audit-trace-branch`）；卡片里是九行 `audit-trace-*`                               |
+| `audit-trace-open-request`、`audit-trace-open-version`                 | 卡片底部的两个链接（`audit-trace-links`）                       | 打开变更请求（`/pull/<标识>`）、在历史里查看这个主干版本；事件里没有记下的那个不给                                                                                                  |
+| `audit-load-more`、`audit-end`                                         | 加载更早的事件、到末尾时「没有更早的事件」                      | 离线时 `audit-load-more` 保留、`aria-disabled`，`data-disabled-reason="offline"`，原因 `audit-load-more-reason`（需要联网）经 `aria-describedby` 读出                               |
+| `audit-offline`                                                        | 审计页的离线说明                                                | `data-reason="offline"` 写明已加载条目的读取时间；`data-reason="never-loaded"` 写明查看审计需要联网，不显示列表                                                                     |
 
 之后的故事交付时在这张表里登记各自的标识与属性（登记清单见 ADMIN-US-227 技术笔记「testid 契约」），契约用例随之扩展。
 
@@ -332,7 +330,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 概览 `/dashboard` 与搜索页 `/search` 是协作包的原生 DOM（`client/workbench-dashboard.ts`、`client/workbench-search.ts`），三端同一份：
 
-- 概览 `dashboard-page`：标题旁的连接状态 `dashboard-connection-status`；统计卡区 `dashboard-metrics`，「当前分支」说明 `dashboard-metrics-scope`，每张卡 `dashboard-metric-card`（`data-entity` 为 `<命名空间>/<实体名>`，读到计数后带 `data-count`），计数到齐后的记录总数 `dashboard-total` 与全为 0 时的空态 `dashboard-empty`；副本还没打开时 `dashboard-opening`（带搜索打开期间另有 `search-indexing`）；分支状态区 `dashboard-sync-status`，四项 `dashboard-sync-item`（`data-item` 取 `branch`、`pushable`、`pullable`、`pending-review`，有值时带 `data-value`；`pending-review` 点开 `/changes?group=review`，变更请求页按地址的 `group` 停在「待我审核」分组），离线标记 `dashboard-offline`；快捷操作 `dashboard-quick-actions`（宿主的入口与「搜索记录」，都是站点根下的链接）。
+- 概览 `dashboard-page`：标题旁的连接状态 `dashboard-connection-status`；统计卡区 `dashboard-metrics`，「当前分支」说明 `dashboard-metrics-scope`，每张卡 `dashboard-metric-card`（`data-entity` 为 `<命名空间>/<实体名>`，读到计数后带 `data-count`），计数到齐后的记录总数 `dashboard-total` 与全为 0 时的空态 `dashboard-empty`；副本还没打开时 `dashboard-opening`（带搜索打开期间另有 `search-indexing`）；分支状态区 `dashboard-sync-status`，四项 `dashboard-sync-item`（`data-item` 取 `branch`、`pushable`、`pullable`、`pending-review`，有值时带 `data-value`；`pending-review` 点开 `/pulls?group=review`，变更请求页按地址的 `group` 停在「待我审核」分组），离线标记 `dashboard-offline`；快捷操作 `dashboard-quick-actions`（宿主的入口与「搜索记录」，都是站点根下的链接）。
 - 搜索页 `search-page`：范围说明 `search-scope`、输入框 `search-input`、状态行 `search-state`、结果列表 `search-results`，每条 `search-result`（`data-entity`、`data-record-id`），下一页 `search-load-more`；副本还没打开 `search-opening`，建立索引期间 `search-indexing`，暂不可用 `search-unavailable`（带原因）与重试 `search-retry`。
 - 浏览器用例的注入点 `search-install`（`src/client/test-points.ts`）：停住以观察建立索引，抛错以注入索引建立失败。
 
@@ -406,7 +404,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 ### 本机副本修复的标识（ADMIN-US-236）
 
 - 需要处理条目：`attention-item` 的 `data-kind` 取 `local-copy`，另带 `data-subkind`（`mirror` 主干镜像上有误写、`reload` 需要重新载入本机副本）；`attention-action` 的 `data-action` 取 `move-mirror`（误写条目）与 `reload`（重新载入条目）。做不了时保留、可聚焦，`aria-disabled` 并经 `attention-action-reason` 读出原因，内核给的原因（尚未提供、此浏览器不能保存修复进度、没有编辑权）先于离线原因；重新载入交付之前 `reload` 一直停用并写明尚未提供。
-- `mirror-dirty` 遮罩（`space-gate`，`data-reason="mirror-dirty"`）：列出的记录 `mirror-gate-record`（记录显示名，不带错误码）、「搬到新分支」`mirror-gate-move`（`data-action="move-mirror"`；修复停用时 `aria-disabled` 并经 `aria-describedby` 读出原因，点了不进确认），另一个出路是 `space-gate-action`（`data-action="local-data"`）。
+- `mirror-dirty` 遮罩（`space-gate`，`data-reason="mirror-dirty"`）：列出的记录 `mirror-gate-record`（记录显示名，不带错误码）、「搬到新分支」`mirror-gate-move`（`data-action="move-mirror"`；修复停用时 `aria-disabled` 并经 `aria-describedby` 读出原因，点了不进确认）；唯一的出路是「搬到新分支」（本机工作台库下线之后没有本机数据那条出路，ADMIN-US-267）。
 - 「搬到新分支」的确认（遮罩上的第二步，与「我的修改」页条目上的确认框 `attention-move-mirror-dialog`）：`mirror-move-confirm`（写明搬几条、新分支的名称）、本页有未保存的输入时的 `mirror-move-unsaved`、`mirror-move-cancel`、`mirror-move-accept`。
 - 「重新载入本机副本」（故事的步骤三至五）的对话框、步骤、核对清单与 `repairing` 遮罩还没有交付，标识登记在 ADMIN-US-227 的表里，交付时补进这一节。
 

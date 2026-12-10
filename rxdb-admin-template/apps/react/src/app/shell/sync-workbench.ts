@@ -21,7 +21,7 @@ function useWorkbenchValue<T>(read: (workbench: SyncWorkbench) => T): T {
 }
 
 /**
- * 当前同步工作台的状态快照与命令（推送、拉取、开合同步中心）。
+ * 当前同步工作台的状态快照与命令（推送、拉取、检查、收起提示）。
  *
  * @returns 内核快照：键依次为 `syncWorkbenchKeys`，快照变化时重新渲染
  */

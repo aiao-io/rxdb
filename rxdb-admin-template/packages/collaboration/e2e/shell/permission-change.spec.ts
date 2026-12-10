@@ -543,7 +543,9 @@ test('被改为只读成员、当前分支仅在此设备有 2 项未推送修�
   await expect(menu.getByTestId('branch-update')).toHaveCount(0);
   await closeBranchMenu(page);
   await expect(page.getByRole('button', { name: t('更新分支'), exact: true })).toHaveCount(0);
-  await expect(page.getByRole('alert')).toHaveCount(0);
+  // 页面上没有错误提示。ui-sdk 的 toast 播音器会在 body 里种一个隐藏的 assertive 播音区（role=alert + aria-live），
+  // 那是读屏播报的通道、不是错误提示；@ui-sdk/core 0.1.0-beta.23 的 setAnnouncer 没从包出口放出，换不掉它，按标记排除
+  await expect(page.locator('[role="alert"]:not([data-ui-sdk-announcer])')).toHaveCount(0);
 });
 
 test('被移出工作台（页面上 2 项未推送修改、一张表单有未保存输入）：不刷新即显示无权访问页，写明已不是工作台的成员、保留并锁定 2 项、未保存的输入没有保留，给出重新加入与到「此设备上的数据」移除两条出路；账号仍登录、账号菜单照常可用，不回到空间列表、没有空间切换器；那里的副本标为已锁定并显示 2 项；刷新后仍是这张页（AC#4）', async ({

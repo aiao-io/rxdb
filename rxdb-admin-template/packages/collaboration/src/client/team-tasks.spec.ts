@@ -531,6 +531,23 @@ describe('提交重试与上传分批（内存团队库）', () => {
     await tasks.acknowledge(context, next!.upload.operationId, next!.upload.head, tasks.epoch);
     expect(tasks.ledger.read(context)?.unpushedSaved).toBeUndefined();
   });
+  it('没有待确认上传时，离开分支不把已记下的 ↑N 降回 0：重开后内核还没重算完的陈旧快照不能覆盖（合法的推送归零走回执路径，不经这里）', async () => {
+    const { database, tasks, remote, download, context } = await memoryDevice();
+    await tasks.prepare(context, remote, download);
+    tasks.remember({ context, unpushed: 1 });
+    // 重开页面后界面拿到的快照还是 0：不能覆盖掉已记下的 1
+    tasks.remember({ context, unpushed: 0 });
+    expect(tasks.ledger.read(context)).toMatchObject({ unpushed: 1 });
+    // 升级照常记
+    tasks.remember({ context, unpushed: 2 });
+    expect(tasks.ledger.read(context)).toMatchObject({ unpushed: 2 });
+    // 有待确认上传时照记 0：归零可能来自推送回执之后的重算
+    database.edit('a');
+    await tasks.commit(context, '一');
+    await tasks.nextUpload(context);
+    tasks.remember({ context, unpushed: 0 });
+    expect(tasks.ledger.read(context)).toMatchObject({ unpushed: 0 });
+  });
   it('一次上传的请求不超过 4 MiB：按字节截断到放得下的提交，单个提交就放不下时明确拒绝', async () => {
     const { database, tasks, remote, download, context } = await memoryDevice();
     await tasks.prepare(context, remote, download);

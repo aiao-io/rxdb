@@ -88,6 +88,9 @@ export function showsSyncRoundResult(result: SyncRoundResult): boolean {
   return result.kind === 'failure' || (result.command === 'pull' && !!result.pull);
 }
 
+/** 成功的拉取结果提示保留的时长：几秒后自动收起，不再一直浮在同步组下方盖住页面内容（协作:1319）；失败的结果保留到关闭或下一轮。 */
+const resultDismissMs = 7_000;
+
 /**
  * 挂载顶栏同步组。
  *
@@ -103,6 +106,12 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   let dismissedLanding: SyncLanding | null = null;
   let dismissedUpdate: BranchUpdateResult | null = null;
   let disposed = false;
+  /** 已为哪一轮的成功结果臂过自动收起计时器：同一轮只臂一次，重绘（内核随变化频繁通知）不重置收起时钟。 */
+  let dismissArmedRound = 0;
+  /** 已为哪一份落地提示臂过自动收起计时器：同一份只臂一次。 */
+  let dismissArmedLanding: SyncLanding | null = null;
+  /** 自动收起成功的拉取结果与落地提示用的计时器：卸载时清掉。 */
+  const timers = new Set<ReturnType<typeof setTimeout>>();
 
   const render = () => {
     if (disposed) return;
@@ -235,6 +244,15 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     node.dataset['kind'] = result.kind;
     if (result.branchHead) node.dataset['branchHead'] = result.branchHead;
     if (result.mainHead) node.dataset['mainHead'] = result.mainHead;
+    if (result.kind === 'success' && dismissArmedRound !== result.round) {
+      dismissArmedRound = result.round;
+      timers.add(
+        setTimeout(() => {
+          dismissedRound = Math.max(dismissedRound, result.round);
+          render();
+        }, resultDismissMs)
+      );
+    }
     return node;
   };
 
@@ -253,6 +271,16 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     });
     node.dataset['testid'] = 'merge-landing-result';
     node.dataset['mainHead'] = landing.mainHead;
+    if (dismissArmedLanding !== landing) {
+      dismissArmedLanding = landing;
+      timers.add(
+        setTimeout(() => {
+          dismissedLanding = landing;
+          dismissedRound = state.round;
+          render();
+        }, resultDismissMs)
+      );
+    }
     return node;
   };
 
@@ -350,6 +378,8 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   return () => {
     disposed = true;
     detachSyncCheck();
+    for (const timer of timers) clearTimeout(timer);
+    timers.clear();
     unsubscribe();
     unsubscribeMobile?.();
     unsubscribeLanguage?.();

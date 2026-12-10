@@ -21,7 +21,7 @@ import {
 /** 状态键各是一个只读 Signal，命令键 `C` 是普通函数。 */
 type Bound<T, C extends keyof T> = { readonly [K in keyof T]: K extends C ? T[K] : Signal<T[K]> };
 
-/** `useSyncWorkbench()` 的返回值：状态键是 Signal，`push` / `pull` / `toggleCenter` 是普通函数。 */
+/** `useSyncWorkbench()` 的返回值：状态键是 Signal，`push` / `pull` / `check` / `dismissHint` 是普通函数。 */
 export type SyncWorkbenchSignals = Bound<SyncWorkbenchState, (typeof syncWorkbenchCommandKeys)[number]>;
 
 /** `useSpaceAccess()` 的返回值：状态键是 Signal，`can` 是普通函数。 */
@@ -47,7 +47,7 @@ function bind<T extends object, C extends keyof T>(
 }
 
 /**
- * 当前同步工作台的状态与命令（推送、拉取、开合同步中心），须在注入上下文里调用。
+ * 当前同步工作台的状态与命令（推送、拉取、检查、收起提示），须在注入上下文里调用。
  *
  * @returns 键依次为 `syncWorkbenchKeys`：状态键是只读 Signal，命令键是普通函数
  * @throws Error 不在注入上下文里调用
