@@ -26,14 +26,14 @@ const versionOf = bytes => createHash('sha256').update(bytes).digest('hex');
 const reject = () => new Error('Gateway refused access to the task worktree path');
 
 async function fileSnapshot(path) {
+  let file;
   try {
-    const stat = await lstat(path);
-    if (!stat.isFile() || stat.nlink !== 1) throw reject();
+    file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   } catch (error) {
     if (error.code === 'ENOENT') return null;
+    if (error.code === 'ELOOP') throw reject();
     throw error;
   }
-  const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     const stat = await file.stat();
     if (!stat.isFile() || stat.nlink !== 1 || stat.size > maxWorktreeBytes) throw reject();

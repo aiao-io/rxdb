@@ -3,7 +3,7 @@ import {
   matching,
   plainElements,
   safeStyle,
-  sanitizeTree,
+  sanitizeHtml,
   type HtmlPolicy
 } from '../../shared/html-sanitizer';
 
@@ -37,12 +37,7 @@ export function richSource(body: string): string {
   return `${HTML_START}${body}${HTML_END}`;
 }
 
-/** 在惰性模板里解析和净化，外部资源不会因粘贴或打开文件而加载。 */
+/** 在惰性 DOMParser 文档里解析和净化，外部资源不会因粘贴或打开文件而加载。 */
 export function cleanRichHtml(document: Document, html: string): string {
-  const template = document.createElement('template');
-  const root = template.content.ownerDocument.createElement('div');
-  template.content.append(root);
-  root.innerHTML = html;
-  sanitizeTree(root, FORMATTING);
-  return root.innerHTML;
+  return sanitizeHtml(html, FORMATTING);
 }

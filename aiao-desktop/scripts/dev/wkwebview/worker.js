@@ -1,4 +1,5 @@
-self.onmessage = async ({ data: phase }) => {
+self.onmessage = async ({ data: phase, origin }) => {
+  if (origin && origin !== self.location.origin) return;
   const result = { isolated: self.crossOriginIsolated, sharedArrayBuffer: typeof SharedArrayBuffer };
   try {
     const root = await navigator.storage.getDirectory();

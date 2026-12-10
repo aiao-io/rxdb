@@ -10,9 +10,13 @@ const chunkName = /^chunk-[A-Za-z0-9_-]+\.js$/u;
 const starterName = /^initial-workspace\/volume-([a-f0-9]{64})\.bin\.gz$/u;
 const maxStarterBytes = 8 * 1024 * 1024;
 
+// 注释分支排在 script 之前：匹配器从左到右扫描，注释被整体消费，
+// 注释里的假 <script> 标签不会落在第二次匹配里，无需事后剥离。
+const scriptClaim = /<!--[\s\S]*?-->|<script\b(?=[^>]*\stype="module")(?=[^>]*\ssrc="(main-[A-Z0-9]+\.js)")[^>]*>/gu;
+
 function indexReferences(index) {
-  const html = index.toString('utf8').replace(/<!--[\s\S]*?-->/gu, '');
-  const entries = [...html.matchAll(/<script\b(?=[^>]*\stype="module")(?=[^>]*\ssrc="(main-[A-Z0-9]+\.js)")[^>]*>/gu)];
+  const html = index.toString('utf8');
+  const entries = [...html.matchAll(scriptClaim)].filter(match => !match[0].startsWith('<!--'));
   const styles = [
     ...html.matchAll(/<link\b(?=[^>]*\srel="stylesheet")(?=[^>]*\shref="(styles-[A-Z0-9]+\.css)")[^>]*>/gu)
   ];

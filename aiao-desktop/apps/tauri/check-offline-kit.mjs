@@ -1,5 +1,16 @@
 import assert from 'node:assert/strict';
-import { accessSync, constants, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import {
+  accessSync,
+  closeSync,
+  constants,
+  fstatSync,
+  lstatSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync
+} from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { bundleFingerprint } from './offline-acceptance.mjs';
 import { sha256 } from './release-manifest-fingerprint.mjs';
@@ -8,8 +19,19 @@ const manifest = 'candidate.json';
 const runner = 'offline-acceptance.mjs';
 
 function regularFile(file) {
-  assert(lstatSync(file, { throwIfNoEntry: false })?.isFile(), `Expected a real file: ${file}`);
-  return readFileSync(file);
+  // 校验读到的正是打开的那个文件：fd 上 fstat，杜绝 stat 与 read 之间的换芯窗口。
+  let fd;
+  try {
+    fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW);
+  } catch {
+    assert.fail(`Expected a real file: ${file}`);
+  }
+  try {
+    assert(fstatSync(fd).isFile(), `Expected a real file: ${file}`);
+    return readFileSync(fd);
+  } finally {
+    closeSync(fd);
+  }
 }
 
 function requireDirectory(directory) {

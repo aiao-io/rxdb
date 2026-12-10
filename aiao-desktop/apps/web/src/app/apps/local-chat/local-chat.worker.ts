@@ -48,6 +48,8 @@ async function generate({ messages, options }: Extract<ChatWorkerRequest, { type
 }
 
 self.onmessage = (event: MessageEvent<ChatWorkerRequest>) => {
+  // Worker 同源创建；带 origin 的消息必须来自本页，跨源投递直接丢弃。
+  if (event.origin && event.origin !== location.origin) return;
   const request = event.data;
   if (request.type === 'stop') {
     stopped = true;
