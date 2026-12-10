@@ -9,16 +9,16 @@
 | 状态           | 数量 |
 | :------------- | :--- |
 | ✅ Done        | 130  |
-| 🚧 In Progress | 13   |
+| 🚧 In Progress | 14   |
 | 👀 In Review   | 3    |
 | 📝 Backlog     | 48   |
 | 🚫 Blocked     | 0    |
-| **合计**       | 194  |
+| **合计**       | 195  |
 
 统计只包含带 story frontmatter 的文件。辅助证据和无故事文件的候选不计数；同编号的辅助文件不算另一条故事。
 Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关闭而自动通过。当前可开工条件见 roadmap 与各故事的阶段表。
 
-## 进行中（13 条）
+## 进行中（14 条）
 
 - [US-211 多端小程序宿主（支付宝 / 抖音 / 百度 / QQ）](stories/adapter/US-211-multi-miniprogram-platforms.md)：未通过 AC#9、#14、#16、#18（4/21）
 - [US-403 实体组件 Headless API 与可定制展示层](stories/ui/US-403-entity-components-headless.md)：未通过 AC#1～#16、#18～#21（20/21）
@@ -28,6 +28,7 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 - [US-533 后台外壳顶栏部件、锁屏与通用设置：语言、时区、水印、版权页脚](stories/domain/US-533-admin-shell-widgets-lock-general.md)：未通过 AC#1～#7（7/7）
 - [US-537 重开恢复与备份导出](stories/domain/US-537-board-backup-restore.md)：未通过 AC#9（1/10）
 - [US-540 看板端到端 demo：一份数据集走完全域](stories/domain/US-540-board-end-to-end-demo.md)：未通过 AC#7、#12（2/13）
+- [US-548 实体表单、查询构造器与表格编辑器的输入控件换成 ui-sdk：日期、时间、数字、颜色](stories/domain/US-548-model-inputs-ui-sdk.md)：未通过 AC#5～#14（10/14）
 - [US-603 手工发布入口的提交与校验结果一致性](stories/tooling/US-603-manual-release-preflight.md)：未通过 AC#1～#6（6/6）
 - [US-704 文件清单与 P2P 发现](stories/future/US-704-p2p-manifest-discovery.md)：未通过 AC#2、#4、#5、#7、#8（5/9）
 - [US-705 P2P 字节传输](stories/future/US-705-p2p-byte-transfer.md)：未通过 AC#1～#8（8/8）
@@ -219,6 +220,7 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 - ✅ [US-545 AdminLayout 底部状态栏插槽：所有布局下常驻的位置与状态信息](stories/domain/US-545-admin-layout-status-bar-slot.md)
 - ✅ [US-546 EntityList 行内操作的键盘入口：只用键盘定位记录、打开详情、删除，焦点回到原来那一行](stories/domain/US-546-entity-list-row-actions-keyboard.md)
 - ✅ [US-547 实体表单的写入冲突：保存被拒时保留输入，按字段并排给出原值、当前值与我的修改](stories/domain/US-547-entity-form-write-conflict.md)
+- 🚧 [US-548 实体表单、查询构造器与表格编辑器的输入控件换成 ui-sdk：日期、时间、数字、颜色](stories/domain/US-548-model-inputs-ui-sdk.md)
 
 ### [任务看板领域模型](epics/epic-011-task-board-domain-model.md)
 

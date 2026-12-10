@@ -3,6 +3,7 @@
  * Aiao RxDB 的实体模型工具，供各框架共用。
  * @module @aiao/rxdb-model
  */
+export * from './entity-date.utils.js';
 export * from './entity-field.utils.js';
 export * from './entity-value.utils.js';
 export * from './structural-equal.js';
@@ -54,11 +55,11 @@ export * from './entity-table/editors/relation-editor.js';
 export * from './entity-table/editors/safe-list-editor.js';
 export * from './entity-table/editors/tags-editor.js';
 export * from './entity-table/interfaces.js';
+export * from './entity-table/vtable/row-navigator.js';
 export * from './entity-table/vtable/table-clipboard.js';
 export * from './entity-table/vtable/table-factory.js';
 export * from './entity-table/vtable/table-keyboard.js';
 export * from './entity-table/vtable/table-operations.js';
-export * from './entity-table/vtable/row-navigator.js';
 export * from './entity-table/vtable/table-row-move.js';
 export * from './entity-table/vtable/table-theme.js';
 export * from './entity-table/vtable/table-tooltip.js';
