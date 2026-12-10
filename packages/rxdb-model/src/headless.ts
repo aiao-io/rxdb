@@ -31,6 +31,7 @@ export * from './entity-list/types.js';
 export * from './entity-table/headless.js';
 export { modelText, type ModelI18n } from './i18n.js';
 export { modelEnMessages, modelMessages } from './messages.js';
+export * from './number-input.utils.js';
 export * from './query-builder/models/config.interface.js';
 export type { OperatorDefinition } from './query-builder/models/operator.interface.js';
 export * from './query-builder/models/query-builder-state.js';

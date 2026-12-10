@@ -17,7 +17,10 @@ vi.mock('@visactor/vtable', async importOriginal => ({
     readonly #listeners = new Map<string, (event: object) => void>();
     readonly colCount = 0;
 
-    constructor(_container: HTMLElement, private readonly options: ListTableConstructorOptions) {}
+    constructor(
+      _container: HTMLElement,
+      private readonly options: ListTableConstructorOptions
+    ) {}
 
     on(event: string, listener: (event: object) => void): void {
       this.#listeners.set(event, listener);

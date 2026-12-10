@@ -1,6 +1,9 @@
 import { Input } from '@ui-sdk/react/input';
+import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from '@ui-sdk/react/select';
 import { Switch } from '@ui-sdk/react/switch';
 import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
+import { DatePickerField } from '../../controls/date-picker-field.js';
+import { NumberField } from '../../controls/number-field.js';
 import { useModelI18n } from '../../i18n.js';
 /**
  * @fileoverview 值输入组件（Angular `ValueInputComponent` 的 React 移植）。
@@ -235,28 +238,36 @@ export function ValueInput({
     onValueChange?.(nextValue);
   };
 
-  /** 数字输入变更：空串 → null，其余转数字。 */
-  const onNumberInputChange = (raw: string): void => {
-    const num = raw === '' ? null : Number(raw);
+  /** 数字输入变更：空为 null。 */
+  const onNumberInputChange = (num: number | null): void => {
     setCurrentValue(num);
     onValueChange?.(num);
   };
 
   /** 枚举多选变更。 */
-  const onEnumArrayChange = (event: React.ChangeEvent<HTMLSelectElement>): void => {
-    const selectedValues = Array.from(event.target.selectedOptions).map(option => option.value);
+  const onEnumArrayChange = (selectedValues: string[]): void => {
     setCurrentValue(selectedValues);
     onValueChange?.(selectedValues);
   };
 
-  /** 枚举选项是否选中。 */
-  const isEnumSelected = (option: unknown): boolean => Array.isArray(currentValue) && currentValue.includes(option);
+  /** 已选的枚举值（按字符串比较，与选项值同形）。 */
+  const selectedEnumValues = Array.isArray(currentValue) ? currentValue.map(String) : [];
 
-  /** 原生日期输入变更。 */
-  const onNativeDateChange = (raw: string): void => {
-    setCurrentDateStr(raw);
-    onValueChange?.(raw || '');
+  /** 日期输入变更：清空 emit 空串。 */
+  const onDateChange = (date: string | null): void => {
+    setCurrentDateStr(date ?? '');
+    onValueChange?.(date ?? '');
   };
+
+  /** 日期区间变更：两端齐全才是区间，清空 emit 空数组。 */
+  const onDateRangeChange = (range: readonly [string, string] | null): void => {
+    setDateRangeStart(range?.[0] ?? '');
+    setDateRangeEnd(range?.[1] ?? '');
+    onDateRangePartChange(range?.[0] ?? '', range?.[1] ?? '');
+  };
+
+  /** 数字值（非数字归一为 null）。 */
+  const asNumber = (raw: unknown): number | null => (typeof raw === 'number' ? raw : null);
 
   /** 日期范围变更（两端齐全才 emit 区间，缺一端 emit 空数组）。 */
   const onDateRangePartChange = (start: string, end: string): void => {
@@ -341,48 +352,51 @@ export function ValueInput({
       return errorTooltip(
         errorMessage,
         <div>
-          <select
-            className={cn('select select-sm', hasError && 'select-error')}
-            onChange={onEnumArrayChange}
-            multiple
-            style={{ minWidth: '12rem', minHeight: '6rem' }}
-          >
-            {enumOptions.map(option => {
-              const str = String(option);
-              return (
-                <option key={str} value={str} selected={isEnumSelected(option)}>
-                  {str}
-                </option>
-              );
-            })}
-          </select>
+          <Select multiple value={selectedEnumValues} onValueChange={next => onEnumArrayChange(next)}>
+            <SelectTrigger
+              aria-label={t('text.aff46a5acc')}
+              className={cn('select select-sm min-w-48 text-start', hasError && 'select-error')}
+            >
+              <span className='truncate'>
+                {selectedEnumValues.length ? selectedEnumValues.join(', ') : t('text.aff46a5acc')}
+              </span>
+            </SelectTrigger>
+            <SelectContent
+              alignItemWithTrigger={false}
+              className='bg-base-100 rounded-box border-base-300 z-50 border shadow-xl'
+            >
+              <SelectList className='max-h-60 overflow-y-auto p-1'>
+                {enumOptions.map(option => {
+                  const str = String(option);
+                  return (
+                    <SelectItem
+                      key={str}
+                      value={str}
+                      label={str}
+                      className='data-[highlighted]:bg-base-200 data-[selected]:bg-primary/10 cursor-pointer rounded px-3 py-1 text-sm data-[selected]:font-semibold'
+                    >
+                      {str}
+                    </SelectItem>
+                  );
+                })}
+              </SelectList>
+            </SelectContent>
+          </Select>
         </div>
       );
     case 'range':
       if (fieldType === 'date') {
         return errorTooltip(
           errorMessage,
-          <div className='flex items-center gap-2'>
-            <Input
-              className={cn('input input-sm', hasError && 'input-error')}
-              value={dateRangeStart}
-              onChange={event => {
-                setDateRangeStart(event.target.value);
-                onDateRangePartChange(event.target.value, dateRangeEnd);
-              }}
-              style={{ width: '9rem' }}
-              type='date'
-            />
-            <span className='text-base-content/50'>{t('text.65edbf9f1c')}</span>
-            <Input
-              className={cn('input input-sm', hasError && 'input-error')}
-              value={dateRangeEnd}
-              onChange={event => {
-                setDateRangeEnd(event.target.value);
-                onDateRangePartChange(dateRangeStart, event.target.value);
-              }}
-              style={{ width: '9rem' }}
-              type='date'
+          <div className='w-72'>
+            <DatePickerField
+              endLabel={t('form.date.end')}
+              invalid={hasError}
+              label={t('form.date.start')}
+              mode='range'
+              size='sm'
+              value={dateRangeStart && dateRangeEnd ? [dateRangeStart, dateRangeEnd] : null}
+              onChange={range => onDateRangeChange(Array.isArray(range) ? [range[0], range[1]] : null)}
             />
           </div>
         );
@@ -390,30 +404,30 @@ export function ValueInput({
       return errorTooltip(
         errorMessage,
         <div className='flex items-center gap-2'>
-          <Input
-            className={cn('input input-sm', hasError && 'input-error')}
-            value={String(rangeMin ?? '')}
-            onChange={event => {
-              const min = event.target.value === '' ? null : Number(event.target.value);
+          <NumberField
+            className='w-32'
+            invalid={hasError}
+            label={t('text.b2dcdcfabb')}
+            placeholder={t('text.b2dcdcfabb')}
+            size='sm'
+            value={asNumber(rangeMin)}
+            onChange={min => {
               setRangeMin(min);
               onRangeChange(min, rangeMax);
             }}
-            placeholder={t('text.b2dcdcfabb')}
-            style={{ width: '7rem' }}
-            type='number'
           />
           <span className='text-base-content/50'>{t('text.65edbf9f1c')}</span>
-          <Input
-            className={cn('input input-sm', hasError && 'input-error')}
-            value={String(rangeMax ?? '')}
-            onChange={event => {
-              const max = event.target.value === '' ? null : Number(event.target.value);
+          <NumberField
+            className='w-32'
+            invalid={hasError}
+            label={t('text.1e7a228207')}
+            placeholder={t('text.1e7a228207')}
+            size='sm'
+            value={asNumber(rangeMax)}
+            onChange={max => {
               setRangeMax(max);
               onRangeChange(rangeMin, max);
             }}
-            placeholder={t('text.1e7a228207')}
-            style={{ width: '7rem' }}
-            type='number'
           />
         </div>
       );
@@ -421,25 +435,27 @@ export function ValueInput({
       return errorTooltip(
         errorMessage,
         <div>
-          <Input
-            className={cn('input input-sm', hasError && 'input-error')}
-            value={String(currentValue ?? '')}
-            onChange={event => onNumberInputChange(event.target.value)}
+          <NumberField
+            className='w-40'
+            invalid={hasError}
+            label={t('text.9bc4dfa6ca')}
             placeholder={t('text.9bc4dfa6ca')}
-            type='number'
+            size='sm'
+            value={asNumber(currentValue)}
+            onChange={onNumberInputChange}
           />
         </div>
       );
     case 'date':
       return errorTooltip(
         errorMessage,
-        <div>
-          <Input
-            className={cn('input input-sm', hasError && 'input-error')}
-            value={currentDateStr}
-            onChange={event => onNativeDateChange(event.target.value)}
-            style={{ width: '10rem' }}
-            type='date'
+        <div className='w-44'>
+          <DatePickerField
+            invalid={hasError}
+            label={t('form.date.value')}
+            size='sm'
+            value={currentDateStr || null}
+            onChange={date => onDateChange(typeof date === 'string' ? date : null)}
           />
         </div>
       );

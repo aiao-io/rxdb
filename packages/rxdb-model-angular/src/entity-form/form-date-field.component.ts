@@ -7,30 +7,9 @@
  */
 import { readDateFieldParts, writeDateFieldParts, type DateFieldDisplay, type DateFieldParts } from '@aiao/rxdb-model';
 import { Component, input, linkedSignal, output } from '@angular/core';
-import { LucideCalendarDays, LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
-import {
-  CalendarDay,
-  CalendarGrid,
-  CalendarHeading,
-  CalendarNext,
-  CalendarPrevious,
-  CalendarWeekday,
-  CalendarWeekdays,
-  CalendarWeeks,
-  DatePicker,
-  DatePickerContent,
-  DatePickerInput,
-  DatePickerTrigger
-} from '@ui-sdk/angular/date-picker';
 import { TimeInput } from '@ui-sdk/angular/time-input';
+import { DatePickerFieldComponent } from '../controls/date-picker-field.component';
 import { useModelI18n } from '../i18n';
-
-const DAY_CLASS = [
-  'rounded-field size-8 cursor-pointer text-center text-sm',
-  'hover:bg-base-200 data-[today]:font-bold data-[outside]:opacity-40',
-  'data-[selected]:bg-primary data-[selected]:text-primary-content',
-  'data-[disabled]:cursor-default data-[disabled]:opacity-30 data-[unavailable]:line-through'
-].join(' ');
 
 const TIME_CLASS =
   'input w-28 gap-0 [&_[data-slot=time-input-segment]]:w-[2ch] [&_[data-slot=time-input-segment]]:flex-none [&_[data-slot=time-input-segment]]:bg-transparent [&_[data-slot=time-input-segment]]:text-center [&_[data-slot=time-input-segment]]:outline-none [&_[data-slot=time-input-segment]:focus]:bg-base-200';
@@ -39,74 +18,16 @@ const TIME_CLASS =
 @Component({
   selector: 'rxdb-form-date-field',
   host: { class: 'flex w-full min-w-0 items-center gap-2', '[attr.data-rxdb-date-display]': 'display()' },
-  imports: [
-    CalendarDay,
-    CalendarGrid,
-    CalendarHeading,
-    CalendarNext,
-    CalendarPrevious,
-    CalendarWeekday,
-    CalendarWeekdays,
-    CalendarWeeks,
-    DatePicker,
-    DatePickerContent,
-    DatePickerInput,
-    DatePickerTrigger,
-    LucideCalendarDays,
-    LucideChevronLeft,
-    LucideChevronRight,
-    TimeInput
-  ],
+  imports: [DatePickerFieldComponent, TimeInput],
   template: `
     @if (display() !== 'time') {
-      <div
-        class="flex min-w-0 flex-1"
+      <rxdb-date-picker-field
         [disabled]="disabled()"
-        [locale]="locale()"
+        [errorId]="errorId()"
+        [label]="label()"
         [value]="parts().date"
-        (valueChange)="update({ date: $event, time: parts().time })"
-        uiDatePicker
-      >
-        <div class="input flex min-w-0 flex-1 items-center gap-1 pe-1">
-          <input
-            class="min-w-0 grow"
-            [attr.aria-describedby]="errorId()"
-            [attr.aria-invalid]="errorId() ? true : null"
-            [attr.aria-label]="label()"
-            uiDatePickerInput
-          />
-          <button class="btn btn-ghost btn-xs btn-square" [attr.aria-label]="t('form.date.open')" uiDatePickerTrigger>
-            <svg class="size-4" aria-hidden="true" lucideCalendarDays></svg>
-          </button>
-        </div>
-        <div class="bg-base-100 rounded-box border-base-300 z-50 border p-3 shadow-xl" *uiDatePickerContent>
-          <div class="mb-2 flex items-center justify-between gap-2">
-            <button
-              class="btn btn-ghost btn-xs btn-square"
-              [attr.aria-label]="t('form.date.previousMonth')"
-              uiCalendarPrevious
-            >
-              <svg class="size-4" aria-hidden="true" lucideChevronLeft></svg>
-            </button>
-            <h2 class="text-sm font-semibold" uiCalendarHeading></h2>
-            <button class="btn btn-ghost btn-xs btn-square" [attr.aria-label]="t('form.date.nextMonth')" uiCalendarNext>
-              <svg class="size-4" aria-hidden="true" lucideChevronRight></svg>
-            </button>
-          </div>
-          <table class="border-separate border-spacing-0.5" uiCalendarGrid>
-            <thead uiCalendarWeekdays>
-              <ng-template let-index>
-                <th class="text-base-content/60 size-8 text-xs font-normal" [index]="index" uiCalendarWeekday></th>
-              </ng-template>
-            </thead>
-            <tbody uiCalendarWeeks>
-              <ng-template let-cell>
-                <td [class]="dayClass" [value]="cell.date" uiCalendarDay></td>
-              </ng-template>
-            </tbody>
-          </table>
-        </div>
-      </div>
+        (valueChange)="update({ date: isDate($event) ? $event : null, time: parts().time })"
+      />
     }
     @if (display() !== 'date') {
       <div
@@ -127,7 +48,6 @@ const TIME_CLASS =
 export class FormDateFieldComponent {
   readonly #modelBinding = useModelI18n();
   protected readonly locale = this.#modelBinding.locale;
-  protected readonly dayClass = DAY_CLASS;
   protected readonly timeClass = TIME_CLASS;
 
   /** 两段值的本地状态：外部值变了且不是本组件刚写出的值时，按新值回显。 */
@@ -141,10 +61,6 @@ export class FormDateFieldComponent {
     }
   });
 
-  protected get t() {
-    return this.#modelBinding.t;
-  }
-
   /** 字段显示方式：纯日期、纯时间或日期时间。 */
   readonly display = input.required<DateFieldDisplay>();
   /** 读屏名称（字段显示名）。 */
@@ -157,6 +73,10 @@ export class FormDateFieldComponent {
   readonly disabled = input(false);
   /** 值变化：符合日期值约定的 ISO 时刻，或 `null`。 */
   readonly valueChange = output<string | null>();
+
+  protected isDate(value: unknown): value is string {
+    return typeof value === 'string';
+  }
 
   protected update(next: DateFieldParts): void {
     const previous = this.value();

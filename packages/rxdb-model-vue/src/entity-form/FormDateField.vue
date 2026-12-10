@@ -7,23 +7,10 @@
  * 日期时间先输了时刻、还没有日期时，存储值仍是 `null`，时刻不能因回显而丢失。
  */
 import { readDateFieldParts, writeDateFieldParts, type DateFieldDisplay, type DateFieldParts } from '@aiao/rxdb-model';
-import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/vue';
-import {
-  CalendarDay,
-  CalendarGrid,
-  CalendarHeading,
-  CalendarNext,
-  CalendarPrevious,
-  CalendarWeekday,
-  CalendarWeekdays,
-  CalendarWeeks,
-  DatePicker,
-  DatePickerContent,
-  DatePickerInput,
-  DatePickerTrigger
-} from '@ui-sdk/vue/date-picker';
+import type { DatePickerValue } from '@ui-sdk/vue/date-picker';
 import { TimeInput } from '@ui-sdk/vue/time-input';
 import { ref, watch } from 'vue';
+import DatePickerField from '../controls/DatePickerField.vue';
 import { useModelI18n } from '../i18n';
 
 const props = withDefaults(
@@ -42,14 +29,7 @@ const props = withDefaults(
   { errorId: undefined, disabled: false }
 );
 const emit = defineEmits<{ valueChange: [value: string | null] }>();
-const { t, locale } = useModelI18n();
-
-const DAY_CLASS = [
-  'rounded-field size-8 cursor-pointer text-center text-sm',
-  'hover:bg-base-200 data-[today]:font-bold data-[outside]:opacity-40',
-  'data-[selected]:bg-primary data-[selected]:text-primary-content',
-  'data-[disabled]:cursor-default data-[disabled]:opacity-30 data-[unavailable]:line-through'
-].join(' ');
+const { locale } = useModelI18n();
 
 const TIME_CLASS =
   'input w-28 gap-0 [&_[data-slot=time-input-segment]]:w-[2ch] [&_[data-slot=time-input-segment]]:flex-none [&_[data-slot=time-input-segment]]:bg-transparent [&_[data-slot=time-input-segment]]:text-center [&_[data-slot=time-input-segment]]:outline-none [&_[data-slot=time-input-segment]:focus]:bg-base-200';
@@ -76,69 +56,14 @@ const update = (next: DateFieldParts): void => {
     class="flex w-full min-w-0 items-center gap-2"
     :data-rxdb-date-display="display"
   >
-    <DatePicker
+    <DatePickerField
       v-if="display !== 'time'"
-      class="flex min-w-0 flex-1"
-      :value="parts.date"
-      :locale="locale"
       :disabled="disabled"
-      @value-change="(date: string | null) => update({ ...parts, date })"
-    >
-      <div class="input flex min-w-0 flex-1 items-center gap-1 pe-1">
-        <DatePickerInput
-          class="min-w-0 grow"
-          :aria-label="label"
-          :aria-invalid="errorId ? true : undefined"
-          :aria-describedby="errorId"
-        />
-        <DatePickerTrigger
-          class="btn btn-ghost btn-xs btn-square"
-          :aria-label="t('form.date.open')"
-        >
-          <CalendarDays
-            aria-hidden="true"
-            :size="16"
-          />
-        </DatePickerTrigger>
-      </div>
-      <DatePickerContent class="bg-base-100 rounded-box border-base-300 z-50 border p-3 shadow-xl">
-        <div class="mb-2 flex items-center justify-between gap-2">
-          <CalendarPrevious
-            class="btn btn-ghost btn-xs btn-square"
-            :aria-label="t('form.date.previousMonth')"
-          >
-            <ChevronLeft
-              aria-hidden="true"
-              :size="16"
-            />
-          </CalendarPrevious>
-          <CalendarHeading class="text-sm font-semibold" />
-          <CalendarNext
-            class="btn btn-ghost btn-xs btn-square"
-            :aria-label="t('form.date.nextMonth')"
-          >
-            <ChevronRight
-              aria-hidden="true"
-              :size="16"
-            />
-          </CalendarNext>
-        </div>
-        <CalendarGrid class="border-separate border-spacing-0.5">
-          <CalendarWeekdays v-slot="{ index }">
-            <CalendarWeekday
-              class="text-base-content/60 size-8 text-xs font-normal"
-              :index="index"
-            />
-          </CalendarWeekdays>
-          <CalendarWeeks v-slot="{ cell }">
-            <CalendarDay
-              :class="DAY_CLASS"
-              :value="cell.date"
-            />
-          </CalendarWeeks>
-        </CalendarGrid>
-      </DatePickerContent>
-    </DatePicker>
+      :error-id="errorId"
+      :label="label"
+      :value="parts.date"
+      @value-change="(date: DatePickerValue) => update({ ...parts, date: typeof date === 'string' ? date : null })"
+    />
     <TimeInput
       v-if="display !== 'date'"
       :class="TIME_CLASS"

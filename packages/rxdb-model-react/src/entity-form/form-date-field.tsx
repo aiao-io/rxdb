@@ -8,23 +8,9 @@
  * @module entity-form/form-date-field
  */
 import { readDateFieldParts, writeDateFieldParts, type DateFieldDisplay, type DateFieldParts } from '@aiao/rxdb-model';
-import {
-  CalendarDay,
-  CalendarGrid,
-  CalendarHeading,
-  CalendarNext,
-  CalendarPrevious,
-  CalendarWeekday,
-  CalendarWeekdays,
-  CalendarWeeks,
-  DatePicker,
-  DatePickerContent,
-  DatePickerInput,
-  DatePickerTrigger
-} from '@ui-sdk/react/date-picker';
 import { TimeInput } from '@ui-sdk/react/time-input';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, type JSX } from 'react';
+import { DatePickerField } from '../controls/date-picker-field.js';
 import { useModelI18n } from '../i18n.js';
 
 /** {@link FormDateField} 的 props。 */
@@ -43,13 +29,6 @@ export interface FormDateFieldProps {
   onChange: (value: string | null) => void;
 }
 
-const DAY_CLASS = [
-  'rounded-field size-8 cursor-pointer text-center text-sm',
-  'hover:bg-base-200 data-[today]:font-bold data-[outside]:opacity-40',
-  'data-[selected]:bg-primary data-[selected]:text-primary-content',
-  'data-[disabled]:cursor-default data-[disabled]:opacity-30 data-[unavailable]:line-through'
-].join(' ');
-
 const TIME_CLASS =
   'input w-28 gap-0 [&_[data-slot=time-input-segment]]:w-[2ch] [&_[data-slot=time-input-segment]]:flex-none [&_[data-slot=time-input-segment]]:bg-transparent [&_[data-slot=time-input-segment]]:text-center [&_[data-slot=time-input-segment]]:outline-none [&_[data-slot=time-input-segment]:focus]:bg-base-200';
 
@@ -59,7 +38,7 @@ const TIME_CLASS =
  * @param props 见 {@link FormDateFieldProps}
  */
 export function FormDateField({ display, label, value, errorId, disabled, onChange }: FormDateFieldProps): JSX.Element {
-  const { t, locale } = useModelI18n();
+  const { locale } = useModelI18n();
   const [parts, setParts] = useState<DateFieldParts>(() => readDateFieldParts(value, display));
   const [seed, setSeed] = useState<unknown>(value);
   // 外部值变了且不是本组件刚写出的值时，按新值回显（渲染期派生，等价 Angular linkedSignal）
@@ -76,37 +55,13 @@ export function FormDateField({ display, label, value, errorId, disabled, onChan
 
   const datePicker =
     display === 'time' ? null : (
-      <DatePicker
-        className='flex min-w-0 flex-1'
-        value={parts.date}
-        locale={locale}
+      <DatePickerField
         disabled={disabled}
-        onValueChange={date => update({ ...parts, date })}
-      >
-        <div className='input flex min-w-0 flex-1 items-center gap-1 pe-1'>
-          <DatePickerInput {...errorAttributes} aria-label={label} className='min-w-0 grow' />
-          <DatePickerTrigger aria-label={t('form.date.open')} className='btn btn-ghost btn-xs btn-square'>
-            <CalendarDays aria-hidden='true' size={16} />
-          </DatePickerTrigger>
-        </div>
-        <DatePickerContent className='bg-base-100 rounded-box border-base-300 z-50 border p-3 shadow-xl'>
-          <div className='mb-2 flex items-center justify-between gap-2'>
-            <CalendarPrevious aria-label={t('form.date.previousMonth')} className='btn btn-ghost btn-xs btn-square'>
-              <ChevronLeft aria-hidden='true' size={16} />
-            </CalendarPrevious>
-            <CalendarHeading className='text-sm font-semibold' />
-            <CalendarNext aria-label={t('form.date.nextMonth')} className='btn btn-ghost btn-xs btn-square'>
-              <ChevronRight aria-hidden='true' size={16} />
-            </CalendarNext>
-          </div>
-          <CalendarGrid className='border-separate border-spacing-0.5'>
-            <CalendarWeekdays>
-              {index => <CalendarWeekday index={index} className='text-base-content/60 size-8 text-xs font-normal' />}
-            </CalendarWeekdays>
-            <CalendarWeeks>{cell => <CalendarDay value={cell.date} className={DAY_CLASS} />}</CalendarWeeks>
-          </CalendarGrid>
-        </DatePickerContent>
-      </DatePicker>
+        errorId={errorId}
+        label={label}
+        value={parts.date}
+        onChange={date => update({ ...parts, date: typeof date === 'string' ? date : null })}
+      />
     );
 
   const timeInput =

@@ -49,7 +49,7 @@ import {
   untracked,
   viewChild
 } from '@angular/core';
-import { createToaster, Toast, ToastRegion, ToastTitle } from '@ui-sdk/angular/toast';
+import { Toast, ToastRegion, ToastTitle, createToaster } from '@ui-sdk/angular/toast';
 import type { ListTableConstructorOptions } from '@visactor/vtable';
 import * as VTable from '@visactor/vtable';
 import { useModelI18n } from '../../i18n';

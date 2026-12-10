@@ -24,15 +24,13 @@ import type {
 } from '@aiao/rxdb-model';
 import {
   CellTooltipManager,
-  EntityRowNavigator,
-  ROW_SERIES_COL_OFFSET,
-  TableClipboardManager,
   collectDeleteWrites,
   collectReorderedIds,
   completeTableEdit,
   createEntityRowNavigator,
   createListTable,
   createTheme,
+  EntityRowNavigator,
   getCSSVariables,
   handleTableKeydown,
   isDocumentDarkMode,
@@ -41,9 +39,11 @@ import {
   patchDragIconForReadonlyRows,
   readRowMove,
   restoreTableRecords,
+  ROW_SERIES_COL_OFFSET,
   setCellSwitchState,
   setRowDragEnabled,
   syncHeaderSortIcon,
+  TableClipboardManager,
   updateTableRecords,
   changeCellValue as vtChangeCellValue
 } from '@aiao/rxdb-model';

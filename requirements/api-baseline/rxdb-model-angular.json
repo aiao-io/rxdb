@@ -842,6 +842,10 @@
         "kind": "value"
       },
       {
+        "name": "isNumberStepSnap",
+        "kind": "value"
+      },
+      {
         "name": "isReadonly",
         "kind": "value"
       },

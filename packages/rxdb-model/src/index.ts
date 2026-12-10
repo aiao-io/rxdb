@@ -6,6 +6,7 @@
 export * from './entity-date.utils.js';
 export * from './entity-field.utils.js';
 export * from './entity-value.utils.js';
+export * from './number-input.utils.js';
 export * from './structural-equal.js';
 
 // 界面能力派生（US-027）

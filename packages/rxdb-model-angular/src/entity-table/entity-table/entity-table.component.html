@@ -2,16 +2,16 @@
   <div class="absolute inset-0" #tableContainer></div>
   <div class="rxdb-row-nav-host" #rowNavHost></div>
   <section
-    uiToastRegion
-    #readonlyRegion="uiToastRegion"
-    [toaster]="readonlyEditToast"
-    [shortcut]="null"
-    side="top"
-    align="center"
     class="px-3 pt-3"
+    #readonlyRegion="uiToastRegion"
+    [shortcut]="null"
+    [toaster]="readonlyEditToast"
+    align="center"
+    side="top"
+    uiToastRegion
   >
     @for (item of readonlyRegion.state().toasts; track item.toast.id) {
-      <li [uiToast]="item.toast" class="alert alert-info px-4 py-2 text-sm shadow-lg" data-testid="readonly-edit-toast">
+      <li class="alert alert-info px-4 py-2 text-sm shadow-lg" [uiToast]="item.toast" data-testid="readonly-edit-toast">
         <span uiToastTitle></span>
       </li>
     }
