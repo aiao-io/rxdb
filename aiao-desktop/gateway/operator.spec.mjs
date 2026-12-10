@@ -37,7 +37,8 @@ test('操作者配置拒绝非安全模型地址、地址中的凭据及双重�
     'https://inference.example.com/#secret'
   ]) {
     await assert.rejects(open({ baseUrl }), {
-      message: 'Set ANTHROPIC_BASE_URL to an HTTPS base URL or an HTTP loopback base URL without credentials, query or fragment.'
+      message:
+        'Set ANTHROPIC_BASE_URL to an HTTPS base URL or an HTTP loopback base URL without credentials, query or fragment.'
     });
   }
   await assert.rejects(open({ authToken: 'fixture-token' }), {

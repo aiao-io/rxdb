@@ -9,5 +9,7 @@ export function supportedAppCapabilities(
 ): readonly DesktopCapability[] {
   const capabilities = grantedCapabilities(app);
   const webkit = /AppleWebKit\//.test(userAgent) && !/(?:Chrome|Chromium|Edg|OPR)\//.test(userAgent);
-  return app.kind === 'web' && webkit ? capabilities.filter(capability => capability !== 'clipboard:read') : capabilities;
+  return app.kind === 'web' && webkit ?
+      capabilities.filter(capability => capability !== 'clipboard:read')
+    : capabilities;
 }

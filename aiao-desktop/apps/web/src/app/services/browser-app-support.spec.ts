@@ -32,14 +32,11 @@ describe('supportedAppCapabilities', () => {
     expect(supportedAppCapabilities(remote(), userAgent)).toEqual(['window', 'clipboard:read', 'clipboard:write']);
   });
 
-  it.each([SAFARI, SAFARI_IOS, CHROME_IOS])(
-    'WebKit 在集成应用握手前撤下读取能力，保留写入与窗口：%s',
-    userAgent => {
-      const app = remote();
-      expect(supportedAppCapabilities(app, userAgent)).toEqual(['window', 'clipboard:write']);
-      expect(app.kind === 'web' && app.capabilities).toEqual(['window', 'clipboard:read', 'clipboard:write']);
-    }
-  );
+  it.each([SAFARI, SAFARI_IOS, CHROME_IOS])('WebKit 在集成应用握手前撤下读取能力，保留写入与窗口：%s', userAgent => {
+    const app = remote();
+    expect(supportedAppCapabilities(app, userAgent)).toEqual(['window', 'clipboard:write']);
+    expect(app.kind === 'web' && app.capabilities).toEqual(['window', 'clipboard:read', 'clipboard:write']);
+  });
 
   it('按清单授予其余能力，空清单默认拒绝', () => {
     expect(supportedAppCapabilities(remote(['window']), SAFARI)).toEqual(['window']);

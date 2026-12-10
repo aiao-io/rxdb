@@ -108,7 +108,10 @@ export const noteDrafts = {
     await expect(doc()).toHaveJSProperty('innerHTML', failedBody);
     result.retryAndPersistence = true;
 
-    const editorTop = () => win().locator('.nt-doc').evaluate(element => element.getBoundingClientRect().top);
+    const editorTop = () =>
+      win()
+        .locator('.nt-doc')
+        .evaluate(element => element.getBoundingClientRect().top);
     const initialTop = await editorTop();
     await page.evaluate(
       lockName =>

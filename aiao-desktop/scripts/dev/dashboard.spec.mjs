@@ -113,7 +113,10 @@ test('网关导航状态不含配对码，只有导航页的同源请求可以�
     status: { up: true, address: 'http://127.0.0.1:4413', worktree: '/tmp/task' },
     code: 'fixture-fixed-dev'
   };
-  const port = await listen(t, createDashboardServer({ render: async () => '<p>导航</p>', probe: async () => ({}), gateway: () => gateway }));
+  const port = await listen(
+    t,
+    createDashboardServer({ render: async () => '<p>导航</p>', probe: async () => ({}), gateway: () => gateway })
+  );
   const status = await request(port, '/status.json');
   assert.deepEqual(JSON.parse(status.body).gateway, gateway.status);
   assert.doesNotMatch(status.body, /fixture-fixed-dev/u);
@@ -124,7 +127,10 @@ test('网关导航状态不含配对码，只有导航页的同源请求可以�
   assert.deepEqual(JSON.parse(response.body), { code: gateway.code });
   assert.equal(response.headers['cache-control'], 'no-store');
   assert.equal(response.headers['cross-origin-resource-policy'], 'same-origin');
-  assert.equal((await request(port, '/gateway/pairing', { headers: { ...headers, origin: 'https://other.example' } })).status, 403);
+  assert.equal(
+    (await request(port, '/gateway/pairing', { headers: { ...headers, origin: 'https://other.example' } })).status,
+    403
+  );
 });
 
 test('探测服务：带齐跨源隔离响应头才算隔离，连不上或超时算未运行', async t => {

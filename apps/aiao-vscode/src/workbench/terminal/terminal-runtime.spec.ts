@@ -352,7 +352,9 @@ describe('浏览器 Node 终端运行时', () => {
     const f = await readyProject(VITE_DEV);
     f.shell.begin(7);
     f.shell.end(7, 0);
-    await vi.waitFor(() => expect(f.shell.writeInput).toHaveBeenLastCalledWith(`node ${WASI_SCRIPT_PATH}\r`, expect.anything()));
+    await vi.waitFor(() =>
+      expect(f.shell.writeInput).toHaveBeenLastCalledWith(`node ${WASI_SCRIPT_PATH}\r`, expect.anything())
+    );
     expect(f.files.has(WASI_SCRIPT_PATH)).toBe(true);
     f.shell.begin(8);
     f.shell.output().enqueue('安装 WASI 绑定失败\r\n');
@@ -763,7 +765,9 @@ describe('浏览器 Node 终端运行时', () => {
     );
     expect(f.container.spawn).toHaveBeenCalledTimes(3);
     prepare.exit.resolve(0);
-    await vi.waitFor(() => expect(f.container.spawn).toHaveBeenNthCalledWith(4, 'npm', ['run', 'dev'], expect.anything()));
+    await vi.waitFor(() =>
+      expect(f.container.spawn).toHaveBeenNthCalledWith(4, 'npm', ['run', 'dev'], expect.anything())
+    );
   });
 
   it('进程模式：安装期间 Ctrl+C 即使安装返回成功也不会继续启动服务', async () => {

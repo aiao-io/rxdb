@@ -21,19 +21,19 @@ related: [ADESK-US-210, ADESK-US-213, ADESK-US-214, ADESK-US-215, ADESK-US-111, 
 
 ## 2. 现状盘点
 
-| 既有能力 | 所在 | 与本设计的复用关系 |
-| --- | --- | --- |
-| 远程目标登记 + 能力声明（`coding`/`terminal`/`overlay`） | [remote-targets.ts](../../apps/web/src/app/services/remote-targets.ts) | 新增 `files` 能力；登记时授权，无授权不可见 |
-| 配对码 → 限时会话凭据 → 共享 WebSocket（`/chat`，`ready` 帧后按 `kind` 前缀分派） | [gateway-connections.ts](../../apps/web/src/app/services/gateway-connections.ts) | 新增 `files` 通道，帧前缀 `files_`，与 `shell_` 同构 |
-| 网关第二道闸：文件名白名单、敏感名黑名单、realpath/nlink 防链接逃逸、目录权限位校验 | [workspace-path.mjs](../../gateway/workspace-path.mjs)、[coding-worktree.mjs](../../gateway/coding-worktree.mjs) | 直接复用为 files 通道的裁决层 |
-| 版本化原子写（mkdtemp staging + rename/link、版本校验后再写） | `coding-worktree.mjs` 的 `write` | 复用为远程写/覆盖的落盘手法 |
-| overlay 字节传输（`overlay_read` 64 KiB/次、`stale_version`、版本重新校验） | [overlay-channel.mjs](../../gateway/overlay-channel.mjs)、[overlay-host-browser.mjs](../../gateway/overlay-host-browser.mjs) | 复用为 files 通道的字节读取与复制下载 |
-| 确认卡（ask → waitForDecision，超时/拒绝语义） | [question-permission.mjs](../../gateway/question-permission.mjs) | 文件操作确认复用同一形态（用户直接操作，不占用会话回合） |
-| cladue「文件」面板：Git 索引文件树、搜索、8 KiB 文本预览、`@` 引用 | [coding-files.ts](../../apps/web/src/app/apps/coding/coding-files.ts)、[coding-file-tree.ts](../../apps/web/src/app/apps/coding/coding-file-tree.ts) | 树索引/可见行纯函数提出共用；面板职责不变（服务对话上下文） |
-| 本地虚拟磁盘：DesktopFile、copy/move/import 操作、导入大小校验 | `apps/web/src/app/disk/`、[file-import.ts](../../apps/web/src/app/services/file-import.ts) | 远程 → 本地的落点；上传的逆路径 |
-| 内置应用登记（纯数据清单 + 懒加载 loader） | [app-manifests.ts](../../apps/web/src/app/apps/app-manifests.ts)、[registry.ts](../../apps/web/src/app/apps/registry.ts) | 新增「远程文件」应用条目 |
-| 远程终端（Docker 隔离 shell） | US-215 | 可选联动：在远程终端打开目录 |
-| 本地 RxDB（SQLite、live query、变更日志） | US-102、US-214 的 overlay 集合 | 新增 `RemoteFileIndex` 与 `RemoteTransfer` 两个集合（§6）；界面响应式更新 |
+| 既有能力                                                                            | 所在                                                                                                                                                 | 与本设计的复用关系                                                        |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 远程目标登记 + 能力声明（`coding`/`terminal`/`overlay`）                            | [remote-targets.ts](../../apps/web/src/app/services/remote-targets.ts)                                                                               | 新增 `files` 能力；登记时授权，无授权不可见                               |
+| 配对码 → 限时会话凭据 → 共享 WebSocket（`/chat`，`ready` 帧后按 `kind` 前缀分派）   | [gateway-connections.ts](../../apps/web/src/app/services/gateway-connections.ts)                                                                     | 新增 `files` 通道，帧前缀 `files_`，与 `shell_` 同构                      |
+| 网关第二道闸：文件名白名单、敏感名黑名单、realpath/nlink 防链接逃逸、目录权限位校验 | [workspace-path.mjs](../../gateway/workspace-path.mjs)、[coding-worktree.mjs](../../gateway/coding-worktree.mjs)                                     | 直接复用为 files 通道的裁决层                                             |
+| 版本化原子写（mkdtemp staging + rename/link、版本校验后再写）                       | `coding-worktree.mjs` 的 `write`                                                                                                                     | 复用为远程写/覆盖的落盘手法                                               |
+| overlay 字节传输（`overlay_read` 64 KiB/次、`stale_version`、版本重新校验）         | [overlay-channel.mjs](../../gateway/overlay-channel.mjs)、[overlay-host-browser.mjs](../../gateway/overlay-host-browser.mjs)                         | 复用为 files 通道的字节读取与复制下载                                     |
+| 确认卡（ask → waitForDecision，超时/拒绝语义）                                      | [question-permission.mjs](../../gateway/question-permission.mjs)                                                                                     | 文件操作确认复用同一形态（用户直接操作，不占用会话回合）                  |
+| cladue「文件」面板：Git 索引文件树、搜索、8 KiB 文本预览、`@` 引用                  | [coding-files.ts](../../apps/web/src/app/apps/coding/coding-files.ts)、[coding-file-tree.ts](../../apps/web/src/app/apps/coding/coding-file-tree.ts) | 树索引/可见行纯函数提出共用；面板职责不变（服务对话上下文）               |
+| 本地虚拟磁盘：DesktopFile、copy/move/import 操作、导入大小校验                      | `apps/web/src/app/disk/`、[file-import.ts](../../apps/web/src/app/services/file-import.ts)                                                           | 远程 → 本地的落点；上传的逆路径                                           |
+| 内置应用登记（纯数据清单 + 懒加载 loader）                                          | [app-manifests.ts](../../apps/web/src/app/apps/app-manifests.ts)、[registry.ts](../../apps/web/src/app/apps/registry.ts)                             | 新增「远程文件」应用条目                                                  |
+| 远程终端（Docker 隔离 shell）                                                       | US-215                                                                                                                                               | 可选联动：在远程终端打开目录                                              |
+| 本地 RxDB（SQLite、live query、变更日志）                                           | US-102、US-214 的 overlay 集合                                                                                                                       | 新增 `RemoteFileIndex` 与 `RemoteTransfer` 两个集合（§6）；界面响应式更新 |
 
 ## 3. 总体架构
 
@@ -69,10 +69,10 @@ related: [ADESK-US-210, ADESK-US-213, ADESK-US-214, ADESK-US-215, ADESK-US-111, 
 
 **读族（免确认）**：
 
-| 帧 | 载荷 | 响应 |
-| --- | --- | --- |
+| 帧           | 载荷                       | 响应                                                                           |
+| ------------ | -------------------------- | ------------------------------------------------------------------------------ |
 | `files_read` | `{ path, offset, length }` | `{ bytes, eof }`；单次 ≤ 64 KiB（沿用 overlay 口径）；文本预览按需取前 512 KiB |
-| `files_stat` | `{ path }` | `{ kind, size, mtime, hash }` |
+| `files_stat` | `{ path }`                 | `{ kind, size, mtime, hash }`                                                  |
 
 目录列举与索引**不经命令帧**：授权目录的文件索引是网关端 RxDB 集合，经 RxReplicationProtocol 增量同步到桌面（§6），目录树由本地 live query 消费。
 
@@ -80,14 +80,14 @@ related: [ADESK-US-210, ADESK-US-213, ADESK-US-214, ADESK-US-215, ADESK-US-111, 
 
 **写族（全部经确认卡）**：
 
-| 帧 | 载荷 | 备注 |
-| --- | --- | --- |
-| `files_mkdir` | `{ path }` | |
-| `files_write` | `{ path, content?, hash, version\|null, mode: 'create'\|'overwrite' }` | 单文件 ≤ 512 KiB；先做内容寻址协商（§4.4，hash 命中免传 `content`）；创建走 `wx`，覆盖要求带 `files_stat` 读到的版本；落盘走 staging + rename |
-| `files_rename` | `{ path, name, version }` | 版本 = 目录或文件的 `files_stat` 快照 |
-| `files_move` | `{ path, destination, version }` | 目标同授权范围内 |
-| `files_delete` | `{ path, version }` | 确认卡强调不可逆 |
-| `files_copy` | `{ source, destination, version }` | 网关本地复制；大文件推 `files_progress` 帧 |
+| 帧             | 载荷                                                                   | 备注                                                                                                                                          |
+| -------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `files_mkdir`  | `{ path }`                                                             |                                                                                                                                               |
+| `files_write`  | `{ path, content?, hash, version\|null, mode: 'create'\|'overwrite' }` | 单文件 ≤ 512 KiB；先做内容寻址协商（§4.4，hash 命中免传 `content`）；创建走 `wx`，覆盖要求带 `files_stat` 读到的版本；落盘走 staging + rename |
+| `files_rename` | `{ path, name, version }`                                              | 版本 = 目录或文件的 `files_stat` 快照                                                                                                         |
+| `files_move`   | `{ path, destination, version }`                                       | 目标同授权范围内                                                                                                                              |
+| `files_delete` | `{ path, version }`                                                    | 确认卡强调不可逆                                                                                                                              |
+| `files_copy`   | `{ source, destination, version }`                                     | 网关本地复制；大文件推 `files_progress` 帧                                                                                                    |
 
 **确认族**：写族请求到达后，网关发 `files_confirm { id, operation, path, destination?, size? }` 到桌面窗口，用户回答 `files_decision { id, allow, name? }`。超时（60 s，沿用现有口径）视为拒绝。删除与覆盖的确认卡文案单独强调不可逆。
 
@@ -173,24 +173,24 @@ v1 不支持直传：经本地中转（下载到本地虚拟磁盘，再上传�
 
 ## 9. 分阶段交付
 
-| 阶段 | 范围 | 关闭判据 |
-| --- | --- | --- |
-| A | 网关端 RxDB 文件索引集合 + watcher 事件 + 第二道闸 + 内容寻址（§4.4）；本地 `RemoteFileIndex`（replication 拉取）/`RemoteTransfer`/`RemoteFileBlob` 集合；窗口浏览/预览；远程内复制；远程 → 本地下载（hash 命中零传输） | 本机档端到端：索引全量构建与增量同步（checkpoint 补齐）、文本预览（≤ 512 KiB）、二进制占位、同 hash 复制免传、复制与下载的进度/取消/失败重试、窗口重开后任务与索引仍在，`gateway-test` 风格回归 + 浏览器 e2e（沿用既有测试底座与夹具） |
-| B | 局域网档：登记目标接入（能力 `files`）、断线恢复（索引游标补齐）、本地 → 远程上传、重命名/移动/删除 | 按真实授权目标验收；文件操作确认卡延迟沿用 US-213/215 的 P95 口径（本机 ≤ 200 ms / 局域网 ≤ 300 ms，时钟偏移校准复用 LAN 套件） |
-| 候选 | 跨目标直传、Finder 侧栏卷集成、缩略图预览、内容级增量（滚动哈希分块） | 另行评审 |
+| 阶段 | 范围                                                                                                                                                                                                                    | 关闭判据                                                                                                                                                                                                                               |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A    | 网关端 RxDB 文件索引集合 + watcher 事件 + 第二道闸 + 内容寻址（§4.4）；本地 `RemoteFileIndex`（replication 拉取）/`RemoteTransfer`/`RemoteFileBlob` 集合；窗口浏览/预览；远程内复制；远程 → 本地下载（hash 命中零传输） | 本机档端到端：索引全量构建与增量同步（checkpoint 补齐）、文本预览（≤ 512 KiB）、二进制占位、同 hash 复制免传、复制与下载的进度/取消/失败重试、窗口重开后任务与索引仍在，`gateway-test` 风格回归 + 浏览器 e2e（沿用既有测试底座与夹具） |
+| B    | 局域网档：登记目标接入（能力 `files`）、断线恢复（索引游标补齐）、本地 → 远程上传、重命名/移动/删除                                                                                                                     | 按真实授权目标验收；文件操作确认卡延迟沿用 US-213/215 的 P95 口径（本机 ≤ 200 ms / 局域网 ≤ 300 ms，时钟偏移校准复用 LAN 套件）                                                                                                        |
+| 候选 | 跨目标直传、Finder 侧栏卷集成、缩略图预览、内容级增量（滚动哈希分块）                                                                                                                                                   | 另行评审                                                                                                                                                                                                                               |
 
 ## 10. 待拍板
 
-| # | 问题 | 推荐 |
-| --- | --- | --- |
-| Q1 | 窗口形态：独立内置应用 vs Finder 侧栏集成 | 独立内置应用「远程文件」（改造小、隔离好）；Finder 侧栏卷留作候选 |
-| Q2 | 删除语义：直接删除 vs 网关回收站 | v1 直接删除 + 不可逆确认卡（不建过渡设施）；回收站候选 |
-| Q3 | 远程 → 本地默认落点 | Downloads；用户可改选任意 Finder 目录 |
-| Q4 | 授权目录：默认复用 `AIAO_CODING_WORKTREE` 是否够用 | 默认回退复用 + 可显式 `AIAO_FILES_ROOTS` 覆盖 |
-| Q5 | 浏览是否需要免确认（读族） | 读免确认（对齐 US-210「只读取授权目录」）；写族全部确认 |
-| Q6 | 承载方式：新建故事 vs US-210 扩展 | 新建用户故事（沿用 speckit 流程），US-210 只加能力声明 |
-| Q7 | 内容寻址去重的覆盖范围：是否建网关侧内容池（授权 roots 之外存副本）与本地全盘扫描 | v1 不建：只查授权 roots 内的同 hash 文件、只索引本窗口经手的内容；列为候选 |
-| Q8 | 索引同步走 RxReplicationProtocol（网关端跑 RxDB + watcher）vs 自造游标帧协议 | 推荐 RxReplicationProtocol（增量/断线/删除语义均现成，与 US-712 合并评审）；自造游标仅作回退 |
+| #   | 问题                                                                              | 推荐                                                                                         |
+| --- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Q1  | 窗口形态：独立内置应用 vs Finder 侧栏集成                                         | 独立内置应用「远程文件」（改造小、隔离好）；Finder 侧栏卷留作候选                            |
+| Q2  | 删除语义：直接删除 vs 网关回收站                                                  | v1 直接删除 + 不可逆确认卡（不建过渡设施）；回收站候选                                       |
+| Q3  | 远程 → 本地默认落点                                                               | Downloads；用户可改选任意 Finder 目录                                                        |
+| Q4  | 授权目录：默认复用 `AIAO_CODING_WORKTREE` 是否够用                                | 默认回退复用 + 可显式 `AIAO_FILES_ROOTS` 覆盖                                                |
+| Q5  | 浏览是否需要免确认（读族）                                                        | 读免确认（对齐 US-210「只读取授权目录」）；写族全部确认                                      |
+| Q6  | 承载方式：新建故事 vs US-210 扩展                                                 | 新建用户故事（沿用 speckit 流程），US-210 只加能力声明                                       |
+| Q7  | 内容寻址去重的覆盖范围：是否建网关侧内容池（授权 roots 之外存副本）与本地全盘扫描 | v1 不建：只查授权 roots 内的同 hash 文件、只索引本窗口经手的内容；列为候选                   |
+| Q8  | 索引同步走 RxReplicationProtocol（网关端跑 RxDB + watcher）vs 自造游标帧协议      | 推荐 RxReplicationProtocol（增量/断线/删除语义均现成，与 US-712 合并评审）；自造游标仅作回退 |
 
 ## 11. 风险
 

@@ -50,8 +50,8 @@ export const dockSafeArea = {
 
     await dock.locator('[data-app="launchpad"]').tap();
     const dots = page.locator('#lpad:not(.out) .dots');
-    result.launchpadClearsDock = await dots.evaluate(node =>
-      node.getBoundingClientRect().bottom <= document.getElementById('dock').getBoundingClientRect().top
+    result.launchpadClearsDock = await dots.evaluate(
+      node => node.getBoundingClientRect().bottom <= document.getElementById('dock').getBoundingClientRect().top
     );
     await page.keyboard.press('Escape');
 
@@ -72,7 +72,9 @@ export const dockSafeArea = {
     await dock.locator('[data-app="settings"]').click();
     await page.locator('[data-sec="dock"]').click();
     await page.locator('[data-k="autohide"]').click();
-    await expect.poll(() => dock.evaluate(node => node.getBoundingClientRect().top - innerHeight)).toBeGreaterThanOrEqual(0);
+    await expect
+      .poll(() => dock.evaluate(node => node.getBoundingClientRect().top - innerHeight))
+      .toBeGreaterThanOrEqual(0);
     result.hidesOffscreen = true;
 
     await page.mouse.move(195, 844 - SAFE_BOTTOM - 2);

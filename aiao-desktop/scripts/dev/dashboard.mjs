@@ -122,7 +122,13 @@ export function createDashboardServer({ render, probe = probeService, gateway = 
     }
     if (pathname === '/status.json') {
       const [web, preview] = await Promise.all([probe(PROBES.web), probe(PROBES.preview)]);
-      return respond(request, response, 200, 'application/json; charset=utf-8', JSON.stringify({ web, preview, gateway: gateway()?.status }));
+      return respond(
+        request,
+        response,
+        200,
+        'application/json; charset=utf-8',
+        JSON.stringify({ web, preview, gateway: gateway()?.status })
+      );
     }
     return respond(request, response, 404, 'text/plain; charset=utf-8', 'Not Found');
   });
@@ -144,13 +150,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   });
   server.listen(services.dashboard.port, services.dashboard.host, () => {
     console.log(`开发导航已就绪：${dashboardUrl}`);
-    starting = startDevGateway(workspaceRoot).then(runtime => {
-      gateway = runtime;
-    }, error => {
-      const message = error.code === 'EADDRINUSE' ? `${services.gateway.port} 端口已被占用`
-        : '请核对模型配置、固定配对码和 Git 项目目录';
-      gateway = { status: { up: false, message } };
-    });
+    starting = startDevGateway(workspaceRoot).then(
+      runtime => {
+        gateway = runtime;
+      },
+      error => {
+        const message =
+          error.code === 'EADDRINUSE' ?
+            `${services.gateway.port} 端口已被占用`
+          : '请核对模型配置、固定配对码和 Git 项目目录';
+        gateway = { status: { up: false, message } };
+      }
+    );
   });
   server.once('close', () => {
     void starting?.then(() => gateway.close?.()).catch(() => console.error('cladue 网关关闭失败'));

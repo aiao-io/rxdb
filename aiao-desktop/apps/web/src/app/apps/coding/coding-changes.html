@@ -41,8 +41,8 @@
       </header>
       @if (localCheckoutAvailable() && item.head; as head) {
         <app-coding-file-checkout
-          [remoteHead]="head"
           [local]="checkoutVersion()"
+          [remoteHead]="head"
           (checkoutRequested)="checkoutRequested.emit()"
         />
       }

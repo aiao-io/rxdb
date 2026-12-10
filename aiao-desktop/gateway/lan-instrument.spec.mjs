@@ -14,7 +14,11 @@ function run(extra = {}) {
 }
 
 test('lan-instrument 与操作者同口径拒绝不安全的模型地址，不把凭据地址交给 SDK 子进程', () => {
-  for (const baseUrl of ['inference.example.com', 'http://inference.example.com', 'https://user:secret@inference.example.com']) {
+  for (const baseUrl of [
+    'inference.example.com',
+    'http://inference.example.com',
+    'https://user:secret@inference.example.com'
+  ]) {
     const result = run({ ANTHROPIC_BASE_URL: baseUrl });
     assert.equal(result.status, 1);
     assert.match(result.stdout + result.stderr, /ANTHROPIC_BASE_URL/u);

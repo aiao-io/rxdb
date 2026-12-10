@@ -14,8 +14,8 @@ import { tabTarget } from '../../services/focus-order';
 import { PopoverContent, PopoverEntry, PopoverOptions, PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { tabbablesIn } from '../../shared/focus-trap';
-import { popoverPlacement } from '../../shared/popover-placement';
 import { MenuList } from '../../shared/menu-list';
+import { popoverPlacement } from '../../shared/popover-placement';
 
 /**
  * 渲染一条弹出层：内容组件作为 `#layer-menu` 的直接子节点插入，
@@ -92,11 +92,10 @@ export class PopoverEntryView implements OnInit {
 
   private position(node: HTMLElement, options: PopoverOptions): void {
     const rect = node.getBoundingClientRect();
-    const { left, top } = popoverPlacement(
-      { width: rect.width, height: rect.height },
-      options,
-      { width: innerWidth, height: innerHeight }
-    );
+    const { left, top } = popoverPlacement({ width: rect.width, height: rect.height }, options, {
+      width: innerWidth,
+      height: innerHeight
+    });
     node.style.left = `${left}px`;
     node.style.top = `${top}px`;
     if (options.origin) node.style.transformOrigin = options.origin;

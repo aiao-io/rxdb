@@ -7,8 +7,8 @@ import { Component, Input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { expect, it, vi } from 'vitest';
 import { configureServices } from '../../testing/angular';
-import template from './coding-changes.html?raw';
 import { CodingChanges } from './coding-changes';
+import template from './coding-changes.html?raw';
 import { CODING_SESSION } from './coding-session';
 import type { WorktreeChanges, WorktreeDiff } from './coding-worktree-review';
 

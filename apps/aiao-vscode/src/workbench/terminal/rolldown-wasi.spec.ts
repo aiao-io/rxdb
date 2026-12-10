@@ -48,11 +48,16 @@ function fixture(projectBinding?: string, args: string[] = [], vivari = false) {
   };
   const modules = new Map<string, unknown>([
     ['node:child_process', { spawn }],
-    ['node:fs', { existsSync: (path: string) => files.has(path), mkdirSync: vi.fn(), readFileSync, writeFileSync, renameSync }],
+    [
+      'node:fs',
+      { existsSync: (path: string) => files.has(path), mkdirSync: vi.fn(), readFileSync, writeFileSync, renameSync }
+    ],
     ['node:module', { createRequire: () => ({ resolve }) }]
   ]);
   const loadBinding = vi.fn<(entry: string) => unknown>();
-  const require = Object.assign((name: string) => files.has(name) ? loadBinding(name) : modules.get(name), { resolve });
+  const require = Object.assign((name: string) => (files.has(name) ? loadBinding(name) : modules.get(name)), {
+    resolve
+  });
   const log = vi.fn();
   const error = vi.fn();
   const prepare = (): void => {

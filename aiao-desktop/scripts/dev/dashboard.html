@@ -490,7 +490,7 @@
       <section aria-labelledby="gateway-title">
         <div class="section-heading">
           <h2 id="gateway-title">cladue 网关</h2>
-          <span class="state" data-status="gateway" data-down="未启动">检测中</span>
+          <span class="state" data-down="未启动" data-status="gateway">检测中</span>
         </div>
         <div class="panel">
           <div class="row">
@@ -501,12 +501,14 @@
           <div class="row" id="gateway-pairing" hidden>
             <span class="row-label">固定配对码</span>
             <code id="gateway-code">••••••••</code>
-            <button id="gateway-reveal" type="button" aria-pressed="false">显示</button>
-            <button id="gateway-copy" type="button" hidden>复制</button>
+            <button id="gateway-reveal" aria-pressed="false" type="button">显示</button>
+            <button id="gateway-copy" hidden type="button">复制</button>
           </div>
         </div>
         <p class="note" id="gateway-directory"></p>
-        <p class="note">在 Web 桌面的「设置 → 网络」登记网关地址，授权编码和工作树回显。回到 cladue 选中目标并输入固定配对码。</p>
+        <p class="note">
+          在 Web 桌面的「设置 → 网络」登记网关地址，授权编码和工作树回显。回到 cladue 选中目标并输入固定配对码。
+        </p>
       </section>
 
       <div class="details-grid">
@@ -703,7 +705,7 @@
           status.gateway?.projectsRoot ?? status.gateway?.worktree ?? status.gateway?.message ?? '';
         for (const [id, service] of Object.entries(status)) {
           for (const badge of document.querySelectorAll(`[data-status="${id}"]`)) {
-            badge.textContent = service.up ? '运行中' : service.message ?? badge.dataset.down;
+            badge.textContent = service.up ? '运行中' : (service.message ?? badge.dataset.down);
             badge.dataset.state = service.up ? 'up' : 'down';
           }
           for (const badge of document.querySelectorAll(`[data-isolation="${id}"]`)) {

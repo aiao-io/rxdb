@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import { readFileSync } from 'node:fs';
 
-import { decodeHtmlFile, faviconOf, filePathOf, fileUrlOf, isSameOrigin, kindOf, resolveUrl, titleFor } from './safari-url';
+import {
+  decodeHtmlFile,
+  faviconOf,
+  filePathOf,
+  fileUrlOf,
+  isSameOrigin,
+  kindOf,
+  resolveUrl,
+  titleFor
+} from './safari-url';
 
 const DESKTOP = 'https://desktop.example.com';
 

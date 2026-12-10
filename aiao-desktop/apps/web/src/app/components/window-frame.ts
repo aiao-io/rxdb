@@ -461,7 +461,11 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
     const last = this.lastTitleTap;
     this.lastTitleTap = null;
     if (end.timeStamp - start.timeStamp > TITLE_TAP_MS || pointerDistance(start, end) >= TITLE_TAP_SLOP) return;
-    if (last && end.timeStamp - last.timeStamp <= TITLE_TAP_MS && pointerDistance(last, end) <= TITLE_DOUBLE_TAP_DISTANCE) {
+    if (
+      last &&
+      end.timeStamp - last.timeStamp <= TITLE_TAP_MS &&
+      pointerDistance(last, end) <= TITLE_DOUBLE_TAP_DISTANCE
+    ) {
       this.applyTitleDoubleClick();
       return;
     }

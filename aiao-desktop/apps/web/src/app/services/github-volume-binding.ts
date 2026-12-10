@@ -139,7 +139,10 @@ export async function bindClonedVolumeRepository<T>(
   if (pending && !samePath(parentOf(pending.root), parent) && !samePath(pending.root, legacyRoot))
     throw new Error('仓库目录绑定日志损坏');
   await store.mkdir(parent);
-  const name = uniqueName((await store.list(parent)).map(entry => entry.name), root.at(-1)!);
+  const name = uniqueName(
+    (await store.list(parent)).map(entry => entry.name),
+    root.at(-1)!
+  );
   const destination = pending?.root ?? [...parent, name];
   return bindVolumeRepository(store, destination, id, git, { copy: { source: 'opfs', existing: true } }, () =>
     register(destination)

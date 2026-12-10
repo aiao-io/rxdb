@@ -5,8 +5,8 @@
       <button
         class="refresh"
         [attr.aria-label]="i18n.t('apps.coding.collapseFolders')"
-        [title]="i18n.t('apps.coding.collapseFolders')"
         [disabled]="!!fileFilter() || !expanded().size"
+        [title]="i18n.t('apps.coding.collapseFolders')"
         (click)="collapseFolders()"
         type="button"
       >
@@ -47,11 +47,11 @@
             <button
               class="path"
               #fileButton
-              [style.--file-depth]="row.depth"
-              [attr.aria-label]="row.path"
-              [attr.aria-expanded]="row.folder ? expanded().has(row.path) : null"
               [attr.aria-disabled]="row.folder ? null : pending()"
+              [attr.aria-expanded]="row.folder ? expanded().has(row.path) : null"
+              [attr.aria-label]="row.path"
               [attr.aria-pressed]="row.folder ? null : selection()?.path === row.path"
+              [style.--file-depth]="row.depth"
               [title]="row.path"
               (click)="row.folder ? toggleFolder(row.path) : open(row.path, index.head)"
               (keydown)="focusResult($event, position)"
@@ -104,8 +104,8 @@
             </div>
             @if (localCheckoutAvailable() && file.head; as head) {
               <app-coding-file-checkout
-                [remoteHead]="head"
                 [local]="checkoutVersion()"
+                [remoteHead]="head"
                 (checkoutRequested)="checkoutRequested.emit()"
               />
             }

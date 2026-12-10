@@ -39,7 +39,10 @@ test('dirty, diverged, moved and unrelated worktrees reject the update', async (
   ]) {
     const { sync, calls } = fixture(options);
     await assert.rejects(sync(frame), { message: reason });
-    assert.equal(calls.some(args => args.includes('merge')), false);
+    assert.equal(
+      calls.some(args => args.includes('merge')),
+      false
+    );
   }
 });
 
@@ -56,7 +59,17 @@ test('sync advances actual Git HEAD and updates the checked-out file', async t =
   const save = async text => {
     await writeFile(file, text);
     git('add', 'answer.js');
-    git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture');
+    git(
+      '-c',
+      'user.name=Fixture',
+      '-c',
+      'user.email=fixture@example.invalid',
+      '-c',
+      'commit.gpgsign=false',
+      'commit',
+      '-qm',
+      'fixture'
+    );
     return git('rev-parse', 'HEAD');
   };
   const baseCommit = await save('export const answer = 41;\n');
@@ -73,7 +86,10 @@ test('sync advances actual Git HEAD and updates the checked-out file', async t =
       throw error;
     }
   };
-  assert.deepEqual(await fastForwardWorktree({ git: run, identity: current, fetchBranch }, { ...identity, baseCommit, head }), { head });
+  assert.deepEqual(
+    await fastForwardWorktree({ git: run, identity: current, fetchBranch }, { ...identity, baseCommit, head }),
+    { head }
+  );
   assert.equal(git('symbolic-ref', '--short', 'HEAD'), 'task');
   assert.equal(await readFile(file, 'utf8'), 'export const answer = 42;\n');
 });

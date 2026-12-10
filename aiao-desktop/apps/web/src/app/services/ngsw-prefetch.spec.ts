@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, type Mock } from 'vitest';
 
+import { isStandaloneLaunch } from '../shared/standalone-launch';
 import {
   DESKTOP_ASSET_GROUP,
   browserNgswPrefetchHost,
@@ -13,7 +14,6 @@ import {
   type NgswPrefetchHost,
   type ServiceWorkerLike
 } from './ngsw-prefetch';
-import { isStandaloneLaunch } from '../shared/standalone-launch';
 
 interface FakeSwControls {
   readonly sw: ServiceWorkerLike;

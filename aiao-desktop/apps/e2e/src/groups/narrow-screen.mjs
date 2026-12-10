@@ -296,7 +296,8 @@ export const narrowScreen = {
       await green.tap();
       const entered = await shows(page.locator('#stage.fullscreen'));
       const full = await finder.boundingBox();
-      const fillsViewport = full.x === 0 && full.y === 0 && full.width === viewport.width && full.height === viewport.height;
+      const fillsViewport =
+        full.x === 0 && full.y === 0 && full.width === viewport.width && full.height === viewport.height;
       const chromeHidden = !(await menubarLocator.isVisible()) && !(await dockwrap.isVisible());
       await exit();
       const exited = await shows(page.locator('#stage:not(.fullscreen)'));

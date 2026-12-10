@@ -21,7 +21,10 @@ const base = {
 
 const idOf = (entry: MenuEntry): string | '-' => (typeof entry === 'object' && 'id' in entry ? entry.id : '-');
 const item = (entries: readonly MenuEntry[], id: string) =>
-  entries.find((entry): entry is Extract<MenuEntry, { id: string }> => typeof entry === 'object' && 'id' in entry && entry.id === id);
+  entries.find(
+    (entry): entry is Extract<MenuEntry, { id: string }> =>
+      typeof entry === 'object' && 'id' in entry && entry.id === id
+  );
 
 describe('environmentMenu 环境菜单条目', () => {
   it('本机项打勾在最前，远程项跟在分隔线后，最下面是新建环境', () => {

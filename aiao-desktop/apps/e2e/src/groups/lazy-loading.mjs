@@ -158,7 +158,9 @@ export const lazyLoading = {
     );
     const shellEntries = SHELL_COMPONENTS.flatMap(chunkOf);
     const shellChunks = scriptClosure(distRoot, shellEntries);
-    const diskImageChunks = [...diskImageSeedScripts(distRoot)].filter(name => lazy.has(name) && !shellChunks.has(name));
+    const diskImageChunks = [...diskImageSeedScripts(distRoot)].filter(
+      name => lazy.has(name) && !shellChunks.has(name)
+    );
     const sqliteChunks = [...sqliteAdapterScripts(distRoot)].filter(name => lazy.has(name));
     /* 中英目录随首屏下载（zh 目录是懒加载 chunk，注册前先预热）：目录属于壳层，不算应用按需项。 */
     const shellSeedChunks = new Set([

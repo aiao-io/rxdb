@@ -33,7 +33,9 @@ describe('registrationFromForm 登记表单映射', () => {
   });
 
   it('没有授权勾选时 authorized 为 false，能力为空数组', () => {
-    const registration = registrationFromForm(formData({ name: 'Dev', system: 'Linux', address: 'https://dev.example' }));
+    const registration = registrationFromForm(
+      formData({ name: 'Dev', system: 'Linux', address: 'https://dev.example' })
+    );
     expect(registration.authorized).toBe(false);
     expect(registration.capabilities).toEqual([]);
   });

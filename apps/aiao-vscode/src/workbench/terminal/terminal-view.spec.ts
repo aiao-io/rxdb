@@ -131,7 +131,9 @@ describe('交互终端视图', () => {
       { text: '' }
     ];
     const { view } = await fixture();
-    expect(view.getOutput()).toBe('$ pnpm run dev\n\nError: Cannot find module @rolldown/binding-wasm32-wasi\n    at 启动');
+    expect(view.getOutput()).toBe(
+      '$ pnpm run dev\n\nError: Cannot find module @rolldown/binding-wasm32-wasi\n    at 启动'
+    );
     view.dispose();
     expect(view.getOutput()).toBe('');
   });

@@ -15,8 +15,8 @@ import {
 } from '@angular/core';
 import { useCodingI18n } from '../../i18n/coding-catalog';
 import { Icon } from '../../shared/icon';
-import { indexWorktreeFiles, visibleWorktreeRows } from './coding-file-tree';
 import { CodingFileCheckout, type CheckoutVersion } from './coding-file-checkout';
+import { indexWorktreeFiles, visibleWorktreeRows } from './coding-file-tree';
 import { CODING_SESSION, draftWithFileReference } from './coding-session';
 import type { WorktreeFiles } from './coding-worktree-review';
 
