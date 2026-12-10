@@ -64,7 +64,7 @@ capabilities: []
 
 `fileManagement.desktopDownload` 验证右键下载的文件名、字节和原文件。`file-export.spec.ts` 覆盖越界移交、取消和文件字节传输，`file_drag.rs` 测试窗口边界、文件名校验与副本清理。
 
-2026-12-06，macOS x64 隔离候选包从 Aiao 桌面把文本拖到了系统 Finder，从 Aiao Finder 把 MP3 拖到了系统的「桌面」目录。导出的 MP3 与导入夹具都是 20,271 字节，SHA-256 一致，Aiao 中的原件仍在。Windows 实机拖放待验收。
+`2026-12-06`，macOS x64 隔离候选包从 Aiao 桌面把文本拖到了系统 Finder，从 Aiao Finder 把 MP3 拖到了系统的「桌面」目录。导出的 MP3 与导入夹具都是 20,271 字节，SHA-256 一致，Aiao 中的原件仍在。Windows 实机拖放待验收。
 
 触屏菜单由 `mobile-context-menus` 检查组覆盖，包含 Finder 四种视图、目录空白处、短按、拖动与文件操作入口。`a11y.compactToolbar.fileActions` 验证按钮与菜单的角色、名称、键盘入口和焦点恢复。iOS Safari 与 Android Chrome 的真机操作需分别复验长按、滑动和抬手。 [触屏冒烟](../../../apps/e2e/src/groups/mobile-context-menus.mjs) · [键盘冒烟](../../../apps/e2e/src/groups/a11y.mjs)
 
