@@ -1,0 +1,121 @@
+---
+id: US-548
+title: 实体表单、查询构造器与表格编辑器的输入控件换成 ui-sdk：日期、时间、数字、颜色
+status: In Progress
+priority: Medium
+epic: epic-010-model-driven-admin-framework
+created: 2026-12-10
+updated: 2026-12-10
+tags: [domain, admin-framework, rxdb-model, ui-sdk, date-picker, tri-framework]
+---
+
+# 用户故事：输入控件换成 ui-sdk
+
+## 作为/我想要/以便
+
+**作为** 在后台里录入和筛选记录的成员
+**我想要** 日期既能从日历里选，也能按本地格式直接输入；时间按段输入；数字有步进和上下限；颜色有取色面板；在表格单元格里改值也用同一套控件；Angular / React / Vue 三端行为一致
+**以便** 不再受各浏览器原生日期框、数字框的外观与键盘行为差异影响，日期在任何时区都不会错一天
+
+## 现状
+
+1. **日期、时间、数字仍是原生控件。** 三端已经依赖 `@ui-sdk/{angular,react,vue}`（按钮、文本框、复选、开关、下拉、弹层、对话框等），但 `EntityForm` 的日期与数字字段是 `Input type=date|datetime-local|time|number`，`ValueInput` 是 `type=date|number` 和原生 `<select>`，颜色字段是原生取色器。
+2. **表格单元格编辑器直接写 DOM。** 核心包的 `DateEditor`、`KeyValueEditor` 用 `datetime-local`，`NumberEditor`、`ColorEditor` 也是原生控件；只显示日期的列也弹出带时间的输入框。
+3. **纯日期在 UTC 以西差一天。** 表单把 `2026-12-10` 交给 `new Date()`，得到 UTC 零点并存入；回显与列表显示却按本地时区取日。在 UTC-5 显示成 12 月 9 日，再保存一次又前移一天。
+4. **纯时间字段存不进去。** `type=time` 给出 `09:30`，`new Date('09:30')` 无效，解析失败。
+
+## 决定
+
+- 表格单元格编辑器一起换，用 `@ui-sdk/web` 自定义元素。
+- 视觉按 daisyUI：沿用现有写法，在模板里用 daisyUI 与 Tailwind `data-[…]` 类，不引入 ui-sdk 的 `web.css`。
+- 日期时间字段用「日期选择器 + 时间输入」并排。
+- 修正纯日期的时区语义，约定见下节。
+
+## 日期值约定
+
+存储仍是 ISO 时刻字符串，字段类型 `date` 不变。
+
+| 显示方式           | 写入                                                    | 读取（回显、列表、单元格）                                                 |
+| ------------------ | ------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `date`             | 所选日历日的 UTC 零点 `YYYY-MM-DDT00:00:00.000Z`        | 恰为 UTC 零点时按 UTC 取日；否则按本地取日（旧版表格编辑器写入的本地时刻） |
+| `time`             | 原值的本地日期（没有原值时用 1970-01-01）加所选本地时刻 | 本地 `HH:mm`                                                               |
+| `datetime`（缺省） | 本地日期加本地时刻                                      | 本地日期与时刻                                                             |
+
+- 不迁移存量数据：表单过去写入的纯日期本来就是 UTC 零点。
+- 查询构造器的日期值仍是 `YYYY-MM-DD`，与原生日期框的输出相同；按日期筛选时的比较语义不在本故事。
+
+## 范围边界
+
+### In Scope
+
+- ui-sdk 升到 `0.1.0-beta.25`，五个依赖它的包同步锁定。
+- 核心包：日期值约定的转换函数与显示格式化，三端共用这一份。
+- 三端 `EntityForm`：日期用 DatePicker；时间用 TimeInput；日期时间用 DatePicker 加 TimeInput；number / integer 用 NumberInput（bigint 保持文本框，避免精度丢失）；颜色用 ColorPicker。
+- 三端 `ValueInput`：日期用 DatePicker；between 日期用 DatePicker 区间模式；数字用 NumberInput；原生 `<select>` 换成 Select。
+- 剩余未包装的原生按钮（列表视图设置的拖拽手柄）换成 Button。
+- 核心包表格编辑器：Date、KeyValue 的日期项、Number、Color 改用 `@ui-sdk/web`。
+- DatePicker / TimeInput 的语言跟随模型 i18n 的当前语言。
+
+### Out of Scope
+
+- 查询构造器按日期筛选的比较语义（`YYYY-MM-DD` 与 ISO 时刻怎么比较）。
+- 存量数据迁移。
+- 其他字段类型（关系、标签、JSON 等）编辑器的控件替换。
+
+## 交付阶段
+
+| 阶段 | 交付内容                                                 | 独立验收价值                           | 前置 | 状态 |
+| ---- | -------------------------------------------------------- | -------------------------------------- | ---- | ---- |
+| A    | 升级 beta.25、Enter/Space 双触发排查、happy-dom 下 spike | 后续阶段在最新版本上开发，测试环境可用 | 无   | ✅   |
+| B    | 核心包日期值约定与显示格式化                             | 纯日期不再错一天，纯时间能存           | A    | ⬜   |
+| C    | `EntityForm` 日期 / 时间 / 日期时间                      | 表单里用日历选日期、按段输入时间       | B    | ⬜   |
+| D    | `ValueInput` 日期、区间、数字、Select                    | 筛选条件用日历与区间日历               | A    | ⬜   |
+| E    | `EntityForm` 数字 / 颜色，剩余原生按钮                   | 数字步进与上下限、取色面板             | A    | ⬜   |
+| F    | 表格单元格编辑器                                         | 表格里改日期、数字、颜色与表单一致     | B    | ⬜   |
+| G    | 三端对称、e2e、a11y                                      | 三端同一套断言，读屏与键盘可用         | C～F | ⬜   |
+
+## 验收标准
+
+| #   | 前置条件                                                                               | 操作                                                                               | 预期结果                                                                                                                                   | 状态 |
+| --- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---- |
+| 1   | 五个包的 ui-sdk 锁定为 `0.1.0-beta.25`                                                 | 跑 rxdb-model、rxdb-model-{angular,react,vue}、rxdb-admin-react 的 lint/test/build | 全部通过；没有自行处理 Enter/Space 的非 button 按压部件                                                                                    | ✅   |
+| 2   | 时区 America/New_York 与 Asia/Shanghai 各一遍，显示方式 `date`                         | 写入日历日 2026-12-10，再读回并格式化                                              | 存为 `2026-12-10T00:00:00.000Z`；读回 2026-12-10，显示为 12 月 10 日；反复读写不漂移                                                       | ⬜   |
+| 3   | 存量值是本地零点时刻（旧表格编辑器在 Asia/Shanghai 写入的 `2026-12-09T16:00:00.000Z`） | 在 Asia/Shanghai 读回                                                              | 读回 2026-12-10                                                                                                                            | ⬜   |
+| 4   | 显示方式 `time`，原值为空与原值 `2026-01-02T03:04:00.000Z` 各一遍                      | 写入 09:30                                                                         | 解析成功；原值为空时落在 1970-01-01 本地 09:30，有原值时保留原值的本地日期；读回 09:30                                                     | ⬜   |
+| 5   | 三端 `EntityForm` 编辑模式，显示方式分别为 date / time / datetime                      | 渲染                                                                               | date 渲染 DatePicker（输入框加日历按钮）；time 渲染 TimeInput；datetime 两者并排；不再出现 `type=date`、`type=time`、`type=datetime-local` | ⬜   |
+| 6   | 接 AC#5                                                                                | 打开日历选一天；直接输入本地格式的日期按 Enter；按段输入时间；清空                 | fieldChanged 的值符合日期值约定；清空得到 null；中文界面日期按 `2026/12/10` 显示，时间为 24 小时制                                         | ⬜   |
+| 7   | 三端 `ValueInput`，日期字段，运算符「等于」与 between 各一遍                           | 选日期；选区间                                                                     | 等于输出 `YYYY-MM-DD`；between 用一个区间日历输出 `[start, end]`，与原先两个日期框的输出相同                                               | ⬜   |
+| 8   | 三端 `ValueInput`，数字字段与枚举字段                                                  | 步进、输入；选枚举                                                                 | 数字用 NumberInput，输出的数值与原先一致；枚举用 Select，不再有原生 `<select>`                                                             | ⬜   |
+| 9   | 三端 `EntityForm`，number / integer（带 min / max / step）与 bigint                    | 键盘上下步进、输入                                                                 | NumberInput 遵守 min / max / step，integer 步进为 1；bigint 仍是文本框                                                                     | ⬜   |
+| 10  | 三端 `EntityForm` 颜色字段；列表视图设置                                               | 用取色面板选色；拖拽排序手柄                                                       | 输出 `#rrggbb`；不再有原生 `<input type=color>` 与未包装的 `<button>`                                                                      | ⬜   |
+| 11  | 实体表格的日期列（date / time / datetime）                                             | 编辑单元格：在日历里选日期、Enter 确认、Esc 取消、点外部                           | 弹出 ui-sdk 日期控件；在日历弹层里点击不算「点外部」；Enter 写入符合日期值约定的值；Esc 恢复原值；焦点回到表格                             | ⬜   |
+| 12  | 实体表格的数字列、颜色列、键值列的日期项                                               | 编辑                                                                               | 改用 ui-sdk 控件，确认、取消与焦点行为与原编辑器一致                                                                                       | ⬜   |
+| 13  | Angular / React / Vue                                                                  | 跑同名同断言的组件用例；运行三端对称检查                                           | 三端结构、testid 与输出一致；日期转换只在 `packages/rxdb-model` 一份                                                                       | ⬜   |
+| 14  | 三端演示应用                                                                           | e2e：用日历选日期保存后读回；axe 扫表单与打开的日历                                | 读回的日期一致；axe 零违规                                                                                                                 | ⬜   |
+
+状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
+
+验收证据：
+
+- AC#1：`pnpm nx run-many -t lint test build --projects=rxdb-model,rxdb-model-angular,rxdb-model-react,rxdb-model-vue,rxdb-admin-react`。Enter/Space 排查：三端按压部件（Popover / Dialog / Menu 等的 trigger）都挂在原生 `button` 上；仓库里三处 `role="button"`（`rxdb-admin-{angular,react,vue}` 顶栏分组）是 daisyUI 下拉，不是 ui-sdk 部件。
+
+## 技术笔记
+
+- ui-sdk（vercel-labs/ui，Apache-2.0）是无样式的行为库，文档随包发布在 `node_modules/@ui-sdk/<framework>/docs/`。Angular 用 signal input / output（`[value]`、`(valueChange)`，没有 ControlValueAccessor，本仓库表单不走 `@angular/forms`，不受影响）；Vue 支持 `v-model`；React 用 `value` / `onValueChange`。
+- DatePicker 的值是不带时区的 ISO 日期 `YYYY-MM-DD`，区间为 `[start, end]`；没有日期时间一体的组件。不传 `locale` 时挂载后才读页面 `lang`，首帧是英文，所以显式传入当前语言。TimeInput 不传 `locale` 时默认 12 小时制。
+- beta.25 让 DatePicker 触发器响应 Enter / Space，并给渲染成非 button 的按压部件补上 Enter / Space；自己处理过的会按两次。
+- happy-dom 下 DatePicker 可测：输入框按 Enter 提交；日历单元格是 `td[data-slot=calendar-day][data-value=YYYY-MM-DD]`，可直接点击。
+- 表格编辑器的浮层是「点外部即提交」，日历弹层渲染在浮层之外，需要把弹层算作编辑器内部。
+
+## 实现文件
+
+以下是预计涉及范围，表示待实现职责，不表示功能已经交付。
+
+| 阶段 | 路径                                                                                                                                                        | 预计职责               |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| A    | `packages/rxdb-model-{angular,react,vue}/package.json`、`packages/rxdb-admin-react/package.json`、`rxdb-admin-template/packages/collaboration/package.json` | ui-sdk 版本锁定        |
+| B    | `packages/rxdb-model/src/entity-date.utils.ts`（新）、`packages/rxdb-model/src/entity-value.utils.ts`                                                       | 日期值约定与显示格式化 |
+| C、E | `packages/rxdb-model-{angular,react,vue}/src/entity-form/`                                                                                                  | 表单控件               |
+| D    | `packages/rxdb-model-{angular,react,vue}/src/query-builder/value-input/`                                                                                    | 筛选值控件             |
+| E    | `packages/rxdb-model-{angular,vue}/src/entity-list/`                                                                                                        | 列表视图设置的拖拽手柄 |
+| F    | `packages/rxdb-model/src/entity-table/editors/`                                                                                                             | 表格单元格编辑器       |
