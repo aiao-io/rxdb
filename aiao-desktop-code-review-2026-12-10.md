@@ -12,57 +12,56 @@
 
 ### 按类别分布
 
-| 类别 | 条数 |
-| --- | --- |
-| 规范违反 | 21 |
-| 正确性 | 17 |
-| 性能 | 14 |
-| 可靠性 | 14 |
-| 测试质量 | 6 |
-| 可维护性 | 2 |
-| 安全 | 1 |
+| 类别     | 条数 |
+| -------- | ---- |
+| 规范违反 | 21   |
+| 正确性   | 17   |
+| 性能     | 14   |
+| 可靠性   | 14   |
+| 测试质量 | 6    |
+| 可维护性 | 2    |
+| 安全     | 1    |
 
 ### 按严重度分布
 
 | 严重度 | 条数 |
-| --- | --- |
-| P1 | 12 |
-| P2 | 57 |
-| P3 | 6 |
+| ------ | ---- |
+| P1     | 12   |
+| P2     | 57   |
+| P3     | 6    |
 
 ### 按域分布
 
-| 域 | 条数 |
-| --- | --- |
-| web-components | 9 |
-| web-apps-media | 6 |
-| web-apps-d | 5 |
-| web-github-app | 5 |
-| web-apps-c | 4 |
-| web-apps-coding | 4 |
-| web-apps-comm | 4 |
-| web-apps-mid | 4 |
-| web-git-services | 4 |
-| web-disk-i18n | 4 |
-| gateway-host | 3 |
-| gateway-overlay | 3 |
-| web-data-vm | 3 |
-| e2e-infra | 3 |
-| scripts-build | 3 |
-| e2e-groups-2 | 2 |
-| gateway-coding | 2 |
-| tauri-rust | 2 |
-| web-shared-bootstrap | 2 |
-| e2e-groups-1 | 1 |
-| web-services-b | 1 |
-| web-services-c | 1 |
+| 域                   | 条数 |
+| -------------------- | ---- |
+| web-components       | 9    |
+| web-apps-media       | 6    |
+| web-apps-d           | 5    |
+| web-github-app       | 5    |
+| web-apps-c           | 4    |
+| web-apps-coding      | 4    |
+| web-apps-comm        | 4    |
+| web-apps-mid         | 4    |
+| web-git-services     | 4    |
+| web-disk-i18n        | 4    |
+| gateway-host         | 3    |
+| gateway-overlay      | 3    |
+| web-data-vm          | 3    |
+| e2e-infra            | 3    |
+| scripts-build        | 3    |
+| e2e-groups-2         | 2    |
+| gateway-coding       | 2    |
+| tauri-rust           | 2    |
+| web-shared-bootstrap | 2    |
+| e2e-groups-1         | 1    |
+| web-services-b       | 1    |
+| web-services-c       | 1    |
 
 ---
 
 ## 二、发现清单
 
 每条发现给出:位置(file:line 相对 aiao-desktop 根)、问题描述、代码证据、触发路径与后果、验证结论(check 为反驳核验裁决,grade 为定级复核依据)。
-
 
 ### P1 — 高危(12 条)
 
@@ -385,7 +384,6 @@ const tree = await this.readObject(context, treeOid);
 
 - **触发路径与后果**:用户在终端对仓库执行 git gc / git repack（workspace-git.ts 默认分支把未识别命令透传给 localCommand），对象被打包进 .git/objects/pack；此后任何展开提交树的调用（push 的 git.committed、pull 的 mergePull、历史页 commitChanges、restore、readDiff staged、unstage）读取树对象时 loose 直读失败，回退 cat-file 得到 kind='blob'，collectObjectTree 的 kind 校验抛「Object … is not a tree」——GitHub 同步与恢复功能整体不可用，用户无法自行修复（无 unpack 路径）。
 - **验证**:核验裁决 **CONFIRMED**。原发现的「终端 gc/repack」触发腿不成立（vendored wasm 无 gc/repack，localCommand 非零退出不落盘），但「打开/导入真实仓库」腿成立且是该产品一等公民流程：真实 git clone 的仓库必然带 pack，openDirectory→archiveOfDirectory→importArchive 原样保留 .git/objects/pack/*，导入后所有展开树对象的操作（push/pull/restore/commitChanges/unstage/readDiff staged）全部抛「Object … is not a tree」，且无 unpack-objects 恢复路径。对 git GUI 产品属于常见路径下的同步与恢复功能全面瘫痪，P1 恰当（对象数据未损坏，不到 P0）。
-
 
 ### P2 — 一般缺陷(57 条)
 
@@ -1736,7 +1734,6 @@ if (new URLSearchParams(location.search).get('boot') === '0' || /\bnoboot\b/.tes
 - **触发路径与后果**:后续实现 App Store 安装进度时，开发者按该注释在模板里渲染 <div class="store-progress"><div class="store-progress-fill"></div></div>：外层轨道的样式规则只匹配后代结构（.store-progress .store-progress），轨道没有高度与背景，进度条不可见，且这一缺陷只有到人工验收时才暴露。
 - **验证**:核验裁决 **CONFIRMED**。事实复核一致：块为无消费者死代码，但嵌套不带 & 必编译为后代选择器，注释又明示「app-store.html busy 时渲染」的接线场景，将来按注释实现必然得到不可见进度条——符合 P2「特定条件触发、影响有限」而非可忽略；修复成本极低（删除整块或改写为 & 前缀），值得报告。
 
-
 ### P3 — 轻微(6 条)
 
 #### 70. [P3] image-thumbnails.mjs 的 OPFS 缓存复用负向对照只拦截 createImageBitmap 一条解码路径，绕过该路径的缓存回归假绿
@@ -1907,24 +1904,24 @@ const key = JSON.stringify([id, origin, branch]);
 
 以下候选发现在反驳核验或定级复核阶段被否决(评审员误读、行号失实、问题不存在、或属于既有设计决策),列出以供复核。
 
-| 标题 | 位置 | 否决原因 |
-| --- | --- | --- |
-| push() 分支指针更新无 CAS：并发推送会静默孤立先到一方的提交 | `apps/web/src/app/services/github-repository.ts:522` | REFUTED |
-| waitForServiceWorkerControl 的 60s 超时不覆盖 sw.ready 的 await，ready 永不落定时会无限挂起 | `apps/web/src/app/services/ngsw-prefetch.ts:32` | PLAUSIBLE |
-| photo-encoder 的浏览器光栅化逻辑没有任何直接单测，全部消费者都以 mock 替代 | `apps/web/src/app/services/photo-encoder.ts:96` | REFUTED |
-| RemoteTargets.entries 对损坏/旧版存储数据抛错，模板绑定崩溃且无 UI 恢复路径 | `apps/web/src/app/services/remote-targets.ts:90` | PLAUSIBLE |
-| SystemSettingsStore 写失败后无任何 UI 反馈与重试入口，改动静默丢失且跨标签页采用被永久停用 | `apps/web/src/app/services/system-settings.ts:172` | REFUTED |
-| 生产 web 构建整页无任何 CSP，与 Tauri 构建的严格 CSP 完全不对称 | `apps/web/src/index.html:1` | REFUTED |
-| isTabbable 不检查祖先的 visibility:hidden，焦点陷阱可把焦点移到不可见元素上 | `apps/web/src/app/shared/focus-trap.ts:23` | REFUTED |
-| 批次日志复用 isRequiredDiskPath，卷根下的导入/复制/生成副本必然失败并报「中断记录」误导文案 | `apps/web/src/app/disk/disk-batch.ts:36` | REFUTED |
-| Messages 关窗恒放行：发送失败的未发消息随窗口销毁静默丢失 | `apps/web/src/app/apps/messages/messages.ts:478` | REFUTED |
-| 事件编辑器用全局 document.querySelector('.ce-name') 聚焦，双窗口时焦点落到另一个窗口的面板 | `apps/web/src/app/apps/calendar/calendar-event-editor.ts:205` | REFUTED |
-| remember 授权只绑定文件名不绑定内容，模型可在剩余会话内免确认写入任意载荷 | `gateway/workspace-grant.mjs:11` | REFUTED |
-| 宿主页握手不预验父页来源，且先摘监听器再校验 port，首条无 port 消息使该 iframe 实例永久失联 | `gateway/overlay-host-browser.mjs:76` | PLAUSIBLE |
-| 历史回放对工具结果零脱敏：非网关会话的原始 tool_result 内容原样进入历史消息流 | `gateway/history-worker.mjs:67` | REFUTED |
-| a11y 组用 aria-hidden 落定前的旧快照断言「后台窗口隐藏计数」，慢机下假失败 | `apps/e2e/src/groups/a11y.mjs:1040` | REFUTED |
-| a11y 组「Put Back」按 Enter 后不验证任何效果，恢复动作回归时静默通过 | `apps/e2e/src/groups/a11y.mjs:1765` | CONFIRMED |
-| applications-protection.mjs 的 reverted() 把「文件仍在目录里」等价为「删除被撤销」，删除命令从未生效时检查假绿 | `apps/e2e/src/groups/applications-protection.mjs:95` | PLAUSIBLE |
+| 标题                                                                                                           | 位置                                                          | 否决原因  |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------- |
+| push() 分支指针更新无 CAS：并发推送会静默孤立先到一方的提交                                                    | `apps/web/src/app/services/github-repository.ts:522`          | REFUTED   |
+| waitForServiceWorkerControl 的 60s 超时不覆盖 sw.ready 的 await，ready 永不落定时会无限挂起                    | `apps/web/src/app/services/ngsw-prefetch.ts:32`               | PLAUSIBLE |
+| photo-encoder 的浏览器光栅化逻辑没有任何直接单测，全部消费者都以 mock 替代                                     | `apps/web/src/app/services/photo-encoder.ts:96`               | REFUTED   |
+| RemoteTargets.entries 对损坏/旧版存储数据抛错，模板绑定崩溃且无 UI 恢复路径                                    | `apps/web/src/app/services/remote-targets.ts:90`              | PLAUSIBLE |
+| SystemSettingsStore 写失败后无任何 UI 反馈与重试入口，改动静默丢失且跨标签页采用被永久停用                     | `apps/web/src/app/services/system-settings.ts:172`            | REFUTED   |
+| 生产 web 构建整页无任何 CSP，与 Tauri 构建的严格 CSP 完全不对称                                                | `apps/web/src/index.html:1`                                   | REFUTED   |
+| isTabbable 不检查祖先的 visibility:hidden，焦点陷阱可把焦点移到不可见元素上                                    | `apps/web/src/app/shared/focus-trap.ts:23`                    | REFUTED   |
+| 批次日志复用 isRequiredDiskPath，卷根下的导入/复制/生成副本必然失败并报「中断记录」误导文案                    | `apps/web/src/app/disk/disk-batch.ts:36`                      | REFUTED   |
+| Messages 关窗恒放行：发送失败的未发消息随窗口销毁静默丢失                                                      | `apps/web/src/app/apps/messages/messages.ts:478`              | REFUTED   |
+| 事件编辑器用全局 document.querySelector('.ce-name') 聚焦，双窗口时焦点落到另一个窗口的面板                     | `apps/web/src/app/apps/calendar/calendar-event-editor.ts:205` | REFUTED   |
+| remember 授权只绑定文件名不绑定内容，模型可在剩余会话内免确认写入任意载荷                                      | `gateway/workspace-grant.mjs:11`                              | REFUTED   |
+| 宿主页握手不预验父页来源，且先摘监听器再校验 port，首条无 port 消息使该 iframe 实例永久失联                    | `gateway/overlay-host-browser.mjs:76`                         | PLAUSIBLE |
+| 历史回放对工具结果零脱敏：非网关会话的原始 tool_result 内容原样进入历史消息流                                  | `gateway/history-worker.mjs:67`                               | REFUTED   |
+| a11y 组用 aria-hidden 落定前的旧快照断言「后台窗口隐藏计数」，慢机下假失败                                     | `apps/e2e/src/groups/a11y.mjs:1040`                           | REFUTED   |
+| a11y 组「Put Back」按 Enter 后不验证任何效果，恢复动作回归时静默通过                                           | `apps/e2e/src/groups/a11y.mjs:1765`                           | CONFIRMED |
+| applications-protection.mjs 的 reverted() 把「文件仍在目录里」等价为「删除被撤销」，删除命令从未生效时检查假绿 | `apps/e2e/src/groups/applications-protection.mjs:95`          | PLAUSIBLE |
 
 ---
 
