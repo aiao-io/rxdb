@@ -67,7 +67,7 @@ tags: [domain, admin-framework, rxdb-model, ui-sdk, date-picker, tri-framework]
 | 阶段 | 交付内容                                                 | 独立验收价值                           | 前置 | 状态 |
 | ---- | -------------------------------------------------------- | -------------------------------------- | ---- | ---- |
 | A    | 升级 beta.25、Enter/Space 双触发排查、happy-dom 下 spike | 后续阶段在最新版本上开发，测试环境可用 | 无   | ✅   |
-| B    | 核心包日期值约定与显示格式化                             | 纯日期不再错一天，纯时间能存           | A    | ⬜   |
+| B    | 核心包日期值约定与显示格式化                             | 纯日期不再错一天，纯时间能存           | A    | ✅   |
 | C    | `EntityForm` 日期 / 时间 / 日期时间                      | 表单里用日历选日期、按段输入时间       | B    | ⬜   |
 | D    | `ValueInput` 日期、区间、数字、Select                    | 筛选条件用日历与区间日历               | A    | ⬜   |
 | E    | `EntityForm` 数字 / 颜色，剩余原生按钮                   | 数字步进与上下限、取色面板             | A    | ⬜   |
@@ -79,9 +79,9 @@ tags: [domain, admin-framework, rxdb-model, ui-sdk, date-picker, tri-framework]
 | #   | 前置条件                                                                               | 操作                                                                               | 预期结果                                                                                                                                   | 状态 |
 | --- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---- |
 | 1   | 五个包的 ui-sdk 锁定为 `0.1.0-beta.25`                                                 | 跑 rxdb-model、rxdb-model-{angular,react,vue}、rxdb-admin-react 的 lint/test/build | 全部通过；没有自行处理 Enter/Space 的非 button 按压部件                                                                                    | ✅   |
-| 2   | 时区 America/New_York 与 Asia/Shanghai 各一遍，显示方式 `date`                         | 写入日历日 2026-12-10，再读回并格式化                                              | 存为 `2026-12-10T00:00:00.000Z`；读回 2026-12-10，显示为 12 月 10 日；反复读写不漂移                                                       | ⬜   |
-| 3   | 存量值是本地零点时刻（旧表格编辑器在 Asia/Shanghai 写入的 `2026-12-09T16:00:00.000Z`） | 在 Asia/Shanghai 读回                                                              | 读回 2026-12-10                                                                                                                            | ⬜   |
-| 4   | 显示方式 `time`，原值为空与原值 `2026-01-02T03:04:00.000Z` 各一遍                      | 写入 09:30                                                                         | 解析成功；原值为空时落在 1970-01-01 本地 09:30，有原值时保留原值的本地日期；读回 09:30                                                     | ⬜   |
+| 2   | 时区 America/New_York 与 Asia/Shanghai 各一遍，显示方式 `date`                         | 写入日历日 2026-12-10，再读回并格式化                                              | 存为 `2026-12-10T00:00:00.000Z`；读回 2026-12-10，显示为 12 月 10 日；反复读写不漂移                                                       | ✅   |
+| 3   | 存量值是本地零点时刻（旧表格编辑器在 Asia/Shanghai 写入的 `2026-12-09T16:00:00.000Z`） | 在 Asia/Shanghai 读回                                                              | 读回 2026-12-10                                                                                                                            | ✅   |
+| 4   | 显示方式 `time`，原值为空与原值 `2026-01-02T03:04:00.000Z` 各一遍                      | 写入 09:30                                                                         | 解析成功；原值为空时落在 1970-01-01 本地 09:30，有原值时保留原值的本地日期；读回 09:30                                                     | ✅   |
 | 5   | 三端 `EntityForm` 编辑模式，显示方式分别为 date / time / datetime                      | 渲染                                                                               | date 渲染 DatePicker（输入框加日历按钮）；time 渲染 TimeInput；datetime 两者并排；不再出现 `type=date`、`type=time`、`type=datetime-local` | ⬜   |
 | 6   | 接 AC#5                                                                                | 打开日历选一天；直接输入本地格式的日期按 Enter；按段输入时间；清空                 | fieldChanged 的值符合日期值约定；清空得到 null；中文界面日期按 `2026/12/10` 显示，时间为 24 小时制                                         | ⬜   |
 | 7   | 三端 `ValueInput`，日期字段，运算符「等于」与 between 各一遍                           | 选日期；选区间                                                                     | 等于输出 `YYYY-MM-DD`；between 用一个区间日历输出 `[start, end]`，与原先两个日期框的输出相同                                               | ⬜   |
@@ -98,6 +98,8 @@ tags: [domain, admin-framework, rxdb-model, ui-sdk, date-picker, tri-framework]
 验收证据：
 
 - AC#1：`pnpm nx run-many -t lint test build --projects=rxdb-model,rxdb-model-angular,rxdb-model-react,rxdb-model-vue,rxdb-admin-react`。Enter/Space 排查：三端按压部件（Popover / Dialog / Menu 等的 trigger）都挂在原生 `button` 上；仓库里三处 `role="button"`（`rxdb-admin-{angular,react,vue}` 顶栏分组）是 daisyUI 下拉，不是 ui-sdk 部件。
+
+- AC#2～AC#4：[`entity-date.utils.spec.ts`](../../../packages/rxdb-model/src/__tests__/entity-date.utils.spec.ts)，每条断言在 America/New_York 与 Asia/Shanghai 各跑一遍（用例内切 `TZ` 并先断言偏移生效）。复验：`pnpm nx test rxdb-model`。
 
 ## 技术笔记
 

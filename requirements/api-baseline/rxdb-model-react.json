@@ -86,6 +86,10 @@
         "kind": "value"
       },
       {
+        "name": "calendarDateOf",
+        "kind": "value"
+      },
+      {
         "name": "canReorderEntityList",
         "kind": "value"
       },
@@ -260,6 +264,18 @@
       {
         "name": "DateEditor",
         "kind": "both"
+      },
+      {
+        "name": "dateFieldDisplay",
+        "kind": "value"
+      },
+      {
+        "name": "DateFieldDisplay",
+        "kind": "type"
+      },
+      {
+        "name": "DateFieldParts",
+        "kind": "type"
       },
       {
         "name": "DEFAULT_COLUMN_SIZES",
@@ -1174,6 +1190,10 @@
         "kind": "type"
       },
       {
+        "name": "readDateFieldParts",
+        "kind": "value"
+      },
+      {
         "name": "readRowMove",
         "kind": "value"
       },
@@ -1496,6 +1516,10 @@
       {
         "name": "ValueInputProps",
         "kind": "type"
+      },
+      {
+        "name": "writeDateFieldParts",
+        "kind": "value"
       }
     ],
     "./headless": [

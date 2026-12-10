@@ -82,6 +82,10 @@
         "kind": "value"
       },
       {
+        "name": "calendarDateOf",
+        "kind": "value"
+      },
+      {
         "name": "canReorderEntityList",
         "kind": "value"
       },
@@ -256,6 +260,18 @@
       {
         "name": "DateEditor",
         "kind": "both"
+      },
+      {
+        "name": "dateFieldDisplay",
+        "kind": "value"
+      },
+      {
+        "name": "DateFieldDisplay",
+        "kind": "type"
+      },
+      {
+        "name": "DateFieldParts",
+        "kind": "type"
       },
       {
         "name": "DEFAULT_COLUMN_SIZES",
@@ -1018,6 +1034,10 @@
         "kind": "type"
       },
       {
+        "name": "readDateFieldParts",
+        "kind": "value"
+      },
+      {
         "name": "readRowMove",
         "kind": "value"
       },
@@ -1228,11 +1248,19 @@
       {
         "name": "ValidationServiceOptions",
         "kind": "type"
+      },
+      {
+        "name": "writeDateFieldParts",
+        "kind": "value"
       }
     ],
     "./headless": [
       {
         "name": "buildFormFields",
+        "kind": "value"
+      },
+      {
+        "name": "calendarDateOf",
         "kind": "value"
       },
       {
@@ -1306,6 +1334,18 @@
       {
         "name": "createSchemaFromEntity",
         "kind": "value"
+      },
+      {
+        "name": "dateFieldDisplay",
+        "kind": "value"
+      },
+      {
+        "name": "DateFieldDisplay",
+        "kind": "type"
+      },
+      {
+        "name": "DateFieldParts",
+        "kind": "type"
       },
       {
         "name": "deriveCreateCapability",
@@ -1592,6 +1632,10 @@
         "kind": "type"
       },
       {
+        "name": "readDateFieldParts",
+        "kind": "value"
+      },
+      {
         "name": "refreshFormValidationResult",
         "kind": "value"
       },
@@ -1649,6 +1693,10 @@
       },
       {
         "name": "validateForm",
+        "kind": "value"
+      },
+      {
+        "name": "writeDateFieldParts",
         "kind": "value"
       }
     ]
