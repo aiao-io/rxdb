@@ -47,7 +47,14 @@ function setup(direction: 'ltr' | 'rtl' = 'ltr') {
 
 describe('bindTabbarDrag', () => {
   it('占位贴齐目标边缘，且不能越过固定分组', () => {
-    const { shell, items: [a, , , d], dispatch, dataTransfer, keys, offsets } = setup();
+    const {
+      shell,
+      items: [a, , , d],
+      dispatch,
+      dataTransfer,
+      keys,
+      offsets
+    } = setup();
     shell.tabs.togglePin('/a');
     dispatch(d, 'dragstart', 350);
     expect(dataTransfer.effectAllowed).toBe('move');
@@ -63,7 +70,13 @@ describe('bindTabbarDrag', () => {
   });
 
   it('RTL 横向滚动后按当前坐标预览，松手时从落点重新计算', () => {
-    const { list, items: [, b, c, d], dispatch, keys, offsets } = setup('rtl');
+    const {
+      list,
+      items: [, b, c, d],
+      dispatch,
+      keys,
+      offsets
+    } = setup('rtl');
     list.scrollLeft = -10;
     dispatch(b, 'dragstart', 280);
     list.scrollLeft = -50;
@@ -80,7 +93,13 @@ describe('bindTabbarDrag', () => {
     ['解绑列表', ({ dispose }: ReturnType<typeof setup>) => dispose()]
   ])('%s时撤销预览并忽略后续放下', (_label, interrupt) => {
     const view = setup();
-    const { items: [a, , , d], list, dispatch, keys, offsets } = view;
+    const {
+      items: [a, , , d],
+      list,
+      dispatch,
+      keys,
+      offsets
+    } = view;
     dispatch(d, 'dragstart', 350);
     dispatch(a, 'dragover', 55);
     expect(d.hasAttribute(PLACEHOLDER)).toBe(true);
@@ -93,7 +112,14 @@ describe('bindTabbarDrag', () => {
   });
 
   it('没有有效的本栏拖拽时保留浏览器默认行为', () => {
-    const { shell, list, items: [a, b], dispatch, dataTransfer, keys } = setup();
+    const {
+      shell,
+      list,
+      items: [a, b],
+      dispatch,
+      dataTransfer,
+      keys
+    } = setup();
     dispatch(list, 'dragstart', 50);
     dispatch(a, 'dragstart', 65, null);
     shell.preferences.setPath('tabbar.draggable', false);

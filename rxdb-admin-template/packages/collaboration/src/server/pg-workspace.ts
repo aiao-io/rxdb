@@ -390,9 +390,9 @@ export class PgWorkspaceLoader extends PgWorkspaceRows implements WorkspaceLoade
        WHERE team_id = $1 AND app_id = $2 AND pr_id = $3 AND id = ANY($4::text[])`,
       [prId, [...ids]]
     );
-    this.state.approvalBases = Object.fromEntries(found.rows.map(row =>
-      [row.id, row.approval_base_id ? { approvalBaseId: row.approval_base_id } : {}]
-    ));
+    this.state.approvalBases = Object.fromEntries(
+      found.rows.map(row => [row.id, row.approval_base_id ? { approvalBaseId: row.approval_base_id } : {}])
+    );
   }
   async prReviews(prId: string): Promise<void> {
     const found = await this.query<ReviewRow>(

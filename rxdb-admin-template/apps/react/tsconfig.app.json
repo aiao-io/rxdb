@@ -29,7 +29,14 @@
     "vitest.config.mts"
   ],
   "extends": "../../../tsconfig.base.json",
-  "include": ["app.config.json", "src/e2e-fixture/space-access.json", "src/**/*.js", "src/**/*.jsx", "src/**/*.ts", "src/**/*.tsx"],
+  "include": [
+    "app.config.json",
+    "src/e2e-fixture/space-access.json",
+    "src/**/*.js",
+    "src/**/*.jsx",
+    "src/**/*.ts",
+    "src/**/*.tsx"
+  ],
   "references": [
     {
       "path": "../../packages/collaboration/tsconfig.lib.json"

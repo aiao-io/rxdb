@@ -1063,7 +1063,8 @@ export function versionBranchSuite(factory: AdapterFactory) {
     // ================================================================
     describe('切走之后，分支上插入又改过的行不再留在活查询里', () => {
       afterEach(async () => {
-        if ((await rxdb.versionManager.getCurrentBranch())?.id !== 'main') await rxdb.versionManager.switchBranch('main');
+        if ((await rxdb.versionManager.getCurrentBranch())?.id !== 'main')
+          await rxdb.versionManager.switchBranch('main');
         await cleanup_db(adapter);
       });
 

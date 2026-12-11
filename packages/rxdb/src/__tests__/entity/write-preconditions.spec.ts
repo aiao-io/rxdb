@@ -15,8 +15,8 @@ import type { WorkingTreeCaptureHook } from '../../capture/capture-interceptor.j
 import type { WorkingTreeWritePreconditionCheck } from '../../capture/write-preconditions.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
-import { getEntityMutations } from '../../entity/entity.utils.js';
 import { ENTITY_STATIC_TYPES, type EntityType, type UUID } from '../../entity/entity.interface.js';
+import { getEntityMutations } from '../../entity/entity.utils.js';
 import { PropertyType } from '../../entity/metadata-options.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
 import { uuid } from '../../rxdb-utils.js';
@@ -153,9 +153,12 @@ describe('写入前置条件：核心写入口（US-333）', () => {
       installHook(hook);
       const write =
         operation === 'create' ?
-          ctx.rxdb.entityManager.save(ctx.rxdb.entityManager.instantiate(PreconditionNote, { title: 'n', body: null }), {
-            expectedBranch: EXPECTED
-          })
+          ctx.rxdb.entityManager.save(
+            ctx.rxdb.entityManager.instantiate(PreconditionNote, { title: 'n', body: null }),
+            {
+              expectedBranch: EXPECTED
+            }
+          )
         : ctx.rxdb.entityManager.remove(stored(ctx), { expectedBranch: EXPECTED });
 
       expect(await rejectionOf(write)).toBe(rejection);

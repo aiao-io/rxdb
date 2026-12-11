@@ -174,7 +174,10 @@ test(
     await expect(async () => {
       const details = offline.getByRole('tab', { name: t('基本信息'), exact: true });
       if (await details.count()) {
-        await offline.getByRole('dialog').getByRole('button', { name: t('关闭'), exact: true }).click();
+        await offline
+          .getByRole('dialog')
+          .getByRole('button', { name: t('关闭'), exact: true })
+          .click();
         await expect(details).toHaveCount(0);
       }
       const view = await actionIcon(offline, 'view-action', await rowOf(offline, '资产分类', 'name', '办公'));

@@ -1,5 +1,9 @@
 import { nextMicroTask } from '@aiao/utils';
 import { firstValueFrom, Observable } from 'rxjs';
+import type {
+  WorkingTreeWritePreconditionCheck,
+  WorkingTreeWritePreconditions
+} from '../capture/write-preconditions.js';
 import { Repository } from '../repository/Repository.js';
 import { RepositoryBase } from '../repository/RepositoryBase.js';
 import { IRxDBAdapter, RxDBMutationsMap } from '../rxdb-adapter.js';
@@ -40,14 +44,13 @@ import { formatMetadataViolations, validateEntityMetadataSet } from './metadata-
 import { assertMutationRules, hasRuleWrites } from './permission-rules.js';
 import { collectMutationEntityTypes, isQueryCacheBatch, resolveBatchPrimaryAdapter } from './primary-adapter.js';
 import { createEntityProxy } from './proxy.js';
+import entity_relation_helper from './relation-helper.js';
+import { assertMutationsTableSet } from './worktree-table-set-guard.js';
 import {
   assertWritePreconditionsIn,
   planWritePreconditions,
   preconditionedWritesOfMutations
 } from './write-preconditions-guard.js';
-import type { WorkingTreeWritePreconditionCheck, WorkingTreeWritePreconditions } from '../capture/write-preconditions.js';
-import entity_relation_helper from './relation-helper.js';
-import { assertMutationsTableSet } from './worktree-table-set-guard.js';
 
 /**
  * @fileoverview 实体管理器

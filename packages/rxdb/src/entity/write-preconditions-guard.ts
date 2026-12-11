@@ -28,7 +28,8 @@ import type { EntityType } from './entity.interface.js';
 export const hasWritePreconditions = (
   preconditions: WorkingTreeWritePreconditions | undefined
 ): preconditions is WorkingTreeWritePreconditions =>
-  preconditions !== undefined && (preconditions.expectedBranch !== undefined || (preconditions.baselines?.size ?? 0) > 0);
+  preconditions !== undefined &&
+  (preconditions.expectedBranch !== undefined || (preconditions.baselines?.size ?? 0) > 0);
 
 /**
  * 一条写 → 交给插件核对的形状

@@ -181,7 +181,8 @@ async function candidate(
   if (!pr) return;
   await loader.sharedRef('share');
   await loader.task(pr.taskId, 'none');
-  const refresh = (!mayManagePr(loader.state, user, pr) || loader.state.policy.keepApprovals === true) && pr.candidateId !== null;
+  const refresh =
+    (!mayManagePr(loader.state, user, pr) || loader.state.policy.keepApprovals === true) && pr.candidateId !== null;
   await discussion(loader, pr.id, refresh ? [pr.candidateId!] : []);
 }
 /**
@@ -230,9 +231,13 @@ async function reviewedBases(loader: WorkspaceLoader, prId: string): Promise<voi
   const latest = new Map<string, (typeof loader.state.reviews)[number]>();
   for (const review of loader.state.reviews)
     if (review.prId === prId && review.decision !== 'dismiss') latest.set(review.reviewerId, review);
-  const ids = [...new Set([...latest.values()].flatMap(review =>
-    review.decision === 'approve' && review.candidateId ? [review.candidateId] : []
-  ))];
+  const ids = [
+    ...new Set(
+      [...latest.values()].flatMap(review =>
+        review.decision === 'approve' && review.candidateId ? [review.candidateId] : []
+      )
+    )
+  ];
   if (ids.length) await loader.approvalBases(prId, ids);
 }
 

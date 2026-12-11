@@ -11,7 +11,12 @@
 import { useAdminStore } from '@aiao/rxdb-admin-vue';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { CloudDownload, CloudUpload, RefreshCw, X } from '@lucide/vue';
-import { showsSyncRoundResult, syncActionReason, type SyncAction, type SyncDisabledReason } from '@rxdb-admin-template/collaboration';
+import {
+  showsSyncRoundResult,
+  syncActionReason,
+  type SyncAction,
+  type SyncDisabledReason
+} from '@rxdb-admin-template/collaboration';
 import { computed, ref, useId } from 'vue';
 import { useSyncWorkbench } from '../sync-workbench';
 import { workbenchShell } from '../workbench-shell';
@@ -65,7 +70,9 @@ const name = computed(() => {
 /** 本轮的结果提示：保留到下一轮开始或被关闭。 */
 const result = computed(() => {
   const current = lastResult.value;
-  return current && !running.value && current.round > dismissedRound.value && showsSyncRoundResult(current) ? current : null;
+  return current && !running.value && current.round > dismissedRound.value && showsSyncRoundResult(current) ?
+      current
+    : null;
 });
 
 /** 点击时再按停用原因判一次：被拦下不调用命令。 */

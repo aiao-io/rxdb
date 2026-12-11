@@ -136,7 +136,11 @@ export function presenceMenu(
   panel.append(element('p', '在线成员', 'px-1 text-xs font-semibold text-base-content/70'));
   if (!controller.online || !controller.feedLive) {
     details.dataset['state'] = 'offline';
-    const unavailable = element('span', '离线时无法显示在线成员', 'text-base-content/70 max-sm:max-w-32 max-sm:truncate');
+    const unavailable = element(
+      'span',
+      '离线时无法显示在线成员',
+      'text-base-content/70 max-sm:max-w-32 max-sm:truncate'
+    );
     unavailable.title = unavailable.textContent ?? '';
     summary.append(unavailable);
     panel.append(element('p', '离线时无法显示在线成员', 'px-1 text-sm text-base-content/70'));

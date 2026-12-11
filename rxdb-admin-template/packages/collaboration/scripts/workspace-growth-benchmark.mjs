@@ -33,12 +33,12 @@ import pg from 'pg';
 import { diffRecords } from '../dist/server/changes.js';
 import { uuidv7, withFingerprint } from '../dist/server/commit.js';
 import { CollaborationReader } from '../dist/server/reader.js';
+import { rolePresets } from '../dist/server/roles.js';
 import { namespaceOf, parseSchemaManifest } from '../dist/server/schema.js';
 import { applyMigrations } from '../dist/server/server/migrate.js';
 import { pgReadSource } from '../dist/server/server/pg-read.js';
 import { installRealtime } from '../dist/server/server/realtime-fixture.js';
 import { CollaborationRepository } from '../dist/server/server/repository.js';
-import { rolePresets } from '../dist/server/roles.js';
 
 const run = promisify(execFile);
 const image = 'supabase/postgres:17.6.1.136';

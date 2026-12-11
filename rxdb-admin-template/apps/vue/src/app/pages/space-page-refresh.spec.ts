@@ -120,7 +120,11 @@ describe('外壳「刷新」重挂当前页（页签右键刷新，ADMIN-US-236�
       // 与生产 AdminLayout 同构：键控 div 是 main 的子元素（带 v-if 的兄弟），不是根——键的替换走数组对账
       setup: () => () =>
         h('main', null, [
-          h('div', { key: refreshKey.value, 'data-testid': 'admin-page' }, h(Suspense, null, { default: () => h(RouterView) }))
+          h(
+            'div',
+            { key: refreshKey.value, 'data-testid': 'admin-page' },
+            h(Suspense, null, { default: () => h(RouterView) })
+          )
         ])
     });
     app.use(router);

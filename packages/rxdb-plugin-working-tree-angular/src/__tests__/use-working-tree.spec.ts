@@ -126,7 +126,16 @@ describe('useWorkingTree：loading 可观测（§4）', () => {
 
   it('按上限拆分提交（US-324）：commit 原样带上 limit，结果里的 batches 原样交回', async () => {
     const { workingTree, tree } = createFixture();
-    const batches: CommitResult = { ok: true, commitId: 'commit-2', changeSetCount: 5, headRevision: 4, batches: [{ commitId: 'commit-1', changeSetCount: 3 }, { commitId: 'commit-2', changeSetCount: 2 }] };
+    const batches: CommitResult = {
+      ok: true,
+      commitId: 'commit-2',
+      changeSetCount: 5,
+      headRevision: 4,
+      batches: [
+        { commitId: 'commit-1', changeSetCount: 3 },
+        { commitId: 'commit-2', changeSetCount: 2 }
+      ]
+    };
     workingTree.commit.mockResolvedValue(batches);
     const options = { ...CREDENTIALS, authorId: 'alice', operationId: 'op-batches', limit: { maxEntries: 3 } };
 

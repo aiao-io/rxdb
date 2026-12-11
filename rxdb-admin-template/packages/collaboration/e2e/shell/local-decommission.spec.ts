@@ -236,13 +236,16 @@ test('AC#8：备份旧地址转到概览，清理已保存的备份页签', bili
   const fixture = await roleFixture(page.request, 0, 'none');
   await login(page, fixture.accounts.editor);
   await expect(page.getByTestId('dashboard-page')).toBeVisible();
-  await page.evaluate(key => {
-    const tabs = [
-      { key: '/backup', url: '/backup', title: '备份', pinned: true },
-      { key: '/search', url: '/search', title: '搜索', pinned: false }
-    ];
-    sessionStorage.setItem(key, JSON.stringify({ version: 1, tabs, activeKey: '/backup' }));
-  }, preferencesKey().replace(/\.preferences$/, '.tabs'));
+  await page.evaluate(
+    key => {
+      const tabs = [
+        { key: '/backup', url: '/backup', title: '备份', pinned: true },
+        { key: '/search', url: '/search', title: '搜索', pinned: false }
+      ];
+      sessionStorage.setItem(key, JSON.stringify({ version: 1, tabs, activeKey: '/backup' }));
+    },
+    preferencesKey().replace(/\.preferences$/, '.tabs')
+  );
 
   for (const address of ['/backup', '/local/backup', '/s/old/backup']) {
     await page.goto(address);

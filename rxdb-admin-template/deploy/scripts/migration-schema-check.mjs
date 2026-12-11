@@ -4,7 +4,8 @@ import path from 'node:path';
 import { migrationManifest } from './lib/stack.mjs';
 
 const policyBoundary = '\n-- realtime.messages 上的策略\n';
-const dumpHeader = /^--\n-- PostgreSQL database dump\n--\n\n\\restrict ([a-zA-Z0-9]+)\n\n-- Dumped from database version [^\n]+\n-- Dumped by pg_dump version [^\n]+\n/;
+const dumpHeader =
+  /^--\n-- PostgreSQL database dump\n--\n\n\\restrict ([a-zA-Z0-9]+)\n\n-- Dumped from database version [^\n]+\n-- Dumped by pg_dump version [^\n]+\n/;
 
 /** 将产品的 schema 和 Realtime 策略合成 migration-check 的结构导出。 */
 export function productSchemaFromDumps(schemas, messages) {
@@ -38,7 +39,9 @@ export function checkMigrationSchemas({ baseline, receipt, migrations, first, se
   if (
     !Array.isArray(receipt.migrations) ||
     receipt.migrations.length !== migrations.length ||
-    migrations.some(({ name, sha256 }, i) => receipt.migrations[i]?.name !== name || receipt.migrations[i]?.sha256 !== sha256)
+    migrations.some(
+      ({ name, sha256 }, i) => receipt.migrations[i]?.name !== name || receipt.migrations[i]?.sha256 !== sha256
+    )
   )
     throw new Error('结构基线与当前迁移清单不一致');
   const digest = createHash('sha256').update(baseline, 'utf8').digest('hex');

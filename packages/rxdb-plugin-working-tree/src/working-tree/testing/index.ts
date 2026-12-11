@@ -11,7 +11,6 @@ export {
 } from './conformance-entities.js';
 export type { WorkingTreeConformanceSuiteContext, WorktreeConformanceSuiteContext } from './suite-context.js';
 export { workingTreeSwitchWindowConformanceSuite } from './switch-window.suite.js';
-export { workingTreeWritePreconditionsConformanceSuite } from './write-preconditions.suite.js';
 export {
   CREDENTIALS,
   IMPORT_OK,
@@ -44,3 +43,4 @@ export {
   WorktreeConformanceTask
 } from './worktree-conformance-entities.js';
 export { worktreeConformanceSuite } from './worktree.suite.js';
+export { workingTreeWritePreconditionsConformanceSuite } from './write-preconditions.suite.js';

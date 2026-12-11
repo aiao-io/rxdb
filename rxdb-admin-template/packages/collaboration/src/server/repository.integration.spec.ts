@@ -2739,7 +2739,12 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       const store = new PgCommitStore(recording, seed.teamId, seed.appId);
       const all = await store.changes(ids);
       expect(all.size).toBe(100);
-      expect(all.get('skew-7')?.map(unit => unit.unitId).slice(0, 3)).toEqual(['skew-7-0', 'skew-7-1', 'skew-7-2']);
+      expect(
+        all
+          .get('skew-7')
+          ?.map(unit => unit.unitId)
+          .slice(0, 3)
+      ).toEqual(['skew-7-0', 'skew-7-1', 'skew-7-2']);
       const some = await store.changes(['skew-3', 'skew-3', 'missing'], ['record-5', 'record-9']);
       expect([...some.keys()]).toEqual(['skew-3']);
       expect(some.get('skew-3')?.map(unit => unit.unitId)).toEqual(['skew-3-5', 'skew-3-9']);

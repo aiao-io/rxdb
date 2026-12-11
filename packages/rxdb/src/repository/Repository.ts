@@ -1,4 +1,8 @@
 import { combineLatest, firstValueFrom, map, Observable, shareReplay, switchMap, tap } from 'rxjs';
+import type {
+  WorkingTreeWritePreconditionCheck,
+  WorkingTreeWritePreconditions
+} from '../capture/write-preconditions.js';
 import { assertEntityOperationAllowed } from '../entity/entity-permissions.js';
 import { EntityStaticType, EntityType } from '../entity/entity.interface.js';
 import { SyncOptions, SyncType } from '../entity/metadata-options.interface.js';
@@ -16,7 +20,6 @@ import {
   planWritePreconditions,
   preconditionedWriteOf
 } from '../entity/write-preconditions-guard.js';
-import type { WorkingTreeWritePreconditionCheck, WorkingTreeWritePreconditions } from '../capture/write-preconditions.js';
 import type { RawQueryResult } from '../rxdb-adapter.js';
 import { REMOTE_ENTITY_INVALIDATED_EVENT, RemoteEntityInvalidatedEvent } from '../rxdb-events.js';
 import { getEntityMetadata, getEntityStatus, tryGetEntityStatus } from '../rxdb-utils.js';

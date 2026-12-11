@@ -21,7 +21,8 @@ import { tx, useTranslation, type Translate } from './translate.js';
 /** 挂载同步状态的选项。 */
 export interface SyncStatusOptions {
   /** 内核；槽位传 `defaultSyncWorkbench()` */
-  readonly workbench: Pick<SyncWorkbench, 'state' | 'subscribe' | 'relogin'> & Partial<Pick<SyncWorkbench, 'stale' | 'activity'>>;
+  readonly workbench: Pick<SyncWorkbench, 'state' | 'subscribe' | 'relogin'> &
+    Partial<Pick<SyncWorkbench, 'stale' | 'activity'>>;
   /** 应用的翻译函数 */
   readonly translate?: Translate;
   /** 订阅应用的语言切换 */

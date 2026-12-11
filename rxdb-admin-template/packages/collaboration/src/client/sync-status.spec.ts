@@ -1,7 +1,7 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mountSyncStatus, syncStatusFacts, syncStatusText } from './sync-status.js';
 import type { SyncActivity } from './activity-log.js';
+import { mountSyncStatus, syncStatusFacts, syncStatusText } from './sync-status.js';
 import type { SyncWorkbenchState } from './sync-workbench.js';
 
 let window: Window;
@@ -150,7 +150,14 @@ describe('底部状态栏的同步状态（ADMIN-US-227；ADMIN-US-249 AC#26）'
         branch: '调整报价',
         message: '推送没有完成：服务暂时不可用'
       },
-      { at: Date.UTC(2026, 11, 2, 9, 0), command: 'pull', kind: 'success', count: 2, branch: '', message: '已拉取 2 个主干版本' }
+      {
+        at: Date.UTC(2026, 11, 2, 9, 0),
+        command: 'pull',
+        kind: 'success',
+        count: 2,
+        branch: '',
+        message: '已拉取 2 个主干版本'
+      }
     ];
 
     it('状态栏有「推拉记录」按钮，点开是只读对话框：按最新在前列出每一轮，失败写明原因；关闭后对话框移除', () => {

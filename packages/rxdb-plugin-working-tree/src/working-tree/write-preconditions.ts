@@ -232,12 +232,19 @@ const conflictOf = (
 ): WorkingTreeRecordConflict | undefined => {
   const baseline = write.baseline as WorkingTreeRecordBaseline;
   const metadata = getEntityMetadata(write.EntityType);
-  const identity = { namespace: metadata.namespace, entity: metadata.name, entityId: write.id, operation: write.operation };
+  const identity = {
+    namespace: metadata.namespace,
+    entity: metadata.name,
+    entityId: write.id,
+    operation: write.operation
+  };
   if (!current) return { ...identity, reason: 'missing', fields: [], current: null };
   const fields = comparedFieldsOf(write, baseline)
     .filter(field => isFieldConflict(write, field, baseline, current))
     .map(field => ({ field, baseline: baseline[field], current: current[field], mine: write.values[field] }));
-  return fields.length > 0 ? { ...identity, reason: 'changed', fields, current: structuredClone({ ...current }) } : undefined;
+  return fields.length > 0 ?
+      { ...identity, reason: 'changed', fields, current: structuredClone({ ...current }) }
+    : undefined;
 };
 
 /**
@@ -263,7 +270,9 @@ export const assertWorkingTreeWritePreconditions = async (
   const writes = baselineWritesOf(check.writes);
   if (writes.length === 0) return token;
   const records = await readCurrentRecords(executor, writes);
-  const conflicts = writes.flatMap(write => conflictOf(write, records.get(recordKeyOf(write.EntityType, write.id))) ?? []);
+  const conflicts = writes.flatMap(
+    write => conflictOf(write, records.get(recordKeyOf(write.EntityType, write.id))) ?? []
+  );
   if (conflicts.length > 0) throw new WorkingTreeRecordBaselineChangedError(conflicts);
   return token;
 };

@@ -214,10 +214,13 @@ function policy(state: Workspace, user: Identity, command: Extract<Command, { ty
     stages: structuredClone(command.stages),
     ...(keepApprovals && { keepApprovals })
   };
-  const changedKeep = command.keepApprovals === undefined && !previous.keepApprovals ? {} : {
-    previousKeepApprovals: previous.keepApprovals === true,
-    keepApprovals
-  };
+  const changedKeep =
+    command.keepApprovals === undefined && !previous.keepApprovals ?
+      {}
+    : {
+        previousKeepApprovals: previous.keepApprovals === true,
+        keepApprovals
+      };
   const details = {
     actorId: user.id,
     from: protectionOf(previous.stages),

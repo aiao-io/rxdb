@@ -9,7 +9,12 @@
  */
 import { useAdminStore } from '@aiao/rxdb-admin-react';
 import { useI18n } from '@aiao/rxdb-i18n-react';
-import { showsSyncRoundResult, syncActionReason, type SyncAction, type SyncDisabledReason } from '@rxdb-admin-template/collaboration';
+import {
+  showsSyncRoundResult,
+  syncActionReason,
+  type SyncAction,
+  type SyncDisabledReason
+} from '@rxdb-admin-template/collaboration';
 import { CloudDownload, CloudUpload, RefreshCw, X } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useSyncWorkbench } from '../sync-workbench';
@@ -49,7 +54,8 @@ export function SyncGroupExample() {
     if (!reason) void sync[sync.action]();
   };
   const current = sync.lastResult;
-  const result = current && !sync.running && current.round > dismissedRound && showsSyncRoundResult(current) ? current : null;
+  const result =
+    current && !sync.running && current.round > dismissedRound && showsSyncRoundResult(current) ? current : null;
   const reasonId = `${id}-reason`;
 
   return (

@@ -383,10 +383,12 @@ class MemoryLoader implements WorkspaceLoader {
     return Promise.resolve();
   }
   approvalBases(prId: string, ids: readonly string[]): Promise<void> {
-    this.state.approvalBases = Object.fromEntries(ids.flatMap(id => {
-      const candidate = this.full.candidates[id];
-      return candidate?.prId === prId ? [[id, { approvalBaseId: candidate.approvalBaseId }]] : [];
-    }));
+    this.state.approvalBases = Object.fromEntries(
+      ids.flatMap(id => {
+        const candidate = this.full.candidates[id];
+        return candidate?.prId === prId ? [[id, { approvalBaseId: candidate.approvalBaseId }]] : [];
+      })
+    );
     return Promise.resolve();
   }
   invitation(id: string): Promise<void> {

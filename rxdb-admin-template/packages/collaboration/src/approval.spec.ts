@@ -98,7 +98,9 @@ describe('沿用批准仍受当前资格约束（ADMIN-US-264）', () => {
     const refreshed = { id: 'next', approvalBaseId: 'initial' };
     const bases = { initial: {} };
     const count = (reviews: Review[], candidate: Pick<CandidateSummary, 'id' | 'approvalBaseId'>) =>
-      stageAssignment(configured, members, reviews, pr, candidate, () => null, bases).stages.map(stage => stage.approved);
+      stageAssignment(configured, members, reviews, pr, candidate, () => null, bases).stages.map(
+        stage => stage.approved
+      );
     expect(count([first], refreshed)).toEqual([1, 0]);
     const second = review('geng', 'approve', 1, { candidateId: 'next' });
     expect(count([first, second], refreshed)).toEqual([1, 1]);

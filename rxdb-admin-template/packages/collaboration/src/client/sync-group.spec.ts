@@ -129,7 +129,15 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(group.getAttribute('aria-label')).toBe('推送与拉取');
     const order = [...group.querySelectorAll<HTMLElement>('[data-testid]')].map(node => node.dataset['testid']);
     expect(order).toEqual(['sync-action', 'sync-pushable-count']);
-    for (const retired of ['sync-pull', 'sync-push', 'sync-center-toggle', 'sync-collapsed', 'sync-status', 'sync-action-menu', 'sync-check'])
+    for (const retired of [
+      'sync-pull',
+      'sync-push',
+      'sync-center-toggle',
+      'sync-collapsed',
+      'sync-status',
+      'sync-action-menu',
+      'sync-check'
+    ])
       expect(q(retired)).toBeNull();
     expect(group.hasAttribute('data-collapse')).toBe(false);
   });
@@ -222,23 +230,29 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
 
   it('推送成功只更新同步状态，首次推送也不弹提示；推送失败仍给出原因', () => {
     const { q, workbench } = mount();
-    workbench.fake.set({}, {
-      round: 1,
-      lastResult: {
+    workbench.fake.set(
+      {},
+      {
         round: 1,
-        command: 'push',
-        kind: 'success',
-        message: '已推送 1 项',
-        branchHead: 'pushed-head',
-        hint: { id: 'first-push', message: '已推送到云端' }
+        lastResult: {
+          round: 1,
+          command: 'push',
+          kind: 'success',
+          message: '已推送 1 项',
+          branchHead: 'pushed-head',
+          hint: { id: 'first-push', message: '已推送到云端' }
+        }
       }
-    });
+    );
     expect(q('workbench-sync-group')?.dataset['syncRound']).toBe('1');
     expect(q('sync-result')).toBeNull();
-    workbench.fake.set({}, {
-      round: 2,
-      lastResult: { round: 2, command: 'push', kind: 'failure', message: '推送未完成', branchHead: null }
-    });
+    workbench.fake.set(
+      {},
+      {
+        round: 2,
+        lastResult: { round: 2, command: 'push', kind: 'failure', message: '推送未完成', branchHead: null }
+      }
+    );
     expect(q('sync-result')?.textContent).toContain('推送未完成');
   });
 
@@ -316,7 +330,20 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
       expect(q('sync-result')).not.toBeNull();
       vi.advanceTimersByTime(3_000);
       // 内核随变化频繁通知、反复重绘：收起时钟不重置（同一轮只臂一次）
-      workbench.fake.set({ pushable: 1 }, { round: 1, lastResult: { round: 1, command: 'pull', kind: 'success', message: '已拉取 1 个主干版本', branchHead: null, pull: { versions: [], more: 0, added: 0, modified: 0, removed: 0, updated: new Map() } } });
+      workbench.fake.set(
+        { pushable: 1 },
+        {
+          round: 1,
+          lastResult: {
+            round: 1,
+            command: 'pull',
+            kind: 'success',
+            message: '已拉取 1 个主干版本',
+            branchHead: null,
+            pull: { versions: [], more: 0, added: 0, modified: 0, removed: 0, updated: new Map() }
+          }
+        }
+      );
       vi.advanceTimersByTime(3_900);
       expect(q('sync-result')).not.toBeNull();
       vi.advanceTimersByTime(200);
@@ -461,10 +488,13 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
   it('检查更新成功或拉取不到新版本时只更新状态', () => {
     const { q, workbench } = mount();
     for (const command of ['check', 'pull'] as const) {
-      workbench.fake.set({}, {
-        round: 1,
-        lastResult: { round: 1, command, kind: 'success', message: '已是最新', branchHead: null }
-      });
+      workbench.fake.set(
+        {},
+        {
+          round: 1,
+          lastResult: { round: 1, command, kind: 'success', message: '已是最新', branchHead: null }
+        }
+      );
       expect(q('sync-result')).toBeNull();
       expect(q('workbench-sync-group')?.dataset['kind']).toBe('success');
     }
@@ -472,18 +502,21 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
 
   it('首次拉取仅显示实际更新摘要', () => {
     const { q, workbench } = mount();
-    workbench.fake.set({}, {
-      round: 1,
-      lastResult: {
+    workbench.fake.set(
+      {},
+      {
         round: 1,
-        command: 'pull',
-        kind: 'success',
-        message: '已拉取 1 个主干版本',
-        branchHead: null,
-        pull: { versions: [], more: 1, added: 0, modified: 0, removed: 0, updated: new Map() },
-        hint: { id: 'first-pull', message: '主干版本已拉取' }
+        lastResult: {
+          round: 1,
+          command: 'pull',
+          kind: 'success',
+          message: '已拉取 1 个主干版本',
+          branchHead: null,
+          pull: { versions: [], more: 1, added: 0, modified: 0, removed: 0, updated: new Map() },
+          hint: { id: 'first-pull', message: '主干版本已拉取' }
+        }
       }
-    });
+    );
     const notice = q('sync-result')!;
     expect(notice.getAttribute('role')).toBe('status');
     expect(notice.querySelector('[data-testid="hint-first-pull"]')).toBeNull();
@@ -491,10 +524,13 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
 
   it('下一轮开始时上一轮的结果提示消失', () => {
     const { q, workbench } = mount();
-    workbench.fake.set({}, {
-      round: 1,
-      lastResult: { round: 1, command: 'push', kind: 'failure', message: '推送失败', branchHead: null }
-    });
+    workbench.fake.set(
+      {},
+      {
+        round: 1,
+        lastResult: { round: 1, command: 'push', kind: 'failure', message: '推送失败', branchHead: null }
+      }
+    );
     expect(q('sync-result')).not.toBeNull();
     workbench.fake.set({ running: 'pull' });
     expect(q('sync-result')).toBeNull();

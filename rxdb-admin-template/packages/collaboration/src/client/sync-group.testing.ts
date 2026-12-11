@@ -171,7 +171,15 @@ export async function assertSyncGroupContract(subject: SyncGroupUnderTest): Prom
   expectTrue(group!.getAttribute('role') === 'group', '标识与属性：容器不是 role="group"');
   expectTrue(group!.getAttribute('aria-label') === '推送与拉取', '标识与属性：容器的可访问名称不是「推送与拉取」');
   expectTrue(!!action(), '缺少同步按钮');
-  for (const testid of ['sync-pull', 'sync-push', 'sync-center-toggle', 'sync-collapsed', 'sync-action-menu', 'sync-check', 'sync-checked-time'])
+  for (const testid of [
+    'sync-pull',
+    'sync-push',
+    'sync-center-toggle',
+    'sync-collapsed',
+    'sync-action-menu',
+    'sync-check',
+    'sync-checked-time'
+  ])
     expectTrue(!q(testid), `标识与属性：取消的 ${testid} 还在`);
   // 状态标识随分支芯片改挂底部状态栏（ADMIN-US-249 候选阶段 D），不在同步组里
   expectTrue(!q('sync-status'), '标识与属性：状态标识 sync-status 应在底部状态栏，不在同步组里');

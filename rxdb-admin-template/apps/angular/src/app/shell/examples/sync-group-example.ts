@@ -10,14 +10,13 @@
 import { injectAdminStore } from '@aiao/rxdb-admin-angular';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, computed, signal } from '@angular/core';
+import { LucideCloudDownload, LucideCloudUpload, LucideDynamicIcon, LucideRefreshCw, LucideX } from '@lucide/angular';
 import {
-  LucideCloudDownload,
-  LucideCloudUpload,
-  LucideDynamicIcon,
-  LucideRefreshCw,
-  LucideX
-} from '@lucide/angular';
-import { showsSyncRoundResult, syncActionReason, type SyncAction, type SyncDisabledReason } from '@rxdb-admin-template/collaboration';
+  showsSyncRoundResult,
+  syncActionReason,
+  type SyncAction,
+  type SyncDisabledReason
+} from '@rxdb-admin-template/collaboration';
 import { useSyncWorkbench } from '../sync-workbench';
 import { workbenchShell } from '../workbench-shell';
 
@@ -137,7 +136,9 @@ export class SyncGroupExample {
   /** 本轮的结果提示：保留到下一轮开始或被关闭。 */
   protected readonly result = computed(() => {
     const result = this.sync.lastResult();
-    return result && !this.sync.running() && result.round > this.dismissedRound() && showsSyncRoundResult(result) ? result : null;
+    return result && !this.sync.running() && result.round > this.dismissedRound() && showsSyncRoundResult(result) ?
+        result
+      : null;
   });
 
   /** 协作词条的译文。 */
@@ -154,5 +155,4 @@ export class SyncGroupExample {
   protected run(): void {
     if (!this.reason()) void this.sync[this.sync.action()]();
   }
-
 }

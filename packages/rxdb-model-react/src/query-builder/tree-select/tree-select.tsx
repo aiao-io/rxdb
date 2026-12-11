@@ -160,7 +160,11 @@ export function TreeSelect({
         if (open) setQuery('');
       }}
     >
-      <PopoverTrigger data-rxdb-query-picker className='select select-sm w-auto max-w-full text-left' style={{ minWidth }}>
+      <PopoverTrigger
+        data-rxdb-query-picker
+        className='select select-sm w-auto max-w-full text-left'
+        style={{ minWidth }}
+      >
         <Icon
           aria-hidden='true'
           className={cn('size-3.5 shrink-0', (selectedNode && typeColorMap[selectedNode.type]) || defaultTypeColor)}

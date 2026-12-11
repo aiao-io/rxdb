@@ -117,15 +117,7 @@ export type MyChangesTab = 'changes' | 'history';
 /** 页面读写的内核成员：`defaultSyncWorkbench()` 满足它，单测换替身。 */
 export type MyChangesWorkbench = Pick<
   SyncWorkbench,
-  | 'state'
-  | 'access'
-  | 'persisted'
-  | 'stale'
-  | 'subscribe'
-  | 'pushWith'
-  | 'retryUpload'
-  | 'attend'
-  | 'localCopyBlocked'
+  'state' | 'access' | 'persisted' | 'stale' | 'subscribe' | 'pushWith' | 'retryUpload' | 'attend' | 'localCopyBlocked'
 >;
 
 /** 页面用到的控制器成员：读清单与数据模式、放弃修改、未保存输入的拦截与变化通知，以及历史页签的版本历史（ADMIN-US-258）。 */

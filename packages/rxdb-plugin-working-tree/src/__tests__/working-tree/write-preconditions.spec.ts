@@ -10,7 +10,13 @@
  * - 查询数：令牌一次、记录按实体一次，与行数无关（AC#12）。
  */
 
-import { Entity, EntityBase, PropertyType, type TransactionExecutor, type WorkingTreePreconditionedWrite } from '@aiao/rxdb';
+import {
+  Entity,
+  EntityBase,
+  PropertyType,
+  type TransactionExecutor,
+  type WorkingTreePreconditionedWrite
+} from '@aiao/rxdb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readActiveBranchToken } from '../../working-tree/capture-runtime.js';
 import { StaleActiveBranchError } from '../../working-tree/write-entry.js';
@@ -128,9 +134,9 @@ describe('预期分支', () => {
 
   it('没带预期分支：一次令牌都不读，交回 undefined', async () => {
     const { executor } = fakeExecutor(new Map());
-    await expect(assertWorkingTreeWritePreconditions(executor, { expectedBranch: undefined, writes: [] })).resolves.toBe(
-      undefined
-    );
+    await expect(
+      assertWorkingTreeWritePreconditions(executor, { expectedBranch: undefined, writes: [] })
+    ).resolves.toBe(undefined);
     expect(readActiveBranchToken).not.toHaveBeenCalled();
   });
 });

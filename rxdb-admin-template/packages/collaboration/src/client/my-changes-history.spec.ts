@@ -221,7 +221,7 @@ function setup(options: Options = {}) {
     },
     moreIncoming: () => calls.push('more'),
     openChangeRequest: prId => opened.push(prId),
-    unpushed: () => 2,
+    unpushed: () => 2
   });
   /** 页面每次重绘里的做法：右栏里的改动清单放进文档之后才量位置、渲染窗口（`my-changes.ts` 的 `renderHistory`）。 */
   let list: { dispose: () => void } | null = null;

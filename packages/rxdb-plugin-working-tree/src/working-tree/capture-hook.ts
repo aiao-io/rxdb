@@ -35,9 +35,9 @@ import type {
   TransactionExecutor,
   TransactionFun,
   WorkingTreeCaptureHook,
-  WorkingTreeWritePreconditionCheck,
   WorkingTreeCaptureMountTarget,
   WorkingTreeWriteHost,
+  WorkingTreeWritePreconditionCheck,
   WriteEntrance
 } from '@aiao/rxdb';
 import {
@@ -62,8 +62,6 @@ import { buildDatabaseVersionedDomain, type PhysicalTableNameSource } from './da
 import { gateExternalNotify } from './external-notify-gate.js';
 import { applyRawWriteJudgment } from './raw-write-judgment.js';
 import type { VersionedDomain } from './versioned-domain.js';
-import type { ActiveBranchToken } from './write-entry.js';
-import { assertWorkingTreeWritePreconditions } from './write-preconditions.js';
 import {
   classifyWriteEntrance,
   WorkingTreeWriteRejectedError,
@@ -71,6 +69,8 @@ import {
   type WriteOperation,
   type WriteTargetClass
 } from './write-entry-matrix.js';
+import type { ActiveBranchToken } from './write-entry.js';
+import { assertWorkingTreeWritePreconditions } from './write-preconditions.js';
 
 /** 变更日志的类型列 → 矩阵的操作种类。 */
 const OPERATION_OF_TYPE: Readonly<Record<ChangeCaptureSource['type'], WriteOperation>> = {
@@ -546,7 +546,10 @@ export class WorkingTreeCaptureRuntime implements WorkingTreeCaptureHook {
    * @remarks
    * 判据整段在 `write-preconditions.ts`。核对预期分支时读到的令牌登记给本事务，{@link #capture} 复用它，不再二次现读。
    */
-  async assertWritePreconditions(executor: TransactionExecutor, check: WorkingTreeWritePreconditionCheck): Promise<void> {
+  async assertWritePreconditions(
+    executor: TransactionExecutor,
+    check: WorkingTreeWritePreconditionCheck
+  ): Promise<void> {
     const token = await assertWorkingTreeWritePreconditions(executor, check);
     if (token) CHECKED_BRANCH_TOKENS.set(executor, token);
   }
