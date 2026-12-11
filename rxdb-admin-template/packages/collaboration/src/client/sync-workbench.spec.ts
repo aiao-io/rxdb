@@ -2352,7 +2352,7 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     expect(workbench.state.pullDisabledReason).toBeNull();
   });
 
-  it('推送进行中 ↑N 一时归零又回升（存成版本、上传与确认之间的中间读数）不算「从 0 变为正数」，不重复申请持久存储；推送结束之后再保存才再申请一次（ADMIN-US-234 AC#10）', async () => {
+  it('推送进行中 ↑N 保持推送前的数：存成版本、上传与确认之间的中间读数（先归零、再回升）既不发布、也不算「从 0 变为正数」，不重复申请持久存储；这一轮结束的同一次发布里「进行中」清掉、↑N 换成最终的；推送结束之后再保存才再申请一次（ADMIN-US-234 AC#10，2026-12-11 推送时界面闪烁）', async () => {
     const persisted = vi.fn(async () => false);
     const persist = vi.fn(async () => false);
     const { workbench, controllers } = setup({ persistence: { persisted, persist } });
@@ -2372,19 +2372,25 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
           };
         })
     );
+    const published: { running: string | null; pushable: number }[] = [];
+    workbench.subscribe(() => published.push({ running: workbench.state.running, pushable: workbench.state.pushable }));
     const pushing = pushNow(workbench);
     await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
-    main.entries.length = 0;
-    controller.changed();
-    await vi.waitFor(() => expect(workbench.state.pushable).toBe(0));
-    main.entries.push(unit('a'));
-    controller.changed();
-    await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
-    main.entries.length = 0;
-    controller.changed();
-    await vi.waitFor(() => expect(workbench.state.pushable).toBe(0));
+    // 中间读数：归零、回升、又归零；每次让重算有机会读完，↑N 仍是推送前的 1
+    for (const entries of [[], [unit('a')], []]) {
+      main.entries.length = 0;
+      main.entries.push(...entries);
+      controller.changed();
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect(workbench.state.pushable).toBe(1);
+    }
     release();
     await pushing;
+    expect(workbench.state).toMatchObject({ running: null, pushable: 0 });
+    // 发布出去的状态：进行中的都是 ↑1，结束的那一次已是最终的 ↑0，没有「已结束而 ↑N 还是旧值」的一帧
+    expect(published.filter(item => item.running === 'push').every(item => item.pushable === 1)).toBe(true);
+    expect(published.filter(item => item.running === null).every(item => item.pushable === 0)).toBe(true);
+    expect(published.some(item => item.running === null)).toBe(true);
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(persist).toHaveBeenCalledTimes(base);
     main.entries.push(unit('b'));
@@ -2409,7 +2415,7 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     await vi.waitFor(() => expect(workbench.state.pushable).toBe(3));
   });
 
-  it('推送期间开始的一次重算慢于之后的重算、在推送结束之后才读完：过时的读数不覆盖较新的、不算「从 0 变为正数」，不多申请持久存储（ADMIN-US-234 AC#10）', async () => {
+  it('推送之前开始的一次重算慢于推送、在推送结束之后才读完：过时的读数不覆盖较新的、不算「从 0 变为正数」，不多申请持久存储（ADMIN-US-234 AC#10）', async () => {
     const persisted = vi.fn(async () => false);
     const persist = vi.fn(async () => false);
     const { workbench, controllers } = setup({ persistence: { persisted, persist } });
@@ -2431,9 +2437,7 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
           };
         })
     );
-    const pushing = pushNow(workbench);
-    await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
-    // 推送期间的一次重算读到中间读数（1 项）却迟迟不读完
+    // 推送之前的一次重算读到旧读数（1 项）却迟迟不读完
     let finishSlow!: () => void;
     const slow = new Promise<void>(resolve => (finishSlow = resolve));
     tree.diff = vi.fn(async () => {
@@ -2444,10 +2448,12 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     controller.changed();
     await vi.waitFor(() => expect(tree.diff).toHaveBeenCalled());
     tree.diff = fastDiff;
+    const pushing = pushNow(workbench);
+    await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
     main.entries.length = 0;
     release();
     await pushing;
-    await vi.waitFor(() => expect(workbench.state.pushable).toBe(0));
+    expect(workbench.state.pushable).toBe(0);
     finishSlow();
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(workbench.state.pushable).toBe(0);
@@ -2455,6 +2461,62 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     main.entries.push(unit('b'));
     controller.changed();
     await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(base + 1));
+  });
+
+  it('推送之前开始的一次重算在推送进行中才读完：读到的可能是存成版本前后的中间读数，不采用，↑N 仍是推送前的数；这一轮结束时读的才算（2026-12-11 推送时界面闪烁）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a']);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
+    const main = controller.database!.branches.get('main')!;
+    const tree = controller.database!.tree;
+    const fastDiff = tree.diff.bind(tree);
+    let release!: () => void;
+    controller.uploadVersions.mockImplementation(
+      () =>
+        new Promise<undefined>(resolve => {
+          release = () => {
+            controller.task = { ...controller.task!, remoteHead: 'pushed-head', unpushed: 0 };
+            resolve(undefined);
+          };
+        })
+    );
+    // 推送之前的一次重算读到 2 项，却等到推送开始之后才读完
+    let finishSlow!: () => void;
+    const slow = new Promise<void>(resolve => (finishSlow = resolve));
+    tree.diff = vi.fn(async () => {
+      const entries = [unit('a'), unit('b')];
+      await slow;
+      return { entries };
+    });
+    controller.changed();
+    await vi.waitFor(() => expect(tree.diff).toHaveBeenCalled());
+    tree.diff = fastDiff;
+    const pushing = pushNow(workbench);
+    await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
+    finishSlow();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(workbench.state.pushable).toBe(1);
+    main.entries.length = 0;
+    release();
+    await pushing;
+    expect(workbench.state).toMatchObject({ running: null, pushable: 0 });
+  });
+
+  it('推送失败时也在同一次发布里清掉「进行中」并换成最终的 ↑N：存成了版本、上传失败，修改仍都算未推送（2026-12-11 推送时界面闪烁）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a', 'b']);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(2));
+    controller.uploadVersions.mockRejectedValueOnce(new Error('upload failed'));
+    const published: { running: string | null; pushable: number }[] = [];
+    workbench.subscribe(() => published.push({ running: workbench.state.running, pushable: workbench.state.pushable }));
+    await pushNow(workbench);
+    expect(workbench.state).toMatchObject({ running: null, pushable: 2 });
+    expect(workbench.state.lastResult).toMatchObject({ command: 'push', kind: 'failure' });
+    expect(published.every(item => item.pushable === 2)).toBe(true);
   });
 
   it('已获准持久存储时不再申请（ADMIN-US-234 AC#10）', async () => {

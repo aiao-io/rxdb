@@ -97,11 +97,10 @@ describe('顶栏部件', () => {
     expect(shell.ui.value.preferencesOpen).toBe(true);
   });
 
-  it('偏好按钮在有改动时带红点', () => {
+  it('偏好按钮不显示红点（有改动只在内页标记）', () => {
     const { shell } = mount();
-    expect(document.querySelector('[data-testid="admin-widget-preferences"] .admin-reset-dot')).toBeNull();
     act(() => shell.preferences.setPath('app.compact', true));
-    expect(document.querySelector('[data-testid="admin-widget-preferences"] .admin-reset-dot')).toBeTruthy();
+    expect(document.querySelector('[data-testid="admin-widget-preferences"] .admin-reset-dot')).toBeNull();
   });
 
   it('语言按钮：打开后列出可用语言，选择后写入偏好、关闭菜单并切换文案', async () => {

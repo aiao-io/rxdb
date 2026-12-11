@@ -692,6 +692,87 @@ describe('页底的推送与拉取（ADMIN-US-229 落在本页；AC#2、AC#17）
     expect(q('my-changes-action-reason')?.dataset['code']).toBe('nothing-to-push');
     expect((q('my-changes-message') as HTMLTextAreaElement).value).toBe('');
   });
+
+  /** 存成版本之后、上传确认之前读到的「上次未完成上传的版本」（里面是这几个条目）。 */
+  const unsentCommit = (units: Unit[]) =>
+    ({
+      commitId: 'v-unsent',
+      parentIds: ['remote-head'],
+      kind: 'normal',
+      message: '调整报价',
+      authorId: 'u1',
+      createdAt: new Date(Date.UTC(2026, 11, 2, 7, 30)),
+      units
+    }) as unknown as CommitExchangeRecord;
+
+  it('推送进行中清单停在推送前的样子：存成版本、上传与确认之间读到的中间状态（空清单、上次未完成上传的版本）不采用；这一轮结束时一次换成最终的，不先退回「推送完了、清单还是旧的」一帧（2026-12-11 推送时界面闪烁）', async () => {
+    const { q, all, controller, set, settle } = setup();
+    await settle();
+    const detail = q('my-changes-detail')!;
+    const paint = detail.replaceChildren.bind(detail);
+    const painted: string[] = [];
+    // 右栏每次重绘时记下此刻页面上看得见的：清单的行数（含「未完成上传的版本」）与推送按钮是不是转着圈
+    vi.spyOn(detail, 'replaceChildren').mockImplementation((...nodes) => {
+      const busy = q('my-changes-action')?.getAttribute('aria-busy') === 'true';
+      painted.push(
+        `${all('my-changes-row').length}${q('my-changes-unfinished') ? '+未完成' : ''}|${busy ? '推送中' : '空闲'}`
+      );
+      paint(...nodes);
+    });
+    set({ running: 'push' });
+    // 存成版本：工作树清空，本机记下的未推送版本数还没跟上，读到的是空清单
+    const saved = controller.database.branches.get('main')!.entries.splice(0);
+    controller.task = { ...controller.task!, saved: 0 };
+    controller.changed();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    // 版本记下之后：读到的是「上次未完成上传的版本」
+    const exportCommits = vi
+      .spyOn(controller.database.tree, 'exportCommits')
+      .mockResolvedValue({ headCommitId: 'v-unsent', commits: [unsentCommit(saved)] });
+    controller.task = { ...controller.task!, unpushed: 1 };
+    controller.changed();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(all('my-changes-row')).toHaveLength(3);
+    expect(q('my-changes-unfinished')).toBeNull();
+    // 上传确认之后推送结束：清单与按钮一次换成最终的
+    exportCommits.mockResolvedValue({ headCommitId: 'pushed-head', commits: [] });
+    controller.task = { ...controller.task!, unpushed: 0, remoteHead: 'pushed-head' };
+    set({ running: null, pushable: 0, round: 1 });
+    await vi.waitFor(() => expect(all('my-changes-row')).toHaveLength(0));
+    expect(painted.filter((state, index) => state !== painted[index - 1])).toEqual(['3|推送中', '0|空闲']);
+  });
+
+  it('推送失败（存成了版本、上传没成）：这一轮结束时照样读一次最终的清单，「上次未完成上传的版本」这时才出现，可以重试（2026-12-11 推送时界面闪烁）', async () => {
+    const { q, all, controller, set, settle } = setup();
+    await settle();
+    set({ running: 'push' });
+    const saved = controller.database.branches.get('main')!.entries.splice(0);
+    vi.spyOn(controller.database.tree, 'exportCommits').mockResolvedValue({
+      headCommitId: 'v-unsent',
+      commits: [unsentCommit(saved)]
+    });
+    controller.task = { ...controller.task!, saved: 0, unpushed: 1 };
+    controller.changed();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(q('my-changes-unfinished')).toBeNull();
+    set({ running: null, round: 1 });
+    await vi.waitFor(() => expect(q('my-changes-unfinished')).not.toBeNull());
+    expect(all('my-changes-row')).toHaveLength(3);
+    expect(q('my-changes-retry')).not.toBeNull();
+  });
+
+  it('推送进行中才打开本页：还没有可停留的清单，照常读出来，不停在「读取中」；之后的变化才停住', async () => {
+    const { all, controller, set, settle } = setup({ scene: { running: 'push' } });
+    await settle();
+    expect(all('my-changes-row')).toHaveLength(3);
+    controller.database.branches.get('main')!.entries.length = 0;
+    controller.task = { ...controller.task!, saved: 0 };
+    controller.changed();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(all('my-changes-row')).toHaveLength(3);
+    set({ running: null, pushable: 0, round: 1 });
+    await vi.waitFor(() => expect(all('my-changes-row')).toHaveLength(0));
+  });
 });
 
 describe('照 GitHub Desktop 的一页（2026-12-08）', () => {

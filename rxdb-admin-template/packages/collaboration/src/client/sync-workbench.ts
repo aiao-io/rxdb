@@ -268,11 +268,14 @@ export interface SyncWorkbenchState {
   readonly uploadProgress: { readonly done: number; readonly total: number } | null;
   /** 已结束的轮数（推送或拉取，成功或失败），每个标签页从 0 起 */
   readonly round: number;
-  /** ↑N：当前分支尚未推送的修改涉及的记录数，同一条记录计 1 */
+  /**
+   * ↑N：当前分支尚未推送的修改涉及的记录数，同一条记录计 1。推送进行中保持推送前的数（修改在云端确认之前仍算未推送，存成版本与上传之间读到的
+   * 中间读数不采用，免得界面一闪一闪），这一轮结束的同一次发布里换成最终的数
+   */
   readonly pushable: number;
   /**
    * 按实体的未推送记录数（ADMIN-US-231，侧栏各实体菜单上的徽标）：键是 `命名空间/实体名`，与 ↑N 同一次读取聚合、口径相同，
-   * 各项之和等于 ↑N；没有未推送修改的实体不出现
+   * 各项之和等于 ↑N；没有未推送修改的实体不出现；推送进行中同 ↑N 保持推送前的数
    */
   readonly pushableByEntity: Readonly<Record<string, number>>;
   /** ↓N：`null` 为尚未检查（ADMIN-US-230 接入来源） */
@@ -1642,7 +1645,7 @@ export class SyncWorkbench {
             branchHead: null
           };
     } finally {
-      if (generation === this.#generation) this.#running = null;
+      await this.#endRound(command, generation);
     }
     if (generation !== this.#generation) return;
     if (result) {
@@ -1658,6 +1661,19 @@ export class SyncWorkbench {
     }
     this.#publish();
     this.#queueRecount();
+  }
+
+  /**
+   * 一轮结束：推送先读一次最终的 ↑N（进行中不采用读数，见 `#recount`）再清「进行中」，随后的同一次发布里「结束」与最终的 ↑N 一起出现，
+   * 界面不会先退回推送前的样子（↑N 还是旧值、推送可点）再跳到最终的样子；读数出错也照样清掉「进行中」。换账号或销毁之后什么都不动。
+   */
+  async #endRound(command: SyncCommand, generation: number): Promise<void> {
+    if (generation !== this.#generation) return;
+    try {
+      if (command === 'push') await this.#recount(true);
+    } finally {
+      if (generation === this.#generation) this.#running = null;
+    }
   }
 
   /**
@@ -2046,14 +2062,21 @@ export class SyncWorkbench {
   /**
    * 重算 ↑N；读不出来（例如版本图损坏）时保留上一次的值。另一个标签页在独占段里时不读库（ADMIN-US-250）：两条连接同时读写
    * 会让发起页的写入撞上「database is locked」；它结束、本页跟随之后会再算一次。库停在主干镜像上时同样不读（ADMIN-US-236）。
+   *
+   * 推送进行中不读也不采用读数（2026-12-11 用户反馈：推送时界面闪烁）：存成版本、上传与确认之间读到的是中间读数——先归零、再回升、确认后又归零，
+   * 发布出去，顶栏的 ↑N、侧栏与状态栏的徽标、「我的修改」页的清单随之一闪一闪。修改在云端确认之前仍算未推送，所以这一轮里 ↑N 保持推送前的值，
+   * 结束时由 `#endRound` 读一次最终的数。
+   *
+   * @param settled - 推送一轮刚结束时的最终读数：照常采用，但不在这里发布，由 `#run` 清掉「进行中」之后与它一起发布一次
    */
-  async #recount(): Promise<void> {
+  async #recount(settled = false): Promise<void> {
     const generation = this.#generation;
     const controller = this.#controller;
     if (controller?.gate?.reason === 'busy' && controller.gate.remote) return;
     // 库停在主干镜像上（拉取进行中，或误写被拦在镜像上、起了 mirror-dirty 遮罩）：读到的是镜像的工作树，不是这条分支的 ↑N，沿用上一次的值
     // （ADMIN-US-236 AC#1）；拉取结束、搬走或遮罩撤掉之后会再算一次
     if (this.#running === 'pull' || controller?.gate?.reason === 'mirror-dirty') return;
+    if (this.#running === 'push' && !settled) return;
     const kept: PushableCounts = {
       total: this.#pushable,
       byEntity: this.#pushableByEntity,
@@ -2065,6 +2088,8 @@ export class SyncWorkbench {
     const counted =
       controller ? await countPushable(controller).catch(() => kept) : { total: 0, byEntity: noCounts, saved: 0 };
     if (generation !== this.#generation || sequence < this.#recountApplied) return;
+    // 读的期间推送开始了：读到的可能是存成版本之前或之后的中间读数，丢掉，这一轮结束时会读最终的
+    if (this.#running === 'push' && !settled) return;
     this.#recountApplied = sequence;
     const wrote = this.#ownWrite;
     this.#ownWrite = false;
@@ -2091,6 +2116,7 @@ export class SyncWorkbench {
     // 本页的写入让 ↑N 从 0 变为正数：首次保存的说明（ADMIN-US-240），关闭过就不再出现
     if (!previous && pushable && wrote && controller)
       this.#hint = this.#unseen(controller, firstSaveHint()) ?? this.#hint;
+    if (settled) return;
     this.#publish();
     // 实体页的撤销与重做不经写入事件：修改撤到 0 时由这里发现，系统起名的分支回到「主干」（ADMIN-US-249 AC#7）
     if (!pushable) await controller?.settleName().catch(error => controller.failure(error));

@@ -2194,8 +2194,6 @@ export const collaborationEnglish: Record<string, string> = {
   // 工作台的概览、搜索与命令面板（ADMIN-US-247）
   概览: 'Overview',
   搜索: 'Search',
-  记录数: 'Records',
-  '当前分支（{v0}）的记录数，含未推送的修改': 'Records on the current branch ({v0}), including unpushed changes',
   '正在打开工作台副本…': 'Opening the workbench copy…',
   '正在为搜索建立索引，完成后即可搜索': 'Building the search index. You can search once it finishes',
   '{v0} 条': '{v0} records',

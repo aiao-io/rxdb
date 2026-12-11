@@ -103,12 +103,7 @@
               data-testid="admin-widget-preferences"
               uiButton
             >
-              <span class="relative inline-flex">
-                <svg [lucideIcon]="Settings2" [size]="18"></svg>
-                @if (hasDiff()) {
-                  <span class="admin-reset-dot absolute -top-1 -right-1" aria-hidden="true"></span>
-                }
-              </span>
+              <svg [lucideIcon]="Settings2" [size]="18"></svg>
             </button>
           }
           @default never;

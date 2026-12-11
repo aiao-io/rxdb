@@ -173,7 +173,6 @@ function LockWidget(): ReactElement {
 function PreferencesWidget(): ReactElement {
   const shell = useAdminShell();
   const t = useAdminText();
-  const hasDiff = useAdminStore(shell.preferences.hasDiff);
   const { preferencesOpen } = useAdminStore(shell.ui);
   return (
     <IconButton
@@ -182,10 +181,7 @@ function PreferencesWidget(): ReactElement {
       expanded={preferencesOpen}
       onClick={() => shell.ui.setPreferencesOpen(!preferencesOpen)}
     >
-      <span className='relative inline-flex'>
-        <Settings2 size={18} />
-        {hasDiff && <span className='admin-reset-dot absolute -top-1 -right-1' aria-hidden='true' />}
-      </span>
+      <Settings2 size={18} />
     </IconButton>
   );
 }

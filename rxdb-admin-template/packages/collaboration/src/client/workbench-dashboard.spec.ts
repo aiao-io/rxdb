@@ -108,10 +108,11 @@ describe('工作台的概览 /dashboard（ADMIN-US-247）', () => {
     expect(page.host.querySelector('[data-testid="dashboard-empty"]')?.textContent).toContain('当前分支还没有记录');
   });
 
-  it('AC#3 每张统计卡是当前分支该实体的记录数（条），卡片区写明「当前分支」；点卡进入该实体在站点根下的页面', () => {
+  it('AC#3 每张统计卡是当前分支该实体的记录数（条），统计卡区不写「记录数」标题与「当前分支」说明；点卡进入该实体在站点根下的页面', () => {
     const page = mount();
     expect(page.host.querySelector('[data-testid="dashboard-page"]')).not.toBeNull();
-    expect(page.host.querySelector('[data-testid="dashboard-metrics-scope"]')?.textContent).toContain('当前分支');
+    expect(page.host.querySelector('[data-testid="dashboard-metrics-scope"]')).toBeNull();
+    expect(page.host.querySelector('[data-testid="dashboard-metrics"] h2')).toBeNull();
     const cards = [...page.host.querySelectorAll<HTMLElement>('[data-testid="dashboard-metric-card"]')];
     expect(cards.map(node => node.dataset['entity'])).toEqual([
       'assets/Asset',
@@ -149,7 +150,6 @@ describe('工作台的概览 /dashboard（ADMIN-US-247）', () => {
     const page = mount({ branch: null, pullable: null, checkedAt: null });
     expect(page.item('branch')?.textContent).toContain('主干');
     expect(page.item('pullable')?.textContent).toContain('尚未检查');
-    expect(page.host.querySelector('[data-testid="dashboard-metrics-scope"]')?.textContent).toContain('主干');
   });
 
   it('AC#7 离线：统计卡与未推送照常；待拉取与待我审核显示上次的值并标明离线', () => {
