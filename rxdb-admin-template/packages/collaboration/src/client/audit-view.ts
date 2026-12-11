@@ -306,8 +306,9 @@ function filterFields(
   online: boolean,
   withCategory: boolean
 ): HTMLElement {
-  const category = withCategory
-    ? select(
+  const category =
+    withCategory ?
+      select(
         '类别',
         [
           { value: '', label: tx('全部') },
