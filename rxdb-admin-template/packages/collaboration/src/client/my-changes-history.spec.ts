@@ -50,7 +50,7 @@ const summary = (content: CommitContent): CommitSummary => {
 
 let window: Window;
 beforeEach(async () => {
-  window = new Window({ url: 'https://admin.example.test/my-changes?tab=history' });
+  window = new Window({ url: 'https://admin.example.test/my-changes/history' });
   await installUiSdkDom(window);
   vi.stubGlobal('window', window);
   vi.stubGlobal('HTMLElement', window.HTMLElement);
@@ -428,7 +428,7 @@ describe('版本详情', () => {
     expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('list');
     // 换一个版本：选择从头来（第一条），视图仍是列表
     value.contents['v2'] = multiple('v2', 'v1');
-    value.tab().select('v2');
+    value.tab().select('v2', false);
     expect(rows()[0].getAttribute('aria-selected')).toBe('true');
     expect(value.q('my-changes-view-mode', detail())?.dataset['mode']).toBe('list');
     window.localStorage.removeItem('rxdb-admin.my-changes.view');

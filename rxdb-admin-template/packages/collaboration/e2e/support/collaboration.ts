@@ -268,7 +268,7 @@ export async function openView(page: Page, name: keyof typeof sections | '通知
   await expect(page).toHaveURL(new RegExp(`/${segment}(/|\\?|$)`));
   if (name !== '历史') return;
   await page.getByTestId('my-changes').locator('[data-testid="my-changes-tab"][data-tab="history"]').click();
-  await expect(page).toHaveURL(/\/my-changes\?tab=history/);
+  await expect(page).toHaveURL(/\/my-changes\/history(\?|$)/);
   await expect(historyList(page)).toBeVisible();
 }
 /** 「我的修改」页历史页签的左栏（版本列表，2026-12-08 起取代单独的历史页）。 */

@@ -120,8 +120,14 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       menu: null,
       tab: 'my-changes'
     });
-    expect(spaceRouteOf('/my-changes/history')).toEqual({ location: { section: 'history', changeId: null }, redirect: null });
-    expect(spaceRouteOf('/my-changes')).toEqual({ location: { section: 'my-changes', changeId: null }, redirect: null });
+    expect(spaceRouteOf('/my-changes/history')).toEqual({
+      location: { section: 'history', changeId: null },
+      redirect: null
+    });
+    expect(spaceRouteOf('/my-changes')).toEqual({
+      location: { section: 'my-changes', changeId: null },
+      redirect: null
+    });
     expect(spaceRouteOf('/history', [], '?version=v1')).toEqual({
       location: { section: 'history', changeId: null },
       redirect: '/my-changes/history?version=v1'

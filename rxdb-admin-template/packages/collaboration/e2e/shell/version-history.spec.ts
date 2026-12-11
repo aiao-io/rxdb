@@ -49,10 +49,11 @@ import {
  * 待拉取的 `my-changes-incoming-row`、此设备已有的 `history-row`（`data-version-id`、`data-pulled`、`data-kind` 为 merge 或 branch，
  * 行首的勾选框 `history-select`），对比栏 `history-compare-bar`（`history-compare-count`、`history-compare`）；点一行，右栏
  * `history-detail` 是这个版本的详情：版本头（`history-origin`、`history-records`、`history-not-pulled`、恢复入口 `history-restore`
- * 与停用原因 `history-restore-reason`、`history-full-data`），下面是改动的记录 `history-detail-record` 与选中记录的字段差异
- * `history-detail-field`（`data-field`、`data-changed`）。对比结果 `history-compare-result` 也在右栏（较早与较晚的版本
- * `history-compare-older`、`history-compare-newer`，净差异是 `diff-table`）。确认框 `history-restore-confirm`。旧地址 `/history`
- * 换成 `/my-changes?tab=history`，按位置看别的分支取消了。
+ * 与停用原因 `history-restore-reason`、「查看这个版本的完整数据」`my-changes-full-data` 与完整数据 `my-changes-full`），下面是改动的记录与选中
+ * 记录的字段差异——与修改页签是同一份组件（2026-12-11）：清单 `my-changes-list`（树形的文件夹 `my-changes-folder`、行 `my-changes-row`，
+ * `data-record-id`）、详情 `my-changes-record` 里的字段行 `my-changes-field`（`data-field`、`data-changed`）。对比结果 `history-compare-result`
+ * 也在右栏（较早与较晚的版本 `history-compare-older`、`history-compare-newer`，净差异是 `diff-table`）。确认框 `history-restore-confirm`。
+ * 历史页签的地址是 `/my-changes/history`（2026-12-11 起页签用路径），旧地址 `/history` 换成它，按位置看别的分支取消了。
  *
  * 主干的版本由管理员绕过界面合并进去（`mergedElsewhere`，与一键合并同一条命令），分支上的版本经命令入口推送。
  * 单测与集成测试已覆盖、这里不重复的：每页 50 行与「加载更早的版本」（`my-changes-history.spec.ts`）、对比上限（`derive.spec.ts`）、
@@ -74,14 +75,14 @@ const diffField = (host: Locator, id: string, name: string) =>
 /** 版本详情里点一条改动的记录，交回它的字段差异；`changed` 时只取改了的字段。 */
 async function detailFields(page: Page, recordId: string) {
   const detail = historyDetail(page);
-  const record = detail.locator(`[data-testid="history-detail-record"][data-record-id="${recordId}"]`);
+  const record = detail.locator(`[data-testid="my-changes-row"][data-record-id="${recordId}"]`);
   await expect(record).toBeVisible({ timeout: 20_000 });
   await record.click();
-  await expect(record).toHaveAttribute('aria-current', 'true');
-  return detail.getByTestId('history-detail-diff');
+  await expect(record).toHaveAttribute('aria-selected', 'true');
+  return detail.getByTestId('my-changes-record');
 }
 const changedField = (diff: Locator, name: string) =>
-  diff.locator(`[data-testid="history-detail-field"][data-field="${name}"][data-changed="true"]`);
+  diff.locator(`[data-testid="my-changes-field"][data-field="${name}"][data-changed="true"]`);
 /** 合并版本在界面上的标题与人物（与 `versionLabel()` 同样拼法；标题是用户内容，不经翻译）。 */
 const mergeTitle = (title: string) => t('合并：{v0}', { v0: title });
 const person = (role: '合并人' | '作者', email: string) => t('{v0}：{v1}', { v0: t(role), v1: email });
@@ -293,8 +294,8 @@ test(
     await openVersion(page, tiaojia!);
     await expect(changedField(await detailFields(page, r), 'purchasePrice')).toBeVisible();
     await expect(changedField(await detailFields(page, k), 'description')).toBeVisible();
-    await historyDetail(page).getByTestId('history-full-data').click();
-    const full = historyDetail(page).getByTestId('history-full');
+    await historyDetail(page).getByTestId('my-changes-full-data').click();
+    const full = historyDetail(page).getByTestId('my-changes-full');
     await expect(full).toContainText('工作站');
     await expect(full.locator('input, textarea, select')).toHaveCount(0);
     await expect(page.getByTestId('history-restore')).toHaveCount(0);
@@ -311,7 +312,7 @@ test(
     // 只看当前分支：旧的历史页地址带别的分支标识也只落到历史页签，不按位置列出那条分支
     const branch = (await state(page, fixture, space)).tasks.find(task => task.name === '调价')!;
     await page.goto(`/history?branch=${branch.id}`);
-    await expect(page).toHaveURL(/\/my-changes\?tab=history$/, { timeout: 20_000 });
+    await expect(page).toHaveURL(/\/my-changes\/history$/, { timeout: 20_000 });
     await expect(page.getByTestId('history-position')).toHaveCount(0);
     await expect(allRows(page).first()).toHaveAttribute('data-kind', 'merge', { timeout: 20_000 });
     // 绕过界面（AC#8）：只读成员与审核者登记分支、上传版本都被拒绝，云端不变
@@ -332,7 +333,7 @@ test(
     await enterWorkbench(reviewerSide.page);
     await openView(reviewerSide.page, '历史');
     const seen = await openVersion(reviewerSide.page, gaiming!);
-    await expect(seen.getByTestId('history-detail-record')).toHaveCount(1, { timeout: 20_000 });
+    await expect(seen.getByTestId('my-changes-row')).toHaveCount(1, { timeout: 20_000 });
     await expect(reviewerSide.page.getByTestId('history-restore')).toHaveCount(0);
     await probes(reviewerSide.page, reviewer.id);
     await reviewerSide.context.close();
@@ -421,7 +422,7 @@ test('分支的版本（AC#2、AC#3，2026-12-08 起只看当前分支）：切�
   await expect(diffField(table, q, 'description')).toHaveCount(0);
   // 带同事分支标识的旧地址：落到当前分支（X）的历史页签，没有位置选择器
   await page.goto(`/history?branch=${p.taskId}`);
-  await expect(page).toHaveURL(/\/my-changes\?tab=history$/, { timeout: 20_000 });
+  await expect(page).toHaveURL(/\/my-changes\/history$/, { timeout: 20_000 });
   await expect(page.getByTestId('history-position')).toHaveCount(0);
   await expect(branchRows).toHaveCount(3, { timeout: 20_000 });
 });
@@ -662,7 +663,7 @@ test('离线（AC#7）：离线前已打开历史页，离线后已加载的行�
   // 离线前读过 V1 的详情（改了几条记录与改动）
   const seen = await openVersion(page, v1);
   await expect(seen.getByTestId('history-records')).toHaveText(t('改了 {v0} 条记录', { v0: 3 }), { timeout: 20_000 });
-  await expect(seen.getByTestId('history-detail-record')).toHaveCount(3, { timeout: 20_000 });
+  await expect(seen.getByTestId('my-changes-row')).toHaveCount(3, { timeout: 20_000 });
   const commands = countCommands(page.context());
   await page.context().setOffline(true);
   await expect(historyList(page).getByTestId('history-offline')).toBeVisible();
@@ -697,7 +698,7 @@ test('离线（AC#7）：离线前已打开历史页，离线后已加载的行�
   for (const open of context.pages()) await open.close();
   const cold = await context.newPage();
   await cold.goto('/history');
-  await expect(cold).toHaveURL(/\/my-changes\?tab=history$/, { timeout: 20_000 });
+  await expect(cold).toHaveURL(/\/my-changes\/history$/, { timeout: 20_000 });
   await expect(cold.getByTestId('history-unread')).toHaveText(t('历史需要联网读取：恢复联网后即可查看'), {
     timeout: 20_000
   });
@@ -774,15 +775,15 @@ test(
     // 点本分支的一行：右栏是逐字段改动，只读；分支上的版本恢复入口停用
     const branchId = await group('branch').getByTestId('history-row').first().getAttribute('data-version-id');
     const branchDetail = await openVersion(page, branchId!);
-    await expect(branchDetail.getByTestId('history-detail-record')).toHaveCount(1, { timeout: 20_000 });
+    await expect(branchDetail.getByTestId('my-changes-row')).toHaveCount(1, { timeout: 20_000 });
     await expect(branchDetail.locator('input, textarea, select')).toHaveCount(0);
     await expect(branchDetail.getByTestId('history-restore')).toHaveAttribute('data-disabled-reason', 'branch-version');
     // 点一个待拉取的主干版本：右栏写明尚未拉取到此设备，恢复入口提示先拉取（历史并进本页之后不再跳到别的页面）
     const incomingDetail = await openVersion(page, m2!);
     await expect(incomingDetail.getByTestId('history-not-pulled')).toHaveText(t('尚未拉取到此设备'));
-    await expect(incomingDetail.getByTestId('history-detail-record')).toHaveCount(1, { timeout: 20_000 });
+    await expect(incomingDetail.getByTestId('my-changes-row')).toHaveCount(1, { timeout: 20_000 });
     await expect(incomingDetail.getByTestId('history-restore')).toHaveAttribute('data-disabled-reason', 'not-pulled');
-    await expect(page).toHaveURL(/\/my-changes\?tab=history$/);
+    await expect(page).toHaveURL(/\/my-changes\/history$/);
     // 回到页签拉取：主干两个版本落地；X 的云端新版本与本机的未推送修改成真分叉（ADMIN-US-232），分支版本暂不落地、
     // 进「需要处理」，本机的 1 项修改不受影响（ADMIN-US-258 AC#12 的「已是最新」只在无分叉时成立，偏差见故事证据）
     await historyTab();

@@ -137,7 +137,8 @@ test('确认条按实体分组列出每条记录与字段的改前改后，取�
   await expect(dialog.getByRole('heading', { name: '推送到分支「调整报价」' })).toBeVisible();
   // 一条记录一行（各行的记录标识互不相同），行数等于徽标数；每行带实体与新增、修改或删除；清单上面没有「N 项修改」一行（2026-12-11 用户拍板）
   await expect(dialog.getByTestId('my-changes-count')).toHaveCount(0);
-  await expect(dialog.getByTestId('my-changes-pushable-count')).toHaveText('3');
+  // 推送按钮上不写还有几项修改（2026-12-11 用户拍板），条数看清单的行数
+  await expect(dialog.getByTestId('my-changes-pushable-count')).toHaveCount(0);
   await expect(listedRows(page)).toHaveCount(3);
   const listed = await listedRecords(page);
   expect(listed.map(({ entity, operation }) => `${entity}:${operation}`).sort()).toEqual([

@@ -59,8 +59,17 @@ describe('改动的详情（修改页签与历史页签共用，2026-12-11）', 
     const tool = document.createElement('button');
     const title = document.createElement('h3');
     title.textContent = '显示器 27 寸';
-    const fields: FieldLine[] = [{ name: 'name', label: '名称', before: '显示器', after: '显示器 27 寸', changed: true }];
-    const detail = recordDetail({ title, entity: '资产', operation: 'update', fields, empty: '没有字段差异', tools: [tool] });
+    const fields: FieldLine[] = [
+      { name: 'name', label: '名称', before: '显示器', after: '显示器 27 寸', changed: true }
+    ];
+    const detail = recordDetail({
+      title,
+      entity: '资产',
+      operation: 'update',
+      fields,
+      empty: '没有字段差异',
+      tools: [tool]
+    });
     expect(detail.dataset['testid']).toBe('my-changes-record');
     expect(detail.dataset['operation']).toBe('update');
     const head = detail.querySelector<HTMLElement>('[data-testid="my-changes-detail-head"]')!;
@@ -118,9 +127,9 @@ describe('改动的详情（修改页签与历史页签共用，2026-12-11）', 
       'name',
       'purchasePrice'
     ]);
-    expect(pendingFieldChanges(row({ operation: 'insert-delete', before: null, after: null }), assetSchema).textContent).toBe(
-      '推送后云端不留这条记录'
-    );
+    expect(
+      pendingFieldChanges(row({ operation: 'insert-delete', before: null, after: null }), assetSchema).textContent
+    ).toBe('推送后云端不留这条记录');
     expect(pendingFieldChanges(row({ unchanged: true }), assetSchema).textContent).toBe('没有字段差异');
   });
 
@@ -164,10 +173,9 @@ describe('改动的详情（修改页签与历史页签共用，2026-12-11）', 
       assetSchema
     );
     expect(full.dataset['testid']).toBe('my-changes-full');
-    expect([...full.querySelectorAll<HTMLElement>('[data-entity]')].map(group => group.dataset['entity']).sort()).toEqual([
-      'Asset',
-      'AssetCategory'
-    ]);
+    expect(
+      [...full.querySelectorAll<HTMLElement>('[data-entity]')].map(group => group.dataset['entity']).sort()
+    ).toEqual(['Asset', 'AssetCategory']);
     expect(full.textContent).toContain('显示器');
     expect(full.querySelector('input, textarea')).toBeNull();
     expect(fullDataView({}, assetSchema).textContent).toContain('暂无记录');

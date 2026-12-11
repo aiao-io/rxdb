@@ -1127,7 +1127,7 @@ test(
     await expectNoRetiredTerms(page, uiLanguage());
     // 跳到历史里的那个主干版本（历史并进了「我的修改」的历史页签）：选中并定位到那一行，右边是它的详情
     await version.getByRole('link').click();
-    await expect(page).toHaveURL(new RegExp(`/my-changes\\?tab=history&version=${after.head}$`));
+    await expect(page).toHaveURL(new RegExp(`/my-changes/history\\?version=${after.head}$`));
     // 这个版本此设备可能还没拉取（在待拉取一组里）：两种行都算
     const row = page.locator(
       `[data-testid="history-row"][data-version-id="${after.head}"], [data-testid="my-changes-incoming-row"][data-version-id="${after.head}"]`

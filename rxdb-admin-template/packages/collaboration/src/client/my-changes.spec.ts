@@ -1,6 +1,7 @@
 import type { CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { unitsOf } from '../commit.testing.js';
 import { CollaborationError, type CommitSummary, type Permission } from '../model.js';
 import { roleOf } from '../roles.js';
 import { assetLabels, assetSchema } from '../schema.testing.js';
@@ -1657,6 +1658,80 @@ describe('修改页签右栏的「查看这个版本的完整数据」（2026-12
     const dialog = setup({ embedded: { submit: vi.fn() } });
     await dialog.settle();
     expect(dialog.q('my-changes-full-data')).toBeNull();
+  });
+});
+
+describe('两个页签共用改动清单与详情的状态（2026-12-11）', () => {
+  /** 主干上有一个版本 m1，改了一条资产：历史页签的版本详情里有「改动的记录」清单。 */
+  const withVersion = (controller: FakeController) => {
+    controller.mainHead = 'm1';
+    controller.task = {
+      context: { taskId: 'trunk' },
+      remoteHead: 'm1',
+      unpushed: 0,
+      saved: 0,
+      nameSource: 'unnamed'
+    };
+    controller.histories.set('shared', { commits: [version('m1', 'merge', 'Merge 甲')], hasEarlier: false });
+    controller.contents.set('m1', {
+      ...version('m1', 'merge', 'Merge 甲'),
+      changes: unitsOf(
+        [
+          {
+            namespace: 'assets',
+            entity: 'Asset',
+            entityId: 'a1',
+            operation: 'insert',
+            patch: { name: '版本里的资产' },
+            inversePatch: null
+          }
+        ],
+        'm1'
+      ),
+      records: { a1: { entity: 'Asset', fields: { name: '版本里的资产' } } }
+    });
+  };
+
+  it('树形 / 列表是同一个选择：在修改页签切到列表，历史页签的改动清单也是列表；在历史页签切回树形，回到修改页签也是树形', async () => {
+    const { q, all, settle } = setup({ controller: withVersion });
+    await settle();
+    expect(q('my-changes-view-mode')?.dataset['mode']).toBe('tree');
+    q('my-changes-view-mode')!.click();
+    expect(q('my-changes-view-mode')?.dataset['mode']).toBe('list');
+    all('my-changes-tab')
+      .find(tab => tab.dataset['tab'] === 'history')!
+      .click();
+    await vi.waitFor(() => expect(q('history-detail')).not.toBeNull());
+    const inVersion = () => q('history-detail')!.querySelector<HTMLElement>('[data-testid="my-changes-view-mode"]')!;
+    expect(inVersion().dataset['mode']).toBe('list');
+    expect(q('history-detail')!.querySelector('[data-testid="my-changes-folder"]')).toBeNull();
+    inVersion().click();
+    expect(inVersion().dataset['mode']).toBe('tree');
+    expect(q('history-detail')!.querySelector('[data-testid="my-changes-folder"]')).not.toBeNull();
+    all('my-changes-tab')
+      .find(tab => tab.dataset['tab'] === 'changes')!
+      .click();
+    expect(q('my-changes-view-mode')?.dataset['mode']).toBe('tree');
+    expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('tree');
+  });
+
+  it('修改都推送完了：「完整数据」不再占着右栏，之后再有修改回到字段差异', async () => {
+    const { q, controller, set, settle } = setup({
+      controller: fake =>
+        fake.contents.set('remote-head', { ...version('remote-head', 'normal', '基线'), changes: [], records: {} })
+    });
+    await settle();
+    q('my-changes-full-data')!.click();
+    expect(q('my-changes-full')).not.toBeNull();
+    // 推送完成：修改清空，右栏是空态
+    controller.database.branches.get('main')!.entries.length = 0;
+    set({ pushable: 0, round: 1 });
+    await vi.waitFor(() => expect(q('my-changes-empty')).not.toBeNull());
+    controller.database.branches.get('main')!.entries.push(entry('Asset', 'a5', 'insert', { name: '新的' }, null));
+    set({ pushable: 1, round: 2 });
+    await vi.waitFor(() => expect(q('my-changes-field')).not.toBeNull());
+    expect(q('my-changes-full')).toBeNull();
+    expect(q('my-changes-full-data')?.getAttribute('aria-pressed')).toBe('false');
   });
 });
 
