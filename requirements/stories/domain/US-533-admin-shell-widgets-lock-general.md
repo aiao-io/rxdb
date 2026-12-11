@@ -5,7 +5,7 @@ status: In Progress
 priority: Medium
 epic: epic-010-model-driven-admin-framework
 created: 2026-11-06
-updated: 2026-11-06
+updated: 2026-12-10
 tags: [domain, admin-framework, admin-shell, widgets, lock-screen, i18n, cross-framework]
 ---
 
@@ -27,14 +27,15 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 ### In Scope
 
 - 顶栏部件：搜索、语言、时区、主题、全屏、刷新、锁屏、偏好设置八个部件，按偏好的顺序与显隐渲染；偏好设置部件固定可见（隐藏后设置入口只剩快捷键）；
-  抽屉的「通用」之外，部件的显隐与顺序在抽屉里以列表管理（拖拽与键盘移动）；窄屏下隐藏次要部件的文字与部分部件。
+  抽屉的「通用」之外，部件的显隐与顺序在抽屉里以列表管理（拖拽与键盘移动）；顶栏按自己的宽度（不是视口宽度，侧栏与停靠的偏好面板都会挤窄顶栏）分完整 / 紧凑 / 极简三档，窄了隐藏次要部件的文字与部分部件。
   应用可以登记自定义部件（`AdminShellOptions.widgets`），与内置部件一起排序，登记为 `pinned` 的不可隐藏；
   列表的拖拽与页签栏共用同一个排序内核（`bindSortableList`）：被拖项原位留虚线占位、相邻项滑动让位，放下才写入偏好。
 - 语言：外壳文案命名空间 `rxdb-admin` 随包提供 `zh-Hans` 与 `en`，可并入应用已有的 `@aiao/rxdb-i18n` 运行时；切换后外壳全部文案即时更新并保留，`<html lang>` 随外壳语言同步（卸载时恢复宿主原值），读屏软件才会选对语音。
 - 时区：按地理分组列出常用时区、各自当前时间与 UTC 偏移，「跟随浏览器」可还原；生效时区用于外壳的日期格式化。
 - 锁屏：原生模态 `<dialog>` 遮住界面，首次使用要求设置密码，之后用密码解锁；Esc 与刷新不能绕过，锁定状态持久化并跨标签同步；
   忘记密码可确认后重置（数据不受影响）；密码以 PBKDF2-SHA256（Web Crypto）加盐哈希，环境缺少 `crypto.subtle` 时明确报错而不退让为弱哈希。
-- 通用设置：页面切换动画（`fade` / `fade-slide` / `fade-up` / `fade-down`）、顶部进度条、加载遮罩、动态标题；水印（默认取品牌名，可自定义文案）；
+- 通用设置：页面切换动画（六个选项：`none` 无动画 / `fade` / `fade-slide` / `fade-up` / `fade-down` / `fade-scale`，排成对称的网格；
+  2026-12-11 起关闭动画就是选「无动画」，不再有单独的「启用切换动画」开关，旧偏好里关闭的开关读出来是「无动画」）、顶部进度条、加载遮罩、动态标题；水印（默认取品牌名，可自定义文案）；
   版权信息（公司、链接、年份、ICP）与页脚；Logo（图片地址、是否显示文字）。
 - 全屏切换与刷新。
 - Angular / React / Vue 同功能；`rxdb-admin-template/apps/react` 接入并以 `rxdb-admin-template/apps/react-e2e` 完成组合验收。
@@ -66,7 +67,10 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 - [`visibleWidgets`](../../../packages/rxdb-admin/src/widgets/widget-order.ts) 合并偏好的顺序与隐藏列表并保证固定部件可见，`moveVisibleWidget` / `toggleWidgetHidden` 供抽屉的部件列表使用；
   [`buildTimezoneEntries`](../../../packages/rxdb-admin/src/widgets/timezone.ts) 产出分组时区与偏移（统一 `GMT` 写法，规避不同 ICU 版本的差异）。
 - 水印由 [`watermarkBackground`](../../../packages/rxdb-admin/src/widgets/watermark.ts) 画成 `background-image`（`data:` URL），外壳 `watermark` 存储对三端是同一个 CSS 值。
-- 部件文字的显隐由样式契约按视口宽度控制（≤768px 隐藏文字，≤480px 隐藏语言 / 时区 / 全屏）。
+- 部件文字的显隐由样式契约按顶栏自己的宽度控制（2026-12-10 起不再看视口）：顶栏用 `ResizeObserver` 观察自身宽度，
+  [`observeHeaderDensity`](../../../packages/rxdb-admin/src/layout/header-density.ts) 把疏密档同步到 `ShellUi.headerDensity` 与 `.admin-header[data-density]`——
+  `full`（≥ 64rem）、`compact`（40～64rem：部件只留图标，搜索与时区的文字、键帽收起）、`minimal`（< 40rem：面包屑与次要的内置部件——主题 / 语言 / 时区 / 全屏 / 刷新 / 锁屏——也收起，仍可在偏好面板与命令面板里使用）；
+  阈值按根字号换算（`headerDensityOf`）。自定义部件读 `shell.compactHeader`（移动端宽度，或疏密档不是 `full` 时为真）。
 - 可访问名称必须包含按钮上全部可见文字（WCAG 2.5.3）：时区按钮的名称带偏移（「时区：GMT+8」），搜索按钮的名称带键帽（「搜索 ⌘ K」）。
 
 ## 实现文件

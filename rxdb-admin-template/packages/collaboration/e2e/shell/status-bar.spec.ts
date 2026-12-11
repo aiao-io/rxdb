@@ -24,8 +24,8 @@ const statusBar = (page: Page) => page.getByTestId('admin-status-bar');
 /** 平台外壳的状态栏地标名（外壳自己的词条，不在协作与应用的目录里）。 */
 const statusBarName = () => (uiLanguage() === 'zh' ? '状态栏' : 'Status bar');
 
-/** 四种布局模式（平台偏好 `app.layout`）。 */
-const layouts = ['sidebar-nav', 'header-sidebar-nav', 'header-nav', 'full-content'] as const;
+/** 三种布局模式（平台偏好 `app.layout`）。 */
+const layouts = ['sidebar-nav', 'header-sidebar-nav', 'header-nav'] as const;
 
 /** 状态栏的几何：贴住窗口底边，左侧内容靠左、右侧内容靠右，页面没有横向滚动。 */
 async function expectDocked(page: Page, label: string) {
@@ -116,7 +116,7 @@ async function editorInWorkbench(page: Page) {
 }
 
 test(
-  '状态栏贴住窗口底边：左侧是分支芯片，右侧是数据库连接点与状态标识，上次检查时间悬停状态标识才显示；顶栏没有芯片与状态标识；四种布局与窄屏都显示，内容区不被遮住、没有横向滚动（根 US-545 AC#1、AC#2，ADMIN-US-249 AC#26）',
+  '状态栏贴住窗口底边：左侧是分支芯片，右侧是数据库连接点与状态标识，上次检查时间悬停状态标识才显示；顶栏没有芯片与状态标识；三种布局与窄屏都显示，内容区不被遮住、没有横向滚动（根 US-545 AC#1、AC#2，ADMIN-US-249 AC#26）',
   bilingual,
   async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });

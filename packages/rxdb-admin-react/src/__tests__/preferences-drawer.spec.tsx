@@ -46,6 +46,13 @@ describe('PreferencesDrawer', () => {
       expect(panel.isConnected).toBe(false);
     });
 
+    it('焦点丢失（落回 body，比如刚点过的控件随重排消失）时按 Esc 也关闭，键盘用户不会因此关不掉面板', () => {
+      const { shell } = mount();
+      openDrawer(shell);
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+      expect(shell.ui.value.preferencesOpen).toBe(false);
+    });
+
     it('打开时焦点移到面板标题；关闭后还给打开前聚焦的元素', () => {
       const { shell } = mount();
       const opener = screen.getByTestId('admin-widget-preferences');
@@ -278,6 +285,31 @@ describe('PreferencesDrawer', () => {
       expect(shell.preferences.value.tabbar.persist).toBe('local');
       fireEvent.click(screen.getByTestId('pref-tabbar.styleType-card'));
       expect(shell.preferences.value.tabbar.styleType).toBe('card');
+    });
+
+    it('切换动画：六张卡片（无动画在最前）点选写入偏好；没有单独的启用开关', () => {
+      const { shell } = mount();
+      openDrawer(shell);
+      fireEvent.click(screen.getByTestId('pref-tab-general'));
+      const cards = [
+        ...screen.getByTestId('pref-row-transition.name').querySelectorAll('[data-testid^="pref-transition.name-"]')
+      ];
+      expect(cards.map(card => card.getAttribute('data-testid')?.replace('pref-transition.name-', ''))).toEqual([
+        'none',
+        'fade',
+        'fade-slide',
+        'fade-up',
+        'fade-down',
+        'fade-scale'
+      ]);
+      expect(cards.map(card => card.textContent?.trim())).toEqual(['无动画', '淡入', '滑入', '上浮', '下沉', '缩放']);
+      expect(screen.getByTestId('pref-transition.name-fade-slide').getAttribute('aria-pressed')).toBe('true');
+      fireEvent.click(screen.getByTestId('pref-transition.name-none'));
+      expect(shell.preferences.value.transition.name).toBe('none');
+      expect(screen.getByTestId('pref-transition.name-none').getAttribute('aria-pressed')).toBe('true');
+      fireEvent.click(screen.getByTestId('pref-transition.name-fade-scale'));
+      expect(shell.preferences.value.transition.name).toBe('fade-scale');
+      expect(screen.queryByTestId('pref-transition.enable')).toBeNull();
     });
 
     it('文本：失焦提交，回车提交', () => {

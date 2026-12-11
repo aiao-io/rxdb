@@ -47,7 +47,8 @@ test(
     const header = page.getByRole('banner');
     expect(await headerOrder(page)).toEqual(['search', 'preferences', 'sync', 'presence', 'bell']);
     await expect(header.getByTestId('workbench-sync-group')).toBeVisible();
-    await expect(header.getByTestId('presence')).toBeVisible();
+    // `presence` 这个 testid 在展开的名单面板上（收起时不可见）：顶栏上的在线成员入口是 details 本身
+    await expect(header.locator('details[data-disclosure-key="presence"]')).toBeVisible();
     await expect(header.getByTestId('shell-notifications')).toBeVisible();
 
     const drawer = await openWidgetList(page);

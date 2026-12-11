@@ -6,6 +6,8 @@
  * 平台不做值级归零：把字段改回原值的记录仍是一个条目，这里照列并标明没有字段差异（`unchanged`），保证行数等于徽标数。
  * 版本里新增、工作树里又删除的记录占一行，操作为「新增后删除」（推送后云端不留这条记录）；版本里删除、工作树里又以同一标识
  * 新增的，改前取删除前的值、改后取新值，操作为「修改」。
+ * 清单里要列的字段另算（{@link listedFields}，2026-12-11 用户拍板）：两边都是空值（{@link isEmptyValue}，界面上都写「—」）的字段不算差异——
+ * 新增一条没填数据的记录，字段在改前与改后都是「—」，没有什么可核对的。折叠结果里的 `fields` 不动，恢复本机副本等要照原样重放修改的地方读它。
  */
 
 import type { SystemField } from '../schema.js';
@@ -34,7 +36,7 @@ export interface PendingRow {
   readonly before: Readonly<Record<string, unknown>> | null;
   /** 改后（删除与新增后删除时为 null） */
   readonly after: Readonly<Record<string, unknown>> | null;
-  /** 改前与改后取值不同的字段（新增与删除时是全部字段） */
+  /** 改前与改后取值不同的字段（新增与删除时是全部字段）；清单里要列出的见 {@link listedFields} */
   readonly fields: readonly string[];
   /** 修改了却没有字段差异（字段改回了原值） */
   readonly unchanged: boolean;
@@ -110,6 +112,16 @@ function operationOf(first: PendingUnit['operation'], last: PendingUnit['operati
   return 'update';
 }
 
+/**
+ * 空值：`undefined`、`null`、空串。界面上取值为空都写「—」（`shownValue()`），清单里据此认出两边都是空值的字段。
+ *
+ * @param value - 字段的取值
+ * @returns 是空值
+ */
+export function isEmptyValue(value: unknown): boolean {
+  return value === undefined || value === null || value === '';
+}
+
 function changedFields(
   before: Readonly<Record<string, unknown>> | null,
   after: Readonly<Record<string, unknown>> | null
@@ -121,14 +133,31 @@ function changedFields(
 }
 
 /**
- * 一行是不是「相同项」（2026-12-10）：修改过，业务字段却没有任何差异——字段改回了原值，行里只剩更新时间一类的系统字段在变
- * （平台的修改单元每次保存都带着这一刻的 `updatedAt`，见 `EntityModel.system`，所以改回原值的行的 `fields` 里仍有它，`unchanged` 为假）。
- * 新增、删除与新增后删除不是。「我的修改」的「隐藏相同项」与详情里的「没有字段差异」认的是同一件事。
+ * 清单里要列出的字段（「我的修改」的详情、推送弹窗与导出共用）：取值有差异、不是系统字段，而且改前与改后不都是空值。
+ * 系统字段（更新时间一类，平台每次保存都带）不算改动；两边都是空值（空串与 `null` 互改，或新增、删除时本来就没填的字段，界面上都是「—」）
+ * 没有可核对的差异（2026-12-11）。新增后删除与没有字段差异的修改（`unchanged`）没有字段可列。
+ *
+ * @param row - 清单里的一行
+ * @param isSystem - 系统字段的判定（按数据模式清单的 `systemFieldOf()`）；还没有清单时传 `() => false`
+ * @returns 要列出的字段，按字段名排序
+ */
+export function listedFields(row: PendingRow, isSystem: SystemField): string[] {
+  if (row.operation === 'insert-delete' || row.unchanged) return [];
+  return row.fields.filter(
+    name => !isSystem(row.entity, name) && !(isEmptyValue(row.before?.[name]) && isEmptyValue(row.after?.[name]))
+  );
+}
+
+/**
+ * 一行是不是「相同项」：没有可列的字段（{@link listedFields}）。修改过，字段却改回了原值，行里只剩更新时间一类的系统字段在变
+ * （平台的修改单元每次保存都带着这一刻的 `updatedAt`，见 `EntityModel.system`，所以改回原值的行的 `fields` 里仍有它，`unchanged` 为假）；
+ * 新增一条没填数据的记录（2026-12-11）与删除一条没有数据的记录同理：字段两边都是空值，没有可核对的差异。
+ * 新增后删除不是，它的详情写「推送后云端不留这条记录」。「我的修改」的「隐藏相同项」与详情里的「没有字段差异」认的是同一件事。
  *
  * @param row - 清单里的一行
  * @param isSystem - 系统字段的判定（按数据模式清单的 `systemFieldOf()`）；还没有清单时传 `() => false`，只有没有任何字段差异的才算
  * @returns 是相同项
  */
 export function isSameRow(row: PendingRow, isSystem: SystemField): boolean {
-  return row.operation === 'update' && row.fields.every(name => isSystem(row.entity, name));
+  return row.operation !== 'insert-delete' && listedFields(row, isSystem).length === 0;
 }

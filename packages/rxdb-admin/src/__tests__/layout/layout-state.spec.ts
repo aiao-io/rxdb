@@ -56,16 +56,6 @@ describe('deriveLayout', () => {
     });
   });
 
-  it('full-content：无侧栏、无页脚，保留顶栏以便打开设置', () => {
-    expect(deriveLayout(input({ app: { layout: 'full-content' }, footer: { enable: true } }))).toMatchObject({
-      mode: 'full-content',
-      showSidebar: false,
-      showFooter: false,
-      showHeader: true,
-      headerMenu: false
-    });
-  });
-
   it('侧栏折叠：占位宽度取折叠宽度，展开宽度保持', () => {
     expect(deriveLayout(input({ sidebar: { collapsed: true } }))).toMatchObject({
       sidebarCollapsed: true,
@@ -104,10 +94,6 @@ describe('deriveLayout', () => {
       });
     });
 
-    it('full-content 在移动端依然是全屏内容', () => {
-      expect(deriveLayout(input({ app: { layout: 'full-content' } }, { isMobile: true })).showSidebar).toBe(false);
-    });
-
     it('关闭侧栏的移动端没有水平菜单可回退，也没有菜单开关', () => {
       expect(deriveLayout(input({ sidebar: { enable: false } }, { isMobile: true }))).toMatchObject({
         showSidebar: false,
@@ -137,7 +123,7 @@ describe('deriveLayout', () => {
   });
 
   describe('状态栏', () => {
-    const MODES = ['sidebar-nav', 'header-sidebar-nav', 'header-nav', 'full-content'] as const;
+    const MODES = ['sidebar-nav', 'header-sidebar-nav', 'header-nav'] as const;
 
     it('应用没有提供内容时不显示，任何布局、窄屏与最大化下都一样', () => {
       for (const mode of MODES) {
@@ -150,7 +136,7 @@ describe('deriveLayout', () => {
       }
     });
 
-    it('应用提供了内容就显示：四种布局、窄屏、内容最大化都不隐藏', () => {
+    it('应用提供了内容就显示：三种布局、窄屏、内容最大化都不隐藏', () => {
       for (const mode of MODES) {
         for (const isMobile of [false, true]) {
           for (const maximized of [false, true]) {
@@ -161,7 +147,7 @@ describe('deriveLayout', () => {
       }
     });
 
-    it('不随页脚显隐：页脚开启、关闭、被最大化或全屏内容隐藏时状态栏都在', () => {
+    it('不随页脚显隐：页脚开启、关闭或被最大化隐藏时状态栏都在', () => {
       const withFooter = { footer: { enable: true } };
       expect(deriveLayout(input(withFooter, { hasStatusBar: true }))).toMatchObject({
         showFooter: true,
@@ -172,12 +158,6 @@ describe('deriveLayout', () => {
         showStatusBar: true
       });
       expect(deriveLayout(input(withFooter, { hasStatusBar: true, maximized: true }))).toMatchObject({
-        showFooter: false,
-        showStatusBar: true
-      });
-      expect(
-        deriveLayout(input({ ...withFooter, app: { layout: 'full-content' } }, { hasStatusBar: true }))
-      ).toMatchObject({
         showFooter: false,
         showStatusBar: true
       });

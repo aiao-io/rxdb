@@ -199,22 +199,13 @@ export function groupsToOpen<T>(
 }
 
 /**
- * 切换分组展开状态；手风琴模式下同级只保留一个展开。
+ * 切换分组展开状态；各分组互不影响，展开一个不会收起其他分组。
  * @param open - 当前展开的分组 id。
  * @param id - 被切换的分组 id。
- * @param siblings - 与被切换分组同级的分组 id（含自身）。
- * @param accordion - 是否手风琴。
- * @returns 新的展开集合。
+ * @returns 新的展开集合，不修改入参。
  */
-export function toggleGroup(
-  open: ReadonlySet<string>,
-  id: string,
-  siblings: readonly string[],
-  accordion: boolean
-): Set<string> {
+export function toggleGroup(open: ReadonlySet<string>, id: string): Set<string> {
   const next = new Set(open);
-  if (next.delete(id)) return next;
-  if (accordion) for (const sibling of siblings) next.delete(sibling);
-  next.add(id);
+  if (!next.delete(id)) next.add(id);
   return next;
 }

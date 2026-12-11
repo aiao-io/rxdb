@@ -51,17 +51,19 @@ describe('AdminLayout', () => {
       expect(screen.getByTestId('admin-breadcrumb').textContent).toContain('搜索');
     });
 
-    it('分组可折叠；手风琴模式下同级只展开一个', async () => {
-      const { shell } = await mount();
+    it('分组可折叠，各分组互不影响', async () => {
+      await mount();
       const menuRoot = within(screen.getByTestId('admin-menu'));
       const group = menuRoot.getByText('实体').closest('summary') as HTMLElement;
+      const other = menuRoot.getByText('数据').closest('summary') as HTMLElement;
       await fire.click(group);
       expect((group.closest('details') as HTMLDetailsElement).open).toBe(false);
       await fire.click(group);
       expect((group.closest('details') as HTMLDetailsElement).open).toBe(true);
-      await act(() => shell.preferences.setPath('navigation.accordion', true));
-      await fire.click(menuRoot.getByText('数据').closest('summary') as HTMLElement);
-      expect((group.closest('details') as HTMLDetailsElement).open).toBe(false);
+      // 收起同级的另一个分组，不会连带收起这一个
+      await fire.click(other);
+      expect((other.closest('details') as HTMLDetailsElement).open).toBe(false);
+      expect((group.closest('details') as HTMLDetailsElement).open).toBe(true);
     });
 
     it('菜单更新后新出现的 expanded 分组自动展开；用户收起过的分组保持收起', async () => {
@@ -394,13 +396,6 @@ describe('AdminLayout', () => {
       expect(shell.preferences.value.sidebar.collapsed).toBe(true);
     });
 
-    it('full-content：没有侧栏与页脚，顶栏保留以便打开设置', async () => {
-      await mount({ defaults: { app: { layout: 'full-content' }, footer: { enable: true } } });
-      expect(screen.queryByTestId('admin-sidebar')).toBeNull();
-      expect(screen.queryByTestId('admin-footer')).toBeNull();
-      expect(screen.getByTestId('admin-widget-preferences')).toBeTruthy();
-    });
-
     it('侧栏被关闭时导航回退到顶栏水平菜单', async () => {
       await mount({ defaults: { sidebar: { enable: false } } });
       expect(screen.queryByTestId('admin-sidebar')).toBeNull();
@@ -558,7 +553,7 @@ describe('AdminLayout', () => {
 
   describe('状态栏', () => {
     const both = { withStatusBarStart: true, withStatusBarEnd: true };
-    const LAYOUTS = ['sidebar-nav', 'header-sidebar-nav', 'header-nav', 'full-content'] as const;
+    const LAYOUTS = ['sidebar-nav', 'header-sidebar-nav', 'header-nav'] as const;
     const follows = (earlier: HTMLElement, later: HTMLElement): boolean =>
       Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING);
 
@@ -601,7 +596,7 @@ describe('AdminLayout', () => {
       expect(screen.queryByTestId('admin-status-bar')).toBeNull();
     });
 
-    it('四种布局模式下都渲染状态栏，且位于内容列、在内容区与页脚之后', async () => {
+    it('三种布局模式下都渲染状态栏，且位于内容列、在内容区与页脚之后', async () => {
       const { shell } = await mount({ defaults: { footer: { enable: true } } }, both);
       for (const mode of LAYOUTS) {
         await act(() => shell.preferences.setPath('app.layout', mode));
@@ -612,7 +607,7 @@ describe('AdminLayout', () => {
       }
     });
 
-    it('页脚开启时状态栏在页脚之后；内容最大化与全屏内容隐藏页脚，状态栏仍在', async () => {
+    it('页脚开启时状态栏在页脚之后；内容最大化隐藏页脚，状态栏仍在', async () => {
       const { shell } = await mount({ defaults: { footer: { enable: true } } }, both);
       const bar = (): HTMLElement => screen.getByTestId('admin-status-bar');
       expect(follows(screen.getByTestId('admin-footer'), bar())).toBe(true);
@@ -620,9 +615,6 @@ describe('AdminLayout', () => {
       expect(screen.queryByTestId('admin-footer')).toBeNull();
       expect(bar()).toBeTruthy();
       await act(() => shell.ui.toggleMaximize());
-      await act(() => shell.preferences.setPath('app.layout', 'full-content'));
-      expect(screen.queryByTestId('admin-footer')).toBeNull();
-      expect(bar()).toBeTruthy();
     });
 
     it('窄屏（移动端）下显示状态栏', async () => {

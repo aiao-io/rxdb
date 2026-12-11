@@ -173,18 +173,15 @@ describe('activeGroupIds / toggleGroup', () => {
   });
 
   it('展开 / 收起', () => {
-    const opened = toggleGroup(new Set(), 'a', ['a', 'b'], false);
+    const opened = toggleGroup(new Set(), 'a');
     expect([...opened]).toEqual(['a']);
-    expect([...toggleGroup(opened, 'a', ['a', 'b'], false)]).toEqual([]);
+    expect([...toggleGroup(opened, 'a')]).toEqual([]);
   });
 
-  it('手风琴：同级只保留一个展开，不影响其他层级', () => {
-    const next = toggleGroup(new Set(['a', 'x']), 'b', ['a', 'b'], true);
-    expect([...next].sort()).toEqual(['b', 'x']);
-  });
-
-  it('非手风琴：同级可同时展开', () => {
-    expect([...toggleGroup(new Set(['a']), 'b', ['a', 'b'], false)].sort()).toEqual(['a', 'b']);
+  it('各分组互不影响：展开一个不会收起其他已展开的分组，也不改动入参', () => {
+    const open = new Set(['a', 'x']);
+    expect([...toggleGroup(open, 'b')].sort()).toEqual(['a', 'b', 'x']);
+    expect([...open].sort()).toEqual(['a', 'x']);
   });
 });
 

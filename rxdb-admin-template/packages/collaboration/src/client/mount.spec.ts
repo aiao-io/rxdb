@@ -551,6 +551,18 @@ describe('「我的修改」页（ADMIN-US-231）', () => {
     expect(mounted.disposed).toBe(true);
     expect(host.contains(mounted.host)).toBe(false);
   });
+
+  it('占满内容区高度：页面框贴着内容区底边、不留底部空隙；离开这一页之后其余分区照旧留底部间距（2026-12-10 用户拍板：下面的 padding 不要）', async () => {
+    const { host, route } = setup(member, '/my-changes');
+    await settle();
+    const frame = host.firstElementChild as HTMLElement;
+    expect(frame.classList.contains('h-full')).toBe(true);
+    expect(frame.className).not.toMatch(/\bpb-\d/);
+    route.go('/pulls');
+    await settle();
+    expect(frame.classList.contains('h-full')).toBe(false);
+    expect(frame.classList.contains('pb-6')).toBe(true);
+  });
 });
 
 describe('首次保存（ADMIN-US-240）', () => {

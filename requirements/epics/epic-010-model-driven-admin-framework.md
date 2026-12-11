@@ -43,7 +43,7 @@ epic-001~006 按产品能力分组，[epic-009](epic-009-bom-domain-model.md) �
 - [US-528 独立消费接入示例与接入成本记录](../stories/domain/US-528-admin-consumer-example.md) (Low)
 - [US-529 实体列表视图配置：字段显隐、多字段排序与分组](../stories/domain/US-529-entity-list-view-settings.md) (Medium)
 - [US-530 后台外壳偏好中心：声明式 schema 驱动的偏好抽屉与外观设置](../stories/domain/US-530-admin-shell-preferences-appearance.md) (Medium)
-- [US-531 后台外壳布局：四种布局模式、侧栏图标轨、移动端抽屉与页签栏](../stories/domain/US-531-admin-shell-layout-tabbar.md) (Medium)
+- [US-531 后台外壳布局：三种布局模式、侧栏图标轨、移动端抽屉与页签栏](../stories/domain/US-531-admin-shell-layout-tabbar.md) (Medium)
 - [US-532 后台外壳快捷键、命令面板与扩展偏好项](../stories/domain/US-532-admin-shell-shortcuts-palette-extensions.md) (Medium)
 - [US-533 后台外壳顶栏部件、锁屏与通用设置：语言、时区、水印、版权页脚](../stories/domain/US-533-admin-shell-widgets-lock-general.md) (Medium)
 - [US-542 EntityList 外部只读入参、撤销开关与行装饰位：三端由宿主页面关掉写入口与撤销、给行加标记](../stories/domain/US-542-entity-list-external-readonly-undo-row-decoration.md) (Medium)

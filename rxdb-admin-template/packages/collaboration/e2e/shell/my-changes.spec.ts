@@ -178,7 +178,7 @@ test('侧栏点「我的修改」进入 /my-changes：入口上的未推送条�
   await expect(page.getByTestId('sync-center')).toHaveCount(0);
 });
 
-test('照 GitHub Desktop 的一页（ADMIN-US-276 AC#1、AC#2）：侧栏没有「历史」；左栏上方是「修改」「历史」两个页签，修改页签是筛选框、「N 项修改」表头、带状态方块的列表与底部的推送框（「推送到 〈分支〉」），右栏是默认选中的第一行的字段差异；筛选只留匹配的行；切到历史页签没有推送框；推送之后右栏是「没有未推送的修改」与建议的下一步', async ({
+test('照 GitHub Desktop 的一页（ADMIN-US-276 AC#1、AC#2）：侧栏没有「历史」；左栏上方是「修改」「历史」两个页签，修改页签是筛选栏（筛选框、放弃修改、树形 / 列表切换）、带状态方块的列表与底部的推送框（「推送到 〈分支〉」），没有「N 项修改」表头；右栏是默认选中的第一行的字段差异，顶部最右边是「隐藏相同项」；筛选只留匹配的行；切到历史页签没有推送框；推送之后右栏是「没有未推送的修改」与建议的下一步', async ({
   page
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -190,7 +190,9 @@ test('照 GitHub Desktop 的一页（ADMIN-US-276 AC#1、AC#2）：侧栏没有�
   const sidebar = page$(page).getByTestId('my-changes-sidebar');
   await expect(sidebar.getByRole('tablist')).toBeVisible();
   await expect(sidebar.getByTestId('my-changes-filter')).toBeVisible();
-  await expect(sidebar.getByTestId('my-changes-count')).toHaveText(t('{v0} 项修改', { v0: 2 }));
+  // 条数看推送按钮、页签与侧栏上的徽标，清单上面没有「N 项修改」一行
+  await expect(page$(page).getByTestId('my-changes-count')).toHaveCount(0);
+  await expect(page$(page).getByTestId('my-changes-pushable-count')).toHaveText('2');
   await expect(sidebar.getByTestId('my-changes-footer')).toBeVisible();
   await expect(action(page)).toContainText(t('推送到 {v0}', { v0: '照桌面端' }));
   // 状态方块：读屏读出状态词
@@ -200,6 +202,21 @@ test('照 GitHub Desktop 的一页（ADMIN-US-276 AC#1、AC#2）：侧栏没有�
   await expect(detail(page).getByTestId('my-changes-field').first()).toBeVisible();
   const [left, right] = await Promise.all([sidebar.boundingBox(), detail(page).boundingBox()]);
   expect(left!.x + left!.width).toBeLessThanOrEqual(right!.x + 1);
+  // 「隐藏相同项」在右栏顶部的最右边（不在左栏的筛选栏里）；树形 / 列表切换在筛选栏的最后一个，在「放弃修改」右边
+  const hideSame = detail(page).getByTestId('my-changes-hide-same');
+  await expect(hideSame).toBeVisible();
+  await expect(sidebar.getByTestId('my-changes-hide-same')).toHaveCount(0);
+  const [toggle, panel] = await Promise.all([hideSame.boundingBox(), detail(page).boundingBox()]);
+  expect(panel!.x + panel!.width - (toggle!.x + toggle!.width)).toBeLessThan(40);
+  expect(toggle!.y - panel!.y).toBeLessThan(48);
+  const [discardBox, viewBox, filterBox] = await Promise.all([
+    sidebar.getByTestId('my-changes-discard').boundingBox(),
+    sidebar.getByTestId('my-changes-view-mode').boundingBox(),
+    sidebar.getByTestId('my-changes-filter').boundingBox()
+  ]);
+  expect(discardBox!.x).toBeGreaterThanOrEqual(filterBox!.x + filterBox!.width - 1);
+  expect(viewBox!.x).toBeGreaterThanOrEqual(discardBox!.x + discardBox!.width - 1);
+  expect(Math.abs(viewBox!.y + viewBox!.height / 2 - (discardBox!.y + discardBox!.height / 2))).toBeLessThan(2);
   // 筛选框按显示名过滤，只留匹配的行
   await fillSettled(sidebar.getByTestId('my-changes-filter'), '桌面乙');
   await expect(rowsOf(page)).toHaveCount(1);
@@ -217,6 +234,51 @@ test('照 GitHub Desktop 的一页（ADMIN-US-276 AC#1、AC#2）：侧栏没有�
   await expect(empty).toContainText(t('没有未推送的修改'));
   await empty.getByTestId('my-changes-suggest-branches').click();
   await expect(page).toHaveURL(/\/branches$/);
+});
+
+test('筛选框连续输入（用户 2026-12-10）：一个字一个字输入，值一路累加、焦点与光标留在输入框里、清单随之过滤；「放弃修改」与树形 / 列表切换依次排在筛选框右边，没有下载按钮，页面上没有「只存在于此设备」的说明，页面贴着内容区底边（ADMIN-US-231）', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await editorOnBranch(page, '筛选连续输入');
+  await createRecord(page, '资产分类', { 分类名: '连续甲' });
+  await createRecord(page, '资产分类', { 分类名: '连续乙' });
+  await openMyChanges(page);
+  const sidebar = page$(page).getByTestId('my-changes-sidebar');
+  const filter = sidebar.getByTestId('my-changes-filter');
+  // 真实按键一个字一个字地输入（每输入一个字页面重绘一次）：不是一次填入，焦点丢了后面的字就进不去
+  await filter.pressSequentially('连续乙', { delay: 80 });
+  await expect(filter).toHaveValue('连续乙');
+  await expect(filter).toBeFocused();
+  await expect(rowsOf(page)).toHaveCount(1);
+  await expect(rowsOf(page)).toContainText('连续乙');
+  // 光标在中间：左移一格再输入，插入点留在原处
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.type('x', { delay: 80 });
+  await expect(filter).toHaveValue('连续x乙');
+  await expect(filter).toBeFocused();
+  await fillSettled(filter, '');
+  await expect(rowsOf(page)).toHaveCount(2);
+  // 「放弃修改」与筛选框同一行、在它右边，树形 / 列表切换再在它右边（筛选栏的最后一个）；没有导出修改清单的下载按钮
+  const [box, discard, viewMode] = await Promise.all([
+    filter.boundingBox(),
+    sidebar.getByTestId('my-changes-discard').boundingBox(),
+    sidebar.getByTestId('my-changes-view-mode').boundingBox()
+  ]);
+  expect(discard!.x).toBeGreaterThanOrEqual(box!.x + box!.width - 1);
+  expect(Math.abs(box!.y + box!.height / 2 - (discard!.y + discard!.height / 2))).toBeLessThan(12);
+  expect(viewMode!.x).toBeGreaterThanOrEqual(discard!.x + discard!.width - 1);
+  expect(Math.abs(box!.y + box!.height / 2 - (viewMode!.y + viewMode!.height / 2))).toBeLessThan(12);
+  await expect(sidebar.getByTestId('unpushed-export')).toHaveCount(0);
+  // 不写「未推送 n 项，只存在于此设备」与可能被自动清理：这页上提示要少
+  await expect(page$(page).getByTestId('unpushed-device-only')).toHaveCount(0);
+  await expect(page$(page).getByTestId('storage-persistence')).toHaveCount(0);
+  // 页面贴着内容区的底边：页面底到宿主底之间没有空隙
+  const gap = await page$(page).evaluate(root => {
+    const host = root.closest('[data-section]')!;
+    return host.getBoundingClientRect().bottom - root.getBoundingClientRect().bottom;
+  });
+  expect(gap).toBeLessThanOrEqual(1);
 });
 
 test('需要处理：本机有修改时云端这条分支在另一台设备上多了版本，拉取后登记一条分叉条目；它在页签之上，数量为 1，写明原因与出路（AC#1）', async ({
@@ -770,31 +832,19 @@ test('窄屏（外壳的移动端判定）：列表与详情上下切换，点�
   await expect(back).toBeFocused();
   await back.click();
   await expect(rowsOf(page).nth(1)).toBeFocused();
-  // 只用键盘：回车打开详情、回车返回；照 GitHub Desktop 的左栏顺序——页签、筛选框、表头上的「隐藏相同项」与树形 / 列表切换（AC#18、AC#19）、
-  // 「导出修改清单」（ADMIN-US-234）与「放弃修改」、列表，再到推送框的说明与按钮
+  // 只用键盘：回车打开详情、回车返回；左栏顺序——页签、筛选栏（筛选框、它右边的「放弃修改」、窄屏只有一栏所以也在这里的「隐藏相同项」，
+  // 最后是树形 / 列表切换，AC#18、AC#19）、列表，再到推送框的说明与按钮；没有导出修改清单的下载按钮（2026-12-10 用户拍板）
   await page.keyboard.press('Enter');
   await expect(page$(page).getByTestId('my-changes-back')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(rowsOf(page).nth(1)).toBeFocused();
-  for (const testid of [
-    'my-changes-discard',
-    'unpushed-export',
-    'my-changes-view-mode',
-    'my-changes-hide-same',
-    'my-changes-filter'
-  ]) {
+  for (const testid of ['my-changes-view-mode', 'my-changes-hide-same', 'my-changes-discard', 'my-changes-filter']) {
     await page.keyboard.press('Shift+Tab');
     await expect(page$(page).getByTestId(testid)).toBeFocused();
   }
   await page.keyboard.press('Shift+Tab');
   await expect(tabOf(page, 'changes')).toBeFocused();
-  for (const testid of [
-    'my-changes-filter',
-    'my-changes-hide-same',
-    'my-changes-view-mode',
-    'unpushed-export',
-    'my-changes-discard'
-  ]) {
+  for (const testid of ['my-changes-filter', 'my-changes-discard', 'my-changes-hide-same', 'my-changes-view-mode']) {
     await page.keyboard.press('Tab');
     await expect(page$(page).getByTestId(testid)).toBeFocused();
   }
@@ -857,7 +907,7 @@ async function changesWithSame(page: Page) {
   await expect(pushableBadge(page)).toHaveText('3');
 }
 
-test('修改清单的树形与列表、隐藏相同项（AC#18、AC#19）：默认按实体分文件夹，点文件夹或用方向键折叠、展开与走动；切到列表后一行一条并带实体名；改了又改回的记录是相同项，隐藏后表头、侧栏与顶栏的条数不变、清单底下写明收起了几项；两个选择记在本机，刷新后仍在', async ({
+test('修改清单的树形与列表、隐藏相同项（AC#18、AC#19）：默认按实体分文件夹，点文件夹或用方向键折叠、展开与走动；切到列表后一行一条并带实体名；改了又改回的记录是相同项，隐藏后侧栏与顶栏的条数不变、清单底下写明收起了几项；新建的记录只列有数据的字段；两个选择记在本机，刷新后仍在', async ({
   page
 }) => {
   await editorOnBranch(page, '树与列表');
@@ -867,22 +917,21 @@ test('修改清单的树形与列表、隐藏相同项（AC#18、AC#19）：默�
   const folders = page$(page).getByTestId('my-changes-folder');
   const viewMode = page$(page).getByTestId('my-changes-view-mode');
   const hideSame = page$(page).getByTestId('my-changes-hide-same');
-  const count = page$(page).getByTestId('my-changes-count');
   const note = page$(page).getByTestId('my-changes-hidden-note');
-  // 树形（默认）：每个实体一个文件夹，写这个实体全部的条数；表头、侧栏入口与顶栏都是 3
+  // 树形（默认）：每个实体一个文件夹，写这个实体全部的条数；侧栏入口与顶栏都是 3；清单上面没有「N 项修改」一行
   await expect(list).toHaveAttribute('role', 'tree');
   await expect(viewMode).toHaveAttribute('data-mode', 'tree');
   await expect(folders).toHaveText(['资产（1）', '分类（2）']);
   await expect(rowsOf(page)).toHaveCount(3);
-  await expect(count).toHaveText('3 项修改');
+  await expect(page$(page).getByTestId('my-changes-count')).toHaveCount(0);
   await expect(navCount(page)).toHaveText('3');
   await expect(pushableBadge(page)).toHaveText('3');
-  // 点文件夹收起它下面的记录，再点展开；表头的条数不变
+  // 点文件夹收起它下面的记录，再点展开；别处的条数不变
   const assets = folders.filter({ hasText: /^资产（/ });
   await assets.click();
   await expect(assets).toHaveAttribute('aria-expanded', 'false');
   await expect(rowsOf(page)).toHaveCount(2);
-  await expect(count).toHaveText('3 项修改');
+  await expect(pushableBadge(page)).toHaveText('3');
   await assets.click();
   await expect(assets).toHaveAttribute('aria-expanded', 'true');
   await expect(rowsOf(page)).toHaveCount(3);
@@ -907,11 +956,16 @@ test('修改清单的树形与列表、隐藏相同项（AC#18、AC#19）：默�
   await expect(rowsOf(page)).toHaveCount(3);
   await expect(rowsOf(page).filter({ hasText: '笔记本' })).toContainText('资产');
   await expect(rowsOf(page).filter({ hasText: '新类别' })).toContainText('分类');
-  await expect(count).toHaveText('3 项修改');
-  // 隐藏相同项：「保留」改了又改回，详情写没有字段差异；隐藏后清单少一行并写明收起了几项，别处的条数不变
+  await expect(pushableBadge(page)).toHaveText('3');
+  // 新建的记录只列有数据的字段（2026-12-11）：「新类别」只填了名称，其余两边都是「—」的字段不列
+  await rowsOf(page).filter({ hasText: '新类别' }).click();
+  await expect(detail(page).getByTestId('my-changes-field')).toHaveCount(1);
+  await expect(detail(page).locator('[data-testid="my-changes-field"][data-field="name"]')).toContainText('新类别');
+  // 隐藏相同项（开关在右栏顶部）：「保留」改了又改回，详情写没有字段差异；隐藏后清单少一行并写明收起了几项，别处的条数不变
   const same = rowsOf(page).filter({ hasText: '保留' });
   await same.click();
   await expect(detail(page)).toContainText('没有字段差异');
+  await expect(detail(page).getByTestId('my-changes-hide-same')).toBeVisible();
   await expect(hideSame).toHaveAttribute('aria-pressed', 'false');
   await expect(note).toHaveCount(0);
   await hideSame.click();
@@ -919,7 +973,6 @@ test('修改清单的树形与列表、隐藏相同项（AC#18、AC#19）：默�
   await expect(rowsOf(page)).toHaveCount(2);
   await expect(same).toHaveCount(0);
   await expect(note).toHaveText('已隐藏 1 项相同的修改');
-  await expect(count).toHaveText('3 项修改');
   await expect(navCount(page)).toHaveText('3');
   await expect(pushableBadge(page)).toHaveText('3');
   // 两个选择记在本机：刷新之后仍是列表、仍隐藏着相同项；再各点一次回到默认
@@ -959,7 +1012,7 @@ test('修改清单很长时虚拟滚动（AC#20）：清单撑出全部行的高
       node.scrollTop = to === 'top' ? 0 : node.scrollHeight;
     }, top);
   // 1 个文件夹加 8 条记录，每行 32px：清单撑出 288px 的高度，文档里只有窗口里的行
-  await expect(page$(page).getByTestId('my-changes-count')).toHaveText('8 项修改');
+  await expect(folder).toHaveText('分类（8）');
   await expect(list).toHaveCSS('height', '288px');
   expect(await rowsOf(page).count()).toBeLessThan(8);
   await expect(at(1)).toHaveCount(1);

@@ -1,6 +1,7 @@
+import type { Page } from '@playwright/test';
 import { openSearch } from '../support/collaboration.js';
 import { bilingual } from '../support/i18n.js';
-import { createRecord, createTask, enterWorkbench } from '../support/index.js';
+import { createRecord, createTask, enterWorkbench, presetPreferences } from '../support/index.js';
 import {
   expect,
   expectStoredPreferences,
@@ -12,6 +13,27 @@ import {
   storedPreferenceValues,
   test
 } from './app-support.js';
+
+/**
+ * 执行 `navigate` 期间开始播放的页面切换动画名（`admin-fade*`）：监听放在捕获阶段的 `animationstart` 上，
+ * 比在固定时刻采样 `getAnimations()` 稳——动画只有 240ms。
+ */
+async function pageAnimationsDuring(page: Page, navigate: () => Promise<unknown>): Promise<string[]> {
+  await page.evaluate(() => {
+    const holder = window as unknown as { __started?: string[] };
+    const started = holder.__started ?? [];
+    if (!holder.__started) {
+      holder.__started = started;
+      document.addEventListener('animationstart', event => started.push((event as AnimationEvent).animationName), true);
+    }
+    started.length = 0;
+  });
+  await navigate();
+  await page.waitForTimeout(500);
+  return page.evaluate(() =>
+    ((window as unknown as { __started: string[] }).__started ?? []).filter(name => name.startsWith('admin-fade'))
+  );
+}
 
 /**
  * 后台外壳（@aiao/rxdb-admin）在 rxdb-admin-template-react 里的验收：
@@ -223,19 +245,16 @@ test.describe('后台外壳：偏好抽屉', () => {
     expect(tabbarBox?.y).toBe(slotBox?.y);
   });
 
-  test('布局：全屏内容模式没有侧栏与页脚，顶栏保留以便再次打开设置', async ({ page, workbench }) => {
+  test('布局：布局模式只有三种，没有全屏内容；已保存的全屏内容回到默认布局', async ({ page, workbench }) => {
+    // 全屏内容已下线：旧偏好里存着它的用户被清洗回默认的侧栏导航，不会卡在一个选不到的模式上
+    await presetPreferences(page, { app: { layout: 'full-content' } });
     await openApp(page, workbench, '/search');
+    await expect(page.getByTestId('admin-sidebar')).toBeVisible();
     const drawer = await openPreferences(page);
     await drawer.getByTestId('pref-tab-layout').click();
-    await drawer.getByTestId('pref-footer.enable').check();
-    await expect(page.getByTestId('admin-footer')).toBeVisible();
-    await drawer.getByTestId('pref-app.layout-full-content').click();
-    await page.keyboard.press('Escape');
-    await expect(page.getByTestId('admin-sidebar')).toHaveCount(0);
-    await expect(page.getByTestId('admin-footer')).toHaveCount(0);
-    await expect(page.getByTestId('admin-header')).toBeVisible();
-    await expect(page.getByTestId('search-input')).toBeVisible();
-    await openPreferences(page);
+    await expect(drawer.locator('[data-testid^="pref-app.layout-"]')).toHaveCount(3);
+    await expect(drawer.getByTestId('pref-app.layout-full-content')).toHaveCount(0);
+    await expect(drawer.getByTestId('pref-app.layout-sidebar-nav')).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('侧栏折叠为图标轨，悬停临时展开，刷新后保留', async ({ page, workbench }) => {
@@ -275,6 +294,44 @@ test.describe('后台外壳：偏好抽屉', () => {
       app: { watermark: true, watermarkContent: '内部资料' },
       footer: { enable: true }
     });
+  });
+
+  test('通用：切换动画六个选项排成整齐的网格（含无动画），选「无动画」后页面切换不再播放动画', async ({
+    page,
+    workbench
+  }) => {
+    await openApp(page, workbench, '/search');
+    const drawer = await openPreferences(page);
+    await drawer.getByTestId('pref-tab-general').click();
+    const names = ['none', 'fade', 'fade-slide', 'fade-up', 'fade-down', 'fade-scale'];
+    const card = (name: string) => drawer.getByTestId(`pref-transition.name-${name}`);
+    // 六张卡片每行张数相同（面板宽时两行三列，窄时三行两列），不会剩一张孤零零落在最后一行
+    await expect
+      .poll(async () => {
+        const tops = await Promise.all(names.map(async name => Math.round((await card(name).boundingBox())!.y)));
+        const rows = [...new Set(tops)].map(top => tops.filter(value => value === top).length);
+        return rows.every(count => count === rows[0]) && rows.length * rows[0] === names.length;
+      })
+      .toBe(true);
+    // 关闭动画就是选「无动画」，没有单独的启用开关
+    await expect(drawer.getByTestId('pref-transition.enable')).toHaveCount(0);
+
+    // 缩放：切页时播放缩放动画
+    await card('fade-scale').click();
+    await expect(page.locator('html')).toHaveAttribute('data-transition', 'fade-scale');
+    await page.keyboard.press('Escape');
+    const scaled = await pageAnimationsDuring(page, () => page.getByTestId('space-dashboard').first().click());
+    expect(scaled).toContain('admin-fade-scale');
+
+    // 无动画：偏好落盘，切页没有任何页面切换动画
+    const again = await openPreferences(page);
+    await again.getByTestId('pref-tab-general').click();
+    await card('none').click();
+    await expect(card('none')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('html')).toHaveAttribute('data-transition', 'none');
+    await expectStoredPreferences(page, { transition: { name: 'none' } });
+    await page.keyboard.press('Escape');
+    expect(await pageAnimationsDuring(page, () => page.goBack())).toEqual([]);
   });
 
   test('导入偏好：粘贴 JSON 应用；非法内容给出错误且不改动', async ({ page, workbench }) => {

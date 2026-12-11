@@ -135,8 +135,9 @@ test('确认条按实体分组列出每条记录与字段的改前改后，取�
   const dialog = pushDialog(page);
   expect(page.url()).toBe(address);
   await expect(dialog.getByRole('heading', { name: '推送到分支「调整报价」' })).toBeVisible();
-  // 一条记录一行（各行的记录标识互不相同），行数等于徽标数；每行带实体与新增、修改或删除
-  await expect(dialog.getByTestId('my-changes-count')).toHaveText('3 项修改');
+  // 一条记录一行（各行的记录标识互不相同），行数等于徽标数；每行带实体与新增、修改或删除；清单上面没有「N 项修改」一行（2026-12-11 用户拍板）
+  await expect(dialog.getByTestId('my-changes-count')).toHaveCount(0);
+  await expect(dialog.getByTestId('my-changes-pushable-count')).toHaveText('3');
   await expect(listedRows(page)).toHaveCount(3);
   const listed = await listedRecords(page);
   expect(listed.map(({ entity, operation }) => `${entity}:${operation}`).sort()).toEqual([
@@ -278,7 +279,7 @@ test('只用键盘：回车打开推送弹窗，焦点在说明框上，Shift+Ta
   const dialog = pushDialog(page);
   // 读屏读出它是对话框及标题：对话框以标题命名；读出清单之后焦点已在说明框上，不用 Tab 去找
   await expect(page.getByRole('dialog', { name: '推送到分支「键盘推送」' })).toBeVisible();
-  await expect(dialog.getByTestId('my-changes-count')).toBeVisible();
+  await expect(dialog.getByTestId('my-changes-list')).toBeVisible();
   await expect(pushBox(page)).toBeFocused();
   // Shift+Tab 回到清单里选中的那条记录，右栏是它的字段改前 → 改后；Tab 回到说明框
   await page.keyboard.press('Shift+Tab');
@@ -298,7 +299,7 @@ test('只用键盘：回车打开推送弹窗，焦点在说明框上，Shift+Ta
   expect(await round(page)).toBe(start);
   // 再打开一次：改说明，Tab 到说明框之后的「推送到 键盘推送」，回车推送
   await page.keyboard.press('Enter');
-  await expect(dialog.getByTestId('my-changes-count')).toBeVisible();
+  await expect(dialog.getByTestId('my-changes-list')).toBeVisible();
   await expect(pushBox(page)).toBeFocused();
   await fillSettled(pushBox(page), '键盘推送的说明');
   await page.keyboard.press('Tab');

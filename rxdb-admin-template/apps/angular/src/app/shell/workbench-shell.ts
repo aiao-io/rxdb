@@ -168,7 +168,7 @@ export function createWorkbenchShell(
       'night',
       'business'
     ]),
-    defaults: { navigation: { accordion: false }, widget: { hidden: [...HIDDEN_WIDGETS] } },
+    defaults: { widget: { hidden: [...HIDDEN_WIDGETS] } },
     extensions: EXTENSIONS,
     widgets: HEADER_WIDGETS,
     migrateLegacy: readLegacyPreferences

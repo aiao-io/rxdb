@@ -16,7 +16,16 @@ import {
 } from './change-request-path.js';
 import type { SpaceGate } from './controller.js';
 import { isDetails, type Disclosures } from './disclosure.js';
-import { alert, button, closeModals, element, emptyState, modalActions, userElement } from './elements.js';
+import {
+  alert,
+  button,
+  closeModals,
+  element,
+  emptyState,
+  modalActions,
+  sameChildren,
+  userElement
+} from './elements.js';
 import { entityPageNotes } from './entity-notes.js';
 import { FormDrafts } from './form-drafts.js';
 import {
@@ -1025,13 +1034,12 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     render();
   }
   /**
-   * 「我的修改」页照 GitHub Desktop 占满内容区的高度（左栏列表与右栏详情各自滚动）：从页面框到页面本身一路设 `min-h-0` 与 `flex-1`；
-   * 其余分区照旧随内容增高、由宿主滚动。
+   * 「我的修改」页照 GitHub Desktop 占满内容区的高度（左栏列表与右栏详情各自滚动）：从页面框到页面本身一路设 `min-h-0` 与 `flex-1`，
+   * 页面框底部不留间距（2026-12-10 用户拍板），页面贴着内容区的底边；其余分区照旧随内容增高、由宿主滚动，页面下方留一段间距。
    */
   function fillHeight(fill: boolean) {
     frame.classList.toggle('h-full', fill);
     frame.classList.toggle('pb-6', !fill);
-    frame.classList.toggle('pb-4', fill);
     for (const node of [body, main, mainTop]) {
       node.classList.toggle('min-h-0', fill);
       node.classList.toggle('flex-1', fill);
@@ -1529,11 +1537,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     closeModals();
     host.replaceChildren();
   };
-}
-
-/** 容器里现有的子元素是否就是这些元素、顺序也相同（相同就不必摘下再插回）。 */
-function sameChildren(parent: HTMLElement, nodes: readonly HTMLElement[]): boolean {
-  return parent.children.length === nodes.length && nodes.every((node, index) => parent.children[index] === node);
 }
 
 /** 界面内视图对应的地址段（变更请求另带标识，由调用方处理）。 */

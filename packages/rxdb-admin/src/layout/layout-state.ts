@@ -82,7 +82,7 @@ const SIDEBAR_MODES: ReadonlySet<LayoutMode> = new Set(['sidebar-nav', 'header-s
  */
 export function deriveLayout(input: LayoutInput): LayoutState {
   const { prefs, isMobile, maximized, hasMenu, hasStatusBar } = input;
-  const mode: LayoutMode = isMobile && prefs.app.layout !== 'full-content' ? 'sidebar-nav' : prefs.app.layout;
+  const mode: LayoutMode = isMobile ? 'sidebar-nav' : prefs.app.layout;
   const sidebarMode = SIDEBAR_MODES.has(mode);
   const showSidebar = sidebarMode && prefs.sidebar.enable && hasMenu && !maximized;
   const headerMenu = hasMenu && !isMobile && (mode === 'header-nav' || (sidebarMode && !prefs.sidebar.enable));
@@ -105,7 +105,7 @@ export function deriveLayout(input: LayoutInput): LayoutState {
     showMenuToggle: showSidebar && (isMobile || mode === 'header-sidebar-nav'),
     showBreadcrumb: prefs.breadcrumb.enable && !headerMenu,
     showTabbar: prefs.tabbar.enable,
-    showFooter: prefs.footer.enable && !maximized && mode !== 'full-content',
+    showFooter: prefs.footer.enable && !maximized,
     footerFixed: prefs.footer.fixed,
     footerHeight: prefs.footer.height,
     showStatusBar: hasStatusBar,

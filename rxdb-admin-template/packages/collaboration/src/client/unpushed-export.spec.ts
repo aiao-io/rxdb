@@ -65,6 +65,42 @@ describe('导出修改清单（ADMIN-US-234 AC#4）', () => {
     );
     expect(csv.slice(1).split('\r\n').slice(1, 3)).toEqual(['甲,分类,分类,新增后删除,,,', '乙,分类,同,修改,,,']);
   });
+  it('改前与改后都是空值的字段不导出（2026-12-11）：新增只导出有数据的字段；一个字段也没填的新记录与空串、null 互改的更新各占一行、字段为空', () => {
+    const csv = unpushedCsv(
+      [
+        {
+          name: '甲',
+          rows: [
+            row({
+              recordId: 'c1',
+              operation: 'insert',
+              after: { name: '有名字', description: null },
+              fields: ['description', 'name']
+            }),
+            row({
+              recordId: 'c2',
+              operation: 'insert',
+              after: { name: null, description: '' },
+              fields: ['description', 'name']
+            }),
+            row({
+              recordId: 'c3',
+              operation: 'update',
+              before: { description: null },
+              after: { description: '' },
+              fields: ['description']
+            })
+          ]
+        }
+      ],
+      assetSchema
+    );
+    expect(csv.slice(1).split('\r\n').slice(1, 4)).toEqual([
+      '甲,分类,有名字,新增,名称,,有名字',
+      '甲,分类,分类,新增,,,',
+      '甲,分类,分类,修改,,,'
+    ]);
+  });
   it('含逗号、引号与换行的单元格加引号；以公式字符开头的单元格前加单引号，防止表格软件当公式执行', () => {
     const csv = unpushedCsv(
       [

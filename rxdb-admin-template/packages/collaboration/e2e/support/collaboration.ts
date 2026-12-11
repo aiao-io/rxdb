@@ -132,7 +132,7 @@ export async function openPushBox(page: Page) {
   await expect(push).not.toHaveAttribute('aria-disabled', 'true');
   await push.click();
   await expect(pushDialog(page)).toBeVisible();
-  await expect(pushDialog(page).getByTestId('my-changes-count')).toBeVisible();
+  await expect(pushDialog(page).getByTestId('my-changes-list')).toBeVisible();
   await expect(pushBox(page)).toBeFocused();
 }
 /**

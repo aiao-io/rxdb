@@ -143,8 +143,19 @@ const sanitizeNode = (raw: unknown, base: unknown, path: string, context: Saniti
 };
 
 /**
+ * 旧版本的偏好形状升级：「启用切换动画」开关（`transition.enable`）已并入动画名——关闭等于选了「无动画」（`none`）。
+ * 只在旧值明确是 `false` 时改写，已保存、导入或补丁里的旧值因此保持原来的可见行为；旧键本身随后被清洗丢弃。
+ * @param raw - 待清洗的输入。
+ * @returns 升级后的输入；没有旧形状时原样返回。
+ */
+const upgradeLegacyShape = (raw: unknown): unknown => {
+  if (!isRecord(raw) || !isRecord(raw['transition']) || raw['transition']['enable'] !== false) return raw;
+  return { ...raw, transition: { ...raw['transition'], name: 'none' } };
+};
+
+/**
  * 按默认树的形状清洗任意输入：丢弃未知键，类型不符或越界的叶子回到默认值，
- * 数值按约束夹取，部件顺序补全为完整排列。永不抛错。
+ * 数值按约束夹取，部件顺序补全为完整排列。永不抛错。旧版本的形状先升级再清洗（见 `upgradeLegacyShape`）。
  * @param raw - 待清洗的输入（来自存储、导入或补丁合并结果）。
  * @param defaults - 默认树，决定形状与回退值；其部件顺序里的自定义部件视为已登记。
  * @param constraints - 叶子约束。
@@ -164,7 +175,7 @@ export function sanitizePreferences(
     widgetOrder,
     pinned: new Set(pinnedWidgets)
   };
-  return sanitizeNode(raw, defaults, '', context) as AdminPreferences;
+  return sanitizeNode(upgradeLegacyShape(raw), defaults, '', context) as AdminPreferences;
 }
 
 /**

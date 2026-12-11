@@ -6,10 +6,12 @@
  * 照 GitHub Desktop 的仓库窗口：没有页头栏（2026-12-08 用户拍板：当前分支与上次检查时间不占页头，分支状态在分支菜单里，历史页签写检查时间），
  * 内容也不套一层圆角框、直接铺在页面上（2026-12-08 用户拍板：像是切入到整体一样）；
  * 有需要处理的条目时上面是需要处理（标题与数量、条目卡片与最近一个动作的结果，没有条目时整块不出现），下面是左右两栏。左栏上方是
- * 「修改」「历史」两个页签（`role="tablist"`，方向键切换，当前页签记在地址查询参数 `tab` 里）：修改页签是筛选框、「N 项修改」表头（导出与放弃）、
- * 按实体分组的记录列表与底部的推送框（推送说明与按钮，与顶栏同一个判定）；历史页签是当前分支的版本（`my-changes-history.ts`，取代单独的历史页）。
- * 右栏是选中那一行的详情：修改页签是字段的改前与改后，没有修改时是「没有未推送的修改」与建议的下一步；历史页签是版本详情或两个版本的对比。
- * 外壳的移动端判定为真时只有一栏：先列表，点一行进入详情，详情上有返回列表的入口，返回后焦点回到那一行。
+ * 「修改」「历史」两个页签（`role="tablist"`，方向键切换，当前页签记在地址查询参数 `tab` 里）：修改页签是筛选栏（筛选框，右边依次是「放弃修改」与树形 / 列表切换）、
+ * 按实体分组的记录列表（没有「N 项修改」表头，条数看页签与侧栏上的徽标）与底部的推送框（推送说明与按钮，与顶栏同一个判定）；历史页签是当前分支的版本（`my-changes-history.ts`，取代单独的历史页）。
+ * 右栏是选中那一行的详情：修改页签是字段的改前与改后，详情顶部最右边是「隐藏相同项」开关（2026-12-11 用户拍板），
+ * 没有修改时是「没有未推送的修改」与建议的下一步；历史页签是版本详情或两个版本的对比。
+ * 外壳的移动端判定为真时只有一栏：先列表，点一行进入详情，详情上有返回列表的入口，返回后焦点回到那一行；列表与详情不同屏，
+ * 「隐藏相同项」改在筛选栏里（全部收起之后没有记录可点，开关不能只放在详情里）。
  *
  * 数字一律读同步工作台内核的快照（↑N、↓N、需要处理条目），页面自己不算数；逐行清单经 `my-changes-data.ts` 读取。
  * 推送框的按钮与顶栏同步按钮同一个判定：有待拉取的版本时先是拉取，其余是推送，都没有时推送停用并写明原因。这一页就是推送用的提交页
@@ -24,7 +26,6 @@ import { systemFieldOf } from '../schema.js';
 import type { SyncActivity } from './activity-log.js';
 import { attentionCard } from './attention-card.js';
 import type { AttentionAction, AttentionItem } from './attention.js';
-import { unpushedDeviceOnly } from './branch-context.js';
 import { changeRequestPath, changeRequestsPath } from './change-request-path.js';
 import type { CollaborationController } from './controller.js';
 import {
@@ -35,6 +36,7 @@ import {
   loading,
   modal,
   modalActions,
+  sameChildren,
   tabList,
   tabPanel,
   userElement,
@@ -67,7 +69,7 @@ import {
 import { changesList, type ChangesList } from './my-changes-list.js';
 import { changeNodes, entityTotals, folderKey, type ChangesView } from './my-changes-tree.js';
 import { commandName, operationIdOf, versionedCommands } from './pending-requests.js';
-import { isSameRow, type PendingOperation, type PendingRow } from './pending-rows.js';
+import { isSameRow, listedFields, type PendingOperation, type PendingRow } from './pending-rows.js';
 import { operationLabels, recordName, shownValue } from './pending-text.js';
 import { pushSummary } from './push-records.js';
 import { recordListSearch } from './record-filter.js';
@@ -76,7 +78,6 @@ import { takeGotoPush } from './sign-out-confirm.js';
 import { workbenchPath } from './space-directory.js';
 import { focusOpenForm } from './space-leave.js';
 import { staleReminder } from './stale-reminder.js';
-import { persistenceNote } from './storage-persistence.js';
 import { syncActionName, type MobileSignal } from './sync-group.js';
 import type { SyncDisabledReason } from './sync-reasons.js';
 import type { SyncAttentionOutcome, SyncPushRequest, SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
@@ -255,7 +256,7 @@ interface PageView {
   detailOpen: boolean;
   /** 修改清单的视图：树形（按实体分文件夹）或列表（记在本机） */
   mode: ChangesView;
-  /** 隐藏修改了却没有字段差异的记录（记在本机） */
+  /** 隐藏没有字段差异的记录（改了又改回的、新增时没填数据的；记在本机） */
   hideSame: boolean;
   /** 树形里折叠着的实体 */
   collapsed: Set<string>;
@@ -321,7 +322,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   const columns = element('div', '', '');
   columns.style.setProperty('--my-changes-aside', `${storedAsideWidth()}px`);
   const resizer = asideResizer(columns);
-  // 筛选框与说明框常驻：重绘不换掉它们，输入、光标与焦点都不丢
+  // 筛选框与说明框常驻：重绘不换掉它们，左栏的子元素也不摘下再插回（见 `fillSidebar`），输入、光标与焦点都不丢
   const filter = element('input', '', 'grow');
   filter.type = 'search';
   filter.dataset['testid'] = 'my-changes-filter';
@@ -329,11 +330,13 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   const filterField = element(
     'label',
     '',
-    'input input-sm flex w-full items-center gap-2 border-base-300 bg-base-100 focus-within:outline-primary'
+    'input input-sm flex min-w-0 flex-1 items-center gap-2 border-base-300 bg-base-100 focus-within:outline-primary'
   );
   filterField.append(icon('search', 'size-3.5 opacity-60'), filter);
-  const filterBar = element('div', '', 'border-b border-base-300 bg-base-200/60 px-2 py-2');
-  filterBar.append(filterField);
+  // 筛选框右边是「放弃修改」（2026-12-10 用户拍板，照 VS Code 源代码管理）：按钮随清单重建，放在常驻的容器里
+  const filterActions = element('div', '', 'flex shrink-0 items-center');
+  const filterBar = element('div', '', 'flex items-center gap-1 border-b border-base-300 bg-base-200/60 px-2 py-2');
+  filterBar.append(filterField, filterActions);
   const message = element(
     'textarea',
     '',
@@ -381,8 +384,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     sidebar.classList.toggle('border-base-300', !narrow);
     // 窄屏只有一栏：列表或详情，另一栏不在文档里
     const shown = narrow ? [view.detailOpen ? main : sidebar] : [sidebar, main];
-    if (columns.children.length !== shown.length || shown.some((node, index) => columns.children[index] !== node))
-      columns.replaceChildren(...shown);
+    if (!sameChildren(columns, shown)) columns.replaceChildren(...shown);
     // 弹窗里只有提交视图：没有页签，历史不在这里
     sidebarTop.replaceChildren(...(embedded ? [] : [tabs(state)]));
     list?.dispose();
@@ -741,7 +743,10 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     render();
     if (focus) refocus(root, `tab:${tab}`);
   };
-  /** 左栏：页签、页签面板（列表滚动）与修改页签底部的推送框。 */
+  /**
+   * 左栏：页签、页签面板（列表滚动）与修改页签底部的推送框。组成没变时原样留着、不摘下再插回：筛选框每输入一个字重绘一次，
+   * 摘下再插回会让它丢掉焦点（2026-12-10：筛选一次只能输入一个字），说明框同理。
+   */
   const fillSidebar = (panel: HTMLElement, footerShown: boolean) => {
     sidebarList.replaceChildren(panel);
     const parts: HTMLElement[] = [sidebarTop];
@@ -749,7 +754,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     parts.push(sidebarList);
     if (footerShown) parts.push(footer);
     if (!compact()) parts.push(resizer);
-    sidebar.replaceChildren(...parts);
+    if (!sameChildren(sidebar, parts)) sidebar.replaceChildren(...parts);
   };
   /** 右栏：详情；窄屏时第一项是「返回列表」。 */
   const fillMain = (label: string, ...content: HTMLElement[]) => {
@@ -763,16 +768,17 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   const renderChanges = (state: SyncWorkbenchState) => {
     const panel = tabPanel(id, 'changes', 'flex min-w-0 flex-col');
     const data = view.changes;
-    // 没有修改时不显示筛选框（照 GitHub Desktop：列表空时只有表头）
+    // 没有修改时不显示筛选栏（照 GitHub Desktop：列表空时左栏只有一句说明）
     filterBar.hidden = !data?.rows.length;
     filter.setAttribute('aria-label', tx('筛选修改'));
     filter.placeholder = tx('筛选修改');
+    filterActions.replaceChildren(...filterTools(data));
     if (!view.changesRead) panel.append(loading());
     else {
       if (view.stale) panel.append(staleNotice());
-      panel.append(...staleNote(), ...deviceOnlyNote(), ...readonlyNote(data));
+      panel.append(...staleNote(), ...readonlyNote(data));
       if (data?.unfinished.length) panel.append(unfinishedView(data.unfinished));
-      panel.append(listHeader(data), data?.rows.length ? pendingList(data) : emptyList());
+      panel.append(data?.rows.length ? pendingList(data) : emptyList());
     }
     fillSidebar(panel, true);
     // 清单已经在文档里：量位置、渲染窗口；键盘走过的节点要滚进视口
@@ -781,35 +787,40 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     renderFooter(state);
     fillMain('修改详情', ...changeDetail(data, state));
   };
-  /** 列表表头（照 GitHub Desktop 的「N changed files」）：项数，右边是导出修改清单与放弃修改。 */
-  const listHeader = (data: PendingChanges | null): HTMLElement => {
-    const node = element(
-      'div',
-      '',
-      'flex min-w-0 items-center gap-1 border-b border-base-300 bg-base-200/60 px-3 py-1.5 text-xs font-semibold'
-    );
-    const count = data?.rows.length ?? 0;
-    const label = element('span', tx('{v0} 项修改', { v0: count }), 'min-w-0 flex-1 truncate', true);
-    label.dataset['testid'] = 'my-changes-count';
-    node.append(label);
-    if (data?.rows.length) node.append(hideSameToggle(), viewToggle(), exportButton(data));
-    if (data?.worktree.length) node.append(discardButton(data));
-    return node;
+  /**
+   * 筛选框右边的工具（2026-12-10 起「放弃修改」，2026-12-11 用户拍板再加树形 / 列表切换，排在最后一个）：没有修改时一个都没有。
+   * 窄屏只有一栏、详情与列表不同屏，「隐藏相同项」也在这里（宽屏时它在详情顶部最右边，见 `detailHead`）：
+   * 全部收起之后没有记录可点，开关不能只放在详情里。
+   */
+  const filterTools = (data: PendingChanges | null): HTMLElement[] => {
+    if (!data?.rows.length) return [];
+    return [
+      // 只有还没存成版本的修改才有可放弃的
+      ...(data.worktree.length ? [discardButton(data)] : []),
+      ...(compact() ? [hideSameToggle('sm')] : []),
+      viewToggle()
+    ];
   };
   /**
-   * 「隐藏相同项」开关（2026-12-10）：修改了却没有字段差异的记录（字段改回了原值）从清单里收起；表头的总数、侧栏与顶栏的 ↑N 都不变，
+   * 「隐藏相同项」开关（2026-12-10）：业务字段没有差异的记录（字段改回了原值、新增的记录没填数据）从清单里收起；侧栏与顶栏的 ↑N 都不变，
    * 清单底下写明收起了几项。记在本机。
+   *
+   * @param size - 按钮的尺寸：详情顶部是 `xs`（不撑高那一行），窄屏的筛选栏里是 `sm`（与筛选框同高）
    */
-  const hideSameToggle = (): HTMLElement => {
+  const hideSameToggle = (size: 'xs' | 'sm'): HTMLElement => {
     const label = tx('隐藏相同项');
-    const node = element('button', '', `btn btn-ghost btn-xs btn-square ${view.hideSame ? 'btn-active' : ''}`);
+    const node = element(
+      'button',
+      '',
+      `btn btn-ghost btn-square ${size === 'xs' ? 'btn-xs' : 'btn-sm'} ${view.hideSame ? 'btn-active' : ''}`
+    );
     node.type = 'button';
     node.dataset['testid'] = 'my-changes-hide-same';
     node.dataset['focusKey'] = 'hide-same';
     node.setAttribute('aria-label', label);
     node.setAttribute('aria-pressed', String(view.hideSame));
-    node.title = tx('隐藏修改了却没有字段差异的记录（字段改回了原值）');
-    node.append(icon('equal', 'size-3.5'));
+    node.title = tx('隐藏没有字段差异的记录（字段改回了原值，或新增的记录没有填数据）');
+    node.append(icon('equal', size === 'xs' ? 'size-3.5' : 'size-4'));
     node.addEventListener('click', () => {
       view.hideSame = !view.hideSame;
       rememberHideSame(view.hideSame);
@@ -817,18 +828,18 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     });
     return node;
   };
-  /** 树形与列表的切换（照 VS Code 源代码管理）：按钮写的是点了之后的视图。记在本机。 */
+  /** 树形与列表的切换（照 VS Code 源代码管理）：按钮写的是点了之后的视图，与「放弃修改」同高。记在本机。 */
   const viewToggle = (): HTMLElement => {
     const tree = view.mode === 'tree';
     const label = tx(tree ? '以列表形式查看' : '以树形查看');
-    const node = element('button', '', 'btn btn-ghost btn-xs btn-square');
+    const node = element('button', '', 'btn btn-ghost btn-sm btn-square');
     node.type = 'button';
     node.dataset['testid'] = 'my-changes-view-mode';
     node.dataset['mode'] = view.mode;
     node.dataset['focusKey'] = 'view-mode';
     node.setAttribute('aria-label', label);
     node.title = label;
-    node.append(icon(tree ? 'list' : 'list-tree', 'size-3.5'));
+    node.append(icon(tree ? 'list' : 'list-tree', 'size-4'));
     node.addEventListener('click', () => {
       view.mode = tree ? 'list' : 'tree';
       rememberView(view.mode);
@@ -837,18 +848,10 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     });
     return node;
   };
-  /** 导出修改清单（ADMIN-US-234 AC#4）：当前分支的清单（含上次未完成上传的版本）在本机生成 CSV 下载；离线可用，不改任何修改与计数。 */
-  const exportButton = (data: PendingChanges): HTMLElement => {
-    const node = button('导出修改清单', () => exportChanges(data), false, {
-      tone: 'ghost',
-      icon: 'download',
-      size: 'xs',
-      iconOnly: true
-    });
-    node.dataset['testid'] = 'unpushed-export';
-    node.dataset['branchId'] = controller.task?.context.taskId ?? '';
-    return node;
-  };
+  /**
+   * 导出修改清单（ADMIN-US-234 AC#4）：当前分支的清单（含上次未完成上传的版本）在本机生成 CSV 下载；离线可用，不改任何修改与计数。
+   * 清单上不再有下载按钮（2026-12-10 用户拍板），这一页上只有需要处理条目的「导出」动作（权限变化，ADMIN-US-233）用它。
+   */
   const exportChanges = (data: PendingChanges | null): void => {
     if (!data?.rows.length || !controller.task) return;
     downloadUnpushed([{ name: controller.task.name, rows: data.rows }], controller.schema());
@@ -859,19 +862,6 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     if (!stale) return [];
     const node = staleReminder(stale, { failed: message => void controller.failure(new Error(message)) });
     node.classList.add('m-2');
-    return [node];
-  };
-  /**
-   * 「未推送 n 项，只存在于此设备」（ADMIN-US-234 AC#3）：与上下文条同一句，项数取 ↑N，推送完归零即不出现。浏览器没有准许持久存储时
-   * 紧接着写明可能被自动清理（AC#10）；获准的那句只写在「此设备上的数据」里。
-   */
-  const deviceOnlyNote = (): HTMLElement[] => {
-    const count = workbench.state.pushable;
-    if (!count) return [];
-    const node = element('p', '', 'border-b border-base-300 px-3 py-2 text-xs text-base-content/70');
-    node.setAttribute('role', 'status');
-    node.append(unpushedDeviceOnly(count));
-    if (workbench.persisted === false) node.append(document.createTextNode(tx('；')), persistenceNote(false));
     return [node];
   };
   /** 降权后仍保留修改的成员（ADMIN-US-233）：照常列出，写明恢复编辑权后可以推送。 */
@@ -993,19 +983,34 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     if (view.detailOpen) root.querySelector<HTMLElement>('[data-testid="my-changes-back"]')?.focus();
     else refocus(root, key);
   };
+  /**
+   * 详情顶部一行（2026-12-11 用户拍板）：左边是记录的名称、实体与操作，最右边是「隐藏相同项」开关。选中的记录被全部收起时左边是空的，
+   * 开关仍在，能再点一次放出来。窄屏的开关在筛选栏里（见 `filterTools`），这一行只有左边。
+   */
+  const detailHead = (...title: HTMLElement[]): HTMLElement => {
+    const head = element(
+      'div',
+      '',
+      'flex min-w-0 items-center gap-2 border-b border-base-300 bg-base-200/60 px-4 py-2'
+    );
+    const left = element('div', '', 'flex min-w-0 flex-1 flex-wrap items-center gap-2');
+    left.append(...title);
+    head.append(left);
+    if (!compact()) head.append(hideSameToggle('xs'));
+    return head;
+  };
   /** 右栏（修改页签）：选中记录的字段差异；没有修改时是空态与建议的下一步。 */
   const changeDetail = (data: PendingChanges | null, state: SyncWorkbenchState): HTMLElement[] => {
     if (!view.changesRead) return [loading()];
     if (!data?.rows.length) return [changesEmpty(state)];
     const row = data.rows.find(item => item.key === selectedRowKey());
-    if (!row) return [element('p', '选一条修改，查看字段的改前与改后', 'p-6 text-sm text-base-content/70')];
+    if (!row) {
+      const hint = element('p', '选一条修改，查看字段的改前与改后', 'p-6 text-sm text-base-content/70');
+      // 窄屏的开关在筛选栏里，没有记录可选时这里不需要那一行
+      return compact() ? [hint] : [detailHead(), hint];
+    }
     const schema = controller.schema();
-    const head = element(
-      'div',
-      '',
-      'flex min-w-0 flex-wrap items-center gap-2 border-b border-base-300 bg-base-200/60 px-4 py-2'
-    );
-    head.append(
+    const head = detailHead(
       recordHeading(row, schema),
       element('span', tx(entityText(row.entity)), 'text-xs text-base-content/70', true),
       badge(operations[row.operation].label, operations[row.operation].tone)
@@ -1174,11 +1179,12 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     );
     return node;
   };
+  /** 「放弃修改」图标按钮（筛选框右边，与筛选框同高）：点了先确认，确认框逐条列出会丢掉修改的记录。 */
   const discardButton = (data: PendingChanges): HTMLElement => {
     const node = button('放弃修改', () => confirmDiscard(data), false, {
       tone: 'ghost',
       icon: 'undo-2',
-      size: 'xs',
+      size: 'sm',
       iconOnly: true
     });
     node.dataset['testid'] = 'my-changes-discard';
@@ -1786,12 +1792,11 @@ function staleNotice(): HTMLElement {
   return node;
 }
 
-/** 字段的改前→改后；系统字段不算改动。 */
+/** 字段的改前→改后；系统字段不算改动，改前与改后都是空值（都写「—」）的字段也不列（`listedFields()`）。 */
 function fieldChanges(row: PendingRow, schema: SchemaManifest | undefined): HTMLElement {
   if (row.operation === 'insert-delete') return note('推送后云端不留这条记录');
-  const system = schema ? systemFieldOf(schema) : () => false;
-  const fields = row.fields.filter(name => !system(row.entity, name));
-  if (row.unchanged || !fields.length) return note('没有字段差异');
+  const fields = listedFields(row, schema ? systemFieldOf(schema) : () => false);
+  if (!fields.length) return note('没有字段差异');
   const frame = element('div', '', 'overflow-x-auto rounded-box border border-base-300');
   const table = element('table', '', 'table table-sm');
   const head = element('thead');

@@ -50,7 +50,7 @@ export const defaultPreferences: AdminPreferences = {
     collapsedShowTitle: false,
     draggable: true
   },
-  navigation: { styleType: 'rounded', accordion: true },
+  navigation: { styleType: 'rounded' },
   header: { height: 56, menuAlign: 'start' },
   breadcrumb: { enable: true, hideOnlyOne: false, showIcon: true, showHome: false, styleType: 'normal' },
   tabbar: {
@@ -75,7 +75,7 @@ export const defaultPreferences: AdminPreferences = {
     icpLink: ''
   },
   logo: { enable: true, source: '', showText: true },
-  transition: { enable: true, name: 'fade-slide', progress: true, loading: false },
+  transition: { name: 'fade-slide', progress: true, loading: false },
   palette: { maxResults: 8, recents: 5 },
   shortcuts: { enable: true, disabled: [] },
   widget: { order: [...DEFAULT_WIDGET_ORDER], hidden: [] },

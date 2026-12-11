@@ -2,6 +2,28 @@
 
 Every configurable option in the shell is a typed preference tree `AdminPreferences`. Each item is declared by a `PreferenceItem` (path, control, tab, section, constraints). The preferences drawer renders five tabs from the schema: Appearance, Layout, Shortcuts, General, Extensions.
 
+## The preferences panel: docked on desktop, a drawer on mobile
+
+On desktop widths the preferences panel is **docked on the right**: a column under the shell root (a non-modal `<aside class="admin-prefs-panel">`) that takes up the right-hand space, narrows the interface, and leaves the rest of the page interactive. While you hide or drag header widgets on the Layout tab, the header to the left of the panel changes live. At mobile widths (`mobileBreakpoint`, 768px by default) it stays a native modal `<dialog class="admin-drawer">` over the page and takes no space.
+
+- **Open**: the header's preferences button (a toggle, with `aria-expanded`; click again to close), `Mod+,`, or the command palette's "Open preferences".
+- **Close**: the close button; Esc for a docked panel (see below); Esc or a click on the backdrop for the modal drawer.
+- **Focus and Esc**: a docked panel is non-modal, so the browser manages neither focus nor Esc for it. Opening moves focus to the title and closing returns it to the element focused before; Esc closes the panel when focus is inside it (or has been lost, e.g. the control you just clicked disappeared in a re-render), while an Esc with focus elsewhere on the page belongs to that element (the core exports `bindDockedPanel`).
+- **Width**: the CSS variable `--admin-prefs-width`, `clamp(18rem, 28vw, 24rem)` by default; apps can override it.
+- **Crossing the breakpoint**: when the window crosses the mobile breakpoint the open state and the selected tab are kept; only the presentation changes.
+
+## Header widgets tighten with the header's width
+
+The sidebar and a docked preferences panel both narrow the header, so the viewport width says little about the room the header has. The widgets on the right therefore tighten with **the header's own width**. The header observes itself with a `ResizeObserver` and syncs a density level to `shell.ui` and `.admin-header[data-density]`:
+
+| Density   | Header width  | Presentation                                                                                                                                                                                      |
+| --------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `full`    | ≥ 64rem       | Widgets keep their text (search with its label and keycaps, the timezone label)                                                                                                                   |
+| `compact` | 40rem – 64rem | Widgets keep only their icon; the name stays as `aria-label` and tooltip                                                                                                                          |
+| `minimal` | < 40rem       | Same, and the breadcrumb plus the secondary built-in widgets (theme, language, timezone, fullscreen, refresh, lock) are hidden — still available in the preferences panel and the command palette |
+
+Thresholds are converted from the root font size (rem) by `headerDensityOf`. Built-in widgets tighten through `admin.css` keyed on `data-density`; custom header widgets read `shell.compactHeader` (true at mobile widths, or when the density is not `full`) to decide whether to show only an icon, and can put the `admin-widget-text` class on their text so that the compact level hides it.
+
 ## Creating the shell
 
 ```typescript
@@ -41,7 +63,7 @@ Preferences store only the **diff from defaults**: key `<storagePrefix>.preferen
 ```typescript
 createAdminShell({
   // ...
-  defaults: { navigation: { accordion: false } },
+  defaults: { sidebar: { collapsed: true } },
   migrateLegacy: storage => {
     const theme = storage.getItem('theme');
     return theme === 'light' || theme === 'dark' ? { theme: { name: theme } } : null;

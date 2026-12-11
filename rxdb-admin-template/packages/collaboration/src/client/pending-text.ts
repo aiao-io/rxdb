@@ -5,7 +5,7 @@
 import type { DataRow, SchemaManifest, Value } from '../model.js';
 import { schemaModel } from '../schema.js';
 import { displayValue } from './labels.js';
-import type { PendingOperation, PendingRow } from './pending-rows.js';
+import { isEmptyValue, type PendingOperation, type PendingRow } from './pending-rows.js';
 import { titleOf } from './records-view.js';
 import { tx } from './translate.js';
 
@@ -48,7 +48,7 @@ export function recordName(
  * @param entity - 实体
  * @param field - 字段
  * @param value - 取值
- * @param empty - 空值（`undefined`、`null`、空串）的写法
+ * @param empty - 空值（`isEmptyValue()`：`undefined`、`null`、空串）的写法
  * @returns 已翻译的写法
  */
 export function shownValue(
@@ -58,7 +58,7 @@ export function shownValue(
   value: unknown,
   empty: string
 ): string {
-  if (value === undefined || value === null || value === '') return empty;
+  if (isEmptyValue(value)) return empty;
   if (typeof value === 'boolean') return tx(value ? '是' : '否');
   const display = schema ? displayValue(schema, entity, field, value as Value) : value;
   return typeof display === 'object' ? JSON.stringify(display) : String(display);

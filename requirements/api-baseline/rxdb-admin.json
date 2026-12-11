@@ -50,6 +50,10 @@
         "kind": "value"
       },
       {
+        "name": "bindDockedPanel",
+        "kind": "value"
+      },
+      {
         "name": "bindSortableList",
         "kind": "value"
       },
@@ -234,6 +238,10 @@
         "kind": "value"
       },
       {
+        "name": "DockedPanelOptions",
+        "kind": "type"
+      },
+      {
         "name": "DrawerModelInput",
         "kind": "type"
       },
@@ -303,6 +311,22 @@
       },
       {
         "name": "groupsToOpen",
+        "kind": "value"
+      },
+      {
+        "name": "HEADER_COMPACT_BELOW_REM",
+        "kind": "value"
+      },
+      {
+        "name": "HEADER_MINIMAL_BELOW_REM",
+        "kind": "value"
+      },
+      {
+        "name": "HeaderDensity",
+        "kind": "type"
+      },
+      {
+        "name": "headerDensityOf",
         "kind": "value"
       },
       {
@@ -427,6 +451,10 @@
       },
       {
         "name": "nextThemeName",
+        "kind": "value"
+      },
+      {
+        "name": "observeHeaderDensity",
         "kind": "value"
       },
       {

@@ -66,24 +66,20 @@ async function twoBranches(page: Page, protection: Protection = 'review', extra 
   return fixture;
 }
 
-test(
-  '从移除确认框导出 UTF-8 CSV，清单覆盖两个分支的 3 条记录，离线也可下载（AC#1）',
-  bilingual,
-  async ({ page }) => {
-    await twoBranches(page);
-    const lines = await exportChanges(page);
-    expect(lines[0]).toBe([t('分支'), t('实体'), t('记录'), t('操作'), t('字段'), t('改前'), t('改后')].join(','));
-    const records = new Set(lines.slice(1).map(line => line.split(',').slice(0, 3).join(',')));
-    expect(records.size).toBe(3);
-    for (const name of ['已推上的修改', '本机一', '本机二']) expect(lines.join('\n')).toContain(name);
-    expect(lines.some(line => line.startsWith('已推,'))).toBe(true);
-    expect(lines.some(line => line.startsWith('本机,'))).toBe(true);
-    await expect(pushableBadge(page)).toHaveText('2');
-    await page.context().setOffline(true);
-    expect(await exportChanges(page)).toEqual(lines);
-    await page.context().setOffline(false);
-  }
-);
+test('从移除确认框导出 UTF-8 CSV，清单覆盖两个分支的 3 条记录，离线也可下载（AC#1）', bilingual, async ({ page }) => {
+  await twoBranches(page);
+  const lines = await exportChanges(page);
+  expect(lines[0]).toBe([t('分支'), t('实体'), t('记录'), t('操作'), t('字段'), t('改前'), t('改后')].join(','));
+  const records = new Set(lines.slice(1).map(line => line.split(',').slice(0, 3).join(',')));
+  expect(records.size).toBe(3);
+  for (const name of ['已推上的修改', '本机一', '本机二']) expect(lines.join('\n')).toContain(name);
+  expect(lines.some(line => line.startsWith('已推,'))).toBe(true);
+  expect(lines.some(line => line.startsWith('本机,'))).toBe(true);
+  await expect(pushableBadge(page)).toHaveText('2');
+  await page.context().setOffline(true);
+  expect(await exportChanges(page)).toEqual(lines);
+  await page.context().setOffline(false);
+});
 
 test('移除工作台副本：确认框写明将丢失 3 项、云端重建只取回已推送的内容、未推送的修改只能凭清单人工补回；移除后在说明页重新载入，↑N 为 0，仅在此设备的分支不在了，已推送的分支还能打开（AC#3）', async ({
   page
@@ -301,10 +297,8 @@ test(
     for (const name of ['已推上的修改', '本机一', '本机二']) await createRecord(page, '资产分类', { 分类名: name });
     await expect(pushableBadge(page)).toHaveText('3');
     await openView(page, '我的修改');
-    await expect(page.getByTestId('my-changes').getByTestId('unpushed-device-only')).toHaveAttribute(
-      'data-unpushed',
-      '3'
-    );
+    // 3 项都在清单里（这一页不再写「未推送 n 项，只存在于此设备」，2026-12-10 用户拍板，数清单里的行）
+    await expect(page.getByTestId('my-changes').getByTestId('my-changes-row')).toHaveCount(3);
     // 与平时的修改没有区别：没有「来自备份」的提示与需要处理条目，推送可用
     await expect(page.locator('body')).not.toContainText('来自备份');
     await expect(page.getByTestId('my-changes').getByTestId('attention-item')).toHaveCount(0);

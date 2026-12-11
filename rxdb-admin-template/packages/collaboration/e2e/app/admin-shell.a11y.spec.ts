@@ -77,7 +77,7 @@ test.describe('后台外壳 a11y 走查', () => {
     });
   }
 
-  for (const layout of ['sidebar-nav', 'header-sidebar-nav', 'header-nav', 'full-content']) {
+  for (const layout of ['sidebar-nav', 'header-sidebar-nav', 'header-nav']) {
     test(`布局 ${layout}：外壳 axe 零违规`, async ({ page, workbench }) => {
       await seedPreferences(page, { app: { layout } });
       await openApp(page, workbench, '/entities/assets/AssetCategory');

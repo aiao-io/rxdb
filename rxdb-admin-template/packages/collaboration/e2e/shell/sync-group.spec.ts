@@ -349,7 +349,7 @@ test(
     await page.keyboard.press('Enter');
     // 弹窗读出清单之后才点里面的「推送到 〈分支〉」（读出之前点它不推送）
     await expect(pushDialog(page)).toBeVisible();
-    await expect(pushDialog(page).getByTestId('my-changes-count')).toBeVisible();
+    await expect(pushDialog(page).getByTestId('my-changes-list')).toBeVisible();
     await pushBoxAction(page).click();
     await expect(pushDialog(page)).toHaveCount(0);
     await expect(group(page)).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });

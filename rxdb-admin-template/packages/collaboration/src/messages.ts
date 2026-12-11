@@ -2290,12 +2290,11 @@ export const collaborationEnglish: Record<string, string> = {
   // 「我的修改」与历史合成一页、照 GitHub Desktop（2026-12-08）
   修改与历史: 'Changes and history',
   筛选修改: 'Filter changes',
-  '{v0} 项修改': '{v0} changed records',
   没有符合筛选的修改: 'No changes match the filter',
   // 修改清单的树形 / 列表与「隐藏相同项」（2026-12-10）
   隐藏相同项: 'Hide identical items',
-  '隐藏修改了却没有字段差异的记录（字段改回了原值）':
-    'Hide records that were edited but have no field differences (changed back to the original values)',
+  '隐藏没有字段差异的记录（字段改回了原值，或新增的记录没有填数据）':
+    'Hide records with no field differences (changed back to the original values, or new records with no data filled in)',
   以列表形式查看: 'View as list',
   以树形查看: 'View as tree',
   '没有可显示的修改：{v0} 项相同的修改已隐藏': 'No changes to show: {v0} identical changes are hidden',

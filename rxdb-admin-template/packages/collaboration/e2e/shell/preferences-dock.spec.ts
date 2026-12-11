@@ -50,7 +50,17 @@ test(
     // 停靠面板是非模态的 aside，不是 dialog；页面上没有打开着的模态层
     expect(await drawer.evaluate(node => node.tagName)).toBe('ASIDE');
     await expect(page.locator('dialog[open]')).toHaveCount(0);
-    // 入场时宽度从 0 展开：等它停稳，再核对几何——贴着窗口右缘、与窗口等高，顶栏恰好止于面板左缘，内容区变窄
+    // 入场时外框的宽度从 0 展开（右缘一直贴着窗口，所以不能拿右缘判断停稳）：内容区固定为面板宽度，外框宽度等于它才算展开完。
+    // 再核对几何——贴着窗口右缘、与窗口等高，顶栏恰好止于面板左缘，内容区变窄
+    await expect
+      .poll(async () => {
+        const [outer, inner] = await Promise.all([
+          drawer.boundingBox(),
+          drawer.locator('.admin-prefs-inner').boundingBox()
+        ]);
+        return Math.round(outer!.width) === Math.round(inner!.width);
+      })
+      .toBe(true);
     await expect
       .poll(async () => {
         const box = (await drawer.boundingBox())!;
@@ -58,6 +68,13 @@ test(
       })
       .toEqual([desktop.width, desktop.height]);
     const panel = (await drawer.boundingBox())!;
+    // 顶栏随面板的宽度变窄，同样要等到它跟上
+    await expect
+      .poll(async () => {
+        const box = (await header.boundingBox())!;
+        return Math.round(box.x + box.width);
+      })
+      .toBe(Math.round(panel.x));
     const headerAfter = (await header.boundingBox())!;
     expect(Math.round(headerAfter.x + headerAfter.width)).toBe(Math.round(panel.x));
     expect(headerAfter.width).toBeLessThan(headerBefore.width);

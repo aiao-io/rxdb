@@ -1,5 +1,5 @@
-/** 布局模式：侧栏 / 顶栏+侧栏 / 顶部导航 / 全屏内容。 */
-export type LayoutMode = 'sidebar-nav' | 'header-sidebar-nav' | 'header-nav' | 'full-content';
+/** 布局模式：侧栏 / 顶栏+侧栏 / 顶部导航。 */
+export type LayoutMode = 'sidebar-nav' | 'header-sidebar-nav' | 'header-nav';
 
 /** 主题圆角档位（rem）。 */
 export type Radius = '0' | '0.25' | '0.5' | '0.75' | '1';
@@ -16,8 +16,8 @@ export type TabbarStyle = 'chrome' | 'plain' | 'card' | 'brisk';
 /** 页签持久化位置：关闭 / 当前会话 / 本机长期。 */
 export type TabbarPersist = 'off' | 'session' | 'local';
 
-/** 页面切换动画。 */
-export type TransitionName = 'fade' | 'fade-slide' | 'fade-up' | 'fade-down';
+/** 页面切换动画：`none` 是无动画，其余都是淡入，叠加不同的位移或缩放。 */
+export type TransitionName = 'none' | 'fade' | 'fade-slide' | 'fade-up' | 'fade-down' | 'fade-scale';
 
 /** 内容区宽度约束。 */
 export type ContentCompact = 'off' | 'wide';
@@ -108,8 +108,6 @@ export interface AdminPreferences {
   navigation: {
     /** 菜单风格。 */
     styleType: NavigationStyle;
-    /** 手风琴：同级只展开一个分组。 */
-    accordion: boolean;
   };
   /** 顶栏。 */
   header: {
@@ -189,9 +187,7 @@ export interface AdminPreferences {
   };
   /** 页面切换。 */
   transition: {
-    /** 启用切换动画。 */
-    enable: boolean;
-    /** 动画名。 */
+    /** 动画名；`none` 是「无动画」。 */
     name: TransitionName;
     /** 顶部进度条。 */
     progress: boolean;

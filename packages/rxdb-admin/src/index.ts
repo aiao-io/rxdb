@@ -4,7 +4,7 @@
  */
 export * from './bootstrap.js';
 export * from './i18n/index.js';
-export * from './layout/dock-focus.js';
+export * from './layout/docked-panel.js';
 export * from './layout/header-density.js';
 export * from './layout/layout-state.js';
 export * from './layout/menu.js';

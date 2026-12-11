@@ -18,6 +18,18 @@ export function element<K extends keyof HTMLElementTagNameMap>(
 }
 
 /**
+ * 容器里现有的子元素是否就是这些元素、顺序也相同。相同就不必摘下再插回：摘下再插回会让其中带焦点的元素丢掉焦点
+ * （输入框每输入一个字重绘一次时，焦点、光标与输入法的组字都会断）。
+ *
+ * @param parent - 容器
+ * @param nodes - 要放进容器的元素
+ * @returns 是否已经一致
+ */
+export function sameChildren(parent: HTMLElement, nodes: readonly HTMLElement[]): boolean {
+  return parent.children.length === nodes.length && nodes.every((node, index) => parent.children[index] === node);
+}
+
+/**
  * 用户录入的内容（分支名、标题、说明、评论、记录值）：原样显示，不经词条表，带 `data-user-content`——停用词走查跳过它（ADMIN-US-228）。
  *
  * @param tag - 标签

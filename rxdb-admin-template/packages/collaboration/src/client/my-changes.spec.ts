@@ -685,13 +685,18 @@ describe('页底的推送与拉取（ADMIN-US-229 落在本页；AC#2、AC#17）
 });
 
 describe('照 GitHub Desktop 的一页（2026-12-08）', () => {
-  it('左栏是页签、筛选框、「N 项修改」表头与列表，底部是推送框；宽屏默认选中第一行，右栏是它的字段差异；按钮写「推送到 〈分支〉」', async () => {
+  it('左栏是页签、筛选栏与列表，底部是推送框，没有「N 项修改」表头（2026-12-11 用户拍板）；宽屏默认选中第一行，右栏是它的字段差异；按钮写「推送到 〈分支〉」', async () => {
     const { q, all, settle } = setup();
     await settle();
     const sidebar = q('my-changes-sidebar')!;
     expect(sidebar.querySelector('[role="tablist"]')).not.toBeNull();
     expect(sidebar.contains(q('my-changes-filter'))).toBe(true);
-    expect(q('my-changes-count')?.textContent).toBe('3 项修改');
+    // 清单上面就是筛选栏，中间没有「N 项修改」一行；条数看页签上的徽标
+    expect(q('my-changes-count')).toBeNull();
+    expect(sidebar.textContent).not.toContain('3 项修改');
+    expect(q('my-changes-filter')!.closest('label')!.parentElement!.nextElementSibling).toBe(
+      q('my-changes-sidebar-list')
+    );
     expect(sidebar.contains(q('my-changes-footer'))).toBe(true);
     // 列表不撑满左栏（收缩包裹、内部滚动）：提交没几条时推送框紧贴内容，多时封顶到底、列表内滚
     expect(q('my-changes-sidebar-list')?.className).toContain('shrink');
@@ -719,6 +724,54 @@ describe('照 GitHub Desktop 的一页（2026-12-08）', () => {
     filter.dispatchEvent(new window.Event('input') as unknown as Event);
     expect(all('my-changes-row')).toHaveLength(0);
     expect(q('my-changes-list')?.textContent).toContain('没有符合筛选的修改');
+  });
+
+  it('筛选框每输入一个字重绘一次，左栏的子元素不被摘下再插回：输入框的焦点与光标留在原处，可以连续输入（2026-12-10：筛选一次只能输入一个字就失焦）', async () => {
+    const { q, all, settle, set } = setup();
+    await settle();
+    const sidebar = q('my-changes-sidebar')!;
+    const moved = vi.spyOn(sidebar, 'replaceChildren');
+    const filter = q('my-changes-filter') as HTMLInputElement;
+    filter.focus();
+    for (const text of ['显', '显示', '显示器']) {
+      filter.value = text;
+      filter.dispatchEvent(new window.Event('input') as unknown as Event);
+      expect(document.activeElement).toBe(filter);
+    }
+    expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a2']);
+    // 别处触发的重绘（内核快照变了）同样不摘下左栏的子元素：说明框与筛选框都不丢焦点
+    set({ round: 1 });
+    await settle();
+    expect(moved).not.toHaveBeenCalled();
+    expect(q('my-changes-filter')).toBe(filter);
+    expect(sidebar.contains(filter)).toBe(true);
+    expect(sidebar.contains(q('my-changes-message'))).toBe(true);
+  });
+
+  it('筛选栏：筛选框右边依次是「放弃修改」与树形 / 列表切换（排在最后一个），同高的图标按钮；没有导出修改清单的下载按钮（2026-12-10、2026-12-11 用户拍板）', async () => {
+    const { q, settle } = setup();
+    await settle();
+    const filter = q('my-changes-filter')!;
+    const discard = q('my-changes-discard')!;
+    const viewMode = q('my-changes-view-mode')!;
+    // 与筛选框在同一条筛选栏里（筛选框所在的 label 之外、同一个父元素下），按顺序排在筛选框之后
+    const bar = filter.closest('label')!.parentElement!;
+    expect(bar.contains(discard)).toBe(true);
+    expect(bar.contains(viewMode)).toBe(true);
+    expect(filter.compareDocumentPosition(discard) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(discard.compareDocumentPosition(viewMode) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(discard.getAttribute('aria-label')).toBe('放弃修改');
+    expect(viewMode.getAttribute('aria-label')).toBe('以列表形式查看');
+    // 宽屏时筛选栏里只有这两个按钮：「隐藏相同项」在右栏顶部；也没有导出
+    expect([...bar.querySelectorAll('button')].map(node => node.dataset['testid'])).toEqual([
+      'my-changes-discard',
+      'my-changes-view-mode'
+    ]);
+    expect(bar.contains(q('my-changes-hide-same'))).toBe(false);
+    expect(q('unpushed-export')).toBeNull();
+    // 两个图标按钮同一个尺寸（与筛选框同高）
+    expect(discard.className).toContain('btn-sm');
+    expect(viewMode.className).toContain('btn-sm');
   });
 
   it('没有未推送的修改：右栏是大标题与建议的下一步（有待拉取时拉取、打开概览、打开分支页），推送框照常在左栏底部', async () => {
@@ -1049,16 +1102,16 @@ describe('虚拟滚动与分批载入（AC#7）', () => {
     Array.from({ length: 1000 }, (_, index) =>
       entry('Asset', `a${String(index).padStart(4, '0')}`, 'insert', { name: `资产 ${index}` }, null)
     );
-  /** 给左栏的列表区装上排版：视口 320px、列表上方 40px 的表头；列表元素的位置随滚动变。happy-dom 没有排版，几何量由用例给。 */
+  /** 给左栏的列表区装上排版：视口 320px、列表紧贴列表区的顶边（上面没有表头）；列表元素的位置随滚动变。happy-dom 没有排版，几何量由用例给。 */
   const layOut = (q: (testid: string) => HTMLElement | null) => {
     const scroller = q('my-changes-sidebar-list')!;
     Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 320 });
-    Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 40 + 1001 * 32 });
+    Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 1001 * 32 });
     scroller.getBoundingClientRect = () => ({ top: 0 }) as DOMRect;
     const original = window.HTMLElement.prototype.getBoundingClientRect;
     window.HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
       return this.dataset['testid'] === 'my-changes-list' ?
-          ({ top: 40 - scroller.scrollTop } as DOMRect)
+          ({ top: -scroller.scrollTop } as DOMRect)
         : original.call(this);
     };
     return {
@@ -1073,14 +1126,13 @@ describe('虚拟滚动与分批载入（AC#7）', () => {
     };
   };
 
-  it('同一实体 1000 条修改：只渲染视口附近的行，文件夹与表头仍写 1000，列表撑出全部行的高度，没有「继续载入」；滚动时窗口跟着走（2026-12-10 起虚拟滚动取代分批载入）', async () => {
+  it('同一实体 1000 条修改：只渲染视口附近的行，文件夹仍写 1000，列表撑出全部行的高度，没有「继续载入」；滚动时窗口跟着走（2026-12-10 起虚拟滚动取代分批载入）', async () => {
     const { q, all, set, settle } = setup({ entries: thousand(), scene: { pushable: 1000 } });
     await settle();
     // 没有排版时视口按 960px 算：窗口里是几十行，不是一千行
     expect(all('my-changes-row').length).toBeGreaterThan(20);
     expect(all('my-changes-row').length).toBeLessThan(60);
     expect(q('my-changes-folder')?.textContent).toBe('资产（1000）');
-    expect(q('my-changes-count')?.textContent).toBe('1000 项修改');
     // 一个文件夹加一千条记录，每行 32px
     expect(q('my-changes-list')?.style.height).toBe(`${1001 * 32}px`);
     expect(q('my-changes-load-more')).toBeNull();
@@ -1090,9 +1142,9 @@ describe('虚拟滚动与分批载入（AC#7）', () => {
       await settle();
       lay.scrollTo(3200);
       const ids = all('my-changes-row').map(row => row.dataset['recordId']!);
-      // 滚动位置 3200（表头 40px）：视口顶边在列表内 3160px，窗口是节点 92 到 115，即记录 a0091 到 a0114；选中的第一条一直留在文档里
+      // 滚动位置 3200：视口顶边在列表内 3200px，窗口是节点 94 到 116，即记录 a0093 到 a0115；选中的第一条一直留在文档里
       expect(ids[0]).toBe('a0000');
-      expect(ids.slice(1)).toEqual(Array.from({ length: 24 }, (_, index) => `a${String(91 + index).padStart(4, '0')}`));
+      expect(ids.slice(1)).toEqual(Array.from({ length: 23 }, (_, index) => `a${String(93 + index).padStart(4, '0')}`));
       expect(all('my-changes-row').find(row => row.dataset['recordId'] === 'a0050')).toBeUndefined();
     } finally {
       lay.restore();
@@ -1293,7 +1345,7 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('tree');
   });
 
-  it('隐藏相同项：把修改了却没有字段差异的记录收起，表头的总数不变，清单底下写明收起了几项；选中的行被收起时右栏换到第一行；记在本机', async () => {
+  it('隐藏相同项：把修改了却没有字段差异的记录收起，文件夹上的总数不变，清单底下写明收起了几项；选中的行被收起时右栏换到第一行；记在本机', async () => {
     const first = setup({ entries: withSame(), scene: { pushable: 4 } });
     await first.settle();
     expect(first.q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('false');
@@ -1305,7 +1357,6 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     first.q('my-changes-hide-same')!.click();
     expect(first.q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('true');
     expect(first.all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'c1']);
-    expect(first.q('my-changes-count')?.textContent).toBe('4 项修改');
     expect(first.q('my-changes-hidden-note')?.textContent).toBe('已隐藏 1 项相同的修改');
     // 文件夹仍写这个实体全部的条数（与侧栏徽标同口径）
     expect(first.all('my-changes-folder').map(folder => folder.textContent)).toEqual(['资产（3）', '分类（1）']);
@@ -1333,8 +1384,8 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     q('my-changes-hide-same')!.click();
     expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'c1']);
     expect(q('my-changes-hidden-note')?.textContent).toBe('已隐藏 1 项相同的修改');
-    // 有业务字段差异的修改（a2）不会被当成相同项
-    expect(q('my-changes-count')?.textContent).toBe('4 项修改');
+    // 有业务字段差异的修改（a2）不会被当成相同项；文件夹上仍是这个实体全部的条数
+    expect(all('my-changes-folder').map(folder => folder.textContent)).toEqual(['资产（3）', '分类（1）']);
   });
 
   it('隐藏相同项之后没有要显示的修改：写明有几项被收起；有筛选时仍写没有符合筛选的修改', async () => {
@@ -1347,13 +1398,112 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     expect(all('my-changes-row')).toHaveLength(0);
     expect(q('my-changes-list')?.textContent).toBe('没有可显示的修改：1 项相同的修改已隐藏');
     expect(q('my-changes-detail')?.textContent).toContain('选一条修改');
+    // 选中的记录全部被收起时右栏顶部仍有开关：再点一次放出来（没有记录可点，开关不能随详情一起消失）
+    expect(q('my-changes-detail')?.contains(q('my-changes-hide-same'))).toBe(true);
+    expect(q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('true');
     const filter = q('my-changes-filter') as HTMLInputElement;
     filter.value = '没有这条';
     filter.dispatchEvent(new window.Event('input') as unknown as Event);
     expect(q('my-changes-list')?.textContent).toBe('没有符合筛选的修改');
+    filter.value = '';
+    filter.dispatchEvent(new window.Event('input') as unknown as Event);
+    q('my-changes-hide-same')!.click();
+    expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a9']);
+    expect(q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('没有修改时不出现这两个开关；弹窗里的提交视图同样有清单与开关', async () => {
+  it('隐藏相同项在右栏顶部的最右边（2026-12-11 用户拍板）：与选中记录的名称、实体、操作同一行、排在最后，筛选栏里没有它；点开关后焦点仍在开关上', async () => {
+    const { q, all, settle } = setup({ entries: withSame(), scene: { pushable: 4 } });
+    await settle();
+    const toggle = q('my-changes-hide-same')!;
+    expect(q('my-changes-detail')?.contains(toggle)).toBe(true);
+    expect(q('my-changes-sidebar')?.contains(toggle)).toBe(false);
+    // 这一行：左边是名称、实体与操作，开关是最后一个、后面没有别的东西
+    const head = toggle.parentElement!;
+    expect(head.lastElementChild).toBe(toggle);
+    expect(head.firstElementChild?.textContent).toContain('笔记本');
+    expect(head.firstElementChild?.textContent).toContain('资产');
+    expect(head.firstElementChild?.textContent).toContain('新增');
+    // 换一条记录，开关仍是这一行的最后一个
+    all('my-changes-row')[1].click();
+    const next = q('my-changes-hide-same')!.parentElement!;
+    expect(next.firstElementChild?.textContent).toContain('显示器 27 寸');
+    expect(next.lastElementChild).toBe(q('my-changes-hide-same'));
+    // 点开关：清单里收起相同项；详情重绘之后焦点仍在开关上
+    q('my-changes-hide-same')!.focus();
+    q('my-changes-hide-same')!.click();
+    expect(document.activeElement).toBe(q('my-changes-hide-same'));
+    expect(q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('true');
+    expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'c1']);
+  });
+
+  it('窄屏只有一栏（列表与详情不同屏）：隐藏相同项在筛选栏里，顺序是放弃修改、隐藏相同项、树形 / 列表切换；全部收起后仍能在列表屏点回来，详情顶部没有它', async () => {
+    const { q, all, settle } = setup({
+      mobile: true,
+      entries: [entry('Asset', 'a9', 'update', { name: '同名' }, { name: '同名' })],
+      scene: { pushable: 1 }
+    });
+    await settle();
+    const bar = q('my-changes-filter')!.closest('label')!.parentElement!;
+    expect([...bar.querySelectorAll('button')].map(node => node.dataset['testid'])).toEqual([
+      'my-changes-discard',
+      'my-changes-hide-same',
+      'my-changes-view-mode'
+    ]);
+    q('my-changes-hide-same')!.click();
+    expect(all('my-changes-row')).toHaveLength(0);
+    // 全部收起、没有记录可点：开关仍在筛选栏里，点一下放出来
+    expect(bar.contains(q('my-changes-hide-same'))).toBe(true);
+    expect(q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('true');
+    q('my-changes-hide-same')!.click();
+    expect(all('my-changes-row')).toHaveLength(1);
+    // 进入详情：详情顶部没有开关（它在列表屏的筛选栏里）
+    all('my-changes-row')[0].click();
+    expect(q('my-changes-detail')).not.toBeNull();
+    expect(q('my-changes-detail')!.querySelector('[data-testid="my-changes-hide-same"]')).toBeNull();
+  });
+
+  it('新建的记录没填数据（改前改后都是「—」）也是相同项（2026-12-11）：详情不再列出「— → —」的字段、写没有字段差异，开着隐藏相同项时收起它；有数据的字段照列', async () => {
+    const stamp = '2026-12-11T08:00:00Z';
+    const { q, all, settle } = setup({
+      entries: [
+        entry('Asset', 'a7', 'insert', { name: null, status: '', purchasePrice: null, updatedAt: stamp }, null),
+        entry('AssetCategory', 'c7', 'insert', { name: '有名字', description: null, updatedAt: stamp }, null)
+      ],
+      scene: { pushable: 2 }
+    });
+    await settle();
+    expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a7', 'c7']);
+    // 默认选中第一行：没有数据的新记录，详情里没有「— → —」的行
+    expect(q('my-changes-detail')?.textContent).toContain('没有字段差异');
+    expect(q('my-changes-detail')?.querySelectorAll('[data-testid="my-changes-field"]')).toHaveLength(0);
+    // 有名字的那条：只列有数据的字段，两边都是空的 description 不列
+    all('my-changes-row')[1].click();
+    const listed = [...q('my-changes-detail')!.querySelectorAll<HTMLElement>('[data-testid="my-changes-field"]')];
+    expect(listed.map(row => row.dataset['field'])).toEqual(['name']);
+    expect(q('my-changes-detail')?.textContent).not.toContain('没有字段差异');
+    // 隐藏相同项：收起没有数据的那条，有名字的留着；两条仍都会推送，清单底下写明收起了几项
+    q('my-changes-hide-same')!.click();
+    expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['c7']);
+    expect(q('my-changes-hidden-note')?.textContent).toBe('已隐藏 1 项相同的修改');
+    // 文件夹只在它下面有要显示的记录时出现：资产下面只有那条没有数据的，收起之后文件夹也不在了
+    expect(all('my-changes-folder').map(folder => folder.textContent)).toEqual(['分类（1）']);
+  });
+
+  it('更新时空串与 null 互改也不算差异（界面上都是「—」）：详情写没有字段差异，隐藏相同项收起它', async () => {
+    const { q, all, settle } = setup({
+      entries: [entry('Asset', 'a8', 'update', { status: '', updatedAt: '2026-12-11T08:00:00Z' }, { status: null })],
+      scene: { pushable: 1 }
+    });
+    await settle();
+    expect(q('my-changes-detail')?.textContent).toContain('没有字段差异');
+    q('my-changes-hide-same')!.click();
+    expect(all('my-changes-row')).toHaveLength(0);
+    expect(q('my-changes-hidden-note')).toBeNull();
+    expect(q('my-changes-list')?.textContent).toBe('没有可显示的修改：1 项相同的修改已隐藏');
+  });
+
+  it('没有修改时不出现这两个开关；弹窗里的提交视图同样有清单与开关（隐藏相同项在右栏顶部）', async () => {
     const empty = setup({ entries: [], scene: { pushable: 0 } });
     await empty.settle();
     expect(empty.q('my-changes-hide-same')).toBeNull();
@@ -1362,6 +1512,7 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     const embedded = setup({ embedded: { done: vi.fn() } });
     await embedded.settle();
     expect(embedded.q('my-changes-view-mode')).not.toBeNull();
+    expect(embedded.q('my-changes-detail')?.contains(embedded.q('my-changes-hide-same'))).toBe(true);
     expect(embedded.all('my-changes-folder')).toHaveLength(2);
   });
 });
@@ -1545,24 +1696,14 @@ describe('只读成员（AC#10）', () => {
     expect(q('my-changes-action-reason')?.textContent).toContain('没有编辑权');
   });
 
-  it('有未推送修改时写明「未推送 n 项，只存在于此设备」；浏览器没有准许持久存储时紧接着写明可能被自动清理，获准或还没申请时不写（ADMIN-US-234 AC#3、AC#10）', async () => {
-    const { q, settle, set } = setup({ scene: { pushable: 3, persisted: false } });
+  it('页面上不写「未推送 n 项，只存在于此设备」，浏览器没有准许持久存储时也不写可能被自动清理（2026-12-10 用户拍板：界面上的提示少一点）', async () => {
+    const { q, host, settle, set } = setup({ scene: { pushable: 3, persisted: false } });
     await settle();
-    const note = q('unpushed-device-only')!;
-    expect(note.dataset['unpushed']).toBe('3');
-    const risk = q('storage-persistence')!;
-    expect(risk.dataset['persisted']).toBe('false');
-    expect(risk.textContent).toBe('浏览器可能在存储紧张或长期未使用时自动清理此设备的数据');
-    // 风险说明在那一句之后
-    expect(note.compareDocumentPosition(risk) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(q('unpushed-device-only')).toBeNull();
+    expect(q('storage-persistence')).toBeNull();
+    expect(host.textContent).not.toContain('只存在于此设备');
+    expect(host.textContent).not.toContain('自动清理');
     set({ persisted: true });
-    await settle();
-    expect(q('unpushed-device-only')).not.toBeNull();
-    expect(q('storage-persistence')).toBeNull();
-    set({ persisted: null });
-    await settle();
-    expect(q('storage-persistence')).toBeNull();
-    set({ persisted: false, pushable: 0 });
     await settle();
     expect(q('unpushed-device-only')).toBeNull();
     expect(q('storage-persistence')).toBeNull();

@@ -179,12 +179,11 @@ describe('workbench-shell', () => {
     }
   });
 
-  it('外壳带搜索条数扩展，默认 20；账号菜单、设置按钮与切换导航默认显示；手风琴默认关闭以保持两组始终展开', () => {
+  it('外壳带搜索条数扩展，默认 20；账号菜单、设置按钮与切换导航默认显示', () => {
     expect(workbenchShell.preferences.value.extension[SEARCH_PAGE_SIZE_KEY]).toBe(20);
     expect(workbenchShell.preferences.value.extension[SHOW_ACCOUNT_KEY]).toBe(true);
     expect(workbenchShell.preferences.value.extension[SHOW_SETTINGS_KEY]).toBe(true);
     expect(workbenchShell.preferences.value.extension[SHOW_MENU_TOGGLE_KEY]).toBe(true);
-    expect(workbenchShell.preferences.value.navigation.accordion).toBe(false);
   });
 
   it('拓展页签的顶栏分组只列三个开关：账号菜单、设置按钮与切换导航；检查更新、在线成员、通知不可隐藏，没有开关', async () => {

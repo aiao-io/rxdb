@@ -720,6 +720,10 @@
     animation-name: admin-fade-down;
   }
 
+  html[data-transition='fade-scale'] .admin-page[data-entering='true'] {
+    animation-name: admin-fade-scale;
+  }
+
   @keyframes admin-fade {
     from {
       opacity: 0;
@@ -744,6 +748,14 @@
     from {
       opacity: 0;
       transform: translateY(-12px);
+    }
+  }
+
+  /* 缩放：起始比例取变量，页面只缩 4%（整页放大太晃眼），选项卡里的预览条小，放大差别用 --admin-scale-from 覆盖 */
+  @keyframes admin-fade-scale {
+    from {
+      opacity: 0;
+      transform: scale(var(--admin-scale-from, 0.96));
     }
   }
 
@@ -829,7 +841,7 @@
     white-space: nowrap;
     color: var(--color-base-content);
     border-block-start: 1px solid var(--admin-border);
-    background: var(--color-base-200);
+    background: var(--color-base-100);
   }
 
   .admin-status-bar-start,
@@ -958,6 +970,11 @@
     width: var(--admin-prefs-width);
     height: 100%;
     container: admin-prefs / inline-size;
+  }
+
+  /* 标题只是程序化接收焦点（打开面板时读屏读出它），不是可操作的控件：不画焦点环；下一次 Tab 落在关闭按钮上，那里有 */
+  .admin-prefs-inner #admin-prefs-title:focus-visible {
+    outline: none;
   }
 
   /* 面板窄于 24rem（窄桌面）时页签收紧内边距：五个页签仍在一行里，不折到第二行 */
@@ -1199,15 +1216,6 @@
     inset: 28% 6% 10% 6%;
   }
 
-  .admin-preview[data-kind='layout'][data-value='full-content'] i:nth-child(1),
-  .admin-preview[data-kind='layout'][data-value='full-content'] i:nth-child(2) {
-    display: none;
-  }
-
-  .admin-preview[data-kind='layout'][data-value='full-content'] i:nth-child(3) {
-    inset: 12% 8%;
-  }
-
   .admin-preview[data-kind='tabbar'] i {
     inset-block: 30% 30%;
     width: 22%;
@@ -1261,6 +1269,16 @@
 
   .admin-preview[data-kind='transition'][data-value='fade-down'] i {
     animation-name: admin-fade-down;
+  }
+
+  .admin-preview[data-kind='transition'][data-value='fade-scale'] i {
+    --admin-scale-from: 0.6;
+    animation-name: admin-fade-scale;
+  }
+
+  /* 无动画：预览条纹丝不动 */
+  .admin-preview[data-kind='transition'][data-value='none'] i {
+    animation: none;
   }
 
   /* 顶栏部件的顺序与显隐列表：间距用 gap（拖放时相邻行按它计算让位距离），行本身不带外边距 */

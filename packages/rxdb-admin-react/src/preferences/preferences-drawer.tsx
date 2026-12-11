@@ -1,8 +1,8 @@
-import { bindDockedPanelFocus, type DrawerRow, type PreferenceTab } from '@aiao/rxdb-admin';
+import { bindDockedPanel, type DrawerRow, type PreferenceTab } from '@aiao/rxdb-admin';
 import { Button } from '@ui-sdk/react/button';
 import { Textarea } from '@ui-sdk/react/textarea';
 import { X } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
 import { closeOnBackdrop, useModalDialog } from '../use-dialog.js';
 import { RowControl, STACKED_KINDS } from './controls.js';
@@ -95,8 +95,8 @@ function ModalDrawer({
 
 /**
  * 停靠面板：桌面端宽度下作为外壳根下的一列占据右侧空间（界面随之变窄），非模态，页面其余部分保持可操作。
- * 浏览器不替非模态面板管理焦点与 Esc：打开时焦点移到标题，关闭后还给打开前聚焦的元素；焦点在面板里按 Esc 关闭。
- * @param props - 关闭动作、标题元素与内容。
+ * 浏览器不替非模态面板管理焦点与 Esc：打开时焦点移到标题，关闭后还给打开前聚焦的元素；焦点在面板里（或已丢失）按 Esc 关闭。
+ * @param props - 关闭动作（须是稳定引用）、标题元素与内容。
  * @returns 面板元素。
  */
 function DockedPanel({
@@ -112,18 +112,10 @@ function DockedPanel({
   useEffect(() => {
     const panel = ref.current;
     const heading = title.current;
-    return panel && heading ? bindDockedPanelFocus(panel, heading) : undefined;
-  }, [title]);
+    return panel && heading ? bindDockedPanel(panel, { focusTarget: heading, onEscape: close }) : undefined;
+  }, [title, close]);
   return (
-    <aside
-      ref={ref}
-      className='admin-prefs-panel'
-      aria-labelledby='admin-prefs-title'
-      data-testid='admin-preferences'
-      onKeyDown={event => {
-        if (event.key === 'Escape' && !event.defaultPrevented) close();
-      }}
-    >
+    <aside ref={ref} className='admin-prefs-panel' aria-labelledby='admin-prefs-title' data-testid='admin-preferences'>
       <div className='admin-prefs-inner'>{children}</div>
     </aside>
   );
@@ -148,7 +140,7 @@ export function PreferencesDrawer(): ReactElement | null {
   const [importing, setImporting] = useState(false);
   const [copyState, setCopyState] = useState<'copy' | 'copied' | 'copyFailed'>('copy');
   const title = useRef<HTMLHeadingElement>(null);
-  const close = (): void => shell.ui.setPreferencesOpen(false);
+  const close = useCallback((): void => shell.ui.setPreferencesOpen(false), [shell]);
   const current = tabs.find(tab => tab.id === active) ?? tabs[0];
 
   const copy = async (): Promise<void> => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { bindDockedPanelFocus, type PreferenceTab } from '@aiao/rxdb-admin';
+import { bindDockedPanel, type PreferenceTab } from '@aiao/rxdb-admin';
 import { ref, useTemplateRef, watch } from 'vue';
 import { useAdminShell, useAdminStore } from '../context.js';
 import { closeOnBackdrop, useModalDialog } from '../use-dialog.js';
@@ -25,18 +25,15 @@ useModalDialog(dialog, () => ui.value.preferencesOpen, close);
 
 const dock = useTemplateRef<HTMLElement>('dock');
 const panel = useTemplateRef<InstanceType<typeof PreferencesPanel>>('panel');
-// 浏览器不替非模态面板管理焦点：打开时焦点移到标题，关闭后还给打开前聚焦的元素
+// 浏览器不替非模态面板管理焦点与 Esc：打开时焦点移到标题，关闭后还给打开前聚焦的元素；焦点在面板里（或已丢失）按 Esc 关闭
 watch(
   dock,
   (element, _previous, onCleanup) => {
     const heading = panel.value?.title;
-    if (element && heading) onCleanup(bindDockedPanelFocus(element, heading));
+    if (element && heading) onCleanup(bindDockedPanel(element, { focusTarget: heading, onEscape: close }));
   },
   { flush: 'post' }
 );
-const onDockKeydown = (event: KeyboardEvent): void => {
-  if (event.key === 'Escape' && !event.defaultPrevented) close();
-};
 
 const copy = async (): Promise<void> => {
   try {
@@ -75,7 +72,6 @@ const copy = async (): Promise<void> => {
     class="admin-prefs-panel"
     aria-labelledby="admin-prefs-title"
     data-testid="admin-preferences"
-    @keydown="onDockKeydown"
   >
     <div class="admin-prefs-inner">
       <PreferencesPanel

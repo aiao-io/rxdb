@@ -10,7 +10,7 @@ import type { SchemaManifest } from '../model.js';
 import { schemaModel, systemFieldOf } from '../schema.js';
 import { button, element } from './elements.js';
 import { displayValue, entityText, fieldText } from './labels.js';
-import type { PendingOperation, PendingRow } from './pending-rows.js';
+import { listedFields, type PendingOperation, type PendingRow } from './pending-rows.js';
 import { titleOf } from './records-view.js';
 import { tx } from './translate.js';
 
@@ -112,10 +112,9 @@ function changes(row: PendingRow, schema: SchemaManifest | undefined): HTMLEleme
     list.append(element('li', '推送后云端不留这条记录'));
     return list;
   }
-  // 系统字段（更新时间等）不算改动，不列出；只剩系统字段变化时同样写明没有字段差异
-  const system = schema ? systemFieldOf(schema) : () => false;
-  const fields = row.fields.filter(name => !system(row.entity, name));
-  if (row.unchanged || !fields.length) {
+  // 系统字段（更新时间等）不算改动、改前与改后都是空值的字段也没有可核对的，不列出；一个都不剩时同样写明没有字段差异
+  const fields = listedFields(row, schema ? systemFieldOf(schema) : () => false);
+  if (!fields.length) {
     list.append(element('li', '没有字段差异'));
     return list;
   }

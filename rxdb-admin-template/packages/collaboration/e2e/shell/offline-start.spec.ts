@@ -167,7 +167,7 @@ async function pushFromNotice(page: Page) {
   const round = Number(await group.getAttribute('data-sync-round'));
   await reconnectNotice(page).getByTestId('sync-reconnect-push').click();
   await expect(pushDialog(page)).toBeVisible();
-  await expect(pushDialog(page).getByTestId('my-changes-count')).toBeVisible();
+  await expect(pushDialog(page).getByTestId('my-changes-list')).toBeVisible();
   await expect(group).toHaveAttribute('data-sync-round', String(round));
   // 提示上选的是推送：弹窗里的按钮是推送，不替我先拉取
   await expect(pushBoxAction(page)).toHaveAttribute('data-action', 'push');
