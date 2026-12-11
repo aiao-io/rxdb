@@ -3,24 +3,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InvitationSummary, Member, Permission, WorkspaceSummary } from '../model.js';
 import { rolePresets } from '../roles.js';
 import type { CollaborationController } from './controller.js';
-import type { Perform } from './elements.js';
+import type { Perform, SelectControl } from './elements.js';
 import { invitationsView } from './invitations-view.js';
+import { disposeUiSdkDom, installUiSdkDom, selectOptions } from './ui-sdk-dom.testing.js';
 
 /**
  * 「邀请记录」页（ADMIN-US-245）：按角色显示、五种状态（含已拒绝，可重发）、对方已是成员的待接受行加标注并只留撤销、
  * 自定义组合的邀请重发时改选角色、离线停用并写明原因；记录里没有任何链接与令牌。
  */
-beforeEach(() => {
+beforeEach(async () => {
   const window = new Window({ url: 'https://app.example/' });
+  await installUiSdkDom(window);
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('location', window.location);
   vi.stubGlobal('Event', window.Event);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks();
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 
@@ -199,7 +199,7 @@ describe('自定义组合的邀请重发时须改选角色（AC#1）', () => {
     const dialog = document.querySelector<HTMLElement>('[data-testid="invitation-role-dialog"]')!;
     expect(dialog).not.toBeNull();
     expect(controller.run).not.toHaveBeenCalled();
-    const select = dialog.querySelector<HTMLSelectElement>('[data-testid="invitation-role-select"]')!;
+    const select = dialog.querySelector<SelectControl>('[data-testid="invitation-role-select"]')!;
     expect(select.value).toBe('editor');
     select.value = 'reviewer';
     dialog.querySelector<HTMLElement>('[data-testid="invitation-role-confirm"]')!.click();
@@ -218,9 +218,10 @@ describe('自定义组合的邀请重发时须改选角色（AC#1）', () => {
       { held: ['read', 'edit', 'comment', 'review', 'manage'] }
     );
     click(row('i1'), 'invitation-resend');
-    const options = [
-      ...document.querySelectorAll<HTMLOptionElement>('[data-testid="invitation-role-select"] option')
-    ].map(option => [option.value, option.disabled]);
+    const options = selectOptions(document.querySelector('[data-testid="invitation-role-select"]')!).map(option => [
+      option.value,
+      option.disabled
+    ]);
     expect(options).toEqual([
       ['admin', true],
       ['merger', true],
@@ -250,7 +251,7 @@ describe('离线停用并写明原因（AC#15）', () => {
     click(row('i1'), 'invitation-revoke');
     click(row('i2'), 'invitation-resend');
     expect(controller.run).not.toHaveBeenCalled();
-    expect(document.querySelector('dialog')).toBeNull();
+    expect(document.querySelector('ui-dialog')).toBeNull();
   });
 
   it('在线时说明隐藏、入口可用', () => {

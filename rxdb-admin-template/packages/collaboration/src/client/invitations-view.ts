@@ -103,12 +103,10 @@ export function invitationsView(controller: CollaborationController, perform: Pe
     const choice = inviteRoleChoice(held, protectionOf(data.policy.stages));
     const picked = select(
       '角色',
-      roleIds.map(id => ({ value: id, label: tx(roleLabel(id)) })),
+      roleIds.map(id => ({ value: id, label: tx(roleLabel(id)), disabled: !canGrant(held, rolePresets[id]) })),
       choice.role
     );
     picked.control.dataset['testid'] = 'invitation-role-select';
-    for (const option of picked.control.querySelectorAll('option'))
-      option.disabled = !canGrant(held, rolePresets[option.value as RoleId]);
     const send = button(
       '重发邀请',
       async () => {

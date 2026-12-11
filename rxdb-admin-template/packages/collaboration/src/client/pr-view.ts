@@ -65,6 +65,7 @@ import {
   badge,
   button,
   checkbox,
+  checkControl,
   code,
   element,
   emptyState,
@@ -82,6 +83,7 @@ import {
   withUserContent,
   type BadgeTone,
   type ButtonOptions,
+  type CheckControl,
   type Perform
 } from './elements.js';
 import { personName, shortId, timeElement } from './format.js';
@@ -273,7 +275,7 @@ function bindSubmit(body: HTMLTextAreaElement, submit: HTMLButtonElement): void 
   });
 }
 /** 清空一个评论框：文字与提及勾选都清掉，并派发输入事件让草稿机制记下空值（重绘之后不再带回发送过的文字）。 */
-function clearComposer(body: HTMLTextAreaElement, boxes: readonly HTMLInputElement[]): void {
+function clearComposer(body: HTMLTextAreaElement, boxes: readonly CheckControl[]): void {
   body.value = '';
   body.dispatchEvent(new Event('input', { bubbles: true }));
   for (const box of boxes)
@@ -3024,7 +3026,7 @@ export class PullRequestView {
    */
   private mentionPicker(key: string): {
     nodes: HTMLElement[];
-    boxes: readonly HTMLInputElement[];
+    boxes: readonly CheckControl[];
     chosen: () => string[];
   } {
     const userId = this.controller.user!.id;
@@ -3035,8 +3037,8 @@ export class PullRequestView {
     node.append(element('legend', '提及成员', 'mb-1 text-sm font-medium'));
     const boxes = others.map(member => {
       const label = element('label', '', 'flex cursor-pointer items-center gap-2');
-      const box = element('input', '', 'checkbox checkbox-sm');
-      box.type = 'checkbox';
+      const box = checkControl(false);
+      box.setAttribute('aria-label', member.email);
       box.dataset['memberId'] = member.id;
       box.dataset['formKey'] = `mention:${key}:${member.id}`;
       label.append(box, userElement('span', member.email, 'break-all'));

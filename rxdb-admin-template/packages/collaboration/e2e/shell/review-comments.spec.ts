@@ -165,7 +165,7 @@ test(
     await expect(composer.getByRole('textbox')).toBeFocused();
     await composer.getByRole('textbox').fill('名称请再核对');
     for (const id of [merger.id, admin.id])
-      await composer.locator(`[data-testid="pr-mention"] input[data-member-id="${id}"]`).check();
+      await composer.locator(`[data-testid="pr-mention"] [data-member-id="${id}"]`).check();
     await composer.getByTestId('pr-comment').click();
     await expect(composer).toHaveCount(0, live);
     // 对整条记录、对整条变更请求各一条
@@ -210,7 +210,7 @@ test(
     await mentioned.click();
     const landed = thread(bing.page, '名称请再核对');
     await expect(landed).toBeInViewport(live);
-    await landed.locator(`[data-testid="pr-mention"] input[data-member-id="${editor.id}"]`).check();
+    await landed.locator(`[data-testid="pr-mention"] [data-member-id="${editor.id}"]`).check();
     await landed.getByRole('textbox', { name: t('回复'), exact: true }).fill('已核对，甲再看一下');
     await landed.getByTestId('pr-reply').click();
     await expect(landed).toContainText('已核对，甲再看一下', live);

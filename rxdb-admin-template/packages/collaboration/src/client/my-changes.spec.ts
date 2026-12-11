@@ -7,6 +7,7 @@ import { assetLabels, assetSchema } from '../schema.testing.js';
 import { spaceFeatureState } from '../space-features.js';
 import type { SyncActivity } from './activity-log.js';
 import { attentionActions, type AttentionItem } from './attention.js';
+import type { CheckControl } from './elements.js';
 import { useLabels } from './labels.js';
 import { localCopyItem } from './local-copy-item.js';
 import {
@@ -31,23 +32,23 @@ import {
 import { MemoryTeamDatabase } from './team.testing.js';
 import { testPointsKey } from './test-points.js';
 import { useTranslation } from './translate.js';
+import { disposeUiSdkDom, installUiSdkDom } from './ui-sdk-dom.testing.js';
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window({ url: 'https://app.test/my-changes' });
+  await installUiSdkDom(window);
   for (const name of ['document', 'HTMLElement', 'Node', 'KeyboardEvent'] as const) vi.stubGlobal(name, window[name]);
   vi.stubGlobal('window', window);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
   useLabels(assetLabels);
 });
 /** 本条用例挂过的页面：用例结束时卸载，不留订阅着内核与控制器的页面。 */
 const mounted: (() => void)[] = [];
-afterEach(() => {
+afterEach(async () => {
   for (const dispose of mounted.splice(0)) dispose();
   useTranslation(undefined);
   useLabels(undefined);
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 
@@ -206,6 +207,8 @@ function fakeWorkbench(initial: Partial<Scene> = {}) {
 }
 
 /** 控制器替身：团队库是内存桩，读取接口按范围给出版本。 */
+/** Node 自带的 `Event`：假控制器是 Node 的 EventTarget，用例里全局的 `Event` 会被换成窗口的。 */
+const NodeEvent = globalThis.Event;
 class FakeController extends EventTarget {
   online = true;
   user = { id: 'u1', email: 'u1@example.com' };
@@ -299,7 +302,7 @@ class FakeController extends EventTarget {
     return this.expired;
   }
   changed() {
-    this.dispatchEvent(new Event('change'));
+    this.dispatchEvent(new NodeEvent('change'));
   }
   /** 没有专门给出内容的版本：按读到的摘要给一份没有改动的内容（历史页签默认选中最新的版本，详情会读它的内容） */
   private emptyContent(id: string) {
@@ -1357,20 +1360,29 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('tree');
   });
 
-  /** 「隐藏相同项」开关（原生复选框加 role="switch"）。 */
-  const switchOf = (page: { q: (testid: string) => HTMLElement | null }) => page.q('my-changes-hide-same') as HTMLInputElement;
+  /** 「隐藏相同项」开关（ui-sdk 的 Switch，`role="switch"`）。 */
+  const switchOf = (page: { q: (testid: string) => HTMLElement | null }) =>
+    page.q('my-changes-hide-same') as CheckControl;
+  /** 开关是 ui-sdk 元素：点一下之后勾选状态与随之而来的 change 事件异步到达，等一个定时任务。 */
+  const tick = () => new Promise<void>(resolve => setTimeout(resolve, 20));
+  /** 点开关：先等 ui-sdk 绑定好（绑定之前的点击没有效果），再点，再等 change 到达。 */
+  const flip = async (get: () => HTMLElement | null) => {
+    await vi.waitFor(() => expect(get()!.hasAttribute('role')).toBe(true));
+    get()!.click();
+    await tick();
+  };
 
   it('隐藏相同项：把修改了却没有字段差异的记录收起，文件夹上的总数不变，清单底下写明收起了几项；选中的行被收起时右栏换到第一行；记在本机', async () => {
     const first = setup({ entries: withSame(), scene: { pushable: 4 } });
     await first.settle();
-    expect(switchOf(first).checked).toBe(false);
+    await vi.waitFor(() => expect(switchOf(first).checked).toBe(false));
     expect(first.all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'a9', 'c1']);
     expect(first.q('my-changes-hidden-note')).toBeNull();
     // 先选中那条相同项：它没有字段差异
     first.all('my-changes-row')[2].click();
     expect(first.q('my-changes-detail')?.textContent).toContain('没有字段差异');
-    first.q('my-changes-hide-same')!.click();
-    expect(switchOf(first).checked).toBe(true);
+    await flip(() => first.q('my-changes-hide-same'));
+    await vi.waitFor(() => expect(switchOf(first).checked).toBe(true));
     expect(first.all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'c1']);
     expect(first.q('my-changes-hidden-note')?.textContent).toBe('已隐藏 1 项相同的修改');
     // 文件夹仍写这个实体全部的条数（与侧栏徽标同口径）
@@ -1382,9 +1394,9 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     document.body.replaceChildren();
     const second = setup({ entries: withSame(), scene: { pushable: 4 } });
     await second.settle();
-    expect(switchOf(second).checked).toBe(true);
+    await vi.waitFor(() => expect(switchOf(second).checked).toBe(true));
     expect(second.all('my-changes-row')).toHaveLength(3);
-    second.q('my-changes-hide-same')!.click();
+    await flip(() => second.q('my-changes-hide-same'));
     expect(second.all('my-changes-row')).toHaveLength(4);
     expect(second.q('my-changes-hidden-note')).toBeNull();
     expect(window.localStorage.getItem('rxdb-admin.my-changes.hide-same')).toBe('0');
@@ -1396,7 +1408,7 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'a9', 'c1']);
     all('my-changes-row')[2].click();
     expect(q('my-changes-detail')?.textContent).toContain('没有字段差异');
-    q('my-changes-hide-same')!.click();
+    await flip(() => q('my-changes-hide-same'));
     expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'c1']);
     expect(q('my-changes-hidden-note')?.textContent).toBe('已隐藏 1 项相同的修改');
     // 有业务字段差异的修改（a2）不会被当成相同项；文件夹上仍是这个实体全部的条数
@@ -1409,30 +1421,30 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
       scene: { pushable: 1 }
     });
     await settle();
-    q('my-changes-hide-same')!.click();
+    await flip(() => q('my-changes-hide-same'));
     expect(all('my-changes-row')).toHaveLength(0);
     expect(q('my-changes-list')?.textContent).toBe('没有可显示的修改：1 项相同的修改已隐藏');
     expect(q('my-changes-detail')?.textContent).toContain('选一条修改');
     // 选中的记录全部被收起时右栏顶部仍有开关：再点一次放出来（没有记录可点，开关不能随详情一起消失）
     expect(q('my-changes-detail')?.contains(q('my-changes-hide-same'))).toBe(true);
-    expect((q('my-changes-hide-same') as HTMLInputElement).checked).toBe(true);
+    await vi.waitFor(() => expect(switchOf({ q }).checked).toBe(true));
     const filter = q('my-changes-filter') as HTMLInputElement;
     filter.value = '没有这条';
     filter.dispatchEvent(new window.Event('input') as unknown as Event);
     expect(q('my-changes-list')?.textContent).toBe('没有符合筛选的修改');
     filter.value = '';
     filter.dispatchEvent(new window.Event('input') as unknown as Event);
-    q('my-changes-hide-same')!.click();
+    await flip(() => q('my-changes-hide-same'));
     expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a9']);
-    expect((q('my-changes-hide-same') as HTMLInputElement).checked).toBe(false);
+    await vi.waitFor(() => expect(switchOf({ q }).checked).toBe(false));
   });
 
   it('隐藏相同项是右栏顶部最右边的开关（2026-12-11 用户拍板：不再是图标按钮）：role="switch"、文字是它的名称，与选中记录的名称、实体、操作同一行、排在最后，筛选栏里没有它；点开关后焦点仍在开关上', async () => {
     const { q, all, settle } = setup({ entries: withSame(), scene: { pushable: 4 } });
     await settle();
-    const toggle = q('my-changes-hide-same') as HTMLInputElement;
-    expect(toggle.type).toBe('checkbox');
-    expect(toggle.getAttribute('role')).toBe('switch');
+    const toggle = q('my-changes-hide-same') as CheckControl;
+    expect(toggle.localName).toBe('ui-switch');
+    await vi.waitFor(() => expect(toggle.getAttribute('role')).toBe('switch'));
     expect(q('my-changes-detail')?.contains(toggle)).toBe(true);
     expect(q('my-changes-sidebar')?.contains(toggle)).toBe(false);
     // 开关包在文字标签里（可以点文字），标签是这一行的最后一个；说明写在标签的悬停提示里
@@ -1451,13 +1463,13 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     expect(next.lastElementChild).toBe(q('my-changes-hide-same')!.closest('label'));
     // 点开关：清单里收起相同项；详情重绘之后焦点仍在开关上
     q('my-changes-hide-same')!.focus();
-    q('my-changes-hide-same')!.click();
+    await flip(() => q('my-changes-hide-same'));
     expect(document.activeElement).toBe(q('my-changes-hide-same'));
-    expect((q('my-changes-hide-same') as HTMLInputElement).checked).toBe(true);
+    await vi.waitFor(() => expect(switchOf({ q }).checked).toBe(true));
     expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'c1']);
-    // 点文字也能切换（开关在 label 里）：再放出来
-    q('my-changes-hide-same')!.closest('label')!.click();
-    expect((q('my-changes-hide-same') as HTMLInputElement).checked).toBe(false);
+    // 点文字也能切换（开关在 label 里，真浏览器里由 label 激活；happy-dom 不做 label 激活，这里直接点开关）：再放出来
+    await flip(() => q('my-changes-hide-same'));
+    await vi.waitFor(() => expect(switchOf({ q }).checked).toBe(false));
     expect(all('my-changes-row')).toHaveLength(4);
   });
 
@@ -1469,15 +1481,17 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     });
     await settle();
     const bar = q('my-changes-filter')!.closest('label')!.parentElement!;
-    expect(
-      [...bar.querySelectorAll<HTMLElement>('button, input[role="switch"]')].map(node => node.dataset['testid'])
-    ).toEqual(['my-changes-discard', 'my-changes-hide-same', 'my-changes-view-mode']);
-    q('my-changes-hide-same')!.click();
+    expect([...bar.querySelectorAll<HTMLElement>('button, ui-switch')].map(node => node.dataset['testid'])).toEqual([
+      'my-changes-discard',
+      'my-changes-hide-same',
+      'my-changes-view-mode'
+    ]);
+    await flip(() => q('my-changes-hide-same'));
     expect(all('my-changes-row')).toHaveLength(0);
     // 全部收起、没有记录可点：开关仍在筛选栏里，点一下放出来
     expect(bar.contains(q('my-changes-hide-same'))).toBe(true);
-    expect((q('my-changes-hide-same') as HTMLInputElement).checked).toBe(true);
-    q('my-changes-hide-same')!.click();
+    await vi.waitFor(() => expect(switchOf({ q }).checked).toBe(true));
+    await flip(() => q('my-changes-hide-same'));
     expect(all('my-changes-row')).toHaveLength(1);
     // 进入详情：详情顶部没有开关（它在列表屏的筛选栏里），只有「查看这个版本的完整数据」
     all('my-changes-row')[0].click();
@@ -1506,7 +1520,7 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     expect(listed.map(row => row.dataset['field'])).toEqual(['name']);
     expect(q('my-changes-detail')?.textContent).not.toContain('没有字段差异');
     // 隐藏相同项：收起没有数据的那条，有名字的留着；两条仍都会推送，清单底下写明收起了几项
-    q('my-changes-hide-same')!.click();
+    await flip(() => q('my-changes-hide-same'));
     expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['c7']);
     expect(q('my-changes-hidden-note')?.textContent).toBe('已隐藏 1 项相同的修改');
     // 文件夹只在它下面有要显示的记录时出现：资产下面只有那条没有数据的，收起之后文件夹也不在了
@@ -1520,7 +1534,7 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     });
     await settle();
     expect(q('my-changes-detail')?.textContent).toContain('没有字段差异');
-    q('my-changes-hide-same')!.click();
+    await flip(() => q('my-changes-hide-same'));
     expect(all('my-changes-row')).toHaveLength(0);
     expect(q('my-changes-hidden-note')).toBeNull();
     expect(q('my-changes-list')?.textContent).toBe('没有可显示的修改：1 项相同的修改已隐藏');
@@ -1560,7 +1574,9 @@ describe('修改页签右栏的「查看这个版本的完整数据」（2026-12
   });
 
   it('右栏顶部有开关，按下后右栏是整份数据：云端基线叠上未推送的修改（新增放进去、修改覆盖字段、删除拿掉）；按钮写「查看改动的记录」，再点回到字段差异；选中另一条记录也回到字段差异', async () => {
-    const { q, all, settle } = setup({ controller: controller => controller.contents.set('remote-head', baseContent()) });
+    const { q, all, settle } = setup({
+      controller: controller => controller.contents.set('remote-head', baseContent())
+    });
     await settle();
     const toggle = () => q('my-changes-full-data')!;
     expect(toggle().getAttribute('aria-pressed')).toBe('false');
@@ -1581,7 +1597,9 @@ describe('修改页签右栏的「查看这个版本的完整数据」（2026-12
     expect(full.textContent).not.toContain('1500');
     expect(full.textContent).toContain('键盘');
     expect(full.textContent).not.toContain('旧分类');
-    expect([...full.querySelectorAll<HTMLElement>('[data-entity]')].map(group => group.dataset['entity'])).toEqual(['Asset']);
+    expect([...full.querySelectorAll<HTMLElement>('[data-entity]')].map(group => group.dataset['entity'])).toEqual([
+      'Asset'
+    ]);
     expect(full.querySelector('input, textarea')).toBeNull();
     // 清单与「隐藏相同项」照常；点开关回到选中记录的字段差异
     expect(all('my-changes-row')).toHaveLength(3);
@@ -1605,7 +1623,9 @@ describe('修改页签右栏的「查看这个版本的完整数据」（2026-12
     controller.contents.set('remote-head', baseContent());
     controller.changed();
     expect(q('my-changes-full')?.textContent).toContain('键盘');
-    controller.database.branches.get('main')!.entries.push(entry('Asset', 'a9', 'insert', { name: '新增的鼠标' }, null));
+    controller.database.branches
+      .get('main')!
+      .entries.push(entry('Asset', 'a9', 'insert', { name: '新增的鼠标' }, null));
     set({ pushable: 4 });
     await vi.waitFor(() => expect(q('my-changes-full')?.textContent).toContain('新增的鼠标'));
   });

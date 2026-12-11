@@ -1,6 +1,7 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { ModalDialog } from './elements.js';
 import {
   confirmSignOut,
   requestGotoPush,
@@ -10,16 +11,18 @@ import {
 } from './sign-out-confirm.js';
 import { TaskLedger, type TaskEntry } from './task-ledger.js';
 import { memoryStorage } from './team.testing.js';
+import { disposeUiSdkDom, installUiSdkDom } from './ui-sdk-dom.testing.js';
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window();
+  await installUiSdkDom(window);
   for (const name of ['document', 'HTMLElement', 'Node'] as const) vi.stubGlobal(name, window[name]);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(async () => {
+  await disposeUiSdkDom();
+  vi.unstubAllGlobals();
+});
 
 const context = (taskId: string, userId = 'alice') => ({ userId, teamId: 'team', appId: 'app', taskId });
 const entry = (taskId: string, unpushed: number, userId = 'alice', createdAt = 1): TaskEntry => ({
@@ -42,7 +45,7 @@ const branches: UnpushedBranch[] = [
   { taskId: 'a', name: '分支甲', unpushed: 3 },
   { taskId: 'b', name: '分支乙', unpushed: 1 }
 ];
-const dialog = () => document.querySelector<HTMLDialogElement>('[data-testid="sign-out-confirm"]');
+const dialog = () => document.querySelector<ModalDialog>('[data-testid="sign-out-confirm"]');
 const click = (testid: string) => dialog()!.querySelector<HTMLButtonElement>(`[data-testid="${testid}"]`)!.click();
 
 describe('退出确认（ADMIN-US-234 AC#1、AC#2）', () => {

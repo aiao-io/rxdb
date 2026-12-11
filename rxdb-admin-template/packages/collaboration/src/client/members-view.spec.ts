@@ -5,21 +5,21 @@ import { collaborationEnglish } from '../messages.js';
 import { CollaborationError, permissions, type Member, type Permission, type WorkspaceSummary } from '../model.js';
 import { canGrant, roleIds, rolePresets } from '../roles.js';
 import type { CollaborationController } from './controller.js';
-import type { Perform } from './elements.js';
+import { Perform, SelectControl, type ModalDialog } from './elements.js';
 import { membersView } from './members-view.js';
 import { useTranslation } from './translate.js';
+import { disposeUiSdkDom, installUiSdkDom, selectOptions, setSelectValue } from './ui-sdk-dom.testing.js';
 
-beforeEach(() => {
+beforeEach(async () => {
   const window = new Window({ url: 'https://app.example/members' });
+  await installUiSdkDom(window);
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('location', window.location);
   vi.stubGlobal('Event', window.Event);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks();
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 
@@ -85,8 +85,12 @@ function setup(options: Options = {}) {
     reader: { ownedWork: vi.fn(async () => options.work ?? { branches: 2, requests: 1 }) }
   };
   const navigate = vi.fn();
-  const render = () =>
-    membersView(controller as unknown as CollaborationController, options.perform ?? strict, { navigate });
+  // 挂到文档上：ui-sdk 的元素在接入文档时才开始工作，与面板的真实挂载一致
+  const render = () => {
+    const view = membersView(controller as unknown as CollaborationController, options.perform ?? strict, { navigate });
+    document.body.append(view);
+    return view;
+  };
   return { controller, snapshot, navigate, render, view: render() };
 }
 const rowOf = (view: ParentNode, id: string) =>
@@ -94,15 +98,12 @@ const rowOf = (view: ParentNode, id: string) =>
 const pick = <T extends Element = HTMLElement>(root: ParentNode, testid: string) =>
   root.querySelector<T>(`[data-testid="${testid}"]`)!;
 const save = (row: ParentNode) => pick<HTMLButtonElement>(row, 'member-save');
-const roleSelect = (row: ParentNode) => pick<HTMLSelectElement>(row, 'member-role');
-const choose = (row: ParentNode, value: string) => {
-  const control = roleSelect(row);
-  control.value = value;
-  control.dispatchEvent(new Event('change'));
-};
+const roleSelect = (row: ParentNode) => pick<SelectControl>(row, 'member-role');
+const roleTrigger = (row: ParentNode) => roleSelect(row).querySelector('button')!;
+const choose = (row: ParentNode, value: string) => setSelectValue(roleSelect(row), value);
 const optionOf = (row: ParentNode, value: string) =>
-  [...roleSelect(row).options].find(option => option.value === value)!;
-const dialog = () => document.querySelector<HTMLDialogElement>('dialog[data-testid="member-confirm"]');
+  selectOptions(roleSelect(row)).find(option => option.value === value)!;
+const dialog = () => document.querySelector<ModalDialog>('ui-dialog[data-testid="member-confirm"]');
 const effects = () =>
   [...document.querySelectorAll('[data-testid="member-confirm-effect"]')].map(node => ({
     kind: node.getAttribute('data-effect'),
@@ -141,7 +142,7 @@ describe('成员与权限：成员表', () => {
 
   it('下拉里五个角色各带一句说明，另有「自定义…」；已经是自定义的成员显示为「自定义」（AC#1、AC#2）', () => {
     const { view } = setup({ members: [...seeded(), person('cam', ['read', 'comment', 'merge'])] });
-    const options = [...roleSelect(rowOf(view, 'eve')).options];
+    const options = selectOptions(roleSelect(rowOf(view, 'eve')));
     expect(options.map(option => option.value)).toEqual([...roleIds, 'custom']);
     expect(options.map(option => option.textContent)).toEqual([
       '管理员：管理成员、权限与主干保护，并拥有合并者的全部能力',
@@ -157,10 +158,13 @@ describe('成员与权限：成员表', () => {
     expect(optionOf(custom, 'custom').textContent).toBe('自定义');
   });
 
-  it('下拉带成员邮箱作可访问名称；没有改动的行「保存」不可用，换了角色后可用，换回原角色又不可用（AC#1）', () => {
+  it('下拉带成员邮箱作可访问名称；没有改动的行「保存」不可用，换了角色后可用，换回原角色又不可用（AC#1）', async () => {
     const { view } = setup();
     const row = rowOf(view, 'eve');
-    expect(roleSelect(row).getAttribute('aria-label')).toBe('eve@example.test 的角色');
+    const label = roleSelect(row).querySelector('ui-select-label')!;
+    expect(label.textContent).toBe('eve@example.test 的角色');
+    await vi.waitFor(() => expect(roleTrigger(row).getAttribute('aria-labelledby')).toBe(label.id));
+    expect(label.id).not.toBe('');
     expect(save(row).textContent).toBe('保存');
     expect(save(row).disabled).toBe(true);
     choose(row, 'viewer');
@@ -257,7 +261,7 @@ describe('成员与权限：改角色', () => {
   it('改的是自己且新角色没有成员管理权：写明保存后将不能再管理成员与主干保护；另有管理员时自己那行可改（AC#3 第二场景）', async () => {
     const { view } = setup({ members: [...seeded(), person('bea', rolePresets.admin)] });
     const row = rowOf(view, 'alice');
-    expect(inert(roleSelect(row))).toBe(false);
+    expect(inert(roleTrigger(row))).toBe(false);
     choose(row, 'editor');
     await openConfirm(row);
     expect(effects().map(item => item.kind)).toEqual(['approvals', 'self-manage']);
@@ -271,9 +275,9 @@ describe('成员与权限：改角色', () => {
     await openConfirm(row);
     save(row).click();
     await settle();
-    expect(document.querySelectorAll('dialog[data-testid="member-confirm"]')).toHaveLength(1);
+    expect(document.querySelectorAll('ui-dialog[data-testid="member-confirm"]')).toHaveLength(1);
     pick<HTMLButtonElement>(dialog()!, 'member-confirm-cancel').click();
-    await vi.waitFor(() => expect(document.querySelectorAll('dialog')).toHaveLength(0));
+    await vi.waitFor(() => expect(document.querySelectorAll('ui-dialog')).toHaveLength(0));
   });
 
   it('没有任何后果的改动（只读成员改为审核者）：确认框只写角色的变化，没有后果行', async () => {
@@ -289,20 +293,23 @@ describe('成员与权限：改角色', () => {
 
 describe('成员与权限：自定义', () => {
   const custom = () => setup({ members: [...seeded(), person('cam', ['read', 'comment', 'merge'], 3)] });
-  const checks = (row: ParentNode) => [
-    ...row.querySelectorAll<HTMLInputElement>('input[data-testid="member-permission"]')
-  ];
+  const checks = (row: ParentNode) => [...row.querySelectorAll<CheckControl>('[data-testid="member-permission"]')];
   const box = (row: ParentNode, permission: Permission) =>
     checks(row).find(check => check.dataset['permission'] === permission)!;
-  const tick = (view: ParentNode, id: string, permission: Permission) => {
+  /** 复选框是 ui-sdk 元素，接入文档后异步绑定；绑定之后才有勾选与停用状态。 */
+  const bound = (row: ParentNode) =>
+    vi.waitFor(() => expect(checks(row).every(check => check.hasAttribute('role'))).toBe(true));
+  const tick = async (view: ParentNode, id: string, permission: Permission) => {
+    await bound(rowOf(view, id));
     const check = box(rowOf(view, id), permission);
     check.checked = true;
     check.dispatchEvent(new Event('change'));
   };
 
-  it('自定义成员的折叠区默认收起，展开后六项权限的勾选与实际一致，查看恒为勾选且不能取消（AC#2）', () => {
+  it('自定义成员的折叠区默认收起，展开后六项权限的勾选与实际一致，查看恒为勾选且不能取消（AC#2）', async () => {
     const { view } = custom();
     const row = rowOf(view, 'cam');
+    await bound(row);
     expect(pick<HTMLDetailsElement>(row, 'member-custom').open).toBe(false);
     expect(checks(row).map(check => check.dataset['permission'])).toEqual([...permissions]);
     expect(checks(row).map(check => check.checked)).toEqual([true, false, true, false, true, false]);
@@ -311,8 +318,8 @@ describe('成员与权限：自定义', () => {
 
   it('补勾编辑与审核后保存：发出的权限按六项的顺序排列，确认框写明角色从「自定义」改为「合并者」（AC#2）', async () => {
     const { view, controller } = custom();
-    tick(view, 'cam', 'edit');
-    tick(view, 'cam', 'review');
+    await tick(view, 'cam', 'edit');
+    await tick(view, 'cam', 'review');
     expect(save(rowOf(view, 'cam')).disabled).toBe(false);
     await openConfirm(rowOf(view, 'cam'));
     expect(dialog()!.textContent).toContain('自定义');
@@ -329,23 +336,25 @@ describe('成员与权限：自定义', () => {
     );
   });
 
-  it('选「自定义…」展开折叠区，勾选从成员当前的权限起步；没改动时保存不可用（AC#2）', () => {
+  it('选「自定义…」展开折叠区，勾选从成员当前的权限起步；没改动时保存不可用（AC#2）', async () => {
     const { view } = setup();
     expect(pick(rowOf(view, 'eve'), 'member-custom')).toBeNull();
     choose(rowOf(view, 'eve'), 'custom');
     const row = rowOf(view, 'eve');
+    await bound(row);
     expect(pick<HTMLDetailsElement>(row, 'member-custom').open).toBe(true);
     expect(checks(row).map(check => check.checked)).toEqual([true, true, true, false, false, false]);
     expect(save(row).disabled).toBe(true);
   });
 
-  it('自己没有的权限不能勾选，写明原因；其他项照常', () => {
+  it('自己没有的权限不能勾选，写明原因；其他项照常', async () => {
     const { view } = setup({
       members: [person('alice', rolePresets.admin), lead(), person('vic', ['read'])],
       actor: 'lead'
     });
     choose(rowOf(view, 'vic'), 'custom');
     const row = rowOf(view, 'vic');
+    await bound(row);
     expect(checks(row).map(check => [check.dataset['permission'], check.disabled])).toEqual([
       ['read', true],
       ['edit', false],
@@ -433,8 +442,8 @@ describe('成员与权限：做不了的操作保留入口并写明原因', () =
   it('没有合并权的管理者：合并者与管理员保留但不可选，写明不能授予自己没有的权限；其余角色照常（AC#5 第一场景）', () => {
     const { view } = setup({ members: crew(), actor: 'lead' });
     const row = rowOf(view, 'vic');
-    expect(inert(roleSelect(row))).toBe(false);
-    const status = Object.fromEntries([...roleSelect(row).options].map(option => [option.value, option.disabled]));
+    expect(inert(roleTrigger(row))).toBe(false);
+    const status = Object.fromEntries(selectOptions(roleSelect(row)).map(option => [option.value, option.disabled]));
     expect(status).toEqual({ admin: true, merger: true, editor: false, reviewer: false, viewer: false, custom: false });
     expect(optionOf(row, 'admin').textContent).toContain('不能授予自己没有的权限');
     expect(optionOf(row, 'editor').textContent).not.toContain('不能授予自己没有的权限');
@@ -444,12 +453,12 @@ describe('成员与权限：做不了的操作保留入口并写明原因', () =
     const { view } = setup({ members: crew(), actor: 'lead' });
     for (const id of ['alice', 'mia']) {
       const row = rowOf(view, id);
-      expect(inert(roleSelect(row)), `${id} 下拉`).toBe(true);
+      expect(inert(roleTrigger(row)), `${id} 下拉`).toBe(true);
       expect(inert(pick(row, 'member-remove')), `${id} 移除`).toBe(true);
       expect(reasonOf(row)).toBe('不能调整权限比自己多的成员');
     }
     const own = rowOf(view, 'lead');
-    expect(inert(roleSelect(own))).toBe(false);
+    expect(inert(roleTrigger(own))).toBe(false);
     expect(reasonOf(own)).toBeNull();
     expect(inert(pick(rowOf(view, 'vic'), 'member-remove'))).toBe(false);
   });
@@ -458,7 +467,7 @@ describe('成员与权限：做不了的操作保留入口并写明原因', () =
     const { view, controller } = setup({ members: crew(), actor: 'lead' });
     const row = rowOf(view, 'mia');
     for (const testid of ['member-role', 'member-remove']) {
-      const control = pick(row, testid);
+      const control = testid === 'member-role' ? roleTrigger(row) : pick(row, testid);
       expect(inert(control), testid).toBe(true);
       expect((control as HTMLButtonElement).disabled, testid).toBe(false);
       expect(describedBy(row, control), testid).toBe('不能调整权限比自己多的成员');
@@ -476,19 +485,19 @@ describe('成员与权限：做不了的操作保留入口并写明原因', () =
   it('唯一一名六项俱全的管理员：自己那行的角色下拉停用并写明要保留管理员，持有成员管理的自定义成员也不算（AC#5 第一场景）', () => {
     const { view } = setup({ members: crew() });
     const own = rowOf(view, 'alice');
-    expect(inert(roleSelect(own))).toBe(true);
+    expect(inert(roleTrigger(own))).toBe(true);
     expect(reasonOf(own)).toBe(lastAdmin);
-    expect(describedBy(own, roleSelect(own))).toBe(lastAdmin);
+    expect(describedBy(own, roleTrigger(own))).toBe(lastAdmin);
     // 别人那几行不受这条影响
-    expect(inert(roleSelect(rowOf(view, 'vic')))).toBe(false);
+    expect(inert(roleTrigger(rowOf(view, 'vic')))).toBe(false);
     expect(inert(pick(rowOf(view, 'lead'), 'member-remove'))).toBe(false);
   });
 
   it('另有一名管理员后，自己那行不再被拦；移除另一名管理员也不被拦（AC#5 第二场景）', () => {
     const { view } = setup({ members: [...crew(), person('bea', rolePresets.admin)] });
-    expect(inert(roleSelect(rowOf(view, 'alice')))).toBe(false);
+    expect(inert(roleTrigger(rowOf(view, 'alice')))).toBe(false);
     expect(reasonOf(rowOf(view, 'alice'))).toBeNull();
-    expect(inert(roleSelect(rowOf(view, 'bea')))).toBe(false);
+    expect(inert(roleTrigger(rowOf(view, 'bea')))).toBe(false);
     expect(inert(pick(rowOf(view, 'bea'), 'member-remove'))).toBe(false);
   });
 
@@ -530,7 +539,7 @@ describe('成员与权限：离线', () => {
     expect(view.querySelectorAll('tr[data-testid="member-row"]')).toHaveLength(5);
     const row = rowOf(view, 'eve');
     for (const testid of ['member-role', 'member-remove']) {
-      const control = pick(row, testid);
+      const control = testid === 'member-role' ? roleTrigger(row) : pick(row, testid);
       expect(inert(control), testid).toBe(true);
       expect(describedBy(row, control), testid).toBe('离线时不能修改成员与权限，联网后可用');
     }
@@ -673,7 +682,14 @@ describe('成员与权限：术语（ADMIN-US-228 的停用说法门禁，AC#9�
     visit(full.view);
     // 自定义：从编辑者起步补勾审核，确认框里列出新的权限
     choose(rowOf(full.view, 'eve'), 'custom');
-    const review = rowOf(full.view, 'eve').querySelector<HTMLInputElement>('input[data-permission="review"]')!;
+    await vi.waitFor(() =>
+      expect(
+        [...rowOf(full.view, 'eve').querySelectorAll('[data-testid="member-permission"]')].every(check =>
+          check.hasAttribute('role')
+        )
+      ).toBe(true)
+    );
+    const review = rowOf(full.view, 'eve').querySelector<CheckControl>('[data-permission="review"]')!;
     review.checked = true;
     review.dispatchEvent(new Event('change'));
     for (const id of ['eve', 'mia', 'alice', 'cam']) {

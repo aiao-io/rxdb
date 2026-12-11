@@ -3,8 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { button, checkbox, element, input, section, select, valueText } from './elements.js';
 import { FormDrafts } from './form-drafts.js';
 import { tx, useTranslation } from './translate.js';
-beforeEach(() => {
+import { disposeUiSdkDom, installUiSdkDom } from './ui-sdk-dom.testing.js';
+beforeEach(async () => {
   const window = new Window();
+  await installUiSdkDom(window);
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('sessionStorage', window.sessionStorage);
   vi.stubGlobal('HTMLInputElement', window.HTMLInputElement);
@@ -12,8 +14,9 @@ beforeEach(() => {
   vi.stubGlobal('HTMLTextAreaElement', window.HTMLTextAreaElement);
   vi.stubGlobal('Event', window.Event);
 });
-afterEach(() => {
+afterEach(async () => {
   useTranslation(undefined);
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 describe('pending form inputs across asynchronous refresh', () => {
@@ -132,6 +135,7 @@ describe('pending form inputs across asynchronous refresh', () => {
   });
   it('never replaces readonly outputs or a removed select choice', () => {
     const host = document.createElement('div');
+    document.body.append(host);
     const state = new FormDrafts(host);
     host.addEventListener('input', state.remember);
     state.restore('alice');
@@ -146,6 +150,26 @@ describe('pending form inputs across asynchronous refresh', () => {
     state.restore('alice');
     expect(link.control.value).toBe('New link');
     expect(updated.control.value).toBe('new');
+  });
+  it('keeps a switch and a checkbox state across a redraw', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const state = new FormDrafts(host);
+    host.addEventListener('input', state.remember);
+    state.restore('alice');
+    const wait = checkbox('等待前面所有阶段', false, true);
+    const must = checkbox('必须处理');
+    host.append(wait.wrapper, must.wrapper);
+    await vi.waitFor(() => expect(wait.control.hasAttribute('role') && must.control.hasAttribute('role')).toBe(true));
+    wait.control.click();
+    await vi.waitFor(() => expect(wait.control.checked).toBe(true));
+    const redrawn = checkbox('等待前面所有阶段', false, true);
+    const redrawnMust = checkbox('必须处理');
+    host.replaceChildren(redrawn.wrapper, redrawnMust.wrapper);
+    await vi.waitFor(() => expect(redrawn.control.hasAttribute('role')).toBe(true));
+    state.restore('alice');
+    expect(redrawn.control.checked).toBe(true);
+    expect(redrawnMust.control.checked).toBe(false);
   });
   it('translates product labels and parameters without translating user content', async () => {
     useTranslation(

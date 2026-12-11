@@ -3,26 +3,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CollaborationError, type Member, type Permission, type Stage, type WorkspaceSummary } from '../model.js';
 import { rolePresets } from '../roles.js';
 import type { CollaborationController } from './controller.js';
-import type { Perform } from './elements.js';
+import type { Perform, SelectControl } from './elements.js';
 import { invitationText, inviteView, type InviteViewOptions } from './invite-view.js';
+import { disposeUiSdkDom, installUiSdkDom, selectOptions } from './ui-sdk-dom.testing.js';
 
 /**
  * 「邀请成员」页（ADMIN-US-245）：按角色邀请、默认角色随主干保护、超出自己权限的角色不可选并写明原因、给现有成员的邀请在表单内被拦下、
  * 结果框的复制、结果不确定时的核对与重试、离线停用；令牌不进本机存储。
  */
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window({ url: 'https://app.example/' });
+  await installUiSdkDom(window);
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('location', window.location);
   vi.stubGlobal('Event', window.Event);
   vi.stubGlobal('navigator', { onLine: true, clipboard: { writeText: vi.fn(async () => undefined) } });
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks();
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 
@@ -66,13 +66,17 @@ function setup(options: Setup = {}, view: InviteViewOptions = {}, perform: Perfo
     ),
     refresh: vi.fn<(force?: boolean) => Promise<void>>(async () => undefined)
   };
-  const render = () => inviteView(controller as unknown as CollaborationController, perform, view);
+  const render = () => {
+    const built = inviteView(controller as unknown as CollaborationController, perform, view);
+    document.body.append(built);
+    return built;
+  };
   const page = render();
   const find = (testid: string, root: ParentNode = page) =>
     root.querySelector<HTMLElement>(`[data-testid="${testid}"]`)!;
-  const role = () => find('invite-role') as HTMLSelectElement;
+  const role = () => find('invite-role') as SelectControl;
   const email = () => find('invite-email') as HTMLInputElement;
-  const options_ = () => [...role().querySelectorAll('option')];
+  const options_ = () => selectOptions(role());
   const result = () => document.querySelector<HTMLElement>('[data-testid="invite-result"]');
   const create = () => find('invite-create');
   return { controller, page, render, find, role, email, create, result, optionsOf: options_ };
@@ -269,7 +273,7 @@ describe('给已是成员的邮箱发邀请在表单内被拦下（AC#10）', ()
     expect(blocked.textContent).toContain('对方已是工作台成员，要改角色请在「成员与权限」页调整');
     expect(page.textContent).toContain('成员与权限');
     expect(controller.run).not.toHaveBeenCalled();
-    expect(document.querySelector('dialog')).toBeNull();
+    expect(document.querySelector('ui-dialog')).toBeNull();
     find('invite-goto-member').click();
     expect(showMember).toHaveBeenCalledWith('bob');
   });
@@ -389,13 +393,13 @@ describe('入口参数只决定焦点', () => {
     const entered = setup({ held: ['read', 'edit', 'comment', 'review', 'manage'], stages: [] }, { focusRole: true });
     document.body.append(entered.page);
     await Promise.resolve();
-    expect(document.activeElement).toBe(entered.role());
+    expect(document.activeElement).toBe(entered.role().querySelector('button'));
     expect(entered.role().value).toBe('editor');
     entered.page.remove();
     const sidebar = setup({ held: ['read', 'edit', 'comment', 'review', 'manage'], stages: [] });
     document.body.append(sidebar.page);
     await Promise.resolve();
-    expect(document.activeElement).not.toBe(sidebar.role());
+    expect(document.activeElement).not.toBe(sidebar.role().querySelector('button'));
     expect(sidebar.role().value).toBe('editor');
   });
 });

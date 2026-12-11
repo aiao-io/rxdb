@@ -1,6 +1,7 @@
 import { test as base, expect, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import { enterWorkbench, freshOtp, login, preferencesKey, showPreferences } from '../support/index.js';
+import { chooseItemByName } from '../support/ui-sdk.js';
 
 /**
  * 三端应用的既有用例（原 `apps/react-e2e/src/`，ADMIN-US-267 步骤一）改跑全栈基座的共享助手：每个 worker 向夹具服务要一组角色夹具
@@ -240,7 +241,7 @@ export async function openPreferences(page: Page): Promise<Locator> {
 export async function chooseLocale(page: Page, locale: 'zh-Hans' | 'en'): Promise<void> {
   const drawer = await openPreferences(page);
   await drawer.getByRole('tab').nth(3).click();
-  await drawer.getByTestId('pref-app.locale').selectOption(locale);
+  await chooseItemByName(drawer.getByTestId('pref-app.locale'), locale === 'en' ? 'English' : '简体中文');
   await expect(page.locator('html')).toHaveAttribute('lang', locale);
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();

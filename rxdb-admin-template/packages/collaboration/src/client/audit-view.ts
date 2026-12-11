@@ -45,7 +45,8 @@ import {
   userElement,
   withParts,
   withUserContent,
-  type Perform
+  type Perform,
+  type SelectField
 } from './elements.js';
 import { dateTime, shortId, timeElement, trunkVersionLabel, versionLabel, versionTitle } from './format.js';
 import { historyPath } from './history-view.js';
@@ -303,7 +304,8 @@ function filterFields(
       { value: '', label: tx('全部') },
       ...auditCategories.map(value => ({ value, label: tx(auditCategoryLabels[value]) }))
     ],
-    filter.category ?? ''
+    filter.category ?? '',
+    { ghost: true }
   );
   const actor = select(
     '操作者',
@@ -311,7 +313,8 @@ function filterFields(
       { value: '', label: tx('全部成员') },
       ...(controller.snapshot?.members ?? []).map(member => ({ value: member.id, label: member.email }))
     ],
-    filter.actor ?? ''
+    filter.actor ?? '',
+    { ghost: true }
   );
   const go = (next: AuditFilter) => options.navigate(auditPath(next));
   category.control.addEventListener('change', () =>
@@ -334,22 +337,20 @@ function filterFields(
   for (const field of [category, actor]) {
     field.control.disabled = true;
     field.control.dataset['disabledReason'] = 'offline';
-    field.control.setAttribute('aria-describedby', reason.id);
+    field.trigger.setAttribute('aria-describedby', reason.id);
   }
   fields.append(reason);
   return fields;
 }
 
 /** 表头行右边的下拉：无边框的文字下拉，前面是灰色的名称，可访问名称仍是「类别」「操作者」。 */
-function ghostSelect(field: { wrapper: HTMLElement; control: HTMLSelectElement }, testid: string): void {
+function ghostSelect(field: SelectField, testid: string): void {
   field.control.dataset['testid'] = testid;
   // 取值只来自地址：挂载方重绘时不当作打字推迟，焦点由它接回新的下拉（键盘换了条件之后不掉到页面开头，AC#10）
-  field.control.dataset['routeControl'] = testid;
+  field.trigger.dataset['routeControl'] = testid;
   delete field.control.dataset['formKey'];
-  field.control.className = 'select select-ghost select-sm w-auto max-w-44 field-sizing-content text-sm font-medium';
   field.wrapper.className = 'flex min-w-0 items-center gap-1 text-sm';
-  const caption = field.wrapper.firstElementChild;
-  if (caption) caption.className = 'text-base-content/70';
+  field.caption.className = 'text-base-content/70';
 }
 
 /** 类别快捷切换里的一项：「全部」或一个类别。 */

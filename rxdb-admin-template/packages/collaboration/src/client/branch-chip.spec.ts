@@ -2,16 +2,22 @@ import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { describe as describeBranch, mountBranchChip } from './branch-chip.js';
 import { carryRefusal } from './carry.js';
+import type { ModalDialog } from './elements.js';
 import type { SubmitOutcome } from './submit-command.js';
 import type { SyncBranch, SyncMainAction } from './sync-workbench.js';
+import { disposeUiSdkDom, installUiSdkDom } from './ui-sdk-dom.testing.js';
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window();
+  await installUiSdkDom(window);
   for (const name of ['document', 'HTMLElement', 'Node', 'SVGElement', 'KeyboardEvent'] as const)
     vi.stubGlobal(name, window[name]);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(async () => {
+  await disposeUiSdkDom();
+  vi.unstubAllGlobals();
+});
 
 /** 内核替身：只有芯片读的 `state.branch` 与订阅。 */
 function kernel(branch: SyncBranch | null) {
@@ -138,14 +144,6 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
     const open = () => host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!.click();
     return { host, controller, open };
   }
-  beforeEach(() => {
-    const window = (globalThis as unknown as { document: Document }).document.defaultView as unknown as {
-      HTMLDialogElement: { prototype: HTMLDialogElement };
-    };
-    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-      this.setAttribute('open', '');
-    };
-  });
 
   it('有未保存的输入时「新建分支…」不打开对话框：交给控制器提示，焦点回到打开着的表单（AC#19）', async () => {
     const { host, controller, open } = withController(local);
@@ -287,7 +285,7 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
     const { host, controller, open } = withController(local);
     open();
     host.querySelector<HTMLElement>('[data-testid="branch-rename"]')!.click();
-    const dialog = await vi.waitFor(() => document.querySelector<HTMLDialogElement>('[data-testid="branch-dialog"]')!);
+    const dialog = await vi.waitFor(() => document.querySelector<ModalDialog>('[data-testid="branch-dialog"]')!);
     dialog.querySelector<HTMLInputElement>('input')!.value = '盘点';
     [...dialog.querySelectorAll('button')].find(node => node.textContent === '保存名称')!.click();
     await vi.waitFor(() => expect(dialog.textContent).toContain('与我已有的分支重名'));
@@ -329,14 +327,6 @@ describe('D-28：分支菜单承接实体页上方旧面板里的上下文条、
     const menu = host.querySelector<HTMLElement>('[data-testid="branch-menu"]')!;
     return { host, menu, controller };
   }
-  beforeEach(() => {
-    const window = (globalThis as unknown as { document: Document }).document.defaultView as unknown as {
-      HTMLDialogElement: { prototype: HTMLDialogElement };
-    };
-    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-      this.setAttribute('open', '');
-    };
-  });
 
   it('上下文条在菜单第一行之后（不是可选的一项）；主干位置没有', () => {
     const { menu } = menuFor({ id: 'b', name: '调价', state: 'in-review', unpushed: 2, behind: 0 });
@@ -374,7 +364,7 @@ describe('D-28：分支菜单承接实体页上方旧面板里的上下文条、
     const fork = menu.querySelector<HTMLElement>('[data-testid="branch-fork"]')!;
     expect(fork.textContent).toBe('另存为新分支…');
     fork.click();
-    const dialog = document.querySelector('dialog')!;
+    const dialog = document.querySelector('ui-dialog')!;
     [...dialog.querySelectorAll('button')].find(node => node.textContent === '另存为新分支')!.click();
     await vi.waitFor(() => expect(controller.fork).toHaveBeenCalledWith('调价（分叉）'));
     const offline = menuFor({ id: 'b', name: '调价', state: 'merged', unpushed: 1, behind: 0 }, { online: false }).menu;
@@ -397,7 +387,7 @@ describe('D-28：分支菜单承接实体页上方旧面板里的上下文条、
     expect(fork.title).toBe('没有编辑权，不能另存为新分支');
     fork.click();
     await new Promise(resolve => setTimeout(resolve, 0));
-    expect(document.querySelector('dialog')).toBeNull();
+    expect(document.querySelector('ui-dialog')).toBeNull();
     expect(controller.fork).not.toHaveBeenCalled();
   });
   it('读屏：上下文条与落后说明经 aria-describedby 作为菜单的描述读出；标识在重绘之间不变；主干位置没有说明时菜单不带描述', () => {
@@ -426,14 +416,6 @@ describe('D-28：分支菜单承接实体页上方旧面板里的上下文条、
 });
 
 describe('新建分支：把已推送分支上的修改带过去（ADMIN-US-273）', () => {
-  beforeEach(() => {
-    const window = (globalThis as unknown as { document: Document }).document.defaultView as unknown as {
-      HTMLDialogElement: { prototype: HTMLDialogElement };
-    };
-    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-      this.setAttribute('open', '');
-    };
-  });
   const pushed: SyncBranch = { id: 'p', name: '乙', state: 'pushed', unpushed: 2, behind: 0 };
   /** 在已推送的分支上打开「新建分支…」对话框；`blocked` 是控制器给的停用原因。 */
   function dialogFor(blocked: string | null, createBranch: () => Promise<void> = async () => undefined) {
@@ -457,7 +439,7 @@ describe('新建分支：把已推送分支上的修改带过去（ADMIN-US-273�
     mountBranchChip(host, { workbench: workbench as never });
     host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!.click();
     host.querySelector<HTMLElement>('[data-testid="branch-new"]')!.click();
-    const dialog = document.querySelector<HTMLDialogElement>('[data-testid="branch-dialog"]')!;
+    const dialog = document.querySelector<ModalDialog>('[data-testid="branch-dialog"]')!;
     dialog.querySelector<HTMLInputElement>('input[type="text"], input:not([type])')!.value = '调价';
     const radio = (mode: 'carry' | 'stay') =>
       dialog.querySelector<HTMLInputElement>(`[data-testid="branch-carry-${mode}"]`)!;
@@ -583,12 +565,6 @@ describe('分支菜单里的主动作（ADMIN-US-262）', () => {
 
 describe('离线时的芯片下拉（ADMIN-US-252 AC#2）', () => {
   it('写明当前离线、状态是上次联网时的值；此设备有的分支照常切换，没有取回的保留、停用并写明需要联网；在线时没有这句', async () => {
-    const window = (globalThis as unknown as { document: Document }).document.defaultView as unknown as {
-      HTMLDialogElement: { prototype: HTMLDialogElement };
-    };
-    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-      this.setAttribute('open', '');
-    };
     const controller = {
       snapshot: null,
       branchMenu: vi.fn(() => [

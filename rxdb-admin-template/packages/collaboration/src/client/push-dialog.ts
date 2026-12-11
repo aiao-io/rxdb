@@ -48,7 +48,7 @@ export function openPushDialog(options: PushDialogOptions): Promise<SyncPushRequ
   dialog.dataset['testid'] = 'push-dialog';
   // 大对话框：宽屏左右两栏放得下，窄屏几乎占满；内容区自己滚动，页头不动
   box.className =
-    'modal-box flex h-[88dvh] max-h-[88dvh] w-[min(96vw,84rem)] max-w-none flex-col gap-3 overflow-hidden p-4';
+    'fixed inset-auto top-1/2 left-1/2 m-0 flex h-[88dvh] max-h-[88dvh] w-[min(96vw,84rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-hidden rounded-box bg-base-100 p-4 text-base-content shadow-xl outline-none';
   // 收尾的唯一出口：下面的按钮、页面与监听都经它（定义在后面，调用时已就绪）
   let finish: (request: SyncPushRequest | null) => void;
   const header = box.firstElementChild as HTMLElement;

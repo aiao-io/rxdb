@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { openSearch } from '../support/collaboration.js';
 import { enterWorkbench, secondTab } from '../support/index.js';
+import { chooseItemByName } from '../support/ui-sdk.js';
 import {
   chooseLocale,
   createCategory,
@@ -100,7 +101,7 @@ test.describe('英文浏览器的语言偏好', () => {
 
     const drawer = await openPreferences(page);
     await drawer.getByTestId('pref-tab-general').click();
-    await drawer.getByTestId('pref-app.locale').selectOption('');
+    await chooseItemByName(drawer.getByTestId('pref-app.locale'), '跟随运行时');
     await expect(language).toHaveAttribute('lang', 'en');
     await expectStoredPreferences(page, null);
     await page.reload();

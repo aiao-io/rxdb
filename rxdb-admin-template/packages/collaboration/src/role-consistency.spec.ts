@@ -5,6 +5,7 @@ import ts from 'typescript';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CollaborationController } from './client/controller.js';
 import { membersView } from './client/members-view.js';
+import { disposeUiSdkDom, installUiSdkDom, selectOptions } from './client/ui-sdk-dom.testing.js';
 import {
   CollaborationError,
   permissions,
@@ -105,13 +106,15 @@ describe('服务端的授予校验与界面的可否授予是同一个判断（A
   });
 
   describe('成员页的角色下拉', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       const window = new Window({ url: 'https://app.example/members' });
+      await installUiSdkDom(window);
       vi.stubGlobal('document', window.document);
       vi.stubGlobal('location', window.location);
       vi.stubGlobal('Event', window.Event);
     });
-    afterEach(() => {
+    afterEach(async () => {
+      await disposeUiSdkDom();
       vi.unstubAllGlobals();
     });
 
@@ -133,8 +136,9 @@ describe('服务端的授予校验与界面的可否授予是同一个判断（A
       const view = membersView(controller as unknown as CollaborationController, async work => {
         await work();
       });
-      const select = view.querySelector<HTMLSelectElement>('tr[data-member-id="target"] [data-testid="member-role"]')!;
-      return Object.fromEntries([...select.options].map(option => [option.value, option.disabled]));
+      document.body.append(view);
+      const select = view.querySelector('tr[data-member-id="target"] [data-testid="member-role"]')!;
+      return Object.fromEntries(selectOptions(select).map(option => [option.value, option.disabled]));
     }
 
     it('界面判为不可选（授予不了）的角色恰好是服务端拒绝的角色：对每组操作者权限逐个比较', async () => {

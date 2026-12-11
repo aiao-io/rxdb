@@ -14,6 +14,7 @@ import {
   type MyChangesHistorySource
 } from './my-changes-history.js';
 import type { SyncWorkbenchState } from './sync-workbench.js';
+import { disposeUiSdkDom, installUiSdkDom } from './ui-sdk-dom.testing.js';
 
 const records = (name: string): Records => ({ c: { entity: 'AssetCategory', fields: { name } } });
 const rename = (id: string): ChangeSet => ({
@@ -48,18 +49,17 @@ const summary = (content: CommitContent): CommitSummary => {
 };
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window({ url: 'https://admin.example.test/my-changes?tab=history' });
+  await installUiSdkDom(window);
   vi.stubGlobal('window', window);
   vi.stubGlobal('HTMLElement', window.HTMLElement);
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('Event', window.Event);
   vi.stubGlobal('KeyboardEvent', window.KeyboardEvent);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => {
+afterEach(async () => {
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 const flush = () => new Promise<void>(resolve => setTimeout(resolve, 0));
@@ -420,7 +420,11 @@ describe('版本详情', () => {
     value.q('my-changes-view-mode', detail())!.click();
     expect(folders()).toHaveLength(0);
     expect(value.q('my-changes-list', detail())?.getAttribute('role')).toBe('listbox');
-    expect(rows().map(row => row.textContent)).toEqual(['Name v1AssetCategory修改', '笔记本Asset新增', '显示器Asset新增']);
+    expect(rows().map(row => row.textContent)).toEqual([
+      'Name v1AssetCategory修改',
+      '笔记本Asset新增',
+      '显示器Asset新增'
+    ]);
     expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('list');
     // 换一个版本：选择从头来（第一条），视图仍是列表
     value.contents['v2'] = multiple('v2', 'v1');
@@ -449,9 +453,12 @@ describe('版本详情', () => {
     press(document.activeElement!, 'ArrowRight');
     press(document.activeElement!, 'ArrowRight');
     expect(focused()).toBe('row:a1');
-    expect(value.all('my-changes-row', detail()).find(row => row.dataset['recordId'] === 'a1')?.getAttribute('aria-selected')).toBe(
-      'true'
-    );
+    expect(
+      value
+        .all('my-changes-row', detail())
+        .find(row => row.dataset['recordId'] === 'a1')
+        ?.getAttribute('aria-selected')
+    ).toBe('true');
     expect(value.q('my-changes-record', detail())?.textContent).toContain('笔记本');
   });
 

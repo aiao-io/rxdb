@@ -34,7 +34,7 @@ function setup(
   const view = loginView(controller, perform, draft, { invited: options.invited, dismiss, retry: options.retry });
   const button = (name: string) => [...view.querySelectorAll('button')].find(node => node.textContent === name)!;
   const field = (label: string) =>
-    [...view.querySelectorAll('label')].find(node => node.textContent?.startsWith(label))!.querySelector('input')!;
+    [...view.querySelectorAll('input')].find(node => node.getAttribute('aria-label') === label)!;
   return { controller, view, button, field, draft, dismiss };
 }
 

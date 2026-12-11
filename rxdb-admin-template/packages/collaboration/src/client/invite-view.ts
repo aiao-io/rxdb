@@ -325,14 +325,13 @@ export function inviteView(
 
   const email = input('邀请邮箱', '', 'email', { placeholder: 'name@company.com' });
   email.control.dataset['testid'] = 'invite-email';
+  const grantable = (id: RoleId) => canGrant(held, rolePresets[id]);
   const role = select(
     '角色',
-    roleIds.map(id => ({ value: id, label: tx(roleLabel(id)) })),
+    roleIds.map(id => ({ value: id, label: tx(roleLabel(id)), disabled: !grantable(id) })),
     choice.role
   );
   role.control.dataset['testid'] = 'invite-role';
-  const grantable = (id: RoleId) => canGrant(held, rolePresets[id]);
-  for (const option of role.control.querySelectorAll('option')) option.disabled = !grantable(option.value as RoleId);
 
   // 五个角色各带一句说明；超出自己权限的写明原因
   const roles = element('ul', '', 'space-y-1 text-sm');
@@ -449,6 +448,6 @@ export function inviteView(
   roleBox.append(role.wrapper, defaultNote, roles);
   form.append(email.wrapper, roleBox);
   view.append(form, notice, offlineNote, create);
-  if (options.focusRole) queueMicrotask(() => role.control.focus());
+  if (options.focusRole) queueMicrotask(() => role.trigger.focus());
   return view;
 }

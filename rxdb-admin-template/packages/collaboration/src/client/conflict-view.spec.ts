@@ -8,21 +8,22 @@ import { systemFieldOf } from '../schema.js';
 import { assetLabels, assetSchema } from '../schema.testing.js';
 import { draftKey, type ThreeWay } from './conflict-plan.js';
 import { ConflictPanel, openConflictDialog, type ConflictPanelInput } from './conflict-view.js';
+import type { ModalDialog } from './elements.js';
 import { useLabels } from './labels.js';
 import { useTranslation } from './translate.js';
+import { disposeUiSdkDom, installUiSdkDom, pressEscape } from './ui-sdk-dom.testing.js';
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window();
+  await installUiSdkDom(window);
   for (const name of ['document', 'HTMLElement', 'Node', 'Event'] as const) vi.stubGlobal(name, window[name]);
   vi.stubGlobal('window', window);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => {
+afterEach(async () => {
   useTranslation(undefined);
   useLabels(undefined);
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 
@@ -496,7 +497,7 @@ describe('对话框与英文界面', () => {
       inputOf(),
       vi.fn(async () => undefined)
     );
-    const node = document.querySelector<HTMLDialogElement>('[data-testid="conflict-dialog"]')!;
+    const node = document.querySelector<ModalDialog>('[data-testid="conflict-dialog"]')!;
     expect(node.querySelector('h2')?.textContent).toBe('处理冲突');
     expect(node.querySelector('[data-testid="conflict-panel"]')).toBe(dialog.panel.node);
     expect(dialog.closed).toBe(false);
@@ -514,7 +515,7 @@ describe('对话框与英文界面', () => {
     const cancelled = vi.fn();
     const confirm = vi.fn(async () => undefined);
     const dialog = openConflictDialog(inputOf({ scene: 'update' }), confirm, undefined, cancelled);
-    const node = document.querySelector<HTMLDialogElement>('[data-testid="conflict-dialog"]')!;
+    const node = document.querySelector<ModalDialog>('[data-testid="conflict-dialog"]')!;
     expect(node.dataset['scene']).toBe('update');
     expect(node.querySelector('h2')?.textContent).toBe('处理冲突');
     expect(node.querySelector('header p')?.textContent).toBe(
@@ -525,8 +526,8 @@ describe('对话框与英文界面', () => {
     expect(cancelled).toHaveBeenCalledTimes(1);
     expect(dialog.closed).toBe(true);
     openConflictDialog(inputOf({ scene: 'update' }), confirm, undefined, cancelled);
-    const second = document.querySelector<HTMLDialogElement>('[data-testid="conflict-dialog"]')!;
-    second.dispatchEvent(new window.Event('cancel') as unknown as Event);
+    const second = document.querySelector<ModalDialog>('[data-testid="conflict-dialog"]')!;
+    await pressEscape(second);
     expect(cancelled).toHaveBeenCalledTimes(2);
     // 缺省是变更请求的写法
     openConflictDialog(inputOf(), confirm);
@@ -538,7 +539,7 @@ describe('对话框与英文界面', () => {
   it('搬到更新后的分支场景（ADMIN-US-256 AC#4）：目标一侧写「更新后的分支」（三个值、选项、批量按钮与整条记录的说明），说明与确认按钮写搬到更新后的分支；缺省目标仍是主干', () => {
     const confirm = vi.fn(async () => undefined);
     openConflictDialog(inputOf({ scene: 'move', target: 'successor' }), confirm);
-    const node = document.querySelector<HTMLDialogElement>('[data-testid="conflict-dialog"]')!;
+    const node = document.querySelector<ModalDialog>('[data-testid="conflict-dialog"]')!;
     expect(node.dataset['scene']).toBe('move');
     expect(node.dataset['target']).toBe('successor');
     expect(node.querySelector('header p')?.textContent).toBe(
@@ -577,7 +578,7 @@ describe('对话框与英文界面', () => {
     );
     // 搬到新分支（ADMIN-US-256 步骤七）用同一场景、目标是主干：仍写「主干的」
     openConflictDialog(inputOf({ scene: 'move' }), confirm);
-    const main = [...document.querySelectorAll<HTMLDialogElement>('[data-testid="conflict-dialog"]')].at(-1)!;
+    const main = [...document.querySelectorAll<ModalDialog>('[data-testid="conflict-dialog"]')].at(-1)!;
     expect(main.dataset['target']).toBe('main');
     expect(main.querySelector('header p')?.textContent).toBe(
       '每处冲突并排列出共同起点、我的与主干三方的取值；全部处理后按所选把修改搬到新分支'
