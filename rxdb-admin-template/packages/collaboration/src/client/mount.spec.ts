@@ -765,7 +765,7 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     expect(document.activeElement).toBe(filter());
   });
   it('在分区里打开了另一条分支（如从「我的修改」页的历史页签恢复）：回到实体页', async () => {
-    const page = setup(member, '/my-changes?tab=history');
+    const page = setup(member, '/my-changes/history');
     await settle();
     const perform = myChangesPerform();
     page.controller.task = { context: { taskId: 't1' }, branchId: 'b1' };
@@ -1858,7 +1858,7 @@ describe('变更请求页一屏之后的打开与定位（ADMIN-US-263 步骤三
     expect(prs.focusThread).toBeNull();
   });
   it('「我的修改」页的历史页签从合并版本打开变更请求：选中它并落在版本页签，切到变更请求分区，地址是 /pull/:id?tab=commits（D-33）', async () => {
-    const page = setup(member, '/my-changes?tab=history');
+    const page = setup(member, '/my-changes/history');
     await settle();
     (myChangesMounts.at(-1)!.options as { openChangeRequest: (prId: string) => void }).openChangeRequest('p9');
     expect(page.prs.shown.at(-1)).toEqual(['p9', 'history']);

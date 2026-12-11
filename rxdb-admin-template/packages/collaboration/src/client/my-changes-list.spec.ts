@@ -233,7 +233,13 @@ describe('清单的状态与动作（修改页签与历史页签的版本详情�
   });
 
   it('状态：视图取本机记住的，选中、光标、折叠与滚动目标都空着', () => {
-    expect(changesListState()).toEqual({ mode: 'tree', selected: null, cursor: null, collapsed: new Set(), reveal: null });
+    expect(changesListState()).toEqual({
+      mode: 'tree',
+      selected: null,
+      cursor: null,
+      collapsed: new Set(),
+      reveal: null
+    });
     window.localStorage.setItem('rxdb-admin.my-changes.view', 'list');
     expect(storedView()).toBe('list');
     expect(changesListState().mode).toBe('list');
@@ -250,7 +256,11 @@ describe('清单的状态与动作（修改页签与历史页签的版本详情�
       focus: focusKey => calls.push(`focus:${focusKey}`)
     });
     handlers.select('assets:Asset:a2', true);
-    expect(state).toMatchObject({ selected: 'assets:Asset:a2', cursor: 'row:assets:Asset:a2', reveal: 'row:assets:Asset:a2' });
+    expect(state).toMatchObject({
+      selected: 'assets:Asset:a2',
+      cursor: 'row:assets:Asset:a2',
+      reveal: 'row:assets:Asset:a2'
+    });
     expect(calls).toEqual(['selected:assets:Asset:a2:true', 'redraw', 'focus:row:assets:Asset:a2']);
     calls.length = 0;
     handlers.focusNode('folder:Category');

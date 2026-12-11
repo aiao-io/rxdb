@@ -46,7 +46,7 @@ function tabUrls(page: Page) {
     return urls;
   });
 }
-/** 账号甲打开过的两个工作台页面的页签：历史（D-32 起是 `/my-changes?tab=history`）与变更请求（D-33 起是 `/pulls`）。 */
+/** 账号甲打开过的两个工作台页面的页签：历史（D-32 起并进「我的修改」页，2026-12-11 起是 `/my-changes/history`，与修改页签共用页签栏里的一个页签）与变更请求（D-33 起是 `/pulls`）。 */
 const visitedTabs = (urls: string[]) => urls.filter(url => /\/(my-changes|pulls)(\/|$|\?)/.test(url));
 
 test(

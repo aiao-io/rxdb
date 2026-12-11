@@ -968,7 +968,7 @@ function recordsAndDiff(tab: HistoryTab, entry: Entry, changes: BranchCommitChan
       entity: tx(entityText(record.entity)),
       operation: record.kind,
       fields: fieldLines(changes.detail(chosen)),
-      empty: tx('没有字段差异')
+      empty: '没有字段差异'
     })
   );
   return { element: node, list };

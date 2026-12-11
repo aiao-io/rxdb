@@ -255,7 +255,7 @@ test(
     await expect(page).toHaveURL(/\/my-changes$/);
     await page.getByTestId('space-dashboard').first().click();
     await syncItem(page, 'pullable').click();
-    await expect(page).toHaveURL(/\/my-changes\?tab=history$/);
+    await expect(page).toHaveURL(/\/my-changes\/history$/);
     await page.getByTestId('space-dashboard').first().click();
     await metricCard(page, 'assets/AssetCategory').click();
     await expect(page).toHaveURL(/\/entities\/assets\/AssetCategory$/);
@@ -295,7 +295,7 @@ test(
     await expect(syncItem(page, 'pullable')).toContainText(t('上次检查：{v0}', { v0: '' }).trim());
     await expect(syncItem(page, 'pushable')).toHaveAttribute('data-value', '2');
     await syncItem(page, 'pullable').click();
-    await expect(page).toHaveURL(/\/my-changes\?tab=history$/);
+    await expect(page).toHaveURL(/\/my-changes\/history$/);
   }
 );
 

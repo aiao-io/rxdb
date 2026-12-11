@@ -172,7 +172,8 @@ test('侧栏点「我的修改」进入 /my-changes：入口上的未推送条�
   await expect(page$(page).getByTestId('my-changes-message')).toBeVisible();
   await expect(action(page)).toHaveAttribute('data-action', 'push');
   await expect(page$(page).getByTestId('my-changes-discard')).toBeEnabled();
-  await expect(page$(page).locator('input[type="checkbox"]')).toHaveCount(0);
+  // 没有勾选框（「隐藏相同项」是开关，role="switch"）与「提交」
+  await expect(page$(page).locator('input[type="checkbox"]:not([role="switch"])')).toHaveCount(0);
   await expect(page$(page).getByRole('button', { name: /提交/ })).toHaveCount(0);
   await expect(page.getByTestId('sync-center-toggle')).toHaveCount(0);
   await expect(page.getByTestId('sync-center')).toHaveCount(0);
@@ -190,9 +191,10 @@ test('照 GitHub Desktop 的一页（ADMIN-US-276 AC#1、AC#2）：侧栏没有�
   const sidebar = page$(page).getByTestId('my-changes-sidebar');
   await expect(sidebar.getByRole('tablist')).toBeVisible();
   await expect(sidebar.getByTestId('my-changes-filter')).toBeVisible();
-  // 条数看推送按钮、页签与侧栏上的徽标，清单上面没有「N 项修改」一行
+  // 条数看页签、顶栏与侧栏上的徽标，清单上面没有「N 项修改」一行，推送按钮上也不写还有几项（2026-12-11 用户拍板）
   await expect(page$(page).getByTestId('my-changes-count')).toHaveCount(0);
-  await expect(page$(page).getByTestId('my-changes-pushable-count')).toHaveText('2');
+  await expect(page$(page).getByTestId('my-changes-pushable-count')).toHaveCount(0);
+  await expect(navCount(page)).toHaveText('2');
   await expect(sidebar.getByTestId('my-changes-footer')).toBeVisible();
   await expect(action(page)).toContainText(t('推送到 {v0}', { v0: '照桌面端' }));
   // 状态方块：读屏读出状态词
@@ -337,13 +339,13 @@ test('只用键盘：从侧栏进入、在两个页签间方向键切换；有�
   await page.keyboard.press('ArrowRight');
   await expect(tabOf(page, 'history')).toHaveAttribute('aria-selected', 'true');
   await expect(tabOf(page, 'history')).toBeFocused();
-  await expect(page).toHaveURL(/[?&]tab=history/);
+  await expect(page).toHaveURL(/\/my-changes\/history$/);
   await page.keyboard.press('ArrowLeft');
   await expect(tabOf(page, 'changes')).toHaveAttribute('aria-selected', 'true');
   // 页底与顶栏同一个判定
   await expect(action(page)).toHaveAttribute('data-action', 'pull');
   await expect(page$(page).getByTestId('my-changes-pullable-count')).toHaveText('1');
-  await expect(page$(page).getByTestId('my-changes-pushable-count')).toHaveText('2');
+  await expect(page$(page).getByTestId('my-changes-pushable-count')).toHaveCount(0);
   await expect(pullableBadge(page)).toHaveText('1');
   await expect(pushableBadge(page)).toHaveText('2');
   const start = await round(page);
@@ -352,7 +354,8 @@ test('只用键盘：从侧栏进入、在两个页签间方向键切换；有�
   await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1), { timeout: 30_000 });
   await expect(action(page)).toHaveAttribute('data-action', 'push');
   await expect(syncAction(page)).toHaveAttribute('data-action', 'push');
-  await expect(page$(page).getByTestId('my-changes-pushable-count')).toHaveText('2');
+  await expect(page$(page).getByTestId('my-changes-pushable-count')).toHaveCount(0);
+  await expect(pushableBadge(page)).toHaveText('2');
   // 另一次：没有修改，也没有待拉取的版本
   await pushBranch(page);
   await expect(syncAction(page)).toHaveAttribute('data-action', 'check');
@@ -966,10 +969,12 @@ test('修改清单的树形与列表、隐藏相同项（AC#18、AC#19）：默�
   await same.click();
   await expect(detail(page)).toContainText('没有字段差异');
   await expect(detail(page).getByTestId('my-changes-hide-same')).toBeVisible();
-  await expect(hideSame).toHaveAttribute('aria-pressed', 'false');
+  // 开关（role="switch"）：开着隐藏、关着不隐藏
+  await expect(hideSame).toHaveAttribute('role', 'switch');
+  await expect(hideSame).not.toBeChecked();
   await expect(note).toHaveCount(0);
   await hideSame.click();
-  await expect(hideSame).toHaveAttribute('aria-pressed', 'true');
+  await expect(hideSame).toBeChecked();
   await expect(rowsOf(page)).toHaveCount(2);
   await expect(same).toHaveCount(0);
   await expect(note).toHaveText('已隐藏 1 项相同的修改');
@@ -980,7 +985,7 @@ test('修改清单的树形与列表、隐藏相同项（AC#18、AC#19）：默�
   await enterWorkbench(page);
   await openMyChanges(page);
   await expect(viewMode).toHaveAttribute('data-mode', 'list');
-  await expect(hideSame).toHaveAttribute('aria-pressed', 'true');
+  await expect(hideSame).toBeChecked();
   await expect(rowsOf(page)).toHaveCount(2);
   await hideSame.click();
   await expect(rowsOf(page)).toHaveCount(3);
@@ -1046,4 +1051,64 @@ test('修改清单很长时虚拟滚动（AC#20）：清单撑出全部行的高
   await expect.poll(() => rowsOf(page).count()).toBeLessThan(8);
   await scrollTo('bottom');
   await expect(rowsOf(page).last()).toHaveAttribute('aria-posinset', '8');
+});
+
+test('修改页签右栏的「查看这个版本的完整数据」（2026-12-11 用户要求，与历史页签同一份呈现）：按下后右栏是云端基线叠上未推送的修改的整份数据（只读）；再点回字段差异；选中另一条记录也回到字段差异', async ({
+  page
+}) => {
+  await editorOnBranch(page, '完整数据');
+  await createRecord(page, '资产分类', { 分类名: '完整甲' });
+  await createRecord(page, '资产分类', { 分类名: '完整乙' });
+  await openMyChanges(page);
+  const toggle = detail(page).getByTestId('my-changes-full-data');
+  const full = detail(page).getByTestId('my-changes-full');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggle).toHaveText(t('查看这个版本的完整数据'));
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggle).toHaveText(t('查看改动的记录'));
+  await expect(full).toContainText('完整甲');
+  await expect(full).toContainText('完整乙');
+  await expect(full.locator('input, textarea, select')).toHaveCount(0);
+  // 再点回选中记录的字段差异
+  await toggle.click();
+  await expect(full).toHaveCount(0);
+  await expect(detail(page).getByTestId('my-changes-field').first()).toBeVisible();
+  // 选中另一条记录也回到字段差异
+  await toggle.click();
+  await expect(full).toBeVisible();
+  await rowsOf(page).nth(1).click();
+  await expect(full).toHaveCount(0);
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('历史页签用路径（2026-12-11 用户要求）：点「历史」页签地址是 /my-changes/history、点回「修改」是 /my-changes；外壳页签栏里两者是同一个「我的修改」页签，点它回到最近访问的那个页签；刷新后仍在历史页签', async ({
+  page
+}) => {
+  await editorOnBranch(page, '页签用路径');
+  await createRecord(page, '资产分类', { 分类名: '路径甲' });
+  await openMyChanges(page);
+  const mine = page.getByTestId('admin-tab').filter({ hasText: t('我的修改') });
+  await expect(mine).toHaveCount(1);
+  await tabOf(page, 'history').click();
+  await expect(page).toHaveURL(/\/my-changes\/history$/);
+  await expect(tabOf(page, 'history')).toHaveAttribute('aria-selected', 'true');
+  await expect(page$(page)).toHaveAttribute('data-tab', 'history');
+  await expect(mine).toHaveCount(1);
+  await tabOf(page, 'changes').click();
+  await expect(page).toHaveURL(/\/my-changes$/);
+  await expect(mine).toHaveCount(1);
+  // 回到历史页签、离开再点页签栏里的「我的修改」：回到最近访问的历史页签
+  await tabOf(page, 'history').click();
+  await expect(page).toHaveURL(/\/my-changes\/history$/);
+  await page.getByTestId('space-dashboard').first().click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await mine.click();
+  await expect(page).toHaveURL(/\/my-changes\/history$/);
+  await expect(page$(page)).toHaveAttribute('data-tab', 'history');
+  // 刷新：地址里的路径决定页签
+  await page.reload();
+  await enterWorkbench(page);
+  await expect(page).toHaveURL(/\/my-changes\/history$/);
+  await expect(page$(page)).toHaveAttribute('data-tab', 'history');
 });

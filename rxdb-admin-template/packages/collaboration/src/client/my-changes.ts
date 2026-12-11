@@ -16,7 +16,8 @@
  * 「隐藏相同项」改在筛选栏里（全部收起之后没有记录可点，开关不能只放在详情里）。
  *
  * 数字一律读同步工作台内核的快照（↑N、↓N、需要处理条目），页面自己不算数；逐行清单经 `my-changes-data.ts` 读取。
- * 推送框的按钮与顶栏同步按钮同一个判定：有待拉取的版本时先是拉取，其余是推送，都没有时推送停用并写明原因。这一页就是推送用的提交页
+ * 推送框的按钮与顶栏同步按钮同一个判定：有待拉取的版本时先是拉取（按钮上写要拉取几个版本），其余是推送（按钮上只有「推送到 〈分支〉」，不写还有几项修改，
+ * 2026-12-11 用户拍板），都没有时推送停用并写明原因。这一页就是推送用的提交页
  * （2026-12-10 用户拍板）：清单与字段的改前 → 改后就在页面上，说明框预填自动摘要；推送框只有说明框、推送按钮与停用原因，不再有推送前的提示
  * 与目的地说明（用户 2026-12-10：信息太密集，简化）。顶栏的「推送」在任何页面上都不跳转，而是弹出推送弹窗（`push-dialog.ts`），里面挂的就是这一页的
  * 提交视图（选项 `embedded`：只有修改页签，没有页签与需要处理区块，点推送时把说明与捕获位交给弹窗、弹窗关闭后由内核推送）。不可用的按钮用 `aria-disabled` 保留焦点，
@@ -741,8 +742,15 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     }
     return list;
   };
+  /** 两个页签的改动清单共用一个视图（树形 / 列表）：切到另一个页签时带上刚才那个页签选的（只有看得见的页签能换视图）。 */
+  const carryViewMode = (to: MyChangesTab) => {
+    if (to === view.tab) return;
+    if (to === 'history') view.history.list.mode = view.list.mode;
+    else view.list.mode = view.history.list.mode;
+  };
   const chooseTab = (tab: MyChangesTab, focus: boolean) => {
     if (tab !== view.tab) {
+      carryViewMode(tab);
       view.tab = tab;
       view.detailOpen = false;
       options.selectTab?.(tab);
@@ -1379,6 +1387,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
       view.list.selected = null;
       if (view.tab === 'changes') view.detailOpen = false;
     }
+    // 修改都推送完了：「完整数据」不再占着右栏，之后再有修改回到字段差异
+    if (!data?.rows.length) view.fullData = false;
     summary = data?.rows.length ? pushSummary(data.rows) : '';
     if (!edited) message.value = summary;
   };
@@ -1485,6 +1495,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     // 地址指向的版本换了（即使它恰好就是选中的那个）：标记跟着换，并再滚动过去一次
     const relocated = version !== null && version !== view.history.located;
     if (tab === view.tab && !moved && !relocated) return;
+    carryViewMode(tab);
     view.tab = tab;
     if (moved) {
       view.history.selected = version;

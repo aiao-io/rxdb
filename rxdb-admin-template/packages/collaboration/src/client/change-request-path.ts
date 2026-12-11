@@ -1,8 +1,9 @@
 /**
  * 变更请求的地址（D-33，照 GitHub 的拉取请求）：列表是 `/pulls`（GitHub 的 `/pulls`），一条变更请求是 `/pull/:id`（GitHub 的 `/pull/267`）。
  * 列表的状态与分组写在查询里（`?state=closed`、`?group=review|mine`，ADMIN-US-265 的三组；概览的「待我审核」进入 `/pulls?group=review`，
- * ADMIN-US-247 AC#3），详情的页签也写在查询里（`?tab=commits|files`）：外壳的页签栏按路径区分页签，换详情的页签不另开一个外壳页签，
- * 做法同「我的修改」页的 `?tab=history`。单独成文件，概览、铃铛与分支页不必引入变更请求页的整个视图。
+ * ADMIN-US-247 AC#3），详情的页签也写在查询里（`?tab=commits|files`）：外壳的页签栏按路径区分页签，换详情的页签不另开一个外壳页签。
+ * （「我的修改」页的页签原先同样写在查询里，2026-12-11 起改成路径 `/my-changes/history`，靠外壳的 `tabKey` 选项并进同一个外壳页签。）
+ * 单独成文件，概览、铃铛与分支页不必引入变更请求页的整个视图。
  */
 import { workbenchPath } from './space-directory.js';
 

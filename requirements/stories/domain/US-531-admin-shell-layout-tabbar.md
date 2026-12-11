@@ -62,6 +62,7 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 - 菜单模型 [`MenuNode`](../../../packages/rxdb-admin/src/layout/menu.ts) 描述分组与叶子，图标类型由绑定决定（React 的 `ReactNode`、Vue 的 `Component`、Angular 的 lucide 图标数据）；
   `findMenuPath` / `activeGroupIds` / `toggleGroup` 供三端共享，保证高亮与展开语义一致。
 - 页签状态在 [`TabsStore`](../../../packages/rxdb-admin/src/tabs/tabs-store.ts)，纯函数操作在 `tabs-ops.ts`；外壳在路由同步时打开页签，页签标题取自菜单。
+- 页签键默认是去掉查询串、哈希与末尾斜杠的路径（每个路径一个页签）。外壳选项 `tabKey`（`AdminShellOptions.tabKey`，传给 `TabsStore` 的 `keyOf`）可以把地址映射成别的键：映射到同一个键的地址共用一个页签，页签记着最近一次访问的地址与标题，点页签回到那里（rxdb-admin-template 的「我的修改」页把历史页签 `/my-changes/history` 并进 `/my-changes`，2026-12-11）；菜单高亮与标题仍按路径前缀匹配，不受它影响。
 - 「刷新」重新挂载页面内容：React / Vue 用 `key`，Angular 的 `<ng-content>` 无法重建，需要把路由出口放进 `*adminPage` 模板由布局重建实例。
 - 页面进入动画会在短时间内位移内容区；对画布内元素按页面坐标换算点击位置的测试必须先等动画结束。
 
