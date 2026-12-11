@@ -1,93 +1,80 @@
-# Supabase 混合写入方案
+# Supabase 统一接入与混合写入方案
 
 设计提案 · 待范围评审
 
-## 推荐方案
+## 推荐做法
 
-在同一个 Supabase PostgreSQL 数据库里，按数据集配置正式数据的写入方式。应用共用一个登录会话、一份数据策略清单和一个同步中心。订单、Todo 继续使用日志推拉和授权直写，受保护的数据通过提交交换和 PR 合并发布。首期在 `apps/dev-rxdb-supabase` 加一组「目录发布规则」，用它验证两种写入方式能在同一套部署中工作。
+先让 `dev-rxdb-supabase` 的订单直写与 Admin 工作台的资产 PR 在**同一个 Supabase PostgreSQL 数据库**运行。客户端共用 `SupabaseSession` 和同一个 Supabase 客户端，两侧各用现有的 RxDB 实例装配。`@aiao/rxdb-adapter-supabase` 提供远端接入、会话、身份和授权。直写交给 `rxdb-plugin-sync`，数据 PR 先复用 Admin 现有的提交交换和合并事务。这样第一步就能验证同库部署和权限边界，也能用真实调用确定公共插件需要提供哪些能力。
 
 ```mermaid
 flowchart LR
-  auth[Supabase 会话] --> orders[订单本地库]
-  auth --> worktree[目录规则本地工作树]
-  orders <-->|日志推拉| orderTable
-  worktree <-->|提交交换| draft
+  session[共享 Supabase 会话] --> direct[demo 本地库与日志同步]
+  session --> worktree[Admin 本地工作树与协作命令]
+  direct <-->|日志推拉| orders
+  worktree <-->|提交交换| branches
   subgraph database[同一个 Supabase PostgreSQL 数据库]
-    orderTable[订单表]
-    draft[草稿分支与提交] --> merge[服务端合并事务]
-    merge --> published[正式目录规则] --> view[公开只读投影]
+    orders[订单表]
+    branches[工作台分支与提交] --> merge[Admin 合并事务]
+    merge --> shared[主干资产与只读投影]
   end
-  visitor[访客] -->|查询| view
 ```
 
-## 复用现有能力
+## 已有实现与接入方式
 
-- `dev-rxdb-supabase` 已经用 `syncOverrides` 按实体配置读取方式。登录后的 Todo 和订单走日志推拉，商品按授权分区同步，公开商品走 `QueryCache`，访客的 Todo 和订单只存本机。订单数据集应包含客户、证件、订单、订单项、分类和联结表，沿用现有的外键顺序、循环引用和事务语义。见 [demo 说明](apps/dev-rxdb-supabase/README.md)和[实体同步配置](apps/dev-rxdb-supabase/src/app/demo-sync-overrides.ts#L35)。
-- `rxdb-adapter-supabase` 的分支同步登记分支 ID、父分支和日志分叉点。`collaboration` 复用适配器的会话、身份和授权，通过 `working-tree` 交换带原始 ID、父链、作者和指纹的提交。Admin 的零审批路径通过 `merge_branch` 在服务端创建变更请求并合并，首期以此行为作为验收参照。见[适配器分支实现](packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts#L1122)和 [Admin 合并命令](rxdb-admin-template/packages/collaboration/src/server/tasks.ts#L308)。
-- 首期用两个按身份绑定的本地 RxDB 实例，共享同一个 Supabase 客户端。现有实例处理日志推拉，独立工作树库处理目录规则。`working-tree` 的提交能力按整库启用，提交导入会拒绝启用了日志推送的实体。见[工作树启用与导入约束](packages/rxdb-plugin-working-tree/README.md#L28)。
+| 场景                       | 当前实现                                                                                                                                    | 在混合方案中的用途                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 登录、按身份分库、离线授权 | demo 和 Admin 都使用 `SupabaseSession`。`RxDBAdapterSupabase` 可以接收现成的 Supabase 客户端，并读取 `rxdb_caller_grants()`。               | 由装配入口创建一次会话。两个本地库传入同一个 `client`，Admin 的写命令从这份会话取令牌。                        |
+| Todo、订单直写             | demo 用 `Full` 和 `rxdb-plugin-sync` 推拉。订单实体包含客户、证件、订单、订单项、分类和联结表。                                             | 复用现有表和推拉命令，覆盖外键顺序、循环引用及撤销重做。                                                       |
+| 商品分区与公开浏览         | demo 用 `Filter` 选同步子集，用 `QueryCache` 读公开视图。                                                                                   | 用现有商品用例检查租户授权与访客读取。`QueryCache` 支持远端写入，公开视图的只读由服务端权限保证。              |
+| 工作台分支、保存、离线编辑 | Admin 用 `teamDatabaseOptions()` 与 `openTeamDatabase()` 装配，`history` 和 `working-tree` 处理本地工作树。                                 | 用现有资产实体及测试夹具创建分支、编辑和提交。                                                                 |
+| 远端提交与合并             | Admin 经 `CollaborationReader.exchange()` 下载，经 `CollaborationApi.command()` 上传和发布。服务端以 `working-tree/exchange` 校验交换记录。 | 沿用 Node 或 Edge Function 命令入口、产品 SQL 和当前保护规则。验证原提交身份、预期分支头、幂等回执和原子合并。 |
 
-## 数据配置
+实现入口见 [demo 的 RxDB 装配](apps/dev-rxdb-supabase/src/app/setup_rxdb_wa-sqlite.ts#L57)、[Admin 工作台库](rxdb-admin-template/packages/collaboration/src/client/team-database.ts#L185)、[提交下载](rxdb-admin-template/packages/collaboration/src/reader.ts#L999)、[命令客户端](rxdb-admin-template/packages/collaboration/src/client/api.ts#L59)和[服务端交换入口](packages/rxdb-plugin-working-tree/src/exchange.ts)。
 
-每个数据集包含一组共享正式写入策略的实体。清单记录实体、正式表和读投影的对应关系，需要同一事务落库的实体和联结表归入同组。跨数据集引用以服务端已发布的数据为准，写入时校验引用。部署时校验实体归属唯一，并拒绝跨策略的级联写入和删除。
+### 使用现有 SyncOptions
 
-| 配置项       | 控制的行为                     | 首期可用选项                             |
-| ------------ | ------------------------------ | ---------------------------------------- |
-| 读取与同步   | 数据从哪读、怎么落到本机       | 本地、在线查询、日志全量或按区、提交交换 |
-| 正式写入策略 | 通过哪个服务端入口更新正式数据 | 只读、授权直写、仅经 PR 合并             |
-| 主干保护     | PR 合并需要满足哪些条件        | 零审批或指定审批阶段                     |
+`RxDBOptions.sync` 登记两侧适配器并提供默认策略。`syncOverrides` 为实体提供完整的 `SyncOptions`，按「实例覆盖、实体装饰器、库默认值」取第一份生效配置。demo 继续用 `Full`、`Filter` 和 `QueryCache`，PR 工作树实体显式使用 `{ type: SyncType.None, local }`，保留本地变更跟踪。自动联结表由 RxDB 根据端点解析，订单、订单项等需要同一事务写入的实体使用同一条写入路径。见 [SyncOptions](packages/rxdb/src/entity/sync-options.interface.ts#L184)、[syncOverrides](packages/rxdb/src/rxdb.interface.ts#L161)和[联结表规则](packages/rxdb/src/sync-contract/entity-sync-resolver.ts#L83)。
 
-`SyncType` 和 `syncOverrides` 继续表达同步方式。正式写入策略按数据集配置，角色决定用户能在这套策略下执行哪些操作。配置示意中的字段由方案评审后确定。
+Admin 在库级登记同一个 Supabase 适配器作为授权来源。实体继承库级 `None + local + remote` 时会解析成 `full`，因此沿用 Admin 的方式为每个工作树实体生成只含 `local` 的覆盖，用 `rxdb.entitySync.resolveType()` 验证它是 `local`。`working-tree` 会拒绝把提交导入可走日志推送的实体。首期用两个本地实例运行，明确各自的工作树和同步设置。见[实体同步解析](packages/rxdb/src/sync-contract/entity-sync-resolver.ts#L197)、[Admin 配置](rxdb-admin-template/packages/collaboration/src/client/team-database.ts#L185)和[提交导入校验](packages/rxdb-plugin-working-tree/src/working-tree/import-command.ts#L573)。
 
-```yaml
-datasets:
-  orders:
-    sync: changelog
-    write: direct
-  catalogPublication:
-    sync: commits
-    write: pullRequest
-    reviewStages: 1
-  publishedCatalogRules:
-    sync: queryCache
-    write: readOnly
+写入策略通过服务端权限和命令执行。订单等数据使用现有的 REST / 日志直写权限。Admin 工作台的正式数据走现有合并命令，主干保护档位决定零审批一键合并、先审核或多级审批。产品特有的校验可以在同一个服务端合并事务中扩展。见 [Admin 主干保护](rxdb-admin-template/requirements/collaboration-contract.md#c12统一工作台主干写入与压缩合并)和[合并实现](rxdb-admin-template/packages/collaboration/src/server/governance.ts#L974)。
+
+## 分步实施
+
+### 先验证同库部署
+
+现有 demo 通过 `docker/init-db.sh` 安装平台参考 SQL 和 demo 夹具。Admin 的端到端脚本使用另一套一次性 Supabase 栈，因为两边都定义了 `public.rxdb_caller_grants()`。demo 返回 `user:`、`tenant:` 授权，未登录访客得到空结果。Admin 返回已验证邮箱成员的 `team:…:app:…` 授权，RPC 只给 `authenticated` 执行。混合部署要组合授权结果和调用权限，保持两边各自的成员判定。组合函数保留访客空结果，直写和工作台角色只取当前账号在对应作用域内的授权。见 [demo 初始化脚本](docker/init-db.sh#L46)、[demo 授权函数](apps/dev-rxdb-supabase/supabase/catalog-demo.sql#L143)、[demo RPC 授权](docker/sql/production/rxdb-change-grants.sql#L159)和 [Admin 隔离栈说明](rxdb-admin-template/packages/collaboration/scripts/e2e-own-stack.sh#L2)。
+
+首个改动建议是一个**独立的混合部署集成用例**。一次性栈加载现有 demo SQL 和 Admin 产品迁移，再由测试安装一个组合授权函数。用同一个已登录会话打开两个本地库，沿用 demo 订单和 Admin 资产夹具。订单推送后立即可读，资产上传草稿后另一成员从主干投影读到旧值，审批合并后读到新值。分别核对访客、仅属租户、仅属工作台及同时拥有两组权限的调用者。单独保留现有 demo 栈与 Admin 仅产品迁移栈的验收，用混合用例证明组合部署。
+
+### 看验证结果提取提交交换
+
+同库用例跑通后，沿 `CollaborationReader.exchange()` 和 `CollaborationApi.command()` 的读写接口确定客户端复用范围。第一批可以共用远端分支头、按预期头上传、分页下载与幂等回执。复用现成的 `importCommits()`、`exportCommits()` 和 `working-tree/exchange`，把 Admin 的客户端和服务端接到同一套经过验证的交换协议。对照 [US-321](requirements/stories/collaboration/US-321-supabase-commit-exchange.md)。
+
+### 逐项扩展发布与成员能力
+
+按 Admin 当前协作契约复用已经运行的发布逻辑。候选版本、审批、合并、审计及事务是第一组发布能力，成员与邀请、权限撤销和实时通知可按使用方需求逐项接入。默认以 Admin 现有 TypeScript 命令入口与 PostgreSQL 事务作为提取起点，Edge Function 和 Node 复用同一引擎。从真实调用提取需要的配置项和插件接口，部署形式以混合用例和范围评审为准。三端继续以同一业务契约验收，迁移对照已有提交 ID、分支头、历史和审计。见 [US-322](requirements/stories/collaboration/US-322-pr-only-write-mode.md)、[US-239](requirements/stories/adapter/US-239-supabase-team-membership-realtime.md)和 [Admin 三端验收入口](rxdb-admin-template/AGENTS.md#L9)。
+
+提取范围以真实复用为依据。应用继续以一个 Supabase 远端适配器接入，配置选择标准发布流程，产品代码或插件提供领域特有规则和交互。根需求的公共提取故事处于 Backlog，试验结果用于评审是否进入这些故事。产品接入及其依赖的公共包改动在同一 PR 评审和验证。见 [Epic 017 的立项条件与待决策项](requirements/epics/epic-017-pr-only-team-data.md#价值待证)。
+
+## 测试验收
+
+现有定向测试在 2026 年 12 月 11 日通过。核心同步覆盖 62 项，demo 同步配置 5 项，Admin 工作台、交换和合并 88 项。同库集成用例是下一步验证。可在仓库根目录复跑以下测试。
+
+```bash
+pnpm nx run rxdb:test --args='--run --coverage.enabled=false src/__tests__/entity/sync-override.spec.ts'
+pnpm nx run dev-rxdb-supabase:test --args='--run --coverage.enabled=false src/app/demo-sync-overrides.spec.ts'
+pnpm nx run admin-collaboration:test --args='--coverage.enabled=false src/client/team-database.spec.ts src/server/exchange.spec.ts src/server/submit.spec.ts'
 ```
 
-客户端用策略选择操作入口、计算待办并显示权限。服务端以部署配置为准，通过表权限、RLS 和命令校验执行同一策略。公开视图只读正式数据，草稿和团队数据按成员权限读取。同一个登录用户可以对订单有直写权、对目录规则有草稿编辑权，再按授权决定能否审核或合并。见[日志同步的写入模式目标](requirements/epics/epic-015-identity-scoped-sync.md#L65)。
+| 阶段           | 通过条件                                                                                                                              |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 现有配置基线   | 运行核心同步覆盖、demo 同步配置、Admin 工作台与提交和合并用例。                                                                       |
+| 同库写入       | 同一账号可按权限推送订单和上传资产草稿。主干在发布前保持原值。REST、通用日志推送及离线重放对受保护正式数据均被服务端拒绝。            |
+| 权限与会话     | demo 访客可读公开商品并得到空授权结果。租户授权和工作台授权按作用域返回。换号后旧队列无法跟随新会话发送，撤权后重放被拒。             |
+| 提交与发布     | 另一设备导入后保留提交 ID、父链、作者和指纹。旧分支头和失效候选被拒。重复请求取回原回执，主干与审计各更新一次。                       |
+| Admin 公共接入 | Angular、React、Vue 的现有用例验证分支续作、接替、成员邀请、审核、讨论、通知和审计；证明 Admin 可用公共能力与产品自身的界面完成流程。 |
 
-demo 和 Admin 迁移各自定义了 `public.rxdb_caller_grants()`。混合部署由一份迁移统一提供这个 RPC，保留商品租户的授权结果，并按独立作用域返回目录规则的成员权限。见 [demo 授权 SQL](apps/dev-rxdb-supabase/supabase/catalog-demo.sql#L143)和 [Admin 授权 SQL](rxdb-admin-template/supabase/migrations/202611290001_rxdb_caller_grants.sql#L15)。
+## 同一数据集同时接受即时发布和 PR
 
-## 写入与发布
-
-| 策略     | 服务端行为                                                                                                                                                                                                                                               |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 授权直写 | 现有 REST 写入和日志推送继续按表权限与 RLS 校验。订单等关联数据沿用原来的事务边界。                                                                                                                                                                      |
-| 仅经 PR  | 对正式数据撤销客户端直接写权限，日志推送入口拒绝处理该数据集。编辑者可以上传草稿。服务端校验当前成员权限、来源和目标分支头、合并候选及审批条件，在同一事务写正式数据、主干头、合并审计与回执。零审批时，同时持有编辑和合并权限的分支所有者可以一键合并。 |
-| 只读     | 公开端查询正式投影。发布事务提交后，下一次在线查询得到新版本。                                                                                                                                                                                           |
-
-草稿上传携带预期远端分支头和幂等键。预期头过期时返回当前头，客户端保留本地提交供更新分支或另存分支。另一台设备下载时按父先于子的顺序分页，保留原始提交身份。客户端按身份隔离离线队列。队列重放到服务端时，服务端按当前会话和最新权限重新校验。
-
-同步中心分开显示「直写待同步」「分支待上传」「待合并」。同一轮触发两个通道时，分别报告成功、失败和待重试。分支上传成功后标记「已上传」，只有合并成功才标记「已发布」。
-
-## 同一数据集需要两个发布入口时
-
-单独评估给同一份正式数据加「即时发布」。即时发布和 PR 合并调用同一个服务端发布逻辑，更新同一个正式版本头。即时发布需要单独的发布权限。它跳过等待审批，仍在同一事务完成版本校验、数据写入、提交和审计。外部系统也通过这个入口发布。
-
-例如草稿基于价格 `100` 提议改成 `120`，即时发布先把价格改成 `110`。旧候选绑定的主干头已经过期，服务端必须按新主干重算候选、处理冲突并重新判定审批。两种入口共用版本头，才能把直写纳入冲突和审计。
-
-## 实施顺序
-
-1. 在一次性 Supabase 试验库加载现有 demo 迁移和独立的目录规则迁移。先写混合写入的回归用例，覆盖直写订单、上传目录草稿、发布前后读取以及服务端拒绝无权写入。
-2. 验证远端提交交换。复用 `working-tree` 的导入、导出和指纹校验，参考 Admin 的 TypeScript 命令和 PostgreSQL 事务边界。公共服务端形态和包落点纳入范围评审。见 [US-321](requirements/stories/collaboration/US-321-supabase-commit-exchange.md) 和 [Epic 017](requirements/epics/epic-017-pr-only-team-data.md#待冻结的决策)。
-3. 验证零审批合并和先审后合并，再接入 demo 的同一个同步中心。试验可使用独立的成员授权夹具。公共写入和授权契约在 Angular、React、Vue 三端验证。见 [US-322 的写入契约](requirements/stories/collaboration/US-322-pr-only-write-mode.md)和 [US-239 的成员与协作实时需求](requirements/stories/adapter/US-239-supabase-team-membership-realtime.md)。
-4. 以试验结果支撑平台故事的范围评审。Admin 是否接入公共能力另立故事，产品接入和公共包改动在同一 PR 验证。见 [Epic 017 的立项条件](requirements/epics/epic-017-pr-only-team-data.md#价值待证)。
-
-## 验收标准
-
-| 场景             | 预期结果                                                                                                                                     |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 现有直写         | Todo 正常推拉。订单关系写入、外键顺序、撤销重做正常。商品分区和访客公开浏览正常。                                                            |
-| 直写与 PR 并存   | 同一会话可以推送有权编辑的订单并上传目录草稿。草稿上传后，公开查询仍读已发布版本。针对正式目录规则的 REST 写入、日志推送和离线重放都被拒绝。 |
-| 正式发布         | 零审批路径可一键合并。需要审核时，仅当前候选的有效批准可放行。失败整笔回滚，成功后公开端读到新版本。                                         |
-| 提交交换与并发   | 另一设备导入时保留原提交身份。旧预期头上传或合并被拒。重试成功操作返回原回执，主干和审计各推进一次。                                         |
-| 身份与可见性     | 换号、撤权后旧队列无法写入。商品租户授权与目录规则授权都可读取。无权账号读不到草稿，访客能读正式公开投影。                                   |
-| 两条通道同轮执行 | 订单推送成功而草稿上传失败时，分别显示两个结果，独立重试失败通道。                                                                           |
+同一份正式数据需要两种发布入口时，共用同一个服务端发布逻辑和主干头。即时发布按单独的权限在一个事务内校验版本、更新数据、记录提交与审计。PR 合并在同一发布逻辑上校验当前候选和审核。草稿基于价格 `100` 提议改成 `120` 时，若即时发布已改成 `110`，旧候选须按新主干重算，再处理冲突与审批。等实际使用方提出这类写入需求，再用此场景验证共用主干头的机制。
