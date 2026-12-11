@@ -5,30 +5,6 @@
     [attr.data-style]="tabbar().styleType"
     data-testid="admin-tabbar"
   >
-    @if (tabbar().visitHistory && titled().length > 0) {
-      <ng-container uiMenu>
-        <button
-          class="btn btn-ghost btn-xs btn-square shrink-0"
-          [attr.aria-label]="t('tabbar.history')"
-          data-testid="admin-tab-history"
-          type="button"
-          uiMenuTrigger
-        >
-          <svg [lucideIcon]="History" [size]="14"></svg>
-        </button>
-        <div *uiMenuContent="{ align: 'end' }" [class]="contentClass + ' max-h-72 w-56 overflow-y-auto'">
-          @for (tab of titled(); track tab.key) {
-            <a
-              [attr.href]="tab.url"
-              [class]="itemClass"
-              [textContent]="tab.title"
-              (click)="activate($event, tab.key)"
-              uiMenuItem
-            ></a>
-          }
-        </div>
-      </ng-container>
-    }
     <ul class="admin-tabbar-scroll" #scroller (wheel)="onWheel($event)">
       @for (tab of tabsState().tabs; track tab.key; let index = $index) {
         <li
@@ -73,6 +49,30 @@
         </li>
       }
     </ul>
+    @if (hidden().length > 0) {
+      <ng-container uiMenu>
+        <button
+          class="btn btn-ghost btn-xs btn-square shrink-0"
+          [attr.aria-label]="t('tabbar.overflow')"
+          data-testid="admin-tab-overflow"
+          type="button"
+          uiMenuTrigger
+        >
+          <svg [lucideIcon]="ChevronDown" [size]="14"></svg>
+        </button>
+        <div *uiMenuContent="{ align: 'end' }" [class]="contentClass + ' max-h-72 w-56 overflow-y-auto'">
+          @for (tab of hidden(); track tab.key) {
+            <a
+              [attr.href]="tab.url"
+              [class]="itemClass"
+              [textContent]="tab.title"
+              (click)="selectHidden($event, tab.key)"
+              uiMenuItem
+            ></a>
+          }
+        </div>
+      </ng-container>
+    }
     @if (anchor(); as menuAnchor) {
       <rxdb-admin-tab-context-menu [anchor]="menuAnchor" (closed)="closeMenu()" />
     }

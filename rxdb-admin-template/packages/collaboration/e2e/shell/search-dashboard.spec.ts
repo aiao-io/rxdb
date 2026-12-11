@@ -13,12 +13,10 @@ import {
   createRecord,
   createTask,
   enterWorkbench,
-  entityTab,
   expectList,
   expectUnpushed,
   firstOpenOnNewDevice,
   insertCategory,
-  listRecords,
   login,
   mergedElsewhere,
   openBranch,
@@ -38,10 +36,11 @@ import {
 /** 本机数据、本机库的说法（中英文界面）：下线之后不该再出现。 */
 const localDataText = /本机数据|本机库|设备共用|local data|local library/i;
 /**
- * 工作台的搜索、概览与命令面板（ADMIN-US-247）：搜索与统计的范围是工作台当前分支此设备上的数据（含未推送的修改），不含另一条分支与
+ * 工作台的搜索、概览与命令面板（ADMIN-US-247）：搜索的范围是工作台当前分支此设备上的数据（含未推送的修改），不含另一条分支与
  * 本机库；站点根落到概览；离线照常只读本机；只读成员可用，被隐藏的实体不出现，非成员绕过界面读不到。按 D-30 只在 React 的中英文两个
  * 项目上验收；同一份文件也在 Angular 与 Vue 的项目里跑，作参考。本机工作台库已随 ADMIN-US-267 下线：AC#1、AC#4、AC#5、AC#10 里
  * 「本机库子树（下线之前）」的部分改为断言 `/local/…` 落到工作台的同名页面，旧库不被打开由 `local-decommission.spec.ts` 断言。
+ * 概览按 2026-12-11 拍板只保留分支状态：统计卡相关的断言随删。
  */
 
 /** 删除一条分类的单元（主干上的版本删掉它）。 */
@@ -83,8 +82,6 @@ const cloudRequest = (item: Request) => {
 const searchInput = (page: Page) => page.getByTestId('search-input');
 const results = (page: Page) => page.getByTestId('search-result');
 const syncItem = (page: Page, item: string) => page.locator(`[data-testid="dashboard-sync-item"][data-item="${item}"]`);
-const metricCard = (page: Page, entity: string) =>
-  page.locator(`[data-testid="dashboard-metric-card"][data-entity="${entity}"]`);
 /** 变更请求页的分组按钮（ADMIN-US-265）。 */
 const changeGroup = (page: Page, key: string) =>
   page.locator(`[data-testid="change-request-group"][data-group="${key}"]`);
@@ -231,7 +228,7 @@ test(
 );
 
 test(
-  'AC#3：统计卡是当前分支的记录数、写明当前分支；分支状态写明分支名与未推送；点开各自的页面；页面不出现「最近活动」；待我审核等于审核中、不是我送审的变更请求数，点开进入变更请求页的「待我审核」分组',
+  'AC#3：分支状态写明分支名与未推送；点开各自的页面；页面不出现「最近活动」；待我审核等于审核中、不是我送审的变更请求数，点开进入变更请求页的「待我审核」分组',
   bilingual,
   async ({ page, browser, baseURL, request }) => {
     const fixture = await roleFixture(request, 0, 'review');
@@ -241,12 +238,8 @@ test(
     await createRecord(page, '资产分类', { 分类名: '概览一' });
     await createRecord(page, '资产分类', { 分类名: '概览二' });
     await expectUnpushed(page, 2);
-    await entityTab(page, '资产分类');
-    const total = ((await listRecords(page, ['name'])) ?? []).length;
     await page.getByTestId('space-dashboard').first().click();
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByTestId('dashboard-metrics-scope')).toContainText('概览甲');
-    await expect(metricCard(page, 'assets/AssetCategory')).toHaveAttribute('data-count', String(total));
     await expect(syncItem(page, 'branch')).toContainText('概览甲');
     await expect(syncItem(page, 'pushable')).toHaveAttribute('data-value', '2');
     await expect(syncItem(page, 'pullable')).toBeVisible();
@@ -256,9 +249,6 @@ test(
     await page.getByTestId('space-dashboard').first().click();
     await syncItem(page, 'pullable').click();
     await expect(page).toHaveURL(/\/my-changes\/history$/);
-    await page.getByTestId('space-dashboard').first().click();
-    await metricCard(page, 'assets/AssetCategory').click();
-    await expect(page).toHaveURL(/\/entities\/assets\/AssetCategory$/);
     // 送审之后，审核者的概览里待我审核为 1（等于变更请求收件箱里待我审核的数字），点开进入变更请求页的「待我审核」分组
     await pushBranch(page);
     await createPr(page);
@@ -336,7 +326,7 @@ test(
 );
 
 test(
-  'AC#7：离线时搜索与命令面板照常返回本机结果；统计卡与未推送照常；待拉取与待我审核标明离线',
+  'AC#7：离线时搜索与命令面板照常返回本机结果；未推送照常；待拉取与待我审核标明离线',
   bilingual,
   async ({ page, request }) => {
     const fixture = await roleFixture(request, 0, 'none');
@@ -357,7 +347,6 @@ test(
       await expectResults(page, ['离线检索词']);
       await page.getByTestId('space-dashboard').first().click();
       await expect(syncItem(page, 'pushable')).toHaveAttribute('data-value', '1');
-      await expect(metricCard(page, 'assets/AssetCategory')).toHaveAttribute('data-count', /\d+/);
       await expect(syncItem(page, 'pullable').getByTestId('dashboard-offline')).toBeVisible();
       await expect(syncItem(page, 'pending-review').getByTestId('dashboard-offline')).toBeVisible();
       await page.getByTestId('admin-widget-search').click();
@@ -385,7 +374,7 @@ test(
     await search(page, '只读检索词');
     await expectResults(page, ['只读检索词']);
     await page.getByTestId('space-dashboard').first().click();
-    await expect(metricCard(page, 'assets/AssetCategory')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('dashboard-sync-status')).toBeVisible();
     await page.getByTestId('admin-widget-search').click();
     await page.getByTestId('admin-palette-input').fill('只读检索词');
     const option = page.getByTestId('admin-palette-option').filter({ hasText: '只读检索词' });
@@ -485,12 +474,14 @@ test(
     await createRecord(page, '资产分类', { 分类名: '索引词一' });
     await createRecord(page, '资产分类', { 分类名: '索引词二' });
     await expectUnpushed(page, 2);
-    // 建立索引期间（带搜索插件的连接停住，直到放行）：概览已经画出来、写明正在为搜索建立索引，不是空白页
+    // 建立索引期间（带搜索插件的连接停住，直到放行）：概览已经画出来、不是空白页；概览只剩分支状态，不再写「正在打开」与
+    // 「正在为搜索建立索引」（随 2026-12-11 拍板删去）
     await page.evaluate(() => sessionStorage.setItem('__searchInstall', 'stall'));
     await page.goto('/dashboard');
     await expect(page.getByTestId('dashboard-page')).toBeVisible(firstOpenOnNewDevice);
-    await expect(page.getByTestId('search-indexing')).toBeVisible(firstOpenOnNewDevice);
-    await expect(page.getByTestId('dashboard-opening')).toBeVisible();
+    await expect(page.getByTestId('dashboard-sync-status')).toBeVisible(firstOpenOnNewDevice);
+    await expect(page.getByTestId('dashboard-opening')).toHaveCount(0);
+    await expect(page.getByTestId('search-indexing')).toHaveCount(0);
     await releaseSearchInstall(page);
     await enterWorkbench(page);
     await search(page, '索引词');
@@ -506,7 +497,6 @@ test(
     await expectUnpushed(page, 2);
     await page.getByTestId('space-dashboard').first().click();
     await expect(syncItem(page, 'pushable')).toHaveAttribute('data-value', '2');
-    await expect(metricCard(page, 'assets/AssetCategory')).toHaveAttribute('data-count', '2');
     await expectList(page, '资产分类', 'name', ['索引词一', '索引词二']);
     await pushBranch(page);
     // 重试：重新载入页面、带搜索插件重开（注入点这次放行），可搜到既有记录
@@ -526,7 +516,7 @@ test(
 const spaceAccessFixtureKey = 'admin-e2e.space-access-fixture';
 
 test(
-  'AC#8：实体菜单「里程碑」声明了只读成员没有的合并权：它的记录与统计卡不出现在只读成员的搜索结果、命令面板与概览里，其余实体照常',
+  'AC#8：实体菜单「里程碑」声明了只读成员没有的合并权：它的记录不出现在只读成员的搜索结果与命令面板里，其余实体照常',
   { tag: [bilingual.tag, '@local-fixture'] },
   async ({ page, browser, baseURL, request }) => {
     const fixture = await roleFixture(request, 0, 'none');
@@ -562,10 +552,6 @@ test(
     await expect(results(page)).toHaveCount(0, { timeout: 30_000 });
     await expect(page.getByTestId('search-state')).not.toContainText(t('正在搜索…'));
     await expect(results(page)).toHaveCount(0);
-    // 概览：没有「里程碑」的统计卡，「项目」照常
-    await page.getByTestId('space-dashboard').first().click();
-    await expect(metricCard(page, 'planning/Project')).toHaveAttribute('data-count', '1');
-    await expect(metricCard(page, 'planning/Milestone')).toHaveCount(0);
     // 命令面板：数据记录分组里没有被隐藏实体的记录
     await page.getByTestId('admin-widget-search').click();
     await page.getByTestId('admin-palette-input').fill('可见项目检索词');

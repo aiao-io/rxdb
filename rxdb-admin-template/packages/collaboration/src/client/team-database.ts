@@ -159,7 +159,7 @@ export class TeamSearchIndexing {
 
 /**
  * 正在为搜索建立索引（ADMIN-US-247 AC#6）：带搜索插件的工作台副本连接期间为 true。升级之后第一次打开时存量回填在这段里完成，
- * 搜索页与概览据此写明正在为搜索建立索引，不出现空白页。
+ * 搜索页据此写明正在为搜索建立索引，不出现空白页（概览按 2026-12-11 拍板不再写这一提示，只保留分支状态）。
  */
 export const teamSearchIndexing = new TeamSearchIndexing();
 

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { openSearch } from '../support/collaboration.js';
-import { enterWorkbench } from '../support/index.js';
+import { enterWorkbench, entityTab } from '../support/index.js';
 import {
   expect,
   expectActionIcon,
@@ -16,7 +16,7 @@ import {
 
 /**
  * ADMIN-US-101（D-13）：资产样例之外的第二组业务——planning 夹具（项目 → 里程碑，命名空间 `planning`）——按同一条路径接入后，
- * 导航、列表、表单、关联筛选、搜索与命令面板、Dashboard、刷新重开与备份恢复都贯通；默认资产的回归由其余用例覆盖。
+ * 导航、列表、表单、关联筛选、搜索与命令面板、概览、刷新重开与备份恢复都贯通；默认资产的回归由其余用例覆盖。
  *
  * @remarks 由 `apps/react-e2e/src/planning-domain.spec.ts` 移来（ADMIN-US-267 步骤一）：改跑全栈基座，以夹具编辑者登录、在共享工作台的
  * 站点根地址上跑，断言不变，只换地址与定位（搜索、概览是工作台的页面，侧栏是工作台菜单）。按 AC#9 删去两类断言：概览的「最近活动」一条，
@@ -130,17 +130,11 @@ test.describe('第二组业务：planning 夹具（ADMIN-US-101）', () => {
     await expect(page.getByRole('tab', { name: '基本信息' })).toHaveCount(0);
     await expectListHasRows(page, { name: `${original}（已调整）` });
 
-    // Dashboard：planning 的两张统计卡（工作台的概览，统计卡按 `命名空间/实体名` 定位）
+    // 概览（2026-12-11 拍板已没有统计卡）：分支状态照常；planning 的实体页经侧栏照常打开
     await page.getByTestId('space-dashboard').first().click();
     await expect(page.getByTestId('database-connection-status')).toHaveAttribute('title', '数据库已连接');
-    await expect(page.locator('[data-testid="dashboard-metric-card"][data-entity="planning/Project"]')).toContainText(
-      '2'
-    );
-    await expect(page.locator('[data-testid="dashboard-metric-card"][data-entity="planning/Milestone"]')).toContainText(
-      '2'
-    );
-    await expect(page.getByTestId('dashboard-total')).toContainText('记录总数：4');
-    await page.locator('[data-testid="dashboard-metric-card"][data-entity="planning/Milestone"]').click();
+    await expect(page.getByTestId('dashboard-sync-status')).toBeVisible();
+    await entityTab(page, '里程碑');
     await expect(page).toHaveURL(/\/entities\/planning\/Milestone$/);
 
     // 刷新重开之后数据仍在

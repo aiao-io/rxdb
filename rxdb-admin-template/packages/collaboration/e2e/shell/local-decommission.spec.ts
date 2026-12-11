@@ -248,7 +248,7 @@ test('AC#8：备份旧地址转到概览，清理已保存的备份页签', bili
     await page.goto(address);
     await expectPath(page, '/dashboard');
     await expect(page.getByTestId('dashboard-page')).toBeVisible();
-    for (const testid of ['admin-menu', 'dashboard-quick-actions', 'admin-tabbar']) {
+    for (const testid of ['admin-menu', 'admin-tabbar']) {
       await expect(page.getByTestId(testid).locator('a[href="/backup"]')).toHaveCount(0);
     }
     await expect(page.getByTestId('admin-tabbar').locator('a[href="/search"]')).toBeVisible();

@@ -109,8 +109,7 @@ export interface CollaborationOptions {
    */
   entityVisibility?: WorkbenchEntityVisibility;
   /**
-   * 概览与搜索页读的宿主设置（ADMIN-US-247、ADMIN-US-267）：搜索每页条数取外壳偏好，概览快捷操作里宿主自己的入口。不给时每页 20 条、
-   * 快捷操作只提供「搜索记录」。
+   * 概览与搜索页读的宿主设置（ADMIN-US-247、ADMIN-US-267）：搜索每页条数取外壳偏好。不给时每页 20 条。
    */
   pageSettings?: WorkbenchPageSettings;
 }

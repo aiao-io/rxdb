@@ -4,14 +4,13 @@
  * （同一个协作界面之内）。
  */
 import { getEntityMetadata, type EntityType } from '@aiao/rxdb';
-import type { Observable } from 'rxjs';
 import { noSpaceAccess } from '../space-features.js';
 import type { CollaborationController } from './controller.js';
 import { element } from './elements.js';
 import type { SyncWorkbench } from './sync-workbench.js';
 import { teamSearchIndexing } from './team-database.js';
 import type { Translate } from './translate.js';
-import { mountWorkbenchDashboard, type DashboardLink, type WorkbenchDashboardData } from './workbench-dashboard.js';
+import { mountWorkbenchDashboard, type WorkbenchDashboardData } from './workbench-dashboard.js';
 import {
   pendingReviewCount,
   visibleWorkbenchEntities,
@@ -22,14 +21,12 @@ import { workbenchSearchEngine } from './workbench-palette.js';
 import { mountWorkbenchSearch, type WorkbenchSearchAvailability } from './workbench-search.js';
 
 /**
- * 宿主交给概览与搜索页的设置（ADMIN-US-247、ADMIN-US-267）：搜索每页条数取外壳偏好，概览的快捷操作带上宿主自己的入口；变化经
- * `subscribe` 通知，两页随之重绘或重查。
+ * 宿主交给概览与搜索页的设置（ADMIN-US-247、ADMIN-US-267）：搜索每页条数取外壳偏好；变化经 `subscribe` 通知，两页随之重绘或重查。
+ * 概览按 2026-12-11 拍板已不含快捷操作，不再需要宿主的入口。
  */
 export interface WorkbenchPageSettings {
   /** 搜索每页条数（外壳偏好「搜索每页条数」，已归一到允许的范围） */
   readonly searchPageSize: () => number;
-  /** 概览快捷操作里宿主的入口（文案已按当前语言翻译） */
-  readonly dashboardLinks: () => readonly DashboardLink[];
   /** 订阅设置的变化 */
   readonly subscribe: (listener: () => void) => () => void;
 }
@@ -43,7 +40,7 @@ export interface WorkbenchPagesInput {
   readonly visibility?: WorkbenchEntityVisibility;
   /** 搜索暂不可用时的重试：带搜索插件重开工作台副本 */
   readonly retrySearch: () => void;
-  /** 宿主的设置；不给时每页 20 条、快捷操作没有宿主的入口 */
+  /** 宿主的设置；不给时每页 20 条 */
   readonly settings?: WorkbenchPageSettings;
   readonly translate?: Translate;
   readonly subscribeLanguage?: (listener: () => void) => () => void;
@@ -74,7 +71,7 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
     null;
   const mounted = new Map<'dashboard' | 'search', { node: HTMLElement; dispose: () => void }>();
 
-  /** 出现的实体：库与授权不变时是同一个数组（概览据此判断要不要重订计数）。 */
+  /** 出现的实体：库与授权不变时是同一个数组（搜索页据此列结果）。 */
   const entities = (): readonly WorkbenchEntity[] | null => {
     const database = controller.teamDatabase();
     if (!database) return null;
@@ -94,10 +91,24 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
       namespaces: [...new Set(registered.map(type => getEntityMetadata(type).namespace))],
       access: noSpaceAccess
     };
-  /** 当前数据的位置：分支、轮次与 ↑N；换了库也算。 */
+  /** 当前数据的位置：分支、轮次与 ↑N；换了库也算（搜索页据此决定要不要换句柄重查）。 */
   const position = (): string => {
     const { branch, round, pushable } = workbench.state;
     return JSON.stringify([branch?.id ?? null, round, pushable, controller.teamDatabase()?.rxdb.config.dbName ?? null]);
+  };
+  const data = (): WorkbenchDashboardData => {
+    const state = workbench.state;
+    const user = controller.user;
+    const snapshot = controller.snapshot;
+    return {
+      branch: !state.branch || state.branch.state === 'trunk' ? null : state.branch.name,
+      pushable: state.pushable,
+      pullable: state.pullable,
+      checkedAt: state.checkedAt,
+      pendingReview: user && snapshot ? pendingReviewCount(controller.reviewInbox) : null,
+      reviewVisible: controller.feature('browse-changes').state === 'available',
+      online: state.online
+    };
   };
   const subscribe = (listener: () => void): (() => void) => {
     const unsubscribers = [
@@ -118,27 +129,6 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
     const engine = workbenchSearchEngine(database.rxdb);
     return engine ? { state: 'ready', engine, entities: entities() ?? [] } : { state: 'unavailable', reason: null };
   };
-  const data = (): WorkbenchDashboardData => {
-    const state = workbench.state;
-    const user = controller.user;
-    const snapshot = controller.snapshot;
-    return {
-      entities: entities(),
-      indexing: teamSearchIndexing.value,
-      branch: !state.branch || state.branch.state === 'trunk' ? null : state.branch.name,
-      pushable: state.pushable,
-      pullable: state.pullable,
-      checkedAt: state.checkedAt,
-      pendingReview: user && snapshot ? pendingReviewCount(controller.reviewInbox) : null,
-      reviewVisible: controller.feature('browse-changes').state === 'available',
-      online: state.online
-    };
-  };
-  const count = (entity: WorkbenchEntity): Observable<number> =>
-    controller
-      .teamDatabase()!
-      .rxdb.entityManager.getRepository(entity.type)
-      .count({ where: { combinator: 'and', rules: [] } } as never);
   const page = (name: 'dashboard' | 'search'): HTMLElement => {
     const existing = mounted.get(name);
     if (existing) return existing.node;
@@ -146,13 +136,7 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
     const shared = { subscribe, position, translate: input.translate, subscribeLanguage: input.subscribeLanguage };
     const dispose =
       name === 'dashboard' ?
-        mountWorkbenchDashboard(node, {
-          ...shared,
-          data,
-          count,
-          navigate: input.navigate,
-          links: input.settings?.dashboardLinks
-        })
+        mountWorkbenchDashboard(node, { ...shared, data, navigate: input.navigate })
       : mountWorkbenchSearch(node, {
           ...shared,
           availability,

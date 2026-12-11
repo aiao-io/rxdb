@@ -30,7 +30,6 @@ export {
 // 工作台的概览、搜索与命令面板（ADMIN-US-247）：概览与搜索页由协作界面按工作台路由挂载；命令面板的数据记录来源由工作台布局登记
 export {
   mountWorkbenchDashboard,
-  type DashboardLink,
   type WorkbenchDashboardData,
   type WorkbenchDashboardOptions
 } from './client/workbench-dashboard.js';

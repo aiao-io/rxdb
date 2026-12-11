@@ -1,7 +1,6 @@
 /** 应用页面的默认中文目录。 */
 export const pageZhMessages = {
   'asset.category.create': '新建分类',
-  'dashboard.quick.assets': '管理资产',
   'entity.loadFailed': '加载失败',
   'entity.notFound': '未找到实体 {namespace}/{name}，请从左侧导航选择可见实体。',
   'entity.none': '没有可见实体',
@@ -19,7 +18,6 @@ export const pageZhMessages = {
 /** 与中文目录逐键对齐的英文页面目录。 */
 export const pageEnMessages: Record<keyof typeof pageZhMessages, string> = {
   'asset.category.create': 'New category',
-  'dashboard.quick.assets': 'Manage assets',
   'entity.loadFailed': 'Loading failed',
   'entity.notFound': 'Entity {namespace}/{name} was not found. Choose a visible entity from the navigation.',
   'entity.none': 'No visible entities',

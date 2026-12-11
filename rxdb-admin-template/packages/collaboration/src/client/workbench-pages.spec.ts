@@ -37,7 +37,6 @@ const pr = (id: string, authorId: string, status: PullRequest['status'] = 'revie
 /** 内核、控制器与工作台副本的替身：只有接线读的部分。 */
 function harness() {
   const kernelListeners = new Set<() => void>();
-  const counted: string[] = [];
   const state = {
     branch: { id: 'b1', name: '我的分支', state: 'local' } as SyncWorkbenchState['branch'],
     round: 0,
@@ -67,15 +66,7 @@ function harness() {
       setQuery: vi.fn(),
       loadMore: vi.fn(),
       destroy: vi.fn()
-    })),
-    entityManager: {
-      getRepository: (type: { name: string }) => ({
-        count: () => {
-          counted.push(type.name);
-          return new BehaviorSubject(7);
-        }
-      })
-    }
+    }))
   };
   const controllerState = {
     database: undefined as { rxdb: typeof rxdb; search: TeamSearchStatus } | undefined,
@@ -100,7 +91,7 @@ function harness() {
   const navigate = vi.fn();
   const retrySearch = vi.fn();
   const settingListeners = new Set<() => void>();
-  const settings = { pageSize: 20, links: [{ label: '管理资产', path: '/entities/assets/Asset' }] };
+  const settings = { pageSize: 20 };
   const pages = workbenchPages({
     workbench,
     controller,
@@ -108,7 +99,6 @@ function harness() {
     retrySearch,
     settings: {
       searchPageSize: () => settings.pageSize,
-      dashboardLinks: () => settings.links,
       subscribe: listener => {
         settingListeners.add(listener);
         return () => void settingListeners.delete(listener);
@@ -131,7 +121,6 @@ function harness() {
     open,
     rxdb,
     plugins,
-    counted,
     navigate,
     retrySearch,
     settings,
@@ -140,7 +129,7 @@ function harness() {
 }
 
 describe('协作界面里的概览与搜索页接线（ADMIN-US-247）', () => {
-  it('AC#3 概览读内核与控制器：当前分支名、↑N、↓N、上次检查时间；待我审核取变更请求收件箱（ADMIN-US-265）；统计卡只列侧栏出现的实体', () => {
+  it('AC#3 概览读内核与控制器：当前分支名、↑N、↓N、上次检查时间；待我审核取变更请求收件箱（ADMIN-US-265）；不再列统计卡与快捷操作', () => {
     const h = harness();
     h.open();
     const node = h.pages.dashboard();
@@ -149,17 +138,13 @@ describe('协作界面里的概览与搜索页接线（ADMIN-US-247）', () => {
     expect(item('pushable').dataset['value']).toBe('2');
     expect(item('pullable').dataset['value']).toBe('3');
     expect(item('pending-review').dataset['value']).toBe('1');
-    const cards = [...node.querySelectorAll<HTMLElement>('[data-testid="dashboard-metric-card"]')];
-    // AC#8 维护记录的菜单声明了只读成员没有的 edit：统计卡不出现
-    expect(cards.map(card => card.dataset['entity'])).toEqual(['assets/Asset', 'assets/AssetCategory']);
-    expect(cards.every(card => card.dataset['count'] === '7')).toBe(true);
+    expect(node.querySelector('[data-testid="dashboard-metrics"]')).toBeNull();
+    expect(node.querySelector('[data-testid="dashboard-quick-actions"]')).toBeNull();
   });
 
-  it('ADMIN-US-267 既有用例：宿主设置——快捷操作带上宿主的入口，搜索每页条数随宿主偏好更新', () => {
+  it('ADMIN-US-267 既有用例：宿主设置——搜索每页条数随宿主偏好更新', () => {
     const h = harness();
     h.open();
-    const links = h.pages.dashboard().querySelectorAll('[data-testid="dashboard-quick-actions"] a');
-    expect([...links].map(link => link.textContent)).toEqual(['管理资产', '搜索记录']);
     h.pages.search();
     expect(h.rxdb.search).toHaveBeenLastCalledWith('', expect.objectContaining({ pageSize: 20 }));
     h.settings.pageSize = 5;
@@ -167,16 +152,12 @@ describe('协作界面里的概览与搜索页接线（ADMIN-US-247）', () => {
     expect(h.rxdb.search).toHaveBeenLastCalledWith('', expect.objectContaining({ pageSize: 5 }));
   });
 
-  it('在主干上写「主干」；切换分支（位置变了）重新订阅计数，位置没变不重订', () => {
+  it('在主干上写「主干」', () => {
     const h = harness();
     h.open();
     const node = h.pages.dashboard();
-    expect(h.counted).toHaveLength(2);
-    h.kernel();
-    expect(h.counted).toHaveLength(2);
     h.state.branch = { id: 'main', name: '', state: 'trunk' } as SyncWorkbenchState['branch'];
     h.kernel();
-    expect(h.counted).toHaveLength(4);
     expect(node.querySelector('[data-item="branch"]')?.textContent).toContain('主干');
   });
 

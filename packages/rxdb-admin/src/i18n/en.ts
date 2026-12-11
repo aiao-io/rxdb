@@ -208,7 +208,7 @@ export const adminEnMessages: Record<AdminMessageKey, string> = {
   'tabbar.reload': 'Reload this page',
   'tabbar.maximize': 'Maximize content',
   'tabbar.restore': 'Restore',
-  'tabbar.history': 'Visit history',
+  'tabbar.overflow': 'More tabs',
   'lock.title': 'Screen locked',
   'lock.enterPassword': 'Enter the password to unlock',
   'lock.setPassword': 'First time here: set a lock screen password',
