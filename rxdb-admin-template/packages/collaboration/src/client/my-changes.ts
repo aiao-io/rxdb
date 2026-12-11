@@ -29,7 +29,6 @@
 import type { Records, SchemaManifest } from '../model.js';
 import { roleLabel } from '../roles.js';
 import { systemFieldOf } from '../schema.js';
-import type { SyncActivity } from './activity-log.js';
 import { attentionCard } from './attention-card.js';
 import type { AttentionAction, AttentionItem } from './attention.js';
 import { changeRequestPath, changeRequestsPath } from './change-request-path.js';
@@ -47,7 +46,6 @@ import {
   tabList,
   tabPanel,
   userElement,
-  withUserContent,
   type Perform,
   type TabItem
 } from './elements.js';
@@ -113,7 +111,7 @@ import { tx, useTranslation, type Translate } from './translate.js';
 import { downloadUnpushed } from './unpushed-export.js';
 import { defaultOverscan } from './virtual-list.js';
 
-/** 页签：修改（待推送）与历史（当前分支的版本、待拉取与最近活动）。 */
+/** 页签：修改（待推送）与历史（当前分支的版本与待拉取）。 */
 export type MyChangesTab = 'changes' | 'history';
 
 /** 页面读写的内核成员：`defaultSyncWorkbench()` 满足它，单测换替身。 */
@@ -126,7 +124,6 @@ export type MyChangesWorkbench = Pick<
   | 'subscribe'
   | 'pushWith'
   | 'retryUpload'
-  | 'activity'
   | 'attend'
   | 'localCopyBlocked'
 >;
@@ -199,13 +196,6 @@ export interface MyChangesOptions {
 
 /** 要在条目所在的分支上做的动作：另存、放弃并跟上（ADMIN-US-232）与搬到更新后的分支（ADMIN-US-256 AC#4）。 */
 const onBranchActions: ReadonlySet<string> = new Set(['fork', 'discard-follow', 'move-successor']);
-
-/** 最近活动的方向。 */
-const directions: Readonly<Record<SyncActivity['command'], string>> = {
-  push: '推送',
-  pull: '拉取',
-  check: '检查更新'
-};
 
 let pageSequence = 0;
 
@@ -1266,7 +1256,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   };
 
   // —— 历史页签 ——
-  /** 历史页签（`my-changes-history.ts`）：当前分支的版本在左栏，选中版本的详情或对比在右栏；末尾是最近活动。 */
+  /** 历史页签（`my-changes-history.ts`）：当前分支的版本在左栏，选中版本的详情或对比在右栏。 */
   const renderHistory = (state: SyncWorkbenchState) => {
     const tab = historyTab(state);
     if (!compact()) tab.state.selected ??= firstVersion(tab);
@@ -1296,8 +1286,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
       options.openChangeRequest ?
         options.openChangeRequest(prId)
       : options.navigate(changeRequestPath(prId, 'commits')),
-    unpushed: () => workbench.state.pushable,
-    tail: [activityView(workbench.activity())]
+    unpushed: () => workbench.state.pushable
   });
   const selectVersion = (versionId: string, open: boolean) => {
     view.history.selected = versionId;
@@ -1693,50 +1682,6 @@ function attentionResult(outcome: SyncAttentionOutcome): HTMLElement {
   node.setAttribute('role', 'status');
   node.tabIndex = -1;
   return node;
-}
-
-/** 最近活动：本机最近 20 轮，最新的在前，只读；在历史页签列表的末尾。 */
-function activityView(entries: readonly SyncActivity[]): HTMLElement {
-  const node = element('section', '', 'flex min-w-0 flex-col gap-2 px-3 py-3');
-  node.dataset['testid'] = 'my-changes-activity';
-  node.append(element('h3', '最近活动', 'text-xs font-semibold'));
-  if (!entries.length) {
-    node.append(element('p', '还没有推送、拉取或检查更新的记录', 'text-xs text-base-content/70'));
-    return node;
-  }
-  const list = element('ol', '', 'flex flex-col gap-1');
-  list.append(...entries.map(activityRow));
-  node.append(list);
-  return node;
-}
-
-/** 一轮：日期与时间、方向、数量与单位（推送按记录条数、拉取与检查按版本个数）、所在分支与结果；失败写明原因。 */
-function activityRow(entry: SyncActivity): HTMLElement {
-  const item = element(
-    'li',
-    '',
-    'flex min-w-0 flex-col gap-0.5 rounded-field border border-base-300 px-2 py-1.5 text-xs'
-  );
-  item.dataset['testid'] = 'my-changes-activity-row';
-  item.dataset['command'] = entry.command;
-  item.dataset['kind'] = entry.kind;
-  const line = element('p', '', 'flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1');
-  const time = document.createElement('time');
-  time.dateTime = new Date(entry.at).toISOString();
-  time.textContent = dateTime(entry.at);
-  line.append(time, element('span', directions[entry.command], 'font-medium'));
-  if (entry.count !== null) line.append(element('span', countText(entry.command, entry.count), '', true));
-  line.append(
-    entry.branch ? withUserContent('分支：{v0}', { v0: entry.branch }, 'v0') : element('span', '主干'),
-    badge(entry.kind === 'success' ? '成功' : '失败', entry.kind === 'success' ? 'success' : 'error')
-  );
-  item.append(line);
-  if (entry.kind === 'failure') item.append(element('p', entry.message, 'break-words text-error', true));
-  return item;
-}
-
-function countText(command: SyncActivity['command'], count: number): string {
-  return command === 'push' ? tx('{v0} 条记录', { v0: count }) : tx('{v0} 个版本', { v0: count });
 }
 
 /** 一个上次未完成上传的版本：说明、存成时间与所含记录数。 */

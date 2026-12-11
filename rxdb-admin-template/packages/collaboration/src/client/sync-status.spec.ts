@@ -1,6 +1,7 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mountSyncStatus, syncStatusFacts, syncStatusText } from './sync-status.js';
+import type { SyncActivity } from './activity-log.js';
 import type { SyncWorkbenchState } from './sync-workbench.js';
 
 let window: Window;
@@ -11,11 +12,12 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 /** 只含状态部件读到的键的内核替身。 */
-function source(initial: Partial<SyncWorkbenchState>) {
+function source(initial: Partial<SyncWorkbenchState>, activity: readonly SyncActivity[] = []) {
   const listeners = new Set<() => void>();
   let state = { running: null, session: 'active', online: true, checkedAt: null, ...initial } as SyncWorkbenchState;
   return {
     relogin: vi.fn(),
+    activity: () => activity,
     get state() {
       return state;
     },
@@ -137,5 +139,57 @@ describe('底部状态栏的同步状态（ADMIN-US-227；ADMIN-US-249 AC#26）'
     } finally {
       vi.useRealTimers();
     }
+  });
+  describe('推拉记录入口（最近活动，2026-12-11 用户拍板从历史页签移到状态栏）', () => {
+    const entries: SyncActivity[] = [
+      {
+        at: Date.UTC(2026, 11, 2, 9, 5),
+        command: 'push',
+        kind: 'failure',
+        count: 3,
+        branch: '调整报价',
+        message: '推送没有完成：服务暂时不可用'
+      },
+      { at: Date.UTC(2026, 11, 2, 9, 0), command: 'pull', kind: 'success', count: 2, branch: '', message: '已拉取 2 个主干版本' }
+    ];
+
+    it('状态栏有「推拉记录」按钮，点开是只读对话框：按最新在前列出每一轮，失败写明原因；关闭后对话框移除', () => {
+      const host = document.createElement('div') as unknown as HTMLElement;
+      document.body.append(host);
+      mountSyncStatus(host, { workbench: source({}, entries) });
+      const open = host.querySelector<HTMLButtonElement>('[data-testid="sync-activity-open"]')!;
+      expect(open.getAttribute('aria-haspopup')).toBe('dialog');
+      expect(document.querySelector('[data-testid="sync-activity-dialog"]')).toBeNull();
+      open.click();
+      const dialog = document.querySelector<HTMLElement>('[data-testid="sync-activity-dialog"]')!;
+      const rows = [...dialog.querySelectorAll<HTMLElement>('[data-testid="my-changes-activity-row"]')];
+      expect(rows.map(row => [row.dataset['command'], row.dataset['kind']])).toEqual([
+        ['push', 'failure'],
+        ['pull', 'success']
+      ]);
+      expect(rows[0].textContent).toContain('3 条记录');
+      expect(rows[0].textContent).toContain('服务暂时不可用');
+      expect(rows[1].textContent).toContain('主干');
+      document.querySelector<HTMLElement & { close(): void }>('ui-dialog')!.close();
+      expect(document.querySelector('ui-dialog')).toBeNull();
+    });
+
+    it('还没有记录：对话框写明「还没有推送、拉取或检查更新的记录」', () => {
+      const host = document.createElement('div') as unknown as HTMLElement;
+      document.body.append(host);
+      mountSyncStatus(host, { workbench: source({}) });
+      host.querySelector<HTMLButtonElement>('[data-testid="sync-activity-open"]')!.click();
+      expect(document.querySelector('[data-testid="sync-activity-dialog"]')?.textContent).toContain(
+        '还没有推送、拉取或检查更新的记录'
+      );
+    });
+
+    it('内核没有记录能力时不显示入口', () => {
+      const host = document.createElement('div') as unknown as HTMLElement;
+      const workbench = source({});
+      Reflect.deleteProperty(workbench, 'activity');
+      mountSyncStatus(host, { workbench });
+      expect(host.querySelector('[data-testid="sync-activity-open"]')).toBeNull();
+    });
   });
 });

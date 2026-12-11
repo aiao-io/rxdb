@@ -11,7 +11,8 @@
  * `sync-checked-at` 仍是一段读屏可读的文字（`sr-only`，不占状态栏的位置），`data-checked-at` 是同一时刻的 ISO 时间戳。悬停提示放在
  * 容器上，不放在 `role="status"` 的标识上（`title` 会成为它的可访问名称）。
  */
-import { button, element, replaceChanged } from './elements.js';
+import { activityView } from './activity-view.js';
+import { button, element, modal, replaceChanged } from './elements.js';
 import { relativeTime } from './format.js';
 import { staleText } from './stale-reminder.js';
 import type { SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
@@ -20,7 +21,7 @@ import { tx, useTranslation, type Translate } from './translate.js';
 /** 挂载同步状态的选项。 */
 export interface SyncStatusOptions {
   /** 内核；槽位传 `defaultSyncWorkbench()` */
-  readonly workbench: Pick<SyncWorkbench, 'state' | 'subscribe' | 'relogin'> & Partial<Pick<SyncWorkbench, 'stale'>>;
+  readonly workbench: Pick<SyncWorkbench, 'state' | 'subscribe' | 'relogin'> & Partial<Pick<SyncWorkbench, 'stale' | 'activity'>>;
   /** 应用的翻译函数 */
   readonly translate?: Translate;
   /** 订阅应用的语言切换 */
@@ -108,6 +109,7 @@ export function mountSyncStatus(host: HTMLElement, options: SyncStatusOptions): 
       checked.dataset['checkedAt'] = new Date(checkedAt).toISOString();
       box.append(checked);
     }
+    if (workbench.activity) box.append(activityButton());
     replaceChanged(host, [box]);
     if (keepFocus instanceof HTMLElement && keepFocus.dataset['testid'] === 'sync-relogin')
       host.querySelector<HTMLElement>('[data-testid="sync-relogin"]')?.focus();
@@ -134,6 +136,23 @@ export function mountSyncStatus(host: HTMLElement, options: SyncStatusOptions): 
     node.classList.add('btn-disabled', 'pointer-events-auto');
     node.title = tx('需要先联网才能重新登录');
     return [node, reason];
+  };
+  /** 「推拉记录」：打开只读对话框，列出本机最近 20 轮推送、拉取与检查更新；每次点开按当时的记录重读。 */
+  const activityButton = (): HTMLElement => {
+    const node = button('推拉记录', () => openActivity(node), false, { tone: 'ghost', size: 'xs', icon: 'history' });
+    node.dataset['testid'] = 'sync-activity-open';
+    node.setAttribute('aria-haspopup', 'dialog');
+    return node;
+  };
+  const openActivity = (opener: HTMLElement): void => {
+    const { dialog, box } = modal(tx('推拉记录'), {
+      icon: 'history',
+      description: tx('本机最近 20 轮推送、拉取与检查更新，最新的在前')
+    });
+    dialog.dataset['testid'] = 'sync-activity-dialog';
+    box.append(activityView(workbench.activity?.() ?? []));
+    dialog.addEventListener('close', () => host.ownerDocument.contains(opener) && opener.focus());
+    dialog.showModal();
   };
   const unsubscribe = workbench.subscribe(render);
   const unsubscribeLanguage = options.subscribeLanguage?.(render);

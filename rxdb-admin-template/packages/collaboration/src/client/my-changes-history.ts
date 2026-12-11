@@ -134,8 +134,6 @@ export interface HistoryTab {
   readonly openChangeRequest: (prId: string) => void;
   /** 当前分支此刻的 ↑N（恢复时记进新分支的本机记录） */
   readonly unpushed: () => number;
-  /** 列表末尾的附加内容（最近活动） */
-  readonly tail: readonly HTMLElement[];
 }
 
 /** 列表里的一个版本：所在的组、说明与人物、时间、是否已拉取到此设备。 */
@@ -171,7 +169,7 @@ const groupTitles: Readonly<Record<HistoryGroupKind, string>> = {
 // —— 列表 ——
 
 /**
- * 左栏：待拉取、本分支与主干三组版本，加上对比栏与最近活动。
+ * 左栏：待拉取、本分支与主干三组版本，加上对比栏。
  *
  * @param tab - 页签的数据与回调
  * @returns 左栏内容
@@ -186,7 +184,7 @@ export function historyList(tab: HistoryTab): HTMLElement {
   const history = element('div', '', 'flex min-w-0 flex-col');
   history.dataset['testid'] = 'my-changes-history';
   for (const group of groups) history.append(groupSection(tab, group));
-  node.append(history, ...tab.tail);
+  node.append(history);
   rowKeys(node, tab);
   locate(tab, node);
   return node;
