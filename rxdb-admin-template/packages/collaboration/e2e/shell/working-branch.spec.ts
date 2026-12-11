@@ -30,7 +30,7 @@ import {
  */
 
 const chip = (page: Page) => page.getByTestId('branch-chip');
-/** 分支菜单里的上下文条（D-28：从实体页上方移入分支菜单）。 */
+/** 分支菜单里的上下文条（D-35：菜单是纯列表，任何分支状态都不出现）。 */
 const context = async (page: Page) => (await openBranchMenu(page)).getByTestId('branch-context');
 const badge = (page: Page) => syncGroup(page).getByTestId('sync-pushable-count');
 /** 芯片与下拉第一行的文字（与 branch-chip.ts 同样拼法）：分支名是用户内容，不经翻译。 */
@@ -99,7 +99,7 @@ test(
 );
 
 test(
-  '不点任何新建入口、直接保存：不要求先起名，芯片变为「分支：<邮箱 @ 之前>的修改 · 仅在此设备 · 未推送 1」，上下文条写明修改在此设备，没有发出命令；刷新后都在（AC#2、AC#10）',
+  '不点任何新建入口、直接保存：不要求先起名，芯片变为「分支：<邮箱 @ 之前>的修改 · 仅在此设备 · 未推送 1」，没有上下文条、没有发出命令；刷新后都在（AC#2、AC#10）',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
@@ -230,8 +230,8 @@ test(
     await expect(chip(page)).toHaveText(branchText('调价', t('仅在此设备'), t('未推送 {v0}', { v0: 3 })));
     await expectList(page, '资产分类', 'name', ['改一', '改二', '改三']);
     await chip(page).click();
-    const jia = menuItems(page).filter({ hasText: new RegExp(`^甲 · `) });
-    await expect(jia).toHaveText(`甲 · ${t('仅在此设备')}`);
+    const jia = menuItems(page).filter({ hasText: new RegExp(`^甲$`) });
+    await expect(jia).toHaveText('甲');
     await page.keyboard.press('Escape');
     await openBranch(page, '甲');
     await expectUnpushed(page, 0);

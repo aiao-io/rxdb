@@ -254,7 +254,7 @@ AC#9 在每一步都对已交付的部分跑一遍。全部 AC 通过后故事�
 - `rxdb-admin-template/packages/collaboration/src/client/space-lock.ts`（ADMIN-US-250 新增）—— 通道增加 `worktrees` 消息；工作树标签页对 `begin` 不起遮罩，对 `release` 先归还检出位再关库，`reopen` 时显示工作树已随修复移除
 - `rxdb-admin-template/packages/collaboration/src/client/space-directory.ts`（ADMIN-US-237 新增）—— 路由清单生成带工作树段的同构子树；地址的拼接与解析
 - `rxdb-admin-template/packages/collaboration/src/client/branch-chip.ts`（ADMIN-US-249 新增）—— 工作树标签页的芯片文字与下拉；主工作树下拉里被占用项的说明与「前往」
-- `rxdb-admin-template/packages/collaboration/src/client/branch-context.ts`（ADMIN-US-249 新增）—— 工作树标签页的上下文条文字
+- `rxdb-admin-template/packages/collaboration/src/client/branch-context.ts` —— 工作树标签页的上下文条文字（D-35 起删除）
 - `rxdb-admin-template/packages/collaboration/src/client/branch-list.ts`、`rxdb-admin-template/packages/collaboration/src/client/branches-view.ts`（ADMIN-US-253 新增）—— 行上标所在的工作树；归档与删除的停用原因；挂入「工作树」分区；本机副本清理跳过被持有的分支
 - `rxdb-admin-template/packages/collaboration/src/client/merge-landing.ts`（ADMIN-US-235 新增）—— 工作树内合并成功后的提示，本标签页发出的合并记为遮罩已确认；工作树里与被持有分支上的「搬到新分支」停用
 - `rxdb-admin-template/packages/collaboration/src/client/space-gate.ts`（ADMIN-US-250 新增）—— 工作树标签页里 `merged` 遮罩的动作组：「在主工作树打开此页面」「移除此工作树…」「继续编辑」，不给「拉取」

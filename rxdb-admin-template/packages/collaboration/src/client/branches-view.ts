@@ -549,6 +549,12 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
     const save = button('保存名称', () => submit(), false, { tone: 'primary' });
     save.dataset['action'] = 'save';
     box.append(name.wrapper, problem, modalActions(button('取消', close, false, { tone: 'ghost' }), save));
+    // 回车等同点「保存名称」：确认改名；输入法里选词的回车不算，提交中（按钮已禁用）不再重复提交
+    name.control.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      save.click();
+    });
     async function submit(): Promise<void> {
       try {
         await source.rename(row, name.control.value);

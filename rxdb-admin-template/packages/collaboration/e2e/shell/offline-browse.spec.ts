@@ -102,10 +102,10 @@ test(
     // 通知并进顶栏铃铛（ADMIN-US-265），旧地址 /notifications 只是转到变更请求页，不再单独核对
     await offline.goto('/pulls');
     await expect(offline.getByTestId('space-online-required')).toContainText(t('需要联网'));
-    // 历史并进「我的修改」页的历史页签（2026-12-08）：旧地址落到那里，离线冷启动写明历史需要联网读取，不显示空列表
+    // 历史并进「我的修改」页的历史页签（2026-12-08）：旧地址落到那里，离线冷启动只列待拉取的一组并写明离线，不显示空列表
     await offline.goto('/history');
     await expect(offline).toHaveURL(/\/my-changes\/history$/);
-    await expect(offline.getByTestId('history-unread')).toContainText(t('历史需要联网读取：恢复联网后即可查看'));
+    await expect(offline.getByTestId('my-changes-incoming')).toContainText(t('当前离线：显示的是离线前检查到的结果'));
     await expect(offline.getByTestId('history-row')).toHaveCount(0);
     // 审计页（ADMIN-US-259 AC#7）：离线冷启动由审计页自己写明查看审计需要联网，不显示空列表
     await offline.goto('/audit');

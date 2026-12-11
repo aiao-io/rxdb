@@ -641,13 +641,6 @@ export const collaborationEnglish: Record<string, string> = {
   '还有 {v0} 个版本，可在历史里查看': '{v0} more versions are in the history',
   查看本次更新: 'Show updated records',
   '上次检查：{v0}': 'Last checked: {v0}',
-  '正在显示旧主干加你的修改，还有 {v0} 个主干版本未并入':
-    'Showing an older Main plus your changes; {v0} Main versions are not merged in yet',
-  '可以继续修改并推送；合并时这些主干版本一并并入，同一字段的冲突在合并预览里选择':
-    'You can keep editing and pushing. These Main versions are merged in when the branch is merged; conflicts on the same field are chosen in the merge preview',
-  '也可以用本菜单里的「更新分支」先把这些主干版本并进来；选「主干」可看最新主干':
-    'You can also use “Update branch” in this menu to bring these Main versions in first; choose “Main” to see the latest Main',
-  '在本菜单里选「主干」可看最新主干': 'Choose “Main” in this menu to see the latest Main',
   正在进入工作台: 'Opening the workbench',
   浏览器不支持: 'Browser not supported',
   '这条分支建在更新的主干版本上：先点「拉取」拉取 {v0} 个主干版本，再打开它':
@@ -687,8 +680,6 @@ export const collaborationEnglish: Record<string, string> = {
   '修改保存在此设备；推送后工作台有查看权的成员可以看到，合并后才进入主干':
     'Changes are saved on this device. After you push, members who can view the workbench can see them; they reach Main once merged',
   '已推送的版本成员可见；合并后才进入主干': 'Pushed versions are visible to members; they reach Main once merged',
-  '这条分支的变更请求在审核中；再次推送会更新变更请求':
-    'The change request for this branch is in review; pushing again updates the change request',
   '当前位置：主干': 'Current position: Main',
   '分支：{v0}': 'Branch: {v0}',
   仅在此设备: 'Only on this device',
@@ -1111,7 +1102,6 @@ export const collaborationEnglish: Record<string, string> = {
   '当前分支「{v0}」有 {v1} 项修改待推送': 'Branch “{v0}” has {v1} changes waiting to be pushed',
   '主干有 {v0} 个新版本待拉取': 'Main has {v0} new versions to pull',
   '有 {v0} 个新版本待拉取': '{v0} new versions to pull',
-  '当前离线：各分支的状态是上次联网时的值': 'Offline: branch statuses are as of the last time you were online',
   需要联网才能取回这条分支: 'Go online to fetch this branch',
   需要联网重新验证身份后才能打开这条分支: 'Go online to verify your identity again before opening this branch',
   需要联网才能另存为新分支: 'Go online to save as a new branch',
@@ -1122,7 +1112,8 @@ export const collaborationEnglish: Record<string, string> = {
   '选一个待拉取的版本，查看它的说明、人物与时间': 'Select a version to pull to see its description, person and time',
   版本标识: 'Version ID',
   推拉记录: 'Push and pull log',
-  '本机最近 20 轮推送、拉取与检查更新，最新的在前': 'The last 20 pushes, pulls and update checks on this device, newest first',
+  '本机最近 20 轮推送、拉取与检查更新，最新的在前':
+    'The last 20 pushes, pulls and update checks on this device, newest first',
   '还没有推送、拉取或检查更新的记录': 'No pushes, pulls or update checks yet',
   成功: 'Succeeded',
   失败: 'Failed',
@@ -1375,8 +1366,6 @@ export const collaborationEnglish: Record<string, string> = {
   先去推送: 'Push first',
   仍然退出: 'Sign out anyway',
   已推送的版本成员可见: 'Pushed versions are visible to members',
-  '未推送 {v0} 项，只存在于此设备，其他设备与成员看不到':
-    "{v0} unpushed, only on this device; other devices and members can't see them",
   '此设备的数据不会被浏览器自动清理；主动清除站点数据仍会丢失':
     "The browser won't clear this device's data automatically; clearing the site's data yourself still deletes it",
   浏览器可能在存储紧张或长期未使用时自动清理此设备的数据:
@@ -1412,27 +1401,17 @@ export const collaborationEnglish: Record<string, string> = {
     'Your unpushed changes will move to a new branch based on the latest main when you pull',
   '拉取后这些修改搬到一条新分支；与主干新版本不一致时在需要处理里导出或放弃':
     'Pulling moves these changes to a new branch; if they conflict with the new main versions, export or discard them in Needs attention',
-  '此分支已合并，不能再推送；未推送的修改在拉取时搬到一条新分支，与主干新版本不一致时在需要处理里导出或放弃':
-    'This branch has been merged and can no longer be pushed. Unpushed changes move to a new branch when you pull; if they conflict with the new main versions, export or discard them in Needs attention',
-  '这条分支已合并，未推送的修改与主干新版本不一致、没有搬；选「主干」看合并后的数据，在需要处理里导出或放弃这些修改':
-    'This branch has been merged, but your unpushed changes conflict with the new main versions and were not moved. Choose “Main” to see the merged data, and export or discard these changes in Needs attention',
   '拉取后回到主干，看到合并后的数据': 'Pulling takes you back to main, where you see the merged data',
   '分支「{v0}」已合并': 'Branch “{v0}” has been merged',
   '有未保存的输入：先保存或取消，再拉取': 'You have unsaved input: save or cancel it, then pull',
   继续编辑: 'Keep editing',
   拉取后回到主干: 'Pull to go back to main',
-  '此分支已合并，不能再推送；拉取后回到主干':
-    'This branch has been merged and can no longer be pushed. Pull to go back to main',
-  '这条分支已合并，未并入的主干版本含这次合并本身；拉取后回到主干，看到合并后的数据':
-    'This branch has been merged, and the main versions not yet included contain that merge. Pull to go back to main and see the merged data',
   '已合并到主干，本机已在这次合并上；一并落地了之前没拉取的 {v0} 个主干版本':
     'Merged into main. This device is now on this merge, along with {v0} earlier main versions you had not pulled',
   '已合并到主干，本机已在这次合并上': 'Merged into main. This device is now on this merge',
   '工作台仍在其他标签页里开着：关闭那些标签页后重试':
     'The workbench is still open in other tabs: close those tabs and try again',
   '「此设备上的数据」没有打开：联网后再试': '"Data on this device" did not open: try again when online',
-  '你现在没有编辑权：这些修改原样留在这条分支上，恢复编辑权后可以推送':
-    'You no longer have edit access: these changes stay on this branch as they are and can be pushed once edit access is restored',
   你的角色已调整: 'Your role was changed',
   '{v0} 把你的角色由「{v1}」改为「{v2}」': '{v0} changed your role from "{v1}" to "{v2}"',
   '{v2} 把你改为{v0}：{v1} 项未推送的修改仍保留在此设备，恢复编辑权后即可推送；不再需要时可以放弃这些修改':
@@ -1862,10 +1841,6 @@ export const collaborationEnglish: Record<string, string> = {
   '更早：这条分支更新之前的历史': 'Earlier: history of this branch before its previous update',
   这条分支更新之前没有版本: 'This branch had no versions before the update',
   需要联网才能读取更新前的历史: 'Reading the history before the update needs a connection',
-  '此分支已在另一台设备更新，不能再推送；在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支':
-    'This branch was updated on another device and can no longer be pushed. Under Needs attention on the My changes page, move your changes to the updated branch or save them as a new branch',
-  '此分支已在另一台设备更新，不能再推送；拉取后跟到更新后的分支':
-    'This branch was updated on another device and can no longer be pushed. Pull to follow the updated branch',
   拉取后跟到更新后的分支: 'Pull to follow the updated branch',
   '先切到这条分支，再把修改搬到更新后的分支':
     'Switch to this branch first, then move the changes to the updated branch',
@@ -1894,10 +1869,6 @@ export const collaborationEnglish: Record<string, string> = {
   // 「更新前的历史」补读的分支清单里也没有原分支
   '这条分支已在另一台设备更新，更新后的分支也已合并，此设备还有 {v0} 项未推送的修改：另存为新分支':
     'This branch was updated on another device and the updated branch is already merged. This device still has {v0} unpushed changes: save them as a new branch',
-  '此分支已在另一台设备更新，更新后的分支也已合并，不能再推送；在「我的修改」页的需要处理里把修改另存为新分支':
-    'This branch was updated on another device, the updated branch is already merged, and this branch can no longer be pushed. Under Needs attention on the My changes page, save your changes as a new branch',
-  '此分支已在另一台设备更新，更新后的分支也已合并，不能再推送；拉取后回到主干':
-    'This branch was updated on another device, the updated branch is already merged, and this branch can no longer be pushed. Pull to go back to main',
   '在「我的修改」页的需要处理里把修改另存为新分支':
     'Under Needs attention on the My changes page, save your changes as a new branch',
   '分支或更新后的分支已变化：三个值都没变的选择保留并标「待重新确认」，值变了的已清空，请逐项确认':

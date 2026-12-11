@@ -1,6 +1,14 @@
 {
   "configurations": [
     {
+      "name": "admin-template-proxy-4206",
+      "runtimeExecutable": "/Users/jimmy/.nvm/versions/node/v26.12.0/bin/node",
+      "runtimeArgs": [
+        "/Users/jimmy/Documents/aiao/rxdb/tmp/proxy-4206.mjs"
+      ],
+      "autoPort": true
+    },
+    {
       "name": "dev-rxdb-angular",
       "runtimeExecutable": "sh",
       "runtimeArgs": [
@@ -79,6 +87,22 @@
       "name": "admin-template-angular-4207-attach",
       "url": "http://127.0.0.1:4207",
       "port": 4207
+    },
+    {
+      "name": "admin-template-proxy-4207",
+      "runtimeExecutable": "/Users/jimmy/.nvm/versions/node/v26.12.0/bin/node",
+      "runtimeArgs": [
+        "/Users/jimmy/Documents/aiao/rxdb/tmp/proxy-4207.mjs"
+      ],
+      "autoPort": true
+    },
+    {
+      "name": "admin-template-proxy-4208",
+      "runtimeExecutable": "/Users/jimmy/.nvm/versions/node/v26.12.0/bin/node",
+      "runtimeArgs": [
+        "/Users/jimmy/Documents/aiao/rxdb/tmp/proxy-4208.mjs"
+      ],
+      "autoPort": true
     },
     {
       "name": "admin-template-vue-4208-attach",

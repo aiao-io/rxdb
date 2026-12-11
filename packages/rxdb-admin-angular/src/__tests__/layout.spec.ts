@@ -279,13 +279,13 @@ describe('AdminLayout', () => {
       const { rerender } = await mount({ widgets: [{ key: 'sync', label: '检查更新' }] }, { withHeaderWidget: true });
       const widgets = screen.getByTestId('admin-widgets');
       const keys = () => [...widgets.children].map(node => node.getAttribute('data-widget'));
-      expect(keys().slice(-2)).toEqual(['preferences', 'sync']);
+      expect(keys().slice(-2)).toEqual(['sync', 'preferences']);
       const slot = widgets.querySelector<HTMLElement>('span.admin-widget[data-widget="sync"]') as HTMLElement;
       expect(within(slot).getByTestId('custom-sync').textContent).toBe('sync');
       await rerender({ hiddenHeaderWidgets: ['sync'] });
       expect(screen.queryByTestId('custom-sync')).toBeNull();
       await rerender({ hiddenHeaderWidgets: undefined, withHeaderWidget: false });
-      expect(keys().at(-1)).toBe('sync');
+      expect(keys()).toContain('sync');
       expect(screen.queryByTestId('custom-sync')).toBeNull();
       expect(widgets.querySelector('span.admin-widget[data-widget="sync"]')?.children).toHaveLength(0);
     });

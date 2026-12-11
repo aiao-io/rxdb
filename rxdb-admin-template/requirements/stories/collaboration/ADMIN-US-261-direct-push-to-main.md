@@ -128,7 +128,7 @@ capabilities: [rxdb:US-306, rxdb:US-319]
 - 判定放 `client/branch-state.ts`（ADMIN-US-249 新增）：空间为直接推送（ADMIN-US-243 的 `protectionOf(policy.stages)`），且团队库的授权快照同时有 `edit` 与 `merge`，工作分支保存后不得名，停在主干位置。阶段配置在线取团队页（`reader.ts` 的 `team()`），离线读 ADMIN-US-237 空间目录缓存里 243 存下的那份。任一来源未知时按「不是直接推送」处理，照常得名。
 - 团队页重读与授权快照变化之后复判。不再满足条件（空间改档、失去合并权）时，未命名且带修改的工作分支立即按 249 的规则得名，修改留在这条分支上，↑N 改按分支口径计；上下文条写明修改已转到哪条分支、之后要送审或请求合并，免得用户以为再点推送仍会进入主干（C08、C10）。空间归档造成的快照缺 `edit` 不算不再满足条件（ADMIN-US-271 把它当作归档、不当作角色变化）：位置不变，推送按 `space-archived` 停用，恢复后照常直接推送。条件重新满足时，已得名的分支不改回主干位置（C09 没有这条转换）：推送到该分支后用「合并到主干」进入主干，或修改清零后按 249 的规则回到主干位置。
 - 芯片（`client/branch-chip.ts`）：`data-branch-state` 仍为 `trunk`；数字沿用 `branch-chip-unpushed`，文字改为「n 项尚未进入主干」；有已上传、尚未进入主干的内容时为「n 项尚未进入主干，其中 m 项已上传」，并加 `data-trunk-pending="uploaded"`，n 仍等于 ↑N。工作分支落后主干时（拉取落在常驻提示上）芯片再加「落后 k」，沿用 ADMIN-US-249 的 `branch-chip-behind`，按 C07 计量第 5 条取数：工作分支未登记时取本机记录里由 ADMIN-US-230 在拉取落地时累加的落后数，分批登记之后取 230 读取函数对这条分支的返回值；它与常驻提示里的 N 同源。跟上或自动带入之后起点前移，落后数归零、不显示。
-- 上下文条（`client/branch-context.ts`）在主干位置且 ↑N 大于 0 时出现。有已上传、尚未进入主干的内容时写「n 项尚未进入主干，其中 m 项已上传到分支〈名〉；未推送 n−m 项，只存在于此设备」，n−m 为 0 时分号后半句不出现；ADMIN-US-234 的 `unpushed-device-only` 的 `data-unpushed` 取 n−m。已上传的 m 项已在云端一条已登记的分支上、本空间成员可读，不能再说只存在于此设备。
+- 上下文条（`client/branch-context.ts`，D-35 起删除、不再出现）按 2026-12-11 之前的设计在主干位置且 ↑N 大于 0 时出现。有已上传、尚未进入主干的内容时写「n 项尚未进入主干，其中 m 项已上传到分支〈名〉；未推送 n−m 项，只存在于此设备」，n−m 为 0 时分号后半句不出现；ADMIN-US-234 的 `unpushed-device-only` 的 `data-unpushed` 取 n−m。已上传的 m 项已在云端一条已登记的分支上、本空间成员可读，不能再说只存在于此设备。
 - ↑N 在主干位置的口径是「尚未进入主干的记录数」（C07）：工作树条目，加上工作分支上尚未并进主干的全部版本所改的记录，去重。内核的 ↑N 取 ADMIN-US-229 交付的按记录折叠函数的行数；这个函数在分支上从本机记录里云端已确认的分支头之后读版本（`exportCommits({ afterCommitId })`），在主干位置改为从工作分支的起点之后读，已上传、尚未进入主干的版本因此一并折叠进来，确认条、同步中心待推送清单与 ↑N 仍是同一次读取的结果。
 
 **推送的分流（ADMIN-US-229 的内核推送命令）**
@@ -257,7 +257,7 @@ capabilities: [rxdb:US-306, rxdb:US-319]
 - `rxdb-admin-template/packages/collaboration/src/commit.ts` —— 直接推送的单次上限常量
 - `rxdb-admin-template/packages/collaboration/src/rows.ts`、`rxdb-admin-template/packages/collaboration/src/reader.ts` —— 投影新列；团队页的两个窗口过滤隐式行；合并预览的读取覆盖已归档的
 - `rxdb-admin-template/packages/collaboration/src/client/branch-state.ts`（由 ADMIN-US-249 新增）—— 位置规则与复判
-- `rxdb-admin-template/packages/collaboration/src/client/branch-chip.ts`、`rxdb-admin-template/packages/collaboration/src/client/branch-context.ts`（由 ADMIN-US-249 新增）—— 主干位置的计数文字与落后数；上下文条写明已上传的项数与只存在于此设备的项数
+- `rxdb-admin-template/packages/collaboration/src/client/branch-chip.ts`、`rxdb-admin-template/packages/collaboration/src/client/branch-context.ts`（D-35 起删除）—— 此前的上下文条与落后说明不再交付的项数
 - `rxdb-admin-template/packages/collaboration/src/client/sync-workbench.ts`（由 ADMIN-US-227 新增）—— 推送分流、主干位置的 ↑N、`protection` 与 `mainAction` 两个键
 - `rxdb-admin-template/packages/collaboration/src/client/sync-group.ts`（由 ADMIN-US-227 新增）—— 顶栏主动作位与「合并到主干」
 - `rxdb-admin-template/packages/collaboration/src/client/sync-reasons.ts`（由 ADMIN-US-227 新增）—— 「合并到主干」的两种停用原因

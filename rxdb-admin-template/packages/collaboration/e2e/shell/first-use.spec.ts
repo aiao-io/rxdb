@@ -168,8 +168,10 @@ test('首次拉取读取主干新版本时显示更新摘要', bilingual, async 
   await pushBranch(page);
   await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, '他人一', insertCategory('他人一'));
   await pullBranch(page);
-  // 落后说明在分支菜单里（D-28）
-  await expect((await openBranchMenu(page)).getByTestId('branch-behind')).toBeVisible();
+  // 落后只写在芯片上（D-35），菜单是纯列表、没有落后说明
+  await expect(page.getByTestId('branch-chip-behind')).toBeVisible();
+  const menu = await openBranchMenu(page);
+  await expect(menu.getByTestId('branch-behind')).toHaveCount(0);
   await closeBranchMenu(page);
   await expect(resultHint(page)).toHaveCount(0);
   // 只读成员停在主干位置：主干新版本进了列表

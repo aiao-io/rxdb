@@ -146,7 +146,7 @@ capabilities: [rxdb:US-319, rxdb:US-306, rxdb:US-314]
 - `rxdb-admin-template/packages/collaboration/src/client/submit-command.ts` —— 一键合并到主干落地之后不再写「拉取之后看到」，没有落地时照旧写
 - `rxdb-admin-template/packages/collaboration/src/client/mount.ts` —— `merged` 遮罩：`merged-gate-pull`（与同步按钮的拉取同一轮，有未保存输入时停用并写明原因）、`merged-gate-continue`
 - `rxdb-admin-template/packages/collaboration/src/client/my-changes.ts` —— `merged` 条目上的「放弃修改」用单独的确认说法（原分支是终态，回到「主干」）
-- `rxdb-admin-template/packages/collaboration/src/client/sync-reasons.ts`、`branch-context.ts` —— `branch-closed` 已合并一句与上下文条按有没有未推送修改分两种：没有时「拉取后回到主干」，有时「拉取后这些修改搬到一条新分支；与主干新版本不一致时在需要处理里导出或放弃」；阶段 1 的写法下线
+- `rxdb-admin-template/packages/collaboration/src/client/sync-reasons.ts` —— `branch-closed` 已合并一句按有没有未推送修改分两种（D-35 起菜单的上下文条不再交付，`branch-context.ts` 删除）：没有时「拉取后回到主干」，有时「拉取后这些修改搬到一条新分支；与主干新版本不一致时在需要处理里导出或放弃」；阶段 1 的写法下线
 - `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 结果提示、遮罩、条目、确认框与原因的词条
 - 单测：`client/team-tasks.spec.ts`（截断到合并头、主干头已变不动、最后一页没有合并头时拒绝且不导入）、`client/controller.spec.ts`（落地的触发与跳过、回到主干、结果不确定在同一次载入里确认才落地、遮罩的起与撤、本人的合并不起遮罩、拉取后回到主干或搬走、搬到新分支的两种结果与离开时回到原位置、放弃与关闭）、`client/sync-workbench.spec.ts`（`landing` 状态、一键合并落地后的提示、`merged` 条目与通知扣除及动作）、`client/sync-group.spec.ts`（`merge-landing-result`）、`client/mount.spec.ts`（`merged` 遮罩）、`client/merged-branch.spec.ts`
 - 三端浏览器用例：`rxdb-admin-template/packages/collaboration/e2e/shell/merge-landing.spec.ts`

@@ -74,8 +74,8 @@ export async function switchByKeyboard(page: Page, name: string | null) {
 /** 任务视图里「有未保存的输入」那一行：编辑界面的对话框里有还没保存的表单输入时才出现（ADMIN-US-205 AC#5）。 */
 export const unsavedInput = (page: Page) => page.locator('.collaboration p[data-unsaved-input]');
 /**
- * 打开顶栏分支芯片的下拉（已打开时不动）并返回它。D-28 撤下实体页上方的旧「工作台」面板之后，上下文条（`branch-context`）与落后说明
- * （`branch-behind`）在这里；用完调 {@link closeBranchMenu}。
+ * 打开顶栏分支芯片的下拉（已打开时不动）并返回它。D-35：菜单是纯列表——只写当前位置、分支名（状态与条数到分支页看）与动作项，没有
+ * 上下文条（`branch-context`）、落后说明（`branch-behind`）与离线说明；用完调 {@link closeBranchMenu}。
  */
 export async function openBranchMenu(page: Page) {
   const menu = page.getByTestId('branch-menu');
@@ -271,19 +271,26 @@ export async function openView(page: Page, name: keyof typeof sections | '通知
   await expect(page).toHaveURL(/\/my-changes\/history(\?|$)/);
   await expect(historyList(page)).toBeVisible();
 }
-/** 「我的修改」页历史页签的左栏（版本列表，2026-12-08 起取代单独的历史页）。 */
+/** 「我的修改」页历史页签的左栏（2026-12-11 起只有待拉取的一组，取代单独的历史页）。 */
 export const historyList = (page: Page) => page.getByTestId('history-page');
-/** 历史页签左栏里某个版本的一行：此设备已有的是 `history-row`，待拉取的是 `my-changes-incoming-row`，都带 `data-version-id`。 */
+/** 历史页签左栏里某个版本的一行：只有待拉取的 `my-changes-incoming-row`（2026-12-11 起不再列此设备已有的版本），带 `data-version-id`。 */
 export const historyRow = (page: Page, id: string) =>
-  historyList(page).locator(
-    `[data-testid="history-row"][data-version-id="${id}"], [data-testid="my-changes-incoming-row"][data-version-id="${id}"]`
-  );
+  historyList(page).locator(`[data-testid="my-changes-incoming-row"][data-version-id="${id}"]`);
 /** 历史页签右栏的版本详情。 */
 export const historyDetail = (page: Page) => page.getByTestId('history-detail');
-/** 在历史页签里点一个版本，等右栏换成它的详情（照 GitHub Desktop：选中一行看详情，不再就地展开）。 */
+/** 在历史页签里点一个待拉取的版本，等右栏换成它的详情（照 GitHub Desktop：选中一行看详情，不再就地展开）。 */
 export async function openVersion(page: Page, id: string) {
   await expect(historyRow(page, id)).toBeVisible({ timeout: 20_000 });
   await historyRow(page, id).click();
+  await expect(historyDetail(page)).toHaveAttribute('data-version-id', id, { timeout: 20_000 });
+  return historyDetail(page);
+}
+/** 经地址选中一个不在列表里的版本（从审计等处按标识跳来），等右栏换成它的详情。 */
+export async function openVersionByAddress(page: Page, id: string) {
+  await page.evaluate(version => {
+    window.history.replaceState(null, '', `/my-changes/history?version=${encodeURIComponent(version)}`);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }, id);
   await expect(historyDetail(page)).toHaveAttribute('data-version-id', id, { timeout: 20_000 });
   return historyDetail(page);
 }

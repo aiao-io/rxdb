@@ -309,14 +309,15 @@ test(
       transfer_to: null
     });
 
-    // 乙不刷新：分支菜单列出 P，写明移交自甲；此设备还没有它，标「未取回」
+    // 乙不刷新：分支菜单列出 P、只写名称（D-35）；移交自谁与「未取回」在分支页上
     await branchChip(other.page).click();
     const entry = other.page
       .getByTestId('branch-menu')
       .getByTestId('branch-menu-item')
       .filter({ has: other.page.locator('[data-user-content]', { hasText: /^交接的调价$/ }) });
-    await expect(entry).toContainText(t('移交自 {v0}', { v0: jia.email }), { timeout: 30_000 });
-    await expect(entry).toContainText(t('未取回'));
+    await expect(entry).toHaveText(/^交接的调价$/);
+    await expect(entry).not.toContainText(t('移交自 {v0}', { v0: jia.email }));
+    await expect(entry).not.toContainText(t('未取回'));
     await other.page.keyboard.press('Escape');
     // 甲那边不刷新：分支移到「团队分支」，不再有移交入口
     await expect(
@@ -679,7 +680,7 @@ test(
 );
 
 test(
-  '原所有者的设备在移交之后：停在原分支、2 项修改都在，两个标签页的推送都停用并读出「已移交给乙」，分支菜单的上下文条写明；需要处理多一条 branch-transferred 条目，另存为新分支之后条目消失，原分支的所有者与版本不变（AC#9 在线的场景，按 D-30 只在 React 上验收）',
+  '原所有者的设备在移交之后：停在原分支、2 项修改都在，两个标签页的推送都停用并读出「已移交给乙」，分支菜单不写说明（D-35）；需要处理多一条 branch-transferred 条目，另存为新分支之后条目消失，原分支的所有者与版本不变（AC#9 在线的场景，按 D-30 只在 React 上验收）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     test.setTimeout(300_000);
@@ -730,7 +731,7 @@ test(
       await expect(branchChip(view)).toContainText('P');
     }
     await branchChip(page).click();
-    await expect(page.getByTestId('branch-context')).toHaveAttribute('data-transferred', 'true');
+    await expect(page.getByTestId('branch-context')).toHaveCount(0);
     await page.keyboard.press('Escape');
     for (const view of [page, tab]) {
       await openView(view, '我的修改');
@@ -831,7 +832,7 @@ test(
       await expect(branchChip(view)).toContainText('P');
     }
     await branchChip(page).click();
-    await expect(page.getByTestId('branch-context')).toHaveAttribute('data-transferred', 'true');
+    await expect(page.getByTestId('branch-context')).toHaveCount(0);
     await page.keyboard.press('Escape');
     for (const view of [page, tab]) {
       await openView(view, '我的修改');

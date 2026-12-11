@@ -76,11 +76,11 @@ capabilities: [rxdb:US-029, rxdb:US-039]
 | 8   | 我已被改为只读成员；另一场景里我已被移出工作台                                                                           | 绕过界面，用我的有效会话直接发推送、合并与改角色命令；被移出后再用同一会话直接读工作台的记录、版本与通知 | 三条命令逐一被服务端拒绝，分支、主干与成员数据无变化；被移出后读到的记录与通知为空，也取不到任何版本                                                                                                                                                                                                                                                                                                                             | ✅   |
 | 9   | 三端（Angular / React / Vue）；ADMIN-US-225 预置的角色账号                                                               | 运行同一份降权、恢复、移出与重新加入用例                                                                 | 结果、文案与 testid 一致                                                                                                                                                                                                                                                                                                                                                                                                         | ✅   |
 | 10  | 同 AC#1，另有一张表单里有未保存的输入                                                                                    | 管理员把我改为只读成员；我不刷新，在那张表单里复制输入，再点保存                                         | 表单不被关闭，输入保留、可复制；保存被拒并说明原因，输入仍在                                                                                                                                                                                                                                                                                                                                                                     | ✅   |
-| 11  | 我已被改为只读成员；当前分支仅在此设备，有 2 项未推送修改；主干有 1 个新版本，与这 2 项没有同字段冲突                    | 点拉取                                                                                                   | 主干照常落地；当前分支不自动带入，2 项修改原样留在原分支上，↑2 不变；顶栏分支芯片常驻显示落后 1，分支菜单里写明还有 1 个主干版本未并入（D-28 把这句说明移进分支菜单），没有「更新分支」入口；不出现写入被拒的错误                                                                                                                                                                                                                                                                         | ✅   |
+| 11  | 我已被改为只读成员；当前分支仅在此设备，有 2 项未推送修改；主干有 1 个新版本，与这 2 项没有同字段冲突                    | 点拉取                                                                                                   | 主干照常落地；当前分支不自动带入，2 项修改原样留在原分支上，↑2 不变；顶栏分支芯片常驻显示落后 1（D-35：菜单是纯列表、不再写这句说明），没有「更新分支」入口；不出现写入被拒的错误                                                                                                                                                                                                                                                | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：浏览器层是 `rxdb-admin-template/packages/collaboration/e2e/shell/permission-change.spec.ts` 的 14 条用例，按 D-30 只在 React 上验收，`react` 项目全部通过（该文件不带 `@bilingual`）。复验：`gh workflow run "Admin React e2e" -f specs="e2e/shell/permission-change.spec.ts"`，或本机 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e:react -- e2e/shell/permission-change.spec.ts`。单测：`packages/collaboration` 下 `npx vitest run src/client/access-change.spec.ts src/client/task-ledger.spec.ts src/client/notifications-view.spec.ts src/client/branch-context.spec.ts src/client/sync-workbench.spec.ts src/client/controller.spec.ts src/server/engine.spec.ts`。
+验收证据：浏览器层是 `rxdb-admin-template/packages/collaboration/e2e/shell/permission-change.spec.ts` 的 14 条用例，按 D-30 只在 React 上验收，`react` 项目全部通过（该文件不带 `@bilingual`）。复验：`gh workflow run "Admin React e2e" -f specs="e2e/shell/permission-change.spec.ts"`，或本机 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e:react -- e2e/shell/permission-change.spec.ts`。单测：`packages/collaboration` 下 `npx vitest run src/client/access-change.spec.ts src/client/task-ledger.spec.ts src/client/notifications-view.spec.ts src/client/sync-workbench.spec.ts src/client/controller.spec.ts src/server/engine.spec.ts`（`branch-context.spec.ts` 随 D-35 删除）。
 
 - AC#1 ✅：「编辑者被改为只读成员：不刷新仍在同一条分支、3 项修改照常显示；新增、编辑、删除入口消失……（AC#1）」：降权前后对照新增按钮、行上的删除与详情的编辑方式（降权后只以查看方式打开、没有保存），实体页的只读说明（`role="status"`）写明只读成员，推送停用原因、需要处理条目的调整人、新角色、3 项与两条出路，通知不含这次变更。
 - AC#2 ✅：「合并者、没有未推送修改：管理员把我改为审核者、再改回合并者……」与「合并者在一条分支上有 2 项未推送修改：管理员把我改为编辑者……」：每次调整前后都按功能权限表（`src/space-features.ts` 的 `spaceFeatureState`）核对账号菜单里的角色、「设置」组四项、分支菜单的新建分支、变更请求页的批准、退回修改与合并、新增入口，再直达 `/protection` 核对无权访问页；每次一条写明调整人、原角色与新角色的通知，没有需要处理条目；后一场景 2 项仍可推送。
@@ -89,7 +89,7 @@ capabilities: [rxdb:US-029, rxdb:US-039]
 - AC#5、AC#7、AC#8、AC#10 ✅：见对应用例「被移出后重新被邀请……（AC#5）」「同一账号三个标签页……」「降为只读后绕过界面……」「表单里有未保存的输入时被改为只读成员……（AC#10）」。
 - AC#6 ✅：「离线期间被改为只读成员、又离线保存了 2 项（共 5 项）：……（AC#6）」恢复联网后不点击即得到与 AC#1 相同的结果、条目写明 5 项、联网后没有自动推送；「实时连接中断期间被改为只读成员、又保存了 2 项（共 5 项）：……」推送被服务端拒绝、页面不跳走、不锁定，随即出现同样的条目，放弃修改后 ↑N 归零；「离线期间被移出工作台（页面上 3 项未推送修改）：……（AC#6）」得到与 AC#4 相同的结果，刷新后不变。实时连接中断（页面仍在线）期间被移出没有单独的用例：测试助手只能重放旧的工作区行来模拟断连，会掩盖锁定判定，离线被移出的用例覆盖「期间被移出」这一句。
 - AC#9 ✅：按 D-30 只在 React 上验收：同一份降权、恢复、移出与重新加入用例在 `react` 项目全部通过；原记录里 Vue 上 AC#6 的失败不再作为放行条件，登记进 future-requirements 的三端补验。
-- AC#11 ✅：「被改为只读成员、当前分支仅在此设备有 2 项未推送修改；主干有 1 个新版本（另一条记录）：……」：主干照常落地，当前分支不自动带入、↑2 不变，分支芯片显示落后 1，分支菜单写明还有 1 个主干版本未并入、没有「更新分支」入口，没有写入被拒的错误。AC 正文按 D-28 的落点改写为「顶栏分支芯片常驻显示落后 1，分支菜单里写明……」（原文写列表顶部常驻）。
+- AC#11 ✅：「被改为只读成员、当前分支仅在此设备有 2 项未推送修改；主干有 1 个新版本（另一条记录）：……」：主干照常落地，当前分支不自动带入、↑2 不变，分支芯片显示落后 1，分支菜单里没有说明（D-35）、没有「更新分支」入口，没有写入被拒的错误。AC 正文按 D-28、D-35 的落点改写为「顶栏分支芯片常驻显示落后 1」（原文写列表顶部常驻）。
 
 ## 交付阶段
 
@@ -132,7 +132,7 @@ capabilities: [rxdb:US-029, rxdb:US-039]
 - `rxdb-admin-template/packages/collaboration/src/client/task-ledger.ts` —— 撤权置工作台级记录里的锁定标记（工作台级记录由 ADMIN-US-237 新增），守卫据此在刷新后落到无权访问页；不再调用按账号锁定的 `lock()`
 - `rxdb-admin-template/packages/collaboration/src/client/access-change.ts`（新增）—— 权限变化条目（`permissionItem()`：读到这次降权的角色变更通知时写明调整人、`relatesTo` 指向它）、条目覆盖的通知（`coveredNotices()`：未读、变更后没有编辑权的全部）与条目消失后待补发的已读（`pendingReads()` / `writePendingReads()`，按 身份 × 工作台 记在本机记录里）
 - `rxdb-admin-template/packages/collaboration/src/client/sync-workbench.ts` —— 内核现算权限变化条目；`#followNoticeReads()` 把覆盖的通知登记给控制器，条目在授权已知时消失就经 `read_notice` 标为已读，离线或没有完成的记进本机记录、联网后补发
-- `rxdb-admin-template/packages/collaboration/src/client/branch-context.ts`、`client/mount.ts` —— 落后主干的常驻提示在没有编辑权时改写下一步（恢复编辑权后可以推送，AC#11）；点开角色变更通知留在通知页
+- `client/mount.ts` —— 落后主干的常驻提示只写在分支芯片上（没有编辑权时不再写下一步，D-35）；点开角色变更通知留在通知页
 - `rxdb-admin-template/packages/collaboration/src/client/device-copy.ts` —— 移除工作台副本时一并清掉待补发的已读
 - `rxdb-admin-template/packages/collaboration/src/client/attention.ts`（ADMIN-US-227 新增，ADMIN-US-232 扩展形状与类型表）—— 登记 `permission` 类型与它的两个动作，以及它在通知扣除里的匹配规则
 - `rxdb-admin-template/packages/collaboration/src/client/notifications-view.ts` —— 渲染角色变更通知（调整人、原角色与新角色，行上带 `data-notice-kind="role-changed"`）；控制器登记的被条目覆盖的通知不列出、不计未读
@@ -146,7 +146,7 @@ capabilities: [rxdb:US-029, rxdb:US-039]
 - `rxdb-admin-template/packages/collaboration/src/server/engine.spec.ts` —— 角色变更通知的写入条件：有变化才写、失去查看权不写、不通知操作者自己
 - `rxdb-admin-template/packages/collaboration/src/client/controller.spec.ts` —— 降权留在工作台、命令被拒后的重读、移出后锁定副本、离线后补判
 - `rxdb-admin-template/packages/collaboration/src/client/task-ledger.spec.ts` —— 工作台级的锁定标记与刷新后的判定；本机数据不受影响
-- `rxdb-admin-template/packages/collaboration/src/client/access-change.spec.ts`、`client/sync-workbench.spec.ts`、`client/notifications-view.spec.ts`、`client/branch-context.spec.ts` —— 条目、覆盖与补发已读、通知行与扣除、只读时的落后提示
+- `rxdb-admin-template/packages/collaboration/src/client/access-change.spec.ts`、`client/sync-workbench.spec.ts`、`client/notifications-view.spec.ts` —— 条目、覆盖与补发已读、通知行与扣除
 - `rxdb-admin-template/packages/collaboration/e2e/shell/permission-change.spec.ts` —— 三端用例：降权、放弃修改、恢复（含另一台设备上的已读）、角色变更通知的两个场景、断连降权、三个标签页、被移出与重新加入、只读后拉取、绕过界面的负例、未保存输入
 
 ## References

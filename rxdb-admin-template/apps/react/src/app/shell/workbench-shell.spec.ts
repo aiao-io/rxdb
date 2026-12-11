@@ -190,13 +190,13 @@ describe('workbench-shell', () => {
     expect([...HIDDEN_WIDGETS].sort()).toEqual(['fullscreen', 'language', 'lock', 'refresh', 'theme', 'timezone']);
     const shell = createWorkbenchShell(undefined, { storage: { local: createMemoryStorage() }, host: {} });
     try {
-      // 平台部件只剩搜索与偏好入口；模板自己的检查更新、在线成员、通知三个部件排在它们之后
+      // 平台部件只剩搜索与偏好入口；模板自己的检查更新、在线成员、通知三个部件排在搜索之后，偏好入口默认最后
       expect(visibleWidgets(shell.preferences.value.widget)).toEqual([
         'search',
-        'preferences',
         'sync',
         'presence',
-        'bell'
+        'bell',
+        'preferences'
       ]);
       shell.preferences.setPath(
         'widget.hidden',
@@ -205,10 +205,10 @@ describe('workbench-shell', () => {
       expect(visibleWidgets(shell.preferences.value.widget)).toEqual([
         'search',
         'language',
-        'preferences',
         'sync',
         'presence',
-        'bell'
+        'bell',
+        'preferences'
       ]);
     } finally {
       shell.destroy();
@@ -246,19 +246,19 @@ describe('workbench-shell', () => {
     }
   });
 
-  it('检查更新、在线成员、通知登记为外壳的顶栏部件（2026-12-10 拍板）：排在平台部件之后、可排序、不可隐藏，名称随语言', async () => {
+  it('检查更新、在线成员、通知登记为外壳的顶栏部件（2026-12-10 拍板）：排在平台部件之后、设置入口之前，可排序、不可隐藏，名称随语言', async () => {
     expect(HEADER_WIDGET_KEYS).toEqual(['sync', 'presence', 'bell']);
     expect(['sync', 'bell', 'search'].map(isHeaderWidgetKey)).toEqual([true, true, false]);
     const shell = createWorkbenchShell(undefined, { storage: { local: createMemoryStorage() }, host: {} });
     try {
-      expect(shell.preferences.value.widget.order.slice(-3)).toEqual(['sync', 'presence', 'bell']);
+      expect(shell.preferences.value.widget.order.slice(-4)).toEqual(['sync', 'presence', 'bell', 'preferences']);
       expect(shell.widgetCatalog.pinned).toEqual(['preferences', 'sync', 'presence', 'bell']);
       expect(visibleWidgets(shell.preferences.value.widget)).toEqual([
         'search',
-        'preferences',
         'sync',
         'presence',
-        'bell'
+        'bell',
+        'preferences'
       ]);
       expect(HEADER_WIDGET_KEYS.map(key => shell.widgetInfo(key))).toEqual([
         { label: '同步（检查更新）', pinned: true },
@@ -295,10 +295,10 @@ describe('workbench-shell', () => {
     try {
       expect(visibleWidgets(shell.preferences.value.widget)).toEqual([
         'search',
-        'preferences',
         'sync',
         'presence',
-        'bell'
+        'bell',
+        'preferences'
       ]);
     } finally {
       shell.destroy();

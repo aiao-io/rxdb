@@ -766,7 +766,7 @@ function relayCancel(dialog: ModalDialog, event: Event): boolean {
 
 /**
  * 模态对话框（ui-sdk Dialog：焦点陷阱、页面惰化与滚动锁定、焦点归还由它处理）：挂在 `document.body` 上（协作面板整块重绘不会冲掉它），
- * 标题即对话框的可访问名称；Esc 关闭时一并移除。调用方填好内容后调用 `dialog.showModal()`。它不随面板卸载，面板卸载时由 {@link closeModals} 移除。
+ * 标题即对话框的可访问名称；标题栏的「关闭」按钮与 Esc 关闭时都一并移除。调用方填好内容后调用 `dialog.showModal()`。它不随面板卸载，面板卸载时由 {@link closeModals} 移除。
  */
 export function modal(title: string, options: { icon?: IconName; description?: string; wide?: boolean } = {}): Modal {
   const id = `collaboration-dialog-${++dialogs}`;
@@ -792,6 +792,16 @@ export function modal(title: string, options: { icon?: IconName; description?: s
   box.append(header);
   dialog.append(backdrop, box);
   makeFloating(dialog, box, header);
+  // 标题栏最右侧的「关闭」图标按钮（跟在「最大化」后面）：与 Esc、对话框里的「取消」同一个效果
+  const closeButton = button('关闭', () => dialog.close(), false, {
+    icon: 'x',
+    iconOnly: true,
+    tone: 'ghost',
+    size: 'sm',
+    className: 'shrink-0'
+  });
+  closeButton.dataset['testid'] = 'dialog-close';
+  header.append(closeButton);
   let finished = false;
   const finish = (): void => {
     if (finished) return;

@@ -345,12 +345,10 @@ test(
     await expect(gate).toContainText(t('未推送的修改将在拉取时搬到一条以最新主干为起点的新分支'));
     await gate.getByTestId('merged-gate-continue').click();
     await expect(gate).toHaveCount(0);
-    // 推送停用并写明出路；需要处理里写明拉取时搬走
+    // 推送停用并写明出路；需要处理里写明拉取时搬走；分支菜单是纯列表、不写说明（D-35）
     const push = syncGroup(page).getByTestId('sync-action');
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged');
-    await expect((await openBranchMenu(page)).getByTestId('branch-context')).toContainText(
-      t('此分支已合并，不能再推送；未推送的修改在拉取时搬到一条新分支，与主干新版本不一致时在需要处理里导出或放弃')
-    );
+    await expect((await openBranchMenu(page)).getByTestId('branch-context')).toHaveCount(0);
     await closeBranchMenu(page);
     await openView(page, '我的修改');
     await expect(mergedItem(page)).toHaveAttribute('data-subkind', 'pending');
@@ -412,13 +410,8 @@ test(
     await expect(push).toHaveAttribute('data-action', 'push');
     await expect(push).toHaveAttribute('aria-disabled', 'true');
     await expect(push).toHaveAccessibleDescription(new RegExp(t('此分支已合并，不能再推送')));
-    // 分支菜单里常驻写明正在显示已合并的分支与我的修改；选「主干」后列表是合并后的数据，修改仍在原分支上
-    const behind = (await openBranchMenu(page)).getByTestId('branch-behind');
-    await expect(behind).toContainText(
-      t(
-        '这条分支已合并，未推送的修改与主干新版本不一致、没有搬；选「主干」看合并后的数据，在需要处理里导出或放弃这些修改'
-      )
-    );
+    // 分支菜单是纯列表、不写说明（D-35）；选「主干」后列表是合并后的数据，修改仍在原分支上
+    await expect((await openBranchMenu(page)).getByTestId('branch-behind')).toHaveCount(0);
     await (await openBranchMenu(page)).locator('[data-testid="branch-menu-item"][data-branch-state="trunk"]').click();
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
     await expectList(page, '资产分类', 'name', ['管理员改的', '已推送的']);
@@ -447,7 +440,7 @@ test(
 );
 
 test(
-  '作者的分支被合并时：上下文条写明已合并与去向、↓N 加一，照常收到一条通知；遮罩上点「继续编辑」撤遮罩、留在这条分支上（AC#2 其余部分）',
+  '作者的分支被合并时：芯片写明已合并与去向（D-35：菜单不写说明）、↓N 加一，照常收到一条通知；遮罩上点「继续编辑」撤遮罩、留在这条分支上（AC#2 其余部分）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
@@ -468,9 +461,7 @@ test(
     await expect(gate).toHaveCount(0);
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged');
     await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '调价' }));
-    await expect((await openBranchMenu(page)).getByTestId('branch-context')).toContainText(
-      t('此分支已合并，不能再推送；拉取后回到主干')
-    );
+    await expect((await openBranchMenu(page)).getByTestId('branch-context')).toHaveCount(0);
     await closeBranchMenu(page);
     // 没有未推送的修改：这次合并照常是一条未读通知
     await openView(page, '通知');
@@ -495,9 +486,7 @@ test(
     const gate = page.getByTestId('space-gate');
     await expect(gate).toHaveAttribute('data-reason', 'merged', { timeout: 30_000 });
     await gate.getByTestId('merged-gate-continue').click();
-    await expect((await openBranchMenu(page)).getByTestId('branch-context')).toContainText(
-      t('此分支已合并，不能再推送；未推送的修改在拉取时搬到一条新分支，与主干新版本不一致时在需要处理里导出或放弃')
-    );
+    await expect((await openBranchMenu(page)).getByTestId('branch-context')).toHaveCount(0);
     await closeBranchMenu(page);
     const before = await state(page, fixture, space);
     const pr = before.prs.find(item => item.title === '调价')!;

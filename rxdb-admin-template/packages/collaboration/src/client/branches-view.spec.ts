@@ -630,6 +630,44 @@ describe('分支页（ADMIN-US-253）', () => {
     expect(dialog.isConnected).toBe(false);
   });
 
+  it('AC#2：名称输入框里按回车等同点「保存名称」：确认改名并关闭对话框；输入法选词的回车不算', async () => {
+    const { source, calls } = stub({
+      mine: [row({ id: 'a', name: 'A', actions: [{ action: 'rename', blocked: null }] })],
+      archived: []
+    });
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    action(node, 'a', 'rename').click();
+    const dialog = document.querySelector<ModalDialog>('[data-testid="branch-row-dialog"]')!;
+    const field = dialog.querySelector('input')!;
+    field.value = '新名';
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, isComposing: true }));
+    await settle();
+    expect(calls).toEqual([]);
+    expect(dialog.isConnected).toBe(true);
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle();
+    expect(calls).toEqual(['rename:a:新名']);
+    expect(dialog.isConnected).toBe(false);
+  });
+
+  it('AC#2：改名对话框标题栏的「关闭」按钮：不改名，关闭对话框', async () => {
+    const { source, calls } = stub({
+      mine: [row({ id: 'a', name: 'A', actions: [{ action: 'rename', blocked: null }] })],
+      archived: []
+    });
+    const node = host();
+    mountBranches(node, { source, navigate: () => undefined });
+    action(node, 'a', 'rename').click();
+    const dialog = document.querySelector<ModalDialog>('[data-testid="branch-row-dialog"]')!;
+    const closeButton = dialog.querySelector<HTMLButtonElement>('button[data-testid="dialog-close"]')!;
+    expect(closeButton).not.toBeNull();
+    closeButton.click();
+    await settle();
+    expect(calls).toEqual([]);
+    expect(dialog.isConnected).toBe(false);
+  });
+
   it('改名被服务端拒绝或结果不确定：关掉对话框，交给统一的失败提示', async () => {
     const { source } = stub({
       mine: [row({ id: 'b', registered: true, actions: [{ action: 'rename', blocked: null }] })],

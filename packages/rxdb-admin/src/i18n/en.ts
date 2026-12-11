@@ -153,7 +153,7 @@ export const adminEnMessages: Record<AdminMessageKey, string> = {
   'prefs.shortcuts.empty': 'No shortcuts registered yet',
   'prefs.widgets.visible': 'Shown in the header',
   'prefs.widgets.hidden': 'Hidden',
-  'prefs.widgets.dragHint': 'Drag or use the up and down arrow keys to reorder',
+  'prefs.widgets.hiddenEmpty': 'Drag here to hide',
   'prefs.widgets.show': 'Show',
   'prefs.widgets.hide': 'Hide',
   'prefs.widgets.pinned': 'The preferences button cannot be hidden',

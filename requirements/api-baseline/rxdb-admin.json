@@ -442,7 +442,19 @@
         "kind": "value"
       },
       {
+        "name": "moveHiddenWidget",
+        "kind": "value"
+      },
+      {
         "name": "moveVisibleWidget",
+        "kind": "value"
+      },
+      {
+        "name": "moveWidgetToHidden",
+        "kind": "value"
+      },
+      {
+        "name": "moveWidgetToVisible",
         "kind": "value"
       },
       {
@@ -735,6 +747,10 @@
       },
       {
         "name": "SortableListOptions",
+        "kind": "type"
+      },
+      {
+        "name": "SortableListSink",
         "kind": "type"
       },
       {

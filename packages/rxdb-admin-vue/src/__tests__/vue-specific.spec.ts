@@ -76,7 +76,7 @@ describe('插槽', () => {
     const widgets = screen.getByTestId('admin-widgets');
     const keys = () => [...widgets.querySelectorAll('.admin-widget')].map(node => node.getAttribute('data-widget'));
     const content = (key: string) => widgets.querySelector(`.admin-widget[data-widget="${key}"]`)?.textContent;
-    expect(keys().slice(-3)).toEqual(['preferences', 'sync', 'presence']);
+    expect(keys().slice(-3)).toEqual(['sync', 'presence', 'preferences']);
     expect(within(widgets).getByTestId('custom-sync').parentElement?.getAttribute('data-widget')).toBe('sync');
     expect(content('presence')).toBe('presence');
     // 内置部件不经插槽

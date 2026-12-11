@@ -435,7 +435,7 @@ test('没有上次未完成上传的版本时该区不出现（AC#4）', async (
   await expect(page$(page).getByTestId('my-changes-unfinished')).toHaveCount(0);
 });
 
-test('历史页签：待拉取分「主干」「当前分支」两组，主干版本写「合并：〈标题〉」并标合并人、分支版本标作者，点一行详情显示说明、人物与时间；拉取之前实体页不变，拉取后显示「已是最新」，最近活动最上面是这一轮（AC#5）', async ({
+test('历史页签：待拉取分「主干」「当前分支」两组，主干版本写「合并：〈标题〉」并标合并人、分支版本标作者，组上写数量、不写上次检查时间，点一行详情显示说明、人物与时间；拉取之前实体页不变，拉取后待拉取清空、不写「已是最新」，最近活动最上面是这一轮（AC#5）', async ({
   page,
   browser,
   baseURL
@@ -470,7 +470,7 @@ test('历史页签：待拉取分「主干」「当前分支」两组，主干�
   const branchVersion = incoming.locator('[data-testid="my-changes-incoming-row"][data-group="branch"]');
   await expect(branchVersion).toContainText('另一台设备上的版本');
   await expect(branchVersion).toContainText(`作者：${fixture.accounts.editor.email}`);
-  await expect(incoming.getByTestId('my-changes-incoming-checked-at')).toContainText('上次检查：');
+  await expect(incoming.getByTestId('my-changes-incoming-checked-at')).toHaveCount(0);
   await branchVersion.click();
   await expect(detail(page)).toContainText('另一台设备上的版本');
   await expect(detail(page)).toContainText('作者');
@@ -483,14 +483,15 @@ test('历史页签：待拉取分「主干」「当前分支」两组，主干�
   await openMyChanges(page);
   await tabOf(page, 'history').click();
   await pullBranch(page);
-  await expect(page$(page).getByTestId('my-changes-up-to-date')).toHaveText('已是最新', { timeout: 30_000 });
-  await expect(page$(page).getByTestId('my-changes-incoming-checked-at')).toContainText('上次检查：');
+  await expect(versions).toHaveCount(0, { timeout: 30_000 });
+  await expect(page$(page).getByTestId('my-changes-up-to-date')).toHaveCount(0);
+  await expect(page$(page).getByTestId('my-changes-incoming-checked-at')).toHaveCount(0);
   await openActivity(page);
   await expect(page.getByTestId('my-changes-activity-row').first()).toHaveAttribute('data-command', 'pull');
   await expect(page.getByTestId('my-changes-activity-row').first()).toHaveAttribute('data-kind', 'success');
 });
 
-test('离线：页头写明离线与上次检查时间；修改与字段的改前→改后照常显示、「放弃修改」可用；历史页签是离线前检查到的待拉取并标明检查时间；页底按钮读出离线原因；整个过程不发云端请求（AC#6）', async ({
+test('离线：修改与字段的改前→改后照常显示、「放弃修改」可用；历史页签是离线前检查到的待拉取、不写检查时间；页底按钮读出离线原因；整个过程不发云端请求（AC#6）', async ({
   page,
   baseURL
 }) => {
@@ -515,7 +516,7 @@ test('离线：页头写明离线与上次检查时间；修改与字段的改�
   await tabOf(page, 'history').click();
   await expect(page$(page).getByTestId('my-changes-incoming-row')).toHaveCount(2);
   await expect(page$(page).getByTestId('my-changes-incoming')).toContainText('当前离线：显示的是离线前检查到的结果');
-  await expect(page$(page).getByTestId('my-changes-incoming-checked-at')).toContainText('上次检查：');
+  await expect(page$(page).getByTestId('my-changes-incoming-checked-at')).toHaveCount(0);
   // 推送框照 GitHub Desktop 只在修改页签的左栏底部
   await tabOf(page, 'changes').click();
   await action(page).focus();

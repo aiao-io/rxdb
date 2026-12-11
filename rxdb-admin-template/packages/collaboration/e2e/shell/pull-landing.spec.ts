@@ -50,17 +50,14 @@ async function mergerSide(fixture: RoleFixture, browser: Parameters<typeof accou
   return accountContext(browser, baseURL, fixture.accounts.merger);
 }
 
-/** 芯片与分支菜单都写明落后 `count` 个主干版本，下一步是继续修改并推送（AC#3、AC#4）。 */
+/** 芯片写明落后 `count` 个主干版本（D-35：分支菜单是纯列表，不写说明）；下一步是继续修改并推送（AC#3、AC#4）。 */
 async function expectBehind(page: Page, count: number) {
   await expect(page.getByTestId('branch-chip-behind')).toContainText(t('落后 {v0}', { v0: count }), {
     timeout: 30_000
   });
-  const behind = (await openBranchMenu(page)).getByTestId('branch-behind');
-  await expect(behind).toHaveAttribute('data-behind', String(count));
-  await expect(behind).toContainText(t('正在显示旧主干加你的修改，还有 {v0} 个主干版本未并入', { v0: count }));
-  await expect(behind).toContainText(
-    t('可以继续修改并推送；合并时这些主干版本一并并入，同一字段的冲突在合并预览里选择')
-  );
+  const menu = await openBranchMenu(page);
+  await expect(menu.getByTestId('branch-behind')).toHaveCount(0);
+  await expect(menu.getByTestId('branch-context')).toHaveCount(0);
   await closeBranchMenu(page);
 }
 
@@ -71,7 +68,7 @@ async function toTrunk(page: Page) {
   await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
 }
 
-test('分支已推送、或仅在此设备但与主干新版本同字段冲突时拉取：修改与分支上的版本原样保留、没有字段被覆盖；↓ 归零，芯片与分支菜单写明落后数与下一步，刷新后仍在；选「主干」看到最新主干，切回原分支修改与说明都在（AC#4）', async ({
+test('分支已推送、或仅在此设备但与主干新版本同字段冲突时拉取：修改与分支上的版本原样保留、没有字段被覆盖；↓ 归零，芯片写明落后数，刷新后仍在；选「主干」看到最新主干，切回原分支修改与落后数都在（AC#4）', async ({
   page,
   browser,
   baseURL

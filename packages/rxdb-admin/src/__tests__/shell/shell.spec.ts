@@ -538,7 +538,7 @@ describe('createAdminShell', () => {
         ]
       });
       try {
-        expect(shell.widgets.value.slice(-3)).toEqual(['preferences', 'sync', 'presence']);
+        expect(shell.widgets.value.slice(-3)).toEqual(['sync', 'presence', 'preferences']);
         expect(shell.preferences.hasDiff.value).toBe(false);
         expect(shell.widgetCatalog.pinned).toEqual(['preferences', 'sync']);
         expect(shell.widgetInfo('sync')).toEqual({ label: '检查更新', pinned: true });

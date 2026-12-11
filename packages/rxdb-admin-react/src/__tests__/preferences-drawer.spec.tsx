@@ -482,14 +482,14 @@ describe('PreferencesDrawer', () => {
       );
       openDrawer(shell);
       fireEvent.click(screen.getByTestId('pref-tab-layout'));
-      expect(widgetKeys().slice(-3)).toEqual(['preferences', 'sync', 'presence']);
+      expect(widgetKeys().slice(-3)).toEqual(['sync', 'presence', 'preferences']);
       expect(within(screen.getByTestId('pref-widget-sync')).getByText('检查更新')).toBeTruthy();
       const toggle = screen.getByTestId('pref-widget-toggle-sync') as HTMLButtonElement;
       expect(toggle.disabled).toBe(true);
       expect(toggle.title).toBe('此项不可隐藏');
       expect((screen.getByTestId('pref-widget-toggle-presence') as HTMLButtonElement).disabled).toBe(false);
       fireEvent.keyDown(screen.getByTestId('pref-widget-sync'), { key: 'ArrowUp' });
-      expect(shell.preferences.value.widget.order.slice(-3)).toEqual(['sync', 'preferences', 'presence']);
+      expect(shell.preferences.value.widget.order.slice(-3)).toEqual(['lock', 'presence', 'preferences']);
       const header = screen.getByTestId('admin-widgets');
       expect([...header.querySelectorAll('[data-testid^="custom-"]')].map(node => node.textContent)).toEqual([
         'sync',
@@ -512,6 +512,68 @@ describe('PreferencesDrawer', () => {
       fireEvent.click(screen.getByTestId('pref-widget-toggle-lock'));
       expect(shell.preferences.value.widget.hidden).toEqual([]);
       expect(screen.getByTestId('admin-widget-lock')).toBeTruthy();
+    });
+
+    /** 给两个列表铺假布局：可见行中心 15 / 55 / ……，已隐藏列表紧挨在其下方。 */
+    const layOutBoth = () => {
+      const [visible, hidden] = [...screen.getByTestId('pref-widgets').querySelectorAll<HTMLElement>('ul')];
+      const visibleRows = [...visible.children] as HTMLElement[];
+      const hiddenRows = [...hidden.children] as HTMLElement[];
+      vi.spyOn(visible, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 300, visibleRows.length * 40));
+      visibleRows.forEach((row, index) =>
+        vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, index * 40, 300, 30))
+      );
+      const hiddenTop = visibleRows.length * 40 + 20;
+      vi.spyOn(hidden, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, hiddenTop, 300, hiddenRows.length * 40));
+      hiddenRows.forEach((row, index) =>
+        vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, hiddenTop + index * 40, 300, 30))
+      );
+      return { visible, hidden, visibleRows, hiddenRows, hiddenTop };
+    };
+
+    it('拖到「已隐藏」列表上放下即隐藏；隐藏的行拖回可见列表放下即显示', () => {
+      const { shell } = mount();
+      openDrawer(shell);
+      fireEvent.click(screen.getByTestId('pref-tab-layout'));
+      const dataTransfer = newTransfer();
+
+      // 空态：隐藏列表里只有「拖到这里隐藏」占位行
+      expect(screen.getByText('拖到这里隐藏')).toBeTruthy();
+      const { visible, hidden, hiddenTop } = layOutBoth();
+      fireEvent(screen.getByTestId('pref-widget-lock'), dragEvent('dragstart', dataTransfer, 255));
+      fireEvent(visible, dragEvent('dragover', dataTransfer, hiddenTop + 15));
+      expect(hidden.hasAttribute('data-reorder-sink')).toBe(true);
+      expect(visible.hasAttribute('data-reordering')).toBe(false);
+      fireEvent(visible, dragEvent('drop', dataTransfer, hiddenTop + 15));
+      expect(shell.preferences.value.widget.hidden).toEqual(['lock']);
+      expect(hidden.hasAttribute('data-reorder-sink')).toBe(false);
+      expect(screen.queryByText('拖到这里隐藏')).toBeNull();
+
+      // 隐藏的行拖回可见列表：落在第一行之上即显示到最前
+      const { visible: visibleAfter } = layOutBoth();
+      fireEvent(screen.getByTestId('pref-widget-lock'), dragEvent('dragstart', dataTransfer, 255));
+      fireEvent(visibleAfter, dragEvent('dragover', dataTransfer, 5));
+      expect(visibleAfter.hasAttribute('data-reorder-sink')).toBe(true);
+      fireEvent(visibleAfter, dragEvent('drop', dataTransfer, 5));
+      expect(shell.preferences.value.widget.hidden).toEqual([]);
+      expect(shell.preferences.value.widget.order[0]).toBe('lock');
+      expect(visibleAfter.hasAttribute('data-reorder-sink')).toBe(false);
+    });
+
+    it('不可隐藏的部件（设置入口）拖到「已隐藏」上不高亮、放下只按排序处理', () => {
+      const { shell } = mount();
+      openDrawer(shell);
+      fireEvent.click(screen.getByTestId('pref-tab-layout'));
+      const dataTransfer = newTransfer();
+      const { visible, hidden, hiddenTop } = layOutBoth();
+      const before = [...shell.preferences.value.widget.order];
+      fireEvent(screen.getByTestId('pref-widget-preferences'), dragEvent('dragstart', dataTransfer, 255));
+      fireEvent(visible, dragEvent('dragover', dataTransfer, hiddenTop + 15));
+      expect(hidden.hasAttribute('data-reorder-sink')).toBe(false);
+      fireEvent(visible, dragEvent('drop', dataTransfer, hiddenTop + 15));
+      expect(shell.preferences.value.widget.hidden).toEqual([]);
+      // 已经是可见列表最后一位：放下没有改动
+      expect(shell.preferences.value.widget.order).toEqual(before);
     });
   });
 

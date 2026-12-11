@@ -880,7 +880,7 @@ describe('照 GitHub Desktop 的一页（2026-12-08）', () => {
     expect(q('my-changes-footer')).not.toBeNull();
   });
 
-  it('历史页签的地址带要定位的版本：挂载时选中它；浏览器前进后退换了版本时跟着换', async () => {
+  it('历史页签的地址带要定位的版本：不在列表里的版本照样按标识显示详情并写明；浏览器前进后退换了版本时跟着换', async () => {
     expect(myChangesPath('history', 'v9')).toBe('/my-changes/history?version=v9');
     expect(myChangesVersionOf('?version=v9')).toBe('v9');
     expect(myChangesVersionOf('')).toBeNull();
@@ -896,20 +896,20 @@ describe('照 GitHub Desktop 的一页（2026-12-08）', () => {
           saved: 0,
           nameSource: 'unnamed'
         };
-        controller.histories.set('shared', {
-          commits: [version('m2', 'merge', 'Merge 乙'), version('m1', 'merge', 'Merge 甲')],
-          hasEarlier: false
-        });
+        // 两个版本的内容按摘要兜底可读（地址按标识打开时用）
+        controller.versions.set('seed', [version('m2', 'merge', 'Merge 乙'), version('m1', 'merge', 'Merge 甲')]);
       }
     });
     await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m1'));
-    expect(page.all('history-row').find(row => row.dataset['versionId'] === 'm1')?.dataset['located']).toBe('true');
+    expect(page.q('history-outside')?.textContent).toBe('这个版本不在当前分支的历史里');
+    expect(page.all('history-row')).toHaveLength(0);
+    expect(page.all('my-changes-history-group')).toHaveLength(0);
     window.history.replaceState(null, '', '/my-changes/history?version=m2');
     window.dispatchEvent(new window.PopStateEvent('popstate') as unknown as Event);
     await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m2'));
   });
 
-  it('站内跳转只换了查询（经路由桥，不发 popstate）：历史页签上点侧栏「我的修改」回到修改页签，再点历史页签照常写进地址；带 version 的站内地址选中那个版本；离开本页的地址不动页签', async () => {
+  it('站内跳转只换了查询（经路由桥，不发 popstate）：历史页签上点侧栏「我的修改」回到修改页签，再点历史页签照常写进地址；带 version 的站内地址选中那个版本（不在列表里的照常显示详情）；离开本页的地址不动页签', async () => {
     window.history.replaceState(null, '', '/my-changes/history');
     const page = setup({
       route: true,
@@ -923,13 +923,11 @@ describe('照 GitHub Desktop 的一页（2026-12-08）', () => {
           saved: 0,
           nameSource: 'unnamed'
         };
-        controller.histories.set('shared', {
-          commits: [version('m2', 'merge', 'Merge 乙'), version('m1', 'merge', 'Merge 甲')],
-          hasEarlier: false
-        });
+        // 两个版本的内容按摘要兜底可读（地址按标识打开时用）
+        controller.versions.set('seed', [version('m2', 'merge', 'Merge 乙'), version('m1', 'merge', 'Merge 甲')]);
       }
     });
-    await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m2'));
+    await vi.waitFor(() => expect(page.host.textContent).toContain('选一个版本，查看它改了哪些记录'));
     // 侧栏的「我的修改」链接：地址回到 /my-changes（分区 my-changes 是修改页签）
     page.go('my-changes', '');
     await vi.waitFor(() => expect(page.q('my-changes')?.dataset['tab']).toBe('changes'));
@@ -941,14 +939,10 @@ describe('照 GitHub Desktop 的一页（2026-12-08）', () => {
     page.go('history', '?version=m1');
     await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m1'));
     expect(page.q('my-changes')?.dataset['tab']).toBe('history');
-    const row = (id: string) => page.all('history-row').find(node => node.dataset['versionId'] === id);
-    expect(row('m1')?.dataset['located']).toBe('true');
-    // 地址指向的正是已选中的版本：标记照样跟到它
-    row('m2')!.click();
-    await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m2'));
+    expect(page.q('history-outside')?.textContent).toBe('这个版本不在当前分支的历史里');
+    // 再换一个版本：详情跟着换
     page.go('history', '?version=m2');
-    await vi.waitFor(() => expect(row('m2')?.dataset['located']).toBe('true'));
-    expect(row('m1')?.dataset['located']).toBeUndefined();
+    await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m2'));
     // 已经离开本页（卸载之前路由桥还会通知一次）：页签与选中的版本不动
     page.go('audit', '?category=branches');
     expect(page.q('my-changes')?.dataset['tab']).toBe('history');
@@ -982,7 +976,7 @@ describe('页签（AC#2）', () => {
 });
 
 describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
-  it('待拉取分主干与当前分支两组：主干写「合并：〈标题〉」并标合并人，没有英文前缀；分支版本标作者；点一行详情显示说明、人物与时间（AC#5）', async () => {
+  it('待拉取分主干与当前分支两组：主干写「合并：〈标题〉」并标合并人，没有英文前缀；分支版本标作者；组上写数量、不写上次检查时间；点一行详情显示说明、人物与时间（AC#5）', async () => {
     const { q, all, settle } = setup({
       tab: 'history',
       scene: { pullable: 3, pushable: 0 },
@@ -1017,7 +1011,7 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
     expect(rows[0].textContent).not.toContain('Merge');
     expect(rows[2].textContent).toContain('作者：u1@example.com');
     expect(q('my-changes-incoming-count')?.textContent).toBe('3');
-    expect(q('my-changes-incoming-checked-at')?.textContent).toMatch(/^上次检查：/);
+    expect(q('my-changes-incoming-checked-at')).toBeNull();
     rows[2].click();
     const detail = q('my-changes-detail')!;
     expect(detail.textContent).toContain('另一台设备上的修改');
@@ -1026,46 +1020,15 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
     expect(detail.querySelector('code')?.title).toBe('b1');
   });
 
-  it('本分支与主干两组（ADMIN-US-258 AC#12，2026-12-08 起历史并进本页）：只列此设备上已有的版本；待拉取的行标明尚未拉取；点一行右栏显示版本详情，主干版本有恢复入口', async () => {
+  it('从审计等处按标识跳来的版本（不在列表里）：照常显示详情并写明不在当前分支的历史里；本机主干头的版本恢复入口停用，合并版本可以查看变更请求（ADMIN-US-258）', async () => {
+    window.history.replaceState(null, '', '/my-changes/history?version=m1');
     const { q, all, settle } = setup({
       tab: 'history',
-      scene: { pullable: 3, pushable: 1 },
+      scene: { pullable: 0, pushable: 0 },
       entries: [],
       controller: controller => {
         controller.mainHead = 'm1';
-        controller.task = {
-          context: { taskId: 'task-1' },
-          remoteHead: 'b2',
-          unpushed: 0,
-          saved: 1,
-          name: '调价',
-          nameSource: 'user',
-          registered: true,
-          base: 'm1'
-        };
-        controller.snapshot = {
-          head: 'm3',
-          tasks: [{ id: 'task-1', head: 'b3' }],
-          members: [{ id: 'u2', email: 'merger@example.com' }]
-        };
-        controller.versions.set('m3..m1', [version('m3', 'merge', 'Merge 甲'), version('m2', 'merge', 'Merge 乙')]);
-        controller.versions.set('b3..b2', [version('b3', 'normal', '另一台设备上的版本')]);
-        controller.histories.set('shared', {
-          commits: [
-            { ...version('m3', 'merge', 'Merge 甲'), candidateId: 'k3' },
-            { ...version('m2', 'merge', 'Merge 乙'), candidateId: 'k2' },
-            { ...version('m1', 'merge', 'Merge 丙'), candidateId: 'k1' }
-          ],
-          hasEarlier: false
-        });
-        controller.histories.set('task:task-1', {
-          commits: [
-            version('b3', 'normal', '另一台设备上的版本'),
-            version('b2', 'normal', '第二版'),
-            version('b1', 'normal', '第一版')
-          ],
-          hasEarlier: false
-        });
+        controller.snapshot = { head: 'm3', tasks: [], members: [{ id: 'u2', email: 'merger@example.com' }] };
         controller.contents.set('m1', {
           ...version('m1', 'merge', 'Merge 丙'),
           candidateId: 'k1',
@@ -1074,39 +1037,21 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
         });
       }
     });
-    await vi.waitFor(() => expect(all('my-changes-incoming-row')).toHaveLength(3));
     await settle();
-    expect(all('my-changes-incoming-pending').map(node => node.textContent)).toEqual([
-      '尚未拉取',
-      '尚未拉取',
-      '尚未拉取'
-    ]);
-    const groups = all('my-changes-history-group');
-    expect(groups.map(group => group.dataset['group'])).toEqual(['branch', 'main']);
-    const rows = (group: HTMLElement) => [...group.querySelectorAll<HTMLElement>('[data-testid="history-row"]')];
-    // 本分支从本机记下的云端头往下；主干从本机主干头往下
-    expect(rows(groups[0]).map(row => row.dataset['versionId'])).toEqual(['b2', 'b1']);
-    expect(rows(groups[1]).map(row => row.dataset['versionId'])).toEqual(['m1']);
-    expect(rows(groups[0])[0].textContent).toContain('作者：');
-    const main = rows(groups[1])[0].textContent ?? '';
-    expect(main).toContain('合并：丙');
-    expect(main).toContain('合并人：merger@example.com');
-    expect(main).not.toContain('Merge');
-    // 行首没有勾选框（对比功能已去掉）
-    expect(rows(groups[0])[0].querySelector('[data-testid="history-select"]')).toBeNull();
-    rows(groups[1])[0].click();
     await vi.waitFor(() => expect(q('history-detail')?.dataset['versionId']).toBe('m1'));
     const detail = q('my-changes-detail')!;
     expect(detail.textContent).toContain('合并：丙');
     expect(detail.querySelector('code')?.title).toBe('m1');
-    // 整块重绘后重新取：选中的行带标记
-    expect(all('history-row').find(row => row.dataset['versionId'] === 'm1')?.dataset['selected']).toBe('true');
+    expect(q('history-outside')?.textContent).toBe('这个版本不在当前分支的历史里');
+    // 不再列本分支与主干的本地版本（2026-12-11 起）
+    expect(all('my-changes-history-group')).toHaveLength(0);
+    expect(all('history-row')).toHaveLength(0);
     // 本机主干头那个版本的恢复入口停用（这就是最新版本）；合并版本可以查看变更请求
     expect(q('history-restore')?.dataset['disabledReason']).toBe('latest');
     expect(q('history-open-request')).not.toBeNull();
   });
 
-  it('在「主干」位置只有待拉取与主干两组；分支仅在此设备时本分支一组写明推送后才有（ADMIN-US-258 AC#12）', async () => {
+  it('停在「主干」与分支仅在此设备时都只有待拉取的一组（2026-12-11 起不列本分支与主干的版本）', async () => {
     const trunk = setup({
       tab: 'history',
       scene: { pullable: 0 },
@@ -1121,7 +1066,8 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
       }
     });
     await trunk.settle();
-    expect(trunk.all('my-changes-history-group').map(group => group.dataset['group'])).toEqual(['main']);
+    expect(trunk.all('my-changes-history-group')).toHaveLength(0);
+    expect(trunk.all('history-row')).toHaveLength(0);
     trunk.dispose();
     const local = setup({
       tab: 'history',
@@ -1139,15 +1085,17 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
       }
     });
     await local.settle();
-    expect(local.q('my-changes-history-local')?.textContent).toBe('这条分支仅在此设备：推送后才有云端版本');
+    expect(local.all('my-changes-history-group')).toHaveLength(0);
+    expect(local.q('my-changes-history-local')).toBeNull();
   });
 
-  it('没有待拉取的版本：写「已是最新」与检查时间（AC#5）', async () => {
+  it('没有待拉取的版本：只留组标题，不写检查时间与「已是最新」（AC#5）', async () => {
     const { q, settle } = setup({ tab: 'history', scene: { pullable: 0 } });
     await settle();
-    await vi.waitFor(() => expect(q('my-changes-up-to-date')?.textContent).toBe('已是最新'));
+    expect(q('my-changes-up-to-date')).toBeNull();
+    expect(q('my-changes-incoming-checked-at')).toBeNull();
+    expect(q('my-changes-incoming')?.textContent).toContain('待拉取的版本');
   });
-
 });
 
 describe('虚拟滚动与分批载入（AC#7）', () => {
@@ -1700,7 +1648,7 @@ describe('修改页签右栏的「查看这个版本的完整数据」（2026-12
 });
 
 describe('两个页签共用改动清单与详情的状态（2026-12-11）', () => {
-  /** 主干上有一个版本 m1，改了一条资产：历史页签的版本详情里有「改动的记录」清单。 */
+  /** 主干上有一个版本 m1（待拉取），改了一条资产：历史页签的版本详情里有「改动的记录」清单。 */
   const withVersion = (controller: FakeController) => {
     controller.mainHead = 'm1';
     controller.task = {
@@ -1710,7 +1658,7 @@ describe('两个页签共用改动清单与详情的状态（2026-12-11）', () 
       saved: 0,
       nameSource: 'unnamed'
     };
-    controller.histories.set('shared', { commits: [version('m1', 'merge', 'Merge 甲')], hasEarlier: false });
+    controller.versions.set('main-head..m1', [version('m1', 'merge', 'Merge 甲')]);
     controller.contents.set('m1', {
       ...version('m1', 'merge', 'Merge 甲'),
       changes: unitsOf(

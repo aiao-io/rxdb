@@ -504,7 +504,7 @@ test('离线期间被移出工作台（页面上 3 项未推送修改）：恢�
   await expect(page.getByTestId('space-left-notice')).toHaveAttribute('data-unpushed', '3');
 });
 
-test('被改为只读成员、当前分支仅在此设备有 2 项未推送修改；主干有 1 个新版本（另一条记录）：点拉取主干照常落地，当前分支不自动带入、2 项原样留在原分支、↑2 不变；分支芯片常驻落后 1，分支菜单里写明还有 1 个主干版本未并入与恢复编辑权后可以推送，没有更新分支的入口，也没有写入被拒的错误（AC#11）', async ({
+test('被改为只读成员、当前分支仅在此设备有 2 项未推送修改；主干有 1 个新版本（另一条记录）：点拉取主干照常落地，当前分支不自动带入、2 项原样留在原分支、↑2 不变；分支芯片常驻落后 1（D-35：菜单是纯列表，不写说明），没有更新分支的入口，也没有写入被拒的错误（AC#11）', async ({
   page,
   browser,
   baseURL
@@ -532,13 +532,11 @@ test('被改为只读成员、当前分支仅在此设备有 2 项未推送修�
   await expect(branchChip(page)).toContainText(t('分支：只读后拉取'));
   await expect(pushableBadge(page)).toHaveText('2');
   await expectList(page, '资产分类', 'name', ['只读后甲', '只读后乙']);
-  // 常驻的落后数在顶栏分支芯片上（任何页面都在），写明还有几个主干版本未并入的说明在分支菜单里（D-28 撤下实体页上方的旧面板后移入）
+  // 常驻的落后数在顶栏分支芯片上（任何页面都在）；菜单是纯列表，不写落后说明与下一步（D-35）
   await expect(page.getByTestId('branch-chip-behind')).toContainText(t('落后 {v0}', { v0: 1 }));
   const menu = await openBranchMenu(page);
-  const behind = menu.getByTestId('branch-behind');
-  await expect(behind).toHaveAttribute('data-behind', '1');
-  await expect(behind).toContainText(t('正在显示旧主干加你的修改，还有 {v0} 个主干版本未并入', { v0: 1 }));
-  await expect(behind).toContainText(t('你现在没有编辑权：这些修改原样留在这条分支上，恢复编辑权后可以推送'));
+  await expect(menu.getByTestId('branch-behind')).toHaveCount(0);
+  await expect(menu.getByTestId('branch-context')).toHaveCount(0);
   // 功能权限表的「更新分支」一行（`branch-update`）没有编辑权时不出现
   await expect(menu.getByTestId('branch-update')).toHaveCount(0);
   await closeBranchMenu(page);

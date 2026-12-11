@@ -254,6 +254,161 @@ describe('bindSortableList（纵向）', () => {
   });
 });
 
+describe('bindSortableList（拖放转移）', () => {
+  /** 两行主列表 + 下方一个转移目标列表，都包在外层容器（zone）里。 */
+  function setupSink(extra: { accept?: (key: string) => boolean; sinkSelector?: string } = {}) {
+    const zone = document.createElement('div');
+    document.body.append(zone);
+    const list = document.createElement('ul');
+    list.style.rowGap = '10px';
+    zone.append(list);
+    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 70));
+    const items = [0, 1].map(index => {
+      const item = document.createElement('li');
+      item.className = 'row';
+      list.append(item);
+      vi.spyOn(item, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, index * 40, 200, 30));
+      return item;
+    });
+    const sink = document.createElement('ul');
+    zone.append(sink);
+    vi.spyOn(sink, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 120, 200, 70));
+    const sinkItems = [120, 160].map(top => {
+      const item = document.createElement('li');
+      item.className = top === 120 ? 'row' : 'row sink-second';
+      sink.append(item);
+      vi.spyOn(item, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, top, 200, 30));
+      return item;
+    });
+    const transfers: { key: string; index: number }[] = [];
+    const moves: SortableMove[] = [];
+    const dispose = bindSortableList(list, {
+      itemSelector: '.row',
+      axis: 'y',
+      zone,
+      enabled: () => true,
+      keys: () => ['a', 'b'],
+      onReorder: move => moves.push(move),
+      sink: {
+        list: () => sink,
+        itemSelector: extra.sinkSelector,
+        accept: extra.accept,
+        onTransfer: (key, index) => transfers.push({ key, index })
+      }
+    });
+    cleanup.push(() => {
+      dispose();
+      zone.remove();
+    });
+    const dataTransfer = transfer();
+    const dispatch = (target: HTMLElement, type: string, clientY: number) =>
+      target.dispatchEvent(
+        Object.assign(new MouseEvent(type, { clientY, clientX: 0, bubbles: true, cancelable: true }), { dataTransfer })
+      );
+    return { zone, list, items, sink, sinkItems, transfers, moves, dispatch, dispose };
+  }
+
+  it('拖到目标列表上：排序预览收起、目标整体高亮，放下提交转移下标', () => {
+    const { zone, list, items, sink, transfers, moves, dispatch } = setupSink();
+    dispatch(items[0], 'dragstart', 15);
+    // 目标两行中心 135 / 175：指针 176 已越过两行中心
+    expect(dispatch(zone, 'dragover', 176)).toBe(false);
+    expect(sink.hasAttribute('data-reorder-sink')).toBe(true);
+    expect(list.hasAttribute('data-reordering')).toBe(false);
+    expect(items[0].hasAttribute('data-reorder-placeholder')).toBe(true);
+    expect(items.map(item => item.style.getPropertyValue('--admin-reorder-offset'))).toEqual(['', '']);
+    dispatch(zone, 'drop', 176);
+    expect(transfers).toEqual([{ key: 'a', index: 2 }]);
+    expect(moves).toEqual([]);
+    expect(sink.hasAttribute('data-reorder-sink')).toBe(false);
+    expect(items[0].hasAttribute('data-reorder-placeholder')).toBe(false);
+  });
+
+  it('目标行中心决定落点下标：指针只越过第一行中心时落在第 1 位', () => {
+    const { zone, items, transfers, dispatch } = setupSink();
+    dispatch(items[0], 'dragstart', 15);
+    dispatch(zone, 'dragover', 136);
+    dispatch(zone, 'drop', 136);
+    expect(transfers).toEqual([{ key: 'a', index: 1 }]);
+  });
+
+  it('目标行选择器排除空态占位行', () => {
+    const { zone, items, sink, transfers, dispatch } = setupSink({ sinkSelector: '.row:not(.sink-second)' });
+    dispatch(items[0], 'dragstart', 15);
+    expect(dispatch(zone, 'dragover', 176)).toBe(false);
+    expect(sink.hasAttribute('data-reorder-sink')).toBe(true);
+    dispatch(zone, 'drop', 176);
+    expect(transfers).toEqual([{ key: 'a', index: 1 }]);
+  });
+
+  it('accept 拒绝时不进转移模式：目标不高亮，放下仍按排序落到主列表末尾', () => {
+    const { zone, list, items, sink, transfers, moves, dispatch } = setupSink({ accept: key => key !== 'a' });
+    dispatch(items[0], 'dragstart', 15);
+    expect(dispatch(zone, 'dragover', 136)).toBe(false);
+    expect(sink.hasAttribute('data-reorder-sink')).toBe(false);
+    expect(list.getAttribute('data-reordering')).toBe('y');
+    dispatch(zone, 'drop', 136);
+    expect(transfers).toEqual([]);
+    expect(moves).toEqual([{ key: 'a', from: 0, to: 1 }]);
+  });
+
+  it('拖出目标列表恢复排序预览，拖回再进；撤销时清掉目标高亮', () => {
+    const { zone, list, items, sink, moves, transfers, dispatch } = setupSink();
+    dispatch(items[0], 'dragstart', 15);
+    dispatch(zone, 'dragover', 136);
+    expect(sink.hasAttribute('data-reorder-sink')).toBe(true);
+    dispatch(zone, 'dragover', 100);
+    expect(sink.hasAttribute('data-reorder-sink')).toBe(false);
+    expect(list.getAttribute('data-reordering')).toBe('y');
+    dispatch(zone, 'dragover', 176);
+    expect(sink.hasAttribute('data-reorder-sink')).toBe(true);
+    dispatch(items[0], 'dragend', 176);
+    expect(sink.hasAttribute('data-reorder-sink')).toBe(false);
+    expect(list.hasAttribute('data-reordering')).toBe(false);
+    expect(transfers).toEqual([]);
+    expect(moves).toEqual([]);
+  });
+
+  it('目标列表不存在时等同没有转移目标，放下仍按排序处理', () => {
+    const zone = document.createElement('div');
+    document.body.append(zone);
+    const list = document.createElement('ul');
+    list.style.rowGap = '10px';
+    zone.append(list);
+    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 70));
+    const items = [0, 1].map(index => {
+      const item = document.createElement('li');
+      item.className = 'row';
+      list.append(item);
+      vi.spyOn(item, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, index * 40, 200, 30));
+      return item;
+    });
+    const moves: SortableMove[] = [];
+    const dispose = bindSortableList(list, {
+      itemSelector: '.row',
+      axis: 'y',
+      zone,
+      enabled: () => true,
+      keys: () => ['a', 'b'],
+      onReorder: move => moves.push(move),
+      sink: { list: () => null, onTransfer: () => undefined }
+    });
+    cleanup.push(() => {
+      dispose();
+      zone.remove();
+    });
+    const dataTransfer = transfer();
+    const dispatch = (target: HTMLElement, type: string, clientY: number) =>
+      target.dispatchEvent(
+        Object.assign(new MouseEvent(type, { clientY, clientX: 0, bubbles: true, cancelable: true }), { dataTransfer })
+      );
+    dispatch(items[0], 'dragstart', 15);
+    dispatch(zone, 'dragover', 100);
+    dispatch(zone, 'drop', 100);
+    expect(moves).toEqual([{ key: 'a', from: 0, to: 1 }]);
+  });
+});
+
 describe('bindSortableList（放下区域）', () => {
   /** 列表外再包一层容器（说明文字、别的列表都在里面）：放下区域放宽到容器。 */
   function setupZone() {

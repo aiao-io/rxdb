@@ -837,16 +837,13 @@ test.describe('另一台设备（ADMIN-US-256 步骤三，AC#4）', () => {
       // 设备一：同样改办公的说明、新增 1 项不推送，然后更新分支
       await editRecord(page, '资产分类', ['name', '办公'], { 说明: ['旧说明', '我的说明'] });
       await updateOnDeviceOne(page, fixture, admin, office, 2);
-      // 设备二不刷新先观察：芯片已被接替、↓N 增加、2 项修改还在；分支菜单写明推送停用的两条出路
+      // 设备二不刷新先观察：芯片已被接替、↓N 增加、2 项修改还在；分支菜单是纯列表、不写出路（D-35）
       await expect(branchChip(device)).toHaveAttribute('data-branch-state', 'succeeded', { timeout: 30_000 });
       await expect(branchChip(device)).toContainText(t('已被接替'));
       await expect(syncGroup(device).getByTestId('sync-pullable-count')).toHaveText('2', { timeout: 30_000 });
       await expectUnpushed(device, 2);
       const menu = await openBranchMenu(device);
-      await expect(menu.getByTestId('branch-context')).toHaveAttribute('data-branch-state', 'succeeded');
-      await expect(menu.getByTestId('branch-context')).toContainText(
-        t('此分支已在另一台设备更新，不能再推送；在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支')
-      );
+      await expect(menu.getByTestId('branch-context')).toHaveCount(0);
       await closeBranchMenu(device);
       // 拉取：修改原样保留，需要处理里有一条写明 2 项修改与两条出路
       await pullBranch(device);

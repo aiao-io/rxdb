@@ -480,7 +480,7 @@ describe('审计页的呈现：照 GitHub 拉取请求的列表与对话时间�
       'audit-category-tab:main',
       'audit-category-tab:discussion'
     ]);
-    // 两个下拉在页头顶栏里，是无边框的文字下拉，可访问名称不变
+    // 两个下拉在页头顶栏里，是无边框的文字下拉；名称只给辅助技术（sr-only），可访问名称不变
     const header = root.querySelector<HTMLElement>(':scope > header')!;
     for (const [testid, name] of [
       ['audit-filter-category', '类别'],
@@ -490,7 +490,9 @@ describe('审计页的呈现：照 GitHub 拉取请求的列表与对话时间�
       const trigger = control.querySelector('button')!;
       expect(control.localName).toBe('ui-select');
       expect(trigger.classList.contains('select-ghost')).toBe(true);
-      expect(control.querySelector('ui-select-label')!.textContent).toBe(name);
+      const caption = control.querySelector('ui-select-label')!;
+      expect(caption.textContent).toBe(name);
+      expect(caption.classList.contains('sr-only')).toBe(true);
     }
     // 窄屏：类别快捷切换仍在表头行里
     expect(part(root, 'audit-filters')!.querySelector('nav')).not.toBeNull();

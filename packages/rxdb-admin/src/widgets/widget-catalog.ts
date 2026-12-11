@@ -25,7 +25,7 @@ export interface WidgetInfo {
 
 /** 内置与自定义顶栏部件的汇总。 */
 export interface WidgetCatalog {
-  /** 默认顺序：内置部件在前，自定义部件按登记顺序在后。 */
+  /** 默认顺序：设置入口最后，其余内置部件在前，自定义部件按登记顺序在后。 */
   readonly order: readonly WidgetKey[];
   /** 不可隐藏的部件：内置的设置入口，加上登记时标记为不可隐藏的自定义部件。 */
   readonly pinned: readonly WidgetKey[];
@@ -41,6 +41,9 @@ export interface WidgetCatalog {
 export function isBuiltinWidget(key: string): key is BuiltinWidgetKey {
   return (DEFAULT_WIDGET_ORDER as readonly string[]).includes(key);
 }
+
+/** 默认顺序里设置入口的位置：登记了自定义部件时也排最后。 */
+const WIDGETS_BEFORE_PREFS = DEFAULT_WIDGET_ORDER.filter(key => key !== 'preferences');
 
 /**
  * 汇总内置与应用登记的顶栏部件。
@@ -58,7 +61,7 @@ export function createWidgetCatalog(definitions: readonly WidgetDefinition[] = [
   }
   const added = [...custom.values()];
   return {
-    order: [...DEFAULT_WIDGET_ORDER, ...added.map(definition => definition.key)],
+    order: [...WIDGETS_BEFORE_PREFS, ...added.map(definition => definition.key), 'preferences'],
     pinned: [...PINNED_WIDGETS, ...added.filter(definition => definition.pinned).map(definition => definition.key)],
     custom
   };

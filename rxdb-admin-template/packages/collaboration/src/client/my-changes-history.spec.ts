@@ -47,6 +47,52 @@ const summary = (content: CommitContent): CommitSummary => {
   const { id, parentIds, kind, authorId, message, createdAt, candidateId } = content;
   return { id, parentIds, kind, authorId, message, createdAt, candidateId };
 };
+/** 待拉取的主干版本（测试数据）：新的在前，可带 `before` 表示还有更早的。 */
+const incomingMain = (ids: string[], before: string | null): IncomingVersions => ({
+  groups: [
+    {
+      kind: 'main',
+      versions: ids.map(id => ({
+        id,
+        label: {
+          merged: true,
+          title: `标题 ${id}`,
+          text: `合并：标题 ${id}`,
+          role: '合并人',
+          person: 'u1@example.test'
+        },
+        authorId: 'u1',
+        createdAt: 1
+      })),
+      range: { head: ids[0]!, until: ids.at(-1)! },
+      before
+    }
+  ]
+});
+/** 待拉取的本分支版本（测试数据）。 */
+const incomingBranch = (id: string): IncomingVersions => ({
+  groups: [
+    {
+      kind: 'branch',
+      versions: [
+        {
+          id,
+          label: {
+            merged: false,
+            title: `分支上的 ${id}`,
+            text: `分支上的 ${id}`,
+            role: '作者',
+            person: 'u1@example.test'
+          },
+          authorId: 'u1',
+          createdAt: 1
+        }
+      ],
+      range: { head: id, until: id },
+      before: null
+    }
+  ]
+});
 
 let window: Window;
 beforeEach(async () => {
@@ -215,60 +261,27 @@ function setup(options: Options = {}) {
   };
 }
 
-describe('历史页签的列表（照 GitHub Desktop，git log 口径）', () => {
-  it('在「主干」位置只有主干一组，从本机主干头往下；每行写「合并：〈标题〉」与合并人，没有英文前缀，标识与种类写在行上', () => {
-    const { draw, all, row } = setup();
-    draw();
-    expect(all('my-changes-history-group').map(group => group.dataset['group'])).toEqual(['main']);
-    expect(all('history-row').map(node => node.dataset['versionId'])).toEqual(['v2', 'v1']);
-    const text = row('v2')?.textContent ?? '';
-    expect(text).toContain('合并：标题 v2');
-    expect(text).toContain('合并人：u1@example.test');
-    expect(text).not.toContain('Merge');
-    expect(row('v2')?.dataset['kind']).toBe('merge');
-    expect(row('v2')?.dataset['pulled']).toBe('true');
+describe('历史页签的列表（2026-12-11 起只有待拉取的一组）', () => {
+  it('不列本分支与主干的本地版本：停在「主干」或停在分支上都只有待拉取的一组，没有组、行与组上说明', () => {
+    const trunk = setup();
+    trunk.draw();
+    expect(trunk.all('my-changes-history-group')).toEqual([]);
+    expect(trunk.all('history-row')).toEqual([]);
+    expect(trunk.q('my-changes-history')).toBeUndefined();
+    const branch = setup({ branch: { name: '调价', remoteHead: 'x2', base: 'v1' } });
+    branch.draw();
+    expect(branch.all('my-changes-history-group')).toEqual([]);
+    expect(branch.all('history-row')).toEqual([]);
+    const localOnly = setup({ branch: { name: '草', remoteHead: 'v1', base: 'v1', registered: false } });
+    localOnly.draw();
+    expect(localOnly.q('my-changes-history-local')).toBeUndefined();
+    localOnly.local.online = false;
+    localOnly.draw();
+    expect(localOnly.q('history-unread')).toBeUndefined();
+    expect(localOnly.q('history-offline')).toBeUndefined();
   });
 
-  it('停在分支上：本分支一组从本机记下的云端头往下，作者标作者；主干一组照样从本机主干头往下', () => {
-    const { draw, all } = setup({ branch: { name: '调价', remoteHead: 'x2', base: 'v1' } });
-    draw();
-    const groups = all('my-changes-history-group');
-    expect(groups.map(group => group.dataset['group'])).toEqual(['branch', 'main']);
-    const ids = (group: HTMLElement) =>
-      [...group.querySelectorAll<HTMLElement>('[data-testid="history-row"]')].map(node => node.dataset['versionId']);
-    expect(ids(groups[0])).toEqual(['x2', 'x1']);
-    expect(ids(groups[1])).toEqual(['v2', 'v1']);
-    expect(groups[0].textContent).toContain('本分支「调价」的版本');
-    expect(groups[0].querySelector('[data-testid="history-row"]')?.textContent).toContain('作者：u1@example.test');
-  });
-
-  it('分支仅在此设备：本分支一组写明推送后才有云端版本；第一页还没读到时是占位，离线时写明历史需要联网读取', () => {
-    const local = setup({ branch: { name: '草', remoteHead: 'v1', base: 'v1', registered: false } });
-    local.draw();
-    expect(local.q('my-changes-history-local')?.textContent).toBe('这条分支仅在此设备：推送后才有云端版本');
-    const pending = setup();
-    pending.histories['shared'] = undefined;
-    pending.draw();
-    expect(pending.q('my-changes-history-group')?.querySelector('[data-loading]')).not.toBeNull();
-    pending.local.online = false;
-    pending.draw();
-    expect(pending.q('history-unread')?.textContent).toBe('历史需要联网读取：恢复联网后即可查看');
-  });
-
-  it('有更早的版本时组末尾是「加载更早的版本」，按这一组的位置读下一页；离线时保留、可聚焦并写明需要联网', async () => {
-    const value = setup();
-    value.histories['shared']!.hasEarlier = true;
-    value.draw();
-    value.q('history-earlier')!.click();
-    await flush();
-    expect(value.calls).toEqual(['earlier:{"branch":"shared"}']);
-    value.local.online = false;
-    value.draw();
-    expect(value.q('history-earlier')?.dataset['disabledReason']).toBe('offline');
-    expect(value.q('history-offline')?.textContent).toContain('当前离线');
-  });
-
-  it('待拉取一组：主干与当前分支分开，行标明尚未拉取；组上写上次检查与数量；读到的少于 ↓N 时写明另有几个更早的版本并可继续载入；拉取入口执行内核的拉取', async () => {
+  it('待拉取一组：主干与当前分支分开，行标明尚未拉取；组上写数量、不写上次检查时间；读到的少于 ↓N 时写明另有几个更早的版本并可继续载入；拉取入口执行内核的拉取', async () => {
     const value = setup({
       incoming: {
         groups: [
@@ -300,7 +313,7 @@ describe('历史页签的列表（照 GitHub Desktop，git log 口径）', () =>
     expect(incoming.map(node => [node.dataset['group'], node.dataset['versionId']])).toEqual([['main', 'v3']]);
     expect(value.q('my-changes-incoming-pending')?.textContent).toBe('尚未拉取');
     expect(value.q('my-changes-incoming-count')?.textContent).toBe('3');
-    expect(value.q('my-changes-incoming-checked-at')?.textContent).toMatch(/^上次检查：/);
+    expect(value.q('my-changes-incoming-checked-at')).toBeUndefined();
     expect(value.q('my-changes-incoming')?.textContent).toContain('另有 2 个更早的版本');
     value.q('my-changes-load-more')!.click();
     value.q('my-changes-incoming-pull')!.click();
@@ -308,32 +321,33 @@ describe('历史页签的列表（照 GitHub Desktop，git log 口径）', () =>
     expect(value.calls).toEqual(['more', 'pull']);
   });
 
-  it('没有待拉取的版本：写「已是最新」', () => {
+  it('没有待拉取的版本：只留组标题，不写「已是最新」', () => {
     const value = setup({ incoming: { groups: [] } });
     value.sync.pullable = 0;
     value.draw();
-    expect(value.q('my-changes-up-to-date')?.textContent).toBe('已是最新');
+    expect(value.q('my-changes-up-to-date')).toBeUndefined();
+    expect(value.q('my-changes-incoming')?.textContent).toBe('待拉取的版本');
   });
 
-  it('没有选中时第一个版本是默认的；方向键在行之间移动并选中，只有选中的那一行在 Tab 序列里', () => {
-    const value = setup();
-    expect(firstVersion(value.tab())).toBe('v2');
-    value.state.selected = 'v2';
+  it('没有选中时第一个版本是待拉取的第一条；方向键在行之间移动并选中，只有选中的那一行在 Tab 序列里', () => {
+    const value = setup({ incoming: incomingMain(['v3', 'v2'], null) });
+    expect(firstVersion(value.tab())).toBe('v3');
+    value.state.selected = 'v3';
     value.draw();
     const pickOf = (id: string) => value.row(id)!.querySelector<HTMLElement>('button[data-row-key]')!;
-    expect(pickOf('v2').tabIndex).toBe(0);
-    expect(pickOf('v1').tabIndex).toBe(-1);
-    pickOf('v2').dispatchEvent(
+    expect(pickOf('v3').tabIndex).toBe(0);
+    expect(pickOf('v2').tabIndex).toBe(-1);
+    pickOf('v3').dispatchEvent(
       new window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }) as unknown as Event
     );
-    expect(value.state.selected).toBe('v1');
-    expect(value.row('v1')?.dataset['selected']).toBe('true');
+    expect(value.state.selected).toBe('v2');
+    expect(value.row('v2')?.dataset['selected']).toBe('true');
   });
 });
 
 describe('版本详情', () => {
-  it('点一行：右栏是版本头（说明、人物、版本标识、来自哪条分支、改了几条记录）与改动的记录；选中记录的字段改前与改后，未改的字段作上下文', () => {
-    const value = setup();
+  it('点待拉取的一行：右栏是版本头（说明、人物、版本标识、来自哪条分支、改了几条记录）与改动的记录；选中记录的字段改前与改后，未改的字段作上下文', () => {
+    const value = setup({ incoming: incomingMain(['v1'], null) });
     // 分类多一个没改的字段：详情里作上下文，淡色、两边相同
     value.contents['v1'].records = { c: { entity: 'AssetCategory', fields: { name: 'Name v1', description: '电脑' } } };
     value.draw();
@@ -479,7 +493,7 @@ describe('版本详情', () => {
   it('地址指向的版本：选中并标记那一行，滚动过去一次；不在当前分支历史里的版本照样按标识显示详情，写明不在当前分支的历史里', async () => {
     const scrolled = vi.fn();
     window.HTMLElement.prototype.scrollIntoView = scrolled;
-    const located = setup({ selected: 'v1' });
+    const located = setup({ incoming: incomingMain(['v1', 'v2'], null), selected: 'v1' });
     located.draw();
     await flush();
     expect(located.row('v1')?.dataset['located']).toBe('true');
@@ -504,11 +518,8 @@ describe('版本详情', () => {
   });
 
   it('离线且没读过这个版本：写明需要联网才能读取这个版本的改动', () => {
-    const value = setup({ selected: 'v1' });
-    delete value.contents['v1'];
-    value.histories['shared']!.commits.push(summary(merged('v0', 'root')));
+    const value = setup({ incoming: incomingMain(['v0'], null), selected: 'v0' });
     value.local.online = false;
-    value.state.selected = 'v0';
     value.draw();
     expect(value.q('history-needs-online')?.textContent).toBe('需要联网才能读取这个版本的改动');
   });
@@ -552,7 +563,11 @@ describe('恢复（ADMIN-US-258 AC#4～AC#6）', () => {
     incoming.q('history-pull')!.click();
     await flush();
     expect(incoming.calls).toEqual(['pull']);
-    const branch = setup({ branch: { name: '调价', remoteHead: 'x2', base: 'v1' }, selected: 'x1' });
+    const branch = setup({
+      branch: { name: '调价', remoteHead: 'x2', base: 'v1' },
+      selected: 'x1',
+      incoming: incomingBranch('x1')
+    });
     branch.draw();
     expect(branch.q('history-restore')?.dataset['disabledReason']).toBe('branch-version');
     const older = setup({ selected: 'v1' });
@@ -564,7 +579,7 @@ describe('恢复（ADMIN-US-258 AC#4～AC#6）', () => {
     const viewer = setup({ permissions: ['read'], selected: 'v1' });
     viewer.draw();
     expect(viewer.q('history-restore')).toBeUndefined();
-    expect(viewer.all('history-row')).toHaveLength(2);
+    expect(viewer.q('history-detail')?.dataset['versionId']).toBe('v1');
   });
 
   it('确认框写明新分支名、会撤销其后几个版本、不改动主干与当前分支、不自动推送；主干落后时另写落后的版本数并给出先拉取；取消零变化，确认后按这个版本的说明恢复', async () => {
@@ -609,7 +624,11 @@ describe('恢复（ADMIN-US-258 AC#4～AC#6）', () => {
     const value = setup({ selected: 'v1' });
     value.draw();
     expect(value.q('history-branch')?.getAttribute('aria-disabled')).toBeNull();
-    const branch = setup({ branch: { name: '调价', remoteHead: 'x2', base: 'v1' }, selected: 'x1' });
+    const branch = setup({
+      branch: { name: '调价', remoteHead: 'x2', base: 'v1' },
+      selected: 'x1',
+      incoming: incomingBranch('x1')
+    });
     branch.draw();
     expect(branch.q('history-branch')?.dataset['disabledReason']).toBe('branch-version');
     const viewer = setup({ permissions: ['read'], selected: 'v1' });

@@ -357,14 +357,17 @@ function filterFields(
   return fields;
 }
 
-/** 表头行右边的下拉：无边框的文字下拉，前面是灰色的名称，可访问名称仍是「类别」「操作者」。 */
+/**
+ * 页头顶栏的下拉：无边框的文字下拉，灰色的名称只给辅助技术（`sr-only`，2026-12-11 用户拍板：页头右侧不需要「操作者」标题，高度与
+ * 分支页一致），可访问名称仍是「类别」「操作者」。
+ */
 function ghostSelect(field: SelectField, testid: string): void {
   field.control.dataset['testid'] = testid;
   // 取值只来自地址：挂载方重绘时不当作打字推迟，焦点由它接回新的下拉（键盘换了条件之后不掉到页面开头，AC#10）
   field.trigger.dataset['routeControl'] = testid;
   delete field.control.dataset['formKey'];
   field.wrapper.className = 'flex min-w-0 items-center gap-1 text-sm';
-  field.caption.className = 'text-base-content/70';
+  field.caption.className = 'sr-only';
 }
 
 /** 类别快捷切换里的一项：「全部」或一个类别。 */

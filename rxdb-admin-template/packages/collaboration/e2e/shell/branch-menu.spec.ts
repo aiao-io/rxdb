@@ -37,10 +37,8 @@ import {
 
 const menu = (page: Page) => page.getByTestId('branch-menu');
 const menuItems = (page: Page) => menu(page).getByTestId('branch-menu-item');
-/** 下拉里按名称开头匹配的一条分支。 */
-const itemOf = (page: Page, name: string) => menuItems(page).filter({ hasText: new RegExp(`^${name} · `) });
-/** 下拉里一条分支的文字：名称、状态与其余标注（与 branch-chip.ts 同样拼法）。 */
-const itemText = (name: string, ...parts: string[]) => [name, ...parts].join(' · ');
+/** 下拉里按名称匹配的一条分支（D-35：行只写名称）。 */
+const itemOf = (page: Page, name: string) => menuItems(page).filter({ hasText: new RegExp(`^${name}$`) });
 /** 芯片的文字：分支名是用户内容，不经翻译。 */
 const branchText = (name: string, ...parts: string[]) => [t('分支：{v0}', { v0: name }), ...parts].join(' · ');
 const keys = (fixture: RoleFixture) => ({
@@ -50,7 +48,7 @@ const keys = (fixture: RoleFixture) => ({
 });
 
 test(
-  '四条分支：下拉列出「主干」与甲、乙、丁，写明状态与未推送项数、丁标「未取回」、当前位置有标记；已合并的丙不在下拉里，在分支页的「已归档」分区（ADMIN-US-253 接替 AC#12 的这一句，契约 C09）；只用键盘依次切到乙、主干、甲，列表、芯片与上下文条随之变化、焦点回到芯片，切回甲修改都在（AC#12、AC#13）',
+  '四条分支：下拉列出「主干」与甲、乙、丁、只写名称（D-35：状态与条数到分支页看）、当前位置有标记；已合并的丙不在下拉里，在分支页的「已归档」分区（ADMIN-US-253 接替 AC#12 的这一句，契约 C09）；只用键盘依次切到乙、主干、甲，列表与芯片随之变化、焦点回到芯片，切回甲修改都在（AC#12、AC#13）',
   bilingual,
   async ({ page }) => {
     test.setTimeout(240_000);
@@ -82,11 +80,11 @@ test(
 
     await branchChip(page).click();
     await expect(menuItems(page)).toHaveCount(4);
-    await expect(itemOf(page, '甲')).toHaveText(itemText('甲', t('仅在此设备'), t('未推送 {v0}', { v0: 2 })));
+    await expect(itemOf(page, '甲')).toHaveText('甲');
     await expect(itemOf(page, '甲')).toHaveAttribute('aria-current', 'true');
-    await expect(itemOf(page, '乙')).toHaveText(itemText('乙', t('已推送'), t('未推送 {v0}', { v0: 1 })));
+    await expect(itemOf(page, '乙')).toHaveText('乙');
     await expect(itemOf(page, '乙')).not.toHaveAttribute('aria-current', 'true');
-    await expect(itemOf(page, '丁')).toHaveText(itemText('丁', t('已推送'), t('未取回')));
+    await expect(itemOf(page, '丁')).toHaveText('丁');
     // 已合并的丙（ADMIN-US-253 接替 AC#12 的这一句）：分支菜单不再列出，在分支页的「已归档」分区
     await expect(itemOf(page, '丙')).toHaveCount(0);
     await expect(menu(page).locator('.menu-title', { hasText: t('已合并') })).toHaveCount(0);

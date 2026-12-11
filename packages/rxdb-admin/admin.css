@@ -1278,6 +1278,21 @@
     color: var(--admin-muted);
   }
 
+  /* 拖放转移的目标（部件拖到「已隐藏」或拖回可见列表）：整个列表虚线高亮成落点 */
+  .admin-widget-list[data-reorder-sink] {
+    border-radius: var(--radius-field, 0.5rem);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-primary) 70%, transparent);
+    background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100));
+  }
+
+  /* 隐藏区的空态占位行：一行虚线的「拖到这里隐藏」，也是拖放落点 */
+  .admin-widget-row.admin-widget-empty {
+    justify-content: center;
+    border-style: dashed;
+    color: var(--admin-muted);
+    background: transparent;
+  }
+
   /* ── 命令面板 ── */
   .admin-palette {
     position: fixed;

@@ -146,6 +146,21 @@ describe('对话框', () => {
     expect(closed).toHaveBeenCalledTimes(1);
   });
 
+  it('标题栏有「关闭」图标按钮：点击关闭并移除对话框', async () => {
+    const { dialog } = await opened('放弃修改');
+    const closeButton = dialog.querySelector<HTMLButtonElement>('button[data-testid="dialog-close"]')!;
+    expect(closeButton).not.toBeNull();
+    expect(closeButton.getAttribute('aria-label')).toBe('关闭');
+    expect(closeButton.title).toBe('关闭');
+    expect(closeButton.textContent).toBe('');
+    expect(closeButton.querySelector('svg')).not.toBeNull();
+    const closed = vi.fn();
+    dialog.addEventListener('close', closed);
+    closeButton.click();
+    await vi.waitFor(() => expect(dialog.isConnected).toBe(false));
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
+
   it('点对话框外面不关闭；动作行右对齐并折行', async () => {
     const { dialog } = await opened('放弃修改');
     expect(dialog.getAttribute('close-on-outside-press')).toBe('false');

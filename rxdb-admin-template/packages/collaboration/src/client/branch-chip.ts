@@ -1,5 +1,4 @@
 import { CollaborationError } from '../model.js';
-import { branchBehind, branchContext, unpushedDeviceOnly } from './branch-context.js';
 import type { NewBranchRequest } from './branch-management.js';
 import { carryAdvice, carryRefusedLead, problemParts, type CarryProblem } from './carry.js';
 import type { BranchMenuItem, CollaborationController } from './controller.js';
@@ -43,9 +42,6 @@ export interface BranchChipOptions {
   readonly subscribeLanguage?: (listener: () => void) => () => void;
 }
 
-/** 挂载过的芯片数：给每个芯片的下拉说明一个页面内唯一的标识前缀。 */
-let mounted = 0;
-
 /** 分支状态的文字（颜色只作辅助，状态一律写出来）。 */
 const stateLabels: Readonly<Record<Exclude<SyncBranchState, 'trunk'>, string>> = {
   local: '仅在此设备',
@@ -72,8 +68,6 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
   const { workbench } = options;
   let disposed = false;
   let open = false;
-  // 下拉里说明的标识前缀：同一页面里唯一，重绘之间不变（`aria-describedby` 关联用）
-  const noteIds = `branch-menu-${++mounted}`;
   const render = () => {
     if (disposed) return;
     const branch = workbench.state.branch;
@@ -208,20 +202,10 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     first.setAttribute('role', 'none');
     first.append(describeNode(branch));
     list.append(first);
-    // 离线（ADMIN-US-252 AC#2）：写明当前离线、各分支的状态是上次联网时的值；此设备没有取回的、已锁定的分支停用并写明需要联网
+    // 离线（ADMIN-US-252 AC#2）：此设备没有取回的、已锁定的分支停用并写明需要联网
     const offline = !workbench.state.online;
-    // 实体页上方的旧面板撤下之后（D-28）：上下文条与落后说明在这里，紧挨着下面「主干」一项（回到主干，分支与修改原样保留）
-    // 已被接替（ADMIN-US-256 步骤三）：说明另写（不能再推送、修改的两条出路），不写落后说明——拉取后跟到更新后的分支，不在这条上合并主干
-    const notes = [
-      offline ? offlineNote() : null,
-      branch.state === 'succeeded' ? succeededContext(branch) : branchContext(branch),
-      branch.state === 'succeeded' ? null : branchBehind(branch, canPush())
-    ].filter(note => !!note);
-    for (const note of notes) note.id = `${noteIds}-${note.dataset['testid']}`;
-    // 说明不是可选的一项、方向键不经过它们：作为菜单的描述（`aria-describedby`），焦点进入菜单时读出（ADMIN-US-249）
-    if (notes.length) list.setAttribute('aria-describedby', notes.map(note => note.id).join(' '));
-    list.append(...notes.map(menuNote));
-    // 更新分支（ADMIN-US-256）：紧跟落后说明；内核给了入口才出现（没有编辑权时不出现），停用时保留、可聚焦并读出原因与原因码
+    // D-35：菜单只留切换（纯列表）——上下文条、落后说明与离线说明一律不写（状态与条数到分支页看），芯片保留「未推送 n」「落后 m」数字
+    // 更新分支（ADMIN-US-256）：内核给了入口才出现（没有编辑权时不出现），停用时保留、可聚焦并读出原因与原因码
     const update = updateItem(branch);
     if (update) list.append(update);
     list.append(
@@ -440,48 +424,6 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
 }
 
 /**
- * 菜单里一段说明（离线说明、上下文条、落后说明）：不是可选的一项，`li` 为 `role="none"`；读屏经菜单的 `aria-describedby` 读出。
- */
-function menuNote(note: HTMLElement): HTMLElement {
-  const li = element('li', '', 'px-1 py-1 text-wrap');
-  li.setAttribute('role', 'none');
-  li.append(note);
-  return li;
-}
-
-/**
- * 已被接替的当前分支的说明（ADMIN-US-256 步骤三，`branch-context`，`data-branch-state="succeeded"`）：已在另一台设备更新、不能再推送；
- * 还有未推送的修改时写明两条出路与「只存在于此设备」，没有时写明拉取后跟到更新后的分支。更新后的分支也已合并时按已合并的规则：修改只能
- * 另存，拉取回到主干。
- */
-function succeededContext(branch: SyncBranch): HTMLElement {
-  const node = element('p', '', 'rounded-box border border-base-300 bg-base-200 px-3 py-2 text-sm');
-  node.append(element('span', succeededText(branch), '', true));
-  if (branch.unpushed) node.append(document.createTextNode(tx('；')), unpushedDeviceOnly(branch.unpushed));
-  node.dataset['testid'] = 'branch-context';
-  node.dataset['branchState'] = branch.state;
-  return node;
-}
-
-/** {@link succeededContext} 的正文：有没有修改 × 更新后的分支合并了没有。 */
-function succeededText(branch: SyncBranch): string {
-  if (branch.successorMerged)
-    return branch.unpushed ?
-        tx('此分支已在另一台设备更新，更新后的分支也已合并，不能再推送；在「我的修改」页的需要处理里把修改另存为新分支')
-      : tx('此分支已在另一台设备更新，更新后的分支也已合并，不能再推送；拉取后回到主干');
-  return branch.unpushed ?
-      tx('此分支已在另一台设备更新，不能再推送；在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支')
-    : tx('此分支已在另一台设备更新，不能再推送；拉取后跟到更新后的分支');
-}
-
-/** 离线时下拉里的说明（ADMIN-US-252 AC#2）：各分支的状态是上次联网时的值。 */
-function offlineNote(): HTMLElement {
-  const note = element('p', '当前离线：各分支的状态是上次联网时的值', 'px-2 text-xs text-base-content/70');
-  note.dataset['testid'] = 'branch-menu-offline';
-  return note;
-}
-
-/**
  * 离线时点不了的一条分支的原因（ADMIN-US-252 AC#2）：此设备没有取回的要联网取回；此设备上已锁定的（退出账号时锁定、还没联网重新验证）
  * 要联网重新验证身份。能离线打开时为空串。
  */
@@ -490,16 +432,9 @@ function offlineBlock(entry: BranchMenuItem): string {
   return entry.locked ? tx('需要联网重新验证身份后才能打开这条分支') : '';
 }
 
-/** 下拉里一条分支的文字：名称（用户内容）、状态、未推送条数、「未取回」与「移交自某人」。 */
+/** 下拉里一条分支的文字：只写名称（用户内容）；状态与条数到分支页看，点不了的原因以停用说明出现。 */
 function label(entry: BranchMenuItem): HTMLElement {
-  const parts = [tx(stateLabels[entry.state])];
-  if (entry.unpushed) parts.push(tx('未推送 {v0}', { v0: entry.unpushed }));
-  if (!entry.fetched) parts.push(tx('未取回'));
-  // 移交来的分支（ADMIN-US-254 AC#4）：写明移交自谁
-  if (entry.transferredFrom !== undefined) parts.push(tx('移交自 {v0}', { v0: entry.transferredFrom }));
-  const node = element('span');
-  node.append(userElement('span', entry.name), ` · ${parts.join(' · ')}`);
-  return node;
+  return userElement('span', entry.name);
 }
 
 /** 新建分支时当前未推送修改的去向：项数，与「带到新分支」此刻不能选的原因（中文原文，可以选时为 null）。 */

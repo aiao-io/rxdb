@@ -108,12 +108,10 @@ test(
     await expect(gate).toHaveCount(0);
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged');
     await expect(branchChip(page)).toContainText(t('已合并'));
-    // 分支菜单里的上下文说明写明此分支已合并、不能再推送；乙仍列在可切换的分支里，还留着「另存为新分支…」（同步按钮此刻是「拉取」）
+    // 分支菜单是纯列表（D-35）：不写说明，乙仍列在可切换的分支里、只写名称，还留着「另存为新分支…」（同步按钮此刻是「拉取」）
     const menu = await openBranchMenu(page);
-    await expect(menu.getByTestId('branch-context')).toContainText(
-      t('此分支已合并，不能再推送；未推送的修改在拉取时搬到一条新分支，与主干新版本不一致时在需要处理里导出或放弃')
-    );
-    const yi = menu.getByTestId('branch-menu-item').filter({ hasText: new RegExp(`^乙 · `) });
+    await expect(menu.getByTestId('branch-context')).toHaveCount(0);
+    const yi = menu.getByTestId('branch-menu-item').filter({ hasText: new RegExp(`^乙$`) });
     await expect(yi).toHaveAttribute('data-branch-state', 'merged');
     await expect(yi).not.toHaveAttribute('aria-disabled', 'true');
     await expect(menu.getByTestId('branch-fork')).toBeVisible();

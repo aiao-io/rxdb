@@ -10,13 +10,19 @@ describe('顶栏部件目录', () => {
     expect(catalog.custom.size).toBe(0);
   });
 
-  it('自定义部件按登记顺序排在内置部件之后，标记不可隐藏的并入不可隐藏集合', () => {
+  it('自定义部件按登记顺序排在内置部件之后，设置入口排最后；标记不可隐藏的并入不可隐藏集合', () => {
     const catalog = createWidgetCatalog([
       { key: 'sync', labelKey: 'x.sync', pinned: true },
       { key: 'presence', label: '在线成员' },
       { key: 'bell', pinned: true }
     ]);
-    expect(catalog.order).toEqual([...DEFAULT_WIDGET_ORDER, 'sync', 'presence', 'bell']);
+    expect(catalog.order).toEqual([
+      ...DEFAULT_WIDGET_ORDER.filter(key => key !== 'preferences'),
+      'sync',
+      'presence',
+      'bell',
+      'preferences'
+    ]);
     expect(catalog.pinned).toEqual([...PINNED_WIDGETS, 'sync', 'bell']);
     expect(catalog.custom.get('presence')).toEqual({ key: 'presence', label: '在线成员' });
   });

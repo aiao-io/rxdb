@@ -67,7 +67,7 @@ shell.preferences.setPath('extension.searchPageSize', 10); // 写入（同样被
 
 ## 自定义顶栏部件
 
-内置的八个顶栏部件之外，应用可以登记自己的部件：它们与内置部件一起出现在偏好「布局」页签的「顶栏部件」列表里，拖动（与页签栏同样的占位和让位动画）或用上下方向键调整顺序；登记时标记 `pinned` 的部件不可隐藏——和偏好入口一样，隐藏按钮禁用，已保存的隐藏记录也会被忽略。部件的内容由布局的渲染入口按部件键提供（React 的 `renderHeaderWidget`、Vue 的 `header-widget` 作用域插槽、Angular 的 `headerWidget` 模板），位置与显隐由偏好里的顺序决定：
+内置的八个顶栏部件之外，应用可以登记自己的部件：它们与内置部件一起出现在偏好「布局」页签的「顶栏部件」列表里，拖动（与页签栏同样的占位和让位动画）或用上下方向键调整顺序，把一行拖到「已隐藏」列表上放下即隐藏、拖回可见列表放下即显示；登记时标记 `pinned` 的部件不可隐藏——和偏好入口一样，隐藏按钮禁用、拖到「已隐藏」列表上不接收，已保存的隐藏记录也会被忽略。部件的内容由布局的渲染入口按部件键提供（React 的 `renderHeaderWidget`、Vue 的 `header-widget` 作用域插槽、Angular 的 `headerWidget` 模板），位置与显隐由偏好里的顺序决定：
 
 ```ts
 createAdminShell({
@@ -79,7 +79,7 @@ createAdminShell({
 });
 ```
 
-部件键唯一、不得与内置部件重名，默认顺序排在内置部件之后。`shell.widgetCatalog` 给出默认顺序与不可隐藏集合，`shell.widgetInfo(key)` 给出偏好里显示的名称。页签栏与这个列表共用 `bindSortableList`：被拖项在原位留下虚线占位，相邻项滑动让位，放下时才写入偏好（`prefers-reduced-motion` 下没有动画）；应用自己的列表想要同样的排序效果，直接用它即可。
+部件键唯一、不得与内置部件重名，默认顺序排在内置部件之后、偏好入口最后。「已隐藏」列表常驻显示，没有隐藏项时是一行「拖到这里隐藏」的占位行。`shell.widgetCatalog` 给出默认顺序与不可隐藏集合，`shell.widgetInfo(key)` 给出偏好里显示的名称。页签栏与这个列表共用 `bindSortableList`：被拖项在原位留下虚线占位，相邻项滑动让位，放下时才写入偏好（`prefers-reduced-motion` 下没有动画）；应用自己的列表想要同样的排序效果，直接用它即可。
 
 顶栏的宽度会被侧栏与停靠在右侧的偏好面板挤窄，所以部件按**顶栏自己的宽度**（而不是视口宽度）收紧：顶栏把疏密档同步到 `.admin-header[data-density]`（`full` / `compact` / `minimal`，阈值 64rem 与 40rem，见 `headerDensityOf`），内置部件的样式据此收成图标；自定义部件用 `shell.compactHeader`（移动端宽度，或疏密档不是 `full` 时为真）决定要不要只显示图标，文字部分可以加 `admin-widget-text` 类，紧凑档下由样式收起。极简档还会收起面包屑与次要的内置部件（主题、语言、时区、全屏、刷新、锁屏），它们仍可在偏好面板与命令面板里使用。
 

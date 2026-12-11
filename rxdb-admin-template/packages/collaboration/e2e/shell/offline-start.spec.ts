@@ -62,11 +62,11 @@ const reconnectNotice = (page: Page) => page.getByTestId('sync-reconnect');
 const pushableCount = (page: Page) => syncGroup(page).getByTestId('sync-pushable-count');
 const pullableCount = (page: Page) => syncGroup(page).getByTestId('sync-pullable-count');
 const branchMenu = (page: Page) => page.getByTestId('branch-menu');
-/** 芯片下拉里名为 `name` 的那条分支（一行是「名称 · 状态 · …」）。 */
+/** 芯片下拉里名为 `name` 的那条分支（D-35：一行只写名称）。 */
 const menuItem = (page: Page, name: string) =>
   branchMenu(page)
     .getByTestId('branch-menu-item')
-    .filter({ hasText: new RegExp(`^${name} · `) });
+    .filter({ hasText: new RegExp(`^${name}$`) });
 /** 芯片与下拉第一行的文字（与 branch-chip.ts 同样拼法）：分支名是用户内容，不经翻译。 */
 const branchText = (name: string, ...parts: string[]) => [t('分支：{v0}', { v0: name }), ...parts].join(' · ');
 /** 系统给第一次保存起的分支名：「<邮箱 @ 之前>的修改」。 */
@@ -308,13 +308,11 @@ test(
     const { page: offline, cloud } = await reopenOffline(page.context());
     await expect(branchChip(offline)).toHaveAttribute('data-branch-state', 'trunk');
     await branchChip(offline).click();
-    await expect(branchMenu(offline).getByTestId('branch-menu-offline')).toHaveText(
-      t('当前离线：各分支的状态是上次联网时的值')
-    );
-    await expect(menuItem(offline, '甲')).toHaveText(`甲 · ${t('已推送')} · ${t('未推送 {v0}', { v0: 1 })}`);
+    await expect(branchMenu(offline).getByTestId('branch-menu-offline')).toHaveCount(0);
+    await expect(menuItem(offline, '甲')).toHaveText('甲');
     await expect(menuItem(offline, '甲')).not.toHaveAttribute('aria-disabled', 'true');
     const ding = menuItem(offline, '丁');
-    await expect(ding).toHaveText(`丁 · ${t('已推送')} · ${t('未取回')}`);
+    await expect(ding).toHaveText('丁');
     await expect(ding).toHaveAttribute('aria-disabled', 'true');
     await expect(ding).toHaveAttribute('aria-description', t('需要联网才能取回这条分支'));
     // 停用的一项（`aria-disabled`）在 Playwright 看来不可用：强制点一下，证明点了不切换、仍停在主干
@@ -529,7 +527,7 @@ test(
 );
 
 test(
-  '离线期间主干前进 2 个版本、先拉取再推送（AC#8，自动带入没有交付，按技术笔记改写的预期）：点提示上的拉取，分支菜单里的落后说明写明落后 2，修改原样留在「盘点」上、项数不变；再推送后芯片显示「已推送 · 落后 2」',
+  '离线期间主干前进 2 个版本、先拉取再推送（AC#8，自动带入没有交付，按技术笔记改写的预期）：点提示上的拉取，芯片写明落后 2（D-35：菜单是纯列表），修改原样留在「盘点」上、项数不变；再推送后芯片显示「已推送 · 落后 2」',
   bilingual,
   async ({ page, request, browser, baseURL }) => {
     test.slow();
@@ -548,8 +546,9 @@ test(
     await notice.getByTestId('sync-reconnect-pull').click();
     await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
     await expect(offline.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
-    // 落后说明在分支菜单里（D-28），紧挨着「主干」一项
-    await expect((await openBranchMenu(offline)).getByTestId('branch-behind')).toHaveAttribute('data-behind', '2');
+    // 落后只写在芯片上（D-35），菜单是纯列表
+    const menu = await openBranchMenu(offline);
+    await expect(menu.getByTestId('branch-behind')).toHaveCount(0);
     await closeBranchMenu(offline);
     await expect(branchChip(offline)).toHaveAttribute('data-branch-state', 'local');
     await expect(offline.getByTestId('branch-chip-behind')).toContainText(t('落后 {v0}', { v0: 2 }));

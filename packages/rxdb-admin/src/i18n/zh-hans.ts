@@ -155,7 +155,7 @@ export const adminZhHansMessages = {
   'prefs.shortcuts.empty': '还没有注册快捷键',
   'prefs.widgets.visible': '显示在顶栏',
   'prefs.widgets.hidden': '已隐藏',
-  'prefs.widgets.dragHint': '拖动或用上下方向键调整顺序',
+  'prefs.widgets.hiddenEmpty': '拖到这里隐藏',
   'prefs.widgets.show': '显示',
   'prefs.widgets.hide': '隐藏',
   'prefs.widgets.pinned': '设置入口不可隐藏',

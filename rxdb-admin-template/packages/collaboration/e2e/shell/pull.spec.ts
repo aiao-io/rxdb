@@ -66,7 +66,9 @@ test('另一账号合并之后不需操作「拉取」变为 ↓1、刷新后仍
   await mergeToMain(page);
   // 只读成员不需操作：↓1，上次检查时间更新；列表、↑N 与芯片不变
   await expect(pullable).toHaveText('1', { timeout: 30_000 });
-  await expect.poll(async () => (await syncCheckedAt(viewer).getAttribute('data-checked-at'))! > checkedBefore).toBe(true);
+  await expect
+    .poll(async () => (await syncCheckedAt(viewer).getAttribute('data-checked-at'))! > checkedBefore)
+    .toBe(true);
   await expectList(viewer, '资产分类', 'name', []);
   await expect(syncGroup(viewer).getByTestId('sync-pushable-count')).toHaveCount(0);
   await expect(branchChip(viewer)).toHaveAttribute('data-branch-state', 'trunk');
@@ -97,9 +99,7 @@ test('另一账号合并之后不需操作「拉取」变为 ↓1、刷新后仍
   await context.close();
 });
 
-test('没有新版本时同步仅更新页脚时间，离线时入口解释停用原因（AC#6）', async ({
-  page
-}) => {
+test('没有新版本时同步仅更新页脚时间，离线时入口解释停用原因（AC#6）', async ({ page }) => {
   const fixture = await roleFixture(page.request);
   await login(page, fixture.accounts.editor);
   await enterWorkbench(page);
@@ -116,7 +116,7 @@ test('没有新版本时同步仅更新页脚时间，离线时入口解释停�
   await page.context().setOffline(false);
 });
 
-test('分支上有修改时拉取：修改原样保留，芯片显示落后，分支菜单里的落后说明写明还有几个主干版本未并入与下一步；刷新后仍在；在分支菜单里选「主干」后看到最新主干、没有落后说明，切回分支说明仍在（AC#3、AC#4）', async ({
+test('分支上有修改时拉取：修改原样保留，芯片显示落后（D-35：菜单里没有落后说明，状态与条数到分支页看）；刷新后仍在；在分支菜单里选「主干」后看到最新主干、没有落后数，切回分支落后数仍在（AC#3、AC#4）', async ({
   page,
   browser,
   baseURL
@@ -143,12 +143,10 @@ test('分支上有修改时拉取：修改原样保留，芯片显示落后，�
   await merger.context.close();
   await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('1', { timeout: 30_000 });
   await pullBranch(page);
-  // 落后说明在分支菜单里（D-28），紧挨着「主干」一项
-  const behind = (await openBranchMenu(page)).getByTestId('branch-behind');
-  await expect(behind).toHaveAttribute('data-behind', '1');
-  await expect(behind).toContainText('正在显示旧主干加你的修改，还有 1 个主干版本未并入');
-  await expect(behind).toContainText('可以继续修改并推送；合并时这些主干版本一并并入，同一字段的冲突在合并预览里选择');
-  await expect(behind).toContainText('也可以用本菜单里的「更新分支」先把这些主干版本并进来；选「主干」可看最新主干');
+  // 落后只写在芯片上（D-35），菜单是纯列表
+  const menu = await openBranchMenu(page);
+  await expect(menu.getByTestId('branch-behind')).toHaveCount(0);
+  await expect(menu.getByTestId('branch-context')).toHaveCount(0);
   await closeBranchMenu(page);
   await expect(page.getByTestId('branch-chip-behind')).toContainText('落后 1');
   // 修改原样保留，列表仍是我分支上的数据：同事改的名称不带进来，我改的说明还在；↑2 与分支名不变
@@ -158,15 +156,15 @@ test('分支上有修改时拉取：修改原样保留，芯片显示落后，�
   await expect(branchChip(page)).toContainText('分支：调价');
   await page.reload();
   await expect(page.getByTestId('branch-chip-behind')).toContainText('落后 1', { timeout: 30_000 });
-  const menu = await openBranchMenu(page);
-  await expect(menu.getByTestId('branch-behind')).toHaveAttribute('data-behind', '1');
-  await menu.locator('[data-testid="branch-menu-item"][data-branch-state="trunk"]').click();
+  const reloaded = await openBranchMenu(page);
+  await expect(reloaded.getByTestId('branch-behind')).toHaveCount(0);
+  await reloaded.locator('[data-testid="branch-menu-item"][data-branch-state="trunk"]').click();
   await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
   await expectList(page, '资产分类', 'name', ['同事改的名', '主干的新版本']);
   await expect((await openBranchMenu(page)).getByTestId('branch-behind')).toHaveCount(0);
   await closeBranchMenu(page);
   await openBranch(page, '调价');
-  await expect((await openBranchMenu(page)).getByTestId('branch-behind')).toHaveAttribute('data-behind', '1');
+  await expect(page.getByTestId('branch-chip-behind')).toContainText('落后 1', { timeout: 30_000 });
   await closeBranchMenu(page);
   await expectList(page, '资产分类', 'name', ['共用', '我的修改']);
   await expectUnpushed(page, 2);
