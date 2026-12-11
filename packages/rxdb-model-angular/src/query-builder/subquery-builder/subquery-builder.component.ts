@@ -28,7 +28,7 @@ import { QueryGroupComponent, type UIRuleGroup } from '../query-group/query-grou
   standalone: true,
   imports: [Button, CommonModule, QueryGroupComponent],
   template: `
-    <div class="subquery-builder border-base-300 bg-base-200/50 p-2">
+    <div class="subquery-builder border-base-300 bg-base-200/50 border-l-2 p-2">
       @if (!hasRules()) {
         <div class="text-base-content/60 flex items-center gap-2">
           <button class="btn btn-ghost btn-xs" (action)="handleAddFirstRule()" type="button" uiButton>
@@ -62,6 +62,22 @@ import { QueryGroupComponent, type UIRuleGroup } from '../query-group/query-grou
       rxdb-query-group ::ng-deep > .rxdb-query-group {
         border: 0;
         padding: 0;
+      }
+
+      /* 子条件已被外层缩进挤占宽度：每条子规则保持单行（字段 / 操作符 / 值 / 删除），
+         选择器与输入框允许收缩并截断，而不是换行成多排。 */
+      :host ::ng-deep .subquery-builder .rxdb-query-rule-row {
+        flex-wrap: nowrap;
+      }
+
+      :host ::ng-deep .subquery-builder .rxdb-query-rule-row > * {
+        min-width: 0;
+      }
+
+      :host ::ng-deep .subquery-builder .rxdb-query-rule-row [data-rxdb-query-picker],
+      :host ::ng-deep .subquery-builder .rxdb-query-rule-row .input,
+      :host ::ng-deep .subquery-builder .rxdb-query-rule-row .select {
+        min-width: 5rem !important;
       }
     `
   ]

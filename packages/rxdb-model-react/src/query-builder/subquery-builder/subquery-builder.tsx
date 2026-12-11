@@ -163,7 +163,7 @@ export function SubqueryBuilder({
   };
 
   return (
-    <div className='rxdb-subquery-builder subquery-builder border-base-300 bg-base-200/50 p-2'>
+    <div className='rxdb-subquery-builder subquery-builder border-base-300 bg-base-200/50 border-l-2 p-2'>
       {!hasRules ?
         <div className='text-base-content/60 flex items-center gap-2'>
           <Button className='btn btn-ghost btn-xs' onClick={handleAddFirstRule} type='button'>

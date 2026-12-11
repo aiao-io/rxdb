@@ -39,7 +39,7 @@ export type UIRuleWithWhere = UIRule & {
   imports: [Button, CommonModule, NgComponentOutlet],
   template: `
     <div class="rxdb-query-rule group flex flex-col rounded p-1" [attr.data-rxdb-query-item]="rule().id">
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="rxdb-query-rule-row flex flex-wrap items-center gap-2">
         <ng-container [ngComponentOutlet]="theme.fieldSelector" [ngComponentOutletInputs]="fieldSelectorInputs()" />
         <ng-container
           [ngComponentOutlet]="theme.operatorSelector"

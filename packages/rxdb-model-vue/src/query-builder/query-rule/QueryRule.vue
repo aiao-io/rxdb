@@ -230,7 +230,7 @@ defineExpose({
     class="rxdb-query-rule group flex flex-col rounded p-1"
     :data-rxdb-query-item="rule.id"
   >
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="rxdb-query-rule-row flex flex-wrap items-center gap-2">
       <component
         v-bind="fieldSelectorInputs"
         :is="theme.fieldSelector"

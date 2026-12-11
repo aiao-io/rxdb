@@ -146,7 +146,7 @@ export function QueryRule({ rule, fields, errors = [], onUpdate, onRemove }: Que
 
   return (
     <div className='rxdb-query-rule group flex flex-col rounded p-1' data-rxdb-query-item={rule.id}>
-      <div className='flex flex-wrap items-center gap-2'>
+      <div className='rxdb-query-rule-row flex flex-wrap items-center gap-2'>
         <ThemeFieldSelector fields={fields} selectedField={rule.field} onFieldChange={onFieldChange} />
         <ThemeOperatorSelector
           fieldMetadata={currentField}

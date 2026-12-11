@@ -181,7 +181,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="subquery-builder border-base-300 bg-base-200/50 p-2">
+  <div class="subquery-builder border-base-300 bg-base-200/50 border-l-2 p-2">
     <div
       v-if="!hasRules"
       class="text-base-content/60 flex items-center gap-2"
@@ -227,5 +227,21 @@ defineExpose({
 .subquery-builder :deep(.rxdb-subquery-root-group) {
   border: 0;
   padding: 0;
+}
+
+/* 子条件已被外层缩进挤占宽度：每条子规则保持单行（字段 / 操作符 / 值 / 删除），
+   选择器与输入框允许收缩并截断，而不是换行成多排。 */
+.subquery-builder :deep(.rxdb-query-rule-row) {
+  flex-wrap: nowrap;
+}
+
+.subquery-builder :deep(.rxdb-query-rule-row > *) {
+  min-width: 0;
+}
+
+.subquery-builder :deep(.rxdb-query-rule-row [data-rxdb-query-picker]),
+.subquery-builder :deep(.rxdb-query-rule-row .input),
+.subquery-builder :deep(.rxdb-query-rule-row .select) {
+  min-width: 5rem !important;
 }
 </style>
