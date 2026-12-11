@@ -14,6 +14,7 @@
 
 ## 实施计划
 
+- [混合写入：订单直写、商品仅经 PR、访客读公开商品](mixed-write-tasks.md)：安装集、直写实体、商品与公开投影、三端的三个本机库、实施切片、按推荐写成待确认的几项，附 SQL 原型；对应 ADMIN-US-279～284，方向见 D-36。
 - [统一工作台与外壳减负：改动清单](unified-workbench-tasks.md)：2026-12-01 的四项拍板、按推荐写成待确认的做法、新的信息架构、ADMIN-EPIC-006～010 逐条故事的处置（保留、改写、并入、新增、不交付）、平台缺口与实施顺序；方向见 D-25、D-26，与下一条计划冲突的部分以它为准。
 - [同步、空间与分支体验重做：方案与实施计划](sync-workbench-redesign-tasks.md)：三种数据通道方案的比较与取舍、用户词汇、信息架构、角色模型、44 条故事的地图与九个交付阶段、30 条旧故事的处置、平台缺口与替代做法、待产品负责人确认的决策；对应 ADMIN-US-225～268，方向见 D-14～D-24。
 - [协作后端收敛实施计划](collaboration-convergence-tasks.md)：差量提交与拆表、Supabase 原生读取与实时、只部署 Supabase、与平台 working-tree 的结合方式及平台缺口，对应 ADMIN-US-217～221。
@@ -23,6 +24,7 @@
 
 ## 验收记录
 
+- [混合写入设计验证记录](mixed-write-verification.md)：2026-12-11 在三套一次性栈上对设计疑点的逐条验证、证据所在的层、推断与没有验证的部分；是立项之前的设计验证，不是任何故事的验收。
 - [阶段 0 技术验证记录](sync-workbench-validation-verification.md)：ADMIN-US-226 十项验证的结论、实测数据、复验命令与处置。
 - [工作台目标规模复测记录](workbench-scale-verification.md)：ADMIN-US-248 AC#1 在 5 万个主干版本上逐项对照预算表的实测、与 1000 个版本的增幅、超标项（团队页体积）与待确认的处置。
 - [应用模板孵化基线本地验收](incubation-verification.md)：ADMIN-US-001 / ADMIN-US-002 的命令与结果。

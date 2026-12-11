@@ -11,9 +11,9 @@
 | ✅ Done        |   75 |
 | 🚧 In Progress |    0 |
 | 👀 In Review   |    1 |
-| 📝 Backlog     |    1 |
+| 📝 Backlog     |    7 |
 | 🚫 Blocked     |    5 |
-| **合计**       |   82 |
+| **合计**       |   88 |
 
 ## 进行中（0 条）
 
@@ -62,6 +62,8 @@
 - ✅ [ADMIN-US-217 协作服务生产部署与运维闭环](stories/collaboration/ADMIN-US-217-production-deployment-operations.md)
 - ✅ [ADMIN-US-221 团队任务草稿落在 RxDB 工作树](stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md)
 - ⬜ [ADMIN-US-270 托管 Supabase 上线复验](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md)（价值待证，决定上云时解锁）
+- ⬜ [ADMIN-US-279 只读投影结构上只读：误授权之后登录账号也改不了成员与审核数据](stories/collaboration/ADMIN-US-279-read-only-projection-views.md)
+- ⬜ [ADMIN-US-280 读策略与授权函数同口径：邮箱未验证的成员读不到工作台数据](stories/collaboration/ADMIN-US-280-read-policy-matches-grants.md)
 
 ### ADMIN-EPIC-005 Supabase 接入标准化
 
@@ -134,3 +136,10 @@
 - 🚫 [ADMIN-US-266 个人空间：每个账号自带、推送即上云](stories/collaboration/ADMIN-US-266-personal-space.md)（Blocked：D-25 不交付）
 - ✅ [ADMIN-US-267 本机工作台库下线](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)
 - ✅ [ADMIN-US-268 工作台的导出与云端重建](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)
+
+### ADMIN-EPIC-011 混合写入与访客读取
+
+- ⬜ [ADMIN-US-281 安装集加入平台的日志同步 SQL：安装顺序、分区函数与安装集核对](stories/collaboration/ADMIN-US-281-mixed-install-set.md)
+- ⬜ [ADMIN-US-282 商品仅经变更请求进主干，公开商品随合并发布到只读的公开投影](stories/collaboration/ADMIN-US-282-catalog-via-pr-public-projection.md)
+- ⬜ [ADMIN-US-283 公开商品页：不登录就能看主干上的公开商品](stories/collaboration/ADMIN-US-283-visitor-public-catalog-page.md)
+- ⬜ [ADMIN-US-284 订单直写：订单与订单项不经变更请求，推送即对成员生效](stories/collaboration/ADMIN-US-284-direct-write-orders.md)
