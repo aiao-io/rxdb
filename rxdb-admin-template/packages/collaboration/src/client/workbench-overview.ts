@@ -3,7 +3,8 @@
  *
  * @remarks
  * 实体先过侧栏的命名空间（`app.config.json` 的 `visibleNamespaces`），再过功能权限表与所需权限的声明（ADMIN-US-242，C08）：实体菜单对
- * 当前角色不可见时，同一实体的搜索结果、命令面板里的记录与统计卡都不出现。这是界面层过滤，数据仍在本机，不是数据隔离。
+ * 当前角色不可见时，同一实体的搜索结果与命令面板里的记录都不出现（概览按 2026-12-11 拍板不再列实体）。这是界面层过滤，数据仍在本机，
+ * 不是数据隔离。
  */
 import { getEntityMetadata, type EntityType } from '@aiao/rxdb';
 import type { SpaceAccessDeclarations, SpaceGrants } from '../space-features.js';

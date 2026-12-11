@@ -299,17 +299,3 @@ export async function openAppInEnglish(
   await expect(page.getByTestId('account-menu').locator('summary')).toContainText(email, { timeout: 15_000 });
   await enterWorkbench(page);
 }
-
-/**
- * 概览各统计卡的记录数之和（工作台副本当前分支的记录总数，含未推送的修改）；卡片还没出现、或还有卡片没读到计数时为 `null`。
- * @param page - 停在工作台概览上的页面
- */
-export async function dashboardRecordTotal(page: Page): Promise<number | null> {
-  // 刷新或重新进入工作台时页面在导航，读到一半的执行上下文被销毁：当作还没读到，交给轮询再读
-  const counts = await page
-    .getByTestId('dashboard-metric-card')
-    .evaluateAll(cards => cards.map(card => (card as HTMLElement).dataset['count']))
-    .catch(() => [undefined]);
-  if (counts.length === 0 || counts.some(count => count === undefined)) return null;
-  return counts.reduce((sum, count) => sum + Number(count), 0);
-}

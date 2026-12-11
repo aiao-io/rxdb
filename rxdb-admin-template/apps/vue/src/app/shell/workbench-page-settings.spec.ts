@@ -23,14 +23,11 @@ describe('工作台概览与搜索页的宿主设置（ADMIN-US-247、ADMIN-US-2
     }
   });
 
-  it('概览快捷操作里本应用的入口按当前语言给出文案', async () => {
+  it('2026-12-11 拍板：概览已没有快捷操作，设置不再提供宿主入口', () => {
     const shell = createWorkbenchShell(undefined, { storage: { local: createMemoryStorage() }, host: {} });
     try {
       const settings = workbenchPageSettings(shell);
-      await shell.i18n.setLocale('zh-Hans');
-      expect(settings.dashboardLinks()).toEqual([{ label: '管理资产', path: '/entities/assets/Asset' }]);
-      await shell.i18n.setLocale('en');
-      expect(settings.dashboardLinks()).toEqual([{ label: 'Manage assets', path: '/entities/assets/Asset' }]);
+      expect(settings).not.toHaveProperty('dashboardLinks');
     } finally {
       shell.destroy();
     }

@@ -2,13 +2,17 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { roleFixture } from '../fixtures.js';
 import {
+  accountContext,
   bilingual,
   createRecord,
   createTask,
   enterWorkbench,
+  insertCategory,
   login,
+  mergedElsewhere,
   preferencesKey,
   presetPreferences,
+  pullBranch,
   switchByKeyboard,
   t,
   tPattern,
@@ -71,18 +75,19 @@ async function expectDocked(page: Page, label: string) {
   expect(scrollable, `${label}：页面出现了横向滚动`).toBe(false);
 }
 
-/** 用实际概览页撑开内容，在内容区滚到底并确认最后一个操作可完整显示。 */
+/** 概览只剩分支状态撑不高（2026-12-11 拍板）：用搜索页的一批结果撑开内容，在内容区滚到底并确认最后一个结果可完整显示。 */
 async function expectUncoveredContent(page: Page) {
-  const main = page.getByRole('main');
-  const lastAction = main.getByTestId('dashboard-quick-actions').getByRole('link').last();
-  await expect(main.getByTestId('dashboard-total')).toBeAttached();
-  await expect(lastAction).toBeVisible();
-  await expect(lastAction).not.toBeInViewport({ ratio: 1 });
-  await lastAction.scrollIntoViewIfNeeded();
-  await expect(lastAction).toBeInViewport({ ratio: 1 });
-  const mainBox = (await main.boundingBox())!;
+  await enterWorkbench(page);
+  await page.getByTestId('search-input').fill('状态栏');
+  const rows = page.getByTestId('search-result');
+  await expect(rows.first()).toBeVisible();
+  const last = rows.last();
+  await expect(last).not.toBeInViewport({ ratio: 1 });
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  const mainBox = (await page.getByRole('main').boundingBox())!;
   const barBox = (await statusBar(page).boundingBox())!;
-  const lastBox = (await lastAction.boundingBox())!;
+  const lastBox = (await last.boundingBox())!;
   expect(mainBox.y + mainBox.height).toBeLessThanOrEqual(barBox.y + 1);
   expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(mainBox.y + mainBox.height + 1);
 }
@@ -118,9 +123,21 @@ async function editorInWorkbench(page: Page) {
 test(
   '状态栏贴住窗口底边：左侧是分支芯片，右侧是数据库连接点与状态标识，上次检查时间悬停状态标识才显示；顶栏没有芯片与状态标识；三种布局与窄屏都显示，内容区不被遮住、没有横向滚动（根 US-545 AC#1、AC#2，ADMIN-US-249 AC#26）',
   bilingual,
-  async ({ page }) => {
+  async ({ page, browser, baseURL }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await editorInWorkbench(page);
+    const fixture = await editorInWorkbench(page);
+    // 概览只剩分支状态撑不高：在主干上造一批含「状态栏」的分类并拉下来，搜索页的结果撑开内容区（条数够撑出滚动即可，多了拖慢用例）
+    const merger = await accountContext(browser, baseURL, fixture.accounts.merger);
+    for (let index = 1; index <= 10; index++)
+      await mergedElsewhere(
+        merger.page,
+        fixture,
+        fixture.accounts.merger.id,
+        `状态栏 ${index}`,
+        insertCategory(`状态栏的分类 ${index}`)
+      );
+    await merger.context.close();
+    await pullBranch(page);
     await expect(page.getByRole('region', { name: statusBarName() })).toBeVisible();
     await expect(page.getByRole('banner').getByTestId('branch-chip')).toHaveCount(0);
     await expect(page.getByRole('banner').getByTestId('sync-status')).toHaveCount(0);
@@ -140,7 +157,8 @@ test(
       })
       .toBeLessThanOrEqual(1);
     await page.setViewportSize({ width: 1280, height: 360 });
-    await page.goto('/dashboard');
+    // 每个布局都在搜索页上重载（reload 停在原页），不再为撑开内容多花整页跳转
+    await page.goto('/search');
     for (const layout of layouts) {
       await reloadWithLayout(page, layout);
       await expectDocked(page, layout);
@@ -205,9 +223,9 @@ test(
         ).length
     );
     expect(positive).toBe(0);
-    const lastAction = page.getByRole('main').getByTestId('dashboard-quick-actions').getByRole('link').last();
+    const lastAction = page.getByRole('main').getByTestId('dashboard-sync-item').last();
     const footer = page.getByTestId('admin-footer');
-    await expect(page.getByTestId('dashboard-total')).toBeAttached();
+    await expect(lastAction).toBeVisible();
     await lastAction.focus();
     await expect(lastAction).toBeFocused();
     await page.keyboard.press('Tab');
