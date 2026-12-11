@@ -75,7 +75,7 @@ describe('Tabbar', () => {
       expect(shell.tabs.value.tabs[0].pinned).toBe(true);
       expect(screen.queryByTestId('admin-tab-menu')).toBeNull();
       await openMenu(0);
-      expect((screen.getByTestId('admin-tab-menu-close') as HTMLButtonElement).disabled).toBe(true);
+      expect(screen.getByTestId('admin-tab-menu-close').getAttribute('aria-disabled')).toBe('true');
       expect(screen.getByTestId('admin-tab-menu-pin').textContent).toBe('取消固定');
     });
 
@@ -101,7 +101,7 @@ describe('Tabbar', () => {
       mount();
       await openMenu(0);
       for (const id of ['closeLeft', 'closeRight', 'closeOthers']) {
-        expect((screen.getByTestId(`admin-tab-menu-${id}`) as HTMLButtonElement).disabled).toBe(true);
+        expect(screen.getByTestId(`admin-tab-menu-${id}`).getAttribute('aria-disabled')).toBe('true');
       }
     });
 
@@ -131,19 +131,20 @@ describe('Tabbar', () => {
       expect(shell.ui.value.refreshKey).toBe(1);
     });
 
-    it('Esc 关闭、点击菜单外关闭、方向键在菜单项间移动焦点', async () => {
+    it('Esc 关闭、点击菜单外关闭、方向键在菜单项间移动高亮', async () => {
       mount();
       await openMenu(0);
       const menu = screen.getByTestId('admin-tab-menu');
-      const first = within(menu)
-        .getAllByRole('menuitem')
-        .find(item => !(item as HTMLButtonElement).disabled) as HTMLElement;
-      expect(document.activeElement).toBe(first);
-      await fireEvent.keyDown(menu, { key: 'ArrowDown' });
-      expect(document.activeElement).not.toBe(first);
-      await fireEvent.keyDown(menu, { key: 'ArrowUp' });
-      expect(document.activeElement).toBe(first);
-      await fireEvent.keyDown(menu, { key: 'Escape' });
+      const key = (name: string) => fireEvent.keyDown(menu, { key: name });
+      const highlighted = () => menu.querySelector('[data-slot=menu-item][data-highlighted]');
+      await key('ArrowDown');
+      const first = highlighted();
+      expect(first).not.toBeNull();
+      await key('ArrowDown');
+      expect(highlighted()).not.toBe(first);
+      await key('ArrowUp');
+      expect(highlighted()).toBe(first);
+      await key('Escape');
       expect(screen.queryByTestId('admin-tab-menu')).toBeNull();
       await openMenu(0);
       await fireEvent.pointerDown(document.body);
@@ -185,7 +186,9 @@ describe('Tabbar', () => {
       const drag = (target: HTMLElement, type: string, clientX: number) =>
         fireEvent(
           target,
-          Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY: 22 }), { dataTransfer })
+          Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY: 22 }), {
+            dataTransfer
+          })
         );
       const link = within(category).getByRole('link');
       await drag(link, 'dragstart', 220);

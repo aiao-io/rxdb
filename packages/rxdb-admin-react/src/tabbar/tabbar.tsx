@@ -1,4 +1,6 @@
 import { bindTabbarDrag, findMenuPath } from '@aiao/rxdb-admin';
+import { Button } from '@ui-sdk/react/button';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu';
 import { History, Pin, X } from 'lucide-react';
 import {
   useCallback,
@@ -10,6 +12,7 @@ import {
 } from 'react';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
 import { interceptNavigation } from '../layout/menu-tree.js';
+import { MENU_CONTENT_CLASS, MENU_ITEM_CLASS } from '../menu-styles.js';
 import { TabContextMenu, type TabMenuAnchor } from './tab-context-menu.js';
 
 function HistoryMenu(): ReactElement | null {
@@ -22,30 +25,29 @@ function HistoryMenu(): ReactElement | null {
   });
   if (titled.length === 0) return null;
   return (
-    <div className='dropdown dropdown-end shrink-0'>
-      <button
-        type='button'
-        tabIndex={0}
-        className='btn btn-ghost btn-xs btn-square'
+    <Menu>
+      <MenuTrigger
+        className='btn btn-ghost btn-xs btn-square shrink-0'
         aria-label={t('tabbar.history')}
-        aria-haspopup='menu'
         data-testid='admin-tab-history'
       >
         <History size={14} />
-      </button>
-      <ul
-        tabIndex={0}
-        className='dropdown-content menu menu-sm bg-base-100 rounded-box z-50 max-h-72 w-56 overflow-y-auto p-1 shadow'
-      >
+      </MenuTrigger>
+      <MenuContent align='end' className={`${MENU_CONTENT_CLASS} max-h-72 w-56 overflow-y-auto`}>
         {titled.map(tab => (
-          <li key={tab.key}>
-            <a href={tab.url} onClick={event => interceptNavigation(event, () => shell.activateTab(tab.key))}>
-              {tab.title}
-            </a>
-          </li>
+          <MenuItem
+            key={tab.key}
+            value={tab.key}
+            className={MENU_ITEM_CLASS}
+            render={
+              <a href={tab.url} onClick={event => interceptNavigation(event, () => shell.activateTab(tab.key))} />
+            }
+          >
+            {tab.title}
+          </MenuItem>
         ))}
-      </ul>
-    </div>
+      </MenuContent>
+    </Menu>
   );
 }
 
@@ -133,7 +135,7 @@ export function Tabbar(): ReactElement | null {
                 <span>{tab.title}</span>
               </a>
               {!tab.pinned && (
-                <button
+                <Button
                   type='button'
                   className='admin-tab-close'
                   aria-label={`${t('tabbar.close')}：${tab.title}`}
@@ -141,7 +143,7 @@ export function Tabbar(): ReactElement | null {
                   onClick={() => shell.closeTab(tab.key)}
                 >
                   <X size={12} />
-                </button>
+                </Button>
               )}
             </li>
           );

@@ -2,6 +2,7 @@ import type { MenuNode } from '@aiao/rxdb-admin';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, type TemplateRef } from '@angular/core';
 import { LucideDynamicIcon, LucidePanelLeftClose, LucidePanelLeftOpen } from '@lucide/angular';
+import { Button } from '@ui-sdk/angular/button';
 import { injectAdminShell, injectAdminStore, injectAdminText, type AdminIcon } from '../context';
 import { AdminBrandComponent } from './brand.component';
 import { AdminMenuTreeComponent, type MenuExtraTemplate } from './menu-tree.component';
@@ -17,6 +18,7 @@ import { AdminSidebarResizerComponent } from './sidebar-resizer.component';
     AdminBrandComponent,
     AdminMenuTreeComponent,
     AdminSidebarResizerComponent,
+    Button,
     LucideDynamicIcon,
     NgTemplateOutlet
   ],

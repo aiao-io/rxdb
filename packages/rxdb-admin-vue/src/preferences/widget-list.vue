@@ -7,6 +7,7 @@ import {
   type WidgetKey
 } from '@aiao/rxdb-admin';
 import { Eye as EyeIcon, EyeOff as EyeOffIcon, GripVertical as GripVerticalIcon } from '@lucide/vue';
+import { Button } from '@ui-sdk/vue/button';
 import { computed, useTemplateRef, watch } from 'vue';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
 
@@ -95,7 +96,7 @@ const onKeyDown = (event: KeyboardEvent, key: WidgetKey): void => {
           aria-hidden="true"
         />
         <span class="grow">{{ label }}</span>
-        <button
+        <Button
           type="button"
           class="btn btn-ghost btn-xs btn-square"
           :aria-label="`${t('prefs.widgets.hide')}：${label}`"
@@ -105,7 +106,7 @@ const onKeyDown = (event: KeyboardEvent, key: WidgetKey): void => {
           @click="toggle(key)"
         >
           <EyeIcon :size="14" />
-        </button>
+        </Button>
       </li>
     </ul>
     <template v-if="hidden.length > 0">
@@ -121,7 +122,7 @@ const onKeyDown = (event: KeyboardEvent, key: WidgetKey): void => {
           :data-testid="`pref-widget-${key}`"
         >
           <span class="grow line-through opacity-60">{{ label }}</span>
-          <button
+          <Button
             type="button"
             class="btn btn-ghost btn-xs btn-square"
             :aria-label="`${t('prefs.widgets.show')}：${label}`"
@@ -129,7 +130,7 @@ const onKeyDown = (event: KeyboardEvent, key: WidgetKey): void => {
             @click="toggle(key)"
           >
             <EyeOffIcon :size="14" />
-          </button>
+          </Button>
         </li>
       </ul>
     </template>

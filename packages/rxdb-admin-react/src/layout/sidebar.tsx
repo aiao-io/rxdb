@@ -1,4 +1,5 @@
 import { SIDEBAR_WIDTH_RANGE, SidebarDrag, type MenuNode } from '@aiao/rxdb-admin';
+import { Button } from '@ui-sdk/react/button';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import {
   useEffect,
@@ -157,23 +158,26 @@ export function Sidebar({ menu, brandIcon, renderMenuExtra, start, end }: Sideba
           <div className='admin-sidebar-body'>
             <MenuTree nodes={menu} rail={rail} {...(renderMenuExtra ? { extra: renderMenuExtra } : {})} />
           </div>
-          {end != null ? <div className='admin-sidebar-footer'>{end}</div> : !mobile && (
-            <div className='admin-sidebar-footer'>
-              <button
-                type='button'
-                className='btn btn-ghost btn-sm btn-square'
-                aria-label={collapsed ? t('layout.expand') : t('layout.collapse')}
-                aria-expanded={!collapsed}
-                aria-controls='admin-sidebar'
-                data-testid='admin-sidebar-toggle'
-                onClick={() => shell.toggleSidebar()}
-              >
-                {collapsed ?
-                  <PanelLeftOpen size={16} />
-                : <PanelLeftClose size={16} />}
-              </button>
-            </div>
-          )}
+          {end != null ?
+            <div className='admin-sidebar-footer'>{end}</div>
+          : !mobile && (
+              <div className='admin-sidebar-footer'>
+                <Button
+                  type='button'
+                  className='btn btn-ghost btn-sm btn-square'
+                  aria-label={collapsed ? t('layout.expand') : t('layout.collapse')}
+                  aria-expanded={!collapsed}
+                  aria-controls='admin-sidebar'
+                  data-testid='admin-sidebar-toggle'
+                  onClick={() => shell.toggleSidebar()}
+                >
+                  {collapsed ?
+                    <PanelLeftOpen size={16} />
+                  : <PanelLeftClose size={16} />}
+                </Button>
+              </div>
+            )
+          }
           {prefs.sidebar.draggable && !collapsed && !mobile && <SidebarResizer />}
         </aside>
       </div>

@@ -1,4 +1,5 @@
 import { findMenuPath, observeHeaderDensity, type MenuNode, type WidgetKey } from '@aiao/rxdb-admin';
+import { Button } from '@ui-sdk/react/button';
 import { ChevronDown, Menu } from 'lucide-react';
 import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
@@ -188,7 +189,7 @@ export function Header({
       data-testid='admin-header'
     >
       {(layout.showMenuToggle || ((menuToggle ?? alwaysToggleSidebar) && layout.showSidebar)) && (
-        <button
+        <Button
           type='button'
           className='btn btn-ghost btn-sm btn-square'
           aria-label={t('layout.toggleMenu')}
@@ -198,7 +199,7 @@ export function Header({
           onClick={() => shell.toggleSidebar()}
         >
           <Menu size={18} />
-        </button>
+        </Button>
       )}
       {layout.brandInHeader && <Brand icon={brandIcon} />}
       {layout.headerMenu && <HeaderMenu nodes={menu} />}

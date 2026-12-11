@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { PanelLeftClose as PanelLeftCloseIcon, PanelLeftOpen as PanelLeftOpenIcon } from '@lucide/vue';
+import { Button } from '@ui-sdk/vue/button';
 import { computed } from 'vue';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
 import type { RenderMenuExtra, SidebarProps } from '../types.js';
@@ -93,7 +94,7 @@ const onEnter = (): void => {
           v-else-if="!mobile"
           class="admin-sidebar-footer"
         >
-          <button
+          <Button
             type="button"
             class="btn btn-ghost btn-sm btn-square"
             :aria-label="collapsed ? t('layout.expand') : t('layout.collapse')"
@@ -110,7 +111,7 @@ const onEnter = (): void => {
               v-else
               :size="16"
             />
-          </button>
+          </Button>
         </div>
         <SidebarResizer v-if="prefs.sidebar.draggable && !collapsed && !mobile" />
       </aside>

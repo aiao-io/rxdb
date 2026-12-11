@@ -7,10 +7,10 @@
             <button
               class="btn btn-ghost btn-sm admin-search-trigger"
               [attr.aria-label]="searchLabel()"
-              (click)="shell.palette.open()"
+              (action)="shell.palette.open()"
               aria-haspopup="dialog"
               data-testid="admin-widget-search"
-              type="button"
+              uiButton
             >
               <svg [lucideIcon]="Search" [size]="16"></svg>
               <span class="admin-search-label" [textContent]="t('widget.search')"></span>
@@ -30,9 +30,9 @@
               class="btn btn-ghost btn-sm btn-square"
               [attr.aria-label]="themeLabel()"
               [attr.title]="themeLabel()"
-              (click)="shell.theme.cycle()"
+              (action)="shell.theme.cycle()"
               data-testid="admin-widget-theme"
-              type="button"
+              uiButton
             >
               <svg [lucideIcon]="themeIcon()" [size]="18"></svg>
             </button>
@@ -58,9 +58,9 @@
                 : t('widget.fullscreen')
               "
               [disabled]="fullscreenUnsupported()"
-              (click)="shell.fullscreen.toggle()"
+              (action)="shell.fullscreen.toggle()"
               data-testid="admin-widget-fullscreen"
-              type="button"
+              uiButton
             >
               @if (fullscreen()) {
                 <svg [lucideIcon]="Minimize2" [size]="18"></svg>
@@ -74,9 +74,9 @@
               class="btn btn-ghost btn-sm btn-square"
               [attr.aria-label]="t('widget.refresh')"
               [attr.title]="t('widget.refresh')"
-              (click)="shell.ui.refresh()"
+              (action)="shell.ui.refresh()"
               data-testid="admin-widget-refresh"
-              type="button"
+              uiButton
             >
               <svg [lucideIcon]="RotateCw" [size]="18"></svg>
             </button>
@@ -86,9 +86,9 @@
               class="btn btn-ghost btn-sm btn-square"
               [attr.aria-label]="t('widget.lock')"
               [attr.title]="t('widget.lock')"
-              (click)="shell.lock.lock()"
+              (action)="shell.lock.lock()"
               data-testid="admin-widget-lock"
-              type="button"
+              uiButton
             >
               <svg [lucideIcon]="LockKeyhole" [size]="18"></svg>
             </button>
@@ -99,9 +99,9 @@
               [attr.aria-expanded]="ui().preferencesOpen"
               [attr.aria-label]="t('widget.preferences')"
               [attr.title]="t('widget.preferences')"
-              (click)="shell.ui.setPreferencesOpen(!ui().preferencesOpen)"
+              (action)="shell.ui.setPreferencesOpen(!ui().preferencesOpen)"
               data-testid="admin-widget-preferences"
-              type="button"
+              uiButton
             >
               <span class="relative inline-flex">
                 <svg [lucideIcon]="Settings2" [size]="18"></svg>

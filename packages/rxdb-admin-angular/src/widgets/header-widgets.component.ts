@@ -14,6 +14,7 @@ import {
   LucideSettings2,
   LucideSun
 } from '@lucide/angular';
+import { Button } from '@ui-sdk/angular/button';
 import { injectAdminShell, injectAdminStore, injectAdminText } from '../context';
 import { AdminLanguageWidgetComponent, AdminTimezoneWidgetComponent } from './menu-widgets.component';
 
@@ -37,7 +38,7 @@ export type HeaderWidgetTemplate = TemplateRef<HeaderWidgetContext>;
 @Component({
   selector: 'rxdb-admin-header-widgets',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdminLanguageWidgetComponent, AdminTimezoneWidgetComponent, LucideDynamicIcon, NgTemplateOutlet],
+  imports: [AdminLanguageWidgetComponent, AdminTimezoneWidgetComponent, Button, LucideDynamicIcon, NgTemplateOutlet],
   host: { style: 'display: contents' },
   templateUrl: './header-widgets.component.html'
 })

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { bindTabbarDrag, findMenuPath } from '@aiao/rxdb-admin';
 import { Pin as PinIcon, X as XIcon } from '@lucide/vue';
+import { Button } from '@ui-sdk/vue/button';
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
 import { interceptNavigation } from '../layout/intercept-navigation.js';
@@ -130,7 +131,7 @@ const onWheel = (event: WheelEvent): void => {
           />
           <span>{{ tab.title }}</span>
         </a>
-        <button
+        <Button
           v-if="!tab.pinned"
           type="button"
           class="admin-tab-close"
@@ -139,7 +140,7 @@ const onWheel = (event: WheelEvent): void => {
           @click="shell.closeTab(tab.key)"
         >
           <XIcon :size="12" />
-        </button>
+        </Button>
       </li>
     </ul>
     <TabContextMenu

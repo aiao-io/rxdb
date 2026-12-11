@@ -31,10 +31,10 @@
             class="btn btn-ghost btn-sm btn-square"
             [attr.aria-expanded]="!collapsed()"
             [attr.aria-label]="collapsed() ? t('layout.expand') : t('layout.collapse')"
-            (click)="shell.toggleSidebar()"
+            (action)="shell.toggleSidebar()"
             aria-controls="admin-sidebar"
             data-testid="admin-sidebar-toggle"
-            type="button"
+            uiButton
           >
             @if (collapsed()) {
               <svg [lucideIcon]="PanelLeftOpen" [size]="16"></svg>

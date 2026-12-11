@@ -74,7 +74,7 @@ describe('Tabbar', () => {
       expect(shell.tabs.value.tabs[0].pinned).toBe(true);
       expect(screen.queryByTestId('admin-tab-menu')).toBeNull();
       openMenu(0);
-      expect((screen.getByTestId('admin-tab-menu-close') as HTMLButtonElement).disabled).toBe(true);
+      expect(screen.getByTestId('admin-tab-menu-close').getAttribute('aria-disabled')).toBe('true');
       expect(screen.getByTestId('admin-tab-menu-pin').textContent).toBe('取消固定');
     });
 
@@ -100,7 +100,7 @@ describe('Tabbar', () => {
       mount();
       openMenu(0);
       for (const id of ['closeLeft', 'closeRight', 'closeOthers']) {
-        expect((screen.getByTestId(`admin-tab-menu-${id}`) as HTMLButtonElement).disabled).toBe(true);
+        expect(screen.getByTestId(`admin-tab-menu-${id}`).getAttribute('aria-disabled')).toBe('true');
       }
     });
 
@@ -130,22 +130,23 @@ describe('Tabbar', () => {
       expect(shell.ui.value.refreshKey).toBe(1);
     });
 
-    it('Esc 关闭、点击菜单外关闭、方向键在菜单项间移动焦点', () => {
+    it('Esc 关闭、点击菜单外关闭、方向键在菜单项间移动高亮', async () => {
       mount();
-      openMenu(0);
+      await act(async () => openMenu(0));
       const menu = screen.getByTestId('admin-tab-menu');
-      const first = within(menu)
-        .getAllByRole('menuitem')
-        .find(item => !(item as HTMLButtonElement).disabled) as HTMLElement;
-      expect(document.activeElement).toBe(first);
-      fireEvent.keyDown(menu, { key: 'ArrowDown' });
-      expect(document.activeElement).not.toBe(first);
-      fireEvent.keyDown(menu, { key: 'ArrowUp' });
-      expect(document.activeElement).toBe(first);
-      fireEvent.keyDown(menu, { key: 'Escape' });
+      const key = (name: string) => act(async () => void fireEvent.keyDown(menu, { key: name }));
+      const highlighted = () => menu.querySelector('[data-slot=menu-item][data-highlighted]');
+      await key('ArrowDown');
+      const first = highlighted();
+      expect(first).not.toBeNull();
+      await key('ArrowDown');
+      expect(highlighted()).not.toBe(first);
+      await key('ArrowUp');
+      expect(highlighted()).toBe(first);
+      await key('Escape');
       expect(screen.queryByTestId('admin-tab-menu')).toBeNull();
-      openMenu(0);
-      fireEvent.pointerDown(document.body);
+      await act(async () => openMenu(0));
+      await act(async () => fireEvent.pointerDown(document.body));
       expect(screen.queryByTestId('admin-tab-menu')).toBeNull();
     });
 
@@ -184,7 +185,9 @@ describe('Tabbar', () => {
       const drag = (target: HTMLElement, type: string, clientX: number) =>
         fireEvent(
           target,
-          Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY: 22 }), { dataTransfer })
+          Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY: 22 }), {
+            dataTransfer
+          })
         );
       const link = within(category).getByRole('link');
       drag(link, 'dragstart', 220);
@@ -222,14 +225,17 @@ describe('Tabbar', () => {
     expect(scrollBy).toHaveBeenCalledOnce();
   });
 
-  it('访问历史菜单按最近访问排列，可跳转；关闭偏好后隐藏', () => {
+  it('访问历史菜单按最近访问排列，可跳转；关闭偏好后隐藏', async () => {
     const { shell, navigated } = mount();
     open(shell, '/search', '/entities/assets/Asset');
-    const history = screen.getByTestId('admin-tab-history').parentElement as HTMLElement;
+    const history = screen.getByTestId('admin-tab-history');
     expect(screen.getByTestId('admin-tabbar').lastElementChild).toBe(history);
-    const items = within(history).getAllByRole('link');
+    expect(screen.queryAllByRole('menuitem', { name: '资产' })).toHaveLength(0);
+    await act(async () => void fireEvent.click(history));
+    const items = screen.getAllByRole('menuitem');
     expect(items.map(item => item.textContent)).toEqual(['资产', '搜索']);
-    fireEvent.click(items[1]);
+    expect(items.map(item => item.getAttribute('href'))).toEqual(['/entities/assets/Asset', '/search']);
+    await act(async () => void fireEvent.click(items[1]));
     expect(navigated.at(-1)).toBe('/search');
     act(() => shell.preferences.setPath('tabbar.visitHistory', false));
     expect(screen.queryByTestId('admin-tab-history')).toBeNull();

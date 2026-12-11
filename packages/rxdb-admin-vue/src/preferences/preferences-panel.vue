@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { PreferenceTab } from '@aiao/rxdb-admin';
 import { X as XIcon } from '@lucide/vue';
-import { computed, useTemplateRef } from 'vue';
+import { Button } from '@ui-sdk/vue/button';
+import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/vue/tabs';
+import { useTemplateRef } from 'vue';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
 import ImportPanel from './import-panel.vue';
 import PrefRow from './pref-row.vue';
@@ -9,6 +11,7 @@ import PrefRow from './pref-row.vue';
 /**
  * 偏好面板的内容：标题与关闭按钮、五个页签、设置分组，以及页脚的重置 / 复制 / 导入配置。
  * 停靠面板与移动端的模态抽屉共用它；所在页签、导入状态与复制状态由外层持有，跨过断点换呈现方式时不丢。
+ * 页签是 ui-sdk 页签：方向键在页签间移动并选中。
  */
 const active = defineModel<PreferenceTab>('active', { required: true });
 const importing = defineModel<boolean>('importing', { required: true });
@@ -30,7 +33,9 @@ const t = useAdminText();
 const tabs = useAdminStore(shell.drawer);
 const hasDiff = useAdminStore(shell.preferences.hasDiff);
 const title = useTemplateRef<HTMLElement>('title');
-const current = computed(() => tabs.value.find(tab => tab.id === active.value) ?? tabs.value[0]);
+const onTab = (value: string | null): void => {
+  if (value !== null) active.value = value as PreferenceTab;
+};
 
 defineExpose({
   /** 标题元素：停靠面板打开时把焦点移到它。 */
@@ -48,7 +53,7 @@ defineExpose({
     >
       {{ t('prefs.title') }}
     </h2>
-    <button
+    <Button
       type="button"
       class="btn btn-ghost btn-sm btn-square"
       :aria-label="t('prefs.close')"
@@ -56,65 +61,71 @@ defineExpose({
       @click="emit('close')"
     >
       <XIcon :size="16" />
-    </button>
+    </Button>
   </header>
-  <div
-    role="tablist"
-    class="tabs tabs-border admin-drawer-tabs px-5"
+  <Tabs
+    class="contents"
+    :value="active"
+    @value-change="onTab"
   >
-    <button
-      v-for="tab in tabs"
-      :id="`prefs-tab-${tab.id}`"
-      :key="tab.id"
-      type="button"
-      role="tab"
-      :aria-selected="tab.id === current?.id"
-      aria-controls="prefs-panel"
-      :class="tab.id === current?.id ? 'tab tab-active' : 'tab'"
-      :data-testid="`pref-tab-${tab.id}`"
-      @click="active = tab.id"
+    <TabsList
+      class="tabs tabs-border admin-drawer-tabs px-5"
+      :aria-label="t('prefs.title')"
     >
-      {{ tab.label }}
-    </button>
-  </div>
-  <div
-    id="prefs-panel"
-    role="tabpanel"
-    :aria-labelledby="`prefs-tab-${current?.id}`"
-    class="admin-drawer-body"
-  >
-    <p
-      v-if="current?.sections.length === 0"
-      class="text-sm opacity-60"
-    >
-      {{ t('prefs.empty.extension') }}
-    </p>
-    <section
-      v-for="section in current?.sections"
-      :key="section.id"
-      class="admin-section"
-      :aria-labelledby="`prefs-section-${section.id}`"
-    >
-      <h3
-        :id="`prefs-section-${section.id}`"
-        class="admin-section-title"
+      <TabsTab
+        v-for="tab in tabs"
+        :key="tab.id"
+        :value="tab.id"
+        :data-testid="`pref-tab-${tab.id}`"
       >
-        {{ section.title }}
-      </h3>
-      <PrefRow
-        v-for="row in section.rows"
-        :key="row.id"
-        :row="row"
-      />
-    </section>
-  </div>
+        <template #render="{ props, state }">
+          <button
+            v-bind="props"
+            :class="state.selected ? 'tab tab-active' : 'tab'"
+            >{{ tab.label }}</button
+          >
+        </template>
+      </TabsTab>
+    </TabsList>
+    <TabsPanel
+      v-for="tab in tabs"
+      :key="tab.id"
+      :value="tab.id"
+      class="admin-drawer-body"
+    >
+      <p
+        v-if="tab.sections.length === 0"
+        class="text-sm opacity-60"
+      >
+        {{ t('prefs.empty.extension') }}
+      </p>
+      <section
+        v-for="section in tab.sections"
+        :key="section.id"
+        class="admin-section"
+        :aria-labelledby="`prefs-section-${section.id}`"
+      >
+        <h3
+          :id="`prefs-section-${section.id}`"
+          class="admin-section-title"
+        >
+          {{ section.title }}
+        </h3>
+        <PrefRow
+          v-for="row in section.rows"
+          :key="row.id"
+          :row="row"
+        />
+      </section>
+    </TabsPanel>
+  </Tabs>
   <footer class="admin-drawer-footer">
     <ImportPanel
       v-if="importing"
       @done="importing = false"
     />
     <template v-else>
-      <button
+      <Button
         type="button"
         class="btn btn-ghost btn-sm"
         data-testid="pref-reset"
@@ -125,24 +136,24 @@ defineExpose({
           class="admin-reset-dot"
           aria-hidden="true"
           data-testid="pref-reset-dot"
-      /></button>
+      /></Button>
       <span class="flex gap-1">
-        <button
+        <Button
           type="button"
           class="btn btn-ghost btn-sm"
           data-testid="pref-import"
           @click="importing = true"
         >
           {{ t('prefs.import') }}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           class="btn btn-ghost btn-sm"
           data-testid="pref-copy"
           @click="emit('copy')"
         >
           {{ t(`prefs.${copyState}`) }}
-        </button>
+        </Button>
       </span>
     </template>
   </footer>

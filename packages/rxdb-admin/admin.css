@@ -672,17 +672,6 @@
     border-radius: var(--radius-field, 0.375rem);
   }
 
-  .admin-context-menu {
-    position: fixed;
-    z-index: 150;
-    min-width: 11rem;
-    padding: 0.25rem;
-    background: var(--color-base-100);
-    border: 1px solid var(--admin-border);
-    border-radius: var(--radius-box, 0.5rem);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
-  }
-
   /* ── 内容区 ── */
   .admin-content {
     position: relative;
@@ -879,26 +868,29 @@
     pointer-events: none;
   }
 
-  /* ── 模态层：偏好抽屉 / 命令面板 / 锁屏 ── */
-  dialog.admin-drawer,
-  dialog.admin-palette,
-  dialog.admin-lock {
+  /* ── 模态层：偏好抽屉 / 命令面板 / 锁屏（ui-sdk 的抽屉与对话框；弹层进入浏览器顶层，位置与外观由这里决定） ── */
+  .admin-overlay-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 0.32);
+  }
+
+  .admin-drawer,
+  .admin-palette,
+  .admin-lock {
     padding: 0;
     color: var(--color-base-content);
     background: var(--color-base-100);
     border: 1px solid var(--admin-border);
   }
 
-  dialog.admin-drawer::backdrop,
-  dialog.admin-palette::backdrop,
-  dialog.admin-lock::backdrop {
-    background: rgb(0 0 0 / 0.32);
-  }
-
-  dialog.admin-drawer {
+  /* 滑入滑出由抽屉自己负责（translate 与背景透明度），这里只定位与外观 */
+  .admin-drawer {
     position: fixed;
     inset-block: 0;
     inset-inline: auto 0;
+    display: flex;
+    flex-direction: column;
     width: min(100vw, 30rem);
     max-width: 100vw;
     height: 100%;
@@ -907,18 +899,6 @@
     border-width: 0 0 0 1px;
     border-radius: 0;
     box-shadow: -8px 0 24px rgb(0 0 0 / 0.18);
-  }
-
-  dialog.admin-drawer[open] {
-    display: flex;
-    flex-direction: column;
-    animation: admin-drawer-in var(--admin-motion) ease both;
-  }
-
-  @keyframes admin-drawer-in {
-    from {
-      transform: translateX(100%);
-    }
   }
 
   .admin-drawer-tabs {
@@ -1111,25 +1091,6 @@
     outline-color: var(--color-base-content);
   }
 
-  .admin-color-input {
-    width: 1.75rem;
-    height: 1.75rem;
-    padding: 0;
-    cursor: pointer;
-    background: none;
-    border: 1px solid var(--admin-border);
-    border-radius: 9999px;
-  }
-
-  .admin-color-input::-webkit-color-swatch-wrapper {
-    padding: 0;
-  }
-
-  .admin-color-input::-webkit-color-swatch {
-    border: 0;
-    border-radius: 9999px;
-  }
-
   /* 选项卡片（布局 / 页签风格 / 过渡） */
   .admin-cards {
     display: flex;
@@ -1318,22 +1279,33 @@
   }
 
   /* ── 命令面板 ── */
-  dialog.admin-palette {
+  .admin-palette {
     position: fixed;
-    inset-block-start: 12vh;
+    inset-block: 12vh auto;
     inset-inline: 0;
+    display: flex;
+    flex-direction: column;
     width: min(90vw, 40rem);
+    height: auto;
     max-height: 70vh;
     margin: 0 auto;
     overflow: hidden;
     border-radius: var(--radius-box, 0.75rem);
     box-shadow: 0 16px 48px rgb(0 0 0 / 0.28);
+    transition: opacity var(--admin-motion) ease;
   }
 
-  dialog.admin-palette[open] {
+  .admin-palette[data-starting-style],
+  .admin-palette[data-ending-style] {
+    opacity: 0;
+  }
+
+  /* Command 根元素：撑满面板剩余高度，结果列表在里面滚动 */
+  .admin-palette > [data-slot='command'] {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
-    animation: admin-fade var(--admin-motion) ease both;
+    min-height: 0;
   }
 
   .admin-palette-input {
@@ -1381,7 +1353,8 @@
     padding-inline-start: 1.5rem;
   }
 
-  .admin-palette-item[aria-selected='true'] {
+  .admin-palette-item[aria-selected='true'],
+  .admin-palette-item[data-highlighted] {
     background: color-mix(in oklab, var(--color-primary) 16%, transparent);
   }
 
@@ -1414,9 +1387,12 @@
   }
 
   /* ── 锁屏 ── */
-  dialog.admin-lock {
+  .admin-lock {
     position: fixed;
     inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100vw;
     max-width: 100vw;
     height: 100vh;
@@ -1425,12 +1401,6 @@
     background: color-mix(in oklab, var(--color-base-300) 82%, transparent);
     backdrop-filter: blur(10px);
     border: 0;
-  }
-
-  dialog.admin-lock[open] {
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
   .admin-lock-card {
@@ -1445,6 +1415,22 @@
     box-shadow: 0 16px 48px rgb(0 0 0 / 0.28);
   }
 
+  /* 密码框：显示 / 隐藏按钮叠在输入框右端 */
+  .admin-lock-password {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .admin-lock-password > input {
+    padding-inline-end: 2.5rem;
+  }
+
+  .admin-lock-password > [data-slot='password-input-toggle'] {
+    position: absolute;
+    inset-inline-end: 0.25rem;
+  }
+
   .admin-lock-clock {
     font-size: 1.875rem;
     font-weight: 700;
@@ -1456,33 +1442,6 @@
     max-height: 20rem;
     overflow-y: auto;
     min-width: 16rem;
-  }
-
-  .admin-popover-group {
-    padding: 0.5rem 0.75rem 0.25rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--admin-muted);
-  }
-
-  .admin-popover-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    width: 100%;
-    padding: 0.375rem 0.75rem;
-    font-size: 0.875rem;
-    text-align: start;
-    cursor: pointer;
-    border-radius: var(--radius-field, 0.5rem);
-  }
-
-  .admin-popover-item:hover,
-  .admin-popover-item[aria-checked='true'] {
-    background: color-mix(in oklab, var(--color-base-content) 8%, transparent);
   }
 
   .admin-sr-only {
@@ -1607,16 +1566,6 @@
     grid-auto-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 0.125rem;
-  }
-}
-
-/*
- * 页签右键菜单：daisyUI 的 `.menu { width: fit-content }` 让 `<ul>` 停在文字宽度，
- * 菜单项 hover 高亮只包住文字、撑不满 `.admin-context-menu` 的 min-width。覆盖为占满容器。
- */
-@layer utilities {
-  .admin-context-menu .menu {
-    width: 100%;
   }
 }
 

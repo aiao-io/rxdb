@@ -7,6 +7,7 @@ import {
 } from '@aiao/rxdb-admin';
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, viewChild } from '@angular/core';
 import { LucideDynamicIcon, LucideEye, LucideEyeOff, LucideGripVertical } from '@lucide/angular';
+import { Button } from '@ui-sdk/angular/button';
 import { injectAdminShell, injectAdminStore, injectAdminText } from '../context';
 
 /**
@@ -16,7 +17,7 @@ import { injectAdminShell, injectAdminStore, injectAdminText } from '../context'
 @Component({
   selector: 'rxdb-admin-widget-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideDynamicIcon],
+  imports: [Button, LucideDynamicIcon],
   host: { style: 'display: contents' },
   templateUrl: './widget-list.component.html'
 })

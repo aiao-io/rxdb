@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { observeHeaderDensity } from '@aiao/rxdb-admin';
 import { Menu as MenuIcon } from '@lucide/vue';
+import { Button } from '@ui-sdk/vue/button';
 import { computed, useTemplateRef, watch } from 'vue';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
 import type { HeaderProps, RenderHeaderWidget } from '../types.js';
@@ -57,7 +58,7 @@ watch(
     :data-theme="semiDark"
     data-testid="admin-header"
   >
-    <button
+    <Button
       v-if="layout.showMenuToggle || ((menuToggle ?? alwaysToggleSidebar) && layout.showSidebar)"
       type="button"
       class="btn btn-ghost btn-sm btn-square"
@@ -68,7 +69,7 @@ watch(
       @click="shell.toggleSidebar()"
     >
       <MenuIcon :size="18" />
-    </button>
+    </Button>
     <Brand v-if="layout.brandInHeader">
       <template
         v-if="$slots['brand-icon']"

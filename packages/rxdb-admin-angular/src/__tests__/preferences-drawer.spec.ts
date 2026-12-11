@@ -1,6 +1,14 @@
 import { ADMIN_I18N_NAMESPACE, createAdminI18n } from '@aiao/rxdb-admin';
 import { describe, expect, it, vi } from 'vitest';
-import { act, fire, mount, screen, settle, waitFor, within, type Mounted } from './test-utils';
+import { act, fire, mount, screen, waitFor, within, type Mounted } from './test-utils';
+
+/** 经 ui-sdk 下拉的触发按钮与选项选值：选项按显示文字定位。 */
+async function choose(testId: string, label: string | RegExp): Promise<void> {
+  await fire.click(screen.getByTestId(testId));
+  await waitFor(() => expect(document.querySelectorAll('[role="option"]').length).toBeGreaterThan(0));
+  const item = screen.getAllByRole('option').find(option => option.textContent?.trim().match(label));
+  await fire.click(item!);
+}
 
 const openDrawer = async (shell: Mounted['shell']): Promise<HTMLElement> => {
   await act(() => shell.ui.setPreferencesOpen(true));
@@ -93,58 +101,59 @@ describe('PreferencesDrawer', () => {
     });
   });
 
-  describe('移动端：覆盖在页面上的原生模态抽屉', () => {
+  describe('移动端：覆盖在页面上的 ui-sdk 模态抽屉', () => {
     const mountMobile = () => mount({}, {}, { mobile: true });
+    const openMobile = async (shell: Mounted['shell']): Promise<HTMLElement> => {
+      await act(() => shell.ui.setPreferencesOpen(true));
+      // ui-sdk 抽屉先挂出容器（hidden），下一帧才显示、绑定 Esc 与点击背景
+      await waitFor(() => expect(screen.queryByTestId('admin-preferences')?.hasAttribute('hidden')).toBe(false));
+      return screen.getByTestId('admin-preferences');
+    };
 
-    it('打开时是原生模态 dialog，关闭按钮 / Esc 都能回写关闭状态', async () => {
+    it('打开时是 ui-sdk 抽屉，由标题命名；关闭按钮关闭并撤走内容', async () => {
       const { shell } = await mountMobile();
-      const drawer = (await openDrawer(shell)) as HTMLDialogElement;
-      expect(drawer.tagName).toBe('DIALOG');
-      expect(drawer.open).toBe(true);
+      expect(screen.queryByTestId('admin-preferences')).toBeNull();
+      const drawer = await openMobile(shell);
+      expect(drawer.getAttribute('data-slot')).toBe('drawer-content');
+      expect(drawer.getAttribute('aria-labelledby')).toBe('admin-prefs-title');
       expect(within(drawer).getByRole('heading', { name: '偏好设置' })).toBeTruthy();
       await fire.click(screen.getByTestId('pref-close'));
       expect(shell.ui.value.preferencesOpen).toBe(false);
-      expect(drawer.open).toBe(false);
-      await act(() => shell.ui.setPreferencesOpen(true));
-      drawer.close();
+      await waitFor(() => expect(screen.queryByTestId('admin-preferences')).toBeNull());
+    });
+
+    it('Esc 把关闭回写给界面状态；之后可以再次打开', async () => {
+      const { shell } = await mountMobile();
+      const drawer = await openMobile(shell);
+      await fire.keyDown(drawer, { key: 'Escape' });
       expect(shell.ui.value.preferencesOpen).toBe(false);
-    });
-
-    it('Esc：cancel 立即回写关闭；浏览器晚到的 close 事件不会覆盖随后再次打开的请求', async () => {
-      const { shell } = await mountMobile();
-      const drawer = (await openDrawer(shell)) as HTMLDialogElement;
-      await fire.event(drawer, new Event('cancel'));
-      expect(shell.ui.value.preferencesOpen).toBe(false);
-      await act(() => shell.ui.setPreferencesOpen(true));
-      expect(drawer.open).toBe(true);
-      // 原生 close 事件比 cancel 晚十几毫秒才到，此时对话框已被重新打开
-      await fire.event(drawer, new Event('close'));
+      await waitFor(() => expect(screen.queryByTestId('admin-preferences')).toBeNull());
+      await openMobile(shell);
       expect(shell.ui.value.preferencesOpen).toBe(true);
-      expect(drawer.open).toBe(true);
     });
 
-    // 真实浏览器里实测（Playwright：Esc 后立即 Mod+,）：零 zone 下「写回关闭」与「再次请求打开」之间没有变更检测，
-    // 模板绑定的 true → false → true 被折叠成没有变化，原生已关闭的对话框不会被重新 showModal；晚到的 close 事件还会把打开请求吃掉
-    it('Esc 的 cancel 与再次打开之间没有变更检测（零 zone 无渲染间隙）：晚到的 close 事件不吃掉打开请求，对话框重新打开', async () => {
+    it('点击背景关闭，点击内容不关闭', async () => {
       const { shell } = await mountMobile();
-      const drawer = (await openDrawer(shell)) as HTMLDialogElement;
-      // 浏览器的 Esc 顺序：同步 cancel → 原生关闭对话框 → 快捷键紧接着请求再次打开 → 十几毫秒后 close 事件才到
-      drawer.dispatchEvent(new Event('cancel'));
-      drawer.removeAttribute('open');
-      shell.ui.setPreferencesOpen(true);
-      drawer.dispatchEvent(new Event('close'));
-      await settle();
-      expect(shell.ui.value.preferencesOpen).toBe(true);
-      expect(drawer.open).toBe(true);
-    });
-
-    it('点击对话框自身（背景）关闭，点击内容不关闭', async () => {
-      const { shell } = await mountMobile();
-      const drawer = await openDrawer(shell);
+      await openMobile(shell);
       await fire.click(screen.getByTestId('pref-reset'));
       expect(shell.ui.value.preferencesOpen).toBe(true);
-      await fire.click(drawer);
+      const backdrop = document.querySelector<HTMLElement>('[data-slot="drawer-backdrop"]')!;
+      await fire.pointerDown(backdrop);
+      await fire.pointerUp(backdrop);
+      await fire.click(backdrop);
       expect(shell.ui.value.preferencesOpen).toBe(false);
+    });
+
+    it('页签是 ui-sdk 页签：方向键在页签间移动并选中，选中页签的面板显示对应分组', async () => {
+      const { shell } = await mountMobile();
+      await openMobile(shell);
+      const first = screen.getByTestId('pref-tab-appearance');
+      expect(first.getAttribute('aria-selected')).toBe('true');
+      first.focus();
+      await fire.keyDown(first, { key: 'ArrowRight' });
+      const second = screen.getAllByRole('tab')[1];
+      expect(second.getAttribute('aria-selected')).toBe('true');
+      expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(second.id);
     });
   });
 
@@ -154,9 +163,9 @@ describe('PreferencesDrawer', () => {
       await openDrawer(shell);
       await fire.click(screen.getByTestId('pref-tab-layout'));
       await act(() => fakeWindow.setMobile(true));
-      const dialog = screen.getByTestId('admin-preferences') as HTMLDialogElement;
-      expect(dialog.tagName).toBe('DIALOG');
-      expect(dialog.open).toBe(true);
+      await waitFor(() =>
+        expect(screen.getByTestId('admin-preferences').getAttribute('data-slot')).toBe('drawer-content')
+      );
       expect(shell.ui.value.preferencesOpen).toBe(true);
       expect(screen.getByTestId('pref-tab-layout').getAttribute('aria-selected')).toBe('true');
       await act(() => fakeWindow.setMobile(false));
@@ -201,13 +210,18 @@ describe('PreferencesDrawer', () => {
       expect(screen.getByTestId('pref-theme-system').getAttribute('data-theme')).toBeNull();
     });
 
-    it('主色：预设、取色器与清除', async () => {
+    it('主色：预设、取色器（ui-sdk 取色面板）与清除', async () => {
       const { shell } = await mount();
       await openDrawer(shell);
       await fire.click(screen.getAllByTestId('pref-color-preset')[1]);
       expect(shell.preferences.value.theme.colorPrimary).toBe('#7c3aed');
-      await fire.change(screen.getByTestId('pref-color-input'), '#ff0000');
+      const field = screen.getByTestId('pref-color-input') as HTMLInputElement;
+      expect(field.type).not.toBe('color');
+      await fire.change(field, '#ff0000');
+      await fire.keyDown(field, { key: 'Enter' });
       expect(shell.preferences.value.theme.colorPrimary).toBe('#ff0000');
+      await fire.click(screen.getByRole('button', { name: '打开取色面板' }));
+      await waitFor(() => expect(document.querySelector('[data-slot="color-picker-area"]')).not.toBeNull());
       await fire.click(screen.getByTestId('pref-color-reset'));
       expect(shell.preferences.value.theme.colorPrimary).toBe('');
       expect(screen.queryByTestId('pref-color-reset')).toBeNull();
@@ -276,13 +290,13 @@ describe('PreferencesDrawer', () => {
       expect(size.value).toBe('22');
     });
 
-    it('下拉与卡片', async () => {
+    it('下拉（ui-sdk 下拉）与卡片', async () => {
       const { shell } = await mount();
       await openDrawer(shell);
       await fire.click(screen.getByTestId('pref-tab-layout'));
       await fire.click(screen.getByTestId('pref-app.layout-header-nav'));
       expect(shell.preferences.value.app.layout).toBe('header-nav');
-      await fire.change(screen.getByTestId('pref-tabbar.persist'), 'local');
+      await choose('pref-tabbar.persist', '本机长期');
       expect(shell.preferences.value.tabbar.persist).toBe('local');
       await fire.click(screen.getByTestId('pref-tabbar.styleType-card'));
       expect(shell.preferences.value.tabbar.styleType).toBe('card');
@@ -341,10 +355,15 @@ describe('PreferencesDrawer', () => {
       const { shell } = await mount();
       await openDrawer(shell);
       await fire.click(screen.getByTestId('pref-tab-general'));
-      await fire.change(screen.getByTestId('pref-app.timezone'), 'Asia/Tokyo');
+      await choose('pref-app.timezone', /^Tokyo/);
       expect(shell.preferences.value.app.timezone).toBe('Asia/Tokyo');
-      const locale = screen.getByTestId('pref-app.locale') as HTMLSelectElement;
-      expect([...locale.options].map(option => option.value)).toEqual(['', 'en', 'zh-Hans']);
+      await fire.click(screen.getByTestId('pref-app.locale'));
+      await waitFor(() => expect(document.querySelectorAll('[role="option"]').length).toBeGreaterThan(0));
+      expect(screen.getAllByRole('option').map(option => option.textContent?.trim())).toEqual([
+        '跟随运行时',
+        'English',
+        '简体中文'
+      ]);
     });
   });
 

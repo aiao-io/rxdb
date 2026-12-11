@@ -19,8 +19,8 @@
           [attr.data-testid]="'pref-widget-toggle-' + key"
           [attr.title]="pinnedTitle(key)"
           [disabled]="pinned.includes(key)"
-          (click)="toggle(key)"
-          type="button"
+          (action)="toggle(key)"
+          uiButton
         >
           <svg [lucideIcon]="Eye" [size]="14"></svg>
         </button>
@@ -38,8 +38,8 @@
             class="btn btn-ghost btn-xs btn-square"
             [attr.aria-label]="t('prefs.widgets.show') + '：' + name"
             [attr.data-testid]="'pref-widget-toggle-' + key"
-            (click)="toggle(key)"
-            type="button"
+            (action)="toggle(key)"
+            uiButton
           >
             <svg [lucideIcon]="EyeOff" [size]="14"></svg>
           </button>

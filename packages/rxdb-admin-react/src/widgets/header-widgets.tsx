@@ -1,4 +1,5 @@
 import { isBuiltinWidget, type BuiltinWidgetKey, type WidgetKey } from '@aiao/rxdb-admin';
+import { Button } from '@ui-sdk/react/button';
 import {
   LockKeyhole,
   Maximize2,
@@ -33,7 +34,7 @@ function IconButton({
   children: ReactElement;
 }): ReactElement {
   return (
-    <button
+    <Button
       type='button'
       className='btn btn-ghost btn-sm btn-square'
       aria-label={label}
@@ -45,7 +46,7 @@ function IconButton({
       onClick={onClick}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -56,7 +57,7 @@ function SearchWidget(): ReactElement {
   // 可访问名称必须包含按钮上可见的全部文字（含键帽），否则语音控制用户喊不出按钮名（WCAG 2.5.3）
   const keys = shortcut?.enabled ? shortcut.keys : [];
   return (
-    <button
+    <Button
       type='button'
       className='btn btn-ghost btn-sm admin-search-trigger'
       aria-label={[t('widget.search'), ...keys].join(' ')}
@@ -77,7 +78,7 @@ function SearchWidget(): ReactElement {
           ))}
         </span>
       )}
-    </button>
+    </Button>
   );
 }
 
