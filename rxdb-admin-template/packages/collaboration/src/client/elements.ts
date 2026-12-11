@@ -1,5 +1,6 @@
 import type { UiDialogElement } from '@ui-sdk/web/dialog';
 import type { UiSelectElement } from '@ui-sdk/web/select';
+import { makeFloating } from './floating-dialog.js';
 import { icon, type IconName } from './icons.js';
 import { tx } from './translate.js';
 import './ui-sdk-elements.js';
@@ -782,7 +783,7 @@ export function modal(title: string, options: { icon?: IconName; description?: s
   box.setAttribute('aria-labelledby', id);
   const header = element('header', '', 'flex items-start gap-3');
   if (options.icon) header.append(iconTile(options.icon));
-  const text = element('div', '', 'min-w-0 space-y-1');
+  const text = element('div', '', 'min-w-0 flex-1 space-y-1');
   const heading = element('h2', title, 'text-lg font-semibold');
   heading.id = id;
   text.append(heading);
@@ -790,6 +791,7 @@ export function modal(title: string, options: { icon?: IconName; description?: s
   header.append(text);
   box.append(header);
   dialog.append(backdrop, box);
+  makeFloating(dialog, box, header);
   let finished = false;
   const finish = (): void => {
     if (finished) return;

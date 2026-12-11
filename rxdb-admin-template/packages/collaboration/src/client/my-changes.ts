@@ -1292,7 +1292,6 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   });
   const selectVersion = (versionId: string, open: boolean) => {
     view.history.selected = versionId;
-    view.history.compared = null;
     if (open && compact()) view.detailOpen = true;
     render();
     focusSelection(`version:${versionId}`);
@@ -1498,7 +1497,6 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     view.tab = tab;
     if (moved) {
       view.history.selected = version;
-      view.history.compared = null;
     }
     if (relocated) view.history.located = version;
     view.detailOpen = moved && compact();

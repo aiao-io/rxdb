@@ -67,6 +67,19 @@ const icons = {
     ]
   ],
   check: [['path', { d: 'M20 6 9 17l-5-5' }]],
+  // 对话框的最大化与还原
+  'maximize-2': [
+    ['path', { d: 'M15 3h6v6' }],
+    ['path', { d: 'm21 3-7 7' }],
+    ['path', { d: 'm3 21 7-7' }],
+    ['path', { d: 'M9 21H3v-6' }]
+  ],
+  'minimize-2': [
+    ['path', { d: 'm14 10 7-7' }],
+    ['path', { d: 'M20 10h-6V4' }],
+    ['path', { d: 'm3 21 7-7' }],
+    ['path', { d: 'M4 14h6v6' }]
+  ],
   'chevron-down': [['path', { d: 'm6 9 6 6 6-6' }]],
   'chevron-right': [['path', { d: 'm9 18 6-6-6-6' }]],
   'circle-alert': [

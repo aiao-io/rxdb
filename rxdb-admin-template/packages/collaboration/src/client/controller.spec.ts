@@ -1381,6 +1381,31 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
     expect(controller.task!.context.taskId).toBe(current);
     expect(send).not.toHaveBeenCalled();
   });
+  it('从主干上的某个版本新建分支：纯本机、不发云端命令；新分支以这个版本为起点、没有修改、名称由用户起；重名与空白被拒、零变化', async () => {
+    const { controller, space } = await setup();
+    const send = live(controller, space);
+    const merged = await mergedShared(space);
+    await controller.refresh();
+    await controller.pullMain();
+    send.mockClear();
+    const before = controller.task!.context.taskId;
+    await controller.createBranchAt(root, '热修复', 1);
+    expect(controller.task).toMatchObject({
+      name: '热修复',
+      nameSource: 'user',
+      registered: false,
+      base: root,
+      saved: 0
+    });
+    expect(controller.task!.context.taskId).not.toBe(before);
+    expect(controller.messageTone).toBe('success');
+    expect(space.state.head).toBe(merged);
+    expect(send).not.toHaveBeenCalled();
+    const current = controller.task!.context.taskId;
+    await expect(controller.createBranchAt(root, '  ')).rejects.toMatchObject({ code: 'invalid' });
+    await expect(controller.createBranchAt(root, '热修复')).rejects.toMatchObject({ code: 'conflict' });
+    expect(controller.task!.context.taskId).toBe(current);
+  });
   it('恢复只在合并带进来的侧枝上的提交被拒（升级前的双父合并版本才有侧枝）：写明只能恢复到主干上的版本，不改任何东西', async () => {
     const { controller, space } = await setup();
     live(controller, space);

@@ -13,17 +13,16 @@
  * 恢复只对此设备已有的主干旧版本可用（ADMIN-US-258 AC#4～AC#6、AC#9、AC#10），确认框写明后果；离线时已读到的内容照常可读，需要联网的入口
  * 保留、写明原因。
  */
-import type { VersionDiff } from '../derive.js';
 import type { CommitContent, CommitSummary } from '../model.js';
 import { commitChangesRecords, type BranchCommitChanges, type BranchRecordDetail } from './branch-changes.js';
 import type { HistoryBranch } from './commit-history.js';
 import type { CollaborationController } from './controller.js';
-import { diffTable } from './diff-table.js';
 import {
   alert,
   badge,
   button,
   element,
+  input,
   loading,
   modal,
   modalActions,
@@ -31,7 +30,6 @@ import {
   type ButtonOptions,
   type Perform
 } from './elements.js';
-import { readableError } from './error-text.js';
 import { dateTime, relativeTime, shortId, versionLabel, versionTitle, type VersionLabel } from './format.js';
 import { icon } from './icons.js';
 import { entityText } from './labels.js';
@@ -66,32 +64,20 @@ export type MyChangesHistorySource = Pick<
   | 'loadedCommitContent'
   | 'schema'
   | 'feature'
-  | 'compareVersions'
   | 'loadEarlierCommits'
   | 'changeRequestOf'
   | 'restoreVersion'
+  | 'createBranchAt'
+  | 'branchMenu'
 >;
 
 /** 列表里的组：待拉取的主干、待拉取的本分支、本分支、主干。 */
 export type HistoryGroupKind = 'incoming-main' | 'incoming-branch' | 'branch' | 'main';
 
-/** 一次对比：较早与较晚的版本，以及净差异或失败的原因。 */
-interface Compared {
-  readonly older: CommitSummary;
-  readonly newer: CommitSummary;
-  readonly diff?: VersionDiff;
-  readonly error?: string;
-}
-
 /** 历史页签在页面重绘之间保留的状态（随页面挂载新建）。 */
 export interface HistoryTabState {
   /** 选中的版本（左列表高亮、右栏详情）；地址里的 `version` 在挂载与地址变化时写进来 */
   selected: string | null;
-  /** 勾选用于对比的版本，按勾选顺序，至多两个；都在 {@link HistoryTabState.checkedGroup} 这一组里 */
-  checked: string[];
-  checkedGroup: 'branch' | 'main' | null;
-  /** 对比结果：有时右栏显示它 */
-  compared: Compared | null;
   /** 详情里改动的记录清单的状态（视图、选中、光标、折叠，与修改页签同一份组件）：跟着选中的版本走，换了版本从头来（视图除外，记在本机） */
   list: ChangesListState;
   /** {@link HistoryTabState.list} 现在属于哪个版本 */
@@ -115,9 +101,6 @@ export interface HistoryTabState {
 export function historyTabState(selected: string | null = null): HistoryTabState {
   return {
     selected,
-    checked: [],
-    checkedGroup: null,
-    compared: null,
     list: changesListState(),
     listFor: null,
     fullData: null,
@@ -199,7 +182,6 @@ export function historyList(tab: HistoryTab): HTMLElement {
   const groups = readGroups(tab);
   const offline = offlineNote(tab, groups);
   if (offline) node.append(offline);
-  if (groups.some(group => group.entries.length)) node.append(compareBar(tab));
   node.append(incomingSection(tab));
   const history = element('div', '', 'flex min-w-0 flex-col');
   history.dataset['testid'] = 'my-changes-history';
@@ -364,7 +346,7 @@ function incomingGroup(tab: HistoryTab, group: IncomingGroup): HTMLElement {
 }
 
 function incomingRow(tab: HistoryTab, entry: Entry, kind: IncomingGroup['kind']): HTMLElement {
-  const row = versionLine(tab, entry, null);
+  const row = versionLine(tab, entry);
   row.dataset['testid'] = 'my-changes-incoming-row';
   row.dataset['group'] = kind;
   return row;
@@ -454,9 +436,9 @@ function groupBody(tab: HistoryTab, group: GroupData): HTMLElement[] {
   return parts;
 }
 
-/** 本分支或主干的一行（`history-row`）：行首是对比用的勾选框。 */
+/** 本分支或主干的一行（`history-row`）。 */
 function historyRow(tab: HistoryTab, entry: Entry): HTMLElement {
-  const row = versionLine(tab, entry, selectBox(tab, entry));
+  const row = versionLine(tab, entry);
   row.dataset['testid'] = 'history-row';
   row.dataset['kind'] = entry.group === 'main' ? 'merge' : 'branch';
   return row;
@@ -466,8 +448,8 @@ function historyRow(tab: HistoryTab, entry: Entry): HTMLElement {
  * 一行的样子（照 GitHub Desktop 的提交行）：说明加粗一行，下面是头像首字母、人物与相对时间；待拉取的另标「尚未拉取」。整行是一个按钮，
  * 选中的带 `aria-current`；方向键在行之间移动并选中（{@link rowKeys}）。
  */
-function versionLine(tab: HistoryTab, entry: Entry, lead: HTMLElement | null): HTMLElement {
-  const selected = tab.state.selected === entry.id && !tab.state.compared;
+function versionLine(tab: HistoryTab, entry: Entry): HTMLElement {
+  const selected = tab.state.selected === entry.id;
   const row = element(
     'li',
     '',
@@ -478,7 +460,6 @@ function versionLine(tab: HistoryTab, entry: Entry, lead: HTMLElement | null): H
   row.dataset['versionId'] = entry.id;
   row.dataset['pulled'] = String(entry.pulled);
   if (selected) row.dataset['selected'] = 'true';
-  if (lead) row.append(lead);
   const pick = element('button', '', 'flex min-w-0 flex-1 flex-col gap-0.5 px-3 py-2 text-start');
   pick.type = 'button';
   pick.dataset['rowKey'] = entry.id;
@@ -583,138 +564,6 @@ function loadEarlier(tab: HistoryTab, group: GroupData): HTMLElement {
   return wrap;
 }
 
-// —— 对比 ——
-
-/** 行首的勾选框（`history-select`）：同一组里至多勾两个；已勾两个时其余停用（保留焦点，读出原因）；勾另一组的会换掉之前勾的。 */
-function selectBox(tab: HistoryTab, entry: Entry): HTMLElement {
-  const { state } = tab;
-  const wrap = element('label', '', 'flex shrink-0 cursor-pointer items-start ps-2 pt-2.5');
-  wrap.addEventListener('click', event => event.stopPropagation());
-  const box = element('input', '', 'checkbox checkbox-xs');
-  box.type = 'checkbox';
-  box.dataset['testid'] = 'history-select';
-  box.dataset['versionId'] = entry.id;
-  box.dataset['focusKey'] = `select:${entry.id}`;
-  box.setAttribute('aria-label', tx('选择「{v0}」用于对比', { v0: entry.label.text }));
-  box.setAttribute('aria-describedby', `${tab.id}-compare-count`);
-  const kind = entry.group === 'branch' ? 'branch' : 'main';
-  box.checked = state.checkedGroup === kind && state.checked.includes(entry.id);
-  if (state.checked.length >= 2 && !box.checked && state.checkedGroup === kind)
-    box.setAttribute('aria-disabled', 'true');
-  box.addEventListener('click', event => {
-    if (box.getAttribute('aria-disabled') === 'true') event.preventDefault();
-  });
-  box.addEventListener('change', () => {
-    const same = state.checkedGroup === kind ? state.checked : [];
-    state.checked = box.checked ? [...same, entry.id] : same.filter(id => id !== entry.id);
-    state.checkedGroup = state.checked.length ? kind : null;
-    tab.redraw();
-  });
-  wrap.append(box);
-  return wrap;
-}
-
-/** 对比栏（`history-compare-bar`）：勾选数（读屏读出）与「对比」入口；不是正好两个、或离线时停用并写明原因。 */
-function compareBar(tab: HistoryTab): HTMLElement {
-  const { state, source } = tab;
-  const bar = element('div', '', 'flex items-center gap-2 border-b border-base-300 px-3 py-1.5');
-  bar.dataset['testid'] = 'history-compare-bar';
-  const count = element(
-    'p',
-    state.checked.length >= 2 ?
-      tx('已选 {v0} 个版本：取消一个才能另选', { v0: state.checked.length })
-    : tx('已选 {v0} 个版本：选两个版本对比', { v0: state.checked.length }),
-    'min-w-0 flex-1 text-xs text-base-content/70',
-    true
-  );
-  count.id = `${tab.id}-compare-count`;
-  count.dataset['testid'] = 'history-compare-count';
-  count.setAttribute('aria-live', 'polite');
-  const gate =
-    state.checked.length !== 2 ? { code: 'select-two', reason: '先选两个版本', id: `${tab.id}-compare-reason` }
-    : !source.online ? { code: 'offline', reason: '需要联网', id: `${tab.id}-compare-reason` }
-    : null;
-  const [entry, reason] = gated('对比', () => tab.perform(() => compare(tab)), gate, {
-    icon: 'git-compare',
-    size: 'xs',
-    testid: 'history-compare'
-  });
-  // 侧栏窄：停用原因只给读屏（经 aria-describedby 读出），不另占一行
-  reason?.classList.add('sr-only');
-  bar.append(count, entry, ...(reason ? [reason] : []));
-  return bar;
-}
-
-/** 对比两个勾选的版本：按在列表里的位置定较早与较晚，勾选顺序不影响方向；超过上限时写明原因，不显示部分结果。 */
-async function compare(tab: HistoryTab): Promise<void> {
-  const { source, state } = tab;
-  const position: HistoryBranch =
-    state.checkedGroup === 'branch' && source.task ? { taskId: source.task.context.taskId } : { branch: 'shared' };
-  const commits = source.commitHistory(position)?.commits ?? [];
-  const [newer, older] = commits.filter(commit => state.checked.includes(commit.id));
-  if (!newer || !older) return;
-  try {
-    const diff = await source.compareVersions(position, older.id, newer.id);
-    state.compared = { older, newer, diff };
-  } catch (error) {
-    const limit = (error as { code?: unknown }).code === 'limit';
-    state.compared = {
-      older,
-      newer,
-      error: limit ? '两个版本之间的差异超过上限：请选更近的两个版本' : readableError(error).message
-    };
-  }
-  tab.redraw();
-  queueMicrotask(() => document.querySelector<HTMLElement>('[data-testid="history-compare-result"] h3')?.focus());
-}
-
-/** 对比结果（`history-compare-result`）：写明较早与较晚的版本，下面是净差异表；失败时只写原因。 */
-function compareResult(tab: HistoryTab, result: Compared): HTMLElement {
-  const { source } = tab;
-  const node = element('section', '', 'flex min-w-0 flex-col gap-3 p-4');
-  node.dataset['testid'] = 'history-compare-result';
-  const heading = element('h3', '两个版本的对比', 'text-base font-semibold');
-  heading.tabIndex = -1;
-  const members = source.snapshot?.members ?? [];
-  const older = versionLabel(result.older, members, source.user);
-  const newer = versionLabel(result.newer, members, source.user);
-  const sides = element('dl', '', 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm');
-  const side = (term: string, label: VersionLabel, commit: CommitSummary, testid: string) => {
-    const value = element('dd', '', 'min-w-0 break-all');
-    value.dataset['testid'] = testid;
-    value.dataset['versionId'] = commit.id;
-    value.append(versionTitle(label), element('span', ' · ', '', true), time(commit.createdAt));
-    sides.append(element('dt', term, 'text-base-content/70'), value);
-  };
-  side('较早的版本', older, result.older, 'history-compare-older');
-  side('较晚的版本', newer, result.newer, 'history-compare-newer');
-  const close = button(
-    '关闭对比',
-    () => {
-      tab.state.compared = null;
-      tab.redraw();
-    },
-    false,
-    { tone: 'ghost', size: 'xs', icon: 'x' }
-  );
-  close.classList.add('self-start');
-  node.append(heading, sides);
-  const schema = source.schema();
-  if (result.error) {
-    const reason = alert(result.error, 'warning');
-    reason.dataset['testid'] = 'history-compare-error';
-    node.append(reason);
-  } else if (result.diff && schema)
-    node.append(
-      diffTable(result.diff.before, result.diff.after, schema, {
-        key: `compare:${result.older.id}:${result.newer.id}`,
-        columns: ['较早', '较晚']
-      })
-    );
-  node.append(close);
-  return node;
-}
-
 // —— 详情 ——
 
 /** 右栏的内容：元素，以及它里面的改动清单（有时才有）——放进文档之后要对它调用 {@link ChangesList.connect}，页面重绘时它的 `dispose()`。 */
@@ -724,13 +573,12 @@ export interface HistoryDetail {
 }
 
 /**
- * 右栏：对比结果，或选中版本的详情；都没有时写明怎么选。
+ * 右栏：选中版本的详情；都没有时写明怎么选。
  *
  * @param tab - 页签的数据与回调
  * @returns 右栏内容
  */
 export function historyDetail(tab: HistoryTab): HistoryDetail {
-  if (tab.state.compared) return { element: compareResult(tab, tab.state.compared), list: null };
   const entry = selectedEntry(tab);
   if (!entry) {
     const node = element(
@@ -877,6 +725,7 @@ function detailActions(tab: HistoryTab, entry: Entry, content: CommitContent | u
         { icon: 'git-pull-request', size: 'xs', testid: 'history-open-request' }
       )
     );
+  if (source.feature('create-branch').state === 'available') actions.push(...branchEntry(tab, entry));
   if (source.feature('restore-version').state === 'available') actions.push(...restoreEntry(tab, entry));
   if (content && source.schema()) {
     const full = tab.state.fullData === entry.id;
@@ -1025,6 +874,74 @@ function restoreEntry(tab: HistoryTab, entry: Entry): HTMLElement[] {
   const wrap = element('div', '', 'flex flex-col items-start gap-1');
   wrap.append(...parts);
   return [wrap];
+}
+
+/** 「从此版本新建分支」入口（`history-branch`）：只对已拉取的主干版本；停用时写明原因。 */
+function branchEntry(tab: HistoryTab, entry: Entry): HTMLElement[] {
+  const id = `${tab.id}-branch-reason-${entry.id}`;
+  const gate =
+    entry.group === 'branch' || entry.group === 'incoming-branch' ?
+      { code: 'branch-version', reason: '分支上的版本不能作为起点：只能从主干上的版本新建分支', id }
+    : !entry.pulled ? { code: 'not-pulled', reason: '这个版本尚未拉取到此设备：先拉取再新建分支', id }
+    : null;
+  const parts = gated('从此版本新建分支', () => branchDialog(tab, entry), gate, {
+    icon: 'git-branch',
+    size: 'xs',
+    testid: 'history-branch'
+  });
+  const wrap = element('div', '', 'flex flex-col items-start gap-1');
+  wrap.append(...parts);
+  return [wrap];
+}
+
+/** 名称对话框（`history-branch-dialog`）：重名、空白时在对话框里写明原因并保留；成功后切到新分支，取消零变化。 */
+function branchDialog(tab: HistoryTab, entry: Entry): void {
+  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const { dialog, box, close } = modal('从此版本新建分支', {
+    icon: 'git-branch',
+    description: tx('新分支以「{v0}」为起点，不带任何修改；当前分支的修改留在原处，不会自动推送。', {
+      v0: entry.label.text
+    })
+  });
+  dialog.dataset['testid'] = 'history-branch-dialog';
+  const name = input('分支名称', '');
+  const problem = element('div');
+  const submit = async () => {
+    try {
+      await tab.source.createBranchAt(entry.id, name.control.value, tab.unpushed());
+      close();
+    } catch (error) {
+      if ((error as { code?: unknown }).code === 'unsaved') {
+        close();
+        queueMicrotask(focusOpenForm);
+        return;
+      }
+      problem.replaceChildren(alert(error instanceof Error ? error.message : '操作失败', 'error'));
+    }
+  };
+  box.append(
+    name.wrapper,
+    problem,
+    modalActions(
+      button(
+        '取消',
+        () => {
+          close();
+          opener?.focus();
+        },
+        false,
+        { tone: 'ghost', testid: 'history-branch-cancel' }
+      ),
+      button('新建分支', () => void submit(), false, {
+        tone: 'primary',
+        icon: 'git-branch',
+        testid: 'history-branch-accept'
+      })
+    )
+  );
+  dialog.addEventListener('cancel', () => opener?.focus());
+  dialog.showModal();
+  name.control.focus();
 }
 
 /** 本机主干头在云端主干历史（已读到的）里的位置：其上的版本此设备尚未拉取。 */

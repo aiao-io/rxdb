@@ -597,6 +597,30 @@ export class TeamTasks {
     });
   }
   /**
+   * 从主干上的某个版本新建本机分支并切过去（照 git 的「从提交新建分支」）：分支的起点是这个版本，不带任何修改，也不动原分支；
+   * 不登记，第一次推送才登记。版本必须已在此设备的主干镜像里（平台拒绝时零变化并报 `internal`）。
+   * @param commitId 起点版本（主干上、已拉取）。
+   * @param name 用户起的名称。
+   */
+  createAt(scope: TeamScope, commitId: string, name: string): Promise<TaskView> {
+    demand(scope.userId === this.userId, 'locked', '账号不匹配');
+    return this.guarded(scope, 'switch', async () => {
+      const database = await this.attach(scope);
+      await database.switchBranch(sharedBranchId);
+      const context = { ...scope, taskId: crypto.randomUUID() };
+      const branchId = taskBranchId(context.taskId);
+      await this.branchAt(database, branchId, commitId);
+      const entry = this.ledger.write(context, () => localEntry(context, branchId, commitId, name, 'user'));
+      try {
+        await database.switchBranch(branchId);
+      } catch (error) {
+        await this.dropWorkingBranch(database, entry);
+        throw error;
+      }
+      return this.enter(database, entry);
+    });
+  }
+  /**
    * 保存即得名（ADMIN-US-249）：当前位置未命名且工作树有修改时写上「<显示名>的修改」（系统起名），与我在这个空间已有的分支重名时
    * 在末尾加序号。只写本机记录，不发云端请求；已得名或没有修改时原样返回。
    * @param displayName 成员显示名（邮箱 @ 之前的部分）。

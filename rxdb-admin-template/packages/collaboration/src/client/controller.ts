@@ -1416,6 +1416,35 @@ export class CollaborationController extends EventTarget {
     await this.createTask(label);
   }
   /**
+   * 从历史里的某个主干版本新建分支（照 git 的「从提交新建分支」）：起点是这个版本，新分支没有修改；原分支的修改留在原分支，
+   * 它此刻的 ↑N 记进本机记录。只在本机，不发云端请求；版本要已拉取到此设备。名称不能为空、不与我已有的分支重名。
+   * @param commitId 主干上的起点版本。
+   * @param name 新分支名称。
+   * @param leaving 当前分支此刻的 ↑N。
+   */
+  async createBranchAt(commitId: string, name: string, leaving = 0): Promise<void> {
+    this.assertSaved();
+    demand(this.feature('create-branch').state === 'available', 'forbidden', '没有新建分支的权限');
+    demand(this.user && this.workspace, 'locked', '先进入工作台');
+    const label = name.trim();
+    demand(label, 'invalid', '名称不能为空');
+    demand(!this.branchMenu().some(item => item.name === label), 'conflict', '与我已有的分支重名');
+    const open = this.task;
+    const scope = { userId: this.user.id, teamId: this.workspace.teamId, appId: this.workspace.appId };
+    if (open) this.tasks.remember({ context: open.context, unpushed: leaving });
+    this.closeTask();
+    this.changed();
+    const epoch = ++this.generation;
+    try {
+      this.showTask(await this.current(this.tasks.createAt(scope, commitId, label), epoch));
+    } catch (error) {
+      await this.restorePosition(open, epoch, error);
+      throw error;
+    }
+    this.notify(tx('已从这个版本新建分支「{v0}」', { v0: label }), 'success');
+    this.changed();
+  }
+  /**
    * 新建分支对话框里「把这些修改带到新分支」此刻为什么不能选（ADMIN-US-273 AC#5）：当前分支已推送、还有存成了却没确认上传的版本时
    * 是原因（中文原文，界面经词条表翻译）；可以选时为 null。
    */

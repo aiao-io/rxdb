@@ -265,10 +265,10 @@ class FakeController extends EventTarget {
   contents = new Map<string, unknown>();
   /** 功能权限（恢复到此版本，ADMIN-US-242）：缺省有编辑权 */
   restorable = true;
-  readonly compareVersions = vi.fn(async () => ({ before: {}, after: {} }));
   readonly loadEarlierCommits = vi.fn(async () => undefined);
   readonly changeRequestOf = vi.fn(async (candidateId: string) => `pr-of-${candidateId}`);
   readonly restoreVersion = vi.fn(async () => undefined);
+  readonly createBranchAt = vi.fn(async () => undefined);
   pendingRequests() {
     return this.requests;
   }
@@ -1015,8 +1015,8 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
     expect(main).toContain('合并：丙');
     expect(main).toContain('合并人：merger@example.com');
     expect(main).not.toContain('Merge');
-    // 同一组里勾两个版本对比（ADMIN-US-258 AC#3）：勾选框在本分支与主干两组的行首
-    expect(rows(groups[0])[0].querySelector('[data-testid="history-select"]')).not.toBeNull();
+    // 行首没有勾选框（对比功能已去掉）
+    expect(rows(groups[0])[0].querySelector('[data-testid="history-select"]')).toBeNull();
     rows(groups[1])[0].click();
     await vi.waitFor(() => expect(q('history-detail')?.dataset['versionId']).toBe('m1'));
     const detail = q('my-changes-detail')!;

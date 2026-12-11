@@ -870,6 +870,8 @@ export const collaborationEnglish: Record<string, string> = {
   离线时无法显示在线成员: 'Online members are unavailable while offline',
   没有数据变化: 'No data changes',
   关闭提示: 'Dismiss',
+  最大化: 'Maximize',
+  还原: 'Restore',
   主干历史: 'Main history',
   '其他页面已改动这条分支：请重试': 'Another page changed this branch: try again',
   '恢复时新分支上已有修改，这是内部错误：请重试':
@@ -901,19 +903,20 @@ export const collaborationEnglish: Record<string, string> = {
   尚未拉取到此设备: 'Not pulled to this device yet',
   '来自变更请求「{v0}」': 'From change request "{v0}"',
   '来自分支「{v0}」': 'From branch "{v0}"',
+  没有新建分支的权限: 'You do not have permission to create branches',
+  '已从这个版本新建分支「{v0}」': 'Created branch "{v0}" from this version',
+  '分支上的版本不能作为起点：只能从主干上的版本新建分支':
+    'A version on a branch cannot be a starting point: create branches from versions on main',
+  '这个版本尚未拉取到此设备：先拉取再新建分支':
+    'This version has not been pulled to this device: pull first, then create the branch',
+  从此版本新建分支: 'New branch from this version',
+  '新分支以「{v0}」为起点，不带任何修改；当前分支的修改留在原处，不会自动推送。':
+    'The new branch starts at "{v0}" with no changes; changes on the current branch stay where they are and nothing is pushed automatically.',
   查看这个版本的完整数据: 'View all data of this version',
   需要联网才能读取这个版本的改动: 'Reading the changes of this version needs a connection',
-  '选择「{v0}」用于对比': 'Select "{v0}" to compare',
-  '已选 {v0} 个版本：取消一个才能另选': '{v0} versions selected: clear one to pick another',
-  '已选 {v0} 个版本：选两个版本对比': '{v0} versions selected: select two versions to compare',
-  先选两个版本: 'Select two versions first',
   对比: 'Compare',
   '两个版本之间的差异超过上限：请选更近的两个版本':
     'The difference between the two versions exceeds the limit: choose two versions closer together',
-  两个版本的对比: 'Comparison of two versions',
-  较早的版本: 'Earlier version',
-  较晚的版本: 'Later version',
-  关闭对比: 'Close comparison',
   较早: 'Earlier',
   较晚: 'Later',
   '查看分支「{v0}」的版本': 'View versions of branch "{v0}"',
