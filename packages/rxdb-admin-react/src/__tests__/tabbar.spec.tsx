@@ -1,8 +1,11 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mount } from './test-utils.js';
+import { mount, pageMenu, stubTabbarLayout } from './test-utils.js';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 const open = (shell: ReturnType<typeof mount>['shell'], ...urls: string[]): void => {
   act(() => {
@@ -12,6 +15,7 @@ const open = (shell: ReturnType<typeof mount>['shell'], ...urls: string[]): void
 
 const tabs = () => screen.getAllByTestId('admin-tab');
 const titles = () => tabs().map(tab => tab.textContent);
+const scroller = () => screen.getByTestId('admin-tabbar').querySelector('.admin-tabbar-scroll') as HTMLUListElement;
 
 describe('Tabbar', () => {
   it('进入页面即出现页签；当前页签 aria-current', () => {
@@ -179,12 +183,16 @@ describe('Tabbar', () => {
       tabs().forEach((tab, index) => {
         vi.spyOn(tab, 'getBoundingClientRect').mockReturnValue(new DOMRect(index * 100, 10, 100, 32));
       });
+      // 视口放得下三个页签：不然「更多页签」会在 act 之外更新状态
+      vi.spyOn(scroller(), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 10, 300, 32));
       const dataTransfer = new DataTransfer();
       const dragImage = vi.spyOn(dataTransfer, 'setDragImage').mockImplementation(() => undefined);
       const drag = (target: HTMLElement, type: string, clientX: number) =>
         fireEvent(
           target,
-          Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY: 22 }), { dataTransfer })
+          Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY: 22 }), {
+            dataTransfer
+          })
         );
       const link = within(category).getByRole('link');
       drag(link, 'dragstart', 220);
@@ -213,26 +221,87 @@ describe('Tabbar', () => {
     const scrollBy = vi.fn();
     const { shell } = mount();
     open(shell, '/search');
-    const scroller = screen.getByTestId('admin-tabbar').querySelector('.admin-tabbar-scroll') as HTMLUListElement;
-    scroller.scrollBy = scrollBy;
-    fireEvent.wheel(scroller, { deltaY: 40 });
+    const list = scroller();
+    list.scrollBy = scrollBy;
+    fireEvent.wheel(list, { deltaY: 40 });
     expect(scrollBy).toHaveBeenCalledWith({ left: 40 });
     act(() => shell.preferences.setPath('tabbar.wheelable', false));
-    fireEvent.wheel(scroller, { deltaY: 40 });
+    fireEvent.wheel(list, { deltaY: 40 });
     expect(scrollBy).toHaveBeenCalledOnce();
   });
 
-  it('访问历史菜单按最近访问排列，可跳转；关闭偏好后隐藏', () => {
-    const { shell, navigated } = mount();
-    open(shell, '/search', '/entities/assets/Asset');
-    const history = screen.getByTestId('admin-tab-history').parentElement as HTMLElement;
-    expect(screen.getByTestId('admin-tabbar').lastElementChild).toBe(history);
-    const items = within(history).getAllByRole('link');
-    expect(items.map(item => item.textContent)).toEqual(['资产', '搜索']);
-    fireEvent.click(items[1]);
-    expect(navigated.at(-1)).toBe('/search');
-    act(() => shell.preferences.setPath('tabbar.visitHistory', false));
-    expect(screen.queryByTestId('admin-tab-history')).toBeNull();
+  describe('更多页签', () => {
+    const sleep = () => new Promise<void>(resolve => setTimeout(resolve));
+    /** 等页签栏的观察器（MutationObserver 的微任务）把变化落到状态里。 */
+    const settle = () => act(sleep);
+    const openAsync = async (shell: ReturnType<typeof mount>['shell'], ...urls: string[]): Promise<void> => {
+      await act(async () => {
+        for (const url of urls) shell.syncRoute(url);
+        await sleep();
+      });
+    };
+    const overflow = () => screen.getByTestId('admin-tab-overflow').parentElement as HTMLElement;
+    const listed = () =>
+      within(overflow())
+        .getAllByRole('link')
+        .map(link => link.textContent);
+    /** 5 个页签，视口只放得下 2 个半：当前页签（页5）被自动滚进视口，页1～页3 在视口外。 */
+    const mountOverflowed = async () => {
+      stubTabbarLayout();
+      const mounted = mount({}, { menu: pageMenu(5), url: '/p1' });
+      await openAsync(mounted.shell, '/p2', '/p3', '/p4', '/p5');
+      return mounted;
+    };
+
+    it('页签都放得下时没有这个按钮', async () => {
+      stubTabbarLayout();
+      const { shell } = mount({}, { menu: pageMenu(5), url: '/p1' });
+      await openAsync(shell, '/p2');
+      expect(screen.queryByTestId('admin-tab-overflow')).toBeNull();
+    });
+
+    it('只列出没有显示出来的页签，按页签顺序；按钮在页签栏最后', async () => {
+      await mountOverflowed();
+      expect(screen.getByTestId('admin-tabbar').lastElementChild).toBe(overflow());
+      expect(screen.getByTestId('admin-tab-overflow').getAttribute('aria-label')).toBe('更多页签');
+      expect(listed()).toEqual(['页1', '页2', '页3']);
+    });
+
+    it('切换页面时页签栏自动滚到那个页签，列表随之更新', async () => {
+      const { shell } = await mountOverflowed();
+      // 页5 占 [440, 540]，视口宽 250：右边缘对齐
+      expect(scroller().scrollLeft).toBe(290);
+      await openAsync(shell, '/p1');
+      expect(scroller().scrollLeft).toBe(0);
+      expect(listed()).toEqual(['页3', '页4', '页5']);
+      await openAsync(shell, '/p5');
+      expect(scroller().scrollLeft).toBe(290);
+      expect(listed()).toEqual(['页1', '页2', '页3']);
+    });
+
+    it('点条目跳转并把那个页签滚出来；被点的就是当前页签（被手动滚走了）时也照样滚回来', async () => {
+      const { navigated } = await mountOverflowed();
+      fireEvent.click(within(overflow()).getByRole('link', { name: '页2' }));
+      await settle();
+      expect(navigated.at(-1)).toBe('/p2');
+      expect(scroller().scrollLeft).toBe(110);
+      expect(listed()).toEqual(['页1', '页4', '页5']);
+      // 当前页签仍是页5（测试里没有路由器回写），它此刻在视口外
+      fireEvent.click(within(overflow()).getByRole('link', { name: '页5' }));
+      await settle();
+      expect(navigated.at(-1)).toBe('/p5');
+      expect(scroller().scrollLeft).toBe(290);
+      expect(listed()).toEqual(['页1', '页2', '页3']);
+    });
+
+    it('与「记录访问历史」偏好无关', async () => {
+      const { shell } = await mountOverflowed();
+      await act(async () => {
+        shell.preferences.setPath('tabbar.visitHistory', false);
+        await sleep();
+      });
+      expect(listed()).toEqual(['页1', '页2', '页3']);
+    });
   });
 
   it('页签图标取自菜单节点，可由偏好关闭', () => {

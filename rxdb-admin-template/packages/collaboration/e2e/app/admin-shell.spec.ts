@@ -748,6 +748,15 @@ test.describe('后台外壳：侧栏宽度', () => {
   });
 });
 
+test.describe('后台外壳：手形指针', () => {
+  test('侧栏菜单分组标题显示手形指针', async ({ page, workbench }) => {
+    await openApp(page, workbench, '/search');
+    const summary = page.getByTestId('admin-menu').locator('details > summary').first();
+    await expect(summary).toBeVisible();
+    await expect.poll(() => summary.evaluate(el => getComputedStyle(el).cursor)).toBe('pointer');
+  });
+});
+
 test.describe('后台外壳：页签栏', () => {
   test('点击品牌返回首页后取消页签高亮，关闭快捷键不删除旧页签', async ({ page, workbench }) => {
     await openApp(page, workbench, '/search');

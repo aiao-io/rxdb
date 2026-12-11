@@ -215,7 +215,7 @@ export const adminZhHansMessages = {
   'tabbar.reload': '刷新此页',
   'tabbar.maximize': '内容最大化',
   'tabbar.restore': '还原',
-  'tabbar.history': '访问历史',
+  'tabbar.overflow': '更多页签',
   // 锁屏
   'lock.title': '界面已锁定',
   'lock.enterPassword': '输入密码解锁',

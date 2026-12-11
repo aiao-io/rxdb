@@ -26,6 +26,7 @@ export * from './sortable/sortable-list.js';
 export * from './storage.js';
 export * from './store.js';
 export { bindTabbarDrag } from './tabs/tabbar-drag.js';
+export { bindTabbarOverflow, type TabbarOverflow } from './tabs/tabbar-overflow.js';
 export * from './tabs/tabs-ops.js';
 export * from './tabs/tabs-store.js';
 export * from './theme/style.js';

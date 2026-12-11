@@ -62,6 +62,10 @@
         "kind": "value"
       },
       {
+        "name": "bindTabbarOverflow",
+        "kind": "value"
+      },
+      {
         "name": "BootstrapScriptOptions",
         "kind": "type"
       },
@@ -764,6 +768,10 @@
       {
         "name": "TABBAR_STYLES",
         "kind": "value"
+      },
+      {
+        "name": "TabbarOverflow",
+        "kind": "type"
       },
       {
         "name": "TabbarPersist",
