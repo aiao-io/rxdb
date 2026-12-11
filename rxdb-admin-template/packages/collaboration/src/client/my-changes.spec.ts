@@ -361,8 +361,11 @@ function setup(
       return () => mobileListeners.delete(listener);
     }
   };
-  // 路由桥的替身：位置是分区与查询，`go()` 像三端的路由桥那样换位置并通知（站内跳转不发 popstate）
-  let location = { section: 'my-changes', search: window.location.search };
+  // 路由桥的替身：位置是分区与查询（分区 `history` 是历史页签 `/my-changes/history`），`go()` 像三端的路由桥那样换位置并通知（站内跳转不发 popstate）
+  let location = {
+    section: window.location.pathname.replace(/\/+$/, '') === '/my-changes/history' ? 'history' : 'my-changes',
+    search: window.location.search
+  };
   const routeListeners = new Set<() => void>();
   const route = {
     current: () => location,
@@ -496,8 +499,12 @@ describe('「我的修改」页的结构（ADMIN-US-231）', () => {
     expect(q('my-changes-detail')).not.toBeNull();
     expect((q('my-changes-message') as HTMLTextAreaElement).value).toBe('资产：新增 1、修改 1；分类：删除 1');
     expect(q('my-changes-action')?.dataset['action']).toBe('push');
+    // 推送按钮上只有「推送到 〈分支〉」，不写还有几项修改（2026-12-11 用户拍板）
+    expect(q('my-changes-action')?.textContent).toBe('推送到 调整报价');
+    expect(q('my-changes-pushable-count')).toBeNull();
     expect(q('my-changes-discard')).not.toBeNull();
-    expect(host.querySelector('input[type="checkbox"]')).toBeNull();
+    // 没有勾选框（「隐藏相同项」是开关，role="switch"）与「提交」
+    expect(host.querySelector('input[type="checkbox"]:not([role="switch"])')).toBeNull();
     expect([...host.querySelectorAll('button')].some(node => node.textContent?.includes('提交'))).toBe(false);
   });
 
@@ -601,19 +608,22 @@ describe('左列表右详情（AC#11、AC#12）', () => {
 });
 
 describe('页底的推送与拉取（ADMIN-US-229 落在本页；AC#2、AC#17）', () => {
-  it('与顶栏同一个判定：有待拉取时是「拉取」并显示 ↓M 与 ↑N，点它执行拉取；拉取完成后变为推送（AC#2）', async () => {
+  it('与顶栏同一个判定：有待拉取时是「拉取」并显示 ↓M（要拉取几个版本），点它执行拉取；拉取完成后变为推送，推送按钮上不写还有几项修改（AC#2，2026-12-11 用户拍板）', async () => {
     const { q, commands, set, settle } = setup({ scene: { pullable: 1, pushable: 2 } });
     await settle();
     const action = q('my-changes-action')!;
     expect(action.dataset['action']).toBe('pull');
     expect(q('my-changes-pullable-count')?.textContent).toBe('1');
-    expect(q('my-changes-pushable-count')?.textContent).toBe('2');
+    // 拉取按钮上也没有 ↑N：条数看页签、顶栏与侧栏上的徽标；读屏读出的名称仍带着两个数
+    expect(q('my-changes-pushable-count')).toBeNull();
     expect(action.getAttribute('aria-label')).toBe('拉取：待推送 2 条记录，待拉取 1 个版本');
     action.click();
     await vi.waitFor(() => expect(commands.pull).toHaveBeenCalledOnce());
     set({ pullable: 0, round: 1 });
     expect(q('my-changes-action')?.dataset['action']).toBe('push');
-    expect(q('my-changes-action')?.textContent).toContain('推送');
+    expect(q('my-changes-action')?.textContent).toBe('推送到 调整报价');
+    expect(q('my-changes-pullable-count')).toBeNull();
+    expect(q('my-changes-pushable-count')).toBeNull();
   });
 
   it('没有修改、也没有待拉取的版本：推送保留、可聚焦，经 aria-describedby 读出没有可推送的修改（与原因表同一条）（AC#2、AC#17）', async () => {
@@ -790,10 +800,10 @@ describe('照 GitHub Desktop 的一页（2026-12-08）', () => {
   });
 
   it('历史页签的地址带要定位的版本：挂载时选中它；浏览器前进后退换了版本时跟着换', async () => {
-    expect(myChangesPath('history', 'v9')).toBe('/my-changes?tab=history&version=v9');
-    expect(myChangesVersionOf('?tab=history&version=v9')).toBe('v9');
-    expect(myChangesVersionOf('?tab=history')).toBeNull();
-    window.history.replaceState(null, '', '/my-changes?tab=history&version=m1');
+    expect(myChangesPath('history', 'v9')).toBe('/my-changes/history?version=v9');
+    expect(myChangesVersionOf('?version=v9')).toBe('v9');
+    expect(myChangesVersionOf('')).toBeNull();
+    window.history.replaceState(null, '', '/my-changes/history?version=m1');
     const page = setup({
       entries: [],
       controller: controller => {
@@ -813,13 +823,13 @@ describe('照 GitHub Desktop 的一页（2026-12-08）', () => {
     });
     await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m1'));
     expect(page.all('history-row').find(row => row.dataset['versionId'] === 'm1')?.dataset['located']).toBe('true');
-    window.history.replaceState(null, '', '/my-changes?tab=history&version=m2');
+    window.history.replaceState(null, '', '/my-changes/history?version=m2');
     window.dispatchEvent(new window.PopStateEvent('popstate') as unknown as Event);
     await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m2'));
   });
 
   it('站内跳转只换了查询（经路由桥，不发 popstate）：历史页签上点侧栏「我的修改」回到修改页签，再点历史页签照常写进地址；带 version 的站内地址选中那个版本；离开本页的地址不动页签', async () => {
-    window.history.replaceState(null, '', '/my-changes?tab=history');
+    window.history.replaceState(null, '', '/my-changes/history');
     const page = setup({
       route: true,
       entries: [],
@@ -839,15 +849,15 @@ describe('照 GitHub Desktop 的一页（2026-12-08）', () => {
       }
     });
     await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m2'));
-    // 侧栏的「我的修改」链接：地址回到没有查询的 /my-changes
+    // 侧栏的「我的修改」链接：地址回到 /my-changes（分区 my-changes 是修改页签）
     page.go('my-changes', '');
     await vi.waitFor(() => expect(page.q('my-changes')?.dataset['tab']).toBe('changes'));
     const history = page.all('my-changes-tab').find(tab => tab.dataset['tab'] === 'history')!;
     expect(history.getAttribute('aria-selected')).toBe('false');
     history.click();
     expect(page.selectTab).toHaveBeenLastCalledWith('history');
-    // 站内地址带要定位的版本（例如审计的合并追溯、变更请求页的版本行）
-    page.go('my-changes', '?tab=history&version=m1');
+    // 站内地址带要定位的版本（例如审计的合并追溯、变更请求页的版本行）：/my-changes/history?version=m1
+    page.go('history', '?version=m1');
     await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m1'));
     expect(page.q('my-changes')?.dataset['tab']).toBe('history');
     const row = (id: string) => page.all('history-row').find(node => node.dataset['versionId'] === id);
@@ -855,7 +865,7 @@ describe('照 GitHub Desktop 的一页（2026-12-08）', () => {
     // 地址指向的正是已选中的版本：标记照样跟到它
     row('m2')!.click();
     await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m2'));
-    page.go('my-changes', '?tab=history&version=m2');
+    page.go('history', '?version=m2');
     await vi.waitFor(() => expect(row('m2')?.dataset['located']).toBe('true'));
     expect(row('m1')?.dataset['located']).toBeUndefined();
     // 已经离开本页（卸载之前路由桥还会通知一次）：页签与选中的版本不动
@@ -868,7 +878,7 @@ describe('照 GitHub Desktop 的一页（2026-12-08）', () => {
 });
 
 describe('页签（AC#2）', () => {
-  it('role="tablist"，左右方向键切换；当前页签交给地址（查询参数 tab），按地址打开历史页签', async () => {
+  it('role="tablist"，左右方向键切换；当前页签交给地址（路径：/my-changes 是修改、/my-changes/history 是历史，2026-12-11 起不再用查询参数 tab），按地址打开历史页签', async () => {
     const { q, all, selectTab, settle } = setup();
     await settle();
     const changes = all('my-changes-tab')[0];
@@ -878,11 +888,13 @@ describe('页签（AC#2）', () => {
     expect(q('my-changes')?.dataset['tab']).toBe('history');
     expect(document.activeElement?.getAttribute('data-tab')).toBe('history');
     expect(q('my-changes-incoming')).not.toBeNull();
-    expect(myChangesPath('history')).toBe('/my-changes?tab=history');
+    expect(myChangesPath('history')).toBe('/my-changes/history');
     expect(myChangesPath('changes')).toBe('/my-changes');
-    expect(myChangesTabOf('?tab=history')).toBe('history');
+    expect(myChangesTabOf('/my-changes/history')).toBe('history');
+    expect(myChangesTabOf('/my-changes/history/')).toBe('history');
+    expect(myChangesTabOf('/my-changes')).toBe('changes');
     expect(myChangesTabOf('')).toBe('changes');
-    window.history.replaceState(null, '', '/my-changes?tab=history');
+    window.history.replaceState(null, '', '/my-changes/history');
     const reopened = setup();
     expect(reopened.q('my-changes')?.dataset['tab']).toBe('history');
   });
@@ -1345,17 +1357,20 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('tree');
   });
 
+  /** 「隐藏相同项」开关（原生复选框加 role="switch"）。 */
+  const switchOf = (page: { q: (testid: string) => HTMLElement | null }) => page.q('my-changes-hide-same') as HTMLInputElement;
+
   it('隐藏相同项：把修改了却没有字段差异的记录收起，文件夹上的总数不变，清单底下写明收起了几项；选中的行被收起时右栏换到第一行；记在本机', async () => {
     const first = setup({ entries: withSame(), scene: { pushable: 4 } });
     await first.settle();
-    expect(first.q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('false');
+    expect(switchOf(first).checked).toBe(false);
     expect(first.all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'a9', 'c1']);
     expect(first.q('my-changes-hidden-note')).toBeNull();
     // 先选中那条相同项：它没有字段差异
     first.all('my-changes-row')[2].click();
     expect(first.q('my-changes-detail')?.textContent).toContain('没有字段差异');
     first.q('my-changes-hide-same')!.click();
-    expect(first.q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('true');
+    expect(switchOf(first).checked).toBe(true);
     expect(first.all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'c1']);
     expect(first.q('my-changes-hidden-note')?.textContent).toBe('已隐藏 1 项相同的修改');
     // 文件夹仍写这个实体全部的条数（与侧栏徽标同口径）
@@ -1367,7 +1382,7 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     document.body.replaceChildren();
     const second = setup({ entries: withSame(), scene: { pushable: 4 } });
     await second.settle();
-    expect(second.q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('true');
+    expect(switchOf(second).checked).toBe(true);
     expect(second.all('my-changes-row')).toHaveLength(3);
     second.q('my-changes-hide-same')!.click();
     expect(second.all('my-changes-row')).toHaveLength(4);
@@ -1400,7 +1415,7 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     expect(q('my-changes-detail')?.textContent).toContain('选一条修改');
     // 选中的记录全部被收起时右栏顶部仍有开关：再点一次放出来（没有记录可点，开关不能随详情一起消失）
     expect(q('my-changes-detail')?.contains(q('my-changes-hide-same'))).toBe(true);
-    expect(q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('true');
+    expect((q('my-changes-hide-same') as HTMLInputElement).checked).toBe(true);
     const filter = q('my-changes-filter') as HTMLInputElement;
     filter.value = '没有这条';
     filter.dispatchEvent(new window.Event('input') as unknown as Event);
@@ -1409,32 +1424,41 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     filter.dispatchEvent(new window.Event('input') as unknown as Event);
     q('my-changes-hide-same')!.click();
     expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a9']);
-    expect(q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('false');
+    expect((q('my-changes-hide-same') as HTMLInputElement).checked).toBe(false);
   });
 
-  it('隐藏相同项在右栏顶部的最右边（2026-12-11 用户拍板）：与选中记录的名称、实体、操作同一行、排在最后，筛选栏里没有它；点开关后焦点仍在开关上', async () => {
+  it('隐藏相同项是右栏顶部最右边的开关（2026-12-11 用户拍板：不再是图标按钮）：role="switch"、文字是它的名称，与选中记录的名称、实体、操作同一行、排在最后，筛选栏里没有它；点开关后焦点仍在开关上', async () => {
     const { q, all, settle } = setup({ entries: withSame(), scene: { pushable: 4 } });
     await settle();
-    const toggle = q('my-changes-hide-same')!;
+    const toggle = q('my-changes-hide-same') as HTMLInputElement;
+    expect(toggle.type).toBe('checkbox');
+    expect(toggle.getAttribute('role')).toBe('switch');
     expect(q('my-changes-detail')?.contains(toggle)).toBe(true);
     expect(q('my-changes-sidebar')?.contains(toggle)).toBe(false);
-    // 这一行：左边是名称、实体与操作，开关是最后一个、后面没有别的东西
-    const head = toggle.parentElement!;
-    expect(head.lastElementChild).toBe(toggle);
+    // 开关包在文字标签里（可以点文字），标签是这一行的最后一个；说明写在标签的悬停提示里
+    const label = toggle.closest('label')!;
+    expect(label.textContent).toBe('隐藏相同项');
+    expect(label.title).toBe('隐藏没有字段差异的记录（字段改回了原值，或新增的记录没有填数据）');
+    const head = q('my-changes-detail-head')!;
+    expect(head.lastElementChild).toBe(label);
     expect(head.firstElementChild?.textContent).toContain('笔记本');
     expect(head.firstElementChild?.textContent).toContain('资产');
     expect(head.firstElementChild?.textContent).toContain('新增');
     // 换一条记录，开关仍是这一行的最后一个
     all('my-changes-row')[1].click();
-    const next = q('my-changes-hide-same')!.parentElement!;
+    const next = q('my-changes-detail-head')!;
     expect(next.firstElementChild?.textContent).toContain('显示器 27 寸');
-    expect(next.lastElementChild).toBe(q('my-changes-hide-same'));
+    expect(next.lastElementChild).toBe(q('my-changes-hide-same')!.closest('label'));
     // 点开关：清单里收起相同项；详情重绘之后焦点仍在开关上
     q('my-changes-hide-same')!.focus();
     q('my-changes-hide-same')!.click();
     expect(document.activeElement).toBe(q('my-changes-hide-same'));
-    expect(q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('true');
+    expect((q('my-changes-hide-same') as HTMLInputElement).checked).toBe(true);
     expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a1', 'a2', 'c1']);
+    // 点文字也能切换（开关在 label 里）：再放出来
+    q('my-changes-hide-same')!.closest('label')!.click();
+    expect((q('my-changes-hide-same') as HTMLInputElement).checked).toBe(false);
+    expect(all('my-changes-row')).toHaveLength(4);
   });
 
   it('窄屏只有一栏（列表与详情不同屏）：隐藏相同项在筛选栏里，顺序是放弃修改、隐藏相同项、树形 / 列表切换；全部收起后仍能在列表屏点回来，详情顶部没有它', async () => {
@@ -1445,22 +1469,21 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     });
     await settle();
     const bar = q('my-changes-filter')!.closest('label')!.parentElement!;
-    expect([...bar.querySelectorAll('button')].map(node => node.dataset['testid'])).toEqual([
-      'my-changes-discard',
-      'my-changes-hide-same',
-      'my-changes-view-mode'
-    ]);
+    expect(
+      [...bar.querySelectorAll<HTMLElement>('button, input[role="switch"]')].map(node => node.dataset['testid'])
+    ).toEqual(['my-changes-discard', 'my-changes-hide-same', 'my-changes-view-mode']);
     q('my-changes-hide-same')!.click();
     expect(all('my-changes-row')).toHaveLength(0);
     // 全部收起、没有记录可点：开关仍在筛选栏里，点一下放出来
     expect(bar.contains(q('my-changes-hide-same'))).toBe(true);
-    expect(q('my-changes-hide-same')?.getAttribute('aria-pressed')).toBe('true');
+    expect((q('my-changes-hide-same') as HTMLInputElement).checked).toBe(true);
     q('my-changes-hide-same')!.click();
     expect(all('my-changes-row')).toHaveLength(1);
-    // 进入详情：详情顶部没有开关（它在列表屏的筛选栏里）
+    // 进入详情：详情顶部没有开关（它在列表屏的筛选栏里），只有「查看这个版本的完整数据」
     all('my-changes-row')[0].click();
     expect(q('my-changes-detail')).not.toBeNull();
     expect(q('my-changes-detail')!.querySelector('[data-testid="my-changes-hide-same"]')).toBeNull();
+    expect(q('my-changes-detail')!.querySelector('[data-testid="my-changes-full-data"]')).not.toBeNull();
   });
 
   it('新建的记录没填数据（改前改后都是「—」）也是相同项（2026-12-11）：详情不再列出「— → —」的字段、写没有字段差异，开着隐藏相同项时收起它；有数据的字段照列', async () => {
@@ -1514,6 +1537,106 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     expect(embedded.q('my-changes-view-mode')).not.toBeNull();
     expect(embedded.q('my-changes-detail')?.contains(embedded.q('my-changes-hide-same'))).toBe(true);
     expect(embedded.all('my-changes-folder')).toHaveLength(2);
+    // 弹窗只负责核对与确认：右栏没有「查看这个版本的完整数据」
+    expect(embedded.q('my-changes-full-data')).toBeNull();
+  });
+});
+
+describe('修改页签右栏的「查看这个版本的完整数据」（2026-12-11 用户要求，与历史页签同一份呈现）', () => {
+  /** 云端基线版本（本机记下的云端头 remote-head）的全部记录：资产 a2（显示器）、a3（键盘），分类 c1（旧分类）。 */
+  const baseContent = () => ({
+    id: 'remote-head',
+    parentIds: [],
+    kind: 'normal',
+    authorId: 'u2',
+    message: '基线',
+    createdAt: '2026-12-01T09:00:00.000Z',
+    changes: [],
+    records: {
+      a2: { entity: 'Asset', fields: { name: '显示器', purchasePrice: 1500 } },
+      a3: { entity: 'Asset', fields: { name: '键盘' } },
+      c1: { entity: 'AssetCategory', fields: { name: '旧分类', description: '不用了' } }
+    }
+  });
+
+  it('右栏顶部有开关，按下后右栏是整份数据：云端基线叠上未推送的修改（新增放进去、修改覆盖字段、删除拿掉）；按钮写「查看改动的记录」，再点回到字段差异；选中另一条记录也回到字段差异', async () => {
+    const { q, all, settle } = setup({ controller: controller => controller.contents.set('remote-head', baseContent()) });
+    await settle();
+    const toggle = () => q('my-changes-full-data')!;
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    expect(toggle().textContent).toBe('查看这个版本的完整数据');
+    // 在详情顶部、「隐藏相同项」开关之前
+    expect(q('my-changes-detail-head')?.contains(toggle())).toBe(true);
+    expect(toggle().nextElementSibling).toBe(q('my-changes-hide-same')!.closest('label'));
+    toggle().click();
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    expect(toggle().textContent).toBe('查看改动的记录');
+    expect(q('my-changes-detail-head')?.firstElementChild?.textContent).toBe('完整数据');
+    const full = q('my-changes-full')!;
+    expect(q('my-changes-detail')?.contains(full)).toBe(true);
+    // 新增的笔记本放进去、显示器改名并改价、键盘原样、删除的旧分类拿掉（分类一张表都没有了）
+    expect(full.textContent).toContain('笔记本');
+    expect(full.textContent).toContain('显示器 27 寸');
+    expect(full.textContent).toContain('1800');
+    expect(full.textContent).not.toContain('1500');
+    expect(full.textContent).toContain('键盘');
+    expect(full.textContent).not.toContain('旧分类');
+    expect([...full.querySelectorAll<HTMLElement>('[data-entity]')].map(group => group.dataset['entity'])).toEqual(['Asset']);
+    expect(full.querySelector('input, textarea')).toBeNull();
+    // 清单与「隐藏相同项」照常；点开关回到选中记录的字段差异
+    expect(all('my-changes-row')).toHaveLength(3);
+    toggle().click();
+    expect(q('my-changes-full')).toBeNull();
+    expect(q('my-changes-field')).not.toBeNull();
+    // 再按下之后选中另一条记录：回到那条记录的字段差异
+    toggle().click();
+    all('my-changes-row')[1].click();
+    expect(q('my-changes-full')).toBeNull();
+    expect(q('my-changes-record')?.textContent).toContain('显示器 27 寸');
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('基线还没读到：占位，读到后控制器通知变化、整份数据出来；清单变了（又保存了一条）整份数据跟着变', async () => {
+    const { q, controller, set, settle } = setup();
+    await settle();
+    q('my-changes-full-data')!.click();
+    expect(q('my-changes-full')).toBeNull();
+    expect(q('my-changes-detail')?.querySelector('[data-loading]')).not.toBeNull();
+    controller.contents.set('remote-head', baseContent());
+    controller.changed();
+    expect(q('my-changes-full')?.textContent).toContain('键盘');
+    controller.database.branches.get('main')!.entries.push(entry('Asset', 'a9', 'insert', { name: '新增的鼠标' }, null));
+    set({ pushable: 4 });
+    await vi.waitFor(() => expect(q('my-changes-full')?.textContent).toContain('新增的鼠标'));
+  });
+
+  it('离线且没读过基线版本：写明需要联网，不读云端；读过的离线照常', async () => {
+    const offline = setup({ controller: controller => (controller.online = false) });
+    await offline.settle();
+    offline.q('my-changes-full-data')!.click();
+    expect(offline.q('my-changes-full')).toBeNull();
+    expect(offline.q('my-changes-detail')?.textContent).toContain('需要联网才能读取这个版本的完整数据');
+    document.body.replaceChildren();
+    const readBefore = setup({
+      controller: controller => {
+        controller.online = false;
+        controller.contents.set('remote-head', baseContent());
+      }
+    });
+    await readBefore.settle();
+    readBefore.q('my-changes-full-data')!.click();
+    expect(readBefore.q('my-changes-full')?.textContent).toContain('键盘');
+  });
+
+  it('窄屏进入详情后详情顶部有它（开关在筛选栏里）；弹窗里的提交视图没有它', async () => {
+    const narrow = setup({ mobile: true });
+    await narrow.settle();
+    narrow.all('my-changes-row')[0].click();
+    expect(narrow.q('my-changes-detail')?.querySelector('[data-testid="my-changes-full-data"]')).not.toBeNull();
+    document.body.replaceChildren();
+    const dialog = setup({ embedded: { submit: vi.fn() } });
+    await dialog.settle();
+    expect(dialog.q('my-changes-full-data')).toBeNull();
   });
 });
 
@@ -1769,7 +1892,9 @@ describe('挂在推送弹窗里（embedded，顶栏的「推送」，ADMIN-US-22
     const action = q('my-changes-action')!;
     expect(action.dataset['action']).toBe('push');
     expect(action.textContent).toContain('推送到 调整报价');
-    expect(q('my-changes-pullable-count')?.textContent).toBe('2');
+    // 推送按钮上不写数（2026-12-11 用户拍板）：弹窗里的按钮是推送，也没有 ↓M
+    expect(q('my-changes-pullable-count')).toBeNull();
+    expect(q('my-changes-pushable-count')).toBeNull();
     action.click();
     await vi.waitFor(() => expect(submit).toHaveBeenCalledOnce());
     expect(commands.pull).not.toHaveBeenCalled();
@@ -1791,7 +1916,7 @@ describe('挂在推送弹窗里（embedded，顶栏的「推送」，ADMIN-US-22
   it('不是整页：不读退出确认记下的分支，不跟浏览器的前进后退，也不读待拉取的版本（历史页签的数据）', async () => {
     const key = 'admin-collaboration-goto-push:u1';
     window.sessionStorage.setItem(key, 'task-9');
-    window.history.replaceState(null, '', '/my-changes?tab=history');
+    window.history.replaceState(null, '', '/my-changes/history');
     const { q, controller, settle } = setup({ embedded: { submit: vi.fn() } });
     await settle();
     expect(controller.openTask).not.toHaveBeenCalled();

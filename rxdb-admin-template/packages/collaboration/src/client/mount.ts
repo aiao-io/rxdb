@@ -155,7 +155,6 @@ type CollaborationView =
   | 'my-changes'
   | 'branches'
   | 'prs'
-  | 'history'
   | 'audit'
   | 'members'
   | 'invite'
@@ -184,11 +183,12 @@ const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> =
   dashboard: 'dashboard',
   search: 'search',
   'my-changes': 'my-changes',
+  // 「我的修改」页的历史页签（`/my-changes/history`，2026-12-11 起页签用路径）：与修改页签是同一个页面，页面按分区认出当前页签
+  history: 'my-changes',
   // 变更请求（D-33，照 GitHub 的拉取请求）：列表 `/pulls` 与详情 `/pull/:id`
   pulls: 'prs',
   // ADMIN-US-253：分支页
   branches: 'branches',
-  history: 'history',
   audit: 'audit',
   members: 'members',
   invite: 'invite',
@@ -203,7 +203,7 @@ const viewOf = (section: SpaceSection): CollaborationView => sectionViews[sectio
  * 内容只从云端读取的视图：离线冷启动（没有云端的工作区快照）时显示统一的「需要联网」说明（ADMIN-US-239）。邀请成员与邀请记录读的
  * 也是云端快照（ADMIN-US-245）。成员页与主干保护页离线时自己写明原因或只读显示，不在其中。
  */
-const cloudViews: ReadonlySet<CollaborationView> = new Set(['prs', 'history', 'invite', 'invitations']);
+const cloudViews: ReadonlySet<CollaborationView> = new Set(['prs', 'invite', 'invitations']);
 
 /** 一次重绘里各区域的内容：顶栏、提示、左栏与主栏。 */
 interface Regions {
@@ -850,8 +850,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         return;
       }
     }
-    const desired =
-      view === 'prs' ? prsAddress(prs.selected, prs.tab, prs.group, prs.state) : workbenchPath(sectionOf(view));
     const shown =
       route.section === 'pulls' ?
         prsAddress(
@@ -861,6 +859,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
           changeRequestStateOf(route.search)
         )
       : workbenchPath(route.section);
+    // 地址的分区本来就渲染这个视图时不动它：「我的修改」页的历史页签（分区 `history`）与修改页签是同一个视图，不能弹回修改页签
+    const desired =
+      view === 'prs' ? prsAddress(prs.selected, prs.tab, prs.group, prs.state)
+      : viewOf(route.section) === view ? shown
+      : workbenchPath(sectionOf(view));
     if (desired !== shown) {
       queueMicrotask(() => options.route.navigate(desired));
     }
@@ -900,8 +903,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (!here) return pending;
     const content = {
       prs: () => prs.view(),
-      // 旧的历史页地址（`/history`）：路由桥换成「我的修改」页的历史页签（2026-12-08 历史并进「我的修改」页），换过去之前先显示同一页
-      history: myChangesPage,
       members: () => membersView(controller, perform, { navigate: path => options.route.navigate(path) }),
       invite: () => {
         const focusRole = inviteFocusRole;

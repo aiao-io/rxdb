@@ -59,6 +59,7 @@ export function createAdminShell<TIcon = unknown>(options: AdminShellOptions<TIc
   const items = [...BUILTIN_PREFERENCE_ITEMS, ...extensions.map(extensionToItem)];
   const widgetCatalog = createWidgetCatalog(options.widgets);
   const homeUrl = options.homeUrl ?? '/';
+  const tabKeyOfUrl = options.tabKey ?? tabKeyOf;
   const i18n =
     options.i18n ??
     createAdminI18n(undefined, options.host ? (options.host.window?.navigator?.language ?? 'zh-Hans') : undefined);
@@ -156,7 +157,8 @@ export function createAdminShell<TIcon = unknown>(options: AdminShellOptions<TIc
       visitHistory: prefs.tabbar.visitHistory
     })),
     storages: { session, local },
-    storageKey: `${prefix}.tabs`
+    storageKey: `${prefix}.tabs`,
+    keyOf: tabKeyOfUrl
   });
   const shortcuts = new ShortcutRegistry({ preferences, platform: detectPlatform(win?.navigator) });
   const palette = new PaletteController({ preferences, storage: local, recentsKey: `${prefix}.palette.recents` });
@@ -248,7 +250,7 @@ export function createAdminShell<TIcon = unknown>(options: AdminShellOptions<TIc
     closeRightTabs: key => closeOutcome(tabs.closeRight(key)),
     closeAllTabs: () => closeOutcome(tabs.closeAll()),
     openTabInNewWindow: key => {
-      const tab = tabs.value.tabs.find(candidate => candidate.key === tabKeyOf(key));
+      const tab = tabs.value.tabs.find(candidate => candidate.key === tabKeyOfUrl(key));
       if (tab) win?.open(tab.url, '_blank', 'noopener');
     },
     toggleSidebar: () => {

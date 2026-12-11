@@ -6,7 +6,7 @@
  * 推送并送审的对话框用同一个折叠函数（`foldPending()`，一条记录一行）；待拉取的版本经 `versionLabel()` 呈现（ADMIN-US-230）。
  * 离线时不发请求：待拉取交回内核持有的控制器上缓存的上一次结果。
  */
-import type { CommitSummary } from '../model.js';
+import type { CommitSummary, DataRow, Records } from '../model.js';
 import type { CollaborationController } from './controller.js';
 import { versionLabel, type VersionLabel } from './format.js';
 import { foldPending, type PendingRow } from './pending-rows.js';
@@ -16,7 +16,16 @@ import { testLimit } from './test-points.js';
 /** 读清单用到的控制器成员（单测换替身）。 */
 export type MyChangesSource = Pick<
   CollaborationController,
-  'task' | 'teamDatabase' | 'snapshot' | 'workspace' | 'user' | 'online' | 'reader' | 'localMainHead'
+  | 'task'
+  | 'teamDatabase'
+  | 'snapshot'
+  | 'workspace'
+  | 'user'
+  | 'online'
+  | 'reader'
+  | 'localMainHead'
+  | 'commitContent'
+  | 'loadedCommitContent'
 >;
 
 /** 上次未完成上传的一个版本：已存成、云端尚未确认。 */
@@ -71,6 +80,50 @@ export async function readPendingChanges(source: MyChangesSource): Promise<Pendi
     })),
     inUnfinished: new Set(foldPending(versionUnits).map(row => row.key))
   };
+}
+
+/** 修改页签「完整数据」的基线：这条分支云端头那个版本的全部记录，或还读不到的原因。 */
+export type WorkingBase =
+  | { readonly state: 'ready'; readonly records: Records }
+  | { readonly state: 'loading' }
+  | { readonly state: 'offline' };
+
+/**
+ * 读修改页签「完整数据」的基线（2026-12-11）：本机记下的这条分支的云端头，也就是未推送的修改所在的那个版本。在线时按需读云端并缓存
+ * （读到之前是 `loading`，读到后控制器通知变化）；离线时只取本次已读到的（没读过是 `offline`）。云端头就是工作台的起点时基线是空的。
+ *
+ * @param source - 控制器
+ * @returns 基线
+ */
+export function readWorkingBase(
+  source: Pick<MyChangesSource, 'task' | 'snapshot' | 'online' | 'commitContent' | 'loadedCommitContent'>
+): WorkingBase {
+  const task = source.task;
+  if (!task) return { state: 'loading' };
+  if (task.remoteHead === source.snapshot?.root) return { state: 'ready', records: {} };
+  const content = source.online ? source.commitContent(task.remoteHead) : source.loadedCommitContent(task.remoteHead);
+  if (content) return { state: 'ready', records: content.records };
+  return { state: source.online ? 'loading' : 'offline' };
+}
+
+/**
+ * 把未推送的修改叠到基线的记录上：新增整行放进去，修改只覆盖改过的字段，删除拿掉，新增后又删除的不留。基线不动，返回新的记录表。
+ *
+ * @param base - 基线版本的全部记录
+ * @param rows - 待推送清单（一条记录一行）
+ * @returns 这条分支此刻的全部记录
+ */
+export function applyPending(base: Records, rows: readonly PendingRow[]): Records {
+  const records: Records = { ...base };
+  for (const row of rows) {
+    if (row.operation === 'delete' || row.operation === 'insert-delete') {
+      delete records[row.recordId];
+      continue;
+    }
+    const before = row.operation === 'update' ? records[row.recordId]?.fields : undefined;
+    records[row.recordId] = { entity: row.entity, fields: { ...before, ...row.after } as DataRow['fields'] };
+  }
+  return records;
 }
 
 /** 待拉取的一个版本。 */

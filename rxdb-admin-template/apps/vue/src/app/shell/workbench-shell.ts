@@ -11,7 +11,7 @@ import {
   type WidgetKey
 } from '@aiao/rxdb-admin';
 import { resolveUiLocale } from '@aiao/rxdb-i18n';
-import { closeRemovedBackupTabs } from '@rxdb-admin-template/collaboration/auth';
+import { closeRemovedBackupTabs, spaceTabKey } from '@rxdb-admin-template/collaboration/auth';
 import type { Component as AdminIcon } from 'vue';
 import { appConfig, type AppConfig } from '../app-config';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
@@ -152,6 +152,8 @@ export function createWorkbenchShell(
     brand: { title: config.brandTitle, titleKey: 'app.brandTitle', documentTitleKey: 'app.title' },
     i18n,
     navigate: url => navigator(url),
+    // 「我的修改」页的历史页签（/my-changes/history）与修改页签共用页签栏里的一个页签
+    tabKey: spaceTabKey,
     storagePrefix: config.storagePrefix,
     themes: pickThemes([
       'light',

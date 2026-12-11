@@ -147,7 +147,7 @@ describe('工作台的概览 /dashboard（ADMIN-US-247）', () => {
     page.item('pending-review')!.click();
     expect(page.navigate.mock.calls.map(call => call[0])).toEqual([
       '/my-changes',
-      '/my-changes?tab=history',
+      '/my-changes/history',
       '/pulls?group=review'
     ]);
   });

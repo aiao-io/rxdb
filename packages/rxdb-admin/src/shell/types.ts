@@ -34,6 +34,12 @@ export interface AdminShellOptions<TIcon = unknown> {
   readonly initialUrl?: string;
   /** 首页地址：关闭最后一个页签后回到这里，缺省 `/`。 */
   readonly homeUrl?: string;
+  /**
+   * 页签键：把地址映射成页签的身份，映射到同一个键的地址共用页签栏里的一个页签（页签记着最近一次访问的地址与标题，点它回到那里）。
+   * 缺省取去掉查询串、哈希与末尾斜杠的路径，即每个路径一个页签；一个页面有子路径（例如「我的修改」的 `/my-changes/history`）又不想分出第二个
+   * 页签时，把子路径映射到主路径。
+   */
+  readonly tabKey?: (url: string) => string;
   /** 品牌：用于侧栏 / 顶栏的应用名、动态标题与水印默认文案。 */
   readonly brand?: {
     readonly title: string;

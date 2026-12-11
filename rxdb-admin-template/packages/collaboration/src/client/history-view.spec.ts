@@ -212,10 +212,10 @@ describe('与重绘循环的配合', () => {
   });
 });
 
-describe('历史的地址（2026-12-08 起并进「我的修改」页的历史页签）', () => {
-  it('是「我的修改」页的历史页签，要定位的版本写在 version 里；位置参数不再生效', () => {
-    expect(historyPath()).toBe('/my-changes?tab=history');
-    expect(historyPath({ version: 'v1' })).toBe('/my-changes?tab=history&version=v1');
-    expect(historyPath({ branch: 'x', version: 'v1' })).toBe('/my-changes?tab=history&version=v1');
+describe('历史的地址（2026-12-08 起并进「我的修改」页的历史页签；2026-12-11 起页签用路径）', () => {
+  it('是「我的修改」页的历史页签 /my-changes/history，要定位的版本写在 version 里；位置参数不再生效', () => {
+    expect(historyPath()).toBe('/my-changes/history');
+    expect(historyPath({ version: 'v1' })).toBe('/my-changes/history?version=v1');
+    expect(historyPath({ branch: 'x', version: 'v1' })).toBe('/my-changes/history?version=v1');
   });
 });

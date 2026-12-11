@@ -347,7 +347,7 @@ vi.mock('./my-changes.js', () => ({
       mounted.disposed = true;
     };
   },
-  myChangesPath: (tab: string) => (tab === 'history' ? '/my-changes?tab=history' : '/my-changes')
+  myChangesPath: (tab: string) => (tab === 'history' ? '/my-changes/history' : '/my-changes')
 }));
 /** 最近一次挂上的「我的修改」页拿到的 perform（历史页签里的恢复等在分区里打开分支的操作经它执行）。 */
 const myChangesPerform = () =>
@@ -542,14 +542,36 @@ describe('「我的修改」页（ADMIN-US-231）', () => {
     expect(moved).not.toHaveBeenCalled();
     expect(host.contains(mounted.host)).toBe(true);
     (mounted.options as { selectTab: (tab: string) => void }).selectTab('history');
-    expect(route.navigate).toHaveBeenLastCalledWith('/my-changes?tab=history');
+    expect(route.navigate).toHaveBeenLastCalledWith('/my-changes/history');
     expect(myChangesMounts).toHaveLength(1);
-    // 只换了查询的站内跳转（侧栏点「我的修改」回到修改页签、带版本的历史地址）由页面自己跟路由桥（D-32）
+    // 站内跳转换页签（侧栏点「我的修改」回到修改页签、带版本的历史地址）由页面自己跟路由桥（D-32）
     expect((mounted.options as { address: unknown }).address).toBe(route);
     route.go('/pulls');
     await settle();
     expect(mounted.disposed).toBe(true);
     expect(host.contains(mounted.host)).toBe(false);
+  });
+
+  it('历史页签的地址 /my-changes/history（分区 history）渲染的也是这一页：不被弹回修改页签，切换页签只换分区、页面不重新挂载（2026-12-11 页签用路径）', async () => {
+    myChangesMounts.length = 0;
+    const { host, route } = setup(member, '/my-changes/history?version=v1');
+    await settle();
+    expect(myChangesMounts).toHaveLength(1);
+    expect(host.contains(myChangesMounts[0].host)).toBe(true);
+    // 协作界面对账地址与视图时，分区 history 与分区 my-changes 是同一个视图：地址不动
+    expect(route.navigate).not.toHaveBeenCalled();
+    expect(route.state.section).toBe('history');
+    route.go('/my-changes');
+    await settle();
+    route.go('/my-changes/history');
+    await settle();
+    expect(myChangesMounts).toHaveLength(1);
+    expect(myChangesMounts[0].disposed).toBe(false);
+    expect(route.navigate).not.toHaveBeenCalled();
+    // 离开「我的修改」这一页才卸载
+    route.go('/pulls');
+    await settle();
+    expect(myChangesMounts[0].disposed).toBe(true);
   });
 
   it('占满内容区高度：页面框贴着内容区底边、不留底部空隙；离开这一页之后其余分区照旧留底部间距（2026-12-10 用户拍板：下面的 padding 不要）', async () => {

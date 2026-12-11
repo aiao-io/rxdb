@@ -1,13 +1,16 @@
 import type { CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { describe, expect, it, vi } from 'vitest';
-import type { CommitSummary } from '../model.js';
+import type { CommitContent, CommitSummary, Records } from '../model.js';
 import {
+  applyPending,
   incomingPageSize,
   readIncoming,
   readIncomingMore,
   readPendingChanges,
+  readWorkingBase,
   type MyChangesSource
 } from './my-changes-data.js';
+import { foldPending, type PendingUnit } from './pending-rows.js';
 import { MemoryTeamDatabase } from './team.testing.js';
 
 type Unit = CommitExchangeRecord['units'][number];
@@ -140,5 +143,73 @@ describe('历史页签的待拉取（ADMIN-US-231 AC#5、AC#6）', () => {
     expect(next.versions.map(version => version.id)).toEqual(['m100']);
     expect(next.before).toBeNull();
     await expect(readIncomingMore(value, next)).resolves.toBe(next);
+  });
+});
+
+describe('修改页签的完整数据：云端基线加上未推送的修改（2026-12-11）', () => {
+  const content = (id: string, records: Records): CommitContent => ({ ...summary(id), changes: [], records });
+  const base: Records = {
+    a1: { entity: 'Asset', fields: { name: '显示器', purchasePrice: 1500 } },
+    a2: { entity: 'Asset', fields: { name: '键盘', purchasePrice: 200 } },
+    c1: { entity: 'AssetCategory', fields: { name: '旧分类', description: '不用了' } }
+  };
+
+  it('基线是本机记下的云端头那个版本：在线时按需读（读到之前是 loading），离线时只取已读到的（没读过是 offline）', () => {
+    const loaded = content('remote-head', base);
+    const commitContent = vi.fn((id: string) => (id === 'remote-head' ? loaded : undefined));
+    const loadedCommitContent = vi.fn((id: string) => (id === 'remote-head' ? loaded : undefined));
+    const online = source({ commitContent, loadedCommitContent }).value;
+    expect(readWorkingBase(online)).toEqual({ state: 'ready', records: base });
+    expect(commitContent).toHaveBeenCalledWith('remote-head');
+    expect(loadedCommitContent).not.toHaveBeenCalled();
+    // 还没读到：在线是 loading，读到后控制器通知变化，页面再读一次就是 ready
+    const pending = source({ commitContent: () => undefined, loadedCommitContent: () => undefined }).value;
+    expect(readWorkingBase(pending)).toEqual({ state: 'loading' });
+    // 离线：不发起读取，只看本次已读到的
+    const offline = source({ online: false, commitContent, loadedCommitContent }).value;
+    commitContent.mockClear();
+    expect(readWorkingBase(offline)).toEqual({ state: 'ready', records: base });
+    expect(commitContent).not.toHaveBeenCalled();
+    const unread = source({ online: false, commitContent, loadedCommitContent: () => undefined }).value;
+    expect(readWorkingBase(unread)).toEqual({ state: 'offline' });
+  });
+
+  it('云端头就是工作台的起点（还没有任何版本）时基线是空的，不去读；没有打开着的分支时还读不到', () => {
+    const commitContent = vi.fn();
+    const empty = source({
+      snapshot: { head: 'root', root: 'root', tasks: [], members: [] },
+      task: { context: { taskId: 'task-1' }, remoteHead: 'root', unpushed: 0 },
+      commitContent
+    }).value;
+    expect(readWorkingBase(empty)).toEqual({ state: 'ready', records: {} });
+    expect(commitContent).not.toHaveBeenCalled();
+    expect(readWorkingBase(source({ task: null }).value)).toEqual({ state: 'loading' });
+  });
+
+  it('叠上未推送的修改：新增整行放进去，修改只覆盖改过的字段，删除拿掉，新增后又删除的不留；基线不动', () => {
+    const unitOf = (
+      entity: string,
+      entityId: string,
+      operation: PendingUnit['operation'],
+      patch: PendingUnit['patch'],
+      inversePatch: PendingUnit['inversePatch']
+    ): PendingUnit => ({ namespace: 'assets', entity, entityId, operation, patch, inversePatch });
+    const rows = foldPending([
+      unitOf('Asset', 'a1', 'update', { purchasePrice: 1800 }, { purchasePrice: 1500 }),
+      unitOf('Asset', 'a3', 'insert', { name: '鼠标', purchasePrice: 99 }, null),
+      unitOf('Asset', 'a4', 'insert', { name: '临时' }, null),
+      unitOf('Asset', 'a4', 'delete', null, { name: '临时' }),
+      unitOf('AssetCategory', 'c1', 'delete', null, { name: '旧分类', description: '不用了' })
+    ]);
+    const frozen = structuredClone(base);
+    expect(applyPending(base, rows)).toEqual({
+      a1: { entity: 'Asset', fields: { name: '显示器', purchasePrice: 1800 } },
+      a2: base['a2'],
+      a3: { entity: 'Asset', fields: { name: '鼠标', purchasePrice: 99 } }
+    });
+    expect(base).toEqual(frozen);
+    // 没有修改：原样（新的记录表，不是同一个对象）
+    expect(applyPending(base, [])).toEqual(base);
+    expect(applyPending(base, [])).not.toBe(base);
   });
 });

@@ -91,6 +91,25 @@ describe('createAdminShell', () => {
       }
     });
 
+    it('tabKey 选项：子路径并进主路径的页签，点页签回到最近访问的子路径；新窗口打开按同一个键找页签', () => {
+      const { shell, navigated, fakeWindow } = create({
+        menu: [...menu, { id: 'mine', label: '我的修改', route: '/my-changes' }],
+        tabKey: url => url.split(/[?#]/, 1)[0].replace(/^\/my-changes\/history$/, '/my-changes')
+      });
+      shell.syncRoute('/my-changes');
+      shell.syncRoute('/search');
+      shell.syncRoute('/my-changes/history?version=v1');
+      expect(shell.tabs.value.tabs.map(tab => [tab.key, tab.title])).toEqual([
+        ['/my-changes', '我的修改'],
+        ['/search', '搜索']
+      ]);
+      shell.syncRoute('/search');
+      shell.activateTab('/my-changes');
+      expect(navigated.at(-1)).toBe('/my-changes/history?version=v1');
+      shell.openTabInNewWindow('/my-changes/history');
+      expect(fakeWindow.opened).toEqual(['/my-changes/history?version=v1']);
+    });
+
     it('菜单里的页面打开页签并以菜单标题命名；不在菜单里的地址不开页签', () => {
       const { shell } = create();
       shell.syncRoute('/entities/assets/Asset');

@@ -173,6 +173,7 @@ function setup(options: Options = {}) {
       }
     },
     redraw: () => draw(),
+    focus: focusKey => host.querySelector<HTMLElement>(`[data-focus-key="${focusKey}"]`)?.focus(),
     select: id => {
       state.selected = id;
       state.compared = null;
@@ -183,9 +184,16 @@ function setup(options: Options = {}) {
     unpushed: () => 2,
     tail: []
   });
+  /** 页面每次重绘里的做法：右栏里的改动清单放进文档之后才量位置、渲染窗口（`my-changes.ts` 的 `renderHistory`）。 */
+  let list: { dispose: () => void } | null = null;
   const draw = () => {
     const current = tab();
-    host.replaceChildren(historyList(current), historyDetail(current));
+    list?.dispose();
+    const detail = historyDetail(current);
+    host.replaceChildren(historyList(current), detail.element);
+    list = detail.list;
+    detail.list?.connect(state.list.reveal);
+    state.list.reveal = null;
     return host;
   };
   const q = (testid: string, root: ParentNode = host) =>
@@ -342,6 +350,8 @@ describe('历史页签的列表（照 GitHub Desktop，git log 口径）', () =>
 describe('版本详情', () => {
   it('点一行：右栏是版本头（说明、人物、版本标识、来自哪条分支、改了几条记录）与改动的记录；选中记录的字段改前与改后，未改的字段作上下文', () => {
     const value = setup();
+    // 分类多一个没改的字段：详情里作上下文，淡色、两边相同
+    value.contents['v1'].records = { c: { entity: 'AssetCategory', fields: { name: 'Name v1', description: '电脑' } } };
     value.draw();
     value.row('v1')!.click();
     const detail = value.q('history-detail')!;
@@ -350,23 +360,113 @@ describe('版本详情', () => {
     expect(detail.querySelector('code')?.title).toBe('v1');
     expect(value.q('history-origin', detail)?.textContent).toBe('来自分支「调价」');
     expect(value.q('history-records', detail)?.textContent).toBe('改了 1 条记录');
-    const recordsList = value.all('history-detail-record', detail);
+    // 改动的记录与字段差异是修改页签同一份组件：清单行、详情里的字段行用同一组标识
+    const recordsList = value.all('my-changes-row', detail);
     expect(recordsList.map(node => node.dataset['recordId'])).toEqual(['c']);
-    const fields = value.all('history-detail-field', detail);
+    const fields = value.all('my-changes-field', detail);
     const changed = fields.find(node => node.dataset['changed'] === 'true')!;
     expect([...changed.querySelectorAll('td')].map(cell => cell.textContent)).toEqual(['分类名', 'Before', 'Name v1']);
+    const context = fields.filter(node => node.dataset['changed'] === 'false');
+    expect(context.map(node => node.dataset['field'])).toEqual(['description']);
+    expect([...context[0].querySelectorAll('td')].map(cell => cell.textContent)).toEqual(['说明', '电脑', '电脑']);
+  });
+
+  /** 一个版本改了两个实体的三条记录：分类 c 改名，资产 a1、a2 新增。 */
+  const multiple = (id: string, parent: string): CommitContent => {
+    const insert = (entityId: string, name: string): ChangeSet => ({
+      namespace: 'assets',
+      entity: 'Asset',
+      entityId,
+      operation: 'insert',
+      patch: { name },
+      inversePatch: null
+    });
+    return {
+      ...merged(id, parent),
+      changes: unitsOf([rename(id), insert('a1', '笔记本'), insert('a2', '显示器')], id),
+      records: {
+        ...records(`Name ${id}`),
+        a1: { entity: 'Asset', fields: { name: '笔记本' } },
+        a2: { entity: 'Asset', fields: { name: '显示器' } }
+      }
+    };
+  };
+
+  it('改动的记录按实体分类（树形的文件夹带条数），与修改页签是同一份清单与详情：点文件夹收起、点记录换详情、切到列表平铺并记在本机；换版本从头来', () => {
+    window.localStorage.removeItem('rxdb-admin.my-changes.view');
+    const value = setup({ selected: 'v1' });
+    value.contents['v1'] = multiple('v1', 'root');
+    value.draw();
+    // 每次重绘换一份新的元素：每步都重新取右栏
+    const detail = () => value.q('history-detail')!;
+    const rows = () => value.all('my-changes-row', detail());
+    const folders = () => value.all('my-changes-folder', detail());
+    expect(folders().map(folder => folder.textContent)).toEqual(['AssetCategory（1）', 'Asset（2）']);
+    expect(rows().map(row => row.dataset['recordId'])).toEqual(['c', 'a1', 'a2']);
+    expect(value.q('my-changes-list', detail())?.getAttribute('role')).toBe('tree');
+    // 默认选中第一条，详情是它的字段改前与改后
+    expect(rows()[0].getAttribute('aria-selected')).toBe('true');
+    expect(value.q('my-changes-record', detail())?.textContent).toContain('Name v1');
+    // 点另一条记录：详情换成它，清单里它是选中的
+    rows()[2].click();
+    expect(rows()[2].getAttribute('aria-selected')).toBe('true');
+    expect(value.q('my-changes-record', detail())?.textContent).toContain('显示器');
+    // 点文件夹收起它下面的记录，再点展开
+    folders()[1].click();
+    expect(rows().map(row => row.dataset['recordId'])).toEqual(['c']);
+    folders()[1].click();
+    expect(rows()).toHaveLength(3);
+    // 切到列表：不再有文件夹、每行写实体名，选择记在本机
+    value.q('my-changes-view-mode', detail())!.click();
+    expect(folders()).toHaveLength(0);
+    expect(value.q('my-changes-list', detail())?.getAttribute('role')).toBe('listbox');
+    expect(rows().map(row => row.textContent)).toEqual(['Name v1AssetCategory修改', '笔记本Asset新增', '显示器Asset新增']);
+    expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('list');
+    // 换一个版本：选择从头来（第一条），视图仍是列表
+    value.contents['v2'] = multiple('v2', 'v1');
+    value.tab().select('v2');
+    expect(rows()[0].getAttribute('aria-selected')).toBe('true');
+    expect(value.q('my-changes-view-mode', detail())?.dataset['mode']).toBe('list');
+    window.localStorage.removeItem('rxdb-admin.my-changes.view');
+  });
+
+  it('改动清单的键盘与修改页签一样：方向键在节点之间走（走到记录就选中它、走到文件夹只移光标），→ ← 展开折叠，重绘后焦点还在那个节点上', () => {
+    window.localStorage.removeItem('rxdb-admin.my-changes.view');
+    const value = setup({ selected: 'v1' });
+    value.contents['v1'] = multiple('v1', 'root');
+    value.draw();
+    const press = (target: Element, key: string) =>
+      target.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true }) as unknown as Event);
+    const detail = () => value.q('history-detail')!;
+    const focused = () => document.activeElement?.getAttribute('data-focus-key');
+    value.all('my-changes-row', detail())[0].focus();
+    press(document.activeElement!, 'ArrowDown');
+    expect(focused()).toBe('folder:Asset');
+    // 走到文件夹只移光标：选中的仍是第一条
+    expect(value.all('my-changes-row', detail())[0].getAttribute('aria-selected')).toBe('true');
+    press(document.activeElement!, 'ArrowLeft');
+    expect(value.all('my-changes-folder', detail())[1].getAttribute('aria-expanded')).toBe('false');
+    press(document.activeElement!, 'ArrowRight');
+    press(document.activeElement!, 'ArrowRight');
+    expect(focused()).toBe('row:a1');
+    expect(value.all('my-changes-row', detail()).find(row => row.dataset['recordId'] === 'a1')?.getAttribute('aria-selected')).toBe(
+      'true'
+    );
+    expect(value.q('my-changes-record', detail())?.textContent).toContain('笔记本');
   });
 
   it('「查看这个版本的完整数据」换成只读的完整数据，再点回到改动的记录', () => {
     const value = setup({ selected: 'v1' });
     value.draw();
-    value.q('history-full-data')!.click();
-    expect(value.q('history-full')?.textContent).toContain('Name v1');
-    expect(value.q('history-full')?.querySelector('input, textarea')).toBeNull();
-    expect(value.q('history-full-data')?.getAttribute('aria-pressed')).toBe('true');
-    value.q('history-full-data')!.click();
-    expect(value.q('history-full')).toBeUndefined();
-    expect(value.q('history-detail-records')).not.toBeUndefined();
+    // 开关与完整数据是修改页签同一份组件（`my-changes-full-data`、`my-changes-full`）
+    value.q('my-changes-full-data')!.click();
+    expect(value.q('my-changes-full')?.textContent).toContain('Name v1');
+    expect(value.q('my-changes-full')?.querySelector('input, textarea')).toBeNull();
+    expect(value.q('my-changes-full-data')?.getAttribute('aria-pressed')).toBe('true');
+    expect(value.q('my-changes-full-data')?.textContent).toBe('查看改动的记录');
+    value.q('my-changes-full-data')!.click();
+    expect(value.q('my-changes-full')).toBeUndefined();
+    expect(value.q('my-changes-list')).not.toBeUndefined();
   });
 
   it('合并版本有「查看变更请求」：经合并预览找回变更请求并打开；找不到时把原因交给统一的报错路径，不打开任何页面', async () => {

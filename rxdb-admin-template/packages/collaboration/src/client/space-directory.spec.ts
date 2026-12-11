@@ -11,6 +11,7 @@ import {
   filterSpaceMenu,
   isWorkbenchPath,
   legacyWorkbenchPath,
+  movedHistoryPath,
   pickWorkbench,
   retiredSpaceRoutes,
   spaceEntityMenuPrefix,
@@ -18,6 +19,7 @@ import {
   spaceRouteGate,
   spaceRouteOf,
   spaceRoutes,
+  spaceTabKey,
   validateWorkbenchPages,
   workbenchPath
 } from './space-directory.js';
@@ -66,6 +68,7 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'pulls',
       'pull/:id',
       'branches',
+      'my-changes/history',
       'history',
       'audit',
       'members',
@@ -84,6 +87,7 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'pull/:id',
       // 分支页（ADMIN-US-253）与备份页（ADMIN-US-268）已交付：清单里的段都已交付
       'branches',
+      'my-changes/history',
       'history',
       'audit',
       'members',
@@ -107,18 +111,27 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       group: 'collaboration',
       aliases: ['pull']
     });
-    // 信息架构的「协作：变更请求、分支、审计」：历史并进「我的修改」页的历史页签（2026-12-08，照 GitHub Desktop），history 这一段
-    // 没有菜单项，旧地址换到历史页签；审计是单独一页（ADMIN-US-259）
+    // 信息架构的「协作：变更请求、分支、审计」：历史并进「我的修改」页的历史页签（2026-12-08，照 GitHub Desktop；2026-12-11 起页签用路径
+    // /my-changes/history，分区 history，与修改页签共用外壳页签栏里的一个页签），这两段都没有菜单项，旧地址 /history 换到历史页签；
+    // 审计是单独一页（ADMIN-US-259）
     expect(spaceRoutes.find(route => route.path === 'history')?.menu).toBeNull();
+    expect(spaceRoutes.find(route => route.path === 'my-changes/history')).toMatchObject({
+      section: 'history',
+      menu: null,
+      tab: 'my-changes'
+    });
+    expect(spaceRouteOf('/my-changes/history')).toEqual({ location: { section: 'history', changeId: null }, redirect: null });
+    expect(spaceRouteOf('/my-changes')).toEqual({ location: { section: 'my-changes', changeId: null }, redirect: null });
     expect(spaceRouteOf('/history', [], '?version=v1')).toEqual({
-      location: { section: 'my-changes', changeId: null },
-      redirect: '/my-changes?tab=history&version=v1'
+      location: { section: 'history', changeId: null },
+      redirect: '/my-changes/history?version=v1'
     });
     // 带 view=changes 的旧地址（Angular 宿主独有的分支改动页，2026-12-10 下线）同样换到历史页签
     expect(spaceRouteOf('/history', [], '?branch=b1&view=changes&version=v1')).toEqual({
-      location: { section: 'my-changes', changeId: null },
-      redirect: '/my-changes?tab=history&version=v1'
+      location: { section: 'history', changeId: null },
+      redirect: '/my-changes/history?version=v1'
     });
+    expect(movedHistoryPath('?branch=b1')).toBe('/my-changes/history');
     expect(spaceRoutes.find(route => route.path === 'audit')?.menu).toEqual({
       key: 'space-audit',
       label: '审计',
@@ -150,6 +163,7 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       pulls: 'browse-changes',
       'pull/:id': 'browse-changes',
       branches: 'browse',
+      'my-changes/history': 'browse',
       history: 'browse',
       audit: 'browse',
       members: 'members',
@@ -451,5 +465,28 @@ describe('登记进工作台的自定义页面（ADMIN-US-242 AC#6）', () => {
     expect(() =>
       validateWorkbenchPages([{ segment: 'x', menu: { key: 'space-members', label: 'x', group: 'settings' } }])
     ).toThrow('workbench page "x": menu key "space-members" is already used');
+  });
+});
+
+describe('外壳页签栏里的页签键（2026-12-11：「我的修改」页的历史页签与修改页签共用一个页签）', () => {
+  it('每个路径一个页签：去掉查询、片段与末尾斜杠，变更请求的每条详情各一个页签', () => {
+    expect(spaceTabKey('/my-changes')).toBe('/my-changes');
+    expect(spaceTabKey('/my-changes?x=1#top')).toBe('/my-changes');
+    expect(spaceTabKey('/pulls/')).toBe('/pulls');
+    expect(spaceTabKey('/pull/p1?tab=files')).toBe('/pull/p1');
+    expect(spaceTabKey('/entities/assets/Asset')).toBe('/entities/assets/Asset');
+    expect(spaceTabKey('/')).toBe('/');
+    expect(spaceTabKey('')).toBe('/');
+  });
+
+  it('清单里写了 tab 的段并进它指的那一段：/my-changes/history 与 /my-changes 是同一个页签，要定位的版本写在查询里不分页签', () => {
+    expect(spaceTabKey('/my-changes/history')).toBe('/my-changes');
+    expect(spaceTabKey('/my-changes/history/')).toBe('/my-changes');
+    expect(spaceTabKey('/my-changes/history?version=v1')).toBe('/my-changes');
+    // 别的以它开头的地址不受影响
+    expect(spaceTabKey('/my-changes/other')).toBe('/my-changes/other');
+    expect(spaceRoutes.filter(route => route.tab !== undefined).map(route => [route.path, route.tab])).toEqual([
+      ['my-changes/history', 'my-changes']
+    ]);
   });
 });

@@ -2299,6 +2299,9 @@ export const collaborationEnglish: Record<string, string> = {
   以树形查看: 'View as tree',
   '没有可显示的修改：{v0} 项相同的修改已隐藏': 'No changes to show: {v0} identical changes are hidden',
   '已隐藏 {v0} 项相同的修改': '{v0} identical changes hidden',
+  // 修改页签右栏的「查看这个版本的完整数据」（2026-12-11）：云端基线版本叠上未推送的修改
+  完整数据: 'All data',
+  需要联网才能读取这个版本的完整数据: 'Reading all data of this version needs a connection',
   '这条分支上没有还没推送的修改。下面是一些可以接着做的事：':
     'There are no unpushed changes on this branch. Here are some things you can do next:',
   '拉取 {v0} 个版本': 'Pull {v0} versions',

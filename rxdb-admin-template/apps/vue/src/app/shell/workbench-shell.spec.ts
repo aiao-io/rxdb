@@ -40,6 +40,32 @@ describe('workbench-shell', () => {
     }
   });
 
+  it('页签键用协作包的 spaceTabKey：「我的修改」页的历史页签 /my-changes/history 与修改页签共用一个页签，点页签回到最近访问的地址（2026-12-11）', () => {
+    const shell = createWorkbenchShell(undefined, {
+      host: {},
+      storage: { local: createMemoryStorage(), session: createMemoryStorage() }
+    });
+    try {
+      shell.setMenu([
+        { id: 'space-my-changes', label: '我的修改', route: '/my-changes' },
+        { id: 'space-changes', label: '变更请求', route: '/pulls', aliases: ['/pull'] }
+      ]);
+      shell.syncRoute('/my-changes');
+      shell.syncRoute('/pulls');
+      shell.syncRoute('/my-changes/history?version=v1');
+      expect(shell.tabs.value.tabs.map(tab => [tab.key, tab.url, tab.title])).toEqual([
+        ['/my-changes', '/my-changes/history?version=v1', '我的修改'],
+        ['/pulls', '/pulls', '变更请求']
+      ]);
+      expect(shell.tabs.value.activeKey).toBe('/my-changes');
+      // 变更请求的每条详情仍各一个页签
+      shell.syncRoute('/pull/p1');
+      expect(shell.tabs.value.tabs.map(tab => tab.key)).toEqual(['/my-changes', '/pulls', '/pull/p1']);
+    } finally {
+      shell.destroy();
+    }
+  });
+
   it('导入非法语言标签时清洗偏好后同步运行时，不产生拒绝', () => {
     const shell = createWorkbenchShell(undefined, { host: {} });
     try {

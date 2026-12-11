@@ -116,6 +116,11 @@ export interface SpaceRoute {
    * 打开它的地址时回到工作台的第一个页面。
    */
   readonly page: boolean;
+  /**
+   * 页签并入：写了它，这一段的地址与它指的那一段（相对站点根、不带前导斜杠）共用外壳页签栏里的一个页签（{@link spaceTabKey}），页签记着最近
+   * 访问的那个地址；不写时每个路径各一个页签。「我的修改」页的历史页签 `my-changes/history` 并进 `my-changes`。
+   */
+  readonly tab?: string;
 }
 
 /** 工作台路由清单，按侧栏顺序；`/` 不是清单里的段，落到概览（{@link workbenchHome}，ADMIN-US-247 AC#10）。 */
@@ -172,8 +177,18 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
     page: true
   },
   {
-    // 历史并进「我的修改」页的「历史」页签（2026-12-08，照 GitHub Desktop）：侧栏不再有入口，这一段的旧地址 `/history?version=…` 一律由
-    // 路由桥换成 `/my-changes?tab=history&version=…`（{@link spaceRouteOf}）
+    // 「我的修改」页的历史页签（2026-12-08 历史并进这一页，照 GitHub Desktop；2026-12-11 用户要求页签用路径、不再是 `?tab=history`）：分区是
+    // `history`、页面仍是「我的修改」，与修改页签共用外壳页签栏里的一个页签（`tab`）；侧栏没有入口，要定位的版本写在查询参数 `version` 里
+    path: 'my-changes/history',
+    section: 'history',
+    menu: null,
+    feature: 'browse',
+    page: true,
+    tab: 'my-changes'
+  },
+  {
+    // 旧的历史页地址 `/history?version=…`（2026-12-08 起并进「我的修改」页）：这一段的地址一律由路由桥换成 `/my-changes/history?version=…`
+    // （{@link spaceRouteOf}）
     path: 'history',
     section: 'history',
     menu: null,
@@ -314,18 +329,30 @@ export function legacyWorkbenchPath(pathname: string): string | null {
 
 /**
  * 旧的历史页地址（`/history`，2026-12-08 并进「我的修改」页）换成「我的修改」页的历史页签，带上要定位的版本：`/history?version=X` →
- * `/my-changes?tab=history&version=X`；位置参数 `branch` 不再生效（历史只看当前分支）。`view=changes` 同样换过去：Angular 宿主独有的
+ * `/my-changes/history?version=X`；位置参数 `branch` 不再生效（历史只看当前分支）。`view=changes` 同样换过去：Angular 宿主独有的
  * 分支改动页已下线（2026-12-10），别的分支的改动在分支页的「查看改动」面板里看。
  *
  * @param search - 地址的查询（可带 `?`）
  * @returns 新地址
  */
 export function movedHistoryPath(search: string): string {
-  const query = new URLSearchParams(search);
-  const target = new URLSearchParams({ tab: 'history' });
-  const version = query.get('version');
-  if (version) target.set('version', version);
-  return `${workbenchPath('my-changes')}?${target}`;
+  const version = new URLSearchParams(search).get('version');
+  const path = workbenchPath('my-changes/history');
+  return version ? `${path}?${new URLSearchParams({ version })}` : path;
+}
+
+/**
+ * 工作台地址在外壳页签栏里的页签键（三端交给外壳的 `tabKey` 选项，同一个函数）：去掉查询串、哈希与末尾斜杠的路径，每个路径一个页签；
+ * 路由清单里写了 `tab` 的段并进它指的那一段——「我的修改」页的历史页签 `/my-changes/history` 与修改页签 `/my-changes` 是同一个页签，
+ * 页签记着最近访问的那个地址，点页签回到那里。
+ *
+ * @param url - 站内地址（可带查询与片段）
+ * @returns 页签键
+ */
+export function spaceTabKey(url: string): string {
+  const path = url.split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/';
+  const target = routeOf(path.replace(/^\/+/, ''))?.tab;
+  return target === undefined ? path : workbenchPath(target);
 }
 
 /** 地址解析出的协作位置：分区与 `pull/:id` 里的变更请求。 */
@@ -355,7 +382,7 @@ export function spaceRouteOf(
   const retired = retiredSpaceRoutes.find(item => item.path === path);
   if (retired) return { location: spaceRouteOf(retired.redirect, pages).location, redirect: retired.redirect };
   if (path === 'history')
-    return { location: { section: 'my-changes', changeId: null }, redirect: movedHistoryPath(search) };
+    return { location: { section: 'history', changeId: null }, redirect: movedHistoryPath(search) };
   const route = routeOf(path);
   if (!route?.page) return { location: first, redirect: workbenchPath() };
   const id = path.split('/')[1];

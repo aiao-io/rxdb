@@ -8,7 +8,8 @@
  *
  * 每行一个版本：说明（主干上的写作「合并：〈变更请求标题〉」）、人物（合并人或作者）与时间，待拉取的行另标「尚未拉取」。点一行（或方向键移到它）
  * 右栏显示详情：版本头（说明、人物、时间、版本标识与复制、来自哪条分支、改了几条记录，以及查看变更请求、恢复到此版本、查看完整数据的入口），
- * 下面左边是这个版本改动的记录、右边是选中记录的字段改前与改后。同一组（本分支或主干）里勾两个版本可以对比净差异，结果显示在右栏。
+ * 下面左边是这个版本改动的记录（按实体分类的树形或列表）、右边是选中记录的字段改前与改后——清单与详情同修改页签是同一份组件
+ * （`my-changes-list.ts`、`my-changes-detail.ts`，2026-12-11 用户要求复用）。同一组（本分支或主干）里勾两个版本可以对比净差异，结果显示在右栏。
  * 恢复只对此设备已有的主干旧版本可用（ADMIN-US-258 AC#4～AC#6、AC#9、AC#10），确认框写明后果；离线时已读到的内容照常可读，需要联网的入口
  * 保留、写明原因。
  */
@@ -32,12 +33,24 @@ import {
 } from './elements.js';
 import { readableError } from './error-text.js';
 import { dateTime, relativeTime, shortId, versionLabel, versionTitle, type VersionLabel } from './format.js';
-import { icon, type IconName } from './icons.js';
+import { icon } from './icons.js';
+import { entityText } from './labels.js';
 import type { IncomingGroup, IncomingVersion, IncomingVersions } from './my-changes-data.js';
-import { readOnlyRecords } from './records-view.js';
+import { fullDataToggle, fullDataView, recordDetail, type FieldLine } from './my-changes-detail.js';
+import {
+  changesList,
+  changesListHandlers,
+  changesListState,
+  changesViewToggle,
+  type ChangesList,
+  type ChangesListState
+} from './my-changes-list.js';
+import { changeNodes, entityTotals, type ChangeRecord } from './my-changes-tree.js';
 import { focusOpenForm } from './space-leave.js';
 import type { SyncWorkbenchState } from './sync-workbench.js';
+import { testLimit } from './test-points.js';
 import { tx } from './translate.js';
+import { defaultOverscan } from './virtual-list.js';
 
 /** 历史页签用到的控制器成员。 */
 export type MyChangesHistorySource = Pick<
@@ -79,8 +92,10 @@ export interface HistoryTabState {
   checkedGroup: 'branch' | 'main' | null;
   /** 对比结果：有时右栏显示它 */
   compared: Compared | null;
-  /** 详情里选中的记录，及它属于哪个版本 */
-  record: { readonly version: string; readonly id: string } | null;
+  /** 详情里改动的记录清单的状态（视图、选中、光标、折叠，与修改页签同一份组件）：跟着选中的版本走，换了版本从头来（视图除外，记在本机） */
+  list: ChangesListState;
+  /** {@link HistoryTabState.list} 现在属于哪个版本 */
+  listFor: string | null;
   /** 详情里正在看这个版本的完整数据（代替记录的改动） */
   fullData: string | null;
   /** 第一次在线读到历史的时刻：离线时写明读取时间 */
@@ -103,7 +118,8 @@ export function historyTabState(selected: string | null = null): HistoryTabState
     checked: [],
     checkedGroup: null,
     compared: null,
-    record: null,
+    list: changesListState(),
+    listFor: null,
     fullData: null,
     readAt: null,
     located: selected,
@@ -125,6 +141,8 @@ export interface HistoryTab {
   readonly perform: Perform;
   /** 页面重绘 */
   readonly redraw: () => void;
+  /** 重绘之后把焦点还给这个焦点键的节点（改动清单里的记录与文件夹） */
+  readonly focus: (focusKey: string) => void;
   /** 选中一个版本；`open` 为真时窄屏进入详情 */
   readonly select: (versionId: string, open: boolean) => void;
   /** 待拉取一组「继续载入」 */
@@ -699,14 +717,20 @@ function compareResult(tab: HistoryTab, result: Compared): HTMLElement {
 
 // —— 详情 ——
 
+/** 右栏的内容：元素，以及它里面的改动清单（有时才有）——放进文档之后要对它调用 {@link ChangesList.connect}，页面重绘时它的 `dispose()`。 */
+export interface HistoryDetail {
+  readonly element: HTMLElement;
+  readonly list: ChangesList | null;
+}
+
 /**
  * 右栏：对比结果，或选中版本的详情；都没有时写明怎么选。
  *
  * @param tab - 页签的数据与回调
  * @returns 右栏内容
  */
-export function historyDetail(tab: HistoryTab): HTMLElement {
-  if (tab.state.compared) return compareResult(tab, tab.state.compared);
+export function historyDetail(tab: HistoryTab): HistoryDetail {
+  if (tab.state.compared) return { element: compareResult(tab, tab.state.compared), list: null };
   const entry = selectedEntry(tab);
   if (!entry) {
     const node = element(
@@ -715,7 +739,7 @@ export function historyDetail(tab: HistoryTab): HTMLElement {
       'grid h-full min-h-48 place-items-center p-6 text-center text-sm text-base-content/70'
     );
     node.append(element('p', '选一个版本，查看它改了哪些记录'));
-    return node;
+    return { element: node, list: null };
   }
   return versionDetail(tab, entry);
 }
@@ -757,14 +781,15 @@ function contentOf(source: MyChangesHistorySource, id: string): CommitContent | 
 }
 
 /** 一个版本的详情：版本头、改动的记录与选中记录的字段差异（或完整数据）。 */
-function versionDetail(tab: HistoryTab, entry: Entry): HTMLElement {
+function versionDetail(tab: HistoryTab, entry: Entry): HistoryDetail {
   const node = element('section', '', '@container flex min-h-0 min-w-0 flex-1 flex-col');
   node.dataset['testid'] = 'history-detail';
   node.dataset['versionId'] = entry.id;
   node.setAttribute('aria-label', tx('版本详情'));
   const content = contentOf(tab.source, entry.id);
-  node.append(detailHeader(tab, entry, content), detailBody(tab, entry, content));
-  return node;
+  const body = detailBody(tab, entry, content);
+  node.append(detailHeader(tab, entry, content), body.element);
+  return { element: node, list: body.list };
 }
 
 /** 版本头（照 GitHub Desktop 的提交详情头）：说明、人物与时间、版本标识与复制、来自哪条分支、改了几条记录，以及动作。 */
@@ -855,160 +880,116 @@ function detailActions(tab: HistoryTab, entry: Entry, content: CommitContent | u
   if (source.feature('restore-version').state === 'available') actions.push(...restoreEntry(tab, entry));
   if (content && source.schema()) {
     const full = tab.state.fullData === entry.id;
-    const toggle = button(
-      full ? '查看改动的记录' : '查看这个版本的完整数据',
-      () => {
+    actions.push(
+      fullDataToggle(full, () => {
         tab.state.fullData = full ? null : entry.id;
         tab.redraw();
-      },
-      false,
-      { tone: 'ghost', size: 'xs', icon: full ? 'file-diff' : 'database', testid: 'history-full-data' }
+      })
     );
-    toggle.setAttribute('aria-pressed', String(full));
-    actions.push(toggle);
   }
   return actions;
 }
 
 /** 详情的主体：读到之前占位，离线且没读过时写明需要联网；读到后是改动的记录与字段差异，或只读的完整数据。 */
-function detailBody(tab: HistoryTab, entry: Entry, content: CommitContent | undefined): HTMLElement {
+function detailBody(tab: HistoryTab, entry: Entry, content: CommitContent | undefined): HistoryDetail {
   const schema = tab.source.schema();
   if (!content || !schema) {
     const node = element('div', '', 'p-4');
     node.append(tab.source.online ? loading() : note('需要联网才能读取这个版本的改动', 'history-needs-online'));
-    return node;
+    return { element: node, list: null };
   }
-  if (tab.state.fullData === entry.id) {
-    const node = element('div', '', 'min-h-0 flex-1 overflow-auto p-4');
-    node.dataset['testid'] = 'history-full';
-    node.append(readOnlyRecords(content.records, schema));
-    return node;
-  }
+  if (tab.state.fullData === entry.id) return { element: fullDataView(content.records, schema), list: null };
   return recordsAndDiff(tab, entry, commitChangesRecords(content, schema));
 }
 
-/** 照 GitHub Desktop 的提交详情：左边是改动的记录（状态方块在右），右边是选中记录的字段改前与改后。 */
-function recordsAndDiff(tab: HistoryTab, entry: Entry, changes: BranchCommitChanges): HTMLElement {
+/** 清单里的一条记录：改动清单的最小形状加上显示名。 */
+interface ChangedItem extends ChangeRecord {
+  readonly title: string;
+}
+
+/**
+ * 这个版本改动的记录（2026-12-11 起与修改页签共用同一份清单与详情）：左边是按实体分类的清单（树形或列表，虚拟滚动），右边是选中记录的
+ * 字段改前与改后；改动的字段在前，其余字段原样列出作上下文。
+ */
+function recordsAndDiff(tab: HistoryTab, entry: Entry, changes: BranchCommitChanges): HistoryDetail {
   const node = element('div', '', 'grid min-h-0 flex-1 grid-cols-1 @2xl:grid-cols-[16rem_minmax(0,1fr)]');
   if (!changes.records.length) {
     node.append(note('这个版本没有数据变化', 'history-no-records'));
-    return node;
+    return { element: node, list: null };
   }
-  const chosen =
-    tab.state.record?.version === entry.id && changes.records.some(record => record.id === tab.state.record?.id) ?
-      tab.state.record.id
-    : changes.records[0].id;
-  const list = element('div', '', 'flex min-h-0 min-w-0 flex-col border-base-300 @2xl:border-e');
+  const { state } = tab;
+  // 清单的选择跟着版本走：换了版本从头来（选中第一条、全部展开），视图记在本机、不随版本变
+  if (state.listFor !== entry.id) {
+    state.listFor = entry.id;
+    state.list.selected = null;
+    state.list.cursor = null;
+    state.list.collapsed.clear();
+  }
+  const items: ChangedItem[] = changes.records.map(record => ({
+    key: record.id,
+    entity: record.entity,
+    recordId: record.id,
+    operation: record.kind,
+    title: record.title
+  }));
+  const chosen = items.some(item => item.key === state.list.selected) ? state.list.selected! : items[0].key;
+  const scroller = element('div', '', 'max-h-64 min-h-0 flex-1 overflow-auto @2xl:max-h-none');
+  const list = changesList({
+    nodes: changeNodes(items, { view: state.list.mode, collapsed: state.list.collapsed, totals: entityTotals(items) }),
+    view: state.list.mode,
+    label: tx('改动的记录'),
+    selectedKey: chosen,
+    cursorKey: state.list.cursor,
+    nameOf: item => item.title,
+    entityName: entity => tx(entityText(entity)),
+    handlers: changesListHandlers(state.list, { redraw: tab.redraw, focus: tab.focus }),
+    scroller: () => scroller,
+    overscan: testLimit('my-changes-overscan', defaultOverscan)
+  });
+  scroller.append(list.element);
+  const column = element('div', '', 'flex min-h-0 min-w-0 flex-col border-base-300 @2xl:border-e');
   const header = element(
-    'p',
-    tx('改动的记录（{v0}）', { v0: changes.records.length }),
-    'border-b border-base-300 bg-base-200/60 px-3 py-1.5 text-center text-xs',
-    true
-  );
-  const rows = element('ul', '', 'min-h-0 overflow-auto');
-  rows.dataset['testid'] = 'history-detail-records';
-  rows.setAttribute('aria-label', tx('改动的记录'));
-  for (const record of changes.records) {
-    const on = record.id === chosen;
-    const item = element('li');
-    const pick = element(
-      'button',
-      '',
-      on ?
-        'flex w-full min-w-0 items-center gap-2 border-b border-base-300 bg-base-300/60 px-3 py-1.5 text-start text-sm'
-      : 'flex w-full min-w-0 items-center gap-2 border-b border-base-300 px-3 py-1.5 text-start text-sm hover:bg-base-200'
-    );
-    pick.type = 'button';
-    pick.dataset['testid'] = 'history-detail-record';
-    pick.dataset['recordId'] = record.id;
-    pick.dataset['entity'] = record.entity;
-    pick.dataset['changeKind'] = record.kind;
-    pick.dataset['focusKey'] = `record:${record.id}`;
-    if (on) pick.setAttribute('aria-current', 'true');
-    pick.append(
-      userElement('span', record.title, 'min-w-0 flex-1 truncate'),
-      element('span', tx(record.entityLabel), 'shrink-0 text-xs text-base-content/60', true),
-      statusMark(record.kind)
-    );
-    pick.addEventListener('click', () => {
-      tab.state.record = { version: entry.id, id: record.id };
-      tab.redraw();
-    });
-    item.append(pick);
-    rows.append(item);
-  }
-  list.append(header, rows);
-  const record = changes.records.find(item => item.id === chosen)!;
-  node.append(list, recordDiff(record.title, record.entityLabel, record.kind, changes.detail(chosen)));
-  return node;
-}
-
-/** 修改状态的方块（照 GitHub Desktop：新增绿、修改黄、删除红），读屏读出状态词。 */
-export function statusMark(kind: 'insert' | 'update' | 'delete' | 'insert-delete'): HTMLElement {
-  const marks: Readonly<Record<typeof kind, { icon: IconName; tone: string; label: string }>> = {
-    insert: { icon: 'square-plus', tone: 'text-success', label: '新增' },
-    update: { icon: 'square-dot', tone: 'text-warning', label: '修改' },
-    delete: { icon: 'square-minus', tone: 'text-error', label: '删除' },
-    'insert-delete': { icon: 'square-minus', tone: 'text-base-content/50', label: '新增后又删除' }
-  };
-  const mark = marks[kind];
-  const node = element('span', '', `inline-flex shrink-0 items-center ${mark.tone}`);
-  node.dataset['operation'] = kind;
-  node.title = tx(mark.label);
-  node.append(icon(mark.icon, 'size-4'), element('span', mark.label, 'sr-only'));
-  return node;
-}
-
-/** 选中记录的字段差异（`history-detail-diff`）：改了的字段写改前（红）与改后（绿），其余字段原样列出作上下文。 */
-function recordDiff(
-  title: string,
-  entityLabel: string,
-  kind: 'insert' | 'update' | 'delete',
-  detail: BranchRecordDetail | undefined
-): HTMLElement {
-  const node = element('section', '', 'flex min-h-0 min-w-0 flex-col');
-  node.dataset['testid'] = 'history-detail-diff';
-  const head = element(
     'div',
     '',
-    'flex min-w-0 items-center gap-2 border-b border-base-300 bg-base-200/60 px-3 py-1.5'
+    'flex shrink-0 items-center gap-2 border-b border-base-300 bg-base-200/60 ps-3 pe-1 py-1'
   );
-  head.append(
-    userElement('span', title, 'min-w-0 truncate text-sm font-medium'),
-    element('span', tx(entityLabel), 'text-xs text-base-content/60', true),
-    statusMark(kind)
+  header.append(
+    element('p', tx('改动的记录（{v0}）', { v0: items.length }), 'min-w-0 flex-1 truncate text-xs', true),
+    changesViewToggle(state.list, tab.redraw)
   );
-  node.append(head);
-  if (!detail) return node;
-  const changed = new Map(detail.changes.map(change => [change.name, change]));
-  const table = element('table', '', 'table table-sm');
-  const thead = element('thead');
-  const labels = element('tr');
-  for (const label of ['字段', '改前', '改后']) labels.append(element('th', label));
-  thead.append(labels);
-  const body = element('tbody');
-  for (const change of detail.changes)
-    body.append(diffLine(change.name, change.label, change.before, change.after, true));
-  for (const field of detail.fields)
-    if (!changed.has(field.name)) body.append(diffLine(field.name, field.label, field.text, field.text, false));
-  table.append(thead, body);
-  const frame = element('div', '', 'min-h-0 overflow-auto');
-  frame.append(table);
-  node.append(frame);
-  return node;
+  column.append(header, scroller);
+  const record = changes.records.find(item => item.id === chosen)!;
+  const title = element('h3', '', 'min-w-0 text-sm font-semibold');
+  title.append(userElement('span', record.title, 'break-all'));
+  node.append(
+    column,
+    recordDetail({
+      title,
+      entity: tx(entityText(record.entity)),
+      operation: record.kind,
+      fields: fieldLines(changes.detail(chosen)),
+      empty: tx('没有字段差异')
+    })
+  );
+  return { element: node, list };
 }
 
-function diffLine(name: string, label: string, before: string, after: string, changed: boolean): HTMLElement {
-  const row = element('tr', '', changed ? '' : 'text-base-content/60');
-  row.dataset['testid'] = 'history-detail-field';
-  row.dataset['field'] = name;
-  row.dataset['changed'] = String(changed);
-  row.append(
-    element('td', label, 'font-medium'),
-    userElement('td', before, changed ? 'break-all bg-error/10' : 'break-all'),
-    userElement('td', after, changed ? 'break-all bg-success/10' : 'break-all')
-  );
-  return row;
+/** 选中记录的字段：改动的在前（改前与改后），其余字段原样列出作上下文（两边相同）。 */
+function fieldLines(detail: BranchRecordDetail | undefined): FieldLine[] {
+  if (!detail) return [];
+  const changed = new Set(detail.changes.map(change => change.name));
+  return [
+    ...detail.changes.map(change => ({
+      name: change.name,
+      label: change.label,
+      before: change.before,
+      after: change.after,
+      changed: true
+    })),
+    ...detail.fields
+      .filter(field => !changed.has(field.name))
+      .map(field => ({ name: field.name, label: field.label, before: field.text, after: field.text, changed: false }))
+  ];
 }
 
 // —— 恢复 ——

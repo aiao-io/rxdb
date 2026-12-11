@@ -28,38 +28,61 @@ describe('地址与协作界面之间的桥（ADMIN-US-237）', () => {
     const listener = vi.fn();
     bridge.subscribe(listener);
     bridge.follow('/history');
-    expect(go).toHaveBeenLastCalledWith('/my-changes?tab=history', true);
+    expect(go).toHaveBeenLastCalledWith('/my-changes/history', true);
     bridge.follow('/history?branch=x&version=v1');
-    expect(go).toHaveBeenLastCalledWith('/my-changes?tab=history&version=v1', true);
+    expect(go).toHaveBeenLastCalledWith('/my-changes/history?version=v1', true);
     bridge.follow('/history?branch=x&view=changes&version=v1');
-    expect(go).toHaveBeenLastCalledWith('/my-changes?tab=history&version=v1', true);
+    expect(go).toHaveBeenLastCalledWith('/my-changes/history?version=v1', true);
     expect(go).toHaveBeenCalledTimes(3);
     expect(listener).not.toHaveBeenCalled();
     expect(bridge.current().section).toBe('pulls');
-    // 挂载时就是旧地址：位置先按「我的修改」页给出，随后的 follow 替换地址
-    expect(new SpaceRouteBridge('/history?version=v1', vi.fn()).current().section).toBe('my-changes');
-    expect(new SpaceRouteBridge('/history?branch=x&view=changes', vi.fn()).current().section).toBe('my-changes');
+    // 挂载时就是旧地址：位置先按「我的修改」页的历史页签（分区 history）给出，随后的 follow 替换地址
+    expect(new SpaceRouteBridge('/history?version=v1', vi.fn()).current().section).toBe('history');
+    expect(new SpaceRouteBridge('/history?branch=x&view=changes', vi.fn()).current().section).toBe('history');
   });
 
-  it('同一分区里只换了查询也通知（「我的修改」页的页签与要定位的版本写在查询里）；查询不变、只换片段不通知', () => {
-    const bridge = new SpaceRouteBridge('/my-changes', vi.fn());
+  it('「我的修改」页的页签用路径（2026-12-11）：/my-changes/history 是分区 history，切换页签即换分区、通知协作界面；要定位的版本写在查询里，只换版本也通知', () => {
+    const go = vi.fn();
+    const bridge = new SpaceRouteBridge('/my-changes', go);
     const listener = vi.fn();
     bridge.subscribe(listener);
-    bridge.follow('/my-changes?tab=history');
+    bridge.follow('/my-changes/history');
+    expect(go).not.toHaveBeenCalled();
     expect(listener).toHaveBeenCalledTimes(1);
-    expect(bridge.current()).toEqual({ section: 'my-changes', changeId: null, search: '?tab=history' });
-    bridge.follow('/my-changes?tab=history');
-    bridge.follow('/my-changes?tab=history#row');
-    expect(listener).toHaveBeenCalledTimes(1);
+    expect(bridge.current()).toEqual({ section: 'history', changeId: null, search: '' });
+    bridge.follow('/my-changes/history?version=v1');
+    expect(listener).toHaveBeenCalledTimes(2);
+    expect(bridge.current()).toEqual({ section: 'history', changeId: null, search: '?version=v1' });
     bridge.follow('/my-changes');
+    expect(listener).toHaveBeenCalledTimes(3);
+    expect(bridge.current().section).toBe('my-changes');
+    // 直接打开历史页签的地址
+    expect(new SpaceRouteBridge('/my-changes/history?version=v1', vi.fn()).current()).toEqual({
+      section: 'history',
+      changeId: null,
+      search: '?version=v1'
+    });
+  });
+
+  it('同一分区里只换了查询也通知（历史页签要定位的版本写在查询里）；查询不变、只换片段不通知', () => {
+    const bridge = new SpaceRouteBridge('/my-changes/history', vi.fn());
+    const listener = vi.fn();
+    bridge.subscribe(listener);
+    bridge.follow('/my-changes/history?version=v1');
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(bridge.current()).toEqual({ section: 'history', changeId: null, search: '?version=v1' });
+    bridge.follow('/my-changes/history?version=v1');
+    bridge.follow('/my-changes/history?version=v1#row');
+    expect(listener).toHaveBeenCalledTimes(1);
+    bridge.follow('/my-changes/history');
     expect(listener).toHaveBeenCalledTimes(2);
     // 挂载时的地址已带查询（直接打开带版本标识的地址）：同一个地址不重复通知
-    const deep = new SpaceRouteBridge('/my-changes?tab=history&version=v1', vi.fn());
+    const deep = new SpaceRouteBridge('/my-changes/history?version=v1', vi.fn());
     const quiet = vi.fn();
     deep.subscribe(quiet);
-    deep.follow('/my-changes?tab=history&version=v1');
+    deep.follow('/my-changes/history?version=v1');
     expect(quiet).not.toHaveBeenCalled();
-    expect(deep.current()).toEqual({ section: 'my-changes', changeId: null, search: '?tab=history&version=v1' });
+    expect(deep.current()).toEqual({ section: 'history', changeId: null, search: '?version=v1' });
   });
 
   it('位置带上地址的查询（ADMIN-US-259：审计页的筛选写在查询里）：只换查询时位置里的查询跟着变并通知，同一个地址不重复通知；片段不算', () => {

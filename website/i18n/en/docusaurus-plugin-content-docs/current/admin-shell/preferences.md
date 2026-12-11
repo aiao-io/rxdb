@@ -37,17 +37,18 @@ export const shell = createAdminShell({
 });
 ```
 
-| Option          | Description                                                                                          |
-| --------------- | ---------------------------------------------------------------------------------------------------- |
-| `navigate`      | Route navigation; the shell is router-agnostic                                                       |
-| `brand`         | App name: used for the sidebar / top bar, dynamic title, and default watermark text                  |
-| `themes`        | Available themes; must match the daisyUI themes enabled in your styles; defaults to `light` / `dark` |
-| `defaults`      | App-level default preferences, overriding the package defaults                                       |
-| `extensions`    | Business extension preferences, shown on the Extensions tab                                          |
-| `migrateLegacy` | Migrate preferences from legacy storage keys on first use                                            |
-| `storagePrefix` | Storage key prefix; isolates multiple apps on the same origin; defaults to `aiao.admin`              |
-| `i18n`          | The app's own i18n runtime; defaults to a static runtime containing only the shell's texts           |
-| `homeUrl`       | Home address; returned to after closing the last tab; defaults to `/`                                |
+| Option          | Description                                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------------------------- |
+| `navigate`      | Route navigation; the shell is router-agnostic                                                                  |
+| `brand`         | App name: used for the sidebar / top bar, dynamic title, and default watermark text                             |
+| `themes`        | Available themes; must match the daisyUI themes enabled in your styles; defaults to `light` / `dark`            |
+| `defaults`      | App-level default preferences, overriding the package defaults                                                  |
+| `extensions`    | Business extension preferences, shown on the Extensions tab                                                     |
+| `migrateLegacy` | Migrate preferences from legacy storage keys on first use                                                       |
+| `storagePrefix` | Storage key prefix; isolates multiple apps on the same origin; defaults to `aiao.admin`                         |
+| `i18n`          | The app's own i18n runtime; defaults to a static runtime containing only the shell's texts                      |
+| `homeUrl`       | Home address; returned to after closing the last tab; defaults to `/`                                           |
+| `tabKey`        | Tab key: maps an address to a tab identity; addresses sharing a key share one tab; defaults to one tab per path |
 
 ## Storage and sync
 

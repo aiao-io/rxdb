@@ -1,7 +1,18 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { changesList, type ChangesListHandlers, type ChangesListOptions } from './my-changes-list.js';
-import { changeNodes, entityTotals, type ChangesView } from './my-changes-tree.js';
+import {
+  changesList,
+  changesListHandlers,
+  changesListState,
+  changesViewToggle,
+  focusKeyIn,
+  refocus,
+  statusMark,
+  storedView,
+  type ChangesListHandlers,
+  type ChangesListOptions
+} from './my-changes-list.js';
+import { changeNodes, entityTotals, type ChangeRecord, type ChangesView } from './my-changes-tree.js';
 import type { PendingRow } from './pending-rows.js';
 
 let window: Window;
@@ -189,5 +200,127 @@ describe('修改清单（树形与列表）', () => {
     const kept = mount('row:没有这个');
     expect(scroller.scrollTop).toBe(before);
     kept.dispose();
+  });
+});
+
+describe('清单的状态与动作（修改页签与历史页签的版本详情共用，2026-12-11）', () => {
+  beforeEach(() => window.localStorage.removeItem('rxdb-admin.my-changes.view'));
+
+  it('清单不只认待推送的行：带 key、实体、记录标识与操作的记录都行（历史版本里改动的记录），名称由调用方给', () => {
+    const items: ChangeRecord[] = [
+      { key: 'x1', entity: 'Asset', recordId: 'x1', operation: 'insert' },
+      { key: 'x2', entity: 'Category', recordId: 'x2', operation: 'delete' }
+    ];
+    const handlers: ChangesListHandlers = { select: vi.fn(), toggle: vi.fn(), focusNode: vi.fn() };
+    const list = changesList({
+      nodes: changeNodes(items, { view: 'tree', collapsed: new Set(), totals: entityTotals(items) }),
+      view: 'tree',
+      label: '改动的记录',
+      selectedKey: 'x1',
+      cursorKey: null,
+      nameOf: item => `版本里的 ${item.key}`,
+      entityName: entity => entity,
+      handlers
+    });
+    document.body.append(list.element);
+    list.connect();
+    expect([...list.element.children].map(node => node.textContent)).toEqual([
+      'Asset（1）',
+      '版本里的 x1新增',
+      'Category（1）',
+      '版本里的 x2删除'
+    ]);
+  });
+
+  it('状态：视图取本机记住的，选中、光标、折叠与滚动目标都空着', () => {
+    expect(changesListState()).toEqual({ mode: 'tree', selected: null, cursor: null, collapsed: new Set(), reveal: null });
+    window.localStorage.setItem('rxdb-admin.my-changes.view', 'list');
+    expect(storedView()).toBe('list');
+    expect(changesListState().mode).toBe('list');
+    window.localStorage.setItem('rxdb-admin.my-changes.view', '别的');
+    expect(storedView()).toBe('tree');
+  });
+
+  it('动作：选中记录改选中、光标与滚动目标，先调 selected（带是不是「打开」）再重绘、最后把焦点还给那一行；键盘走到文件夹只移光标', () => {
+    const state = changesListState();
+    const calls: string[] = [];
+    const handlers = changesListHandlers(state, {
+      redraw: () => calls.push('redraw'),
+      selected: (key, open) => calls.push(`selected:${key}:${open}`),
+      focus: focusKey => calls.push(`focus:${focusKey}`)
+    });
+    handlers.select('assets:Asset:a2', true);
+    expect(state).toMatchObject({ selected: 'assets:Asset:a2', cursor: 'row:assets:Asset:a2', reveal: 'row:assets:Asset:a2' });
+    expect(calls).toEqual(['selected:assets:Asset:a2:true', 'redraw', 'focus:row:assets:Asset:a2']);
+    calls.length = 0;
+    handlers.focusNode('folder:Category');
+    expect(state).toMatchObject({ selected: 'assets:Asset:a2', cursor: 'folder:Category', reveal: 'folder:Category' });
+    expect(calls).toEqual(['redraw', 'focus:folder:Category']);
+    calls.length = 0;
+    // 键盘走到记录：同时选中、不是「打开」
+    handlers.focusNode('row:assets:Asset:a1');
+    expect(state.selected).toBe('assets:Asset:a1');
+    expect(calls).toEqual(['selected:assets:Asset:a1:false', 'redraw', 'focus:row:assets:Asset:a1']);
+  });
+
+  it('动作：展开或折叠切折叠着的实体，光标落在这个文件夹上', () => {
+    const state = changesListState();
+    const calls: string[] = [];
+    const handlers = changesListHandlers(state, { redraw: () => calls.push('redraw'), focus: key => calls.push(key) });
+    handlers.toggle('Asset');
+    expect([...state.collapsed]).toEqual(['Asset']);
+    expect(state.cursor).toBe('folder:Asset');
+    handlers.toggle('Asset');
+    expect([...state.collapsed]).toEqual([]);
+    expect(calls).toEqual(['redraw', 'folder:Asset', 'redraw', 'folder:Asset']);
+  });
+
+  it('树形与列表的切换按钮：写的是点了之后的视图，点了换视图、记在本机、清掉光标并重绘', () => {
+    const state = changesListState();
+    const redraw = vi.fn();
+    state.cursor = 'folder:Asset';
+    const toggle = changesViewToggle(state, redraw);
+    expect(toggle.dataset['testid']).toBe('my-changes-view-mode');
+    expect(toggle.dataset['mode']).toBe('tree');
+    expect(toggle.getAttribute('aria-label')).toBe('以列表形式查看');
+    toggle.click();
+    expect(state).toMatchObject({ mode: 'list', cursor: null });
+    expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('list');
+    expect(redraw).toHaveBeenCalledOnce();
+    expect(changesViewToggle(state, redraw).getAttribute('aria-label')).toBe('以树形查看');
+  });
+
+  it('焦点键：重绘前读有焦点的元素的键，重绘后还给同键的新元素；焦点不在页面里时不读', () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const old = document.createElement('button');
+    old.dataset['focusKey'] = 'row:a';
+    root.append(old);
+    old.focus();
+    expect(focusKeyIn(root)).toBe('row:a');
+    const next = document.createElement('button');
+    next.dataset['focusKey'] = 'row:a';
+    root.replaceChildren(next);
+    refocus(root, 'row:a');
+    expect(document.activeElement).toBe(next);
+    refocus(root, undefined);
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    outside.focus();
+    expect(focusKeyIn(root)).toBeUndefined();
+  });
+
+  it('状态方块：新增、修改、删除、新增后又删除，读屏读出状态词', () => {
+    expect(
+      (['insert', 'update', 'delete', 'insert-delete'] as const).map(kind => [
+        statusMark(kind).dataset['operation'],
+        statusMark(kind).textContent
+      ])
+    ).toEqual([
+      ['insert', '新增'],
+      ['update', '修改'],
+      ['delete', '删除'],
+      ['insert-delete', '新增后又删除']
+    ]);
   });
 });

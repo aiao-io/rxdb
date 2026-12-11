@@ -46,6 +46,7 @@ export {
   spaceRouteGate,
   spaceRouteOf,
   spaceRoutes,
+  spaceTabKey,
   validateWorkbenchPages,
   workbenchHome,
   workbenchPath,

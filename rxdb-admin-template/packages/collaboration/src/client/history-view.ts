@@ -18,8 +18,9 @@ import { tx } from './translate.js';
 import type { VersionFact } from './version-facts.js';
 
 /**
- * 历史的地址（ADMIN-US-258；2026-12-08 起历史并进「我的修改」页的「历史」页签，照 GitHub Desktop 只看当前分支）：`/my-changes?tab=history`，
- * 要定位的版本写在查询参数 `version` 里。`branch` 不再生效（按位置看别的分支取消了，别的分支在分支页查看），只为旧调用方保留。
+ * 历史的地址（ADMIN-US-258；2026-12-08 起历史并进「我的修改」页的「历史」页签，照 GitHub Desktop 只看当前分支；2026-12-11 起页签用路径）：
+ * `/my-changes/history`，要定位的版本写在查询参数 `version` 里。`branch` 不再生效（按位置看别的分支取消了，别的分支在分支页查看），
+ * 只为旧调用方保留。
  *
  * @param target - 要定位的版本
  * @returns 站内地址
@@ -27,9 +28,8 @@ import type { VersionFact } from './version-facts.js';
 export function historyPath(
   target: { readonly branch?: string | null; readonly version?: string | null } = {}
 ): string {
-  const query = new URLSearchParams({ tab: 'history' });
-  if (target.version) query.set('version', target.version);
-  return `${workbenchPath('my-changes')}?${query}`;
+  const path = workbenchPath('my-changes/history');
+  return target.version ? `${path}?${new URLSearchParams({ version: target.version })}` : path;
 }
 
 /** 需要联网才能读取的说明（离线时代替加载占位）。 */

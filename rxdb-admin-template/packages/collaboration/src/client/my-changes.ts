@@ -6,10 +6,12 @@
  * 照 GitHub Desktop 的仓库窗口：没有页头栏（2026-12-08 用户拍板：当前分支与上次检查时间不占页头，分支状态在分支菜单里，历史页签写检查时间），
  * 内容也不套一层圆角框、直接铺在页面上（2026-12-08 用户拍板：像是切入到整体一样）；
  * 有需要处理的条目时上面是需要处理（标题与数量、条目卡片与最近一个动作的结果，没有条目时整块不出现），下面是左右两栏。左栏上方是
- * 「修改」「历史」两个页签（`role="tablist"`，方向键切换，当前页签记在地址查询参数 `tab` 里）：修改页签是筛选栏（筛选框，右边依次是「放弃修改」与树形 / 列表切换）、
- * 按实体分组的记录列表（没有「N 项修改」表头，条数看页签与侧栏上的徽标）与底部的推送框（推送说明与按钮，与顶栏同一个判定）；历史页签是当前分支的版本（`my-changes-history.ts`，取代单独的历史页）。
- * 右栏是选中那一行的详情：修改页签是字段的改前与改后，详情顶部最右边是「隐藏相同项」开关（2026-12-11 用户拍板），
- * 没有修改时是「没有未推送的修改」与建议的下一步；历史页签是版本详情或两个版本的对比。
+ * 「修改」「历史」两个页签（`role="tablist"`，方向键切换，当前页签写在地址的路径里：`/my-changes` 是修改，`/my-changes/history` 是历史，
+ * 2026-12-11 用户要求页签用路径，外壳页签栏里两者共用一个页签）：修改页签是筛选栏（筛选框，右边依次是「放弃修改」与树形 / 列表切换）、
+ * 按实体分类的记录清单（没有「N 项修改」表头，条数看页签与侧栏上的徽标）与底部的推送框（推送说明与按钮，与顶栏同一个判定）；历史页签是当前分支的版本（`my-changes-history.ts`，取代单独的历史页）。
+ * 右栏是选中那一行的详情：修改页签是字段的改前与改后，详情顶部最右边是「查看这个版本的完整数据」与「隐藏相同项」开关（2026-12-11 用户拍板），
+ * 没有修改时是「没有未推送的修改」与建议的下一步；历史页签是版本详情或两个版本的对比。两个页签的改动清单（分类）与记录详情是同一份组件
+ * （`my-changes-list.ts`、`my-changes-detail.ts`）。
  * 外壳的移动端判定为真时只有一栏：先列表，点一行进入详情，详情上有返回列表的入口，返回后焦点回到那一行；列表与详情不同屏，
  * 「隐藏相同项」改在筛选栏里（全部收起之后没有记录可点，开关不能只放在详情里）。
  *
@@ -20,7 +22,7 @@
  * 提交视图（选项 `embedded`：只有修改页签，没有页签与需要处理区块，点推送时把说明与捕获位交给弹窗、弹窗关闭后由内核推送）。不可用的按钮用 `aria-disabled` 保留焦点，
  * 经 `aria-describedby` 读出原因与下一步（原因表同顶栏）。
  */
-import type { SchemaManifest } from '../model.js';
+import type { Records, SchemaManifest } from '../model.js';
 import { roleLabel } from '../roles.js';
 import { systemFieldOf } from '../schema.js';
 import type { SyncActivity } from './activity-log.js';
@@ -41,22 +43,33 @@ import {
   tabPanel,
   userElement,
   withUserContent,
-  type BadgeTone,
   type Perform,
   type TabItem
 } from './elements.js';
 import { dateTime } from './format.js';
 import { icon, type IconName } from './icons.js';
-import { entityText, fieldText } from './labels.js';
+import { entityText } from './labels.js';
 import {
+  applyPending,
   readIncoming,
   readIncomingMore,
   readPendingChanges,
+  readWorkingBase,
   type IncomingVersions,
   type MyChangesSource,
   type PendingChanges,
   type UnfinishedVersion
 } from './my-changes-data.js';
+import {
+  detailHead,
+  detailNote,
+  fullDataToggle,
+  fullDataView,
+  operations,
+  pendingFieldChanges,
+  pendingFieldLines,
+  recordDetail
+} from './my-changes-detail.js';
 import {
   firstVersion,
   historyDetail,
@@ -66,11 +79,20 @@ import {
   type HistoryTabState,
   type MyChangesHistorySource
 } from './my-changes-history.js';
-import { changesList, type ChangesList } from './my-changes-list.js';
-import { changeNodes, entityTotals, folderKey, type ChangesView } from './my-changes-tree.js';
+import {
+  changesList,
+  changesListHandlers,
+  changesListState,
+  changesViewToggle,
+  focusKeyIn,
+  refocus,
+  type ChangesList,
+  type ChangesListState
+} from './my-changes-list.js';
+import { changeNodes, entityTotals } from './my-changes-tree.js';
 import { commandName, operationIdOf, versionedCommands } from './pending-requests.js';
-import { isSameRow, listedFields, type PendingOperation, type PendingRow } from './pending-rows.js';
-import { operationLabels, recordName, shownValue } from './pending-text.js';
+import { isSameRow, type PendingRow } from './pending-rows.js';
+import { recordName } from './pending-text.js';
 import { pushSummary } from './push-records.js';
 import { recordListSearch } from './record-filter.js';
 import { mirrorMoveConfirm, mirrorMoveName, openReloadDialog } from './repair-dialog.js';
@@ -125,6 +147,7 @@ export type MyChangesController = MyChangesSource &
 
 /**
  * 「我的修改」页读的站内地址（三端的路由桥 `SpaceRouteBridge` 满足它，ADMIN-US-237）：当前分区与查询（带 `?`，没有参数时为空串）。
+ * 分区 `my-changes` 是修改页签（`/my-changes`），分区 `history` 是历史页签（`/my-changes/history`）。
  */
 export interface MyChangesAddress {
   /** 当前位置：分区（已离开本页时不再跟）与查询 */
@@ -169,14 +192,6 @@ export interface MyChangesOptions {
   readonly embedded?: { readonly submit: (request: SyncPushRequest) => void };
 }
 
-/** 记录的操作在界面上的写法。 */
-const operations: Readonly<Record<PendingOperation, { readonly label: string; readonly tone: BadgeTone }>> = {
-  insert: { label: operationLabels.insert, tone: 'success' },
-  update: { label: operationLabels.update, tone: 'warning' },
-  delete: { label: operationLabels.delete, tone: 'error' },
-  'insert-delete': { label: operationLabels['insert-delete'], tone: 'ghost' }
-};
-
 /** 要在条目所在的分支上做的动作：另存、放弃并跟上（ADMIN-US-232）与搬到更新后的分支（ADMIN-US-256 AC#4）。 */
 const onBranchActions: ReadonlySet<string> = new Set(['fork', 'discard-follow', 'move-successor']);
 
@@ -208,29 +223,27 @@ function followGotoPush(controller: MyChangesController): void {
 }
 
 /**
- * 「我的修改」页的地址：修改页签不带查询参数，历史页签带 `tab=history`，要定位的版本带 `version`（旧的历史页地址 `/history?version=…`
- * 经路由桥换成它）。
+ * 「我的修改」页的地址（2026-12-11 起页签用路径）：修改页签是 `/my-changes`，历史页签是 `/my-changes/history`，要定位的版本写在查询参数
+ * `version` 里（旧的历史页地址 `/history?version=…` 经路由桥换成它）。
  *
  * @param tab - 页签
  * @param version - 历史页签里要选中的版本
  * @returns 站内地址
  */
 export function myChangesPath(tab: MyChangesTab, version?: string | null): string {
-  const path = workbenchPath('my-changes');
-  if (tab !== 'history') return path;
-  const query = new URLSearchParams({ tab: 'history' });
-  if (version) query.set('version', version);
-  return `${path}?${query}`;
+  if (tab !== 'history') return workbenchPath('my-changes');
+  const path = workbenchPath('my-changes/history');
+  return version ? `${path}?${new URLSearchParams({ version })}` : path;
 }
 
 /**
- * 从地址的查询串读当前页签：只认 `tab=history`，其余都是修改页签。
+ * 从地址的路径读当前页签：`/my-changes/history` 是历史页签，其余都是修改页签。
  *
- * @param search - 地址的查询串（可带 `?`）
+ * @param pathname - 地址的路径（不带查询与片段）
  * @returns 页签
  */
-export function myChangesTabOf(search: string): MyChangesTab {
-  return new URLSearchParams(search).get('tab') === 'history' ? 'history' : 'changes';
+export function myChangesTabOf(pathname: string): MyChangesTab {
+  return pathname.replace(/\/+$/, '') === workbenchPath('my-changes/history') ? 'history' : 'changes';
 }
 
 /**
@@ -250,18 +263,15 @@ interface PageView {
   changesRead: boolean;
   incoming: IncomingVersions | null;
   incomingRead: boolean;
-  selectedRow: string | null;
   /** 历史页签的选中、勾选与对比 */
   history: HistoryTabState;
   detailOpen: boolean;
-  /** 修改清单的视图：树形（按实体分文件夹）或列表（记在本机） */
-  mode: ChangesView;
+  /** 修改清单的状态：视图（树形按实体分类、或列表，记在本机）、选中的记录、光标与折叠着的实体（与历史页签里改动清单同一份组件） */
+  list: ChangesListState;
   /** 隐藏没有字段差异的记录（改了又改回的、新增时没填数据的；记在本机） */
   hideSame: boolean;
-  /** 树形里折叠着的实体 */
-  collapsed: Set<string>;
-  /** 清单里光标所在的节点（焦点键）：键盘走到文件夹时选中的记录不变，光标停在文件夹上 */
-  cursor: string | null;
+  /** 右栏正在看「完整数据」（云端基线版本叠上未推送的修改），代替选中记录的字段差异；选中另一条记录时回到字段差异 */
+  fullData: boolean;
   /** 上次点推送时清单已变（捕获位对不上），已按最新的修改重读 */
   stale: boolean;
   /** 需要处理条目上最近一个动作的结果（ADMIN-US-232），下一个动作开始时清掉 */
@@ -283,26 +293,23 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   if (!embedded) followGotoPush(controller);
   const id = `my-changes-${++pageSequence}`;
   const view: PageView = {
-    tab: embedded ? 'changes' : (options.tab ?? myChangesTabOf(window.location.search)),
+    tab: embedded ? 'changes' : (options.tab ?? myChangesTabOf(window.location.pathname)),
     changes: null,
     changesRead: false,
     incoming: null,
     incomingRead: false,
-    selectedRow: null,
     history: historyTabState(myChangesVersionOf(window.location.search)),
     detailOpen: false,
-    mode: storedView(),
+    list: changesListState(),
     hideSame: storedHideSame(),
-    collapsed: new Set(),
-    cursor: null,
+    fullData: false,
     stale: false,
     attentionResult: null,
     attending: null
   };
   let disposed = false;
-  /** 修改页签当前的清单（每次重绘重建）与下一次重绘要滚进视口的节点（焦点键）。 */
+  /** 当前的改动清单（修改页签的清单、历史页签版本详情里的清单，每次重绘重建）：下一次重绘要滚进视口的节点在它的状态里。 */
   let list: ChangesList | null = null;
-  let reveal: string | null = null;
   /** 当前清单的自动摘要；用户改过说明（与摘要不同）之后清单再变也不覆盖他的说明。 */
   let summary = '';
   let edited = false;
@@ -623,7 +630,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
         userElement('span', recordName(row, schema), 'font-medium'),
         badge(operations[row.operation].label, operations[row.operation].tone)
       );
-      line.append(heading, fieldChanges(row, schema));
+      line.append(heading, pendingFieldChanges(row, schema));
       list.append(line);
     }
     box.append(list);
@@ -782,14 +789,14 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     }
     fillSidebar(panel, true);
     // 清单已经在文档里：量位置、渲染窗口；键盘走过的节点要滚进视口
-    list?.connect(reveal);
-    reveal = null;
+    list?.connect(view.list.reveal);
+    view.list.reveal = null;
     renderFooter(state);
     fillMain('修改详情', ...changeDetail(data, state));
   };
   /**
    * 筛选框右边的工具（2026-12-10 起「放弃修改」，2026-12-11 用户拍板再加树形 / 列表切换，排在最后一个）：没有修改时一个都没有。
-   * 窄屏只有一栏、详情与列表不同屏，「隐藏相同项」也在这里（宽屏时它在详情顶部最右边，见 `detailHead`）：
+   * 窄屏只有一栏、详情与列表不同屏，「隐藏相同项」也在这里（宽屏时它在详情顶部最右边，见 `detailTools`）：
    * 全部收起之后没有记录可点，开关不能只放在详情里。
    */
   const filterTools = (data: PendingChanges | null): HTMLElement[] => {
@@ -797,55 +804,30 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     return [
       // 只有还没存成版本的修改才有可放弃的
       ...(data.worktree.length ? [discardButton(data)] : []),
-      ...(compact() ? [hideSameToggle('sm')] : []),
-      viewToggle()
+      ...(compact() ? [hideSameToggle()] : []),
+      changesViewToggle(view.list, render)
     ];
   };
   /**
-   * 「隐藏相同项」开关（2026-12-10）：业务字段没有差异的记录（字段改回了原值、新增的记录没填数据）从清单里收起；侧栏与顶栏的 ↑N 都不变，
-   * 清单底下写明收起了几项。记在本机。
-   *
-   * @param size - 按钮的尺寸：详情顶部是 `xs`（不撑高那一行），窄屏的筛选栏里是 `sm`（与筛选框同高）
+   * 「隐藏相同项」开关（2026-12-10 起；2026-12-11 用户拍板由图标按钮改成真正的开关：开着隐藏、关着不隐藏）：业务字段没有差异的记录
+   * （字段改回了原值、新增的记录没填数据）从清单里收起；侧栏与顶栏的 ↑N 都不变，清单底下写明收起了几项。记在本机。
+   * 原生复选框加 `role="switch"`，文字是它的名称，说明写在 `title` 里。
    */
-  const hideSameToggle = (size: 'xs' | 'sm'): HTMLElement => {
-    const label = tx('隐藏相同项');
-    const node = element(
-      'button',
-      '',
-      `btn btn-ghost btn-square ${size === 'xs' ? 'btn-xs' : 'btn-sm'} ${view.hideSame ? 'btn-active' : ''}`
-    );
-    node.type = 'button';
-    node.dataset['testid'] = 'my-changes-hide-same';
-    node.dataset['focusKey'] = 'hide-same';
-    node.setAttribute('aria-label', label);
-    node.setAttribute('aria-pressed', String(view.hideSame));
+  const hideSameToggle = (): HTMLElement => {
+    const node = element('label', '', 'flex shrink-0 cursor-pointer items-center gap-2 text-xs text-base-content/80');
     node.title = tx('隐藏没有字段差异的记录（字段改回了原值，或新增的记录没有填数据）');
-    node.append(icon('equal', size === 'xs' ? 'size-3.5' : 'size-4'));
-    node.addEventListener('click', () => {
-      view.hideSame = !view.hideSame;
+    const control = element('input', '', 'toggle toggle-xs');
+    control.type = 'checkbox';
+    control.setAttribute('role', 'switch');
+    control.checked = view.hideSame;
+    control.dataset['testid'] = 'my-changes-hide-same';
+    control.dataset['focusKey'] = 'hide-same';
+    control.addEventListener('change', () => {
+      view.hideSame = control.checked;
       rememberHideSame(view.hideSame);
       render();
     });
-    return node;
-  };
-  /** 树形与列表的切换（照 VS Code 源代码管理）：按钮写的是点了之后的视图，与「放弃修改」同高。记在本机。 */
-  const viewToggle = (): HTMLElement => {
-    const tree = view.mode === 'tree';
-    const label = tx(tree ? '以列表形式查看' : '以树形查看');
-    const node = element('button', '', 'btn btn-ghost btn-sm btn-square');
-    node.type = 'button';
-    node.dataset['testid'] = 'my-changes-view-mode';
-    node.dataset['mode'] = view.mode;
-    node.dataset['focusKey'] = 'view-mode';
-    node.setAttribute('aria-label', label);
-    node.title = label;
-    node.append(icon(tree ? 'list' : 'list-tree', 'size-4'));
-    node.addEventListener('click', () => {
-      view.mode = tree ? 'list' : 'tree';
-      rememberView(view.mode);
-      view.cursor = null;
-      render();
-    });
+    node.append(element('span', '隐藏相同项'), control);
     return node;
   };
   /**
@@ -898,7 +880,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   };
   /**
    * 修改页签的清单（2026-12-10）：树形（每个实体一个可折叠的文件夹）或列表（一行一条记录），虚拟滚动，只渲染视口附近的行；
-   * 筛选框按显示名过滤，「隐藏相同项」开着时没有字段差异的记录不列出，清单底下写明收起了几项。
+   * 筛选框按显示名过滤，「隐藏相同项」开着时没有字段差异的记录不列出，清单底下写明收起了几项。清单本身与历史页签里改动的清单是同一份组件
+   * （`my-changes-list.ts`，2026-12-11）。
    */
   const pendingList = (data: PendingChanges): HTMLElement => {
     const wrapper = element('div', '', 'flex min-w-0 flex-col');
@@ -907,7 +890,11 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     const matches = (row: PendingRow) => !needle || recordName(row, schema).toLowerCase().includes(needle);
     const rows = listedRows().filter(matches);
     const hidden = view.hideSame ? data.rows.filter(sameTest()).length : 0;
-    const nodes = changeNodes(rows, { view: view.mode, collapsed: view.collapsed, totals: entityTotals(data.rows) });
+    const nodes = changeNodes(rows, {
+      view: view.list.mode,
+      collapsed: view.list.collapsed,
+      totals: entityTotals(data.rows)
+    });
     if (!nodes.length) {
       const empty = element('div', '', 'flex min-w-0 flex-col');
       empty.dataset['testid'] = 'my-changes-list';
@@ -924,13 +911,13 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     }
     list = changesList({
       nodes,
-      view: view.mode,
+      view: view.list.mode,
       label: tx('未推送的修改'),
       selectedKey: selectedRowKey(),
-      cursorKey: view.cursor,
+      cursorKey: view.list.cursor,
       nameOf: row => recordName(row, schema),
       entityName: entity => tx(entityText(entity)),
-      handlers: { select: selectRow, toggle: toggleFolder, focusNode },
+      handlers: listHandlers,
       // 左栏的列表区在滚动时用它；没有高度上限（窄屏、弹窗里由内容区自己滚）时取离清单最近的、真的在滚动的祖先
       scroller: () => sidebarList,
       overscan: testLimit('my-changes-overscan', defaultOverscan)
@@ -951,32 +938,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   /** 选中的行：用户选过的那一行；没选过时宽屏默认第一行（照 GitHub Desktop），窄屏不选。 */
   const selectedRowKey = (): string | null => {
     const rows = listedRows();
-    if (view.selectedRow && rows.some(row => row.key === view.selectedRow)) return view.selectedRow;
+    if (view.list.selected && rows.some(row => row.key === view.list.selected)) return view.list.selected;
     return compact() ? null : (rows[0]?.key ?? null);
-  };
-  const selectRow = (key: string, open: boolean) => {
-    view.selectedRow = key;
-    view.cursor = `row:${key}`;
-    if (open && compact()) view.detailOpen = true;
-    reveal = view.cursor;
-    render();
-    focusSelection(`row:${key}`);
-  };
-  /** 光标移到另一个节点（键盘）：记录同时被选中、不进入详情，文件夹只移动光标。 */
-  const focusNode = (focusKey: string) => {
-    if (focusKey.startsWith('row:')) return selectRow(focusKey.slice('row:'.length), false);
-    view.cursor = focusKey;
-    reveal = focusKey;
-    render();
-    refocus(root, focusKey);
-  };
-  /** 展开或折叠一个实体的文件夹，光标落在这个文件夹上（折叠之后它下面的记录不在清单里了）。 */
-  const toggleFolder = (entity: string) => {
-    if (!view.collapsed.delete(entity)) view.collapsed.add(entity);
-    view.cursor = folderKey(entity);
-    reveal = view.cursor;
-    render();
-    refocus(root, view.cursor);
   };
   /** 选中之后：窄屏进了详情时焦点到「返回列表」，否则留在这一行。 */
   const focusSelection = (key: string) => {
@@ -984,42 +947,75 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     else refocus(root, key);
   };
   /**
-   * 详情顶部一行（2026-12-11 用户拍板）：左边是记录的名称、实体与操作，最右边是「隐藏相同项」开关。选中的记录被全部收起时左边是空的，
-   * 开关仍在，能再点一次放出来。窄屏的开关在筛选栏里（见 `filterTools`），这一行只有左边。
+   * 清单交回的动作（选中、展开折叠、键盘走位）：选中一条记录回到它的字段差异（「完整数据」不再占着右栏），窄屏点一行进入详情；
+   * 选中之后窄屏进了详情时焦点到「返回列表」。
    */
-  const detailHead = (...title: HTMLElement[]): HTMLElement => {
-    const head = element(
-      'div',
-      '',
-      'flex min-w-0 items-center gap-2 border-b border-base-300 bg-base-200/60 px-4 py-2'
-    );
-    const left = element('div', '', 'flex min-w-0 flex-1 flex-wrap items-center gap-2');
-    left.append(...title);
-    head.append(left);
-    if (!compact()) head.append(hideSameToggle('xs'));
-    return head;
+  const listHandlers = changesListHandlers(view.list, {
+    redraw: () => render(),
+    selected: (_key, open) => {
+      view.fullData = false;
+      if (open && compact()) view.detailOpen = true;
+    },
+    focus: focusKey => (focusKey.startsWith('row:') ? focusSelection(focusKey) : refocus(root, focusKey))
+  });
+  /**
+   * 详情顶部右边的工具（2026-12-11 用户拍板）：「查看这个版本的完整数据」（弹窗里的提交视图不带）与「隐藏相同项」开关，开关在最右边。
+   * 窄屏的开关在筛选栏里（见 `filterTools`），这里没有它。
+   */
+  const detailTools = (): HTMLElement[] => [
+    ...(embedded ? [] : [fullDataToggle(view.fullData, toggleFullData)]),
+    ...(compact() ? [] : [hideSameToggle()])
+  ];
+  const toggleFullData = () => {
+    view.fullData = !view.fullData;
+    render();
   };
-  /** 右栏（修改页签）：选中记录的字段差异；没有修改时是空态与建议的下一步。 */
+  /** 「完整数据」的内存：云端基线版本与清单没变时不重算（筛选框每输入一个字都会重绘）。 */
+  let working: { readonly base: Records; readonly data: PendingChanges; readonly records: Records } | null = null;
+  const workingRecords = (base: Records, data: PendingChanges): Records => {
+    if (working?.base !== base || working.data !== data)
+      working = { base, data, records: applyPending(base, data.rows) };
+    return working.records;
+  };
+  /**
+   * 右栏的「完整数据」（2026-12-11 用户要求修改页签也有「查看这个版本的完整数据」）：这条分支云端基线版本的全部记录叠上未推送的修改，
+   * 与历史页签里同一份只读呈现；基线读到之前占位，离线且没读过时写明需要联网。
+   */
+  const fullDataPane = (data: PendingChanges): HTMLElement[] => {
+    const head = detailHead([element('span', '完整数据', 'text-sm font-semibold')], detailTools());
+    const schema = controller.schema();
+    const base = readWorkingBase(controller);
+    if (schema && base.state === 'ready') return [head, fullDataView(workingRecords(base.records, data), schema)];
+    const body = element('div', '', 'p-4');
+    body.append(base.state === 'offline' ? detailNote('需要联网才能读取这个版本的完整数据') : loading());
+    return [head, body];
+  };
+  /** 右栏（修改页签）：选中记录的字段差异或完整数据；没有修改时是空态与建议的下一步。 */
   const changeDetail = (data: PendingChanges | null, state: SyncWorkbenchState): HTMLElement[] => {
     if (!view.changesRead) return [loading()];
     if (!data?.rows.length) return [changesEmpty(state)];
+    if (view.fullData) return fullDataPane(data);
     const row = data.rows.find(item => item.key === selectedRowKey());
     if (!row) {
       const hint = element('p', '选一条修改，查看字段的改前与改后', 'p-6 text-sm text-base-content/70');
       // 窄屏的开关在筛选栏里，没有记录可选时这里不需要那一行
-      return compact() ? [hint] : [detailHead(), hint];
+      return compact() ? [hint] : [detailHead([], detailTools()), hint];
     }
     const schema = controller.schema();
-    const head = detailHead(
-      recordHeading(row, schema),
-      element('span', tx(entityText(row.entity)), 'text-xs text-base-content/70', true),
-      badge(operations[row.operation].label, operations[row.operation].tone)
-    );
-    const body = element('div', '', 'flex min-w-0 flex-col gap-3 p-4');
-    if (data.inUnfinished.has(row.key))
-      body.append(element('p', '这条记录在上次未完成上传的版本里也有修改', 'text-sm text-base-content/70'));
-    body.append(fieldChanges(row, schema));
-    return [head, body];
+    return [
+      recordDetail({
+        title: recordHeading(row, schema),
+        entity: tx(entityText(row.entity)),
+        operation: row.operation,
+        fields: pendingFieldLines(row, schema),
+        empty: row.operation === 'insert-delete' ? '推送后云端不留这条记录' : '没有字段差异',
+        notes:
+          data.inUnfinished.has(row.key) ?
+            [element('p', '这条记录在上次未完成上传的版本里也有修改', 'text-sm text-base-content/70')]
+          : [],
+        tools: detailTools()
+      })
+    ];
   };
   /**
    * 没有未推送的修改（照 GitHub Desktop 的「No local changes」）：大标题与一句说明，下面是建议的下一步——有待拉取的版本时拉取、去概览浏览
@@ -1152,7 +1148,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   const back = () => {
     view.detailOpen = false;
     render();
-    refocus(root, view.tab === 'changes' ? `row:${view.selectedRow}` : `version:${view.history.selected}`);
+    refocus(root, view.tab === 'changes' ? `row:${view.list.selected}` : `version:${view.history.selected}`);
   };
   /** 上次未完成上传的版本：说明、存成时间与所含记录数；「重试」按原幂等键重发，停用原因同推送。 */
   const unfinishedView = (versions: readonly UnfinishedVersion[]): HTMLElement => {
@@ -1261,7 +1257,12 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     const panel = tabPanel(id, 'history', 'flex min-w-0 flex-col');
     panel.append(historyList(tab));
     fillSidebar(panel, false);
-    fillMain('版本详情', historyDetail(tab));
+    // 版本详情里的改动清单（与修改页签同一份组件）放进文档之后才能量位置、渲染窗口
+    const detail = historyDetail(tab);
+    fillMain('版本详情', detail.element);
+    list = detail.list;
+    list?.connect(tab.state.list.reveal);
+    tab.state.list.reveal = null;
   };
   const historyTab = (state: SyncWorkbenchState): HistoryTab => ({
     source: controller,
@@ -1272,6 +1273,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     id,
     perform: options.perform,
     redraw: render,
+    focus: focusKey => refocus(root, focusKey),
     select: selectVersion,
     moreIncoming: () => void moreIncoming(),
     openChangeRequest: prId =>
@@ -1340,8 +1342,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
       'aria-label',
       syncActionName({ action: pull ? 'pull' : 'push', pushable: state.pushable, pullable: state.pullable })
     );
-    if (state.pullable) node.append(countBadge('↓', state.pullable, 'my-changes-pullable-count'));
-    if (state.pushable) node.append(countBadge('↑', state.pushable, 'my-changes-pushable-count'));
+    // 推送按钮上不写还有几项修改（2026-12-11 用户拍板：条数看页签、顶栏与侧栏上的徽标）；拉取按钮上写要拉取几个版本
+    if (pull && state.pullable) node.append(countBadge('↓', state.pullable, 'my-changes-pullable-count'));
     if (state.running) {
       node.setAttribute('aria-busy', 'true');
       node.append(element('span', '', 'loading loading-spinner loading-xs'));
@@ -1373,8 +1375,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   // —— 读取 ——
   const applyChanges = (data: PendingChanges | null) => {
     view.changes = data;
-    if (view.selectedRow && !data?.rows.some(row => row.key === view.selectedRow)) {
-      view.selectedRow = null;
+    if (view.list.selected && !data?.rows.some(row => row.key === view.list.selected)) {
+      view.list.selected = null;
       if (view.tab === 'changes') view.detailOpen = false;
     }
     summary = data?.rows.length ? pushSummary(data.rows) : '';
@@ -1476,9 +1478,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     if (!compact()) view.detailOpen = false;
     render();
   };
-  /** 浏览器前进后退或站内跳转换了查询参数：跟着换页签与历史页签里选中的版本。 */
-  const followAddress = (search: string) => {
-    const tab = myChangesTabOf(search);
+  /** 浏览器前进后退或站内跳转换了页签（路径）或查询参数：跟着换页签与历史页签里选中的版本。 */
+  const followAddress = (tab: MyChangesTab, search: string) => {
     const version = myChangesVersionOf(search);
     const moved = version !== null && version !== view.history.selected;
     // 地址指向的版本换了（即使它恰好就是选中的那个）：标记跟着换，并再滚动过去一次
@@ -1498,9 +1499,11 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   const address = options.address;
   const followRoute = () => {
     const now = address?.current();
-    if (now?.section === 'my-changes') followAddress(now.search);
+    // 分区 `history` 是历史页签（`/my-changes/history`），分区 `my-changes` 是修改页签
+    if (now?.section === 'my-changes' || now?.section === 'history')
+      followAddress(now.section === 'history' ? 'history' : 'changes', now.search);
   };
-  const followHistory = () => followAddress(window.location.search);
+  const followHistory = () => followAddress(myChangesTabOf(window.location.pathname), window.location.search);
   const unsubscribeAddress = address?.subscribe(followRoute);
   if (!address && !embedded) window.addEventListener('popstate', followHistory);
 
@@ -1527,25 +1530,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
 /** 左栏宽度的范围与本机记忆的键（照 GitHub Desktop 的侧栏拖宽；只是本机的偏好，读写失败时用默认宽度）。 */
 const asideWidths = { min: 240, max: 560, initial: 320, step: 16 } as const;
 const asideKey = 'rxdb-admin.my-changes.aside';
-/** 修改清单的视图与「隐藏相同项」在本机的记忆键（只是本机的偏好，读写失败时用默认值：树形、不隐藏）。 */
-const viewKey = 'rxdb-admin.my-changes.view';
+/** 「隐藏相同项」在本机的记忆键（只是本机的偏好，读写失败时用默认值：不隐藏；清单的视图记在 `my-changes-list.ts`）。 */
 const hideSameKey = 'rxdb-admin.my-changes.hide-same';
-
-function storedView(): ChangesView {
-  try {
-    return window.localStorage.getItem(viewKey) === 'list' ? 'list' : 'tree';
-  } catch {
-    return 'tree';
-  }
-}
-
-function rememberView(mode: ChangesView): void {
-  try {
-    window.localStorage.setItem(viewKey, mode);
-  } catch {
-    // 本机记不住时只是下次回到树形
-  }
-}
 
 function storedHideSame(): boolean {
   try {
@@ -1792,45 +1778,6 @@ function staleNotice(): HTMLElement {
   return node;
 }
 
-/** 字段的改前→改后；系统字段不算改动，改前与改后都是空值（都写「—」）的字段也不列（`listedFields()`）。 */
-function fieldChanges(row: PendingRow, schema: SchemaManifest | undefined): HTMLElement {
-  if (row.operation === 'insert-delete') return note('推送后云端不留这条记录');
-  const fields = listedFields(row, schema ? systemFieldOf(schema) : () => false);
-  if (!fields.length) return note('没有字段差异');
-  const frame = element('div', '', 'overflow-x-auto rounded-box border border-base-300');
-  const table = element('table', '', 'table table-sm');
-  const head = element('thead');
-  const labels = element('tr');
-  for (const label of ['字段', '改前', '改后']) labels.append(element('th', label));
-  head.append(labels);
-  const body = element('tbody');
-  for (const field of fields) body.append(fieldRow(row, field, schema));
-  table.append(head, body);
-  frame.append(table);
-  return frame;
-}
-
-function fieldRow(row: PendingRow, field: string, schema: SchemaManifest | undefined): HTMLElement {
-  const tr = element('tr');
-  tr.dataset['testid'] = 'my-changes-field';
-  tr.dataset['field'] = field;
-  tr.append(
-    element('td', tx(schema ? fieldText(schema, row.entity, field) : field), 'font-medium'),
-    userElement('td', shown(schema, row.entity, field, row.before?.[field]), 'break-all bg-error/10'),
-    userElement('td', shown(schema, row.entity, field, row.after?.[field]), 'break-all bg-success/10')
-  );
-  return tr;
-}
-
-function note(text: string): HTMLElement {
-  return element('p', text, 'rounded-box bg-base-200 px-4 py-3 text-sm text-base-content/70');
-}
-
-/** 取值在详情里的写法：空值「—」，其余同导出（`pending-text.ts`）。 */
-function shown(schema: SchemaManifest | undefined, entity: string, field: string, value: unknown): string {
-  return shownValue(schema, entity, field, value, '—');
-}
-
 /** 记录所在实体页的地址，带只筛出这一条记录的 `filter`（实体列表的 `initialFilter`，用户可以清除）。 */
 function recordPath(row: PendingRow): string {
   const namespace = row.key.slice(0, row.key.indexOf(':'));
@@ -1895,18 +1842,6 @@ function countBadge(arrow: string, value: number, testid: string): HTMLElement {
   node.append(count);
   node.setAttribute('aria-hidden', 'true');
   return node;
-}
-
-/** 重绘前有焦点的元素的焦点键。 */
-function focusKeyIn(root: HTMLElement): string | undefined {
-  const active = root.ownerDocument.activeElement;
-  return active instanceof HTMLElement && root.contains(active) ? active.dataset['focusKey'] : undefined;
-}
-
-/** 把焦点还给同一焦点键的新元素（键盘操作不因重绘丢焦点）。 */
-function refocus(root: HTMLElement, key: string | undefined): void {
-  if (!key) return;
-  [...root.querySelectorAll<HTMLElement>('[data-focus-key]')].find(node => node.dataset['focusKey'] === key)?.focus();
 }
 
 /** 串行重读：同一时刻只有一个读取在进行，期间再要求重读的，结束后再读一次。 */
