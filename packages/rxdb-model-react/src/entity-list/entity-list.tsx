@@ -295,6 +295,8 @@ export function EntityList({
   const [filterQuery, setFilterQuery] = useState<FilterQuery>({ ...EMPTY_FILTER });
   const [pendingQuery, setPendingQuery] = useState<FilterQuery>({ ...EMPTY_FILTER });
   const [pendingQueryValid, setPendingQueryValid] = useState(true);
+  /** 未填完整的条件处数（「确定」不可用时在按钮栏说明原因）。 */
+  const [pendingErrorCount, setPendingErrorCount] = useState(0);
   const [showFilterPopover, setShowFilterPopover] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [localDraftItems, setLocalDraftItems] = useState<EntityInstance[]>([]);
@@ -348,6 +350,7 @@ export function EntityList({
     setSelectedIds(new Set());
     setLocalDraftItems([]);
     setPendingQueryValid(true);
+    setPendingErrorCount(0);
     setShowFilterPopover(false);
     setOpenDialog(null);
     setDeleteConfirm(null);
@@ -950,6 +953,7 @@ export function EntityList({
 
   const onValidationChange = useCallback((result: ValidationResult): void => {
     setPendingQueryValid(result.valid);
+    setPendingErrorCount(result.valid ? 0 : Math.max(1, result.errors?.length ?? 0));
   }, []);
 
   const applyFilter = useCallback((): void => {
@@ -1163,9 +1167,9 @@ export function EntityList({
             fields={queryBuilderFields}
             initialQuery={filterQuery}
             pendingQueryValid={pendingQueryValid}
+            pendingErrorCount={pendingErrorCount}
             onQueryChange={onQueryChange}
             onValidationChange={onValidationChange}
-            onReset={resetFilter}
             onApply={applyFilter}
           />
           {/* 快捷清除筛选：有筛选时工具栏一键还原 */}
@@ -1412,9 +1416,9 @@ interface FilterPopoverProps {
   fields: FieldMetadata[];
   initialQuery: FilterQuery;
   pendingQueryValid: boolean;
+  pendingErrorCount: number;
   onQueryChange: (query: FilterQuery | undefined) => void;
   onValidationChange: (result: ValidationResult) => void;
-  onReset: () => void;
   onApply: () => void;
 }
 
@@ -1426,9 +1430,9 @@ function FilterPopover({
   fields,
   initialQuery,
   pendingQueryValid,
+  pendingErrorCount,
   onQueryChange,
   onValidationChange,
-  onReset,
   onApply
 }: FilterPopoverProps): JSX.Element {
   const { t } = useModelI18n();
@@ -1442,13 +1446,20 @@ function FilterPopover({
       </PopoverTrigger>
       {fields.length > 0 && (
         <PopoverContent
-          className='border-base-300 bg-base-100 flex max-h-[min(70dvh,var(--available-height))] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl border p-3 shadow-xl'
+          className='border-base-300 bg-base-100 flex max-h-[min(70dvh,var(--available-height))] w-[min(48rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-xl border p-3 shadow-xl'
           aria-label={t('text.b5f15473fd')}
+          onKeyDown={event => {
+            // Ctrl / ⌘ + Enter 在弹层任意位置应用筛选（条件都填完整时）
+            if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && pendingQueryValid) {
+              event.preventDefault();
+              onApply();
+            }
+          }}
           align='end'
           sideOffset={4}
         >
-          {/* 条件多时只滚条件区，「重置 / 确定」按钮栏固定在底部 */}
-          <div className='min-h-0 flex-1 overflow-auto overscroll-contain' data-rxdb-filter-body>
+          {/* QueryBuilder 自己分标题栏与滚动的条件区；「重置 / 确定」按钮栏固定在底部 */}
+          <div className='flex min-h-0 flex-1 flex-col' data-rxdb-filter-body>
             <QueryBuilder
               fields={fields}
               initialQuery={initialQuery as RxDBQueryOutput<Record<string, unknown>>}
@@ -1456,11 +1467,23 @@ function FilterPopover({
               onValidationChange={onValidationChange}
             />
           </div>
-          <div className='border-base-300 mt-3 flex shrink-0 justify-end gap-2 border-t pt-3' data-rxdb-filter-footer>
-            <Button className='btn btn-ghost btn-sm' onClick={onReset} type='button'>
-              {t('text.cb5d682bac')}
-            </Button>
-            <Button className='btn btn-primary btn-sm' disabled={!pendingQueryValid} onClick={onApply} type='button'>
+          <div
+            className='border-base-300 mt-3 flex shrink-0 items-center justify-end gap-2 border-t pt-3'
+            data-rxdb-filter-footer
+          >
+            {!pendingQueryValid && (
+              <span className='text-error mr-auto text-xs' role='status' data-rxdb-filter-hint>
+                {t('filter.incomplete', { count: pendingErrorCount })}
+              </span>
+            )}
+            <Button
+              className='btn btn-primary btn-sm'
+              aria-keyshortcuts='Control+Enter Meta+Enter'
+              disabled={!pendingQueryValid}
+              onClick={onApply}
+              title='Ctrl / ⌘ + Enter'
+              type='button'
+            >
               {t('text.fac2a67ad8')}
             </Button>
           </div>

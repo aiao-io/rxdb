@@ -70,7 +70,7 @@ const onValueChange = (value: string | null, { reason }: { reason: string }): vo
     <ComboboxTrigger
       ref="trigger"
       data-rxdb-query-picker
-      class="select select-sm text-left"
+      class="select select-sm w-auto max-w-full text-left"
       :style="{ minWidth }"
       >{{ label }}</ComboboxTrigger
     >

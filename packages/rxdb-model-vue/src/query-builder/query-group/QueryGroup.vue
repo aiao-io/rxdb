@@ -247,11 +247,13 @@ defineExpose({
   <div
     class="rxdb-query-group border-base-300 my-1 rounded-lg border p-2"
     :class="{ 'bg-base-200': depth % 2 === 1 }"
+    :data-rxdb-query-item="group.id"
   >
-    <!-- 组合器 + 操作按钮（同一行） -->
+    <!-- 组合器 + 操作按钮（同一行）；根分组的工具栏在条件区里吸顶：条件再多也能随时添加 -->
     <div
       class="flex items-center gap-2"
-      :class="{ 'mb-2': !collapsed }"
+      :class="{ 'mb-2': !collapsed, 'bg-base-100 sticky top-0 z-10 py-1': depth === 0 }"
+      data-rxdb-group-toolbar
     >
       <div class="join">
         <Button

@@ -68,7 +68,7 @@ export function PopoverSelect({
       <ComboboxTrigger
         data-rxdb-query-picker
         ref={setTrigger}
-        className='select select-sm text-left'
+        className='select select-sm w-auto max-w-full text-left'
         style={{ minWidth }}
       >
         {label}

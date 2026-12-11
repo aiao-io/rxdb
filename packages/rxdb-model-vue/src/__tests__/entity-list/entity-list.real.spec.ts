@@ -100,7 +100,10 @@ type ListVM = InstanceType<typeof EntityList> & {
   applyFilter(): void;
   resetFilter(): void;
   onQueryChange(query: { combinator: 'and' | 'or'; rules: unknown[] } | undefined): void;
-  onValidationChange(result: { valid: boolean }): void;
+  onValidationChange(result: {
+    valid: boolean;
+    errors?: Array<{ field: string; rule: string; message: string }>;
+  }): void;
   onCellChanged(event: { col: number; row: number; field: string; value: unknown; record: EntityTableRecord }): void;
   onBatchUpdated(mutations: Array<{ recordId: string; changes: Record<string, unknown> }>): void;
   onIconClicked(event: { name: string; record: EntityTableRecord }): Promise<void>;
@@ -566,6 +569,44 @@ describe('EntityList（真实组件）', () => {
     });
   });
 
+  it('筛选弹层：条件未填完整时按钮栏说明原因；Ctrl+Enter 应用筛选', async () => {
+    await seedTodo('match-alpha');
+    await seedTodo('other');
+    const { wrapper, component } = await renderList({ attachTo: document.body });
+    await FLUSH();
+    expect(component.tableRecords).toHaveLength(2);
+    component.toggleFilterPopover();
+    await wrapper.vm.$nextTick();
+    const panel = document.querySelector<HTMLElement>('[role="dialog"][aria-label="筛选"]')!;
+    const ctrlEnter = (): void => {
+      panel.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true })
+      );
+    };
+
+    component.onQueryChange({ combinator: 'and', rules: [{ field: 'title', operator: 'contains', value: '' }] });
+    component.onValidationChange({
+      valid: false,
+      errors: [{ field: 'title', rule: 'required', message: '值不能为空' }]
+    });
+    await wrapper.vm.$nextTick();
+    expect(panel.querySelector('[data-rxdb-filter-hint]')?.textContent?.trim()).toBe('还有 1 处条件未填完整');
+    ctrlEnter();
+    await FLUSH();
+    expect(component.isQueryActive).toBe(false);
+
+    component.onQueryChange({ combinator: 'and', rules: [{ field: 'title', operator: 'contains', value: 'match' }] });
+    component.onValidationChange({ valid: true });
+    await wrapper.vm.$nextTick();
+    expect(panel.querySelector('[data-rxdb-filter-hint]')).toBeNull();
+    ctrlEnter();
+    await FLUSH();
+    await FLUSH();
+    await vi.waitFor(() => {
+      expect(component.filteredCount).toBe(1);
+    });
+  });
+
   it('筛选弹层的可聚焦控件留在无障碍树内，只滚条件区、按钮栏固定在底部，Escape 关闭后焦点回到触发器', async () => {
     const { wrapper } = await renderList({ attachTo: document.body });
     const trigger = wrapper.findAll('button').find(button => button.text() === '筛选')!;
@@ -576,17 +617,21 @@ describe('EntityList（真实组件）', () => {
     expect(trigger.attributes('aria-expanded')).toBe('true');
     const panel = document.querySelector<HTMLElement>('[role="dialog"][aria-label="筛选"]')!;
     expect(panel.querySelectorAll('button, input, select, textarea, [tabindex]').length).toBeGreaterThan(0);
-    // 条件多时只滚条件区：弹层本身不滚动，「确定」所在的按钮栏在滚动区之外、固定在底部
-    const body = panel.querySelector('[data-rxdb-filter-body]');
+    // 条件多时只滚条件区：弹层本身不滚动，标题栏在顶部、「确定」所在的按钮栏在底部，都在滚动区之外
+    const scroll = panel.querySelector('[data-rxdb-query-scroll]');
+    const header = panel.querySelector('[data-rxdb-query-header]');
     const footer = panel.querySelector('[data-rxdb-filter-footer]');
     const confirm = [...panel.querySelectorAll('button')].find(button => button.textContent?.trim() === '确定')!;
-    expect(body?.classList.contains('overflow-auto')).toBe(true);
-    expect(body?.firstElementChild).toBeTruthy();
+    expect(scroll?.classList.contains('overflow-y-auto')).toBe(true);
+    expect(scroll?.contains(header)).toBe(false);
     expect(footer?.contains(confirm)).toBe(true);
-    expect(body?.contains(confirm)).toBe(false);
+    expect(scroll?.contains(confirm)).toBe(false);
     expect(footer?.classList.contains('shrink-0')).toBe(true);
     expect(panel.classList.contains('overflow-auto')).toBe(false);
     expect(panel.classList.contains('flex-col')).toBe(true);
+    expect(confirm.getAttribute('aria-keyshortcuts')).toBe('Control+Enter Meta+Enter');
+    // 只有一个清空入口：顶部「清空」管草稿，按钮栏只剩「确定」
+    expect([...footer!.querySelectorAll('button')].map(button => button.textContent?.trim())).toEqual(['确定']);
     expect(hiddenFocusablesIn(panel)).toEqual([]);
 
     panel.focus();

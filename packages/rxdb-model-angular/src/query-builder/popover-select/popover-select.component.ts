@@ -41,7 +41,7 @@ import { useModelI18n } from '../../i18n';
       uiCombobox
     >
       <button
-        class="select select-sm text-left"
+        class="select select-sm w-auto max-w-full text-left"
         #trigger
         [style.min-width]="minWidth()"
         data-rxdb-query-picker
