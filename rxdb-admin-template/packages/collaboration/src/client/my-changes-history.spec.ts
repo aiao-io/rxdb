@@ -124,15 +124,6 @@ function setup(options: Options = {}) {
     schema: () => assetSchema,
     feature: (key: SpaceFeatureKey) =>
       spaceFeatureState(key, { status: 'known', permissions: options.permissions ?? ['read', 'edit'] }),
-    compareVersions: vi.fn(async (position: unknown, older: string, newer: string) => {
-      calls.push(`compare:${JSON.stringify(position)}:${older}:${newer}`);
-      if (local.failure) throw local.failure;
-      return {
-        before: { c: { entity: 'AssetCategory', fields: { name: 'Before' } } },
-        after: { c: { entity: 'AssetCategory', fields: { name: 'After' } } },
-        changed: 1
-      };
-    }),
     loadEarlierCommits: vi.fn(async (position: unknown) => {
       calls.push(`earlier:${JSON.stringify(position)}`);
     }),
@@ -143,6 +134,10 @@ function setup(options: Options = {}) {
     }),
     restoreVersion: vi.fn(async (id: string, title: string, unpushed: number) => {
       calls.push(`restore:${id}:${title}:${unpushed}`);
+      if (local.failure) throw local.failure;
+    }),
+    createBranchAt: vi.fn(async (id: string, name: string, unpushed: number) => {
+      calls.push(`branch:${id}:${name}:${unpushed}`);
       if (local.failure) throw local.failure;
     })
   };
@@ -176,7 +171,6 @@ function setup(options: Options = {}) {
     focus: focusKey => host.querySelector<HTMLElement>(`[data-focus-key="${focusKey}"]`)?.focus(),
     select: id => {
       state.selected = id;
-      state.compared = null;
       draw();
     },
     moreIncoming: () => calls.push('more'),
@@ -204,13 +198,6 @@ function setup(options: Options = {}) {
   const row = (id: string) =>
     all('history-row').find(node => node.dataset['versionId'] === id) ??
     all('my-changes-incoming-row').find(node => node.dataset['versionId'] === id);
-  const box = (id: string) =>
-    host.querySelector<HTMLInputElement>(`[data-testid="history-select"][data-version-id="${id}"]`)!;
-  const pick = (id: string) => {
-    const input = box(id);
-    input.checked = !input.checked;
-    input.dispatchEvent(new window.Event('change') as unknown as Event);
-  };
   return {
     source,
     sync,
@@ -225,8 +212,6 @@ function setup(options: Options = {}) {
     q,
     all,
     row,
-    box,
-    pick,
     tab
   };
 }
@@ -530,68 +515,6 @@ describe('版本详情', () => {
   });
 });
 
-describe('对比（ADMIN-US-258 AC#3）', () => {
-  it('同一组里勾两个：按在列表里的先后定较早与较晚、勾选顺序不影响方向；勾满两个后其余停用；结果在右栏，写明较早与较晚、用「较早 / 较晚」表头', async () => {
-    const value = setup({ branch: { name: '调价', remoteHead: 'x2', base: 'v1' } });
-    value.histories['task:x']!.commits.unshift(summary(plain('x3', 'x2')));
-    value.contents['x3'] = plain('x3', 'x2');
-    value.draw();
-    const compare = value.q('history-compare')!;
-    expect(compare.getAttribute('aria-disabled')).toBe('true');
-    expect(value.q('history-compare-reason')?.textContent).toBe('先选两个版本');
-    expect(value.q('history-compare-count')?.getAttribute('aria-live')).toBe('polite');
-    value.pick('x1');
-    expect(value.q('history-compare-count')?.textContent).toBe('已选 1 个版本：选两个版本对比');
-    value.pick('x2');
-    expect(value.q('history-compare-count')?.textContent).toBe('已选 2 个版本：取消一个才能另选');
-    expect(value.box('x3')).toBeNull();
-    value.q('history-compare')!.click();
-    await flush();
-    expect(value.calls).toEqual(['compare:{"taskId":"x"}:x1:x2']);
-    const result = value.q('history-compare-result')!;
-    expect(value.q('history-compare-older', result)?.dataset['versionId']).toBe('x1');
-    expect(value.q('history-compare-newer', result)?.dataset['versionId']).toBe('x2');
-    expect(result.querySelector('thead')?.textContent).toBe('字段较早较晚');
-    expect(value.box('x1').checked).toBe(true);
-  });
-
-  it('勾另一组的版本换掉之前勾的；第三个停用（保留焦点，读屏读出已选几个）', () => {
-    const value = setup({ branch: { name: '调价', remoteHead: 'x2', base: 'v1' } });
-    value.draw();
-    value.pick('x2');
-    value.pick('v1');
-    expect(value.state.checked).toEqual(['v1']);
-    expect(value.state.checkedGroup).toBe('main');
-    const trunk = setup();
-    trunk.histories['shared']!.commits.push(summary(merged('v0', 'root')));
-    trunk.draw();
-    trunk.pick('v2');
-    trunk.pick('v1');
-    expect(trunk.box('v0').getAttribute('aria-disabled')).toBe('true');
-  });
-
-  it('净差异超过上限：写明差异超过上限、请选更近的两个版本，不显示部分结果；离线时对比停用并写明需要联网', async () => {
-    const value = setup();
-    value.local.failure = new CollaborationError('limit', '两个版本之间的差异超过上限：请选更近的两个版本', {
-      limit: 1,
-      changed: 2
-    });
-    value.draw();
-    value.pick('v2');
-    value.pick('v1');
-    value.q('history-compare')!.click();
-    await flush();
-    const result = value.q('history-compare-result')!;
-    expect(value.q('history-compare-error', result)?.textContent).toBe(
-      '两个版本之间的差异超过上限：请选更近的两个版本'
-    );
-    expect(result.querySelector('table')).toBeNull();
-    value.local.online = false;
-    value.draw();
-    expect(value.q('history-compare')?.dataset['disabledReason']).toBe('offline');
-  });
-});
-
 describe('恢复（ADMIN-US-258 AC#4～AC#6）', () => {
   it('恢复入口：本机主干头停用（这就是最新版本）；尚未拉取的停用并给出拉取入口；分支上的版本停用；更早的已拉取版本可以恢复', async () => {
     const head = setup({ selected: 'v2' });
@@ -638,12 +561,11 @@ describe('恢复（ADMIN-US-258 AC#4～AC#6）', () => {
     expect(older.q('history-restore')?.getAttribute('aria-disabled')).toBeNull();
   });
 
-  it('没有编辑权的成员看不到恢复入口，浏览与对比照常（ADMIN-US-242、AC#8）', () => {
+  it('没有编辑权的成员看不到恢复入口，浏览照常（ADMIN-US-242、AC#8）', () => {
     const viewer = setup({ permissions: ['read'], selected: 'v1' });
     viewer.draw();
     expect(viewer.q('history-restore')).toBeUndefined();
-    expect(viewer.all('history-select')).toHaveLength(2);
-    expect(viewer.q('history-compare')).not.toBeUndefined();
+    expect(viewer.all('history-row')).toHaveLength(2);
   });
 
   it('确认框写明新分支名、会撤销其后几个版本、不改动主干与当前分支、不自动推送；主干落后时另写落后的版本数并给出先拉取；取消零变化，确认后按这个版本的说明恢复', async () => {
@@ -682,5 +604,38 @@ describe('恢复（ADMIN-US-258 AC#4～AC#6）', () => {
     document.querySelector<HTMLElement>('[data-testid="history-restore-accept"]')!.click();
     await flush();
     expect(value.failures).toHaveLength(1);
+  });
+
+  it('从此版本新建分支（`history-branch`）：已拉取的主干版本可用；分支上的版本与尚未拉取的版本停用并写明原因；没有新建分支权限的成员看不到入口', () => {
+    const value = setup({ selected: 'v1' });
+    value.draw();
+    expect(value.q('history-branch')?.getAttribute('aria-disabled')).toBeNull();
+    const branch = setup({ branch: { name: '调价', remoteHead: 'x2', base: 'v1' }, selected: 'x1' });
+    branch.draw();
+    expect(branch.q('history-branch')?.dataset['disabledReason']).toBe('branch-version');
+    const viewer = setup({ permissions: ['read'], selected: 'v1' });
+    viewer.draw();
+    expect(viewer.q('history-branch')).toBeUndefined();
+  });
+
+  it('从此版本新建分支：对话框填名称，确认后以这个版本、名称与当前 ↑N 新建；取消零变化；失败时写在对话框里并保留', async () => {
+    const value = setup({ selected: 'v1' });
+    value.draw();
+    value.q('history-branch')!.click();
+    let dialog = document.querySelector<HTMLElement>('[data-testid="history-branch-dialog"]')!;
+    value.q('history-branch-cancel', dialog)!.click();
+    await flush();
+    expect(value.calls).toEqual([]);
+    value.q('history-branch')!.click();
+    dialog = document.querySelector<HTMLElement>('[data-testid="history-branch-dialog"]')!;
+    value.local.failure = new CollaborationError('conflict', '与我已有的分支重名');
+    dialog.querySelector('input')!.value = '热修复';
+    value.q('history-branch-accept', dialog)!.click();
+    await flush();
+    expect(dialog.textContent).toContain('与我已有的分支重名');
+    value.local.failure = null;
+    value.q('history-branch-accept', dialog)!.click();
+    await flush();
+    expect(value.calls.at(-1)).toBe('branch:v1:热修复:2');
   });
 });

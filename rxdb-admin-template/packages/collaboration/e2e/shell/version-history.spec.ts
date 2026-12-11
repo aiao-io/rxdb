@@ -68,10 +68,6 @@ const row = historyRow;
 /** 此设备已有的版本行。 */
 const allRows = (page: Page) => historyList(page).getByTestId('history-row');
 const confirmBox = (page: Page) => page.getByTestId('history-restore-confirm');
-/** 净差异表里的一条记录与它的一个字段行。 */
-const diffRecord = (host: Locator, id: string) => host.locator(`[data-testid="diff-record"][data-record-id="${id}"]`);
-const diffField = (host: Locator, id: string, name: string) =>
-  diffRecord(host, id).locator(`[data-testid="diff-field"][data-field="${name}"]`);
 /** 版本详情里点一条改动的记录，交回它的字段差异；`changed` 时只取改了的字段。 */
 async function detailFields(page: Page, recordId: string) {
   const detail = historyDetail(page);
@@ -299,16 +295,9 @@ test(
     await expect(full).toContainText('工作站');
     await expect(full.locator('input, textarea, select')).toHaveCount(0);
     await expect(page.getByTestId('history-restore')).toHaveCount(0);
-    // 对比可用（AC#8）：只读成员拉取之后在主干一组里勾两个版本对比
+    // 只读成员拉取之后照常浏览主干的版本
     await pullBranch(page);
     await expect(allRows(page)).toHaveCount(4, { timeout: 20_000 });
-    await row(page, gaiming!).getByTestId('history-select').check();
-    await row(page, tiaojia!).getByTestId('history-select').check();
-    await page.getByTestId('history-compare').click();
-    const result = page.getByTestId('history-compare-result');
-    await expect(result.getByTestId('history-compare-older')).toHaveAttribute('data-version-id', tiaojia!);
-    await expect(result.getByTestId('history-compare-newer')).toHaveAttribute('data-version-id', gaiming!);
-    await expect(diffRecord(result.getByTestId('diff-table'), d)).toHaveAttribute('data-change-kind', 'delete');
     // 只看当前分支：旧的历史页地址带别的分支标识也只落到历史页签，不按位置列出那条分支
     const branch = (await state(page, fixture, space)).tasks.find(task => task.name === '调价')!;
     await page.goto(`/history?branch=${branch.id}`);
@@ -410,16 +399,6 @@ test('分支的版本（AC#2、AC#3，2026-12-08 起只看当前分支）：切�
   // 停用的入口带 aria-disabled，Playwright 不认为它可点：强制点一下，确认什么也不发生
   await entry.click({ force: true });
   await expect(confirmBox(page)).toHaveCount(0);
-  // X 的第一与第三个版本对比：被改回的说明不出现，只有名称
-  await row(page, x.versions[2]!).getByTestId('history-select').check();
-  await row(page, x.versions[0]!).getByTestId('history-select').check();
-  await page.getByTestId('history-compare').click();
-  const result = page.getByTestId('history-compare-result');
-  await expect(result.getByTestId('history-compare-older')).toHaveAttribute('data-version-id', x.versions[0]!);
-  const table = result.getByTestId('diff-table');
-  await expect(diffRecord(table, q)).toHaveAttribute('data-change-kind', 'update');
-  await expect(diffField(table, q, 'name')).toBeVisible();
-  await expect(diffField(table, q, 'description')).toHaveCount(0);
   // 带同事分支标识的旧地址：落到当前分支（X）的历史页签，没有位置选择器
   await page.goto(`/history?branch=${p.taskId}`);
   await expect(page).toHaveURL(/\/my-changes\/history$/, { timeout: 20_000 });
@@ -432,8 +411,7 @@ test(
   bilingual,
   async ({ page, browser, baseURL }) => {
     test.slow();
-    const { fixture, records, versions } = await trunkOfThree(page, browser, baseURL);
-    const { r, s, d } = records;
+    const { fixture, versions } = await trunkOfThree(page, browser, baseURL);
     const { v1, v2, v3 } = versions;
     await editorOnA(page, fixture);
     await openView(page, '历史');
@@ -441,36 +419,6 @@ test(
     for (const id of [v1, v2, v3]) await expect(row(page, id)).toHaveAttribute('data-pulled', 'true');
     // 分支 A 仅在此设备：本分支一组写明推送后才有云端版本
     await expect(page.getByTestId('my-changes-history-local')).toBeVisible();
-    // 只用键盘勾选两个版本（先较晚的 V3），读屏读出已选几个版本
-    const count = page.getByTestId('history-compare-count');
-    await expect(count).toHaveAttribute('aria-live', 'polite');
-    await row(page, v3).getByTestId('history-select').focus();
-    await page.keyboard.press('Space');
-    await expect(count).toHaveText(t('已选 {v0} 个版本：选两个版本对比', { v0: 1 }));
-    await row(page, v1).getByTestId('history-select').focus();
-    await page.keyboard.press('Space');
-    await expect(count).toHaveText(t('已选 {v0} 个版本：取消一个才能另选', { v0: 2 }));
-    await expect(row(page, v2).getByTestId('history-select')).toHaveAttribute('aria-disabled', 'true');
-    await page.getByTestId('history-compare').focus();
-    await page.keyboard.press('Enter');
-    const result = page.getByTestId('history-compare-result');
-    await expect(result.getByTestId('history-compare-older')).toHaveAttribute('data-version-id', v1);
-    await expect(result.getByTestId('history-compare-older')).toContainText(mergeTitle('起点'));
-    await expect(result.getByTestId('history-compare-newer')).toHaveAttribute('data-version-id', v3);
-    const table = result.getByTestId('diff-table');
-    await expect(diffRecord(table, r)).toHaveAttribute('data-change-kind', 'update');
-    await expect(diffField(table, r, 'name')).toBeVisible();
-    await expect(diffField(table, r, 'purchasePrice')).toHaveCount(0);
-    await expect(diffRecord(table, s)).toHaveAttribute('data-change-kind', 'insert');
-    await expect(diffRecord(table, d)).toHaveAttribute('data-change-kind', 'delete');
-    // V2 对 V3：价格 120 到 100 与名称
-    await row(page, v1).getByTestId('history-select').uncheck();
-    await row(page, v2).getByTestId('history-select').check();
-    await page.getByTestId('history-compare').click();
-    await expect(result.getByTestId('history-compare-older')).toHaveAttribute('data-version-id', v2);
-    await expect(diffField(table, r, 'purchasePrice')).toBeVisible();
-    await expect(diffField(table, r, 'name')).toBeVisible();
-    // 对比不产生任何修改
     await expectUnpushed(page, 2);
     await expect(branchChip(page)).toContainText(branchName('A'));
     // 最新版本：恢复入口停用并读出原因
@@ -671,14 +619,6 @@ test('离线（AC#7）：离线前已打开历史页，离线后已加载的行�
   // 离线前没读过的版本：写明需要联网
   const unread = await openVersion(page, v2);
   await expect(unread.getByTestId('history-needs-online')).toHaveText(t('需要联网才能读取这个版本的改动'));
-  // 对比：入口保留、可聚焦，写明需要联网
-  await row(page, v2).getByTestId('history-select').check();
-  await row(page, v1).getByTestId('history-select').check();
-  const compare = page.getByTestId('history-compare');
-  await expect(compare).toHaveAttribute('aria-disabled', 'true');
-  await compare.focus();
-  await expect(compare).toBeFocused();
-  await expect(page.getByTestId('history-compare-reason')).toHaveText(t('需要联网'));
   // 恢复照常完成：结果是一条仅在此设备的分支，不发命令
   const name = restoredName('起点');
   const dialog = await openRestore(page, v1);

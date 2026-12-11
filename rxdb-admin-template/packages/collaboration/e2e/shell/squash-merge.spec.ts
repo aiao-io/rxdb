@@ -651,19 +651,6 @@ test(
         timeout: 20_000
       });
     }
-    // 对比跨越新旧两种版本：差异就是后一次合并带来的那一条记录
-    await versionRow(side, legacy).getByTestId('history-select').check();
-    await versionRow(side, squash).getByTestId('history-select').check();
-    await side.getByTestId('history-compare').click();
-    const result = side.getByTestId('history-compare-result');
-    await expect(result.getByTestId('history-compare-older')).toHaveAttribute('data-version-id', legacy);
-    await expect(result.getByTestId('history-compare-newer')).toHaveAttribute('data-version-id', squash);
-    const table = result.getByTestId('diff-table');
-    await expect(table.locator(`[data-testid="diff-record"][data-record-id="${newId}"]`)).toHaveAttribute(
-      'data-change-kind',
-      'insert'
-    );
-    await expect(table.getByTestId('diff-record')).toHaveCount(1);
     // 从旧版本恢复：新分支上的数据就是旧版本那一刻的样子（只有旧合并带来的分类）
     const restoreEntry = (await openVersion(side, legacy)).getByTestId('history-restore');
     await expect(restoreEntry).not.toHaveAttribute('aria-disabled', 'true');
