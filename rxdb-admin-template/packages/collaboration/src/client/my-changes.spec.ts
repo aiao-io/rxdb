@@ -6,7 +6,6 @@ import { CollaborationError, type CommitSummary, type Permission } from '../mode
 import { roleOf } from '../roles.js';
 import { assetLabels, assetSchema } from '../schema.testing.js';
 import { spaceFeatureState } from '../space-features.js';
-import type { SyncActivity } from './activity-log.js';
 import { attentionActions, type AttentionItem } from './attention.js';
 import type { CheckControl } from './elements.js';
 import { useLabels } from './labels.js';
@@ -131,7 +130,6 @@ function fakeWorkbench(initial: Partial<Scene> = {}) {
   let scene: Scene = { ...baseScene, ...initial };
   const listeners = new Set<() => void>();
   const commands = { push: vi.fn(async () => undefined), pull: vi.fn(async () => undefined), check: vi.fn() };
-  const activity: SyncActivity[] = [];
   const state = (): SyncWorkbenchState =>
     Object.freeze({
       space: { teamId: 't1', appId: 'assets', name: '工作台' },
@@ -188,7 +186,6 @@ function fakeWorkbench(initial: Partial<Scene> = {}) {
     },
     pushWith: vi.fn<(request: SyncPushRequest) => Promise<SyncPushOutcome>>(async () => 'done'),
     retryUpload: vi.fn(async () => undefined),
-    activity: () => activity,
     attend: vi.fn<(item: AttentionItem, action: string, input?: { name?: string }) => Promise<SyncAttentionOutcome>>(
       async () => ({ kind: 'success', message: '已完成' })
     ),
@@ -198,7 +195,6 @@ function fakeWorkbench(initial: Partial<Scene> = {}) {
   return {
     workbench,
     commands,
-    activity,
     listeners,
     set(next: Partial<Scene>) {
       scene = { ...scene, ...next };
@@ -1071,45 +1067,6 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
     await vi.waitFor(() => expect(q('my-changes-up-to-date')?.textContent).toBe('已是最新'));
   });
 
-  it('最近活动：只读列出内核记下的轮次，最新的在前；日期与时间、方向、数量与单位、分支与结果，失败写明原因（AC#7）', async () => {
-    const { all, activity, set, settle } = setup({ tab: 'history' });
-    activity.push(
-      {
-        at: Date.UTC(2026, 11, 2, 9, 5),
-        command: 'push',
-        kind: 'failure',
-        count: 3,
-        branch: '调整报价',
-        message: '推送没有完成：服务暂时不可用。修改仍保留在此设备，可以再推送一次'
-      },
-      {
-        at: Date.UTC(2026, 11, 2, 9, 0),
-        command: 'pull',
-        kind: 'success',
-        count: 2,
-        branch: '',
-        message: '已拉取 2 个主干版本'
-      },
-      { at: Date.UTC(2026, 11, 2, 8, 55), command: 'check', kind: 'success', count: 0, branch: '', message: '已是最新' }
-    );
-    set({ round: 3 });
-    await settle();
-    const rows = all('my-changes-activity-row');
-    expect(rows.map(row => [row.dataset['command'], row.dataset['kind']])).toEqual([
-      ['push', 'failure'],
-      ['pull', 'success'],
-      ['check', 'success']
-    ]);
-    expect(rows[0].textContent).toContain('推送');
-    expect(rows[0].textContent).toContain('3 条记录');
-    expect(rows[0].textContent).toContain('分支：调整报价');
-    expect(rows[0].textContent).toContain('失败');
-    expect(rows[0].textContent).toContain('服务暂时不可用');
-    expect(rows[1].textContent).toContain('2 个版本');
-    expect(rows[1].textContent).toContain('主干');
-    expect(rows[1].querySelector('time')?.dateTime).toBe(new Date(Date.UTC(2026, 11, 2, 9, 0)).toISOString());
-    expect(rows[2].textContent).toContain('检查更新');
-  });
 });
 
 describe('虚拟滚动与分批载入（AC#7）', () => {

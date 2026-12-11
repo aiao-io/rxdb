@@ -485,8 +485,9 @@ test('历史页签：待拉取分「主干」「当前分支」两组，主干�
   await pullBranch(page);
   await expect(page$(page).getByTestId('my-changes-up-to-date')).toHaveText('已是最新', { timeout: 30_000 });
   await expect(page$(page).getByTestId('my-changes-incoming-checked-at')).toContainText('上次检查：');
-  await expect(page$(page).getByTestId('my-changes-activity-row').first()).toHaveAttribute('data-command', 'pull');
-  await expect(page$(page).getByTestId('my-changes-activity-row').first()).toHaveAttribute('data-kind', 'success');
+  await openActivity(page);
+  await expect(page.getByTestId('my-changes-activity-row').first()).toHaveAttribute('data-command', 'pull');
+  await expect(page.getByTestId('my-changes-activity-row').first()).toHaveAttribute('data-kind', 'success');
 });
 
 test('离线：页头写明离线与上次检查时间；修改与字段的改前→改后照常显示、「放弃修改」可用；历史页签是离线前检查到的待拉取并标明检查时间；页底按钮读出离线原因；整个过程不发云端请求（AC#6）', async ({
@@ -525,7 +526,13 @@ test('离线：页头写明离线与上次检查时间；修改与字段的改�
   await page.context().setOffline(false);
 });
 
-test('最近活动：刷新之后仍在，只读列出最近 20 轮，最新的在前；每轮有日期与时间、方向、数量与单位、所在分支与结果，失败的那轮写明原因，最早的 1 轮不再出现（AC#7）', async ({
+/** 打开状态栏的「推拉记录」对话框（最近活动，2026-12-11 用户拍板从历史页签移到这里）。 */
+async function openActivity(page: Page): Promise<void> {
+  await page.getByTestId('sync-activity-open').click();
+  await expect(page.getByTestId('sync-activity-dialog')).toBeVisible();
+}
+
+test('最近活动（状态栏「推拉记录」）：刷新之后仍在，只读列出最近 20 轮，最新的在前；每轮有日期与时间、方向、数量与单位、所在分支与结果，失败的那轮写明原因，最早的 1 轮不再出现（AC#7）', async ({
   page
 }) => {
   await editorOnBranch(page, '活动记录');
@@ -540,12 +547,11 @@ test('最近活动：刷新之后仍在，只读列出最近 20 轮，最新的�
     await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
   await page.reload();
   await enterWorkbench(page);
-  await openMyChanges(page);
-  await tabOf(page, 'history').click();
-  const activity = page$(page).getByTestId('my-changes-activity-row');
+  await openActivity(page);
+  const activity = page.getByTestId('my-changes-activity-row');
   await expect(activity).toHaveCount(20);
   await expect(activity.first()).toHaveAttribute('data-command', 'check');
-  const failed = page$(page).locator('[data-testid="my-changes-activity-row"][data-kind="failure"]');
+  const failed = page.locator('[data-testid="my-changes-activity-row"][data-kind="failure"]');
   await expect(failed).toHaveCount(1);
   await expect(failed).toHaveAttribute('data-command', 'push');
   await expect(failed).toContainText('推送');
