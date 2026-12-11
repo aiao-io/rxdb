@@ -11,6 +11,7 @@ import {
   type TemplateRef
 } from '@angular/core';
 import { LucideDynamicIcon, LucideMenu } from '@lucide/angular';
+import { Button } from '@ui-sdk/angular/button';
 import { injectAdminShell, injectAdminStore, injectAdminText, type AdminIcon } from '../context';
 import { AdminHeaderWidgetsComponent, type HeaderWidgetTemplate } from '../widgets/header-widgets.component';
 import { AdminBrandComponent } from './brand.component';
@@ -28,6 +29,7 @@ import { AdminHeaderMenuComponent } from './header-menu.component';
     AdminBreadcrumbComponent,
     AdminHeaderMenuComponent,
     AdminHeaderWidgetsComponent,
+    Button,
     LucideDynamicIcon,
     NgTemplateOutlet
   ],

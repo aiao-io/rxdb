@@ -2,17 +2,19 @@ import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { foldPending, type PendingUnit } from './pending-rows.js';
 import { confirmSubmit, type SubmitDialogInput } from './submit-dialog.js';
+import { disposeUiSdkDom, installUiSdkDom, pressEscape } from './ui-sdk-dom.testing.js';
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window();
+  await installUiSdkDom(window);
   for (const name of ['document', 'HTMLElement', 'Node'] as const) vi.stubGlobal(name, window[name]);
   vi.stubGlobal('window', window);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(async () => {
+  await disposeUiSdkDom();
+  vi.unstubAllGlobals();
+});
 
 const unit = (entityId: string): PendingUnit => ({
   namespace: 'public',
@@ -157,7 +159,7 @@ describe('送审对话框（ADMIN-US-262 AC#1、AC#2、AC#4、AC#8）', () => {
     await expect(cancelled).resolves.toBeNull();
     expect(q('submit-dialog')).toBeNull();
     const escaped = confirmSubmit(base);
-    dialog().dispatchEvent(new window.Event('cancel') as unknown as Event);
+    await pressEscape(dialog());
     await expect(escaped).resolves.toBeNull();
     expect(q('submit-dialog')).toBeNull();
   });

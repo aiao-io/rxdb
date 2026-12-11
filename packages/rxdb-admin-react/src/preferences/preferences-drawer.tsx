@@ -1,10 +1,11 @@
 import { bindDockedPanel, type DrawerRow, type PreferenceTab } from '@aiao/rxdb-admin';
 import { Button } from '@ui-sdk/react/button';
+import { Drawer, DrawerBackdrop, DrawerContent } from '@ui-sdk/react/drawer';
+import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
 import { Textarea } from '@ui-sdk/react/textarea';
 import { X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
-import { closeOnBackdrop, useModalDialog } from '../use-dialog.js';
 import { RowControl, STACKED_KINDS } from './controls.js';
 
 function Row({ row }: { row: DrawerRow }): ReactElement {
@@ -66,9 +67,9 @@ function ImportPanel({ onDone }: { onDone: () => void }): ReactElement {
 }
 
 /**
- * 模态抽屉：移动端宽度下覆盖在页面上，以原生模态 `<dialog>` 呈现，焦点陷阱、Esc 与背景惰性由浏览器负责。
+ * 模态抽屉：移动端宽度下覆盖在页面上，由 ui-sdk 抽屉呈现：页面其余部分惰化、焦点陷在抽屉里，Esc、点击背景与关闭按钮都回写关闭状态。
  * @param props - 打开状态、关闭动作与内容。
- * @returns 抽屉元素。
+ * @returns 抽屉元素；关闭时不渲染内容。
  */
 function ModalDrawer({
   open,
@@ -79,17 +80,13 @@ function ModalDrawer({
   close: () => void;
   children: ReactNode;
 }): ReactElement {
-  const ref = useModalDialog(open, close);
   return (
-    <dialog
-      ref={ref}
-      className='admin-drawer'
-      aria-labelledby='admin-prefs-title'
-      data-testid='admin-preferences'
-      onClick={event => closeOnBackdrop(event, close)}
-    >
-      {children}
-    </dialog>
+    <Drawer open={open} side='end' onOpenChange={next => !next && close()}>
+      <DrawerBackdrop className='admin-overlay-backdrop' />
+      <DrawerContent className='admin-drawer' aria-labelledby='admin-prefs-title' data-testid='admin-preferences'>
+        {children}
+      </DrawerContent>
+    </Drawer>
   );
 }
 
@@ -169,36 +166,39 @@ export function PreferencesDrawer(): ReactElement | null {
           <X size={16} />
         </Button>
       </header>
-      <div role='tablist' className='tabs tabs-border admin-drawer-tabs px-5'>
+      <Tabs
+        className='contents'
+        value={current?.id ?? null}
+        onValueChange={value => value !== null && setActive(value as PreferenceTab)}
+      >
+        <TabsList className='tabs tabs-border admin-drawer-tabs px-5' aria-label={t('prefs.title')}>
+          {tabs.map(tab => (
+            <TabsTab
+              key={tab.id}
+              value={tab.id}
+              className={state => (state.selected ? 'tab tab-active' : 'tab')}
+              data-testid={`pref-tab-${tab.id}`}
+            >
+              {tab.label}
+            </TabsTab>
+          ))}
+        </TabsList>
         {tabs.map(tab => (
-          <Button
-            key={tab.id}
-            type='button'
-            role='tab'
-            id={`prefs-tab-${tab.id}`}
-            aria-selected={tab.id === current?.id}
-            aria-controls='prefs-panel'
-            className={tab.id === current?.id ? 'tab tab-active' : 'tab'}
-            data-testid={`pref-tab-${tab.id}`}
-            onClick={() => setActive(tab.id)}
-          >
-            {tab.label}
-          </Button>
-        ))}
-      </div>
-      <div id='prefs-panel' role='tabpanel' aria-labelledby={`prefs-tab-${current?.id}`} className='admin-drawer-body'>
-        {current?.sections.length === 0 && <p className='text-sm opacity-60'>{t('prefs.empty.extension')}</p>}
-        {current?.sections.map(section => (
-          <section key={section.id} className='admin-section' aria-labelledby={`prefs-section-${section.id}`}>
-            <h3 id={`prefs-section-${section.id}`} className='admin-section-title'>
-              {section.title}
-            </h3>
-            {section.rows.map(row => (
-              <Row key={row.id} row={row} />
+          <TabsPanel key={tab.id} value={tab.id} className='admin-drawer-body'>
+            {tab.sections.length === 0 && <p className='text-sm opacity-60'>{t('prefs.empty.extension')}</p>}
+            {tab.sections.map(section => (
+              <section key={section.id} className='admin-section' aria-labelledby={`prefs-section-${section.id}`}>
+                <h3 id={`prefs-section-${section.id}`} className='admin-section-title'>
+                  {section.title}
+                </h3>
+                {section.rows.map(row => (
+                  <Row key={row.id} row={row} />
+                ))}
+              </section>
             ))}
-          </section>
+          </TabsPanel>
         ))}
-      </div>
+      </Tabs>
       <footer className='admin-drawer-footer'>
         {importing ?
           <ImportPanel onDone={() => setImporting(false)} />

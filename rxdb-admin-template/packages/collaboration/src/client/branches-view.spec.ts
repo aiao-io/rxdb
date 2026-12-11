@@ -5,14 +5,20 @@ import { CollaborationError } from '../model.js';
 import type { BranchRow } from './branch-list.js';
 import type { BranchCreation, BranchesSource } from './branch-management.js';
 import { mountBranches } from './branches-view.js';
+import type { ModalDialog } from './elements.js';
+import { disposeUiSdkDom, installUiSdkDom, selectOptions } from './ui-sdk-dom.testing.js';
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window();
+  await installUiSdkDom(window);
   for (const name of ['document', 'HTMLElement', 'Node', 'SVGElement', 'CSS'] as const)
     vi.stubGlobal(name, window[name]);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(async () => {
+  await disposeUiSdkDom();
+  vi.unstubAllGlobals();
+});
 
 const row = (patch: Partial<BranchRow> & Pick<BranchRow, 'id'>): BranchRow => ({
   name: patch.id,
@@ -227,7 +233,9 @@ describe('团队分支与移交（ADMIN-US-254）', () => {
     expect(dialog.querySelector('[data-testid="branch-transfer-consequence"]')!.textContent).toContain(
       '接收后你不能审核这条分支的变更请求'
     );
-    const options = [...dialog.querySelectorAll('option')].map(option => option.getAttribute('value'));
+    const options = selectOptions(dialog.querySelector('[data-testid="branch-transfer-recipient"]')!).map(
+      option => option.value
+    );
     expect(options).toEqual(['yi']);
     dialog.querySelector<HTMLElement>('[data-action="transfer"]')!.click();
     rowOf('out').querySelector<HTMLElement>('[data-testid="branch-row-transfer-cancel"]')!.click();
@@ -602,7 +610,7 @@ describe('分支页（ADMIN-US-253）', () => {
     const node = host();
     mountBranches(node, { source, navigate: () => undefined });
     action(node, 'a', 'rename').click();
-    const dialog = document.querySelector<HTMLDialogElement>('[data-testid="branch-row-dialog"]')!;
+    const dialog = document.querySelector<ModalDialog>('[data-testid="branch-row-dialog"]')!;
     const field = dialog.querySelector('input')!;
     expect(field.value).toBe('A');
     const save = dialog.querySelector<HTMLButtonElement>('[data-action="save"]')!;
@@ -640,7 +648,7 @@ describe('分支页（ADMIN-US-253）', () => {
       }
     });
     action(node, 'b', 'rename').click();
-    const dialog = document.querySelector<HTMLDialogElement>('[data-testid="branch-row-dialog"]')!;
+    const dialog = document.querySelector<ModalDialog>('[data-testid="branch-row-dialog"]')!;
     dialog.querySelector<HTMLButtonElement>('[data-action="save"]')!.click();
     await settle();
     expect(dialog.isConnected).toBe(false);
@@ -1138,7 +1146,7 @@ describe('新建分支（页头右侧的主题色主按钮）', () => {
     expect(create.textContent).toBe('新建分支');
     expect(create.className).toContain('btn-primary');
     create.click();
-    const dialog = document.querySelector<HTMLDialogElement>('[data-testid="branch-dialog"]')!;
+    const dialog = document.querySelector<ModalDialog>('[data-testid="branch-dialog"]')!;
     expect(dialog).not.toBeNull();
     expect(dialog.textContent).toContain('当前有 2 项未推送的修改，选择怎么处理');
     const confirm = [...dialog.querySelectorAll<HTMLButtonElement>('button')].find(
@@ -1160,7 +1168,7 @@ describe('新建分支（页头右侧的主题色主按钮）', () => {
     const node = attached();
     mountBranches(node, { source, navigate: () => undefined });
     node.querySelector<HTMLButtonElement>('[data-testid="branches-new"]')!.click();
-    const dialog = document.querySelector<HTMLDialogElement>('[data-testid="branch-dialog"]')!;
+    const dialog = document.querySelector<ModalDialog>('[data-testid="branch-dialog"]')!;
     expect(dialog.querySelector('fieldset')).toBeNull();
     dialog.remove();
 

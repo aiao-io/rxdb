@@ -7,25 +7,25 @@ import type { ReadSource } from '../read-source.js';
 import { CollaborationReader } from '../reader.js';
 import { rolePresets } from '../roles.js';
 import type { CollaborationController } from './controller.js';
-import { element, type Perform } from './elements.js';
+import { element, type CheckControl, type ModalDialog, type Perform } from './elements.js';
 import { noticeRow } from './notifications-view.js';
 import { protectionView } from './protection-view.js';
 import { TaskLedger } from './task-ledger.js';
 import { memoryStorage } from './team.testing.js';
+import { disposeUiSdkDom, installUiSdkDom } from './ui-sdk-dom.testing.js';
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window({ url: 'https://app.example/protection' });
+  await installUiSdkDom(window);
   vi.stubGlobal('window', window);
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('location', window.location);
   vi.stubGlobal('Event', window.Event);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks();
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 
@@ -114,13 +114,13 @@ function type(control: HTMLInputElement, value: string) {
   control.value = value;
   control.dispatchEvent(new Event('input'));
 }
-function toggle(control: HTMLInputElement, checked: boolean) {
+function toggle(control: CheckControl, checked: boolean) {
   control.checked = checked;
   control.dispatchEvent(new Event('change'));
 }
 const reviewer = (card: HTMLElement, id: string) =>
   card.querySelector<HTMLInputElement>(`[data-testid="stage-reviewer"][data-member-id="${id}"]`)!;
-const dialog = () => document.querySelector<HTMLDialogElement>('[data-testid="settings-confirm"]');
+const dialog = () => document.querySelector<ModalDialog>('[data-testid="settings-confirm"]');
 const effects = () =>
   Object.fromEntries(
     [...(dialog()?.querySelectorAll<HTMLElement>('[data-testid="settings-confirm-effect"]') ?? [])].map(item => [
@@ -177,7 +177,7 @@ describe('「主干保护」页：三档（ADMIN-US-243）', () => {
     expect(field(second, '阶段名称').value).toBe('新阶段');
     type(field(second, '阶段名称'), '财务复核');
     type(field(second, '所需人数'), '1');
-    toggle(cards(view)[1].querySelector<HTMLInputElement>('input.toggle')!, true);
+    toggle(cards(view)[1].querySelector<CheckControl>('ui-switch')!, true);
     toggle(reviewer(cards(view)[1], 'bob'), true);
     expect(save(view).getAttribute('aria-disabled')).toBe('false');
     await openConfirm(view);
@@ -190,7 +190,7 @@ describe('「主干保护」页：三档（ADMIN-US-243）', () => {
     ]);
   });
 
-  it('删阶段：后面阶段的前置随之去掉；多级审批至少留一个阶段，最后一个的删除保留焦点并写明原因', () => {
+  it('删阶段：后面阶段的前置随之去掉；多级审批至少留一个阶段，最后一个的删除保留焦点并写明原因', async () => {
     const { view } = setup({
       stages: [stage('a', '甲'), stage('b', '乙', { after: ['a'] }), stage('c', '丙', { after: ['a', 'b'] })],
       version: 3
@@ -199,7 +199,8 @@ describe('「主干保护」页：三档（ADMIN-US-243）', () => {
     byTestId(cards(view)[0], 'stage-remove')[0].click();
     expect(cards(view).map(card => card.dataset['stageId'])).toEqual(['b', 'c']);
     // 丙原来等待甲与乙（全部前面的阶段），删掉甲之后仍是等待前面所有阶段
-    expect(cards(view)[1].querySelector<HTMLInputElement>('input.toggle')!.checked).toBe(true);
+    // 开关接入文档后异步绑定，勾选状态随后才读得到
+    await vi.waitFor(() => expect(cards(view)[1].querySelector<CheckControl>('ui-switch')!.checked).toBe(true));
     byTestId(cards(view)[0], 'stage-remove')[0].click();
     const last = byTestId(cards(view)[0], 'stage-remove')[0];
     expect(last.getAttribute('aria-disabled')).toBe('true');
@@ -216,7 +217,7 @@ describe('「主干保护」页：三档（ADMIN-US-243）', () => {
       version: 2
     });
     expect(cards(view)[2].textContent).toContain('只等待这些阶段：甲');
-    expect(cards(view)[2].querySelector<HTMLInputElement>('input.toggle')!.checked).toBe(false);
+    await vi.waitFor(() => expect(cards(view)[2].querySelector<CheckControl>('ui-switch')!.checked).toBe(false));
     type(field(cards(view)[0], '阶段名称'), '甲方');
     await openConfirm(view);
     await confirm(controller);

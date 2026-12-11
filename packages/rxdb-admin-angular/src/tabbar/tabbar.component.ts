@@ -12,8 +12,11 @@ import {
   viewChild
 } from '@angular/core';
 import { LucideChevronDown, LucideDynamicIcon, LucidePin, LucideX } from '@lucide/angular';
+import { Button } from '@ui-sdk/angular/button';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/angular/menu';
 import { injectAdminShell, injectAdminStore, injectAdminText } from '../context';
 import { interceptNavigation } from '../layout/intercept-navigation';
+import { MENU_CONTENT_CLASS, MENU_ITEM_CLASS } from '../menu-styles';
 import { AdminTabContextMenuComponent, type TabMenuAnchor } from './tab-context-menu.component';
 
 /**
@@ -23,7 +26,7 @@ import { AdminTabContextMenuComponent, type TabMenuAnchor } from './tab-context-
 @Component({
   selector: 'rxdb-admin-tabbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdminTabContextMenuComponent, LucideDynamicIcon],
+  imports: [AdminTabContextMenuComponent, Button, LucideDynamicIcon, Menu, MenuContent, MenuItem, MenuTrigger],
   host: { style: 'display: contents' },
   templateUrl: './tabbar.component.html'
 })
@@ -37,6 +40,8 @@ export class AdminTabbarComponent {
   private readonly scroller = viewChild<ElementRef<HTMLUListElement>>('scroller');
 
   protected readonly t = injectAdminText();
+  protected readonly contentClass = MENU_CONTENT_CLASS;
+  protected readonly itemClass = MENU_ITEM_CLASS;
   protected readonly layout = injectAdminStore(this.#shell.layout);
   protected readonly prefs = injectAdminStore(this.#shell.preferences);
   protected readonly tabsState = injectAdminStore(this.#shell.tabs);

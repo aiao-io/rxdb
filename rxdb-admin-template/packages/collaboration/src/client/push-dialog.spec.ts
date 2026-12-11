@@ -1,8 +1,9 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { closeModals } from './elements.js';
+import { closeModals, type ModalDialog } from './elements.js';
 import type { MyChangesOptions } from './my-changes.js';
 import { openPushDialog, type PushDialogOptions } from './push-dialog.js';
+import { disposeUiSdkDom, installUiSdkDom, pressEscape } from './ui-sdk-dom.testing.js';
 
 /** 页面换成替身：只验弹窗这一层（外壳、关闭、焦点、选项）；真实页面在弹窗里的形态由页面自己的单测（`embedded`）与浏览器用例覆盖。 */
 const page = vi.hoisted(() => ({
@@ -11,20 +12,16 @@ const page = vi.hoisted(() => ({
 vi.mock('./my-changes.js', () => ({ mountMyChanges: (...args: Parameters<typeof page.mount>) => page.mount(...args) }));
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window({ url: 'https://app.test/entities/assets/Asset' });
+  await installUiSdkDom(window);
   for (const name of ['document', 'HTMLElement', 'Node'] as const) vi.stubGlobal(name, window[name]);
   vi.stubGlobal('window', window);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
-  window.HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
-    if (!this.hasAttribute('open')) return;
-    this.removeAttribute('open');
-    this.dispatchEvent(new window.Event('close') as unknown as Event);
-  };
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(async () => {
+  await disposeUiSdkDom();
+  vi.unstubAllGlobals();
+});
 
 /** 打开弹窗：页面替身往里放一个说明框，记下收到的选项与卸载次数。 */
 function open(extra: Partial<PushDialogOptions> = {}, navigate = vi.fn<(path: string) => void>()) {
@@ -51,7 +48,7 @@ function open(extra: Partial<PushDialogOptions> = {}, navigate = vi.fn<(path: st
     settled(request);
     return request;
   });
-  const dialog = () => document.querySelector<HTMLDialogElement>('[data-testid="push-dialog"]');
+  const dialog = () => document.querySelector<ModalDialog>('[data-testid="push-dialog"]');
   return { opener, mounted, unmount, navigate, settled, done, dialog, pageOptions };
 }
 
@@ -59,9 +56,11 @@ describe('推送弹窗（顶栏的「推送」，ADMIN-US-229，2026-12-10）', 
   it('在任何页面上弹在原地：模态对话框 push-dialog，标题写明推送到哪条分支，里面挂「我的修改」页的提交视图，焦点落在说明框；不改地址', () => {
     const { dialog, mounted, pageOptions } = open();
     const shown = dialog()!;
-    expect(shown.hasAttribute('open')).toBe(true);
+    expect(shown.open).toBe(true);
     expect(shown.querySelector('h2')?.textContent).toBe('推送到分支「调价」');
-    expect(shown.getAttribute('aria-labelledby')).toBe(shown.querySelector('h2')?.id);
+    expect(shown.querySelector('ui-dialog-content')?.getAttribute('aria-labelledby')).toBe(
+      shown.querySelector('h2')?.id
+    );
     const message = shown.querySelector('[data-testid="my-changes-message"]');
     expect(message).not.toBeNull();
     expect(document.activeElement).toBe(message);
@@ -115,7 +114,7 @@ describe('推送弹窗（顶栏的「推送」，ADMIN-US-229，2026-12-10）', 
     const restoreFocus = vi.fn();
     const { dialog, unmount, done } = open({ restoreFocus });
     const shown = dialog()!;
-    shown.dispatchEvent(new window.Event('cancel') as unknown as Event);
+    await pressEscape(shown);
     expect(dialog()).toBeNull();
     await expect(done).resolves.toBeNull();
     expect(unmount).toHaveBeenCalledOnce();

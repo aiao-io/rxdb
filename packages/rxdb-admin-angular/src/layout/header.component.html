@@ -12,10 +12,10 @@
         class="btn btn-ghost btn-sm btn-square"
         [attr.aria-expanded]="expanded()"
         [attr.aria-label]="t('layout.toggleMenu')"
-        (click)="shell.toggleSidebar()"
+        (action)="shell.toggleSidebar()"
         aria-controls="admin-sidebar"
         data-testid="admin-menu-toggle"
-        type="button"
+        uiButton
       >
         <svg [lucideIcon]="Menu" [size]="18"></svg>
       </button>

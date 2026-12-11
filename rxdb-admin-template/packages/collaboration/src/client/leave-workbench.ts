@@ -21,7 +21,7 @@ import type { Member } from '../model.js';
 import { dropsLastFullMember, roleLabel, roleOf, rolePresets } from '../roles.js';
 import { askTabs, pageId, type AccountChannel } from './account-channel.js';
 import type { CollaborationController } from './controller.js';
-import { alert, button, element, modal, modalActions, select, withUserContent } from './elements.js';
+import { alert, button, element, modal, modalActions, select, withUserContent, type ModalDialog } from './elements.js';
 import { readableError } from './error-text.js';
 import type { LeaveContext } from './leave-workbench-entry.js';
 import { commandName, type PendingRequest } from './pending-requests.js';
@@ -177,10 +177,7 @@ const candidateLabel = (member: Member) => `${member.email}（${tx(roleLabel(rol
  * @param actions - 设接任者、退出与前往「邀请成员」
  */
 export function openLeaveConfirm(input: LeaveConfirmInput, actions: LeaveConfirmActions): void {
-  for (const stale of document.querySelectorAll<HTMLDialogElement>('dialog[data-testid="leave-confirm"]')) {
-    stale.close();
-    stale.remove();
-  }
+  for (const stale of document.querySelectorAll<ModalDialog>('ui-dialog[data-testid="leave-confirm"]')) stale.close();
   const rule = successorRule(input.members, input.userId);
   const { dialog, box, close } = modal('退出工作台', {
     icon: 'log-out',

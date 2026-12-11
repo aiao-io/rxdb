@@ -1885,6 +1885,12 @@ importers:
       '@lucide/angular':
         specifier: 1.82.0
         version: 1.82.0(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))
+      '@ui-sdk/angular':
+        specifier: 0.1.0-beta.25
+        version: 0.1.0-beta.25(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(@ui-sdk/core@0.1.0-beta.25)
+      '@ui-sdk/core':
+        specifier: 0.1.0-beta.25
+        version: 0.1.0-beta.25
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
@@ -1929,6 +1935,12 @@ importers:
       '@lucide/vue':
         specifier: ^1.77.0
         version: 1.82.0(vue@3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb)))
+      '@ui-sdk/core':
+        specifier: 0.1.0-beta.25
+        version: 0.1.0-beta.25
+      '@ui-sdk/vue':
+        specifier: 0.1.0-beta.25
+        version: 0.1.0-beta.25(@ui-sdk/core@0.1.0-beta.25)(vue@3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb)))
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
@@ -3193,6 +3205,9 @@ importers:
       '@ui-sdk/core':
         specifier: 0.1.0-beta.25
         version: 0.1.0-beta.25
+      '@ui-sdk/web':
+        specifier: 0.1.0-beta.25
+        version: 0.1.0-beta.25(@ui-sdk/core@0.1.0-beta.25)
       pg:
         specifier: ^8.23.1
         version: 8.23.1

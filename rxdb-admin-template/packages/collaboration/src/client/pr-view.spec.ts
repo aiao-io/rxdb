@@ -17,11 +17,12 @@ import { assetSchema } from '../schema.testing.js';
 import { spaceFeatureState, type SpaceFeatureKey } from '../space-features.js';
 import { auditActor, describeAudit, type AuditContext } from './audit-text.js';
 import type { CollaborationController } from './controller.js';
-import type { Perform } from './elements.js';
+import type { CheckControl, Perform, SelectControl } from './elements.js';
 import { FormDrafts } from './form-drafts.js';
 import { useLabels } from './labels.js';
 import { PullRequestView, setClipboardWriter } from './pr-view.js';
 import { useTranslation } from './translate.js';
+import { disposeUiSdkDom, installUiSdkDom, selectOptions } from './ui-sdk-dom.testing.js';
 const records = (name: string): Records => ({ c: { entity: 'AssetCategory', fields: { name } } });
 /** 任务提交：唯一的父；`root` 是共享分支根（空分支时的共同起点）。 */
 const commit = (id: string, parent: string, name: string): CommitContent => ({
@@ -44,19 +45,18 @@ const metadata = ({ id, parentIds, kind, authorId, message, createdAt }: CommitC
 });
 const flush = () => new Promise<void>(resolve => setTimeout(resolve, 0));
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window();
+  await installUiSdkDom(window);
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('Event', window.Event);
   // 送审对话框（ADMIN-US-262）记下打开它之前有焦点的元素
   vi.stubGlobal('HTMLElement', window.HTMLElement);
   // 冲突处理面板（ADMIN-US-255）：选择草稿存在会话存储里，面板放在模态对话框里
   vi.stubGlobal('sessionStorage', window.sessionStorage);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => {
+afterEach(async () => {
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 const candidateSummary = {
@@ -288,10 +288,15 @@ function setup(
   };
   // 清单上的出路（ADMIN-US-263 AC#3）：打开「邀请成员」与「主干保护」页
   const navigate = vi.fn();
+  function attached(): HTMLElement {
+    const root = view.view();
+    document.body.append(root);
+    return root;
+  }
   const view = new PullRequestView(
     controller,
     perform,
-    () => options.redraw?.(view.view()),
+    () => options.redraw?.(attached()),
     {
       isOpen: key => open.has(key),
       reveal
@@ -301,7 +306,7 @@ function setup(
   );
   view.selected = 'pr';
   view.tab = options.tab ?? 'conversation';
-  const draw = () => view.view();
+  const draw = attached;
   const buttons = (root: Element, name: string) =>
     [...root.querySelectorAll('button')].filter(node => node.textContent === name);
   const loadAll = () => {
@@ -361,7 +366,7 @@ function untranslated(root: Element): string[] {
 /** 「改动」区块里最终候选的内容区（差异表、记录定位与完整数据）。 */
 const content = (root: Element) => root.querySelector<HTMLElement>('[data-candidate]')!;
 /** 记录定位的下拉：候选内容到齐之前不出现。 */
-const picker = (root: Element) => root.querySelector<HTMLSelectElement>('select[aria-label="查看记录"]');
+const picker = (root: Element) => root.querySelector<SelectControl>('ui-select[data-form-key^="record:"]');
 const candidate = (resolutions: unknown[]) => ({
   type: 'candidate',
   prId: 'pr',
@@ -709,7 +714,7 @@ describe('最终候选与讨论的按需内容', () => {
     store.commits['target'] = commit('target', 'base', 'Target');
     root = draw();
     expect(content(root).querySelector('[data-loading]')).toBeNull();
-    expect([...picker(root)!.options].map(option => option.value)).toEqual(['', 'c']);
+    expect(selectOptions(picker(root)!).map(option => option.value)).toEqual(['', 'c']);
     const diff = [...root.querySelectorAll('table')].find(table => table.textContent?.includes('合并前'))!;
     expect(diff.textContent).toContain('Target');
     expect(diff.textContent).toContain('Final');
@@ -2282,7 +2287,9 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     expect(submitted.querySelector('[data-testid="pr-timeline-event-badge"]')).not.toBeNull();
     expect(submitted.querySelector('time')).not.toBeNull();
     // 讨论、回复与审核结论由各自的区块呈现，审计里的同源事件不再进时间线
-    expect(items.every(node => !['thread', 'reply', 'review', 'dismiss', 'candidate'].includes(node.dataset['action']!))).toBe(true);
+    expect(
+      items.every(node => !['thread', 'reply', 'review', 'dismiss', 'candidate'].includes(node.dataset['action']!))
+    ).toBe(true);
     // 筛选不是「全部」时不显示生命周期事件
     value.view.filter = 'open';
     expect(all(value.draw(), 'pr-timeline-event')).toEqual([]);
@@ -2382,7 +2389,12 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
   });
 
   it('很长的说明折叠为三行，可以展开与收起；不长的说明直接全文显示', async () => {
-    const value = setup({ description: '第一行\n'.repeat(10) + '结尾', candidate: true, permissions: reviewer, author: 'u2' });
+    const value = setup({
+      description: '第一行\n'.repeat(10) + '结尾',
+      candidate: true,
+      permissions: reviewer,
+      author: 'u2'
+    });
     value.loadAll();
     const root = value.draw();
     const prose = root.querySelector<HTMLElement>('[data-testid="pr-description"] p[data-user-content]')!;
@@ -2494,9 +2506,7 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     const keydown = new window.KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true });
     body.dispatchEvent(keydown);
     await flush();
-    expect(value.run).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'thread', prId: 'pr', body: '整条意见' })
-    );
+    expect(value.run).toHaveBeenCalledWith(expect.objectContaining({ type: 'thread', prId: 'pr', body: '整条意见' }));
   });
 
   it('改动行上的评论发送成功后收起，重新打开时输入是空的', async () => {
@@ -2949,7 +2959,7 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     expect(composer.textContent).toContain('Final · 分类名');
     // 提及：有效成员的多选（不含自己），用复选框，键盘可操作
     const picker = composer.querySelector<HTMLFieldSetElement>('fieldset[data-testid="pr-mention"]')!;
-    const options = [...picker.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+    const options = [...picker.querySelectorAll<CheckControl>('ui-checkbox')];
     expect(options.map(option => option.dataset['memberId'])).toEqual(['u3', 'u4']);
     expect(picker.querySelector('legend')!.textContent).toBe('提及成员');
     const composerBody = composer.querySelector<HTMLTextAreaElement>('textarea')!;
@@ -2979,8 +2989,9 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     const generalBody = general.querySelector<HTMLTextAreaElement>('textarea[aria-label="新评论"]')!;
     generalBody.value = '整体看过了';
     generalBody.dispatchEvent(new Event('input', { bubbles: true }));
-    general.querySelector<HTMLInputElement>('fieldset[data-testid="pr-mention"] input[data-member-id="u4"]')!.checked =
-      true;
+    general.querySelector<CheckControl>(
+      'fieldset[data-testid="pr-mention"] ui-checkbox[data-member-id="u4"]'
+    )!.checked = true;
     testid(general, 'pr-comment')!.click();
     await flush();
     expect(value.run).toHaveBeenLastCalledWith(
@@ -2991,7 +3002,7 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     const replyBody = thread.querySelector<HTMLTextAreaElement>('textarea')!;
     replyBody.value = '同意';
     replyBody.dispatchEvent(new Event('input', { bubbles: true }));
-    thread.querySelector<HTMLInputElement>('fieldset[data-testid="pr-mention"] input[data-member-id="u3"]')!.checked =
+    thread.querySelector<CheckControl>('fieldset[data-testid="pr-mention"] ui-checkbox[data-member-id="u3"]')!.checked =
       true;
     testid(thread, 'pr-reply')!.click();
     await flush();

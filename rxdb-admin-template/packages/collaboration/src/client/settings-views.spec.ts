@@ -4,19 +4,19 @@ import type { WorkspaceSummary } from '../model.js';
 import { stagesFor } from '../protection.js';
 import type { CollaborationController } from './controller.js';
 import { protectionView } from './protection-view.js';
+import { disposeUiSdkDom, installUiSdkDom } from './ui-sdk-dom.testing.js';
 
-beforeEach(() => {
+beforeEach(async () => {
   const window = new Window({ url: 'https://app.example/collaboration' });
+  await installUiSdkDom(window);
   vi.stubGlobal('window', window);
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('location', window.location);
   vi.stubGlobal('Event', window.Event);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks();
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 /**

@@ -14,6 +14,7 @@ import {
   type MyChangesHistorySource
 } from './my-changes-history.js';
 import type { SyncWorkbenchState } from './sync-workbench.js';
+import { disposeUiSdkDom, installUiSdkDom } from './ui-sdk-dom.testing.js';
 
 const records = (name: string): Records => ({ c: { entity: 'AssetCategory', fields: { name } } });
 const rename = (id: string): ChangeSet => ({
@@ -48,18 +49,17 @@ const summary = (content: CommitContent): CommitSummary => {
 };
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window({ url: 'https://admin.example.test/my-changes/history' });
+  await installUiSdkDom(window);
   vi.stubGlobal('window', window);
   vi.stubGlobal('HTMLElement', window.HTMLElement);
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('Event', window.Event);
   vi.stubGlobal('KeyboardEvent', window.KeyboardEvent);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => {
+afterEach(async () => {
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 const flush = () => new Promise<void>(resolve => setTimeout(resolve, 0));

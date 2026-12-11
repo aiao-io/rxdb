@@ -1,5 +1,8 @@
+import type { UiDialogElement } from '@ui-sdk/web/dialog';
+import type { UiSelectElement } from '@ui-sdk/web/select';
 import { icon, type IconName } from './icons.js';
 import { tx } from './translate.js';
+import './ui-sdk-elements.js';
 
 /**
  * 创建元素并写入文本：产品文案经词条表翻译，`literal` 为 true 时原样显示（用户数据一律原样）。
@@ -172,6 +175,13 @@ export function button(
   return node;
 }
 
+/** 创建 ui-sdk 的自定义元素（或它包着的原生元素）并写上样式类。 */
+function uiPart<K extends keyof HTMLElementTagNameMap>(tag: K, className = ''): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  node.className = className;
+  return node;
+}
+
 /** 输入类控件的可选项。 */
 export interface FieldOptions {
   /** 占位提示（产品文案）。 */
@@ -183,7 +193,14 @@ export interface FieldOptions {
 }
 const controlSizes = { sm: 'input-sm text-sm', md: '' } as const;
 
-/** 标签 + 输入框。`aria-label` 与标签一致，重绘后据此把焦点还给同名输入框；`data-form-key` 供表单草稿在重绘之间保留输入。 */
+/** 提示文字：经 ui-sdk 的字段与控件关联（`aria-describedby`），读屏读完控件名称之后读出。 */
+function fieldDescription(hint: string): HTMLElement {
+  const node = uiPart('ui-field-description', 'text-xs text-base-content/70');
+  node.textContent = tx(hint);
+  return node;
+}
+
+/** 标签 + 输入框（ui-sdk 字段：标签、提示与控件互相关联）。`aria-label` 与标签一致，重绘后据此把焦点还给同名输入框；`data-form-key` 供表单草稿在重绘之间保留输入。 */
 export function input(label: string, value = '', type = 'text', options: FieldOptions = {}) {
   const wrapper = fieldWrapper(label);
   const control = element('input', '', `input w-full ${controlSizes[options.size ?? 'sm']}`);
@@ -192,8 +209,10 @@ export function input(label: string, value = '', type = 'text', options: FieldOp
   if (options.placeholder) control.placeholder = tx(options.placeholder);
   control.dataset['formKey'] = label;
   control.setAttribute('aria-label', tx(label));
-  wrapper.append(control);
-  if (options.hint) wrapper.append(element('span', options.hint, 'text-xs text-base-content/70'));
+  const host = uiPart('ui-input', 'contents');
+  host.append(control);
+  wrapper.append(host);
+  if (options.hint) wrapper.append(fieldDescription(options.hint));
   return { wrapper, control };
 }
 
@@ -206,50 +225,161 @@ export function textarea(label: string, value = '', options: FieldOptions = {}) 
   if (options.placeholder) control.placeholder = tx(options.placeholder);
   control.dataset['formKey'] = label;
   control.setAttribute('aria-label', tx(label));
-  wrapper.append(control);
+  const host = uiPart('ui-textarea', 'contents');
+  host.append(control);
+  wrapper.append(host);
   return { wrapper, control };
 }
 
+/** {@link select} 的一个选项。 */
+export interface SelectChoice {
+  value: string;
+  label: string;
+  /** 停用：仍列在下拉里、不能被选中。 */
+  disabled?: boolean;
+  /** 文字是用户内容：选项标 `data-user-content`。 */
+  user?: boolean;
+}
+
+/** ui-sdk 下拉根元素；取值在这里都是字符串（选项的 `value`），没有选中项时为空串。 */
+export type SelectControl = UiSelectElement & { value: string };
+
+/** {@link select} 返回的字段。 */
+export interface SelectField {
+  /** 标签 + 下拉的容器，放进布局。 */
+  wrapper: HTMLElement;
+  /** 标签文字。 */
+  caption: HTMLElement;
+  /** ui-sdk 的下拉根元素：`value`、`disabled`、`change` / `input` 事件与 `data-form-key` 都在它上面。 */
+  control: SelectControl;
+  /** 触发按钮：键盘焦点与 `aria-describedby` 这类可访问性属性挂在这里。 */
+  trigger: HTMLButtonElement;
+}
+
+/** {@link select} 的外观。 */
+export interface SelectAppearance {
+  /** 尺寸，同 {@link FieldOptions.size}，默认 `sm`。 */
+  size?: 'sm' | 'md';
+  /** `ghost` 是无边框的文字下拉（表头行右边的筛选），默认带边框。 */
+  ghost?: boolean;
+  /** 锁定：触发按钮仍可聚焦（调用方用 `aria-describedby` 写明原因），但弹层打不开、取值改不了。 */
+  locked?: boolean;
+}
+
+const selectTriggerClass =
+  'select w-full justify-between text-start data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60';
+const selectContentClass =
+  'bg-base-100 rounded-box border-base-300 z-50 max-h-72 min-w-(--anchor-width) overflow-y-auto border p-1 shadow-lg outline-none';
+const selectItemClass =
+  'rounded-field flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm outline-none select-none data-[highlighted]:bg-base-200 data-[selected]:bg-primary/15 data-[selected]:font-semibold data-[disabled]:cursor-default data-[disabled]:opacity-40';
+
 /**
- * 标签 + 下拉选择，其余约定同 {@link input}；选项的文字由调用方决定是否翻译。
- * 选项可以停用（`disabled`）：它仍列在下拉里、不能被选中，不可选的原因由调用方写进选项文字，不从下拉里移除。
- * 选项文字是用户内容（记录显示名、成员邮箱）时带 `user`，选项标 `data-user-content`。
+ * 标签 + 下拉选择（ui-sdk Select：键盘选择、输入首字母跳转、弹层定位与焦点归还都由它处理），其余约定同 {@link input}；
+ * 选项的文字由调用方决定是否翻译。选项可以停用（`disabled`）：它仍列在下拉里、不能被选中，不可选的原因由调用方写进选项文字，
+ * 不从下拉里移除。选项文字是用户内容（记录显示名、成员邮箱）时带 `user`，选项标 `data-user-content`。
  */
 export function select(
   label: string,
-  choices: { value: string; label: string; disabled?: boolean; user?: boolean }[],
+  choices: SelectChoice[],
   value = '',
-  size: 'sm' | 'md' = 'sm'
-) {
-  const wrapper = fieldWrapper(label);
-  const control = element('select', '', size === 'sm' ? 'select select-sm w-full text-sm' : 'select w-full');
+  appearance: SelectAppearance = {}
+): SelectField {
+  const { size = 'sm', ghost = false, locked = false } = appearance;
+  const wrapper = element('div', '', 'flex min-w-0 flex-col gap-1.5 text-sm');
+  const control = uiPart('ui-select', 'contents') as SelectControl;
+  control.setAttribute('default-value', value);
   control.dataset['formKey'] = label;
-  control.setAttribute('aria-label', tx(label));
-  for (const choice of choices) {
-    const option = choice.user ? userElement('option', choice.label) : element('option', choice.label);
-    option.value = choice.value;
-    option.disabled = choice.disabled === true;
-    control.append(option);
+  if (locked) {
+    // 只读的下拉仍会弹出选项（只是选了不生效）；锁定的下拉连弹层也不开
+    control.readOnly = true;
+    control.addEventListener('openchange', event => event.preventDefault());
   }
-  control.value = value;
+  const caption = uiPart('ui-select-label', 'font-medium');
+  caption.textContent = tx(label);
+  const triggerHost = uiPart('ui-select-trigger', 'contents');
+  const trigger = uiPart(
+    'button',
+    [
+      selectTriggerClass,
+      size === 'sm' ? 'select-sm text-sm' : '',
+      ghost ? 'select-ghost w-auto max-w-44 font-medium' : ''
+    ]
+      .filter(Boolean)
+      .join(' ')
+  );
+  trigger.append(uiPart('ui-select-value', 'truncate'));
+  triggerHost.append(trigger);
+  const content = uiPart('ui-select-content', selectContentClass);
+  for (const choice of choices) {
+    const item = uiPart('ui-select-item', selectItemClass);
+    item.setAttribute('value', choice.value);
+    item.textContent = choice.label;
+    if (choice.disabled) item.setAttribute('disabled', '');
+    if (choice.user) item.dataset['userContent'] = 'true';
+    content.append(item);
+  }
+  control.append(caption, triggerHost, content);
   wrapper.append(control);
-  return { wrapper, control };
+  return { wrapper, caption, control, trigger };
 }
 
-/** 复选框（`toggle` 为 true 时是开关样式），标签文字包在 label 里。 */
+/** ui-sdk 的复选框或开关；`checked` 是当前是否勾选，勾选变化后派发 `input` 与 `change`。 */
+export type CheckControl = (HTMLElementTagNameMap['ui-checkbox'] | HTMLElementTagNameMap['ui-switch']) & {
+  checked: boolean;
+};
+
+const focusRing = 'outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary';
+const switchClass = `inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-base-300 p-0.5 transition-colors data-[checked]:bg-primary data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 ${focusRing}`;
+const switchThumbClass =
+  'block size-4 rounded-full bg-base-100 shadow transition-transform data-[checked]:translate-x-4';
+const smallSwitchClass = switchClass.replace('h-5 w-9', 'h-4 w-7');
+const smallSwitchThumbClass =
+  'block size-3 rounded-full bg-base-100 shadow transition-transform data-[checked]:translate-x-3';
+const checkboxClass = `inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded border border-base-content/60 bg-base-100 text-primary-content data-[checked]:border-primary data-[checked]:bg-primary data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 ${focusRing}`;
+
+/**
+ * ui-sdk 的复选框（默认）或开关，不带标签文字：调用方自己把它放进 label 或给它 `aria-label`。
+ * 勾选状态在元素接入文档、ui-sdk 绑定之后才读得到；初始状态用 `default-checked` 给出。
+ * 控件不是原生可标注元素，外面包 label 不会给它名称：调用方要给它 `aria-label`。
+ *
+ * @param checked - 初始是否勾选
+ * @param kind - `switch` 是开关样式
+ * @param small - 开关用更小的尺寸（列表头里的开关）
+ */
+export function checkControl(checked: boolean, kind: 'checkbox' | 'switch' = 'checkbox', small = false): CheckControl {
+  const toggle = kind === 'switch';
+  const control = (
+    toggle ?
+      uiPart('ui-switch', small ? smallSwitchClass : switchClass)
+    : uiPart('ui-checkbox', checkboxClass)) as CheckControl;
+  if (toggle) control.append(uiPart('ui-switch-thumb', small ? smallSwitchThumbClass : switchThumbClass));
+  else {
+    const indicator = uiPart('ui-checkbox-indicator', 'contents');
+    indicator.setAttribute('aria-hidden', 'true');
+    indicator.append(icon('check', 'size-3'));
+    control.append(indicator);
+  }
+  if (checked) control.setAttribute('default-checked', '');
+  return control;
+}
+
+/** 复选框（`toggle` 为 true 时是开关样式），标签文字包在 label 里，点标签也会切换。 */
 export function checkbox(label: string, checked = false, toggle = false) {
   const wrapper = element('label', '', 'flex cursor-pointer items-center gap-2 text-sm');
-  const control = element('input', '', toggle ? 'toggle toggle-sm toggle-primary' : 'checkbox checkbox-sm');
-  control.type = 'checkbox';
-  control.checked = checked;
+  const control = checkControl(checked, toggle ? 'switch' : 'checkbox');
+  // ui-sdk 的开关与复选框不是原生可标注元素，外面包一层 label 不会给它名称：名称显式写在控件上
+  control.setAttribute('aria-label', tx(label));
   control.dataset['formKey'] = label;
   wrapper.append(control, document.createTextNode(tx(label)));
   return { wrapper, control };
 }
 
-function fieldWrapper(label: string): HTMLLabelElement {
-  const wrapper = element('label', '', 'flex min-w-0 flex-col gap-1.5 text-sm');
-  wrapper.append(element('span', label, 'font-medium'));
+/** 字段容器（ui-sdk 字段）：标签在前，控件与提示由调用方接着放进去。 */
+function fieldWrapper(label: string): HTMLElement {
+  const wrapper = uiPart('ui-field', 'flex min-w-0 flex-col gap-1.5 text-sm');
+  const caption = uiPart('ui-field-label', 'font-medium');
+  caption.textContent = tx(label);
+  wrapper.append(caption);
   return wrapper;
 }
 
@@ -595,25 +725,61 @@ export function tabPanel(prefix: string, current: string, className = 'space-y-4
 }
 
 let dialogs = 0;
+
+/**
+ * 模态对话框元素（ui-sdk 的 `ui-dialog`）：带原生 `<dialog>` 的最小接口，调用方沿用 `showModal()`、`close()`，
+ * 以及 `cancel`（Esc 要关闭它，可 `preventDefault()` 拦下）与 `close`（已关闭）事件。
+ */
+export type ModalDialog = UiDialogElement & {
+  /** 打开：页面其余部分惰化、焦点收进对话框。 */
+  showModal(): void;
+  /** 关闭并移除。 */
+  close(): void;
+};
+
 /** {@link modal} 返回的句柄。 */
 export interface Modal {
-  dialog: HTMLDialogElement;
+  dialog: ModalDialog;
   /** 对话框内容区：标题之后追加正文与 {@link modalActions}。 */
   box: HTMLElement;
   /** 关闭并移除对话框。 */
   close: () => void;
 }
 
+/** 对话框内容区的版面：居中的卡片，宽度随 `wide` 与视口收缩，内容多时在卡片里滚动。 */
+export const modalPanelClass = (wide: boolean): string =>
+  `fixed inset-auto top-1/2 left-1/2 m-0 max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 space-y-4 overflow-y-auto rounded-box bg-base-100 p-6 text-base-content shadow-xl outline-none ${wide ? 'max-w-4xl' : 'max-w-lg'}`;
+
+/** 用对话框所在窗口的 `Event` 造事件：窗口与全局 `Event` 不是同一个时（嵌入的文档、用例里的独立窗口）也能派发。 */
+function eventOf(dialog: Element, type: string, init?: EventInit): Event {
+  return new dialog.ownerDocument.defaultView!.Event(type, init);
+}
+
+/** 把对话框的关闭意图翻成原生的 `cancel` 事件：调用方可 `preventDefault()` 拦下，拦下就不关。 */
+function relayCancel(dialog: ModalDialog, event: Event): boolean {
+  const cancel = eventOf(dialog, 'cancel', { cancelable: true });
+  dialog.dispatchEvent(cancel);
+  if (cancel.defaultPrevented) event.preventDefault();
+  return cancel.defaultPrevented;
+}
+
 /**
- * 模态对话框：挂在 `document.body` 上（协作面板整块重绘不会冲掉它），标题即对话框的可访问名称；
- * Esc 关闭时一并移除。调用方填好内容后调用 `dialog.showModal()`。它不随面板卸载，面板卸载时由 {@link closeModals} 移除。
+ * 模态对话框（ui-sdk Dialog：焦点陷阱、页面惰化与滚动锁定、焦点归还由它处理）：挂在 `document.body` 上（协作面板整块重绘不会冲掉它），
+ * 标题即对话框的可访问名称；Esc 关闭时一并移除。调用方填好内容后调用 `dialog.showModal()`。它不随面板卸载，面板卸载时由 {@link closeModals} 移除。
  */
 export function modal(title: string, options: { icon?: IconName; description?: string; wide?: boolean } = {}): Modal {
   const id = `collaboration-dialog-${++dialogs}`;
-  const dialog = element('dialog', '', 'modal');
-  dialog.setAttribute('aria-labelledby', id);
+  const dialog = uiPart('ui-dialog', 'contents') as ModalDialog;
   dialog.dataset['collaborationModal'] = 'true';
-  const box = element('div', '', options.wide ? 'modal-box max-w-4xl space-y-4' : 'modal-box max-w-lg space-y-4');
+  dialog.setAttribute('close-on-outside-press', 'false');
+  // 弹层内容默认搬到 body 上；留在对话框元素里，调用方与用例才能在它里面找到内容与测试标识
+  dialog.id = `${id}-root`;
+  dialog.setAttribute('container', `#${dialog.id}`);
+  const backdrop = uiPart('ui-dialog-backdrop', 'fixed inset-0 bg-black/40');
+  backdrop.hidden = true;
+  const box = uiPart('ui-dialog-content', modalPanelClass(options.wide === true));
+  box.hidden = true;
+  box.setAttribute('aria-labelledby', id);
   const header = element('header', '', 'flex items-start gap-3');
   if (options.icon) header.append(iconTile(options.icon));
   const text = element('div', '', 'min-w-0 space-y-1');
@@ -623,27 +789,35 @@ export function modal(title: string, options: { icon?: IconName; description?: s
   if (options.description) text.append(element('p', options.description, 'text-sm text-base-content/70'));
   header.append(text);
   box.append(header);
-  dialog.append(box);
-  dialog.addEventListener('cancel', () => dialog.remove());
-  document.body.append(dialog);
-  return {
-    dialog,
-    box,
-    close: () => {
-      dialog.close();
-      dialog.remove();
-    }
+  dialog.append(backdrop, box);
+  let finished = false;
+  const finish = (): void => {
+    if (finished) return;
+    finished = true;
+    dialog.dispatchEvent(eventOf(dialog, 'close'));
+    dialog.remove();
   };
+  dialog.showModal = () => {
+    dialog.open = true;
+  };
+  dialog.close = () => {
+    dialog.open = false;
+    finish();
+  };
+  dialog.addEventListener('openchange', event => {
+    const { value } = (event as CustomEvent<{ value: boolean }>).detail;
+    if (value || relayCancel(dialog, event)) return;
+    queueMicrotask(finish);
+  });
+  document.body.append(dialog);
+  return { dialog, box, close: () => dialog.close() };
 }
 
 /**
  * 关闭并移除所有还开着的 {@link modal} 对话框：协作面板卸载时调用，免得对话框带着指向已释放控制器的按钮留在下一个页面上。
  */
 export function closeModals(): void {
-  for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[data-collaboration-modal]')) {
-    dialog.close();
-    dialog.remove();
-  }
+  for (const dialog of document.querySelectorAll<ModalDialog>('ui-dialog[data-collaboration-modal]')) dialog.close();
 }
 
 /**
@@ -662,7 +836,7 @@ export function replaceChanged(host: Element, nodes: readonly Element[]): boolea
 /** 对话框底部的动作行：次要动作在左、主动作在右。 */
 export function modalActions(...buttons: HTMLElement[]): HTMLElement {
   // 动作多时折行（窄屏与退出确认这类五个动作的对话框），不被对话框的宽度裁掉
-  const bar = element('div', '', 'modal-action mt-2 flex-wrap');
+  const bar = element('div', '', 'mt-2 flex flex-wrap justify-end gap-2');
   bar.append(...buttons);
   return bar;
 }

@@ -42,7 +42,7 @@ export { default as MenuTree } from './layout/menu-tree.vue';
 export { default as Sidebar } from './layout/sidebar.vue';
 /** 状态栏：页脚之下、贴住窗口底边，左右各一个扩展位；两侧都没有内容时不渲染，所有布局与窄屏下都显示。 */
 export { default as StatusBar } from './layout/status-bar.vue';
-/** 锁屏：模态 `<dialog>` 遮住界面，Esc 不能关闭。 */
+/** 锁屏：ui-sdk 模态对话框遮住界面，Esc 与点击背景都不能关闭。 */
 export { default as LockScreen } from './lock/lock-screen.vue';
 /** 命令面板：聚合菜单、命令与应用注册的来源，键盘上下选择、回车执行。 */
 export { default as CommandPalette } from './palette/command-palette.vue';

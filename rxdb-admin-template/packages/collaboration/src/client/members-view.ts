@@ -35,6 +35,7 @@ import {
   avatar,
   badge,
   button,
+  checkControl,
   element,
   modal,
   modalActions,
@@ -42,6 +43,7 @@ import {
   select,
   userElement,
   withUserContent,
+  type ModalDialog,
   type Perform
 } from './elements.js';
 import { memberEffects, type MemberOutcome, type StageEffect } from './member-effects.js';
@@ -348,20 +350,17 @@ function roleCell(
     }),
     { value: 'custom', label: tx(facts.saved === 'custom' ? '自定义' : '自定义…') }
   ];
-  const { control } = select(tx('{v0} 的角色', { v0: member.email }), choices, facts.shown);
+  const { control, trigger, caption } = select(tx('{v0} 的角色', { v0: member.email }), choices, facts.shown, {
+    locked: facts.lock !== null
+  });
   // 这一行的草稿由本页自己保存：不交给表单草稿（它按控件位置记值，重绘后会把别人改过的角色盖回去）
   delete control.dataset['formKey'];
   control.dataset['testid'] = 'member-role';
-  if (facts.lock) {
-    markInert(control, facts.lock, reasons);
-    // 停用的下拉不弹出选项；键盘改值拦不住，改完在 change 里还原
-    control.addEventListener('mousedown', event => event.preventDefault());
-  }
+  // 标签只作可访问名称（表格列头已说明这一列）
+  caption.className = 'sr-only';
+  // 锁定的下拉保留焦点、弹层打不开、取值改不了；原因经 aria-describedby 与悬停提示给出
+  if (facts.lock) markInert(trigger, facts.lock, reasons);
   control.addEventListener('change', () => {
-    if (facts.lock) {
-      control.value = facts.shown;
-      return;
-    }
     chooseRole(member, state, control.value as Role);
     redraw();
   });
@@ -401,11 +400,9 @@ function customArea(
   const list = element('div', '', 'mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3');
   for (const permission of permissions) {
     const wrapper = element('label', '', 'inline-flex cursor-pointer items-center gap-2 text-sm');
-    const check = element('input', '', 'checkbox checkbox-sm');
-    check.type = 'checkbox';
+    const check = checkControl(facts.held.includes(permission));
     check.dataset['testid'] = 'member-permission';
     check.dataset['permission'] = permission;
-    check.checked = facts.held.includes(permission);
     check.setAttribute(
       'aria-label',
       tx('{v0} 的权限：{v1}', { v0: member.email, v1: tx(permissionLabels[permission]) })
@@ -581,10 +578,7 @@ function effectLines(
 function openConfirmation(ctx: Context, member: Member, next: MemberOutcome, work: OwnedWork | null): void {
   const removal = !next.active;
   // 同一时刻只留一个确认框：连点保存不叠出第二个
-  for (const stale of document.querySelectorAll<HTMLDialogElement>('dialog[data-testid="member-confirm"]')) {
-    stale.close();
-    stale.remove();
-  }
+  for (const stale of document.querySelectorAll<ModalDialog>('ui-dialog[data-testid="member-confirm"]')) stale.close();
   const { dialog, box, close } = modal(removal ? '移除成员' : '修改角色', { icon: removal ? 'trash-2' : 'users' });
   dialog.dataset['testid'] = 'member-confirm';
   const summary = element('p', '', 'text-sm');

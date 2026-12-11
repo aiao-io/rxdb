@@ -1,29 +1,32 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  alert,
-  avatar,
   button,
+  checkbox,
+  checkControl,
   closeModals,
-  dropdown,
+  element,
+  input,
   modal,
+  modalActions,
   select,
   tabList,
   tabPanel,
+  textarea,
   withUserContent
 } from './elements.js';
+import { disposeUiSdkDom, installUiSdkDom, selectOptions } from './ui-sdk-dom.testing.js';
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window();
+  await installUiSdkDom(window);
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('KeyboardEvent', window.KeyboardEvent);
   vi.stubGlobal('Event', window.Event);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => {
+afterEach(async () => {
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 
@@ -96,82 +99,238 @@ describe('页签组', () => {
 });
 
 describe('对话框', () => {
-  it('挂在 body 上，标题就是可访问名称；Esc 取消时一并移除，close 关闭并移除', () => {
-    const first = modal('邀请已创建', { description: '说明' });
+  const opened = async (...args: Parameters<typeof modal>) => {
+    const made = modal(...args);
+    made.dialog.showModal();
+    await vi.waitFor(() => expect(made.dialog.open).toBe(true));
+    return made;
+  };
+
+  it('挂在 body 上，ui-sdk 对话框；标题就是内容区的可访问名称；内容留在对话框元素里', () => {
+    const first = modal('邀请已创建', { description: '说明', icon: 'send' });
+    expect(first.dialog.localName).toBe('ui-dialog');
     expect(first.dialog.parentElement).toBe(document.body);
-    expect(first.dialog.getAttribute('aria-labelledby')).toBe(first.dialog.querySelector('h2')?.id);
-    first.dialog.dispatchEvent(new Event('cancel'));
-    expect(first.dialog.isConnected).toBe(false);
-    const second = modal('放弃修改');
-    second.dialog.showModal();
-    second.close();
-    expect(second.dialog.isConnected).toBe(false);
+    expect(first.box.localName).toBe('ui-dialog-content');
+    expect(first.dialog.contains(first.box)).toBe(true);
+    expect(first.box.getAttribute('aria-labelledby')).toBe(first.box.querySelector('h2')?.id);
+    expect(first.box.querySelector('h2')?.textContent).toBe('邀请已创建');
+    expect(first.box.textContent).toContain('说明');
   });
-  it('面板卸载时 closeModals 关闭并移除还开着的对话框，页面上别的 dialog 不受影响', () => {
+
+  it('showModal 打开：内容显示；close 关闭并移除，并派发 close 事件（只一次）', async () => {
+    const { dialog, box, close } = await opened('放弃修改');
+    expect(box.hasAttribute('hidden')).toBe(false);
+    const closed = vi.fn();
+    dialog.addEventListener('close', closed);
+    close();
+    close();
+    expect(dialog.isConnected).toBe(false);
+    expect(dialog.open).toBe(false);
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
+
+  it('Esc 关闭先派发可拦下的 cancel：拦下就不关，不拦才关闭并移除', async () => {
+    const { dialog, box } = await opened('放弃修改');
+    const cancelled = vi.fn((event: Event) => event.preventDefault());
+    dialog.addEventListener('cancel', cancelled);
+    box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(cancelled).toHaveBeenCalled();
+    expect(dialog.isConnected).toBe(true);
+    expect(dialog.open).toBe(true);
+    dialog.removeEventListener('cancel', cancelled);
+    const closed = vi.fn();
+    dialog.addEventListener('close', closed);
+    box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await vi.waitFor(() => expect(dialog.isConnected).toBe(false));
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
+
+  it('点对话框外面不关闭；动作行右对齐并折行', async () => {
+    const { dialog } = await opened('放弃修改');
+    expect(dialog.getAttribute('close-on-outside-press')).toBe('false');
+    const bar = modalActions(element('button', '取消'), element('button', '确定'));
+    expect(bar.className).toContain('justify-end');
+    expect(bar.className).toContain('flex-wrap');
+  });
+
+  it('面板卸载时 closeModals 关闭并移除还开着的对话框，页面上别的对话框不受影响', async () => {
     const other = document.createElement('dialog');
     document.body.append(other);
-    const first = modal('另存为新分支');
-    first.dialog.showModal();
+    const first = await opened('另存为新分支');
     const second = modal('接受空间邀请');
     closeModals();
     expect(first.dialog.isConnected).toBe(false);
-    expect(first.dialog.hasAttribute('open')).toBe(false);
+    expect(first.dialog.open).toBe(false);
     expect(second.dialog.isConnected).toBe(false);
     expect(other.isConnected).toBe(true);
   });
 });
 
-describe('提示条与头像', () => {
-  it('提示条是 status，可以关闭', () => {
-    const dismiss = vi.fn();
-    const node = alert('邀请已接受', 'success', dismiss);
-    expect(node.getAttribute('role')).toBe('status');
-    expect(node.textContent).toBe('邀请已接受');
-    node.querySelector<HTMLButtonElement>('button[aria-label="关闭提示"]')!.click();
-    expect(dismiss).toHaveBeenCalledTimes(1);
-  });
-  it('头像取首字母、对读屏隐藏，同一名字颜色稳定', () => {
-    const one = avatar('alice@example.test');
-    expect(one.textContent).toBe('A');
-    expect(one.getAttribute('aria-hidden')).toBe('true');
-    expect(avatar('alice@example.test').className).toBe(one.className);
-    expect(avatar('团队甲', 'md', 'square').className).toContain('rounded-field');
-  });
-});
-
-describe('下拉菜单', () => {
-  it('summary 在前、浮层面板在后；面板不挂 daisyUI 的 dropdown-content（收起时常驻的动画永不结束），淡入只在展开时挂上', () => {
-    const { details, summary, panel } = dropdown('btn btn-ghost', 'ul', 'menu w-72', 'end');
-    expect([...details.children]).toEqual([summary, panel]);
-    expect(details.classList.contains('dropdown')).toBe(true);
-    expect(summary.className).toBe('btn btn-ghost');
-    expect(panel.tagName).toBe('UL');
-    const classes = panel.className.split(' ');
-    expect(classes).not.toContain('dropdown-content');
-    expect(classes).toEqual(expect.arrayContaining(['absolute', 'top-full', 'end-0', 'menu', 'w-72']));
-    expect(classes.filter(name => name.includes('animate'))).toEqual([
-      'group-open/dropdown:motion-safe:animate-[dropdown_0.2s]'
-    ]);
-    expect(dropdown('btn', 'div', '').panel.classList.contains('start-0')).toBe(true);
+describe('单独的复选框与开关', () => {
+  it('checkControl 不带标签文字：默认是复选框，switch 是开关，small 是小开关；初始勾选经 default-checked 给出', async () => {
+    const box = checkControl(true);
+    const toggle = checkControl(false, 'switch');
+    const small = checkControl(false, 'switch', true);
+    document.body.append(box, toggle, small);
+    expect([box, toggle, small].map(control => control.localName)).toEqual(['ui-checkbox', 'ui-switch', 'ui-switch']);
+    expect([box, toggle, small].map(control => control.textContent)).toEqual(['', '', '']);
+    expect(small.className).toContain('h-4 w-7');
+    expect(toggle.className).toContain('h-5 w-9');
+    await vi.waitFor(() => expect([box, toggle, small].every(control => control.hasAttribute('role'))).toBe(true));
+    expect([box.checked, toggle.checked, small.checked]).toEqual([true, false, false]);
   });
 });
 
 describe('下拉选择', () => {
+  const roles = [
+    { value: 'viewer', label: '只读成员' },
+    { value: 'admin', label: '管理员（不能授予自己没有的权限）', disabled: true },
+    { value: 'editor', label: 'editor@example.test', user: true }
+  ];
+  const mounted = (...args: Parameters<typeof select>) => {
+    const field = select(...args);
+    document.body.append(field.wrapper);
+    return field;
+  };
+
   it('选项可以停用：停用的选项仍列在下拉里、文字原样（原因由调用方写进文字），不能被选中', () => {
-    const { control } = select(
-      '角色',
-      [
-        { value: 'viewer', label: '只读成员' },
-        { value: 'admin', label: '管理员（不能授予自己没有的权限）', disabled: true }
-      ],
-      'viewer'
-    );
-    const options = [...control.options];
-    expect(options.map(option => [option.value, option.textContent, option.disabled])).toEqual([
-      ['viewer', '只读成员', false],
-      ['admin', '管理员（不能授予自己没有的权限）', true]
+    const { control } = mounted('角色', roles, 'viewer');
+    expect(selectOptions(control)).toEqual([
+      { value: 'viewer', textContent: '只读成员', disabled: false },
+      { value: 'admin', textContent: '管理员（不能授予自己没有的权限）', disabled: true },
+      { value: 'editor', textContent: 'editor@example.test', disabled: false }
     ]);
     expect(control.value).toBe('viewer');
+  });
+
+  it('用户内容的选项标 data-user-content；标签是下拉的可访问名称；触发按钮显示当前选项', async () => {
+    const { control, trigger, caption } = mounted('角色', roles, 'viewer');
+    expect(control.querySelector('ui-select-item[value=editor]')?.getAttribute('data-user-content')).toBe('true');
+    expect(control.querySelector('ui-select-item[value=viewer]')?.hasAttribute('data-user-content')).toBe(false);
+    expect(caption.textContent).toBe('角色');
+    expect(control.dataset['formKey']).toBe('角色');
+    await vi.waitFor(() => expect(trigger.getAttribute('aria-labelledby')).toBe(caption.id));
+    expect(trigger.textContent).toBe('只读成员');
+  });
+
+  it('点触发按钮、点选项选值：值变了并派发 input 与 change；停用的选项点了没有效果', async () => {
+    const { control, trigger } = mounted('角色', roles, 'viewer');
+    const heard: string[] = [];
+    for (const type of ['input', 'change'])
+      control.addEventListener(type, () => heard.push(`${type}:${control.value}`));
+    // 元素接入文档后异步绑定行为：等触发按钮有了 listbox 语义再点
+    await vi.waitFor(() => expect(trigger.getAttribute('aria-haspopup')).toBe('listbox'));
+    trigger.click();
+    const popup = () => document.querySelector('ui-select-content[data-open]');
+    await vi.waitFor(() => expect(popup()).not.toBeNull());
+    const item = (value: string) => popup()!.querySelector<HTMLElement>(`ui-select-item[value=${value}]`)!;
+    item('admin').click();
+    expect(control.value).toBe('viewer');
+    item('editor').click();
+    await vi.waitFor(() => expect(control.value).toBe('editor'));
+    expect(heard).toEqual(['input:editor', 'change:editor']);
+    expect(trigger.textContent).toBe('editor@example.test');
+  });
+
+  it('锁定的下拉：触发按钮仍可聚焦，但点了与按方向键都不弹出选项，取值不变', async () => {
+    const { control, trigger } = mounted('角色', roles, 'viewer', { locked: true });
+    await vi.waitFor(() => expect(trigger.getAttribute('aria-haspopup')).toBe('listbox'));
+    expect(trigger.disabled).toBe(false);
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+    trigger.click();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(document.querySelector('ui-select-content[data-open]')).toBeNull();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(control.value).toBe('viewer');
+  });
+
+  it('没有给初始值时不选中任何选项，取值是空串', () => {
+    expect(mounted('角色', roles).control.value).toBe('');
+  });
+
+  it('ghost 外观是无边框的文字下拉；停用后触发按钮标 data-disabled', async () => {
+    const { control, trigger } = mounted('类别', roles, 'viewer', { ghost: true });
+    expect(trigger.classList.contains('select-ghost')).toBe(true);
+    control.disabled = true;
+    await vi.waitFor(() => expect(trigger.hasAttribute('data-disabled')).toBe(true));
+  });
+});
+
+describe('字段、输入框与文本框', () => {
+  it('输入框在 ui-sdk 字段里：标签是字段标签，提示经字段关联成输入框的描述；aria-label 与标签一致', async () => {
+    const { wrapper, control } = input('邀请邮箱', 'a@example.test', 'email', {
+      hint: '用于接收邀请',
+      placeholder: 'name@company.com'
+    });
+    document.body.append(wrapper);
+    expect(wrapper.localName).toBe('ui-field');
+    expect(wrapper.querySelector('ui-field-label')!.textContent).toBe('邀请邮箱');
+    expect(control.closest('ui-input')).not.toBeNull();
+    expect(control.value).toBe('a@example.test');
+    expect(control.type).toBe('email');
+    expect(control.placeholder).toBe('name@company.com');
+    expect(control.getAttribute('aria-label')).toBe('邀请邮箱');
+    expect(control.dataset['formKey']).toBe('邀请邮箱');
+    const hint = wrapper.querySelector('ui-field-description')!;
+    expect(hint.textContent).toBe('用于接收邀请');
+    await vi.waitFor(() => expect(control.getAttribute('aria-describedby')).toBe(hint.id));
+    expect(hint.id).not.toBe('');
+  });
+
+  it('没有提示时不带描述；多行文本框同样在字段里', () => {
+    const { wrapper } = input('名称');
+    expect(wrapper.querySelector('ui-field-description')).toBeNull();
+    const area = textarea('回复', '好', { placeholder: '回复这条讨论' });
+    expect(area.wrapper.localName).toBe('ui-field');
+    expect(area.control.closest('ui-textarea')).not.toBeNull();
+    expect(area.control.value).toBe('好');
+    expect(area.control.getAttribute('rows')).toBe('2');
+    expect(area.control.placeholder).toBe('回复这条讨论');
+  });
+});
+
+describe('复选框与开关', () => {
+  const mounted = (...args: Parameters<typeof checkbox>) => {
+    const field = checkbox(...args);
+    document.body.append(field.wrapper);
+    return field;
+  };
+  const bound = (control: Element) => vi.waitFor(() => expect(control.hasAttribute('role')).toBe(true));
+
+  it('开关：带 switch 角色与滑块，初始勾选；点一下切换并派发 input 与 change', async () => {
+    const { control, wrapper } = mounted('等待前面所有阶段', true, true);
+    expect(control.localName).toBe('ui-switch');
+    expect(control.querySelector('ui-switch-thumb')).not.toBeNull();
+    expect(wrapper.tagName).toBe('LABEL');
+    expect(wrapper.textContent).toBe('等待前面所有阶段');
+    expect(control.getAttribute('aria-label')).toBe('等待前面所有阶段');
+    expect(control.dataset['formKey']).toBe('等待前面所有阶段');
+    await bound(control);
+    expect(control.getAttribute('role')).toBe('switch');
+    expect(control.checked).toBe(true);
+    const heard: string[] = [];
+    for (const type of ['input', 'change'])
+      control.addEventListener(type, () => heard.push(`${type}:${control.checked}`));
+    control.click();
+    await vi.waitFor(() => expect(control.checked).toBe(false));
+    expect(heard).toEqual(['input:false', 'change:false']);
+  });
+
+  it('复选框：默认不勾选，带勾选标记（图标对读屏隐藏）；点一下勾选', async () => {
+    const { control } = mounted('必须处理');
+    expect(control.localName).toBe('ui-checkbox');
+    expect(control.getAttribute('aria-label')).toBe('必须处理');
+    const indicator = control.querySelector('ui-checkbox-indicator')!;
+    expect(indicator.getAttribute('aria-hidden')).toBe('true');
+    expect(indicator.querySelector('svg')).not.toBeNull();
+    await bound(control);
+    expect(control.getAttribute('role')).toBe('checkbox');
+    expect(control.checked).toBe(false);
+    control.click();
+    await vi.waitFor(() => expect(control.checked).toBe(true));
   });
 });
 

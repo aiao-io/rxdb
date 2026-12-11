@@ -79,7 +79,7 @@ describe('Tabbar', () => {
       expect(shell.tabs.value.tabs[0].pinned).toBe(true);
       expect(screen.queryByTestId('admin-tab-menu')).toBeNull();
       await openMenu(0);
-      expect((screen.getByTestId('admin-tab-menu-close') as HTMLButtonElement).disabled).toBe(true);
+      expect(screen.getByTestId('admin-tab-menu-close').getAttribute('aria-disabled')).toBe('true');
       expect(screen.getByTestId('admin-tab-menu-pin').textContent).toBe('取消固定');
     });
 
@@ -105,7 +105,7 @@ describe('Tabbar', () => {
       mount();
       await openMenu(0);
       for (const id of ['closeLeft', 'closeRight', 'closeOthers']) {
-        expect((screen.getByTestId(`admin-tab-menu-${id}`) as HTMLButtonElement).disabled).toBe(true);
+        expect(screen.getByTestId(`admin-tab-menu-${id}`).getAttribute('aria-disabled')).toBe('true');
       }
     });
 
@@ -135,19 +135,20 @@ describe('Tabbar', () => {
       expect(shell.ui.value.refreshKey).toBe(1);
     });
 
-    it('Esc 关闭、点击菜单外关闭、方向键在菜单项间移动焦点', async () => {
+    it('Esc 关闭、点击菜单外关闭、方向键在菜单项间移动高亮', async () => {
       mount();
       await openMenu(0);
       const menu = screen.getByTestId('admin-tab-menu');
-      const first = within(menu)
-        .getAllByRole('menuitem')
-        .find(item => !(item as HTMLButtonElement).disabled) as HTMLElement;
-      expect(document.activeElement).toBe(first);
-      await fireEvent.keyDown(menu, { key: 'ArrowDown' });
-      expect(document.activeElement).not.toBe(first);
-      await fireEvent.keyDown(menu, { key: 'ArrowUp' });
-      expect(document.activeElement).toBe(first);
-      await fireEvent.keyDown(menu, { key: 'Escape' });
+      const key = (name: string) => fireEvent.keyDown(menu, { key: name });
+      const highlighted = () => menu.querySelector('[data-slot=menu-item][data-highlighted]');
+      await key('ArrowDown');
+      const first = highlighted();
+      expect(first).not.toBeNull();
+      await key('ArrowDown');
+      expect(highlighted()).not.toBe(first);
+      await key('ArrowUp');
+      expect(highlighted()).toBe(first);
+      await key('Escape');
       expect(screen.queryByTestId('admin-tab-menu')).toBeNull();
       await openMenu(0);
       await fireEvent.pointerDown(document.body);
@@ -238,11 +239,19 @@ describe('Tabbar', () => {
         for (const url of urls) shell.syncRoute(url);
         await sleep();
       });
-    const overflow = () => screen.getByTestId('admin-tab-overflow').parentElement as HTMLElement;
-    const listed = () =>
-      within(overflow())
-        .getAllByRole('link')
-        .map(link => link.textContent);
+    const trigger = () => screen.getByTestId('admin-tab-overflow');
+    /** 菜单是 ui-sdk Menu：打开时才有条目。打开、读出条目名、再用 Esc 关上，每次读都是新的一轮。 */
+    const listed = async (): Promise<(string | null)[]> => {
+      await act(() => fireEvent.click(trigger()));
+      const names = screen.getAllByRole('menuitem').map(item => item.textContent);
+      await act(() => fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' }));
+      expect(screen.queryAllByRole('menuitem')).toHaveLength(0);
+      return names;
+    };
+    const pickEntry = async (name: string): Promise<void> => {
+      await act(() => fireEvent.click(trigger()));
+      await act(() => fireEvent.click(screen.getByRole('menuitem', { name })));
+    };
     /** 5 个页签，视口只放得下 2 个半：当前页签（页5）被自动滚进视口，页1～页3 在视口外。 */
     const mountOverflowed = async () => {
       stubTabbarLayout();
@@ -260,9 +269,9 @@ describe('Tabbar', () => {
 
     it('只列出没有显示出来的页签，按页签顺序；按钮在页签栏最后', async () => {
       await mountOverflowed();
-      expect(screen.getByTestId('admin-tabbar').lastElementChild).toBe(overflow());
-      expect(screen.getByTestId('admin-tab-overflow').getAttribute('aria-label')).toBe('更多页签');
-      expect(listed()).toEqual(['页1', '页2', '页3']);
+      expect(screen.getByTestId('admin-tabbar').lastElementChild).toBe(trigger());
+      expect(trigger().getAttribute('aria-label')).toBe('更多页签');
+      expect(await listed()).toEqual(['页1', '页2', '页3']);
     });
 
     it('切换页面时页签栏自动滚到那个页签，列表随之更新', async () => {
@@ -271,25 +280,25 @@ describe('Tabbar', () => {
       expect(scroller().scrollLeft).toBe(290);
       await openAsync(shell, '/p1');
       expect(scroller().scrollLeft).toBe(0);
-      expect(listed()).toEqual(['页3', '页4', '页5']);
+      expect(await listed()).toEqual(['页3', '页4', '页5']);
       await openAsync(shell, '/p5');
       expect(scroller().scrollLeft).toBe(290);
-      expect(listed()).toEqual(['页1', '页2', '页3']);
+      expect(await listed()).toEqual(['页1', '页2', '页3']);
     });
 
     it('点条目跳转并把那个页签滚出来；被点的就是当前页签（被手动滚走了）时也照样滚回来', async () => {
       const { navigated } = await mountOverflowed();
-      await fireEvent.click(within(overflow()).getByRole('link', { name: '页2' }));
+      await pickEntry('页2');
       await settle();
       expect(navigated.at(-1)).toBe('/p2');
       expect(scroller().scrollLeft).toBe(110);
-      expect(listed()).toEqual(['页1', '页4', '页5']);
+      expect(await listed()).toEqual(['页1', '页4', '页5']);
       // 当前页签仍是页5（测试里没有路由器回写），它此刻在视口外
-      await fireEvent.click(within(overflow()).getByRole('link', { name: '页5' }));
+      await pickEntry('页5');
       await settle();
       expect(navigated.at(-1)).toBe('/p5');
       expect(scroller().scrollLeft).toBe(290);
-      expect(listed()).toEqual(['页1', '页2', '页3']);
+      expect(await listed()).toEqual(['页1', '页2', '页3']);
     });
 
     it('与「记录访问历史」偏好无关', async () => {
@@ -298,7 +307,7 @@ describe('Tabbar', () => {
         shell.preferences.setPath('tabbar.visitHistory', false);
         await sleep();
       });
-      expect(listed()).toEqual(['页1', '页2', '页3']);
+      expect(await listed()).toEqual(['页1', '页2', '页3']);
     });
   });
 

@@ -34,6 +34,7 @@ import type { CollaborationController } from './controller.js';
 import {
   badge,
   button,
+  checkControl,
   element,
   input,
   loading,
@@ -819,15 +820,13 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   /**
    * 「隐藏相同项」开关（2026-12-10 起；2026-12-11 用户拍板由图标按钮改成真正的开关：开着隐藏、关着不隐藏）：业务字段没有差异的记录
    * （字段改回了原值、新增的记录没填数据）从清单里收起；侧栏与顶栏的 ↑N 都不变，清单底下写明收起了几项。记在本机。
-   * 原生复选框加 `role="switch"`，文字是它的名称，说明写在 `title` 里。
+   * ui-sdk 开关（`role="switch"`），文字是它的名称，说明写在 `title` 里。
    */
   const hideSameToggle = (): HTMLElement => {
     const node = element('label', '', 'flex shrink-0 cursor-pointer items-center gap-2 text-xs text-base-content/80');
     node.title = tx('隐藏没有字段差异的记录（字段改回了原值，或新增的记录没有填数据）');
-    const control = element('input', '', 'toggle toggle-xs');
-    control.type = 'checkbox';
-    control.setAttribute('role', 'switch');
-    control.checked = view.hideSame;
+    const control = checkControl(view.hideSame, 'switch', true);
+    control.setAttribute('aria-label', tx('隐藏相同项'));
     control.dataset['testid'] = 'my-changes-hide-same';
     control.dataset['focusKey'] = 'hide-same';
     control.addEventListener('change', () => {

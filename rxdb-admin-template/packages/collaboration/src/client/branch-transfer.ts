@@ -36,7 +36,8 @@ export function transferDialog(options: TransferDialogOptions): void {
   body.append(consequence);
   const picker = select(
     '接收方',
-    recipients.map(member => ({ value: member.id, label: member.email }))
+    recipients.map(member => ({ value: member.id, label: member.email })),
+    recipients[0]?.id
   );
   picker.control.dataset['testid'] = 'branch-transfer-recipient';
   const accept = button(
@@ -56,6 +57,6 @@ export function transferDialog(options: TransferDialogOptions): void {
   else body.append(element('p', '工作台里没有其他有编辑权的成员，暂时不能移交', 'text-base-content/70'));
   box.append(body, modalActions(cancel, accept));
   dialog.showModal();
-  if (recipients.length) picker.control.focus();
+  if (recipients.length) picker.trigger.focus();
   else cancel.focus();
 }

@@ -172,7 +172,7 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
   const header = element(
     'header',
     '',
-    'border-base-300 sticky top-0 z-20 grid min-h-10 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b bg-base-100 px-4 py-1 @lg:flex @lg:flex-wrap @lg:items-center @lg:gap-2'
+    'border-base-300 sticky top-0 z-20 grid min-h-10 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b bg-base-100 px-4 py-1 md:px-6 @lg:flex @lg:flex-wrap @lg:items-center @lg:gap-2'
   );
   const titleHost = element('div', '', 'flex shrink-0 items-center gap-2 text-sm');
   const search = searchBox(text => {

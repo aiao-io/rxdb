@@ -68,6 +68,7 @@ import {
   unsavedInput,
   type Fixture
 } from './support/index.js';
+import { chooseItem } from './support/ui-sdk.js';
 
 /**
  * 本页发出的合并成功之后，本机随即落地到这次合并、回到「主干」，不需再点拉取（ADMIN-US-235 AC#10）：等同步组下方的落地结果停在
@@ -171,7 +172,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   // 提及改为多选（ADMIN-US-263 AC#8）
   await page
     .getByTestId('pr-comment-form')
-    .locator(`[data-testid="pr-mention"] input[data-member-id="${fixture.reviewer.id}"]`)
+    .locator(`[data-testid="pr-mention"] [data-member-id="${fixture.reviewer.id}"]`)
     .check();
   await page.getByRole('button', { name: '发表评论', exact: true }).click();
   // 评论按作者分行显示：作者是成员邮箱，正文单独一段
@@ -189,26 +190,26 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
     reviewPage.getByTestId('pr-discussions').locator('[id^="thread-"]').filter({ hasText: '请核对整单采购' })
   ).toBeInViewport();
   const adminText = reviewPage.getByText('请核对整单采购', { exact: true });
-  await reviewPage.getByLabel('讨论筛选', { exact: true }).selectOption('required');
+  await chooseItem(reviewPage.getByLabel('讨论筛选', { exact: true }), 'required');
   await expect(adminText).toBeVisible();
   for (const filter of ['open', 'current']) {
-    await reviewPage.getByLabel('讨论筛选', { exact: true }).selectOption(filter);
+    await chooseItem(reviewPage.getByLabel('讨论筛选', { exact: true }), filter);
     await expect(adminText).toBeVisible();
   }
-  await reviewPage.getByLabel('讨论筛选', { exact: true }).selectOption('mine');
+  await chooseItem(reviewPage.getByLabel('讨论筛选', { exact: true }), 'mine');
   await expect(adminText).toHaveCount(0);
-  await reviewPage.getByLabel('讨论筛选', { exact: true }).selectOption('all');
+  await chooseItem(reviewPage.getByLabel('讨论筛选', { exact: true }), 'all');
   await fillSettled(reviewPage.getByLabel('回复', { exact: true }), '已核对采购范围');
   await reviewPage.getByRole('button', { name: '发送回复', exact: true }).click();
   await expect(
     reviewPage.locator(`[data-author-id="${fixture.reviewer.id}"]`).filter({ hasText: '已核对采购范围' })
   ).toContainText(fixture.reviewer.email);
-  await reviewPage.getByLabel('讨论筛选', { exact: true }).selectOption('mine');
+  await chooseItem(reviewPage.getByLabel('讨论筛选', { exact: true }), 'mine');
   await reviewPage.getByRole('button', { name: '标记已解决', exact: true }).click();
   await expect(reviewPage.getByRole('button', { name: '重新打开讨论', exact: true })).toBeVisible();
-  await reviewPage.getByLabel('讨论筛选', { exact: true }).selectOption('open');
+  await chooseItem(reviewPage.getByLabel('讨论筛选', { exact: true }), 'open');
   await expect(adminText).toHaveCount(0);
-  await reviewPage.getByLabel('讨论筛选', { exact: true }).selectOption('current');
+  await chooseItem(reviewPage.getByLabel('讨论筛选', { exact: true }), 'current');
   await expect(reviewPage.getByRole('button', { name: '重新打开讨论', exact: true })).toBeVisible();
   await checkUpdates(page);
   await page.getByTestId('pr-merge').click();

@@ -126,8 +126,9 @@ test('移动端宽度：偏好面板仍是覆盖在页面上的模态抽屉，�
   await page.getByRole('banner').getByTestId('admin-widget-preferences').click();
   const drawer = page.getByTestId('admin-preferences');
   await expect(drawer).toBeVisible();
-  expect(await drawer.evaluate(node => node.tagName)).toBe('DIALOG');
-  await expect(page.locator('dialog[open]')).toHaveCount(1);
+  // ui-sdk 抽屉：模态对话框语义（role=dialog，页面其余部分惰化），不再是原生 <dialog>
+  await expect(drawer).toHaveAttribute('role', 'dialog');
+  await expect(page.locator('[role="dialog"]:visible')).toHaveCount(1);
   // 覆盖在页面上：页面内容的宽度没有被挤窄
   expect((await page.locator('.admin-content').boundingBox())!.width).toBe(contentBefore.width);
   await page.keyboard.press('Escape');

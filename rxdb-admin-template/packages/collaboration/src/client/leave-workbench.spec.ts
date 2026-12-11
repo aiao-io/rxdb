@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CollaborationError, type Member, type Permission, type WorkspaceSummary } from '../model.js';
 import { rolePresets } from '../roles.js';
 import { pageId, type AccountChannel, type AccountMessage } from './account-channel.js';
+import { SelectControl, type ModalDialog } from './elements.js';
 import {
   leaveWorkbenchItem,
   notifyWorkbenchLeaver,
@@ -14,16 +15,18 @@ import { openLeaveConfirm, startLeave, successorRule, type LeaveController } fro
 import type { PendingRequest } from './pending-requests.js';
 import { TaskLedger, type TaskEntry } from './task-ledger.js';
 import { memoryStorage } from './team.testing.js';
+import { disposeUiSdkDom, installUiSdkDom, selectOptions } from './ui-sdk-dom.testing.js';
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window();
+  await installUiSdkDom(window);
   for (const name of ['document', 'HTMLElement', 'Node'] as const) vi.stubGlobal(name, window[name]);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(async () => {
+  await disposeUiSdkDom();
+  vi.unstubAllGlobals();
+});
 
 const member = (id: string, permissions: readonly Permission[], generation = 1): Member => ({
   id,
@@ -37,7 +40,7 @@ const editor = member('editor', rolePresets.editor, 3);
 const custom = member('custom', ['read', 'comment', 'manage']);
 const workspace = { teamId: 'team', appId: 'assets', name: 'Team' };
 
-const dialog = () => document.querySelector<HTMLDialogElement>('[data-testid="leave-confirm"]');
+const dialog = () => document.querySelector<ModalDialog>('[data-testid="leave-confirm"]');
 const find = (testid: string) => dialog()?.querySelector<HTMLElement>(`[data-testid="${testid}"]`) ?? null;
 const effects = () =>
   [...(dialog()?.querySelectorAll<HTMLElement>('[data-testid="leave-confirm-effect"]') ?? [])].map(item => [
@@ -171,8 +174,8 @@ describe('退出确认框（ADMIN-US-272 AC#1、AC#5、AC#6、AC#8）', () => {
   it('唯一的管理员：先不选接任者时确认停用并读出原因、点了也不发出；选编辑者之后先设他为管理员再退出', async () => {
     const act = actions();
     openLeaveConfirm({ ...input, members: [admin, editor, custom], userId: 'admin' }, act);
-    const picker = find('leave-successor') as HTMLSelectElement;
-    expect([...picker.options].map(option => option.value)).toEqual(['', 'editor', 'custom']);
+    const picker = find('leave-successor') as SelectControl;
+    expect(selectOptions(picker).map(option => option.value)).toEqual(['', 'editor', 'custom']);
     expect(dialog()!.textContent).toContain('接任者将成为管理员；他已有的批准会因角色调整失效');
     const submit = find('leave-confirm-submit')!;
     expect(submit.getAttribute('aria-disabled')).toBe('true');
@@ -198,7 +201,7 @@ describe('退出确认框（ADMIN-US-272 AC#1、AC#5、AC#6、AC#8）', () => {
       .mockRejectedValueOnce(new CollaborationError('uncertain', '退出的结果未确认：你仍是工作台的成员，可以重试'))
       .mockResolvedValueOnce(undefined);
     openLeaveConfirm({ ...input, members: [admin, editor], userId: 'admin' }, act);
-    const picker = find('leave-successor') as HTMLSelectElement;
+    const picker = find('leave-successor') as SelectControl;
     picker.value = 'editor';
     picker.dispatchEvent(new window.Event('change') as unknown as Event);
     find('leave-confirm-submit')!.click();
@@ -215,7 +218,7 @@ describe('退出确认框（ADMIN-US-272 AC#1、AC#5、AC#6、AC#8）', () => {
     const act = actions();
     act.promote.mockRejectedValueOnce(new CollaborationError('stale', '版本已变化，请刷新后重试'));
     openLeaveConfirm({ ...input, members: [admin, editor], userId: 'admin' }, act);
-    const picker = find('leave-successor') as HTMLSelectElement;
+    const picker = find('leave-successor') as SelectControl;
     picker.value = 'editor';
     picker.dispatchEvent(new window.Event('change') as unknown as Event);
     find('leave-confirm-submit')!.click();
@@ -360,7 +363,7 @@ describe('退出之前的拦截与核对（ADMIN-US-272 AC#1、AC#4、AC#8）', 
       throw new CollaborationError('state', '退出之后工作台里不再有管理员（六项权限俱全）：先指定一名成员接任管理员');
     });
     await startLeave({ controller: typed, storage }, context);
-    const picker = find('leave-successor') as HTMLSelectElement;
+    const picker = find('leave-successor') as SelectControl;
     picker.value = 'editor';
     picker.dispatchEvent(new window.Event('change') as unknown as Event);
     find('leave-confirm-submit')!.click();

@@ -5,25 +5,26 @@ import type { Role } from '../roles.js';
 import { answerTabs } from './account-channel.js';
 import { mountAccount, type AccountMenuOptions } from './account-menu.js';
 import { workbenchDropper } from './device-copy.js';
+import type { ModalDialog } from './elements.js';
 import { registerWorkbenchLeaver } from './leave-workbench-entry.js';
 import type { AuthSession } from './session.js';
 import { ShellLocationSignal, type ShellLocation } from './shell-location.js';
 import { TaskLedger, type TaskEntry } from './task-ledger.js';
 import { accountHub, memoryStorage } from './team.testing.js';
+import { disposeUiSdkDom, installUiSdkDom } from './ui-sdk-dom.testing.js';
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window();
+  await installUiSdkDom(window);
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('KeyboardEvent', window.KeyboardEvent);
   vi.stubGlobal('Node', window.Node);
   // 「此设备上的数据」对话框把会话存储交给 device-copy（ADMIN-US-267）
   vi.stubGlobal('sessionStorage', window.sessionStorage);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => {
+afterEach(async () => {
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 class FakeSession extends EventTarget {
@@ -126,7 +127,7 @@ describe('顶栏账号菜单', () => {
     ledger.write(entry('a', 3, 1).context, () => entry('a', 3, 1));
     ledger.write(entry('b', 1, 2).context, () => entry('b', 1, 2));
     const { item, fake, navigate } = setup(undefined, undefined, undefined, storage);
-    const dialog = () => document.querySelector<HTMLDialogElement>('[data-testid="sign-out-confirm"]');
+    const dialog = () => document.querySelector<ModalDialog>('[data-testid="sign-out-confirm"]');
     const press = (testid: string) => dialog()!.querySelector<HTMLButtonElement>(`[data-testid="${testid}"]`)!.click();
     item('退出账号').click();
     await vi.waitFor(() => expect(dialog()).not.toBeNull());
@@ -167,7 +168,7 @@ describe('顶栏账号菜单', () => {
     ledger.write(entry.context, () => entry);
     const { item } = setup(undefined, undefined, undefined, storage);
     item('退出账号').click();
-    const dialog = () => document.querySelector<HTMLDialogElement>('[data-testid="sign-out-confirm"]');
+    const dialog = () => document.querySelector<ModalDialog>('[data-testid="sign-out-confirm"]');
     await vi.waitFor(() => expect(dialog()).not.toBeNull());
     expect(dialog()!.textContent).toContain('当前离线，不能推送');
     expect(dialog()!.querySelector('[data-testid="sign-out-goto-push"]')!.getAttribute('aria-disabled')).toBe('true');

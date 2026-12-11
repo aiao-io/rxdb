@@ -8,16 +8,18 @@ import { MemoryChannelHub, MemoryLocks } from './space-lock.testing.js';
 import { TaskLedger, type TaskEntry } from './task-ledger.js';
 import type { TeamDatabaseFactory } from './team-database.js';
 import { accountHub, memoryStorage } from './team.testing.js';
+import { disposeUiSdkDom, installUiSdkDom } from './ui-sdk-dom.testing.js';
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window();
+  await installUiSdkDom(window);
   for (const name of ['document', 'HTMLElement', 'Node'] as const) vi.stubGlobal(name, window[name]);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(async () => {
+  await disposeUiSdkDom();
+  vi.unstubAllGlobals();
+});
 
 const entry = (taskId: string, unpushed: number, userId = 'alice'): TaskEntry => ({
   context: { userId, teamId: 'team', appId: 'app', taskId },

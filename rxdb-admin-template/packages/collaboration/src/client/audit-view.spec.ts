@@ -15,17 +15,20 @@ import { assetLabels, assetSchema } from '../schema.testing.js';
 import type { AuditFeedFilter, AuditFeedView } from './audit-timeline.js';
 import { auditFilterOf, auditPath, auditQueryKeys, auditView, type AuditViewSource } from './audit-view.js';
 import type { Disclosures } from './disclosure.js';
-import type { Perform } from './elements.js';
+import type { Perform, SelectControl } from './elements.js';
 import { historyPath } from './history-view.js';
 import { useLabels } from './labels.js';
+import { disposeUiSdkDom, installUiSdkDom, selectOptions, setSelectValue } from './ui-sdk-dom.testing.js';
 
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window({ url: 'https://admin.example.test/audit' });
+  await installUiSdkDom(window);
   for (const name of ['document', 'HTMLElement', 'Node', 'Event'] as const) vi.stubGlobal(name, window[name]);
   vi.stubGlobal('window', window);
 });
-afterEach(() => {
+afterEach(async () => {
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 const flush = () => new Promise<void>(resolve => setTimeout(resolve, 0));
@@ -137,7 +140,11 @@ function setup(
     }
   };
   const disclosures: Disclosures = { isOpen: key => open.has(key), reveal };
-  const draw = () => auditView(controller, perform, disclosures, { navigate, search: state.search, mobile });
+  const draw = () => {
+    const root = auditView(controller, perform, disclosures, { navigate, search: state.search, mobile });
+    document.body.append(root);
+    return root;
+  };
   const entries = (root: Element) => [...root.querySelectorAll<HTMLElement>('[data-testid="audit-entry"]')];
   const part = (root: Element, testid: string) => root.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
   return { controller, draw, entries, part, open, reveal, calls, failures, state, navigate, mobile, mobileListeners };
@@ -479,10 +486,11 @@ describe('审计页的呈现：照 GitHub 拉取请求的列表与对话时间�
       ['audit-filter-category', '类别'],
       ['audit-filter-actor', '操作者']
     ] as const) {
-      const control = header.querySelector<HTMLSelectElement>(`[data-testid="${testid}"]`)!;
-      expect(control.tagName).toBe('SELECT');
-      expect(control.classList.contains('select-ghost')).toBe(true);
-      expect(control.getAttribute('aria-label')).toBe(name);
+      const control = header.querySelector<SelectControl>(`[data-testid="${testid}"]`)!;
+      const trigger = control.querySelector('button')!;
+      expect(control.localName).toBe('ui-select');
+      expect(trigger.classList.contains('select-ghost')).toBe(true);
+      expect(control.querySelector('ui-select-label')!.textContent).toBe(name);
     }
     // 窄屏：类别快捷切换仍在表头行里
     expect(part(root, 'audit-filters')!.querySelector('nav')).not.toBeNull();
@@ -577,10 +585,12 @@ describe('审计页离线（ADMIN-US-259 AC#7）', () => {
     await flush();
     expect(controller.loadEarlierAuditFeed).not.toHaveBeenCalled();
     for (const testid of ['audit-filter-category', 'audit-filter-actor']) {
-      const control = part(root, testid) as HTMLSelectElement;
+      const control = part(root, testid) as SelectControl;
       expect(control.disabled, testid).toBe(true);
       expect(control.dataset['disabledReason']).toBe('offline');
-      expect(control.getAttribute('aria-describedby')).toBe(part(root, 'audit-filter-reason')!.id);
+      expect(control.querySelector('button')!.getAttribute('aria-describedby')).toBe(
+        part(root, 'audit-filter-reason')!.id
+      );
     }
     expect(part(root, 'audit-filter-reason')!.textContent).toBe('需要联网');
   });
@@ -679,9 +689,9 @@ describe('审计页的筛选（ADMIN-US-259 AC#4、AC#6）', () => {
   it('筛选条：类别是「全部」加六个类别，操作者是「全部成员」加工作台的有效成员；取值来自地址、不进表单草稿；选了就把新条件写进地址', () => {
     const { draw, part, navigate } = setup({ search: '?category=members&actor=u-yi' });
     const root = draw();
-    const category = part(root, 'audit-filter-category') as HTMLSelectElement;
-    const actor = part(root, 'audit-filter-actor') as HTMLSelectElement;
-    expect([...category.options].map(option => [option.value, option.textContent])).toEqual([
+    const category = part(root, 'audit-filter-category') as SelectControl;
+    const actor = part(root, 'audit-filter-actor') as SelectControl;
+    expect(selectOptions(category).map(option => [option.value, option.textContent])).toEqual([
       ['', '全部'],
       ['workbench', '工作台'],
       ['members', '成员与邀请'],
@@ -690,22 +700,21 @@ describe('审计页的筛选（ADMIN-US-259 AC#4、AC#6）', () => {
       ['main', '进入主干'],
       ['discussion', '讨论']
     ]);
-    expect([...actor.options].map(option => [option.value, option.textContent])).toEqual([
+    expect(selectOptions(actor).map(option => [option.value, option.textContent])).toEqual([
       ['', '全部成员'],
       ['u-admin', 'admin@example.test'],
       ['u-yi', 'yi@example.test']
     ]);
     expect(category.value).toBe('members');
     expect(actor.value).toBe('u-yi');
-    expect(category.getAttribute('aria-label')).toBe('类别');
-    expect(actor.getAttribute('aria-label')).toBe('操作者');
+    expect(category.querySelector('ui-select-label')!.textContent).toBe('类别');
+    expect(actor.querySelector('ui-select-label')!.textContent).toBe('操作者');
     expect(category.dataset['formKey']).toBeUndefined();
     expect(actor.dataset['formKey']).toBeUndefined();
     // 取值只来自地址：挂载方重绘时按这个键把焦点接回新的下拉（AC#10 的键盘）
-    expect(category.dataset['routeControl']).toBe('audit-filter-category');
-    expect(actor.dataset['routeControl']).toBe('audit-filter-actor');
-    category.value = 'branches';
-    category.dispatchEvent(new Event('change'));
+    expect(category.querySelector('button')!.dataset['routeControl']).toBe('audit-filter-category');
+    expect(actor.querySelector('button')!.dataset['routeControl']).toBe('audit-filter-actor');
+    setSelectValue(category, 'branches');
     expect(navigate).toHaveBeenLastCalledWith('/audit?category=branches&actor=u-yi');
     actor.value = '';
     actor.dispatchEvent(new Event('change'));
@@ -730,12 +739,11 @@ describe('审计页的筛选（ADMIN-US-259 AC#4、AC#6）', () => {
     reset.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }) as unknown as Event);
     expect(navigate).toHaveBeenLastCalledWith('/audit');
     // 认得出的部分留在筛选条上；重新选择即换成干净的地址
-    const actor = part(root, 'audit-filter-actor') as HTMLSelectElement;
+    const actor = part(root, 'audit-filter-actor') as SelectControl;
     expect(actor.value).toBe('u-yi');
-    const category = part(root, 'audit-filter-category') as HTMLSelectElement;
+    const category = part(root, 'audit-filter-category') as SelectControl;
     expect(category.value).toBe('');
-    category.value = 'main';
-    category.dispatchEvent(new Event('change'));
+    setSelectValue(category, 'main');
     expect(navigate).toHaveBeenLastCalledWith('/audit?category=main&actor=u-yi');
   });
 
@@ -752,8 +760,8 @@ describe('审计页的筛选（ADMIN-US-259 AC#4、AC#6）', () => {
     const { draw, part } = setup({ events: undefined, search: '?category=branches' });
     const root = draw();
     expect(root.querySelector('[data-loading]')).not.toBeNull();
-    expect((part(root, 'audit-filter-category') as HTMLSelectElement).value).toBe('branches');
-    expect((part(root, 'audit-filter-category') as HTMLSelectElement).disabled).toBe(false);
+    expect((part(root, 'audit-filter-category') as SelectControl).value).toBe('branches');
+    expect((part(root, 'audit-filter-category') as SelectControl).disabled).toBe(false);
   });
 });
 

@@ -6,7 +6,9 @@ import type { CommitContent, CommitSummary } from '../model.js';
 import { assetSchema } from '../schema.testing.js';
 import { priorHistoryDialog, type PriorHistorySource } from './branch-update-view.js';
 import type { HistoryBranch } from './commit-history.js';
+import type { ModalDialog } from './elements.js';
 import { useTranslation } from './translate.js';
+import { disposeUiSdkDom, installUiSdkDom } from './ui-sdk-dom.testing.js';
 
 /** 分支上的一个版本：把分类 c 的名称改成 `名称 〈id〉`，作者 u1。 */
 const content = (id: string, parent: string, message: string): CommitContent => ({
@@ -44,18 +46,17 @@ const summary = ({ id, parentIds, kind, authorId, message, createdAt }: CommitCo
 const NodeEvent = Event;
 const changed = () => new NodeEvent('change');
 let window: Window;
-beforeEach(() => {
+beforeEach(async () => {
   window = new Window({ url: 'https://admin.example.test/assets' });
+  await installUiSdkDom(window);
   vi.stubGlobal('window', window);
   vi.stubGlobal('HTMLElement', window.HTMLElement);
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('Event', window.Event);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 });
-afterEach(() => {
+afterEach(async () => {
   useTranslation(undefined);
+  await disposeUiSdkDom();
   vi.unstubAllGlobals();
 });
 
@@ -98,7 +99,7 @@ function setup(options: { readonly online?: boolean; readonly earlier?: boolean 
     loadedCommitContent: (id: string) => commits[id],
     schema: () => assetSchema
   }) as unknown as PriorHistorySource & EventTarget;
-  const dialog = () => document.querySelector<HTMLDialogElement>('[data-testid="prior-history-dialog"]');
+  const dialog = () => document.querySelector<ModalDialog>('[data-testid="prior-history-dialog"]');
   return { source, dialog };
 }
 

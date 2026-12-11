@@ -6,8 +6,7 @@ import { effectScope, h, nextTick, shallowReactive, type Component } from 'vue';
 import { useAdminStore } from '../context.js';
 import AdminLayout from '../layout/admin-layout.vue';
 import { interceptNavigation } from '../layout/intercept-navigation.js';
-import { closeOnBackdrop } from '../use-dialog.js';
-import { act, screen, within } from './queries.js';
+import { act, screen, waitFor, within } from './queries.js';
 import { cleanup, mount, renderWithShell } from './test-utils.js';
 
 afterEach(cleanup);
@@ -129,32 +128,23 @@ describe('布局输入变化', () => {
   });
 });
 
-describe('原生 dialog', () => {
+describe('ui-sdk 对话框', () => {
   it('挂载时已处于锁定（刷新前就在锁屏）则锁屏对话框直接打开', async () => {
     const local = createMemoryStorage();
     local.setItem('aiao.admin.lock', '1');
     mount({ storage: { local } });
-    await nextTick();
-    expect((screen.getByTestId('admin-lock') as HTMLDialogElement).open).toBe(true);
+    await waitFor(() => expect(screen.queryByTestId('admin-lock')).not.toBeNull());
     expect(screen.getByTestId('admin-lock-input')).toBeTruthy();
   });
 
   it('卸载后不再响应对话框事件', async () => {
-    const { shell, wrapper } = mount();
+    const { shell, wrapper } = mount({}, {}, { mobile: true });
     await act(() => shell.ui.setPreferencesOpen(true));
-    const drawer = screen.getByTestId('admin-preferences') as HTMLDialogElement;
+    await waitFor(() => expect(screen.queryByTestId('admin-preferences')).not.toBeNull());
+    const drawer = screen.getByTestId('admin-preferences');
     wrapper.unmount();
-    expect(() => drawer.dispatchEvent(new Event('cancel'))).not.toThrow();
+    expect(() => drawer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))).not.toThrow();
     expect(shell.ui.value.preferencesOpen).toBe(true);
-  });
-
-  it('closeOnBackdrop：只有点在对话框自身上才关闭', () => {
-    const close = vi.fn();
-    const dialog = {};
-    closeOnBackdrop({ target: {}, currentTarget: dialog }, close);
-    expect(close).not.toHaveBeenCalled();
-    closeOnBackdrop({ target: dialog, currentTarget: dialog }, close);
-    expect(close).toHaveBeenCalledOnce();
   });
 });
 

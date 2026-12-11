@@ -22,6 +22,7 @@ import {
   badge,
   button,
   checkbox,
+  checkControl,
   element,
   input,
   modal,
@@ -29,6 +30,7 @@ import {
   section,
   userElement,
   withUserContent,
+  type CheckControl,
   type Perform
 } from './elements.js';
 import { dateTime, shortId } from './format.js';
@@ -237,10 +239,12 @@ function protectionContent(host: SectionHost): HTMLElement[] {
     ...stageEditor(ctx),
     keepApprovalsToggle(
       ctx.draft.keepApprovals,
-      ctx.draft.level === 'none' ? null : checked => {
-        ctx.draft.keepApprovals = checked;
-        refresh(ctx);
-      },
+      ctx.draft.level === 'none' ?
+        null
+      : checked => {
+          ctx.draft.keepApprovals = checked;
+          refresh(ctx);
+        },
       ctx.draft.level === 'none' ? '无需审核时不保留批准' : undefined
     ),
     saveBar(ctx)
@@ -285,15 +289,20 @@ function staleNotice(ctx: Context): HTMLElement[] {
 
 /** 主干前进时保留批准的设置。切换时与审批阶段一起进入草稿。 */
 function keepApprovalsToggle(
-  checked: boolean, change: ((checked: boolean) => void) | null, disabledReason?: string
+  checked: boolean,
+  change: ((checked: boolean) => void) | null,
+  disabledReason?: string
 ): HTMLElement {
-  const input = element('input', '', 'toggle toggle-sm');
-  input.type = 'checkbox';
-  input.checked = checked;
+  const input = checkControl(checked, 'switch');
   input.disabled = change === null;
+  input.setAttribute('aria-label', tx('主干前进但没有冲突时保留已有批准'));
   input.dataset['testid'] = 'keep-approvals-toggle';
   input.dataset['focusKey'] = 'keep-approvals';
-  const help = element('p', disabledReason ?? '主干前进后，修改与冲突选择均相同时可沿用批准。审核时看到的主干可能与合并时不同', 'text-sm text-base-content/70');
+  const help = element(
+    'p',
+    disabledReason ?? '主干前进后，修改与冲突选择均相同时可沿用批准。审核时看到的主干可能与合并时不同',
+    'text-sm text-base-content/70'
+  );
   help.id = 'keep-approvals-help';
   input.setAttribute('aria-describedby', help.id);
   if (change) input.addEventListener('change', () => change(input.checked));
@@ -646,10 +655,8 @@ function reviewerField(ctx: Context, stage: Stage): HTMLElement {
   field.append(choices);
   return field;
 }
-function reviewerBox(ctx: Context, stage: Stage, id: string, checked: boolean): HTMLInputElement {
-  const control = element('input', '', 'checkbox checkbox-sm');
-  control.type = 'checkbox';
-  control.checked = checked;
+function reviewerBox(ctx: Context, stage: Stage, id: string, checked: boolean): CheckControl {
+  const control = checkControl(checked);
   control.dataset['testid'] = 'stage-reviewer';
   control.dataset['memberId'] = id;
   control.dataset['focusKey'] = `${stage.id}-reviewer-${id}`;
@@ -664,6 +671,7 @@ function memberChoice(ctx: Context, stage: Stage, member: Member): HTMLElement {
   const checked = stage.reviewers.includes(member.id);
   const choice = element('label', '', 'flex cursor-pointer items-center gap-2 text-sm');
   const control = reviewerBox(ctx, stage, member.id, checked);
+  control.setAttribute('aria-label', member.email);
   control.disabled = !canReview && !checked;
   if (!canReview) control.dataset['ineligible'] = 'no-review';
   choice.append(control, userElement('span', member.email, 'break-all'));
@@ -678,6 +686,7 @@ function memberChoice(ctx: Context, stage: Stage, member: Member): HTMLElement {
 function leftChoice(ctx: Context, stage: Stage, id: string): HTMLElement {
   const choice = element('label', '', 'flex cursor-pointer items-center gap-2 text-sm');
   const control = reviewerBox(ctx, stage, id, true);
+  control.setAttribute('aria-label', tx('已离开的成员 {v0}', { v0: shortId(id) }));
   control.dataset['ineligible'] = 'left';
   choice.append(
     control,
@@ -842,7 +851,9 @@ async function save(ctx: Context, stages: Stage[], keepApprovals: boolean): Prom
   const original = canonical(stages);
   try {
     await ctx.controller.run({
-      type: 'policy', stages, expectedVersion: ctx.draft.base,
+      type: 'policy',
+      stages,
+      expectedVersion: ctx.draft.base,
       ...(keepApprovals !== ctx.draft.baseKeepApprovals && { keepApprovals })
     });
   } catch (error) {
@@ -853,7 +864,11 @@ async function save(ctx: Context, stages: Stage[], keepApprovals: boolean): Prom
     return;
   }
   if (drafts.get(ctx.controller) === ctx.draft) {
-    if (ctx.draft.level === level && ctx.draft.keepApprovals === keepApprovals && canonical(savedStages(ctx.draft)) === original) {
+    if (
+      ctx.draft.level === level &&
+      ctx.draft.keepApprovals === keepApprovals &&
+      canonical(savedStages(ctx.draft)) === original
+    ) {
       drafts.delete(ctx.controller);
     } else {
       drafts.set(ctx.controller, {

@@ -5,6 +5,7 @@ import {
   visibleWidgets,
   type WidgetKey
 } from '@aiao/rxdb-admin';
+import { Button } from '@ui-sdk/react/button';
 import { Eye, EyeOff, GripVertical } from 'lucide-react';
 import { useCallback, type ReactElement, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
@@ -79,7 +80,7 @@ export function WidgetList(): ReactElement {
             >
               <GripVertical size={16} className='admin-widget-handle' aria-hidden='true' />
               <span className='grow'>{label}</span>
-              <button
+              <Button
                 type='button'
                 className='btn btn-ghost btn-xs btn-square'
                 aria-label={`${t('prefs.widgets.hide')}：${label}`}
@@ -89,7 +90,7 @@ export function WidgetList(): ReactElement {
                 onClick={() => toggle(key)}
               >
                 <Eye size={14} />
-              </button>
+              </Button>
             </li>
           );
         })}
@@ -103,7 +104,7 @@ export function WidgetList(): ReactElement {
               return (
                 <li key={key} className='admin-widget-row' data-testid={`pref-widget-${key}`}>
                   <span className='grow line-through opacity-60'>{label}</span>
-                  <button
+                  <Button
                     type='button'
                     className='btn btn-ghost btn-xs btn-square'
                     aria-label={`${t('prefs.widgets.show')}：${label}`}
@@ -111,7 +112,7 @@ export function WidgetList(): ReactElement {
                     onClick={() => toggle(key)}
                   >
                     <EyeOff size={14} />
-                  </button>
+                  </Button>
                 </li>
               );
             })}
