@@ -502,7 +502,7 @@ describe('审计页的呈现：照 GitHub 拉取请求的列表与对话时间�
     expect(box.contains(part(root, 'audit-end'))).toBe(true);
   });
 
-  it('大屏：类别快捷切换是左侧栏竖排菜单（audit-category-menu，吸顶），列表在右侧 Box（audit-columns），两个下拉在页头顶栏；窄屏：回到 Box 表头行的横排菜单', () => {
+  it('大屏：类别快捷切换是左侧栏竖排菜单（audit-category-menu，吸顶），列表在右侧 Box（audit-columns），页头只有操作者下拉；窄屏：回到 Box 表头行的横排菜单，页头两个下拉', () => {
     const { draw, part, mobile, mobileListeners } = setup({ mobile: false });
     const root = draw();
     const columns = part(root, 'audit-columns')!;
@@ -521,10 +521,13 @@ describe('审计页的呈现：照 GitHub 拉取请求的列表与对话时间�
     const box = part(root, 'audit-box')!;
     expect(columns.children[1]).toBe(box);
     expect(box.contains(part(root, 'audit-filter-fields'))).toBe(false);
-    expect(root.querySelector<HTMLElement>(':scope > header')!.contains(part(root, 'audit-filter-fields'))).toBe(true);
+    expect(header.contains(part(root, 'audit-filter-fields'))).toBe(true);
+    // 大屏：类别在左侧栏的快捷切换里，页头不重复类别下拉，只保留操作者
+    expect(part(root, 'audit-filter-category')).toBeNull();
+    expect(header.querySelector('[data-testid="audit-filter-actor"]')).not.toBeNull();
     expect(box.contains(root.querySelector('ol'))).toBe(true);
     expect(box.contains(part(root, 'audit-end'))).toBe(true);
-    // 窄屏：没有左侧栏，横排菜单在表头行里，仍在 Box 内；下拉在页头顶栏
+    // 窄屏：没有左侧栏，横排菜单在表头行里，仍在 Box 内；类别与操作者两个下拉在页头顶栏
     mobile.value = true;
     for (const listener of [...mobileListeners]) listener();
     const narrow = draw();
@@ -533,6 +536,7 @@ describe('审计页的呈现：照 GitHub 拉取请求的列表与对话时间�
     const bar = part(narrow, 'audit-filters')!;
     expect(bar.querySelector('nav')!.classList.contains('overflow-x-auto')).toBe(true);
     expect(bar.querySelector('[data-testid="audit-filter-fields"]')).toBeNull();
+    expect(part(narrow, 'audit-filter-category')).not.toBeNull();
     const narrowBox = part(narrow, 'audit-box')!;
     expect(narrowBox.contains(bar)).toBe(true);
     expect(narrowBox.contains(narrow.querySelector('ol'))).toBe(true);

@@ -4,6 +4,7 @@
  * （同一个协作界面之内）。
  */
 import { getEntityMetadata, type EntityType } from '@aiao/rxdb';
+import type { Observable } from 'rxjs';
 import { noSpaceAccess } from '../space-features.js';
 import type { CollaborationController } from './controller.js';
 import { element } from './elements.js';
@@ -71,7 +72,7 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
     null;
   const mounted = new Map<'dashboard' | 'search', { node: HTMLElement; dispose: () => void }>();
 
-  /** 出现的实体：库与授权不变时是同一个数组（搜索页据此列结果）。 */
+  /** 出现的实体：库与授权不变时是同一个数组（概览据此判断要不要重订计数，搜索页据此列结果）。 */
   const entities = (): readonly WorkbenchEntity[] | null => {
     const database = controller.teamDatabase();
     if (!database) return null;
@@ -91,7 +92,7 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
       namespaces: [...new Set(registered.map(type => getEntityMetadata(type).namespace))],
       access: noSpaceAccess
     };
-  /** 当前数据的位置：分支、轮次与 ↑N；换了库也算（搜索页据此决定要不要换句柄重查）。 */
+  /** 当前数据的位置：分支、轮次与 ↑N；换了库也算（概览据此重订计数，搜索页据此决定要不要换句柄重查）。 */
   const position = (): string => {
     const { branch, round, pushable } = workbench.state;
     return JSON.stringify([branch?.id ?? null, round, pushable, controller.teamDatabase()?.rxdb.config.dbName ?? null]);
@@ -101,6 +102,8 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
     const user = controller.user;
     const snapshot = controller.snapshot;
     return {
+      entities: entities(),
+      indexing: teamSearchIndexing.value,
       branch: !state.branch || state.branch.state === 'trunk' ? null : state.branch.name,
       pushable: state.pushable,
       pullable: state.pullable,
@@ -110,6 +113,11 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
       online: state.online
     };
   };
+  const count = (entity: WorkbenchEntity): Observable<number> =>
+    controller
+      .teamDatabase()!
+      .rxdb.entityManager.getRepository(entity.type)
+      .count({ where: { combinator: 'and', rules: [] } } as never);
   const subscribe = (listener: () => void): (() => void) => {
     const unsubscribers = [
       workbench.subscribe(listener),
@@ -136,7 +144,7 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
     const shared = { subscribe, position, translate: input.translate, subscribeLanguage: input.subscribeLanguage };
     const dispose =
       name === 'dashboard' ?
-        mountWorkbenchDashboard(node, { ...shared, data, navigate: input.navigate })
+        mountWorkbenchDashboard(node, { ...shared, data, count, navigate: input.navigate })
       : mountWorkbenchSearch(node, {
           ...shared,
           availability,

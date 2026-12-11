@@ -1,21 +1,24 @@
 import type { Page } from '@playwright/test';
-import { createCategory, expect, expectListHasRows, openApp, test } from './app-support.js';
+import { createCategory, expect, expectListHasRows, gotoWorkbench, openApp, test } from './app-support.js';
 
 /**
  * 资产工作台 Dashboard 的既有用例，由 `apps/react-e2e/src/dashboard.spec.ts` 搬来（ADMIN-US-267 步骤一）：改跑全栈基座、以工作台为
  * 数据面，断言不变，只换地址与定位——`/local/dashboard` 换成工作台的概览 `/dashboard`（ADMIN-US-247，协作包的原生 DOM 页），侧栏
- * 换成工作台菜单（概览是顶层的 `space-dashboard`，页签、面包屑与标题跟着菜单文案「概览」）。
+ * 换成工作台菜单（概览是顶层的 `space-dashboard`，页签、面包屑与标题跟着菜单文案「概览」），统计卡按 `data-entity` 定位。
  *
  * @remarks 按 ADMIN-US-267 AC#9 删去（不在工作台上改写）：首页入口的断言（`/local` 首页不再存在，站点根落到概览）、概览的「最近活动」
- * （工作台的概览不提供，ADMIN-US-247）与备份恢复的步骤（D-29 之后工作台没有从备份恢复，导出由 ADMIN-US-268 承载）。按 2026-12-11 拍板，
- * 概览只保留分支状态：记录数统计卡、记录总数、空态与快捷操作一并删去，相关断言随删。
+ * （工作台的概览不提供，ADMIN-US-247）与备份恢复的步骤（D-29 之后工作台没有从备份恢复，导出由 ADMIN-US-268 承载）。快捷操作按
+ * 2026-12-11 拍板不回（同日用户拍板：统计卡找回，快捷操作不回），相关断言随删。
  */
 
 /** 侧栏里工作台的「概览」。 */
 const dashboardLink = (page: Page) => page.getByTestId('space-dashboard').first();
+/** 某个实体的统计卡（`命名空间/实体名`）。 */
+const metricCard = (page: Page, entity: string) =>
+  page.locator(`[data-testid="dashboard-metric-card"][data-entity="${entity}"]`);
 
 test.describe('资产工作台 Dashboard', () => {
-  test('首页保留安全入口，进入 Dashboard 后连接照常，概览只剩分支状态', async ({ page, workbench }) => {
+  test('首页保留安全入口，进入 Dashboard 后展示空库状态与统计卡', async ({ page, workbench }) => {
     const wasmRequests: string[] = [];
     page.on('request', request => {
       if (new URL(request.url()).pathname.endsWith('.wasm')) wasmRequests.push(request.url());
@@ -25,20 +28,17 @@ test.describe('资产工作台 Dashboard', () => {
     await expect(connection).toBeVisible();
     await expect(connection).toHaveAttribute('title', '数据库已连接');
     await expect(page.getByTestId('dashboard-connection-status')).toHaveCount(0);
-    await expect(page.getByTestId('dashboard-sync-status')).toBeVisible();
+    await expect(page.getByTestId('dashboard-empty')).toBeVisible();
     expect(wasmRequests).toHaveLength(1);
-    // 2026-12-11 拍板：概览只剩分支状态，不再有统计卡、记录总数、空态、快捷操作与正在打开的提示
-    for (const testid of [
-      'dashboard-metrics',
-      'dashboard-metric-card',
-      'dashboard-metrics-scope',
-      'dashboard-total',
-      'dashboard-empty',
-      'dashboard-quick-actions',
-      'dashboard-opening'
-    ]) {
-      await expect(page.getByTestId(testid)).toHaveCount(0);
-    }
+    // 资产样例三张、planning 夹具两张（ADMIN-US-101）
+    await expect(page.getByTestId('dashboard-metric-card')).toHaveCount(5);
+    // 统计卡是按钮、没有 href：点开进入该实体在站点根下的页面，再经侧栏回到概览
+    await metricCard(page, 'assets/AssetCategory').click();
+    await expect(page).toHaveURL(/\/entities\/assets\/AssetCategory$/);
+    await dashboardLink(page).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    // 快捷操作按 2026-12-11 拍板不回
+    await expect(page.getByTestId('dashboard-quick-actions')).toHaveCount(0);
   });
 
   test('桌面菜单、页签、面包屑和命令面板共用 Dashboard 路由', async ({ page, workbench }) => {
@@ -55,6 +55,8 @@ test.describe('资产工作台 Dashboard', () => {
     const tabs = page.getByTestId('admin-tabbar');
     const dashboardTab = tabs.getByRole('link', { name: '概览', exact: true });
     await expect(dashboardTab).toHaveAttribute('aria-current', 'page');
+
+    await expect(page.getByTestId('dashboard-total')).toContainText('记录总数：1');
 
     await page.keyboard.press('ControlOrMeta+k');
     await page.getByTestId('admin-palette-input').fill('概览');
@@ -76,6 +78,7 @@ test.describe('资产工作台 Dashboard', () => {
     await dashboardLink(page).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByTestId('dashboard-empty')).toBeVisible();
     await page.reload();
     await expect(page).toHaveURL(/\/dashboard$/);
     const connection = page.getByTestId('admin-status-bar').getByTestId('database-connection-status');
@@ -93,5 +96,19 @@ test.describe('资产工作台 Dashboard', () => {
     await toggle.click();
     await dashboardLink(page).click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('实体新增后 Dashboard 统计卡和总数自动更新', async ({ page, workbench }) => {
+    await openApp(page, workbench, '/entities/assets/AssetCategory');
+    await createCategory(page, 'Dashboard 分类');
+
+    await gotoWorkbench(page, '/dashboard');
+    const connection = page.getByTestId('admin-status-bar').getByTestId('database-connection-status');
+    await expect(connection).toBeVisible();
+    await expect(connection).toHaveAttribute('title', '数据库已连接');
+    await expect(page.getByTestId('dashboard-connection-status')).toHaveCount(0);
+    await expect(metricCard(page, 'assets/AssetCategory')).toContainText('1');
+    await expect(page.getByTestId('dashboard-total')).toContainText('记录总数：1');
+    await expect(page.getByTestId('dashboard-empty')).toHaveCount(0);
   });
 });

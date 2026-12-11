@@ -13,9 +13,9 @@ import { createCategory, expect, openApp, settleAnimations, test } from './app-s
 test.describe('工作台 a11y 走查', () => {
   test('Dashboard 页 axe 零违规', async ({ page, workbench }) => {
     await openApp(page, workbench, '/dashboard');
-    // 工作台概览只剩分支状态（2026-12-11 拍板）：等它画出来再扫
+    // 工作台概览没有整页空态：等统计卡与分支状态画出来再扫
+    await expect(page.getByTestId('dashboard-metric-card').first()).toBeVisible();
     await expect(page.getByTestId('dashboard-sync-status')).toBeVisible();
-    await expect(page.getByTestId('dashboard-sync-item').first()).toBeVisible();
     await settleAnimations(page);
     const results = await new AxeBuilder({ page }).include('#layout-container').analyze();
     expect(results.violations).toEqual([]);

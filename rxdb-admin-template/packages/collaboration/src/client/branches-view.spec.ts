@@ -1120,7 +1120,7 @@ describe('主干一行（GitHub 的默认分支）', () => {
   });
 });
 
-describe('新建分支（页头右侧的绿色主按钮）', () => {
+describe('新建分支（页头右侧的主题色主按钮）', () => {
   it('功能权限表不放行（数据来源给不出入口）时没有这个按钮', () => {
     const { source } = stub({ mine: [], archived: [] });
     const node = host();
@@ -1136,7 +1136,7 @@ describe('新建分支（页头右侧的绿色主按钮）', () => {
     mountBranches(node, { source, navigate: () => undefined });
     const create = node.querySelector<HTMLButtonElement>('[data-testid="branches-new"]')!;
     expect(create.textContent).toBe('新建分支');
-    expect(create.className).toContain('btn-success');
+    expect(create.className).toContain('btn-primary');
     create.click();
     const dialog = document.querySelector<HTMLDialogElement>('[data-testid="branch-dialog"]')!;
     expect(dialog).not.toBeNull();

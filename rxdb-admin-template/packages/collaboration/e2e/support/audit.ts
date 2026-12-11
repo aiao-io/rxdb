@@ -126,14 +126,17 @@ export async function auditRows(
   );
 }
 
-/** 审计页的两个筛选（ADMIN-US-259 AC#4）：类别与操作者，都是原生下拉，取值来自地址。 */
+/**
+ * 审计页的筛选（ADMIN-US-259 AC#4）：操作者在页头顶栏的原生下拉里，取值来自地址；类别的下拉只在窄屏的页头（大屏时类别在左侧栏的
+ * 快捷切换里，页头不再重复）。`category` 定位器在桌面视口下匹配不到元素，改用 {@link auditTab}。
+ */
 export function auditFilters(page: Page): { category: Locator; actor: Locator } {
   return { category: page.getByTestId('audit-filter-category'), actor: page.getByTestId('audit-filter-actor') };
 }
 
 /**
  * 类别的快捷切换（照 GitHub 列表表头的 Open / Closed；窄屏在表头行里横向滚动，大屏是左侧吸顶的竖排菜单）：`data-category` 是类别键，
- * 空串是「全部」；当前的带 `aria-current`，点了与在类别下拉里选它是同一个跳转。
+ * 空串是「全部」；当前的带 `aria-current`，点了与在类别下拉里选它是同一个跳转（窄屏时下拉在页头）。
  */
 export const auditTab = (page: Page, category: string): Locator =>
   page.locator(`[data-testid="audit-category-tab"][data-category="${category}"]`);

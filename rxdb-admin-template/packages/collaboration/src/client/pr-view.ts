@@ -541,7 +541,7 @@ export class PullRequestView {
   }
   /**
    * 顶栏（照实体页的工具条，`pulls-page` 里的页头）：左边标题「变更请求」，右边依次是搜索框（`pulls-search`）、状态切换（`pulls-state`）、
-   * 三组（`change-request-group`）与绿色的「新建变更请求」（`pulls-new`，GitHub 的 New pull request；功能权限表放行 `create-change-request`
+   * 三组（`change-request-group`）与主题色的「新建变更请求」（`pulls-new`，GitHub 的 New pull request；功能权限表放行 `create-change-request`
    * 时才有）；顶栏吸顶固定在滚动容器顶，下面内容滚动。
    */
   private listHeader(
@@ -567,7 +567,7 @@ export class PullRequestView {
     if (this.allows('create-change-request'))
       actions.append(
         button('新建变更请求', () => this.perform(() => this.startRequest()), false, {
-          tone: 'success',
+          tone: 'primary',
           icon: 'git-pull-request-create',
           testid: 'pulls-new'
         })

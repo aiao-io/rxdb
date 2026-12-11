@@ -70,7 +70,8 @@ function auditPath(filter: { category?: string | null; actor?: string | null }):
  * 入口是侧栏「协作」组的「审计」（`space-audit`），地址 `/audit`。页面 `audit-page`；条目 `audit-entry` 带 `data-action`、`data-category`、
  * `data-registered` 与 `data-event-id`，操作者 `audit-entry-actor` 带 `data-state`，改前与改后 `audit-entry-change`，技术详情
  * `audit-entry-details`（默认收起）；末尾 `audit-load-more` 或 `audit-end`；离线说明 `audit-offline`（`data-reason` 为 `offline` 或
- * `never-loaded`）；页头顶栏里的两个下拉 `audit-filter-category`、`audit-filter-actor`（离线时停用，原因 `audit-filter-reason`），地址里认不出的
+ * `never-loaded`）；页头顶栏里的操作者下拉 `audit-filter-actor` 与窄屏时的类别下拉 `audit-filter-category`（大屏时类别在左侧栏的
+ * 快捷切换里，页头不再重复；离线时停用，原因 `audit-filter-reason`），地址里认不出的
  * 筛选 `audit-filter-unknown` 带清除链接 `audit-filter-reset`。呈现照 GitHub 拉取请求的列表与对话时间线：页面是一个 Box `audit-box`，表头行
  * `audit-filters` 里是类别的快捷切换 `audit-category-tab`（`data-category`，当前的带 `aria-current`；大屏时是左侧吸顶的竖排菜单）；条目按天
  * 分组（组头 `audit-day`），左边是按动作着色的徽章 `audit-entry-badge`（`data-tone`、`data-icon`），第二行有类别名 `audit-entry-category`。步骤三（审计详情的白名单、写入时的对象名称与脱敏邮箱、合并追溯）：已离开的
@@ -281,11 +282,11 @@ test(
     await expect(more).toHaveAttribute('aria-disabled', 'true');
     await expect(more).toHaveAttribute('data-disabled-reason', 'offline');
     await expect(page.getByTestId('audit-load-more-reason')).toHaveText(t('需要联网'));
-    // 筛选同样停用并写明需要联网
-    for (const filter of Object.values(auditFilters(page))) {
-      await expect(filter).toBeDisabled();
-      await expect(filter).toHaveAttribute('data-disabled-reason', 'offline');
-    }
+    // 筛选同样停用并写明需要联网：大屏页头只有操作者下拉，左侧栏里类别的快捷切换同样停用
+    await expect(auditFilters(page).actor).toBeDisabled();
+    await expect(auditFilters(page).actor).toHaveAttribute('data-disabled-reason', 'offline');
+    for (const tab of await page.locator('[data-testid="audit-category-tab"]').all())
+      await expect(tab).toHaveAttribute('aria-disabled', 'true');
     await expect(page.getByTestId('audit-filter-reason')).toHaveText(t('需要联网'));
     // 停用的按钮带 aria-disabled，Playwright 不认为它可点：强制点一下，确认什么也不发生
     await more.click({ force: true });
@@ -294,7 +295,8 @@ test(
     await page.context().setOffline(false);
     await expect(note).toHaveCount(0, { timeout: 20_000 });
     await expect(more).not.toHaveAttribute('aria-disabled', 'true');
-    await expect(auditFilters(page).category).toBeEnabled();
+    await expect(auditFilters(page).actor).toBeEnabled();
+    await expect(page.locator('[data-testid="audit-category-tab"][aria-disabled]')).toHaveCount(0);
     await more.click();
     await expect(page.getByTestId('audit-end')).toHaveText(t('没有更早的事件'), { timeout: 15_000 });
     const all = await auditEventIds(page);
@@ -454,16 +456,14 @@ test(
     expect(((await auditRows(page, fixture, space)).body as unknown[]).length).toBeGreaterThan(120);
     // 升级前写下的订阅与标记通知已读在默认视图与筛选里都不出现：夹具造不出旧行，由集成测试「升级前写下的订阅与标记通知已读不出现」覆盖
     await openAudit(page);
-    // 筛选是原生下拉：在获得焦点的下拉上选取（各平台按方向键的行为不同，取值用 selectOption）；换了条件按新地址重绘之后焦点仍在
-    // 同一个下拉上，不再用脚本把焦点放回去，类别之后直接按 Tab 到操作者
-    const { category, actor } = auditFilters(page);
-    await category.focus();
-    await category.selectOption(filter.category);
+    // 筛选：大屏时类别在左侧栏的快捷切换（点「成员」写进地址，重绘后焦点由挂载方接回当前项），操作者是页头的原生下拉（各平台按
+    // 方向键的行为不同，取值用 selectOption）；换了条件按新地址重绘之后焦点仍在同一个操作者下拉上，不再用脚本把焦点放回去
+    const { actor } = auditFilters(page);
+    await auditTab(page, filter.category).click();
     await expect(page).toHaveURL(/[?&]category=members/);
-    await expect(category).toHaveValue(filter.category);
-    await expect(category).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(actor).toBeFocused();
+    await expect(auditTab(page, filter.category)).toHaveAttribute('aria-current', 'page');
+    await expect(auditTab(page, filter.category)).toBeFocused();
+    await actor.focus();
     await actor.selectOption(filter.actor);
     await expect(page).toHaveURL(new RegExp(`${auditPath(filter).replace('?', '\\?')}$`));
     // 焦点留在操作者下拉上时第一页照常显示（重绘不因焦点在下拉上推迟），之后焦点仍在那里
@@ -485,13 +485,13 @@ test(
     // 刷新后保持
     await page.reload();
     await expect(auditEntries(page)).toHaveCount(50, { timeout: 20_000 });
-    await expect(category).toHaveValue(filter.category);
+    await expect(auditTab(page, filter.category)).toHaveAttribute('aria-current', 'page');
     await expect(actor).toHaveValue(filter.actor);
     expect(await auditEventIds(page)).toEqual(expected.slice(0, 50));
     // 另一名成员（只读成员）打开同一地址：同样的筛选结果
     const viewerSide = await accountContext(browser, baseURL, viewer, auditPath(filter));
     await expect(auditEntries(viewerSide.page)).toHaveCount(50, { timeout: 30_000 });
-    await expect(auditFilters(viewerSide.page).category).toHaveValue(filter.category);
+    await expect(auditTab(viewerSide.page, filter.category)).toHaveAttribute('aria-current', 'page');
     expect(await auditEventIds(viewerSide.page)).toEqual(expected.slice(0, 50));
     await viewerSide.context.close();
   }
@@ -516,7 +516,7 @@ test(
 );
 
 test(
-  '照 GitHub 拉取请求的列表与时间线：条目按天分组、新的在上（刚写下的在「今天」组），左边是按动作着色的徽章（一键合并是紫色的合并图标），第二行有类别名；表头行里类别的快捷切换与类别下拉是同一个跳转——点「分支」写进地址、下拉与当前项跟上、只剩分支类别的条目，点「全部」回到不筛，操作者的筛选保留',
+  '照 GitHub 拉取请求的列表与时间线：条目按天分组、新的在上（刚写下的在「今天」组），左边是按动作着色的徽章（一键合并是紫色的合并图标），第二行有类别名；左侧栏里类别的快捷切换——点「分支」写进地址、当前项跟上、只剩分支类别的条目，点「全部」回到不筛，操作者的筛选保留',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
@@ -536,12 +536,11 @@ test(
     const pushed = entryOf(page, 'upload').first();
     await expect(pushed.getByTestId('audit-entry-badge')).toHaveAttribute('data-tone', 'info');
     await expect(pushed.getByTestId('audit-entry-category')).toHaveText(t('分支'));
-    // 快捷切换：当前是「全部」；点「分支」与在下拉里选它是同一个跳转
+    // 快捷切换：当前是「全部」；点「分支」写进地址，当前项跟上
     await expect(auditTab(page, '')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('[data-testid="audit-category-tab"][aria-current]')).toHaveCount(1);
     await auditTab(page, 'branches').click();
     await expect(page).toHaveURL(/[?&]category=branches/);
-    await expect(auditFilters(page).category).toHaveValue('branches');
     await expect(auditTab(page, 'branches')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('[data-testid="audit-entry"]:not([data-category="branches"])')).toHaveCount(0, {
       timeout: 15_000
@@ -552,7 +551,6 @@ test(
     await expect(page).toHaveURL(new RegExp(`[?&]actor=${admin.id}`));
     await auditTab(page, '').click();
     await expect(page).toHaveURL(new RegExp(`${auditPath({ actor: admin.id }).replace('?', '\\?')}$`));
-    await expect(auditFilters(page).category).toHaveValue('');
     await expect(auditTab(page, '')).toHaveAttribute('aria-current', 'page');
     await expect(auditFilters(page).actor).toHaveValue(admin.id);
     await expectNoRetiredTerms(page, uiLanguage());
@@ -586,7 +584,7 @@ test(
     await login(page, admin);
     await openAudit(page);
     const branchesPage = await secondTab(page, auditPath({ category: 'branches', actor: null }));
-    await expect(auditFilters(branchesPage).category).toHaveValue('branches', { timeout: 30_000 });
+    await expect(auditTab(branchesPage, 'branches')).toHaveAttribute('aria-current', 'page', { timeout: 30_000 });
     await expect(branchesPage.getByTestId('audit-load-more').or(branchesPage.getByTestId('audit-end'))).toBeVisible();
     const defaultBefore = await auditEventIds(page);
     const branchesBefore = await auditEventIds(branchesPage);
@@ -699,15 +697,16 @@ test(
         timeout: 20_000
       });
     await expectNoUntranslatedText(page, uiLanguage());
-    // 只用键盘换筛选：类别走到「分支」，Tab 到操作者走到管理员，再回到「全部」
-    const { category, actor } = auditFilters(page);
-    await chooseByKeys(page, category, 'category', 'branches');
+    // 只用键盘换筛选：类别在左侧栏的快捷切换（聚焦「分支」按 Enter 写进地址，重绘后焦点由挂载方接回当前项），操作者下拉走到管理员，再回到「全部」
+    const { actor } = auditFilters(page);
+    await auditTab(page, 'branches').focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/[?&]category=branches/);
     await expect(page.locator('[data-testid="audit-entry"]:not([data-category="branches"])')).toHaveCount(0, {
       timeout: 15_000
     });
     await expect(entryOf(page, 'rename_task')).toHaveCount(1);
-    await page.keyboard.press('Tab');
-    await expect(actor).toBeFocused();
+    await actor.focus();
     await chooseByKeys(page, actor, 'actor', admin.id);
     await expect(auditEntries(page).first()).toBeVisible();
     for (const entry of await auditEntries(page).all()) {
@@ -716,8 +715,8 @@ test(
     }
     await expectNoUntranslatedText(page, uiLanguage());
     await chooseByKeys(page, actor, 'actor', '');
-    await category.focus();
-    await chooseByKeys(page, category, 'category', '');
+    await auditTab(page, '').focus();
+    await page.keyboard.press('Enter');
     await expect(entryOf(page, 'bootstrap')).toHaveCount(1, { timeout: 15_000 });
     await expectNoUntranslatedText(page, uiLanguage());
   }
@@ -810,10 +809,9 @@ test(
         expect(text).not.toContain(email.toLowerCase());
     }
     await viewerSide.context.close();
-    // 逐个类别筛选：每条都归在所选类别下、都已登记（没有只显示内部动作名的条目）
-    const { category } = auditFilters(page);
+    // 逐个类别筛选（左侧栏的快捷切换）：每条都归在所选类别下、都已登记（没有只显示内部动作名的条目）
     for (const key of auditCategories) {
-      await category.selectOption(key);
+      await auditTab(page, key).click();
       await expect(page).toHaveURL(new RegExp(`[?&]category=${key}`));
       await expect(page.getByTestId('audit-load-more').or(page.getByTestId('audit-end'))).toBeVisible({
         timeout: 15_000
@@ -956,15 +954,14 @@ test(
     for (const action of [...Object.keys(expected), 'policy', 'review'])
       await expect(entryOf(page, action).locator('code'), action).toHaveCount(0);
     await expect(page.locator('[data-testid="audit-entry"][data-registered="false"]')).toHaveCount(0);
-    // 逐个类别筛选：这些条目都在所选类别下出现，列表里没有别的类别的条目
+    // 逐个类别筛选（左侧栏的快捷切换）：这些条目都在所选类别下出现，列表里没有别的类别的条目
     const within = {
       workbench: ['policy', 'bootstrap'],
       branches: ['archive_task', 'restore_task', 'delete_task'],
       requests: ['submit', 'review', 'dismiss']
     } as const;
-    const { category } = auditFilters(page);
     for (const [key, actions] of Object.entries(within)) {
-      await category.selectOption(key);
+      await auditTab(page, key).click();
       await expect(page).toHaveURL(new RegExp(`[?&]category=${key}`));
       await expect(page.locator(`[data-testid="audit-entry"]:not([data-category="${key}"])`)).toHaveCount(0, {
         timeout: 15_000

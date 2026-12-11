@@ -4,7 +4,7 @@
  *
  * @remarks
  * 页头是一条顶栏（照实体页的工具条，2026-12-08 用户拍板）：左边标题「分支」，右边搜索框（`branches-search`，按名称过滤各分区，大小写
- * 不敏感）与绿色的「新建分支」（`branches-new`，同分支菜单里「新建分支…」的同一个对话框与判定，没有这项权限时不出现）；顶栏吸顶固定在
+ * 不敏感）与主题色的「新建分支」（`branches-new`，同分支菜单里「新建分支…」的同一个对话框与判定，没有这项权限时不出现）；顶栏吸顶固定在
  * 滚动容器顶并占满页面宽度，下面的内容左右留出边距、随页面滚动。下面大屏是两栏：左侧页签竖排菜单（`branches-tab`，`data-tab` 取
  * `overview`、`mine`、`team`、`archived`、`all`，页面内状态、不进地址，`aria-orientation="vertical"`，吸顶在顶栏之下不随右栏滚动），
  * 右侧是分区内容；窄屏单列排布，页签是横排页签条、分区内容在下。概览依次是四个 Box：主干（`branches-trunk`）、我的分支（`branches-mine`）、
@@ -231,7 +231,7 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
     const nodes: HTMLElement[] = [];
     if (source.newBranch()) {
       const create = button('新建分支', () => void newBranch(), false, {
-        tone: 'success',
+        tone: 'primary',
         icon: 'plus',
         testid: 'branches-new'
       });
