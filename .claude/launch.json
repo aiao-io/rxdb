@@ -98,6 +98,15 @@
         "exec pnpm nx run rxdb-admin-template-react:dev --excludeTaskDependencies --port=4210 --bypass-lock"
       ],
       "port": 4210
+    },
+    {
+      "name": "admin-template-react-4210-direct",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /Users/jimmy/Documents/aiao/rxdb/rxdb-admin-template/apps/react && export PATH=/Users/jimmy/.nvm/versions/node/v26.12.0/bin:$PATH && exec /Users/jimmy/.nvm/versions/node/v26.12.0/bin/node /Users/jimmy/Documents/aiao/rxdb/node_modules/.pnpm/vite@8.4.0_@types+node@26.6.11_esbuild@0.28.2_jiti@2.7.0_less@4.9.1_supports-color@8.1._4d218d9a080aab4bb3f2666419767797/node_modules/vite/bin/vite.js serve --port 4210 --bypass-lock"
+      ],
+      "port": 4210
     }
   ],
   "version": "0.0.1"

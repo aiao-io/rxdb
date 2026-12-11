@@ -3,7 +3,7 @@
  * 由同一个工作台宿主挂它（路由清单的 `dashboard` 段）。
  *
  * @remarks
- * 两块：按实体的记录数统计卡（`dashboard-metrics`，每张 `dashboard-metric-card`，卡片区写明「当前分支」`dashboard-metrics-scope`），与分支
+ * 两块：按实体的记录数统计卡（`dashboard-metrics`，每张 `dashboard-metric-card`），与分支
  * 状态四项（`dashboard-sync-status`，每项 `dashboard-sync-item` 带 `data-item`：`branch`、`pushable`、`pullable`、`pending-review`）。
  * 统计卡是当前分支工作树的记录数，含未推送的修改，与主干不同是预期；只列侧栏出现的实体。分支状态不自己发请求、不另算口径：取同步
  * 工作台内核的当前分支、↑N、↓N 与上次检查时间，待我审核取变更请求收件箱（ADMIN-US-265，`pendingReviewCount()`），点开进入变更请求列表的「待我审核」分组（`/pulls?group=review`）。
@@ -119,10 +119,6 @@ export function mountWorkbenchDashboard(host: HTMLElement, options: WorkbenchDas
   function metrics(data: WorkbenchDashboardData): HTMLElement {
     const node = element('section', '', 'flex flex-col gap-3');
     node.dataset['testid'] = 'dashboard-metrics';
-    const scope = element('p', '', 'text-sm text-base-content/70');
-    scope.dataset['testid'] = 'dashboard-metrics-scope';
-    scope.textContent = tx('当前分支（{v0}）的记录数，含未推送的修改', { v0: branchName(data) });
-    node.append(element('h2', '记录数', 'text-base font-semibold'), scope);
     if (!data.entities) {
       node.append(opening(data));
       return node;
@@ -229,9 +225,6 @@ export function mountWorkbenchDashboard(host: HTMLElement, options: WorkbenchDas
     node.append(element('span', value, 'text-lg font-semibold', true), ...extra);
     node.addEventListener('click', () => options.navigate(path));
     return node;
-  }
-  function branchName(data: WorkbenchDashboardData): string {
-    return data.branch ?? tx('主干');
   }
   watch();
   render();

@@ -231,7 +231,7 @@ test(
 );
 
 test(
-  'AC#3：统计卡是当前分支的记录数、写明当前分支；分支状态写明分支名与未推送；点开各自的页面；页面不出现「最近活动」；待我审核等于审核中、不是我送审的变更请求数，点开进入变更请求页的「待我审核」分组',
+  'AC#3：统计卡是当前分支的记录数；分支状态写明分支名与未推送；点开各自的页面；页面不出现「最近活动」；待我审核等于审核中、不是我送审的变更请求数，点开进入变更请求页的「待我审核」分组',
   bilingual,
   async ({ page, browser, baseURL, request }) => {
     const fixture = await roleFixture(request, 0, 'review');
@@ -245,7 +245,7 @@ test(
     const total = ((await listRecords(page, ['name'])) ?? []).length;
     await page.getByTestId('space-dashboard').first().click();
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByTestId('dashboard-metrics-scope')).toContainText('概览甲');
+    await expect(page.getByTestId('dashboard-metrics-scope')).toHaveCount(0);
     await expect(metricCard(page, 'assets/AssetCategory')).toHaveAttribute('data-count', String(total));
     await expect(syncItem(page, 'branch')).toContainText('概览甲');
     await expect(syncItem(page, 'pushable')).toHaveAttribute('data-value', '2');

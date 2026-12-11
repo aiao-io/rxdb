@@ -22,6 +22,9 @@
  * 与目的地说明（用户 2026-12-10：信息太密集，简化）。顶栏的「推送」在任何页面上都不跳转，而是弹出推送弹窗（`push-dialog.ts`），里面挂的就是这一页的
  * 提交视图（选项 `embedded`：只有修改页签，没有页签与需要处理区块，点推送时把说明与捕获位交给弹窗、弹窗关闭后由内核推送）。不可用的按钮用 `aria-disabled` 保留焦点，
  * 经 `aria-describedby` 读出原因与下一步（原因表同顶栏）。
+ *
+ * 推送进行中清单与说明框停在推送前的样子（2026-12-11 用户反馈：推送时界面闪烁）：存成版本、上传与确认之间读到的清单是中间状态（先是空清单、再是
+ * 「上次未完成上传的版本」），逐个采用就一闪一闪；这一轮结束时再读一次，页面一直停在推送时的样子（按钮转着圈）到读完，一次换成最终的结果。
  */
 import type { Records, SchemaManifest } from '../model.js';
 import { roleLabel } from '../roles.js';
@@ -310,6 +313,12 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     attending: null
   };
   let disposed = false;
+  /** 见到推送开始的次数：读清单的期间推送来过（读到的可能是中间状态），读到的就不采用（见 `holdingChanges`）。 */
+  let pushRuns = 0;
+  /** 上次看到推送是否进行中。 */
+  let pushing = false;
+  /** 一轮推送刚结束、最终的清单还在读：页面停在推送时的样子不重绘，读完一次换成最终的。 */
+  let settling = false;
   /** 当前的改动清单（修改页签的清单、历史页签版本详情里的清单，每次重绘重建）：下一次重绘要滚进视口的节点在它的状态里。 */
   let list: ChangesList | null = null;
   /** 当前清单的自动摘要；用户改过说明（与摘要不同）之后清单再变也不覆盖他的说明。 */
@@ -377,7 +386,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   const unmountMainActions = options.mainActions?.(mainActions);
 
   const render = () => {
-    if (disposed) return;
+    if (disposed || (settling && workbench.state.running !== 'push')) return;
     const state = workbench.state;
     const focus = focusKeyIn(root);
     const narrow = compact();
@@ -1391,13 +1400,31 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     summary = data?.rows.length ? pushSummary(data.rows) : '';
     if (!edited) message.value = summary;
   };
+  /**
+   * 推送进行中清单停在推送前的样子（2026-12-11 用户反馈：推送时界面闪烁）：存成版本、上传与确认之间读到的清单是中间状态——先是「没有未推送的修改」，
+   * 再是「上次未完成上传的版本」，最后才是推完之后的结果，逐个采用的话左栏、详情与说明框就一闪一闪。这一轮结束时再读一次，页面一直停在推送时的样子
+   * （`settling` 期间不重绘）到读完，一次换成最终的。还没读到过清单（推送进行中才打开本页）时没有可停留的，照常读。
+   */
+  const holdingChanges = () => view.changesRead && workbench.state.running === 'push';
+  /** 记下推送的进出；返回这一次刚好结束了一轮推送。 */
+  const trackPush = (): boolean => {
+    const running = workbench.state.running === 'push';
+    if (running && !pushing) pushRuns++;
+    const ended = pushing && !running;
+    pushing = running;
+    return ended;
+  };
   const reloadChanges = serialReader(async () => {
+    const runs = pushRuns;
+    if (holdingChanges()) return;
     try {
       const data = await readPendingChanges(controller);
+      if (holdingChanges() || (view.changesRead && runs !== pushRuns)) return;
       if (!disposed) applyChanges(data);
     } catch (error) {
       if (!disposed) await controller.failure(error);
     }
+    settling = false;
     view.changesRead = true;
     render();
   });
@@ -1471,9 +1498,12 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   const follow = () => {
     if (disposed) return;
     watchWrites();
+    const pushEnded = trackPush();
     const changes = changesKey();
-    if (changes !== readChanges) {
+    // 推送进行中不重读（见 `holdingChanges`）；这一轮结束时无论依据变没变都读一次最终的
+    if (!holdingChanges() && (changes !== readChanges || pushEnded)) {
       readChanges = changes;
+      if (pushEnded) settling = true;
       void reloadChanges();
     }
     const incoming = incomingKey();
