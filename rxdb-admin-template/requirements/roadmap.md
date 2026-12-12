@@ -199,7 +199,7 @@ ADMIN-US-267 在 ADMIN-US-246、ADMIN-US-247 交付与 ADMIN-US-268 收窄后的
 
 ## 混合写入与访客读取
 
-方向见 [D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读)，规则见[共享契约](collaboration-contract.md#c14写入模式直写实体与公开投影) C14，设计、顺序与按推荐写成待确认的几项见[实施计划](plans/mixed-write-tasks.md)，立项之前的设计验证见[验证记录](plans/mixed-write-verification.md)。ADMIN-US-279 已交付，其余八条在 Backlog，没有开工；直写与公开投影交付之前，产品仍是全部数据只走提交交换、全站先登录，上一节「不改用日志同步与直写」对仅经 PR 的实体继续成立。
+方向见 [D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读) 与 [D-37](decisions.md#d-37本地优先订单服务端优先本机可离线)（本地优先：订单服务端优先、本机可离线），规则见[共享契约](collaboration-contract.md#c14写入模式直写实体与公开投影) C14，设计、顺序与按推荐写成待确认的几项见[实施计划](plans/mixed-write-tasks.md)，立项之前的设计验证见[验证记录](plans/mixed-write-verification.md)。ADMIN-US-279 已交付，其余八条在 Backlog，没有开工；直写与公开投影交付之前，产品仍是全部数据只走提交交换、全站先登录，上一节「不改用日志同步与直写」对仅经 PR 的实体继续成立。
 
 两条安全收口归 [ADMIN-EPIC-004](epics/ADMIN-EPIC-004.md)，不等其余故事：
 
@@ -211,12 +211,19 @@ ADMIN-US-267 在 ADMIN-US-246、ADMIN-US-247 交付与 ADMIN-US-268 收窄后的
 1. [ADMIN-US-281](stories/collaboration/ADMIN-US-281-mixed-install-set.md) 安装集加入平台的日志同步 SQL、分区函数与安装集核对，前置 279。
 2. [ADMIN-US-282](stories/collaboration/ADMIN-US-282-catalog-via-pr-public-projection.md) 商品仅经变更请求进主干，公开商品随合并发布到公开投影，前置 281。
 3. [ADMIN-US-283](stories/collaboration/ADMIN-US-283-visitor-public-catalog-page.md) 用户端应用：独立的 Angular 应用、一个页面，访客看公开商品，内容自动更新，前置 282。
-4. [ADMIN-US-284](stories/collaboration/ADMIN-US-284-direct-write-orders.md) 订单与订单项直写，前置 281，可以与 282、283 并行。
+4. [ADMIN-US-284](stories/collaboration/ADMIN-US-284-direct-write-orders.md) 订单服务端优先：订单与订单项只经服务端命令写入，本机照常离线操作，前置 281，可以与 282、283 并行。
 5. [ADMIN-US-287](stories/collaboration/ADMIN-US-287-admin-order-management.md) 管理端订单管理：订单的状态与处理备注，成员按状态筛选并处理用户下的订单；订单不分分支，前置 284。
 6. [ADMIN-US-285](stories/collaboration/ADMIN-US-285-storefront-login-cart.md) 用户端的登录与购物车：购物车直写在用户的个人分区，跨设备自动同步，前置 283。
-7. [ADMIN-US-286](stories/collaboration/ADMIN-US-286-storefront-checkout-my-orders.md) 用户在线下单、订单进工作台、处理结果回到用户端，带管理端三端各配用户端的全流程串联用例，前置 285 与 287。
+7. [ADMIN-US-286](stories/collaboration/ADMIN-US-286-storefront-checkout-my-orders.md) 用户下单（离线也能发起）、订单进工作台、处理结果回到用户端，带管理端三端各配用户端的全流程串联用例，前置 285 与 287。
 
 用户端一条线（283、285）与管理端一条线（284、287）可以并行，在 286 汇合。用户端只做 Angular 一端，管理端三端仍然全站先登录。ADMIN-US-281、282、284、285、286、287 以独立安全评审通过为交付前提。根 epic-015 与 epic-017 的措辞修订随 D-36 起草，产品负责人与平台负责人签字后生效。
+
+### 后续验证与优化：日志游标与全库锁
+
+2026-12-12 登记，不挡本批故事。平台的分区同步以日志 id 为拉取游标（`id > 上次拉到的 id`）；id 在写入时分配、提交时才可见，为了不漏掉先拿 id、后提交的事务，所有写日志的事务排同一把全库咨询锁（[02-rxdb-sync-functions.sql](../../docker/sql/02-rxdb-sync-functions.sql) 的 `rxdb_change_serialize_append()`）。本批交付之后，购物车的推送、下单与取消、订单的写入、发布公开商品的合并都排这一把锁，它是整套设计吞吐的上限。设计验证只测过单次耗时：一次订单写入单独跑 74 毫秒，碰上一个 2 秒后才提交的发布合并时 1526 毫秒。
+
+1. 验证：ADMIN-US-281～286 交付之后，在一次性栈上做并发写入的基准：多个普通用户同时改购物车与结算，成员推送订单，同时有发布公开商品的合并，记下各自的等待与耗时，给出这把锁从什么负载开始成为瓶颈。
+2. 优化（基准不达标时）：在平台层缩小锁的范围。拉取游标本来按实体与分区分开（`rxdb_pull_bucket_changes` 每次只取一个实体、一个分区的日志），顺序只需在同一个实体、同一个分区里成立，锁可以按分区加，一个事务写多个分区时按固定顺序加锁以免死锁；另一种做法是拉取只读到最老的未提交事务之前，写入方不再排队。两种都改平台 SQL，在根 requirements 立项，候选登记在[后续方向](future-requirements.md#平台能力候选来自混合写入)。
 
 ## 模板扩展（已交付）
 

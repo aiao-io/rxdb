@@ -84,6 +84,12 @@ Admin 模板通用能力：
 
 平台交付并解锁之后，另立 Admin 故事把协作服务端迁上去；在那之前协作包按 [D-14](decisions.md#d-14单一数据通道) 的蓝图演进，迁移成本的增长由根 epic-017 登记。
 
+### 平台能力候选（来自混合写入）
+
+2026-12-12 登记，验证与排期见[路线图](roadmap.md#后续验证与优化日志游标与全库锁)：
+
+- 日志写入不再全库排队。平台靠一把全库咨询锁让日志 id 顺序等于提交顺序，所有写日志的事务都排它。候选做法是按实体与分区缩小锁的范围（拉取游标本来就按实体与分区分开），或者让拉取只读到最老的未提交事务之前。先由 [ADMIN-EPIC-011](epics/ADMIN-EPIC-011.md) 交付之后的并发写入基准判断要不要做，要做时在根 requirements 立项。
+
 ### 2026-11-17 代码评审登记的工程收敛
 
 - 三端领域模块下沉产品私有包：`dashboard-model`、`dashboard-activity-query`、`dashboard-activity-source`、`record-search`、`backup-ops`、`entity-labels`、`entity-registry`、`asset-entities`、`workbench-activity-index` 与 `i18n/` 目录在三端逐字节相同，同一修复要改三份。`entity-registry` 与 `workbench-i18n` 读取各端的 `app.config.json`，下沉前需先设计配置注入，并评估对独立仓库启动模板导出的影响。

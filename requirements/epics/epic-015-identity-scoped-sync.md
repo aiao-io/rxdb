@@ -52,7 +52,7 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 ### 范围边界
 
 - **不做分支远程删除保护。** 平台和产品都没有远程删除分支的功能，有了再谈。
-- **Admin 按实体定写入模式，协作链路由 Admin 自己演进。** Admin 的 [D-14](../../rxdb-admin-template/requirements/decisions.md#d-14单一数据通道) 定了单一数据通道，[D-36](../../rxdb-admin-template/requirements/decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读) 把它修订为按实体定：仅经 PR 的实体只走提交交换 + 服务端权威合并，保持 `SyncType.None`，只经合并改变（Admin 协作契约 C06）；直写实体（订单与订单项）走本 Epic 的日志同步与 RLS 直写；同一个实体只走一条通道。合并事务把主干上公开的记录写进一张只读的公开投影，再经分区同步下行：它是主干的只读下游，不是第二条写通道。D-36 随 Admin 的 ADMIN-US-281～284 交付生效，交付之前 Admin 不部署日志同步。协作私有包按 Admin 的同步工作台重做蓝图演进，不等平台。Admin 连接层（会话、身份、授权快照）走本 Epic 的平台能力；把提交交换与仅经 PR 的链路做成可复用能力登记在 [epic-017](epic-017-pr-only-team-data.md)，不在本 Epic。
+- **Admin 按实体定写入模式，协作链路由 Admin 自己演进。** Admin 的 [D-14](../../rxdb-admin-template/requirements/decisions.md#d-14单一数据通道) 定了单一数据通道，[D-36](../../rxdb-admin-template/requirements/decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读) 把它修订为按实体定：仅经 PR 的实体只走提交交换 + 服务端权威合并，保持 `SyncType.None`，只经合并改变（Admin 协作契约 C06）；直写实体（用户端的购物车）走本 Epic 的日志同步与 RLS 直写；服务端优先的实体（订单与订单项，[Admin D-37](../../rxdb-admin-template/requirements/decisions.md#d-37本地优先订单服务端优先本机可离线)）只经服务端命令写入，经本 Epic 的分区同步只读下行；同一个实体只走一条通道。合并事务把主干上公开的记录写进一张只读的公开投影，再经分区同步下行：它是主干的只读下游，不是第二条写通道。D-36 与 D-37 随 Admin 的 ADMIN-US-281～287 交付生效，交付之前 Admin 不部署日志同步。协作私有包按 Admin 的同步工作台重做蓝图演进，不等平台。Admin 连接层（会话、身份、授权快照）走本 Epic 的平台能力；把提交交换与仅经 PR 的链路做成可复用能力登记在 [epic-017](epic-017-pr-only-team-data.md)，不在本 Epic。
 
 ## 目标
 
