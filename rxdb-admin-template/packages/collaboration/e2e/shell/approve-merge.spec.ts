@@ -419,7 +419,7 @@ test(
     const body = form.locator('textarea').first();
     await body.focus();
     await page.keyboard.type('请补上采购单号');
-    const mention = form.locator(`[data-testid="pr-mention"] input[data-member-id="${editor.id}"]`);
+    const mention = form.locator(`[data-testid="pr-mention"] [data-member-id="${editor.id}"]`);
     await mention.focus();
     await page.keyboard.press('Space');
     await expect(mention).toBeChecked();

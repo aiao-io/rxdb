@@ -30,6 +30,7 @@ import {
   t,
   whileOffline
 } from '../support/index.js';
+import { chooseItem, itemValues, selectTrigger } from '../support/ui-sdk.js';
 
 /**
  * 团队分支与移交（ADMIN-US-254）的浏览器用例：按 D-30 本轮只在 React 的中文与英文两个项目上验收，用例本身不分端，Angular 与 Vue 的项目照常
@@ -271,15 +272,12 @@ test(
     await expect(dialog.getByTestId('branch-transfer-consequence')).toHaveText(
       t('接收方接收之后才生效。对方会看到：接收后你不能审核这条分支的变更请求')
     );
-    const choices = await dialog
-      .getByTestId('branch-transfer-recipient')
-      .locator('option')
-      .evaluateAll(options => options.map(option => (option as HTMLOptionElement).value));
+    const choices = await itemValues(dialog.getByTestId('branch-transfer-recipient'));
     expect(choices).toContain(yi.id);
     expect(choices).not.toContain(fixture.accounts.viewer.id);
     expect(choices).not.toContain(fixture.accounts.reviewer.id);
     expect(choices).not.toContain(jia.id);
-    await dialog.getByTestId('branch-transfer-recipient').selectOption(yi.id);
+    await chooseItem(selectTrigger(dialog.getByTestId('branch-transfer-recipient')), yi.id);
     await dialog.locator('[data-action="transfer"]').click();
     await expect(row).toHaveAttribute('data-transfer-pending', 'outgoing');
     expect(await branchOf(page, fixture, p.taskId)).toMatchObject({ owner_id: jia.id, transfer_to: yi.id });
@@ -380,7 +378,7 @@ test(
     await openBranches(page);
     await actionOf(rowOf(page, '撤回的分支'), 'transfer').click();
     const dialog = page.getByTestId('branch-transfer-dialog');
-    await dialog.getByTestId('branch-transfer-recipient').selectOption(yi.id);
+    await chooseItem(selectTrigger(dialog.getByTestId('branch-transfer-recipient')), yi.id);
     await dialog.locator('[data-action="transfer"]').click();
     await expect(rowOf(page, '撤回的分支')).toHaveAttribute('data-transfer-pending', 'outgoing');
     await actionOf(rowOf(page, '撤回的分支'), 'transfer-cancel').click();
@@ -633,7 +631,7 @@ test(
     await expect(leftover.locator('[data-pr-id]')).toHaveCount(1);
     await leftover.locator(`[data-branch-id="${kept.taskId}"]`).getByTestId('notice-leftover-transfer').click();
     const dialog = page.getByTestId('branch-transfer-dialog');
-    await dialog.getByTestId('branch-transfer-recipient').selectOption(editor.id);
+    await chooseItem(selectTrigger(dialog.getByTestId('branch-transfer-recipient')), editor.id);
     await dialog.locator('[data-action="transfer"]').click();
     await expect.poll(async () => (await branchOf(page, fixture, kept.taskId)).transfer_to).toBe(editor.id);
 

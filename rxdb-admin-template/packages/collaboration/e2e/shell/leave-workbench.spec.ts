@@ -33,6 +33,7 @@ import {
   whileOffline
 } from '../support/index.js';
 import { expectNoRetiredTerms } from '../support/terms.js';
+import { chooseItem, selectTrigger } from '../support/ui-sdk.js';
 
 /**
  * 退出工作台与接任（ADMIN-US-272）的三端用例：三个 Playwright 项目跑同一份文件，带 `@bilingual` 标签的用例在英文项目里再跑一遍
@@ -488,9 +489,9 @@ test(
     await expect(confirmBox(page)).toContainText(t('接任者将成为管理员；他已有的批准会因角色调整失效'));
     await expect(effectOf(page, 'owned')).toHaveText(t('你名下没有进行中的分支与变更请求'));
     const picker = confirmBox(page).getByTestId('leave-successor');
-    await expect(picker).toHaveValue('');
-    await expect(picker.locator(`option[value="${manager.id}"]`)).toHaveCount(1);
-    await expect(picker.locator(`option[value="${successor.id}"]`)).toHaveCount(1);
+    await expect(picker).toHaveJSProperty('value', '');
+    await expect(picker.locator(`ui-select-item[value="${manager.id}"]`)).toHaveCount(1);
+    await expect(picker.locator(`ui-select-item[value="${successor.id}"]`)).toHaveCount(1);
     // 只有接任者选择：没有「先恢复」「改为归档」一类的说明与入口
     const words = (await confirmBox(page).textContent()) ?? '';
     expect(words).not.toMatch(uiLanguage() === 'zh' ? /归档|恢复/ : /archiv|restor/i);
@@ -503,7 +504,7 @@ test(
     await expect(confirmBox(page)).toBeVisible();
     expect(leaves()).toEqual([]);
     // 选乙接任并确认
-    await picker.selectOption(successor.id);
+    await chooseItem(selectTrigger(picker), successor.id);
     await expect(submitOf(page)).not.toHaveAttribute('aria-disabled', 'true');
     await submitOf(page).click();
     await expectLeft(page, 0);

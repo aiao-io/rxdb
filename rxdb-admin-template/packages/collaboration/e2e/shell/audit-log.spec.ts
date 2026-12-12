@@ -53,6 +53,7 @@ import {
   uiLanguage
 } from '../support/index.js';
 import { expectNoRetiredTerms } from '../support/terms.js';
+import { chooseItem, selectTrigger } from '../support/ui-sdk.js';
 
 /** 审计页的地址（与 `audit-view.ts` 的 `auditPath()` 同一拼法；不导入视图模块，免得整套用例加载时拉进画布表格依赖）。 */
 function auditPath(filter: { category?: string | null; actor?: string | null }): string {
@@ -283,7 +284,7 @@ test(
     await expect(more).toHaveAttribute('data-disabled-reason', 'offline');
     await expect(page.getByTestId('audit-load-more-reason')).toHaveText(t('需要联网'));
     // 筛选同样停用并写明需要联网：大屏页头只有操作者下拉，左侧栏里类别的快捷切换同样停用
-    await expect(auditFilters(page).actor).toBeDisabled();
+    await expect(selectTrigger(auditFilters(page).actor)).toBeDisabled();
     await expect(auditFilters(page).actor).toHaveAttribute('data-disabled-reason', 'offline');
     for (const tab of await page.locator('[data-testid="audit-category-tab"]').all())
       await expect(tab).toHaveAttribute('aria-disabled', 'true');
@@ -295,7 +296,7 @@ test(
     await page.context().setOffline(false);
     await expect(note).toHaveCount(0, { timeout: 20_000 });
     await expect(more).not.toHaveAttribute('aria-disabled', 'true');
-    await expect(auditFilters(page).actor).toBeEnabled();
+    await expect(selectTrigger(auditFilters(page).actor)).toBeEnabled();
     await expect(page.locator('[data-testid="audit-category-tab"][aria-disabled]')).toHaveCount(0);
     await more.click();
     await expect(page.getByTestId('audit-end')).toHaveText(t('没有更早的事件'), { timeout: 15_000 });
@@ -456,19 +457,20 @@ test(
     expect(((await auditRows(page, fixture, space)).body as unknown[]).length).toBeGreaterThan(120);
     // 升级前写下的订阅与标记通知已读在默认视图与筛选里都不出现：夹具造不出旧行，由集成测试「升级前写下的订阅与标记通知已读不出现」覆盖
     await openAudit(page);
-    // 筛选：大屏时类别在左侧栏的快捷切换（点「成员」写进地址，重绘后焦点由挂载方接回当前项），操作者是页头的原生下拉（各平台按
-    // 方向键的行为不同，取值用 selectOption）；换了条件按新地址重绘之后焦点仍在同一个操作者下拉上，不再用脚本把焦点放回去
+    // 筛选：大屏时类别在左侧栏的快捷切换（点「成员」写进地址，重绘后焦点由挂载方接回当前项），操作者是页头的 ui-sdk 下拉（点开再点
+    // 选项）；换了条件按新地址重绘之后焦点仍在同一个操作者下拉的触发按钮上，不再用脚本把焦点放回去
     const { actor } = auditFilters(page);
+    const actorTrigger = selectTrigger(actor);
     await auditTab(page, filter.category).click();
     await expect(page).toHaveURL(/[?&]category=members/);
     await expect(auditTab(page, filter.category)).toHaveAttribute('aria-current', 'page');
     await expect(auditTab(page, filter.category)).toBeFocused();
-    await actor.focus();
-    await actor.selectOption(filter.actor);
+    await actorTrigger.focus();
+    await chooseItem(actorTrigger, filter.actor);
     await expect(page).toHaveURL(new RegExp(`${auditPath(filter).replace('?', '\\?')}$`));
     // 焦点留在操作者下拉上时第一页照常显示（重绘不因焦点在下拉上推迟），之后焦点仍在那里
     await expect(auditEntries(page)).toHaveCount(50, { timeout: 15_000 });
-    await expect(actor).toBeFocused();
+    await expect(actorTrigger).toBeFocused();
     // 逐页加载到末尾：每次 50 条，全部符合条件，不重复
     const more = page.getByTestId('audit-load-more');
     for (let shown = 50; shown < expected.length; shown += 50) {
@@ -486,7 +488,7 @@ test(
     await page.reload();
     await expect(auditEntries(page)).toHaveCount(50, { timeout: 20_000 });
     await expect(auditTab(page, filter.category)).toHaveAttribute('aria-current', 'page');
-    await expect(actor).toHaveValue(filter.actor);
+    await expect(actor).toHaveJSProperty('value', filter.actor);
     expect(await auditEventIds(page)).toEqual(expected.slice(0, 50));
     // 另一名成员（只读成员）打开同一地址：同样的筛选结果
     const viewerSide = await accountContext(browser, baseURL, viewer, auditPath(filter));
@@ -547,12 +549,12 @@ test(
     });
     await expect(entryOf(page, 'upload').first()).toBeVisible();
     // 选了操作者之后再点「全部」：只去掉类别，操作者保留
-    await auditFilters(page).actor.selectOption(admin.id);
+    await chooseItem(selectTrigger(auditFilters(page).actor), admin.id);
     await expect(page).toHaveURL(new RegExp(`[?&]actor=${admin.id}`));
     await auditTab(page, '').click();
     await expect(page).toHaveURL(new RegExp(`${auditPath({ actor: admin.id }).replace('?', '\\?')}$`));
     await expect(auditTab(page, '')).toHaveAttribute('aria-current', 'page');
-    await expect(auditFilters(page).actor).toHaveValue(admin.id);
+    await expect(auditFilters(page).actor).toHaveJSProperty('value', admin.id);
     await expectNoRetiredTerms(page, uiLanguage());
   }
 );
@@ -706,7 +708,7 @@ test(
       timeout: 15_000
     });
     await expect(entryOf(page, 'rename_task')).toHaveCount(1);
-    await actor.focus();
+    await selectTrigger(actor).focus();
     await chooseByKeys(page, actor, 'actor', admin.id);
     await expect(auditEntries(page).first()).toBeVisible();
     for (const entry of await auditEntries(page).all()) {
@@ -1320,7 +1322,7 @@ test(
     expect(shown).toEqual(await filteredAuditIds(page, fixture, space, {}));
     for (const id of ids) expect(shown).not.toContain(id);
     // 按操作者筛选：管理员写下的订阅同样不出现
-    await auditFilters(page).actor.selectOption(admin.id);
+    await chooseItem(selectTrigger(auditFilters(page).actor), admin.id);
     await expect(page).toHaveURL(new RegExp(`[?&]actor=${admin.id}`));
     const byActor = await filteredAuditIds(page, fixture, space, { actorId: admin.id });
     expect(byActor.length).toBeGreaterThan(0);

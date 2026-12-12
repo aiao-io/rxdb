@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { diffRecords } from '../../src/changes.js';
 import { roleDescription, roleIds, roleLabel } from '../../src/roles.js';
@@ -24,6 +24,7 @@ import {
   whileOffline,
   type Account
 } from '../support/index.js';
+import { chooseItem } from '../support/ui-sdk.js';
 
 /**
  * 成员与权限（ADMIN-US-241）的三端用例：三个 Playwright 项目跑同一份文件，带 `@bilingual` 标签的用例在英文项目里再跑一遍（AC#9）。
@@ -37,6 +38,12 @@ const settingsMenu = ['space-members', 'space-invite', 'space-invitations', 'spa
 
 /** 成员表里一名成员的那一行。 */
 const rowOf = (page: Page, id: string) => page.locator(`[data-testid="member-row"][data-member-id="${id}"]`);
+/** 一行的角色下拉（ui-sdk 下拉的根元素）：取值（`value`）在它上面，收起时选项也在它里面。 */
+const roleSelect = (row: Locator) => row.getByTestId('member-role');
+/** 角色下拉的触发按钮：键盘焦点、停用（`aria-disabled`）与原因（`aria-describedby`）挂在它上面。 */
+const roleTrigger = (row: Locator) => roleSelect(row).getByRole('combobox');
+/** 角色下拉里的一个选项。 */
+const roleOption = (row: Locator, role: string) => roleSelect(row).locator(`ui-select-item[value="${role}"]`);
 /** 改角色与移除的确认框。 */
 const confirmBox = (page: Page) => page.getByTestId('member-confirm');
 /** 确认框里某一类后果的那一行。 */
@@ -53,7 +60,7 @@ async function openMembers(page: Page, account: Account) {
 /** 给一名成员选一个角色并点保存，等确认框出现。 */
 async function propose(page: Page, id: string, role: string) {
   const row = rowOf(page, id);
-  await row.getByTestId('member-role').selectOption(role);
+  await chooseItem(roleTrigger(row), role);
   await expect(row.getByTestId('member-save')).toBeEnabled();
   await row.getByTestId('member-save').click();
   await expect(confirmBox(page)).toBeVisible();
@@ -178,19 +185,19 @@ test(
       const account = fixture.accounts[role];
       const row = rowOf(page, account.id);
       await expect(row).toHaveAttribute('data-role', role);
-      await expect(row.getByTestId('member-role')).toHaveValue(role);
+      await expect(roleSelect(row)).toHaveJSProperty('value', role);
       await expect(row.locator('td').first()).toContainText(account.email);
       await expect(row.getByTestId('member-save')).toBeDisabled();
     }
     await expect(rowOf(page, admin.id).locator('td').first()).toContainText(t('你'));
     await expect(rowOf(page, editor.id).locator('td').first()).not.toContainText(t('你'));
     // 五个角色各带一句说明，另有「自定义…」
-    const options = rowOf(page, editor.id).getByTestId('member-role').locator('option');
+    const options = roleSelect(rowOf(page, editor.id)).locator('ui-select-item');
     await expect(options).toHaveText([...roleIds.map(optionText), t('自定义…')]);
     // 页面上没有六列权限复选框：表头只有成员、角色、操作，行里没有复选框；自己那行没有移除
     const table = page.getByTestId('member-row').first().locator('xpath=ancestor::table');
     await expect(table.locator('thead th')).toHaveText([t('成员'), t('角色'), t('操作')]);
-    await expect(page.getByTestId('member-row').locator('input[type="checkbox"]')).toHaveCount(0);
+    await expect(page.getByTestId('member-row').getByRole('checkbox', { includeHidden: true })).toHaveCount(0);
     await expect(rowOf(page, admin.id).getByTestId('member-remove')).toHaveCount(0);
     await expect(page.getByTestId('member-remove')).toHaveCount(4);
   }
@@ -209,15 +216,19 @@ test(
     });
     const row = rowOf(page, editor.id);
     // 选好角色但还没保存，之后断网：保存也保留、读出原因
-    await row.getByTestId('member-role').selectOption('viewer');
+    await chooseItem(roleTrigger(row), 'viewer');
     await expect(row.getByTestId('member-save')).toBeEnabled();
     // 焦点留在下拉里时页面会等失焦再重绘：先让焦点离开，断网的重绘才不被推迟
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await whileOffline(page, async () => {
-      await expect(row.getByTestId('member-role')).toHaveAttribute('aria-disabled', 'true');
+      await expect(roleTrigger(row)).toHaveAttribute('aria-disabled', 'true');
       await expect(page.getByTestId('member-row')).toHaveCount(5);
-      for (const testid of ['member-role', 'member-save', 'member-remove']) {
-        const control = row.getByTestId(testid);
+      const controls = {
+        'member-role': roleTrigger(row),
+        'member-save': row.getByTestId('member-save'),
+        'member-remove': row.getByTestId('member-remove')
+      };
+      for (const [testid, control] of Object.entries(controls)) {
         await expect(control, testid).toHaveAttribute('aria-disabled', 'true');
         await control.focus();
         await expect(control, testid).toBeFocused();
@@ -231,9 +242,9 @@ test(
     });
     expect(commands).toEqual([]);
     // 恢复联网后不刷新即可用，没保存的选择还在
-    await expect(row.getByTestId('member-role')).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(roleTrigger(row)).not.toHaveAttribute('aria-disabled', 'true');
     await expect(row.getByTestId('member-save')).toBeEnabled();
-    await expect(row.getByTestId('member-role')).toHaveValue('viewer');
+    await expect(roleSelect(row)).toHaveJSProperty('value', 'viewer');
     expect(await permissionsOf(page, fixture, editor.id)).toEqual(sorted(fixture.permissions.editor));
   }
 );
@@ -273,8 +284,8 @@ test(
     await openView(page, '成员与权限');
     const row = rowOf(page, editor.id);
     await expect(row).toHaveAttribute('data-role', 'custom');
-    await expect(row.getByTestId('member-role')).toHaveValue('custom');
-    await expect(row.getByTestId('member-role').locator('option[value="custom"]')).toHaveText(t('自定义'));
+    await expect(roleSelect(row)).toHaveJSProperty('value', 'custom');
+    await expect(roleOption(row, 'custom')).toHaveText(t('自定义'));
     // 展开折叠区：六项权限的勾选与实际一致
     const area = row.getByTestId('member-custom');
     await area.locator('summary').click();
@@ -292,9 +303,9 @@ test(
     }
     await expect(box('read')).toBeDisabled();
     // 补勾编辑与审核，保存
-    await box('edit').click();
+    await box('edit').check();
     await expect(box('edit')).toBeChecked();
-    await box('review').click();
+    await box('review').check();
     await expect(box('review')).toBeChecked();
     await row.getByTestId('member-save').click();
     await expect(confirmBox(page)).toContainText(t('自定义'));
@@ -438,25 +449,24 @@ test(
     await enterWorkbench(bing.page);
     await openView(bing.page, '成员与权限');
     // 丙：给编辑者行选合并者或管理员，选项保留但不可选，写明不能授予自己没有的权限
-    const own = rowOf(bing.page, editor.id).getByTestId('member-role');
+    const own = rowOf(bing.page, editor.id);
     for (const role of ['admin', 'merger'] as const) {
-      const option = own.locator(`option[value="${role}"]`);
+      const option = roleOption(own, role);
       await expect(option, role).toBeDisabled();
       await expect(option, role).toContainText(t('不能授予自己没有的权限'));
     }
-    for (const role of ['editor', 'reviewer', 'viewer'] as const)
-      await expect(own.locator(`option[value="${role}"]`)).toBeEnabled();
+    for (const role of ['editor', 'reviewer', 'viewer'] as const) await expect(roleOption(own, role)).toBeEnabled();
     // 甲与合并者那两行：下拉与移除停用并写明不能调整权限比自己多的成员
     for (const id of [admin.id, merger.id]) {
       const row = rowOf(bing.page, id);
-      for (const testid of ['member-role', 'member-remove'])
-        await expect(row.getByTestId(testid), testid).toHaveAttribute('aria-disabled', 'true');
+      await expect(roleTrigger(row), 'member-role').toHaveAttribute('aria-disabled', 'true');
+      await expect(row.getByTestId('member-remove'), 'member-remove').toHaveAttribute('aria-disabled', 'true');
       await expect(row.getByTestId('member-reason')).toHaveText(t('不能调整权限比自己多的成员'));
     }
     // 甲：自己那行的角色下拉停用，丙持有成员管理也不算
     await openView(page, '成员与权限');
     const ownRow = rowOf(page, admin.id);
-    await expect(ownRow.getByTestId('member-role')).toHaveAttribute('aria-disabled', 'true');
+    await expect(roleTrigger(ownRow)).toHaveAttribute('aria-disabled', 'true');
     await expect(ownRow.getByTestId('member-reason')).toHaveText(
       t('工作台里至少要保留一名管理员（六项权限俱全），要先把另一名成员设为管理员')
     );
@@ -493,7 +503,7 @@ test(
     await expectRefused(other.page, fixture, memberCommand(admin.id, fixture.permissions.editor, 1), 403, 'forbidden');
     // 剩下的那名管理员：自己那行停用并写明原因；直接调用降级或移除自己都被拒
     const row = rowOf(page, admin.id);
-    await expect(row.getByTestId('member-role')).toHaveAttribute('aria-disabled', 'true');
+    await expect(roleTrigger(row)).toHaveAttribute('aria-disabled', 'true');
     await expect(row.getByTestId('member-reason')).toHaveText(
       t('工作台里至少要保留一名管理员（六项权限俱全），要先把另一名成员设为管理员')
     );
@@ -530,7 +540,7 @@ test(
     await expect(row.getByTestId('member-stale')).toHaveText(
       t('已被其他管理员修改，显示的是最新角色，你的操作没有生效；你的选择还在，核对后可以重新保存')
     );
-    await expect(row.getByTestId('member-role')).toHaveValue('viewer');
+    await expect(roleSelect(row)).toHaveJSProperty('value', 'viewer');
     await expect(row.getByTestId('member-save')).toBeEnabled();
     expect(await permissionsOf(page, fixture, editor.id)).toEqual(sorted(fixture.permissions.reviewer));
     const changes = (await state(page, fixture, fixture.workbench)).audit.filter(

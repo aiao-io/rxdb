@@ -161,6 +161,24 @@ describe('对话框', () => {
     expect(closed).toHaveBeenCalledTimes(1);
   });
 
+  it('showModal() 之后调用方同步放好的焦点留得住：ui-sdk 稍后按 initial-focus 移焦点时认它，不挪到标题栏的「关闭」', async () => {
+    const { dialog, box } = modal('新建分支');
+    const name = element('input');
+    box.append(name);
+    dialog.showModal();
+    name.focus();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(dialog.open).toBe(true);
+    expect(document.activeElement).toBe(name);
+  });
+
+  it('调用方没有指定落点时照 ui-sdk 的默认：焦点进对话框、落在第一个可聚焦元素上', async () => {
+    const { dialog, box } = modal('放弃修改');
+    dialog.showModal();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(document.activeElement).toBe(box.querySelector('button'));
+  });
+
   it('点对话框外面不关闭；动作行右对齐并折行', async () => {
     const { dialog } = await opened('放弃修改');
     expect(dialog.getAttribute('close-on-outside-press')).toBe('false');

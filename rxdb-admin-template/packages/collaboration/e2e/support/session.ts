@@ -5,6 +5,7 @@ import { testPointsKey } from '../../src/client/test-points.js';
 import { fixtures } from '../fixtures.js';
 import { t } from './i18n.js';
 import type { Account } from './types.js';
+import { chooseItemByName } from './ui-sdk.js';
 
 /**
  * 经全局登录页登录（全站都要登录），登录后回到 `target`（默认站点根：工作台的首页，ADMIN-US-237）；顶栏出现这个账号的
@@ -54,7 +55,7 @@ export async function chooseLocale(page: Page, locale: 'zh-Hans' | 'en') {
   const drawer = page.getByTestId('admin-preferences');
   await expect(drawer).toBeVisible();
   await drawer.getByRole('tab').nth(3).click();
-  await drawer.getByTestId('pref-app.locale').selectOption(locale);
+  await chooseItemByName(drawer.getByTestId('pref-app.locale'), locale === 'en' ? 'English' : '简体中文');
   await expect(page.locator('html')).toHaveAttribute('lang', locale);
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();

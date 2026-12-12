@@ -17,6 +17,7 @@ import {
   scope,
   t
 } from '../support/index.js';
+import { chooseItem, itemValues, selectTrigger } from '../support/ui-sdk.js';
 
 /**
  * 分支移交的护栏（ADMIN-US-254 AC#7、AC#8、AC#15）：绕过界面的移交、接收与再发起被服务端拒绝；接收方失去编辑权后移交作废；发起移交的
@@ -106,11 +107,9 @@ test(
     // 对话框只列有编辑权的其他成员
     await openBranches(page);
     await rowOf(page, `授权的分支-${suffix}`).getByTestId('branch-row-transfer').click();
-    const choices = await page
-      .getByTestId('branch-transfer-dialog')
-      .getByTestId('branch-transfer-recipient')
-      .locator('option')
-      .evaluateAll(options => options.map(option => (option as HTMLOptionElement).value));
+    const choices = await itemValues(
+      page.getByTestId('branch-transfer-dialog').getByTestId('branch-transfer-recipient')
+    );
     expect(choices.toSorted()).toEqual([admin.id, ding.id].toSorted());
     await page.getByTestId('branch-transfer-dialog').locator('[data-action="cancel"]').click();
 
@@ -224,7 +223,7 @@ test(
     await loseReceipts(page.context(), 4);
     await rowOf(page, name).getByTestId('branch-row-transfer').click();
     const dialog = page.getByTestId('branch-transfer-dialog');
-    await dialog.getByTestId('branch-transfer-recipient').selectOption(yi.id);
+    await chooseItem(selectTrigger(dialog.getByTestId('branch-transfer-recipient')), yi.id);
     await dialog.locator('[data-action="transfer"]').click();
 
     await openView(page, '我的修改');

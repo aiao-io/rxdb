@@ -17,6 +17,7 @@ import {
   scope,
   t
 } from '../support/index.js';
+import { chooseItem, selectTrigger } from '../support/ui-sdk.js';
 
 /**
  * 成员自己退出工作台之后的遗留（ADMIN-US-254 AC#16 的退出场景；被移出的场景在 `team-branches.spec.ts`）：按 D-30 本轮只在 React 的中文与
@@ -176,7 +177,7 @@ test(
     await expect(leftover.locator('[data-pr-id]')).toHaveCount(1);
     await leftover.locator(`[data-branch-id="${kept.taskId}"]`).getByTestId('notice-leftover-transfer').click();
     const dialog = host.page.getByTestId('branch-transfer-dialog');
-    await dialog.getByTestId('branch-transfer-recipient').selectOption(editor.id);
+    await chooseItem(selectTrigger(dialog.getByTestId('branch-transfer-recipient')), editor.id);
     await dialog.locator('[data-action="transfer"]').click();
     await expect.poll(async () => (await branchOf(host.page, fixture, kept.taskId)).transfer_to, live).toBe(editor.id);
     await enterWorkbench(heir.page);

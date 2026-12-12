@@ -39,12 +39,20 @@ import {
   tPattern,
   watchTraffic
 } from '../support/index.js';
+import { chooseItem } from '../support/ui-sdk.js';
 
 /**
  * 邀请：按角色、落地卡片一键加入（ADMIN-US-245）的三端用例：三个 Playwright 项目跑同一份文件（AC#19）。
  * 明文令牌只在邀请链接的地址片段、页面内存与加入或拒绝命令的请求体里：每条用例都按一个已知令牌核对请求地址与本机存储。
  * 本文件按 ADMIN-US-225 的角色夹具建账号：五个角色账号都是工作台的成员，追加账号（`extra`）不是，用来当受邀人与邮箱不匹配的人。
  */
+
+/** 邀请表单的角色下拉（ui-sdk 下拉的根元素）：取值（`value`）在它上面，收起时选项也在它里面。 */
+const inviteRole = (page: Page) => page.getByTestId('invite-role');
+/** 角色下拉里的一个选项。 */
+const inviteRoleOption = (page: Page, role: string) => inviteRole(page).locator(`ui-select-item[value="${role}"]`);
+/** 在角色下拉里选一个角色：点开触发按钮再点选项。 */
+const chooseInviteRole = (page: Page, role: string) => chooseItem(inviteRole(page).getByRole('combobox'), role);
 
 const review = { id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] };
 const second = { id: 'second', name: '复核', minimum: 1, reviewers: [], after: ['review'] };
@@ -160,7 +168,7 @@ test(
       await admin.reload();
       await enterWorkbench(admin);
       await openView(admin, '邀请成员');
-      await expect(admin.getByTestId('invite-role')).toHaveValue(expected);
+      await expect(inviteRole(admin)).toHaveJSProperty('value', expected);
       await expect(admin.getByTestId('invite-role-default')).toHaveAttribute('data-default-role', expected);
     }
     await expect(admin.getByTestId('invite-role-list').locator('li[data-role]')).toHaveCount(5);
@@ -170,13 +178,13 @@ test(
       await expect(item, id).toContainText(t(roleLabel(id)));
       await expect(item, id).toContainText(t(roleDescription(id)));
       await expect(item, id).toHaveAttribute('data-grantable', 'true');
-      await expect(admin.getByTestId('invite-role').locator(`option[value="${id}"]`), id).toBeEnabled();
+      await expect(inviteRoleOption(admin, id), id).toBeEnabled();
     }
     // 创建前：本机存储里没有任何邀请链接（令牌只在创建时生成，此前不该留有任何邀请片段）
     expect(await storageLeaks(admin, '#join=')).toEqual([]);
     // 把角色改为审核者后创建：命令入口收到的权限集合就是审核者的
     await fillSettled(admin.getByTestId('invite-email'), invitee.email);
-    await admin.getByTestId('invite-role').selectOption('reviewer');
+    await chooseInviteRole(admin, 'reviewer');
     await admin.getByTestId('invite-create').click();
     const result = admin.getByTestId('invite-result');
     await expect(result).toHaveAttribute('data-state', 'created');
@@ -880,7 +888,7 @@ test(
     const commands = countCommands(admin.context());
     await openView(admin, '邀请成员');
     await fillSettled(admin.getByTestId('invite-email'), invitee.email.toUpperCase());
-    await admin.getByTestId('invite-role').selectOption('merger');
+    await chooseInviteRole(admin, 'merger');
     await admin.getByTestId('invite-create').click();
     await expect(admin.getByTestId('invite-exists')).toContainText(
       t('对方已是工作台成员，要改角色请在「成员与权限」页调整')
@@ -1262,16 +1270,15 @@ test('安全负例：编辑者不能邀请与撤销、没有合并权的成员�
   await showSettings(ding.page);
   await expect(ding.page.getByTestId('space-invite')).toBeVisible();
   await openView(ding.page, '邀请成员');
-  const roleSelect = ding.page.getByTestId('invite-role');
-  await expect(roleSelect).toHaveValue('editor');
+  await expect(inviteRole(ding.page)).toHaveJSProperty('value', 'editor');
   for (const role of ['merger', 'admin'] as const) {
-    await expect(roleSelect.locator(`option[value="${role}"]`), role).toBeDisabled();
+    await expect(inviteRoleOption(ding.page, role), role).toBeDisabled();
     const item = ding.page.getByTestId('invite-role-list').locator(`li[data-role="${role}"]`);
     await expect(item, role).toHaveAttribute('data-grantable', 'false');
     await expect(item, role).toContainText(t('不能授予自己没有的权限：{v0}', { v0: t('合并权') }));
   }
   for (const role of ['editor', 'reviewer', 'viewer'] as const) {
-    await expect(roleSelect.locator(`option[value="${role}"]`), role).toBeEnabled();
+    await expect(inviteRoleOption(ding.page, role), role).toBeEnabled();
     await expect(ding.page.getByTestId('invite-role-list').locator(`li[data-role="${role}"]`), role).toHaveAttribute(
       'data-grantable',
       'true'

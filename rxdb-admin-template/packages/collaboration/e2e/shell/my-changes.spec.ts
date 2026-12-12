@@ -173,7 +173,7 @@ test('侧栏点「我的修改」进入 /my-changes：入口上的未推送条�
   await expect(action(page)).toHaveAttribute('data-action', 'push');
   await expect(page$(page).getByTestId('my-changes-discard')).toBeEnabled();
   // 没有勾选框（「隐藏相同项」是开关，role="switch"）与「提交」
-  await expect(page$(page).locator('input[type="checkbox"]:not([role="switch"])')).toHaveCount(0);
+  await expect(page$(page).getByRole('checkbox', { includeHidden: true })).toHaveCount(0);
   await expect(page$(page).getByRole('button', { name: /提交/ })).toHaveCount(0);
   await expect(page.getByTestId('sync-center-toggle')).toHaveCount(0);
   await expect(page.getByTestId('sync-center')).toHaveCount(0);
@@ -980,7 +980,7 @@ test('修改清单的树形与列表、隐藏相同项（AC#18、AC#19）：默�
   await expect(hideSame).toHaveAttribute('role', 'switch');
   await expect(hideSame).not.toBeChecked();
   await expect(note).toHaveCount(0);
-  await hideSame.click();
+  await hideSame.check();
   await expect(hideSame).toBeChecked();
   await expect(rowsOf(page)).toHaveCount(2);
   await expect(same).toHaveCount(0);
@@ -994,7 +994,7 @@ test('修改清单的树形与列表、隐藏相同项（AC#18、AC#19）：默�
   await expect(viewMode).toHaveAttribute('data-mode', 'list');
   await expect(hideSame).toBeChecked();
   await expect(rowsOf(page)).toHaveCount(2);
-  await hideSame.click();
+  await hideSame.uncheck();
   await expect(rowsOf(page)).toHaveCount(3);
   await expect(note).toHaveCount(0);
   await viewMode.click();

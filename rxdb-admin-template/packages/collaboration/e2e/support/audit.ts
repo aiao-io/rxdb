@@ -4,6 +4,7 @@ import { collaborationEnglish } from '../../src/messages.js';
 import type { Audit } from '../../src/model.js';
 import { fixtures } from '../fixtures.js';
 import type { StackKeys, WorkspaceKey } from './types.js';
+import { selectTrigger } from './ui-sdk.js';
 
 /**
  * 审计页（ADMIN-US-259）的用例助手：条目、按动作找条目、绕过界面直接写审计表、按页面里的会话读审计投影（含按动作与操作者筛出的标识，
@@ -127,7 +128,8 @@ export async function auditRows(
 }
 
 /**
- * 审计页的筛选（ADMIN-US-259 AC#4）：操作者在页头顶栏的原生下拉里，取值来自地址；类别的下拉只在窄屏的页头（大屏时类别在左侧栏的
+ * 审计页的筛选（ADMIN-US-259 AC#4）：操作者在页头顶栏的 ui-sdk 下拉里，取值来自地址；返回的是下拉的根元素（取值与停用原因在它上面），
+ * 聚焦、点开与停用状态经 {@link selectTrigger} 取触发按钮；类别的下拉只在窄屏的页头（大屏时类别在左侧栏的
  * 快捷切换里，页头不再重复）。`category` 定位器在桌面视口下匹配不到元素，改用 {@link auditTab}。
  */
 export function auditFilters(page: Page): { category: Locator; actor: Locator } {
@@ -255,30 +257,32 @@ export async function expectNoUntranslatedText(
 }
 
 /**
- * 只用键盘在原生下拉里选定一个取值：聚焦后按空格展开（各平台都一样；直接按方向键在 macOS 上展开、在 Windows 与 Linux 上直接换值），
- * 方向键在展开的选项里一项一项走到目标，回车选定；然后等地址里的筛选参数 `param`、下拉的取值跟上，焦点仍在同一个下拉上
- * （换了条件重绘之后焦点不掉到页面开头）。
+ * 只用键盘在 ui-sdk 下拉里选定一个取值：聚焦触发按钮、按空格展开（高亮落在当前选中的那一项），方向键在展开的选项里一项一项走到目标，
+ * 回车选定；然后等地址里的筛选参数 `param`、下拉的取值跟上，焦点仍在触发按钮上（换了条件重绘之后由挂载方接回新的下拉，不掉到页面开头）。
  *
  * @param page - 当前页
- * @param control - 下拉
+ * @param control - 下拉的根元素（取值与收起时的选项在它上面）
  * @param param - 这个下拉写进地址的查询参数名
  * @param value - 目标取值（选项的 value，空串是「全部」）
  */
 export async function chooseByKeys(page: Page, control: Locator, param: string, value: string): Promise<void> {
-  await control.focus();
+  const trigger = selectTrigger(control);
+  await trigger.focus();
   const { values, current } = await control.evaluate(element => {
-    const select = element as HTMLSelectElement;
-    return { values: [...select.options].map(option => option.value), current: select.selectedIndex };
+    const items = [...element.querySelectorAll('ui-select-item')].map(item => item.getAttribute('value') ?? '');
+    return { values: items, current: items.indexOf((element as HTMLElement & { value: string }).value) };
   });
   const target = values.indexOf(value);
   expect(target, `下拉里有取值 ${value}`).toBeGreaterThanOrEqual(0);
+  expect(current, '下拉有当前选中的一项').toBeGreaterThanOrEqual(0);
   await page.keyboard.press('Space');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   for (let index = current; index !== target; index += Math.sign(target - current))
     await page.keyboard.press(target > current ? 'ArrowDown' : 'ArrowUp');
   await page.keyboard.press('Enter');
   await expect.poll(() => new URL(page.url()).searchParams.get(param) ?? '').toBe(value);
-  await expect(control).toHaveValue(value);
-  await expect(control).toBeFocused();
+  await expect(control).toHaveJSProperty('value', value);
+  await expect(trigger).toBeFocused();
 }
 
 /** 一条升级前写下的审计事件（整条事件是热表 `details`；时间是毫秒）。 */

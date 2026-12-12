@@ -20,6 +20,7 @@ import {
   scope,
   t
 } from '../support/index.js';
+import { chooseItem, itemValues, selectTrigger } from '../support/ui-sdk.js';
 
 /**
  * 分支移交的收尾用例（ADMIN-US-254 AC#4、AC#6、AC#13）：按 D-30 本轮只在 React 的中文与英文两个项目上验收。testid 同
@@ -73,7 +74,7 @@ async function noticesAbout(page: Page, fixture: RoleFixture, kind: string, task
 /** 选定接收方并确认移交对话框。 */
 async function confirmTransfer(page: Page, toId: string) {
   const dialog = page.getByTestId('branch-transfer-dialog');
-  await dialog.getByTestId('branch-transfer-recipient').selectOption(toId);
+  await chooseItem(selectTrigger(dialog.getByTestId('branch-transfer-recipient')), toId);
   await dialog.locator('[data-action="transfer"]').click();
   await expect(dialog).toHaveCount(0);
 }
@@ -184,11 +185,9 @@ test(
     // 丙把 P 移交给自己：不经接收立即生效，P 进丙的「我的分支」
     await expect(rowOf(page, name, 'branches-team')).toHaveAttribute('data-owner-id', jia.id, live);
     await actionOf(rowOf(page, name, 'branches-team'), 'transfer').click();
-    const choices = await page
-      .getByTestId('branch-transfer-dialog')
-      .getByTestId('branch-transfer-recipient')
-      .locator('option')
-      .evaluateAll(options => options.map(option => (option as HTMLOptionElement).value));
+    const choices = await itemValues(
+      page.getByTestId('branch-transfer-dialog').getByTestId('branch-transfer-recipient')
+    );
     expect(choices).toContain(bing.id);
     expect(choices).not.toContain(jia.id);
     await confirmTransfer(page, bing.id);

@@ -555,9 +555,10 @@ test('名单里已有的指定审核人一名被改成没有审核权的角色�
   expect(refused.body['error']).toBe('invalid');
   expect((await policyOf(page, fixture)).version).toBe(version);
   // 移除两人之后可以保存：失去审核权的那一位取消勾选后不能再勾回，已离开的那一位从名单里消失
-  await demoted.click();
+  await demoted.uncheck();
   await expect(reviewerBox(stageCards(page).first(), reviewer.id)).not.toBeChecked();
   await expect(reviewerBox(stageCards(page).first(), reviewer.id)).toBeDisabled();
+  // 已离开的那一位取消勾选之后随即从名单里消失，uncheck() 读不到它之后的勾选状态：只点一下，再核对它不在了
   await reviewerBox(stageCards(page).first(), merger.id).click();
   await expect(reviewerBox(stageCards(page).first(), merger.id)).toHaveCount(0);
   await expect(saveButton(page)).toHaveAttribute('aria-disabled', 'false');
