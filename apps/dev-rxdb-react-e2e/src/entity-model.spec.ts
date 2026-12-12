@@ -115,7 +115,7 @@ test.describe('Entity Model Pages', () => {
       // 对话框内是 create 模式的实体详情（Tab + 表单）
       await expect(page.getByRole('tab', { name: '基本信息' })).toBeVisible();
       await expect(page.getByRole('group', { name: 'title' }).getByRole('textbox')).toBeVisible();
-      await expect(page.getByRole('group', { name: 'completed' }).getByRole('checkbox')).toBeVisible();
+      await expect(page.getByRole('group', { name: 'completed' }).getByRole('switch')).toBeVisible();
 
       await page.getByRole('group', { name: 'title' }).getByRole('textbox').fill('e2e-connected-todo');
       await page.getByRole('button', { name: '保存', exact: true }).click();
