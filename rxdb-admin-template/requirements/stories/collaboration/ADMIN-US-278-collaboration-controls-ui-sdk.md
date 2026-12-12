@@ -1,11 +1,11 @@
 ---
 id: ADMIN-US-278
 title: 协作界面的下拉、输入框、复选框与开关、模态对话框换成 ui-sdk
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-12
 tags: [admin, collaboration, ui-sdk, select, field, switch, dialog, a11y]
 dependsOn: []
 capabilities: []
@@ -51,7 +51,6 @@ capabilities: []
 ### Out of Scope
 
 - 上面「不换的部分」。
-- 完整应用里的 e2e 与 axe 复跑（AC#8）。
 
 ## 验收标准
 
@@ -64,7 +63,7 @@ capabilities: []
 | 5   | 任一模态对话框                               | `showModal()`、Esc、`close()`、调用方在 `cancel` 里 `preventDefault()`、面板卸载 | 对话框挂在 body、内容留在元素里、标题是可访问名称；Esc 先派发可拦下的 `cancel`，没人拦才关闭并移除，`close` 只派发一次；点对话框外面不关；`closeModals()` 清掉还开着的对话框 | ✅   |
 | 6   | 用例每次新建 happy-dom 窗口                  | 连续在多个新窗口里装 ui-sdk 元素                                                 | 每个窗口都能升级元素；用例结束后没有晚到的回调落在已撤掉的全局上                                                                                                             | ✅   |
 | 7   | 协作包                                       | 跑 lint、test 与库代码类型检查                                                   | 全部通过                                                                                                                                                                     | ✅   |
-| 8   | 三端演示应用，完整栈                         | 复跑协作 e2e（成员、保护、评论、讨论筛选、送审、偏好语言）与 axe                 | 全部通过；下拉用 `chooseItem` 选择，开关与复选框用 `check()` / `uncheck()`；axe 对打开的下拉、对话框、开关零违规                                                             | ⚠️   |
+| 8   | 三端演示应用，完整栈                         | 复跑协作 e2e（成员、保护、评论、讨论筛选、送审、偏好语言）与 axe                 | 全部通过；下拉用 `chooseItem` 选择，开关与复选框用 `check()` / `uncheck()`；axe 对打开的下拉、对话框、开关零违规                                                             | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -73,9 +72,17 @@ capabilities: []
 - AC#1～AC#4：`src/client/elements.spec.ts`（下拉、字段、复选框与开关、单独的复选框）、`form-drafts.spec.ts`、`members-view.spec.ts`、`audit-view.spec.ts`、`invite-view.spec.ts`、`invitations-view.spec.ts`、`leave-workbench.spec.ts`、`branches-view.spec.ts`、`protection-view.spec.ts`、`pr-view.spec.ts`、`my-changes.spec.ts`。
 - AC#5：`elements.spec.ts` 的「对话框」，以及各对话框所在视图的用例（`push-dialog`、`submit-dialog`、`sign-out-confirm`、`device-data`、`repair-dialog`、`conflict-view`、`fork-dialog` 等的 spec）。
 - AC#6：`ui-sdk-dom.testing.spec.ts`。
-- AC#7：`pnpm nx run-many -t lint test --projects=admin-collaboration --parallel=1`；类型检查用 `pnpm exec tsc -p rxdb-admin-template/packages/collaboration/tsconfig.lib.json --noEmit`（该包的 nx `typecheck` 目标在本次之前就有 spec 文件里的错误，与本故事无关）。
+- AC#7：`pnpm nx run-many -t lint test --projects=admin-collaboration --parallel=1`；类型检查用 `pnpm exec tsc -p rxdb-admin-template/packages/collaboration/tsconfig.lib.json --noEmit`（该包的 nx `typecheck` 目标在本次之前就有 spec 文件里的错误，与本故事无关）。2026-12-12 收 AC#8 时改了助手与几处调用点之后复跑：lint 通过、库代码类型检查通过，test 3286 条里 3285 条通过，唯一失败的是 `tests/docs-glossary.spec.ts` 对 `deploy/README.md` 第 178 行停用说法「同步」的检查（ADMIN-US-279 写入的部署文档，与本故事的代码无关）。
 - 真实浏览器：下拉的弹层定位、停用项被方向键跳过、选中后的事件、焦点归还、Tab 顺序，锁定下拉不弹出，对话框居中与遮罩、焦点陷阱、Esc 的 `cancel` → `close` 与焦点回到打开它的按钮、页面惰化，以及开关与复选框的外观，在临时页面里手动验过，没有留下可复验的用例。
-- AC#8：还没有证据。`e2e/collaboration.spec.ts`、`e2e/shell/review-comments.spec.ts`、`e2e/app/app-support.ts`、`e2e/app/i18n.spec.ts` 已按新 DOM 改写（`e2e/support/ui-sdk.ts` 的 `chooseItem`、`chooseItemByName`），但没有跑过；Playwright 的 `check()` 与 `toBeChecked()` 认 `role=switch` 与 `role=checkbox`。
+- AC#8（2026-12-12，按 D-30 以 React 判定，React 与 React 英文各一遍，一次性栈 `scripts/e2e-own-stack.sh`）：
+  - 收口那一轮：`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e:react -- shell/invite.spec.ts shell/members.spec.ts shell/push.spec.ts shell/approve-merge.spec.ts shell/pull.spec.ts shell/notification-bell.spec.ts collaboration.spec.ts shell/protection.spec.ts shell/review-comments.spec.ts shell/submit.spec.ts app/i18n.spec.ts shell/collaboration-controls.a11y.spec.ts --workers=2`，144 条（React 101、英文 43）里 142 条通过、没有重试才过的；没过的两条是 `submit.spec.ts:240` 两种语言各一条：这是跟上 2026-12-10 决定的修正，不改 D-29 的意图。提交 `07c245005` 把「查看变更请求」移出「我的修改」页底，同一提交已把这个文件里另两处同类断言改成核对分支菜单，只漏了推送之前这一处；照本用例结尾的写法改为点分支芯片、断言 `branch-main-action` 的 `data-action` 是 `view-change-request`、没有 `aria-disabled="true"` 与非空 `data-disabled-reason`，页上 `my-changes-main-actions` 1 个、`my-changes-main-action` 0 个。结果待确认时主动作不停用照旧核对，改后 React 与英文各 1 条通过。成员（含锁定下拉的焦点与原因）、主干保护、评论与提及、讨论筛选（`collaboration.spec.ts`）、送审、偏好语言（`app/i18n.spec.ts` 与 `collaboration.spec.ts` 的语言切换）都在其中。
+  - 2026-12-12 实测的 38 条已知失败（成员 18、邀请 5、推送 9、键盘审核 2、拉取 2、铃铛 2）：逐个文件单跑都过，六个文件一起跑 82 条全过、没有重试。
+  - `e2e/shell/` 里其余还按原生控件写的用例一并改写并复跑：`audit-log`、`branch-transfer-flow`、`branch-transfer-guards`、`team-branches`、`leave-leftover`、`leave-workbench`、`my-changes`（连同 axe、主干保护、推送共 141 条，140 条通过；`my-changes.spec.ts:727` 的期望值没跟上 2026-12-10 把新增记录改名为「新类别」，改正后单跑通过）。
+  - axe：新增 `e2e/shell/collaboration-controls.a11y.spec.ts`，扫展开的角色下拉（`role=listbox`）与它所在的一行、自定义成员的六项权限复选框、改角色的确认对话框，主干保护多级审批下的审核人复选框、「等待前面所有阶段」与保留已有批准两个开关，以及推送弹窗：两种语言都零违规。
+  - 写法：下拉用 `e2e/support/ui-sdk.ts` 的 `chooseItem`（页面在展开期间重绘、选项脱离文档时重新展开再选）、`chooseItemByName`、`selectTrigger`（焦点、停用与 `aria-describedby` 在触发按钮上）、`itemValues`；取值用 `toHaveJSProperty('value', …)`；键盘选择用 `support/audit.ts` 的 `chooseByKeys`（空格展开、方向键、回车）；开关与复选框用 `check()` / `uncheck()`（只有取消勾选后随即从名单消失的「已离开的成员」仍用点击）。断言的语义不变：角色、停用原因与焦点落点照旧核对。
+  - 复跑中发现并修掉的产品问题（各带单元测试）：`modal()` 在 `showModal()` 时先去掉内容的 `hidden` 并把第一次聚焦记成 `initialFocus`，调用方指定的焦点（推送弹窗的说明框、新建分支的名称框等）才落得下、不被挪到「最大化」；对话框标题栏的 `header` 标 `role="none"`，不再与外壳的横幅地标重复；主干保护审核人复选框的名称带上「（没有审核权）」「（已没有审核权……）」标注；推送框「推送到 〈分支〉」的读屏名称以看得见的文字开头（axe `label-content-name-mismatch`）。
+  - 同批对齐的过期用例助手（与 ui-sdk 无关）：`openBranch`、`switchByKeyboard`、`expectMergedArchived` 按 D-35 的纯列表按全名匹配分支；`collaboration.spec.ts` 里打开此设备已有的版本改用 `openVersionByAddress`（2026-12-11 起历史页签只列待拉取的版本）。
+  - 提交：`c8c1da6bc`、`f1362732e`、`144bc2f8f`、`a6dbfe76d`、`79649407d` 与本条证据所在的提交。
 
 ## 技术笔记
 
@@ -85,13 +92,19 @@ capabilities: []
 - `readOnly` 的下拉仍会弹出选项，只是选了不生效；要「打不开」得在 `openchange` 里 `preventDefault()`，`select(…, { locked: true })` 就是这么做的。
 - ui-select 没有匹配的选项时不选中任何项，原生下拉会默认选第一项：移交对话框因此显式默认选第一名成员。
 - happy-dom 里点 label 不会切换 ui-sdk 开关，真浏览器里会。
+- 刚接入文档的对话框，ui-sdk 要到稍后的微任务里才显示内容、再按 `initial-focus` 移焦点：内容还隐藏时调用方的 `focus()` 落不下。`modal()` 的 `showModal()` 先去掉内容的 `hidden`，并把打开后的第一次聚焦记成 `initialFocus`；happy-dom 里聚焦隐藏元素不会失败，单元测试改为核对 `showModal()` 返回时内容已不隐藏。
+- ui-sdk 的复选框与开关不从外面的 label 取名称：label 里跟在控件后面的标注（例如「（没有审核权）」）要一并写进 `aria-label`。
+- 对话框不是分节内容，里面的 `header` 会被读成页面级的横幅地标：标题栏标 `role="none"`。
+- 已知遗留（没有用例覆盖）：成员页选了角色之后整行同步重绘，ui-sdk 下拉在派发 `change` 之后才收起并归还焦点，焦点可能回不到新行的角色触发按钮。
 
 ## 实现文件
 
 - `rxdb-admin-template/packages/collaboration/src/client/elements.ts` — 助手。
 - `…/form-drafts.ts`、`members-view.ts`、`protection-view.ts`、`pr-view.ts`、`my-changes.ts`、`audit-view.ts`、`branch-transfer.ts`、`invite-view.ts`、`invitations-view.ts`、`leave-workbench.ts`、`push-dialog.ts` — 调用点。
 - `…/ui-sdk-elements.ts`、`ui-sdk-dom.testing.ts`、`vitest.config.mts` — 登记与测试底座。
-- `rxdb-admin-template/packages/collaboration/e2e/support/ui-sdk.ts` — e2e 选择下拉的助手。
+- `rxdb-admin-template/packages/collaboration/e2e/support/ui-sdk.ts` — e2e 选择下拉的助手（`chooseItem`、`chooseItemByName`、`selectTrigger`、`itemValues`）；`support/audit.ts` 的 `chooseByKeys`、`support/session.ts` 的 `chooseLocale` 随之改写。
+- `rxdb-admin-template/packages/collaboration/e2e/shell/collaboration-controls.a11y.spec.ts` — AC#8 的 axe 走查。
+- `…/src/client/sync-group.ts`（`syncActionName` 可带看得见的文字）、`my-changes.ts`、`protection-view.ts` — 复跑 AC#8 时修的读屏名称。
 
 ## References
 

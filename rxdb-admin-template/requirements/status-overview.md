@@ -8,18 +8,16 @@
 
 | 状态           | 数量 |
 | -------------- | ---: |
-| ✅ Done        |   76 |
+| ✅ Done        |   77 |
 | 🚧 In Progress |    0 |
-| 👀 In Review   |    1 |
+| 👀 In Review   |    0 |
 | 📝 Backlog     |    9 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   91 |
 
 ## 进行中（0 条）
 
-## 待评审（1 条）
-
-- [ADMIN-US-278 协作界面的下拉、输入框、复选框与开关、模态对话框换成 ui-sdk](stories/collaboration/ADMIN-US-278-collaboration-controls-ui-sdk.md)（✅ 7 / ⚠️ 1 / ⬜ 0）：还差完整栈上协作 e2e 与 axe 的复跑（AC#8）
+## 待评审（0 条）
 
 ## 按 Epic 索引
 
@@ -104,7 +102,7 @@
 - ✅ [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)
 - 🚫 [ADMIN-US-271 空间改名、归档与恢复](stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md)（Blocked：D-25 不交付）
 - ✅ [ADMIN-US-272 退出工作台与接任](stories/collaboration/ADMIN-US-272-leave-space-succession.md)
-- 👀 [ADMIN-US-278 协作界面的下拉、输入框、复选框与开关、模态对话框换成 ui-sdk](stories/collaboration/ADMIN-US-278-collaboration-controls-ui-sdk.md)
+- ✅ [ADMIN-US-278 协作界面的下拉、输入框、复选框与开关、模态对话框换成 ui-sdk](stories/collaboration/ADMIN-US-278-collaboration-controls-ui-sdk.md)
 
 ### ADMIN-EPIC-008 分支与工作树
 
