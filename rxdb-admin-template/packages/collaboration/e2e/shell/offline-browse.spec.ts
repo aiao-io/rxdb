@@ -2,19 +2,18 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
   accountContext,
-  actionIcon,
   bilingual,
   createRecord,
   editor,
   enterWorkbench,
   entityTab,
   expectList,
-  field,
+  fieldInput,
   insertCategory,
   listRecords,
   login,
   mergedElsewhere,
-  rowOf,
+  openRecord,
   syncGroup,
   t
 } from '../support/index.js';
@@ -169,22 +168,8 @@ test(
     // 以查看方式打开联网时合并进主干的那条记录前先去掉筛选：重新选页签清掉地址里的筛选
     await offline.goto('/entities/assets/AssetCategory');
     await expectList(offline, '资产分类', 'name', ['办公', '备用']);
-    // 图标坐标在重绘（首载重算 ↑N、页头高度变化）时可能瞬时失效：点不到就关掉重开、重算坐标再点（同 editor.ts 的 openRecord）
-    const name = field(offline, '分类名');
-    await expect(async () => {
-      const details = offline.getByRole('tab', { name: t('基本信息'), exact: true });
-      if (await details.count()) {
-        await offline
-          .getByRole('dialog')
-          .getByRole('button', { name: t('关闭'), exact: true })
-          .click();
-        await expect(details).toHaveCount(0);
-      }
-      const view = await actionIcon(offline, 'view-action', await rowOf(offline, '资产分类', 'name', '办公'));
-      await offline.mouse.click(view.x, view.y);
-      const input = name.locator('input');
-      expect((await input.count()) ? await input.inputValue() : await name.innerText()).toContain('办公');
-    }).toPass();
+    await openRecord(offline, '资产分类', ['name', '办公']);
+    await expect(fieldInput(offline, '分类名')).toHaveValue('办公');
     await offline.keyboard.press('Escape');
     expect(cloud).toEqual([]);
     await offline.context().setOffline(false);

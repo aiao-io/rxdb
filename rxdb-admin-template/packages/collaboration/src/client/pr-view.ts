@@ -1146,6 +1146,8 @@ export class PullRequestView {
       unpushed: local?.id === pr.taskId ? local.unpushed : 0
     });
     if (outcome.kind !== 'submitted' && outcome.kind !== 'exists') return;
+    // 原地送审由控制器刷新详情；响应到达时用户可能已经返回列表或打开了别的请求。
+    if (this.selected !== pr.id || outcome.prId === pr.id) return;
     this.show(outcome.prId);
     // 地址直接跟上（协作:442：地址对选中态有权威，不等重绘之后的 reconcileRoute）；另一个标签页先送审时打开已有那一条的地址
     this.navigate(changeRequestPath(outcome.prId));

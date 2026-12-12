@@ -184,7 +184,7 @@ const dialogValues = (page: Page) =>
  * 打开列表里某条记录的详情，并确认打开的就是这条记录：刚保存过的列表会随活查询重排，算出行号与点下图标之间若恰好重排，
  * 点到的是别的行；对话框里没有这条记录的取值就关掉重开。
  */
-async function openRecord(page: Page, entity: string, find: [string, unknown]) {
+export async function openRecord(page: Page, entity: string, find: [string, unknown]) {
   const details = page.getByRole('tab', { name: t('基本信息'), exact: true });
   await expect(async () => {
     if (await details.count()) await closeDialog(page);

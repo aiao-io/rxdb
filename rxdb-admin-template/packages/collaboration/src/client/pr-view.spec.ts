@@ -1233,6 +1233,7 @@ describe('变更请求页的撤回、重新打开与升级前未送审那一条�
     );
     expect(part('submit-dialog')).toBeNull();
     expect(draft.view.selected).toBe('pr');
+    expect(draft.navigate).not.toHaveBeenCalled();
     // 无需审核：入口与对话框都写作请求合并
     const merge = setup({ status: 'draft' });
     const node = entry(merge.draw(), 'change-request-submit')!;
@@ -1241,6 +1242,21 @@ describe('变更请求页的撤回、重新打开与升级前未送审那一条�
     await vi.waitFor(() => expect(part('submit-dialog')?.dataset['mode']).toBe('request-merge'));
     part('submit-dialog-cancel')!.click();
     expect(merge.run).not.toHaveBeenCalled();
+  });
+
+  it('送审完成前已返回列表：晚到的结果不重新打开草稿', async () => {
+    const draft = setup({ status: 'draft', stages: review });
+    const response = Promise.withResolvers<object>();
+    draft.run.mockReturnValueOnce(response.promise);
+    entry(draft.draw(), 'change-request-submit')!.click();
+    await vi.waitFor(() => expect(part('submit-dialog')).not.toBeNull());
+    part('submit-dialog-confirm')!.click();
+    await vi.waitFor(() => expect(draft.run).toHaveBeenCalledOnce());
+    draft.view.selected = null;
+    response.resolve({});
+    await flush();
+    expect(draft.view.selected).toBeNull();
+    expect(draft.navigate).not.toHaveBeenCalled();
   });
 
   it('不是分支所有者，或没有编辑权时，未送审的那一条上没有「送审」', () => {
@@ -1278,6 +1294,7 @@ describe('变更请求页的撤回、重新打开与升级前未送审那一条�
     await vi.waitFor(() => expect(part('submit-dialog')).not.toBeNull());
     part('submit-dialog-confirm')!.click();
     await vi.waitFor(() => expect(twice.view.selected).toBe('live'));
+    expect(twice.navigate).toHaveBeenCalledWith('/pull/live');
     expect(twice.controller.notify).toHaveBeenCalledWith('这条分支已有审核中的变更请求，已为你打开它', 'info');
   });
 

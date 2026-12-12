@@ -223,8 +223,9 @@ test(
       await target.focus();
       await expect(target).toBeFocused();
     }
-    // 停用的项点了没有反应：位置不变
-    await targets[0]!.click({ force: true });
+    // 推送期间菜单会重绘；对当前可见的停用项派发点击，验证它没有切换分支。
+    await expect(targets[0]).toBeVisible();
+    await targets[0].dispatchEvent('click');
     await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '甲' }));
     release();
     await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });

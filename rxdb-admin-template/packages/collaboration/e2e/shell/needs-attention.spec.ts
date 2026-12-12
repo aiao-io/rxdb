@@ -396,6 +396,8 @@ test('离线：需要处理的条目与计数照常，每个动作保留、可�
   await createRecord(page, '资产分类', { 分类名: '本机' });
   await pushRound(page);
   realtime.unmute();
+  // 工作区行不再需要回放，断网前等已接管的请求读完响应。
+  await page.unrouteAll({ behavior: 'wait' });
   // 再造一条服务端没收到的推送：先另存一个新分支的推送被拦在发出之前（连同自动重发共 4 次都断开）
   await createTask(page, '没送到');
   await createRecord(page, '资产分类', { 分类名: '没送到的' });

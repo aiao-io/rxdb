@@ -606,6 +606,7 @@ test(
     await pushBranch(page);
     await createRecord(page, '资产分类', { 分类名: 'B 未推送一' });
     await createRecord(page, '资产分类', { 分类名: 'B 未推送二' });
+    await expectUnpushed(page, 2);
     await createTask(page, '停在这里');
     await openBranches(page);
     const id = await idOf(page, 'B');
