@@ -108,9 +108,12 @@ const footerPreferences = {
   copyright: { enable: true, companyName: 'RxDB', companySiteLink: 'https://example.com', icp: 'ICP 0000' }
 };
 
-/** 编辑者进入工作台、新建分支并保存一条记录，等分支芯片与状态标识出现在状态栏里。 */
+/**
+ * 编辑者进入工作台、新建分支并保存一条记录，等分支芯片与状态标识出现在状态栏里。
+ * 夹具不要主干保护：用例要绕过界面一键合并一批版本（`mergedElsewhere`），需要审核的主干会拒绝（409「主干保护需要审核，请先送审」）。
+ */
 async function editorInWorkbench(page: Page) {
-  const fixture = await roleFixture(page.request);
+  const fixture = await roleFixture(page.request, 0, 'none');
   await login(page, fixture.accounts.editor);
   await enterWorkbench(page);
   await createTask(page, '状态栏');

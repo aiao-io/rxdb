@@ -7,6 +7,7 @@ import {
   act,
   bilingual,
   branchChip,
+  branchMenuItem,
   checkUpdates,
   createRecord,
   createTask,
@@ -501,11 +502,9 @@ test(
     await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('1', { timeout: 30_000 });
     await expect(syncAction(page)).toHaveAttribute('data-action', 'pull');
     await branchChip(page).click();
-    const listed = page
-      .getByTestId('branch-menu')
-      .getByTestId('branch-menu-item')
-      .filter({ hasText: /^调价 · / });
-    await expect(listed).toContainText(t('已推送'));
+    // 分支菜单是纯列表（D-35）：一行只写分支名，状态看芯片与分支页；这里核对它仍在列表里、行上没有「已合并」
+    const listed = branchMenuItem(page, '调价');
+    await expect(listed).toHaveCount(1);
     await expect(listed).not.toContainText(t('已合并'));
     await expect(page.getByTestId('branch-main-action')).not.toHaveAttribute('data-disabled-reason', /.+/);
     await page.keyboard.press('Escape');

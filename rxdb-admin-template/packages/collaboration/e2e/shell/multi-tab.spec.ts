@@ -7,6 +7,7 @@ import {
   bilingual,
   blocked,
   branchChip,
+  branchMenuItem,
   branchMenuNames,
   checkUpdates,
   commitOf,
@@ -272,11 +273,7 @@ test(
     expect(commands()).toBe(sent);
     // 乙的切换：芯片下拉里选「补货」被拒，位置不变
     await branchChip(other).click();
-    await other
-      .getByTestId('branch-menu')
-      .getByTestId('branch-menu-item')
-      .filter({ hasText: /^补货 · / })
-      .click();
+    await branchMenuItem(other, '补货').click();
     await expect(other.getByText(t('另一个标签页正在推送')).first()).toBeVisible();
     await expect(branchChip(other)).toContainText(branchText('调价'));
     expect(commands()).toBe(sent);

@@ -100,7 +100,7 @@ import { pushSummary } from './push-records.js';
 import { recordListSearch } from './record-filter.js';
 import { mirrorMoveConfirm, mirrorMoveName, openReloadDialog } from './repair-dialog.js';
 import { takeGotoPush } from './sign-out-confirm.js';
-import { workbenchPath } from './space-directory.js';
+import { trimTrailingSlashes, workbenchPath } from './space-directory.js';
 import { focusOpenForm } from './space-leave.js';
 import { staleReminder } from './stale-reminder.js';
 import { syncActionName, type MobileSignal } from './sync-group.js';
@@ -230,7 +230,7 @@ export function myChangesPath(tab: MyChangesTab, version?: string | null): strin
  * @returns 页签
  */
 export function myChangesTabOf(pathname: string): MyChangesTab {
-  return pathname.replace(/\/+$/, '') === workbenchPath('my-changes/history') ? 'history' : 'changes';
+  return trimTrailingSlashes(pathname) === workbenchPath('my-changes/history') ? 'history' : 'changes';
 }
 
 /**

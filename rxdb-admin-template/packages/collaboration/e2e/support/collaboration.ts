@@ -18,7 +18,7 @@ export async function expectUnpushed(page: Page, count?: number) {
 /**
  * 芯片下拉里一条分支那一项：D-35 起菜单是纯列表，一项只写分支名（状态与条数到分支页看），按全名匹配，「调价」不会匹配到「调价二」。
  */
-const branchMenuItem = (page: Page, name: string) =>
+export const branchMenuItem = (page: Page, name: string) =>
   page
     .getByTestId('branch-menu')
     .getByTestId('branch-menu-item')

@@ -250,7 +250,8 @@ test(
     await expect(syncItem(page, 'branch')).toContainText('概览甲');
     await expect(syncItem(page, 'pushable')).toHaveAttribute('data-value', '2');
     await expect(syncItem(page, 'pullable')).toBeVisible();
-    await expect(page.getByTestId('dashboard-page')).not.toContainText(t('最近活动'));
+    // 「最近活动」已搬到状态栏的「推拉记录」对话框（2026-12-11），英文词条随之下线：中英文各写一遍原文，不走 t()
+    await expect(page.getByTestId('dashboard-page')).not.toContainText(/最近活动|Recent activity/i);
     await syncItem(page, 'pushable').click();
     await expect(page).toHaveURL(/\/my-changes$/);
     await page.getByTestId('space-dashboard').first().click();

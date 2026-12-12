@@ -979,6 +979,14 @@ describe('页签（AC#2）', () => {
   });
 });
 
+describe('页签从地址的路径读：长串斜杠不回溯（CodeQL js/polynomial-redos）', () => {
+  it('三万个斜杠后跟一个别的字符也在毫秒内认出是修改页签', () => {
+    const started = performance.now();
+    expect(myChangesTabOf(`${'/'.repeat(30_000)}x`)).toBe('changes');
+    expect(performance.now() - started).toBeLessThan(300);
+  });
+});
+
 describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
   it('待拉取分主干与当前分支两组：主干写「合并：〈标题〉」并标合并人，没有英文前缀；分支版本标作者；组上写数量、不写上次检查时间；点一行详情显示说明、人物与时间（AC#5）', async () => {
     const { q, all, settle } = setup({

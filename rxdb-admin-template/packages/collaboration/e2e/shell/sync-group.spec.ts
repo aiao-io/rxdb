@@ -397,7 +397,8 @@ test('每个页面的顶栏右侧都有搜索、偏好和同步组，账号位�
   const header = page.getByRole('banner');
   // 顶栏显示全局入口，账号在侧栏底部
   await expect(page.getByTestId('admin-sidebar').getByTestId('account-menu')).toBeVisible();
-  const ends = ['admin-widget-search', 'admin-widget-preferences', 'workbench-sync-group'];
+  // 默认顺序（D-26 修订，2026-12-11）：偏好设置排在其余内置部件与自定义部件之后，即最后
+  const ends = ['admin-widget-search', 'workbench-sync-group', 'admin-widget-preferences'];
   for (const view of ['分支', '我的修改', '历史', '变更请求'] as const) {
     await openView(page, view);
     for (const testid of ends) await expect(header.getByTestId(testid)).toBeVisible();
@@ -425,12 +426,12 @@ test('每个页面的顶栏右侧都有搜索、偏好和同步组，账号位�
   await expect(header.getByTestId('admin-widget-language')).toBeVisible();
   for (const widget of hiddenWidgets.filter(name => name !== 'language'))
     await expect(header.getByTestId(`admin-widget-${widget}`)).toHaveCount(0);
-  // 平台部件在顶栏部件区（搜索之后），全局入口的同步组在部件区之后（三端一致，以 React 为准）
+  // 默认顺序：其余内置部件（搜索、语言）、自定义部件（同步组），偏好设置最后（D-26 修订，三端一致，以 React 为准）
   const withLanguage = [
     'admin-widget-search',
     'admin-widget-language',
-    'admin-widget-preferences',
-    'workbench-sync-group'
+    'workbench-sync-group',
+    'admin-widget-preferences'
   ];
   const order = await header
     .locator(withLanguage.map(testid => `[data-testid="${testid}"]`).join(','))
