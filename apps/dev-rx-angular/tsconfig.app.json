@@ -32,9 +32,6 @@
       "path": "../../modules/orbit/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rx-adapter-wa-sqlite/tsconfig.lib.json"
-    },
-    {
       "path": "../../packages/rx-adapter-sqliteai/tsconfig.lib.json"
     },
     {
@@ -84,6 +81,15 @@
     },
     {
       "path": "../../packages/code-editor-angular/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rx-plugin-bom-angular/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rx-plugin-bom/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rx-adapter-wa-sqlite/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx-plugin-search/tsconfig.lib.json"

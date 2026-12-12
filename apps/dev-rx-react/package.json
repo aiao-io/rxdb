@@ -13,6 +13,8 @@
     "@aiao/rx-i18n-react": "workspace:^",
     "@aiao/rx-model": "workspace:*",
     "@aiao/rx-model-react": "workspace:*",
+    "@aiao/rx-plugin-bom": "workspace:*",
+    "@aiao/rx-plugin-bom-react": "workspace:*",
     "@aiao/rx-plugin-graph": "workspace:*",
     "@aiao/rx-plugin-history": "workspace:*",
     "@aiao/rx-plugin-search": "workspace:*",

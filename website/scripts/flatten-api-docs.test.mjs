@@ -165,3 +165,11 @@ test('_media 内复制文档的互链解析回真实站点页，解析不到则�
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('英文站点可解析带片段的跨包 API 链接', () => {
+  const content = '继承自 [EntityBase](../../rx/classes/EntityBase.md#constructor)。';
+  assert.equal(
+    rewriteRelativeApiLinks(content, 'rx-plugin-bom/classes/BomItem.md'),
+    '继承自 [EntityBase](/api/rx/classes/EntityBase.md#constructor)。'
+  );
+});

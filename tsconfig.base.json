@@ -113,6 +113,7 @@
       "@aiao/rx-test/encrypted": ["./packages/rx-test/src/encrypted/index.ts"],
       "@aiao/rx-vue": ["./packages/rx-vue/src/index.ts"],
       "@aiao/utils": ["./packages/utils/src/index.ts"],
+      "@modules/bom-workspace": ["./modules/bom-workspace/src/index.ts"],
       "@modules/angular": ["./modules/angular/src/index.ts"],
       "@modules/angular-todo": ["./modules/angular-todo/src/index.ts"],
       "@modules/angular-todo/todo-page": ["./modules/angular-todo/todo-page/index.ts"],
@@ -132,7 +133,12 @@
       "@aiao/rx-admin/testing": ["./packages/rx-admin/src/testing.ts"],
       "@aiao/rx-admin-angular": ["./packages/rx-admin-angular/src/index.ts"],
       "@aiao/rx-admin-react": ["./packages/rx-admin-react/src/index.ts"],
-      "@aiao/rx-admin-vue": ["./packages/rx-admin-vue/src/index.ts"]
+      "@aiao/rx-admin-vue": ["./packages/rx-admin-vue/src/index.ts"],
+      "@aiao/rx-plugin-bom": ["./packages/rx-plugin-bom/src/index.ts"],
+      "@aiao/rx-plugin-bom/testing": ["./packages/rx-plugin-bom/src/testing/index.ts"],
+      "@aiao/rx-plugin-bom-angular": ["./packages/rx-plugin-bom-angular/src/index.ts"],
+      "@aiao/rx-plugin-bom-react": ["./packages/rx-plugin-bom-react/src/index.ts"],
+      "@aiao/rx-plugin-bom-vue": ["./packages/rx-plugin-bom-vue/src/index.ts"]
     },
     "resolveJsonModule": true,
     "skipDefaultLibCheck": true,

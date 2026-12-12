@@ -83,6 +83,12 @@
       "path": "../../packages/rx-plugin-graph/tsconfig.lib.json"
     },
     {
+      "path": "../../packages/rx-plugin-bom-vue/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rx-plugin-bom/tsconfig.lib.json"
+    },
+    {
       "path": "../../packages/rx-model-vue/tsconfig.lib.json"
     },
     {
@@ -99,6 +105,9 @@
     },
     {
       "path": "../../packages/rx-client-generator/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rx-adapter-wa-sqlite/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx-adapter-sqlite-wasm/tsconfig.lib.json"

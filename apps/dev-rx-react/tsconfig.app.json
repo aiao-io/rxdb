@@ -86,6 +86,12 @@
       "path": "../../packages/rx-plugin-graph/tsconfig.lib.json"
     },
     {
+      "path": "../../packages/rx-plugin-bom-react/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rx-plugin-bom/tsconfig.lib.json"
+    },
+    {
       "path": "../../packages/rx-model-react/tsconfig.lib.json"
     },
     {

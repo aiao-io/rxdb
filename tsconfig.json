@@ -326,6 +326,27 @@
     },
     {
       "path": "./aiao-desktop/apps/gateway"
+    },
+    {
+      "path": "./packages/rx-plugin-bom"
+    },
+    {
+      "path": "./packages/rx-plugin-bom-angular"
+    },
+    {
+      "path": "./packages/rx-plugin-bom-react"
+    },
+    {
+      "path": "./packages/rx-plugin-bom-vue"
+    },
+    {
+      "path": "./apps/aiao-bom-e2e"
+    },
+    {
+      "path": "./apps/aiao-bom"
+    },
+    {
+      "path": "./modules/bom-workspace"
     }
   ]
 }

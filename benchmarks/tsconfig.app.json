@@ -82,6 +82,9 @@
       "path": "../packages/rx-test/tsconfig.lib.json"
     },
     {
+      "path": "../packages/rx-plugin-bom/tsconfig.lib.json"
+    },
+    {
       "path": "../packages/rx-adapter-pglite/tsconfig.lib.json"
     },
     {

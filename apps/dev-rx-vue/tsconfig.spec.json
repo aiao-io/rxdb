@@ -72,6 +72,12 @@
     },
     {
       "path": "../../packages/utils/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rx-plugin-bom-vue/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rx-plugin-bom/tsconfig.lib.json"
     }
   ]
 }

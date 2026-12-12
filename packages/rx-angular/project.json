@@ -15,7 +15,7 @@
   "targets": {
     "typecheck": {
       "executor": "nx:run-commands",
-      "dependsOn": ["^build", "^typecheck"],
+      "dependsOn": ["^build", "^typecheck", { "target": "typecheck", "projects": ["rx-test"] }],
       "outputs": ["{workspaceRoot}/dist/out-tsc/rx-angular/lib"],
       "options": {
         "cwd": "packages/rx-angular",

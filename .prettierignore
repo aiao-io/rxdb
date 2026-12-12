@@ -62,3 +62,11 @@ aiao-desktop/scripts/vivari/python-lock.json
 
 # 保留原始浏览器报告的字节；证据目录中的手写说明仍检查格式。
 /aiao-desktop/requirements/evidence/**/*.json
+
+# Windrose 原始快照与 BOM 生成证据按字节保存，不作为可读源码格式化。
+apps/aiao-bom/fixtures/windrose-2026-11-13/
+apps/aiao-bom-e2e/src/fixtures/
+apps/aiao-bom/public/data/
+apps/aiao-bom/requirements/evidence/
+apps/aiao-bom/requirements/plans/aiao-bom-data-audit-2026-11-13.json
+apps/aiao-bom/public/draco/

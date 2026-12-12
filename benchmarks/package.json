@@ -21,6 +21,7 @@
     "@aiao/rx-devtools": "workspace:*",
     "@aiao/rx-i18n": "workspace:*",
     "@aiao/rx-i18n-react": "workspace:*",
+    "@aiao/rx-plugin-bom": "workspace:*",
     "@aiao/rx-plugin-history": "workspace:*",
     "@aiao/rx-plugin-querycache": "workspace:*",
     "@aiao/rx-plugin-search": "workspace:*",
