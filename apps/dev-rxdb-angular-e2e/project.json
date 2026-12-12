@@ -7,7 +7,8 @@
   "sourceRoot": "apps/dev-rxdb-angular-e2e/src",
   "targets": {
     "e2e": {
-      "dependsOn": ["dev-rxdb-angular:build"]
+      "dependsOn": ["dev-rxdb-angular:build"],
+      "outputs": ["...", "{workspaceRoot}/dist/benchmarks/reports/working-tree-ui-first-visible-angular.json"]
     }
   }
 }

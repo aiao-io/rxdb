@@ -6,7 +6,7 @@ license: MIT
 
 # Aiao RxDB 组合指南
 
-事实摘要：`56b8e44cbaf706ceec218890fd8ff142b888b6a1a1c4c53e1b24ee73ef7e85a6`。由事实源、manifest、插件源码与已验证样例生成，仅列 v0.0.28 已发布包。
+事实摘要：`f75ffade98d2ccea7f6ddc29d7be5771757a92fd98a97daeec668f8ad935f2e6`。由事实源、manifest、插件源码与已验证样例生成，仅列 v0.0.28 已发布包。
 
 ## 何时使用
 
