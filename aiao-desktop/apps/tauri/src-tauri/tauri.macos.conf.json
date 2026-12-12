@@ -1,0 +1,14 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Aiao Desktop",
+        "width": 1280,
+        "height": 820,
+        "dragDropEnabled": false,
+        "backgroundThrottling": "disabled"
+      }
+    ]
+  }
+}

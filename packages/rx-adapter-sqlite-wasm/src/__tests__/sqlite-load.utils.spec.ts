@@ -236,6 +236,40 @@ describe('sqlite-load.utils', () => {
       );
     });
 
+    it('OPFS VFS 已因句柄持续占用退出时，保留打开错误并报告占用', async () => {
+      class WorkerScope {
+        static [Symbol.hasInstance](value: unknown): boolean {
+          return value === globalThis;
+        }
+      }
+      vi.stubGlobal('WorkerGlobalScope', WorkerScope);
+      storageMocks.useOpfsStorage.mockReturnValue({ kind: 'opfs' });
+      const sqliteError = Object.assign(new Error('sqlite3_open_v2'), { code: 14 });
+      const releaser = vi.fn();
+      const held = new DOMException('Sync access handle is held', 'NoModificationAllowedError');
+      const createSyncAccessHandle = vi.fn(() => Promise.reject(held));
+      vi.stubGlobal('navigator', {
+        storage: { getDirectory: async () => ({ getFileHandle: async () => ({ createSyncAccessHandle }) }) }
+      });
+      storageMocks.initSQLiteCore.mockImplementationOnce(async (options: { beforeOpen: (vfs: object) => void }) => {
+        options.beforeOpen({
+          persistentFiles: new Map(),
+          unboundAccessHandles: new Set(),
+          releaser,
+          lastError: held
+        });
+        throw sqliteError;
+      });
+
+      await expect(sqliteLoad('held-db', { vfs: 'opfs', worker: true })).rejects.toMatchObject({
+        message: expect.stringMatching(/held-db\.sqlite.*held by another context/),
+        cause: sqliteError
+      });
+      expect(storageMocks.initSQLiteCore).toHaveBeenCalledOnce();
+      expect(releaser).toHaveBeenCalledOnce();
+      expect(createSyncAccessHandle).toHaveBeenCalled();
+    });
+
     it('fs-handle 缺少 fsRoot 时 fail-fast', async () => {
       await expect(sqliteLoad('db', { vfs: 'fs-handle' })).rejects.toThrow('vfs fs-handle requires options.fsRoot');
       expect(storageMocks.useFsHandleStorage).not.toHaveBeenCalled();

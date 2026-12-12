@@ -16,7 +16,7 @@
  *   - migration 的 oldBundlePolicy 必须启用，且 strategy 取自受支持白名单
  *     （force-update / cache-invalidation / server-version / database-namespace）。
  *
- * 外部副作用（git tag 存在性、祖先关系、协议兼容）通过 options 钩子注入，
+ * 外部副作用（git tag 存在性、发布树可达性、协议兼容）通过 options 钩子注入，
  * 使纯函数可在单元测试里无网络运行 —— 见 `check-migration-release-gate.spec.mjs`。
  */
 
@@ -206,7 +206,7 @@ const collectPreviousReleaseErrors = (release, options) => {
 /**
  * Validate the checked-in release manifest without making network calls.
  * @param {unknown} manifest
- * @param {{ bridgeTagExists?: (tag: string) => boolean, bridgeTagIsAncestor?: (tag: string) => boolean, bridgeTagSupportsProtocol?: (tag: string) => boolean, bridgeTagVersionConstants?: (tag: string) => ({ systemSchemaVersion: number, changeCodecVersion: number } | null), releaseVersionConstants?: ({ systemSchemaVersion: number, changeCodecVersion: number } | null), releaseTagExists?: (tag: string) => boolean, releaseTagIsAncestor?: (tag: string) => boolean, previousReleaseTag?: (version: string) => string | null, previousReleaseVersionConstants?: (tag: string) => ({ systemSchemaVersion: number, changeCodecVersion: number } | null), releaseTag?: string, packageVersion?: string }} [options]
+ * @param {{ bridgeTagExists?: (tag: string) => boolean, bridgeTagIsInHistory?: (tag: string) => boolean, bridgeTagSupportsProtocol?: (tag: string) => boolean, bridgeTagVersionConstants?: (tag: string) => ({ systemSchemaVersion: number, changeCodecVersion: number } | null), releaseVersionConstants?: ({ systemSchemaVersion: number, changeCodecVersion: number } | null), releaseTagExists?: (tag: string) => boolean, releaseTagIsInHistory?: (tag: string) => boolean, previousReleaseTag?: (version: string) => string | null, previousReleaseVersionConstants?: (tag: string) => ({ systemSchemaVersion: number, changeCodecVersion: number } | null), releaseTag?: string, packageVersion?: string }} [options]
  * @returns {string[]}
  */
 export const validateManifest = (manifest, options = {}) => {
@@ -265,8 +265,8 @@ export const validateManifest = (manifest, options = {}) => {
     if (typeof bridge.tag === 'string' && options.bridgeTagExists && !options.bridgeTagExists(bridge.tag)) {
       errors.push(`bridge.tag ${bridge.tag} does not exist in the repository`);
     }
-    if (typeof bridge.tag === 'string' && options.bridgeTagIsAncestor && !options.bridgeTagIsAncestor(bridge.tag)) {
-      errors.push(`bridge.tag ${bridge.tag} is not an ancestor of the release commit`);
+    if (typeof bridge.tag === 'string' && options.bridgeTagIsInHistory && !options.bridgeTagIsInHistory(bridge.tag)) {
+      errors.push(`bridge.tag ${bridge.tag} has no matching tree in release history`);
     }
     if (
       typeof bridge.tag === 'string' &&
@@ -313,14 +313,14 @@ export const validateManifest = (manifest, options = {}) => {
     errors.push(`${release.kind} releases cannot upgrade system schema or change codec`);
   }
   // 只比对候选发布：已打 tag 的清单是历史记录，两次发布之间 HEAD 上的常量照常演进。
-  // 同名 tag 必须在 HEAD 的祖先链上才算「已发布」，打在别的线上的 tag 证明不了什么。
+  // 同名 tag 的发布树必须出现在 HEAD 历史中才算「已发布」。
   if (NON_MIGRATION_KINDS.has(release.kind) && isSemver(release.version) && options.releaseTagExists) {
     const publishedTag = `v${release.version}`;
     if (!options.releaseTagExists(publishedTag)) {
       errors.push(...collectPreviousReleaseErrors(release, options));
-    } else if (options.releaseTagIsAncestor && !options.releaseTagIsAncestor(publishedTag)) {
+    } else if (options.releaseTagIsInHistory && !options.releaseTagIsInHistory(publishedTag)) {
       errors.push(
-        `release tag ${publishedTag} exists but is not an ancestor of HEAD, so it cannot mark ${release.version} as already published`
+        `release tag ${publishedTag} has no matching tree in HEAD history, so it cannot mark ${release.version} as already published`
       );
     }
   }
@@ -340,13 +340,24 @@ const gitTagExists = tag => {
   }
 };
 
-const gitTagIsAncestor = tag => {
-  try {
-    execFileSync('git', ['merge-base', '--is-ancestor', `${tag}^{commit}`, 'HEAD'], { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
+// 历史重写会改变提交 ID，但完整发布树仍能证明相同快照已进入 HEAD 历史。
+const createReleaseTagHistory = () => {
+  const history = execFileSync('git', ['log', '--no-show-signature', '--format=%T', 'HEAD'], {
+    encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024
+  });
+  const trees = new Set(history.trim().split('\n'));
+  return tag => {
+    try {
+      const tree = execFileSync('git', ['rev-parse', '--verify', `refs/tags/${tag}^{commit}^{tree}`], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore']
+      });
+      return trees.has(tree.trim());
+    } catch {
+      return false;
+    }
+  };
 };
 
 /**
@@ -369,10 +380,13 @@ const gitTagVersionConstants = tag =>
     gitFileAtTag(tag, CHANGE_CODEC_VERSION_SOURCE)
   );
 
-// HEAD 可达的 `v*` tag；CI 的 checkout 必须带 tag（fetch-tags），否则候选发布的比对会因找不到 tag 而失败。
-const gitPreviousReleaseTag = version =>
+// CI 的 checkout 必须带 tag（fetch-tags），否则候选发布无法与历史发布比对。
+const gitPreviousReleaseTag = (version, isTagInHistory) =>
   findPreviousReleaseTag(
-    execFileSync('git', ['tag', '--list', 'v*', '--merged', 'HEAD'], { encoding: 'utf8' }).split('\n').filter(Boolean),
+    execFileSync('git', ['tag', '--list', 'v*'], { encoding: 'utf8' })
+      .trim()
+      .split('\n')
+      .filter(tag => tag.startsWith('v') && isSemver(tag.slice(1)) && isTagInHistory(tag)),
     version
   );
 
@@ -441,14 +455,15 @@ const run = async () => {
   const releaseTag = resolveReleaseTag(args, process.env);
   const manifestPath = path.resolve(manifestArgument ?? DEFAULT_MANIFEST_PATH);
   const manifest = await loadManifest(manifestPath);
+  const isTagInHistory = createReleaseTagHistory();
   const errors = validateManifest(manifest, {
     bridgeTagExists: gitTagExists,
-    bridgeTagIsAncestor: gitTagIsAncestor,
+    bridgeTagIsInHistory: isTagInHistory,
     bridgeTagSupportsProtocol: gitTagSupportsProtocol,
     bridgeTagVersionConstants: gitTagVersionConstants,
     releaseTagExists: gitTagExists,
-    releaseTagIsAncestor: gitTagIsAncestor,
-    previousReleaseTag: gitPreviousReleaseTag,
+    releaseTagIsInHistory: isTagInHistory,
+    previousReleaseTag: version => gitPreviousReleaseTag(version, isTagInHistory),
     previousReleaseVersionConstants: gitTagVersionConstants,
     releaseVersionConstants: await loadReleaseVersionConstants(),
     releaseTag,

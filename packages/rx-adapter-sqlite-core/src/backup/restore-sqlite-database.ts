@@ -288,13 +288,16 @@ const openSession = async (
   source: ReadableStreamDefaultReader<Uint8Array>,
   input: SqliteRestoreInput,
   client: SqliteClientLike,
-  signal: AbortSignal | undefined
+  options: SqliteRestoreOptions
 ): Promise<RestoreSession> => {
+  const { signal, sourceAdapterName } = options;
   const expected = await sqliteTargetCompatibility(input.rxdb, input.adapterName, client);
   throwIfAborted(signal);
   const reader = new RxDBBackupArchiveReader(source, signal);
   const manifest = await reader.readManifest();
-  assertRxDBBackupCompatible(manifest, expected);
+  const compatibility =
+    sourceAdapterName === manifest.adapter.name ? { ...expected, adapterName: sourceAdapterName } : expected;
+  assertRxDBBackupCompatible(manifest, compatibility);
   const schema = parseSqliteBackupSchema(await readJsonEntry(reader, SQLITE_BACKUP_SCHEMA_ENTRY));
   assertArchiveModules(schema, manifest);
   if (!input.shadowTablesWritable) assertNoSqliteShadowTables(schema, input.adapterName);
@@ -588,7 +591,7 @@ const restoreToMemory = async (
 ): Promise<SqliteRestoreOutcome> => {
   const client = await openTarget(input);
   try {
-    const session = await openSession(source, input, client, options.signal);
+    const session = await openSession(source, input, client, options);
     const trailer = await commitTarget(client, session, options);
     await client.setChangeEventsMuted?.(false);
     return { result: resultOf(trailer, session.manifest), client };
@@ -665,7 +668,7 @@ const restorePersistentLocked = async (
   const client = await openTarget(input);
   let result: RxDBRestoreResult;
   try {
-    const session = await openSession(source, input, client, options.signal);
+    const session = await openSession(source, input, client, options);
     await archiveSql(client, `CREATE TABLE ${MARKER} (started_at TEXT NOT NULL)`);
     await archiveSql(client, `INSERT INTO ${MARKER} (started_at) VALUES (?)`, [new Date().toISOString()]);
     await options.onStage?.('marker-written');

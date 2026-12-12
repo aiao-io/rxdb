@@ -8,7 +8,8 @@
   "tags": [],
   "targets": {
     "e2e": {
-      "dependsOn": ["dev-rx-react:build"]
+      "dependsOn": ["dev-rx-react:build"],
+      "outputs": ["...", "{workspaceRoot}/dist/benchmarks/reports/working-tree-ui-first-visible-react.json"]
     }
   }
 }

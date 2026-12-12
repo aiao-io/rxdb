@@ -60,6 +60,8 @@ export type SqliteRestoreStage = 'marker-written' | 'rows-written' | 'verified' 
 
 /** SQLite 恢复选项。 */
 export interface SqliteRestoreOptions extends RxDBRestoreOptions {
+  /** 允许一个已知的 SQLite 源适配器名。默认仅接受目标同名适配器；其余兼容性校验不变。 */
+  readonly sourceAdapterName?: string;
   /**
    * 阶段回调，会被 `await`。
    *

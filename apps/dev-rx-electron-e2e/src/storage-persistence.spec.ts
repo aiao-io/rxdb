@@ -1,7 +1,7 @@
 import { ElectronApplication, Locator, Page, _electron as electron, expect, test } from '@playwright/test';
 import { spawnSync, type ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { cpSync, createReadStream, existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { launchEnv, resolveExecutable } from './packaged-app';
@@ -65,6 +65,17 @@ function expectedSha256(name: string, sizeBytes: number): string {
   const bytes = Buffer.alloc(sizeBytes);
   for (let index = 0; index < sizeBytes; index++) bytes[index] = patternByte(index, seed);
   return createHash('sha256').update(bytes).digest('hex');
+}
+
+/** 流式求磁盘文件的 SHA-256，小写十六进制；大文件不整体进内存。 */
+function sha256OfFile(path: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const hash = createHash('sha256');
+    createReadStream(path)
+      .on('error', reject)
+      .on('data', chunk => hash.update(chunk))
+      .on('end', () => resolve(hash.digest('hex')));
+  });
 }
 
 /** 递归求目录字节数；目录不存在按 0 计。 */
@@ -288,6 +299,7 @@ test.describe('打包产物的本地文件存储', () => {
 
       // AC#5：60 MiB 覆盖写到一半 SIGKILL。等的是磁盘上真的出现了临时文件且已写进
       // 至少 8 MiB —— 按固定时长睡一觉的话，机器一快就杀在写入开始之前，用例退化成空跑。
+      // 轮询起步间隔压到 10 ms，让观察尽量落在刚过 8 MiB 的时刻，杀进程才有把握命中传输途中。
       const second = await launchPackagedApp(userDataDir);
       const killed = second.process();
       try {
@@ -300,6 +312,7 @@ test.describe('打包产物的本地文件存储', () => {
         await expect
           .poll(() => temporaryFiles(userDataDir).filter(path => statSync(path).size >= 8 * BYTES_PER_MIB).length, {
             timeout: 180000,
+            intervals: [10, 25, 50, 100, 250, 500],
             message: '临时文件始终没写到 8 MiB，无法确认杀在传输途中'
           })
           .toBeGreaterThan(0);
@@ -307,20 +320,28 @@ test.describe('打包产物的本地文件存储', () => {
         await killProcessTree(killed);
       }
 
-      // 旧内容必须逐字节完好。**不断言临时文件已被清掉**：SIGKILL 之后没有任何代码有机会
-      // 删它，除非另加一次启动扫描（本轮 Out of Scope）。AC#5 要的是目标路径没有半写内容，
-      // 残留的 `.rxdb-tmp` 是设计内的垃圾，不是半写文件。
-      expect(statSync(targetPath).size).toBe(BYTES_PER_MIB);
+      // AC#5 原文是「路径上要么旧内容要么新内容，无半写文件」：常规情况 SIGKILL 落在提交
+      // 之前，目标必须是逐字节完好的旧内容；极端快盘上 rename 可能抢在信号送达前完成，
+      // 那目标也必须是逐字节完好的新内容。两种完整终态都接受，唯独不能是半写。
+      // **不断言临时文件已被清掉**：SIGKILL 之后没有任何代码有机会删它，除非另加一次
+      // 启动扫描（本轮 Out of Scope）。残留的 `.rxdb-tmp` 是设计内的垃圾，不是半写文件。
+      const newSize = 60 * BYTES_PER_MIB;
+      const sizeAfterKill = statSync(targetPath).size;
+      expect([BYTES_PER_MIB, newSize], `目标路径必须是旧内容或新内容的完整大小，实际 ${sizeAfterKill} 字节`).toContain(
+        sizeAfterKill
+      );
+      expect(await sha256OfFile(targetPath)).toBe(expectedSha256('big.bin', sizeAfterKill));
 
       const third = await launchPackagedApp(userDataDir);
       try {
         const page = await third.firstWindow();
         await openStoragePage(page);
         // 没有孤儿 metadata：多出来的行会在这里作为一个读不出内容的条目暴露。
+        // 条目必须与杀进程后盘上的终态一致：旧内容就报旧的大小与摘要，新内容就报新的。
         expect(await entryNames(page)).toEqual(['big.bin']);
         expect(await verifyEntry(page, 'big.bin')).toEqual({
-          size: BYTES_PER_MIB,
-          sha256: expectedSha256('big.bin', BYTES_PER_MIB)
+          size: sizeAfterKill,
+          sha256: expectedSha256('big.bin', sizeAfterKill)
         });
       } finally {
         await third.close();

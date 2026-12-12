@@ -8,6 +8,7 @@
  * 就撞上 `NoModificationAllowedError`。VFS 把这个错误打到控制台后吞掉，`open_v2` 只抛打开失败码 `SQLITE_CANTOPEN`，
  * 所以这里按失败码判定、退避重试；重试用尽后亲自试一次句柄，确实被占用就报占用，否则原样抛出最后一次的错误。
  * 探针自己失败时判不出占用，报的仍是那次打开失败，探针的错写进消息——它只是用来把错误说清楚的，不能顶替原因。
+ * sqlite-wasm 1.4.1 会先在 VFS 内等待句柄。收到它已等过的占用错误时，把剩余退避时间留给探针，释放后再重开一次。
  *
  * 同一场竞态还会提前一步出现：VFS 新建时先删别的实例留下的临时目录（`.ahp-*`），判据只看目录的锁，
  * 上一个页面的 Worker 锁已放、临时文件的句柄还没关，`removeEntry` 就抛 `NoModificationAllowedError`。它也退避重试。
@@ -26,6 +27,9 @@ const SQLITE_CANTOPEN = 14;
 
 const isCantOpen = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && (error as { code?: unknown }).code === SQLITE_CANTOPEN;
+
+const isAccessHandleTimeout = (error: unknown): error is RxDBAdapterSqliteError =>
+  error instanceof RxDBAdapterSqliteError && error.code === undefined && isCantOpen(error.cause);
 
 /** 退避重试的两种失败：库文件的句柄被占（`SQLITE_CANTOPEN`），或新建 VFS 时临时目录里还有没关的句柄。 */
 const isRetryable = (error: unknown): boolean =>
@@ -47,6 +51,7 @@ export interface OpfsOpenRetryOptions {
 
 /**
  * 打开 OPFS 库；打开失败码为 `SQLITE_CANTOPEN`、或新建 VFS 时撞上没关的临时句柄时，按退避序列重试。
+ * VFS 已等待超时时，先探测句柄是否释放，确认后最多重新打开一次。
  *
  * @param open - 一次完整的打开（每次都新建 VFS 与连接）
  * @param options - 见 {@link OpfsOpenRetryOptions}
@@ -60,6 +65,10 @@ export async function openOpfsWithRetry<T>(open: () => Promise<T>, options: Opfs
     try {
       return await open();
     } catch (error) {
+      if (isAccessHandleTimeout(error)) {
+        await waitForAccessHandleRelease(options, error, delays.slice(attempt), sleep);
+        return open();
+      }
       if (!isRetryable(error)) throw error;
       if (attempt < delays.length) {
         await sleep(delays[attempt]);
@@ -73,6 +82,19 @@ export async function openOpfsWithRetry<T>(open: () => Promise<T>, options: Opfs
       );
     }
   }
+}
+
+async function waitForAccessHandleRelease(
+  options: OpfsOpenRetryOptions,
+  error: RxDBAdapterSqliteError,
+  delays: readonly number[],
+  sleep: (ms: number) => Promise<void>
+): Promise<void> {
+  for (const delay of delays) {
+    await sleep(delay);
+    if (!(await isBusyOrExplain(options, error))) return;
+  }
+  throw error;
 }
 
 /**
