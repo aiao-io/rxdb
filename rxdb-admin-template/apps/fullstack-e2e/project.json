@@ -47,6 +47,12 @@
         },
         "react": {
           "command": "bash scripts/e2e-own-stack.sh --project=react --project=react-en"
+        },
+        "guard": {
+          "env": {
+            "ADMIN_E2E_GUARD": "1"
+          },
+          "command": "bash scripts/e2e-own-stack.sh --project=guard"
         }
       }
     },

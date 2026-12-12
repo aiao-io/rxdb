@@ -177,7 +177,7 @@ pnpm nx run rxdb-admin-template:migration-check
 - **误授权的来源**：平台的系统表脚本 `docker/sql/01-rxdb-system-tables.sql` 末尾对 `public` 里已有的表与视图整库 `GRANT ALL`。空库上它先于产品迁移执行，没有影响；**不要对已有的 Admin 库执行它**。排障时的手工 `GRANT` 同理。
 - **误授权之后的恢复办法**：重跑产品迁移（`pnpm nx run admin-collaboration:migrate`，迁移所有者连接，即发布流水线第 1 步）。各迁移对投影与产品表的 `REVOKE` 把放开的表权限收回；拒写触发器期间一直在，收回之前也写不进去。这只管产品自己的对象：平台的系统表脚本同时关掉平台日志表、分支表与远端身份表的行级安全，拒写触发器管不到它们；库上装了平台的日志同步 SQL 时（ADMIN-US-281），要先重跑平台的生产权限脚本，顺序与数据比对见 ADMIN-US-281 AC#6。
 - **新增投影**：新建或先删后建一个 `admin_*` 视图的迁移，要在同一个迁移末尾调用 `SELECT admin_private.guard_projection('public.<视图>')`。`CREATE OR REPLACE VIEW` 不丢触发器；先删后建会丢。迁移核对读 `admin_private.unguarded_projections()`，有漏挂的视图就失败并列出视图名。
-- **演练**：`pnpm nx run rxdb-admin-template:projection-write-drill` 在本地预演栈上先执行迁移，邀请一个只读成员并以真实会话接受，再模拟误授权（只发上面那几条 `GRANT`，不执行平台脚本本身），经网关的 PostgREST 以只读成员与访客对每个投影与五张产品表各发插入、更新、删除，断言全部被拒或命中 0 行、只读成员改不了自己与管理员的成员行、授权函数仍只给 read、`admin_private` 与产品表的内容摘要不变；最后不论成败都重跑迁移，核对 `anon`、`authenticated` 对投影与产品表已没有写权限。结果写到 `.state/acceptance/projection-write-<时刻>.json`。数据库层的同一套矩阵在协作包的 `read-only-projections.integration.spec.ts`。
+- **验收**：`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e:guard` 新起一个只装产品迁移的一次性 Supabase 栈（与三端全栈用例同一个入口脚本，跑完整栈 `down -v`，不碰本地预演栈），由角色夹具建工作台与五个角色账号，管理员与只读成员以真实验证码会话登录；以迁移所有者模拟误授权（只发上面那几条 `GRANT`，不执行平台脚本本身），经网关的 PostgREST 以只读成员与访客对每个投影与五张产品表各发插入、更新、删除，断言全部被拒或命中 0 行、只读成员改不了自己与管理员的成员行、授权函数仍只给 read、`admin_private` 与产品表的内容摘要不变；最后按上面的恢复办法重跑全部产品迁移，核对 `anon`、`authenticated` 对投影与产品表已没有写权限。它对整个栈做误授权，所以只在自己的入口里跑，不与浏览器用例同栈并行。数据库层的同一套矩阵在协作包的 `read-only-projections.integration.spec.ts`（`admin-collaboration:test-integration`）。
 
 ### 工作台的配额与份额（ADMIN-US-248）
 

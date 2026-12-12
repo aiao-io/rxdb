@@ -219,20 +219,6 @@
         }
       ]
     },
-    "projection-write-drill": {
-      "executor": "nx:run-commands",
-      "cache": false,
-      "options": {
-        "cwd": "rxdb-admin-template",
-        "command": "node deploy/scripts/projection-write-drill.mjs"
-      },
-      "dependsOn": [
-        {
-          "projects": ["admin-collaboration"],
-          "target": "build-server"
-        }
-      ]
-    },
     "retention-check": {
       "executor": "nx:run-commands",
       "cache": false,

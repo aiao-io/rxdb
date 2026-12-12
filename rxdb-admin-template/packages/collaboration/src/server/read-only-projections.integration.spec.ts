@@ -18,7 +18,7 @@ import { CollaborationRepository } from './repository.js';
  * 每一条都被拒写触发器以权限错误拒绝，`admin_private` 与五张产品表的内容前后相同。身份按 PostgREST 的做法注入
  * （同 `read-projections.integration.spec.ts`），写入在自己的事务里提交，被放行的写入会真的落库。
  *
- * 数据库层的验证是 AC#1～AC#3 的补充，不替代带 PostgREST 的一次性栈上以真实账号的复验（`deploy/scripts/projection-write-drill.mjs`）。
+ * 数据库层的验证是 AC#1～AC#3 的补充，不替代带 PostgREST 的一次性栈上以真实账号的复验（`e2e/projection-guard.spec.ts`，入口 `rxdb-admin-template-fullstack-e2e:e2e:guard`）。
  */
 const run = promisify(execFile);
 const container = `admin-read-only-projections-${randomUUID()}`;

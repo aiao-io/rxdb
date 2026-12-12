@@ -19,6 +19,9 @@ const deployedOnly = /deployed-(rls|otp|smoke)\.spec\.ts$/;
 /** ADMIN-US-226 的验证用例（`e2e/validation/`）：只由验证入口运行。 */
 const validationOnly = /validation\/.*\.spec\.ts$/;
 const validation = process.env['ADMIN_E2E_VALIDATION'] === '1';
+/** ADMIN-US-279 的误授权用例：对整个一次性栈做整库授权，只在单独的入口（`ADMIN_E2E_GUARD=1`）下出现，不与浏览器用例同栈并行。 */
+const guardOnly = /projection-guard\.spec\.ts$/;
+const guard = process.env['ADMIN_E2E_GUARD'] === '1';
 
 /** 本机拓扑的起始端口（`ADMIN_E2E_PORT_BASE`，默认 8306）：三端、夹具、命令入口与验证页依次占用之后的六个，见 `browser-server.mjs`。 */
 const portBase = Number(process.env['ADMIN_E2E_PORT_BASE'] ?? '8306');
@@ -40,7 +43,7 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
       projects: [
         ...frameworks.map((name, index) => ({
           name,
-          testIgnore: [deployedOnly, validationOnly],
+          testIgnore: [deployedOnly, validationOnly, guardOnly],
           use: { baseURL: local(index) }
         })),
         // 英文一遍（各故事 AC 的「界面语言中文与英文各一遍」）：浏览器语言 en-US，只跑带 @bilingual 标签的用例，
@@ -48,11 +51,13 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
         ...frameworks.map((name, index) => ({
           name: `${name}-en`,
           grep: /@bilingual/,
-          testIgnore: [deployedOnly, validationOnly],
+          testIgnore: [deployedOnly, validationOnly, guardOnly],
           use: { baseURL: local(index), locale: 'en-US' }
         })),
         // ADMIN-US-226 的技术验证：只在验证入口（ADMIN_E2E_VALIDATION=1）下出现，打测试专用页，不计入三端比对
-        ...(validation ? [{ name: 'validation', testMatch: validationOnly, use: { baseURL: local(5) } }] : [])
+        ...(validation ? [{ name: 'validation', testMatch: validationOnly, use: { baseURL: local(5) } }] : []),
+        // ADMIN-US-279 AC#1～AC#3：经 PostgREST 的误授权用例，只在它自己的入口（ADMIN_E2E_GUARD=1）下出现，不计入三端比对
+        ...(guard ? [{ name: 'guard', testMatch: guardOnly, use: { baseURL: local(0) } }] : [])
       ]
     };
   }
@@ -75,7 +80,7 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
     projects: [
       ...frameworks.map((name, index) => ({
         name,
-        testIgnore: [deployedOnly, validationOnly],
+        testIgnore: [deployedOnly, validationOnly, guardOnly],
         grepInvert: /@local-fixture\b/,
         use: { baseURL: urls[index] }
       })),
