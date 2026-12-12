@@ -4,7 +4,7 @@
 function joinLogicalPath(segments): string;
 ```
 
-Defined in: [provider/logical-path.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/logical-path.ts#L58)
+Defined in: [rx-devtools/src/provider/logical-path.ts:58](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/logical-path.ts#L58)
 
 把已校验的段拼回逻辑路径。
 

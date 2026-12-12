@@ -4,7 +4,7 @@
 function snapshotRecordBytes(record): number;
 ```
 
-Defined in: [provider/snapshot.ts:167](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L167)
+Defined in: [rx-devtools/src/provider/snapshot.ts:167](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/snapshot.ts#L167)
 
 一条规范记录的字节数。
 

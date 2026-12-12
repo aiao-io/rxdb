@@ -1,6 +1,6 @@
 # BomViewBinding
 
-Defined in: [rx-plugin-bom-vue/src/use-bom-view.ts:26](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom-vue/src/use-bom-view.ts#L26)
+Defined in: [rx-plugin-bom-vue/src/use-bom-view.ts:26](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-vue/src/use-bom-view.ts#L26)
 
 Vue的只读shallowRef容器与共享命令。
 
@@ -12,7 +12,7 @@ Vue的只读shallowRef容器与共享命令。
 commands: BomViewCommands;
 ```
 
-Defined in: [rx-plugin-bom-vue/src/use-bom-view.ts:28](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom-vue/src/use-bom-view.ts#L28)
+Defined in: [rx-plugin-bom-vue/src/use-bom-view.ts:28](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-vue/src/use-bom-view.ts#L28)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [rx-plugin-bom-vue/src/use-bom-view.ts:28](https://github.com/aiao-i
 state: Readonly<ShallowRef<BomViewState>>;
 ```
 
-Defined in: [rx-plugin-bom-vue/src/use-bom-view.ts:27](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom-vue/src/use-bom-view.ts#L27)
+Defined in: [rx-plugin-bom-vue/src/use-bom-view.ts:27](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-vue/src/use-bom-view.ts#L27)

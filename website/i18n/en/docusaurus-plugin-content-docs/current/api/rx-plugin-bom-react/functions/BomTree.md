@@ -4,7 +4,7 @@
 function BomTree(props): ReactElement;
 ```
 
-Defined in: [rx-plugin-bom-react/src/bom-tree.tsx:30](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom-react/src/bom-tree.tsx#L30)
+Defined in: [rx-plugin-bom-react/src/bom-tree.tsx:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-react/src/bom-tree.tsx#L30)
 
 渲染共享控制器提供的可见 BOM 路径、候选与查询状态（对齐 Angular `ao-bom-tree`、Vue `BomTree`）。
 

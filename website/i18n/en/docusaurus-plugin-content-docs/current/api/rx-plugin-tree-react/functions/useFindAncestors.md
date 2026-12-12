@@ -4,7 +4,7 @@
 function useFindAncestors<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
 ```
 
-Defined in: [use-tree.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-tree.ts#L59)
+Defined in: [rx-plugin-tree-react/src/use-tree.ts:59](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree-react/src/use-tree.ts#L59)
 
 查找树实体的全部祖先。
 

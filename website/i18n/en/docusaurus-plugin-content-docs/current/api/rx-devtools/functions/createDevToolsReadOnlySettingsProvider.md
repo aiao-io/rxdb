@@ -4,7 +4,7 @@
 function createDevToolsReadOnlySettingsProvider(descriptor): DevToolsProvider;
 ```
 
-Defined in: [provider/read-only-settings.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/read-only-settings.ts#L30)
+Defined in: [rx-devtools/src/provider/read-only-settings.ts:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/read-only-settings.ts#L30)
 
 用给定 descriptor 建一个只读 `settings` provider。
 

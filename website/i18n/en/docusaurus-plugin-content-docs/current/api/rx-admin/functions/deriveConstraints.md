@@ -4,7 +4,7 @@
 function deriveConstraints(items, themeNames): PreferenceConstraints;
 ```
 
-Defined in: [preferences/schema/index.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/index.ts#L88)
+Defined in: [rx-admin/src/preferences/schema/index.ts:88](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/schema/index.ts#L88)
 
 由偏好项派生清洗约束，让抽屉输入、导入文件与本地存储共用同一套取值规则。
 

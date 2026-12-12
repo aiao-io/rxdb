@@ -8,7 +8,7 @@ sidebar_label: 'GraphWhere⟨T⟩'
 type GraphWhere<T> = RuleGroup<InstanceType<T>> | Partial<Record<Extract<keyof InstanceType<T>, string>, unknown>>;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L26)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:26](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-repository.interface.ts#L26)
 
 图查询的节点过滤条件
 

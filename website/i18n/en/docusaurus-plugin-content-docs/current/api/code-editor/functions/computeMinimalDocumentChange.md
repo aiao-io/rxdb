@@ -4,7 +4,7 @@
 function computeMinimalDocumentChange(current, next): DocumentChangeSpec | null;
 ```
 
-Defined in: [document-sync.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/document-sync.ts#L54)
+Defined in: [code-editor/src/document-sync.ts:54](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor/src/document-sync.ts#L54)
 
 计算把 `current` 变成 `next` 所需的最小替换区间。
 

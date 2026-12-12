@@ -4,6 +4,6 @@
 type CodeEditorTheme = 'light' | 'dark';
 ```
 
-Defined in: [index.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L20)
+Defined in: [code-editor/src/index.ts:20](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor/src/index.ts#L20)
 
 CodeEditor 主题类型

@@ -4,7 +4,7 @@
 function codeEditorLanguageLoadFailed(language, cause): CodeEditorLanguageError;
 ```
 
-Defined in: [language-error.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/language-error.ts#L64)
+Defined in: [code-editor/src/language-error.ts:64](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor/src/language-error.ts#L64)
 
 构造「语言加载失败」的错误载荷。
 

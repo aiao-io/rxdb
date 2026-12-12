@@ -1,6 +1,6 @@
 # BomActivityType
 
-Defined in: [rx-plugin-bom/src/entities.ts:846](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/entities.ts#L846)
+Defined in: [rx-plugin-bom/src/entities.ts:846](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/entities.ts#L846)
 
 作业类型（`bom$activity_type`，US-524 阶段 B）：工作中心内的作业种类，
 `(workCenterId, code)` 唯一；费率按 `(work_center, activity_type, valid_from)` 取值。
@@ -17,7 +17,7 @@ Defined in: [rx-plugin-bom/src/entities.ts:846](https://github.com/aiao-io/rx/bl
 new BomActivityType(initData?): BomActivityType;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:117](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L117)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 
 实体基类构造函数
 子类会通过 Entity 装饰器增强此构造函数
@@ -44,7 +44,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:117](https://github.com/aiao-io/rx/
 code: string;
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:847](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/entities.ts#L847)
+Defined in: [rx-plugin-bom/src/entities.ts:847](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/entities.ts#L847)
 
 ---
 
@@ -54,7 +54,7 @@ Defined in: [rx-plugin-bom/src/entities.ts:847](https://github.com/aiao-io/rx/bl
 readonly createdAt: Date;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L36)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:36
 
 创建时间
 实体创建时自动设置为当前时间
@@ -71,7 +71,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rx/b
 readonly createdBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L46)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 
 创建者ID
 记录创建此实体的用户ID
@@ -88,7 +88,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rx/b
 readonly id: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L31)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 
 实体唯一标识符
 自动生成的UUID，作为主键
@@ -105,7 +105,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rx/b
 remove: () => Promise<BomActivityType>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L97)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:97
 
 删除
 
@@ -125,7 +125,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rx/b
 reset: () => void;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L101)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:101
 
 重置数据
 
@@ -145,7 +145,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rx/
 save: () => Promise<BomActivityType>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L110)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 
 保存实体。
 
@@ -171,7 +171,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rx/
 readonly updatedAt: Date;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L41)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:41
 
 更新时间
 实体创建或更新时自动设置为当前时间
@@ -188,7 +188,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rx/b
 readonly updatedBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L51)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:51
 
 更新者ID
 记录最后更新此实体的用户ID
@@ -205,7 +205,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rx/b
 workCenterId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:848](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/entities.ts#L848)
+Defined in: [rx-plugin-bom/src/entities.ts:848](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/entities.ts#L848)
 
 ---
 
@@ -215,7 +215,7 @@ Defined in: [rx-plugin-bom/src/entities.ts:848](https://github.com/aiao-io/rx/bl
 static count: <T>(this, options) => Observable<number>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:93](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L93)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:93
 
 查询实体数量
 
@@ -250,7 +250,7 @@ Observable 包装的数量
 static find: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:75](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L75)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:75
 
 查询多个实体
 
@@ -285,7 +285,7 @@ Observable 包装的实体实例数组
 static findAll: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:81](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L81)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:81
 
 查询所有实体
 
@@ -320,7 +320,7 @@ Observable 包装的实体实例数组
 static findByCursor: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:87](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L87)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:87
 
 通过游标进行分页查询
 
@@ -355,7 +355,7 @@ Observable 包装的实体实例数组
 static findOne: <T>(this, options) => Observable<T | null>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:63](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L63)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:63
 
 查找一个实体
 
@@ -390,7 +390,7 @@ Observable 包装的实体实例或 null
 static findOneOrFail: <T>(this, options) => Observable<T>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:69](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L69)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:69
 
 查找一个实体，查不到就抛出错误
 
@@ -425,7 +425,7 @@ Observable 包装的实体实例
 static get: <T>(this, id) => Observable<T>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:57](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/entity/entity-base.d.ts#L57)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:57
 
 根据 id 获取实体
 

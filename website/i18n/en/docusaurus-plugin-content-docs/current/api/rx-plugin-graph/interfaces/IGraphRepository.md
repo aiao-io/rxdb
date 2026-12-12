@@ -4,7 +4,7 @@ sidebar_label: 'IGraphRepository⟨T, V, EdgeInfoType⟩'
 
 # IGraphRepository`<T, V, EdgeInfoType>`
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:335](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-graph/src/graph-repository.interface.ts#L335)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:335](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-repository.interface.ts#L335)
 
 图结构仓库接口（基础）
 
@@ -33,7 +33,7 @@ addEdge(
 ): Promise<void>;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:443](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-graph/src/graph-repository.interface.ts#L443)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:443](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-repository.interface.ts#L443)
 
 添加边
 
@@ -67,7 +67,7 @@ await User.addEdge(userA, userB, 8, {
 count(options): Promise<number>;
 ```
 
-Defined in: [rx/dist/repository/repository.interface.d.ts:33](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx/dist/repository/repository.interface.d.ts#L33)
+Defined in: packages/rx/dist/repository/repository.interface.d.ts:33
 
 查询实体数量
 
@@ -95,7 +95,7 @@ Defined in: [rx/dist/repository/repository.interface.d.ts:33](https://github.com
 countNeighbors(options): Promise<number>;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:394](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-graph/src/graph-repository.interface.ts#L394)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:394](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-repository.interface.ts#L394)
 
 统计邻居节点数量
 
@@ -133,7 +133,7 @@ const count = await User.countNeighbors({
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/dist/repository/repository.interface.d.ts:40](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx/dist/repository/repository.interface.d.ts#L40)
+Defined in: packages/rx/dist/repository/repository.interface.d.ts:40
 
 创建实体
 
@@ -161,7 +161,7 @@ Defined in: [rx/dist/repository/repository.interface.d.ts:40](https://github.com
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/dist/repository/repository.interface.d.ts:26](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx/dist/repository/repository.interface.d.ts#L26)
+Defined in: packages/rx/dist/repository/repository.interface.d.ts:26
 
 查询多个实体
 
@@ -194,7 +194,7 @@ Defined in: [rx/dist/repository/repository.interface.d.ts:26](https://github.com
 findNeighbors(options): Promise<GraphQueryResult<NeighborResult<T, EdgeInfoType>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:373](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-graph/src/graph-repository.interface.ts#L373)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:373](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-repository.interface.ts#L373)
 
 查询邻居节点（带边信息）
 
@@ -248,7 +248,7 @@ const partners = await User.findNeighbors({
 findPaths(options): Promise<GraphQueryResult<GraphPath<T>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:425](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-graph/src/graph-repository.interface.ts#L425)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:425](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-repository.interface.ts#L425)
 
 查询两个节点之间的所有路径
 
@@ -298,7 +298,7 @@ const paths = await City.findPaths({
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/dist/repository/repository.interface.d.ts:65](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx/dist/repository/repository.interface.d.ts#L65)
+Defined in: packages/rx/dist/repository/repository.interface.d.ts:65
 
 删除实体
 
@@ -326,7 +326,7 @@ Defined in: [rx/dist/repository/repository.interface.d.ts:65](https://github.com
 removeEdge(from, to): Promise<void>;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:459](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-graph/src/graph-repository.interface.ts#L459)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:459](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-repository.interface.ts#L459)
 
 移除边
 
@@ -353,7 +353,7 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:459](https://gith
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/dist/repository/repository.interface.d.ts:58](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx/dist/repository/repository.interface.d.ts#L58)
+Defined in: packages/rx/dist/repository/repository.interface.d.ts:58
 
 更新实体
 

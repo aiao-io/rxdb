@@ -1,6 +1,6 @@
 # BomViewInput
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:8](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L8)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:8
 
 三框架共用的显式查询输入，不读取系统日期或全局数据库。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:8](https://github.com/aiao-io/rx
 budgets?: ExpansionBudgets;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:12](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L12)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:12
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:12](https://github.com/aiao-io/r
 context: ResolutionContext;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:9](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L9)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:9
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:9](https://github.com/aiao-io/rx
 params?: Record<string, string>;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:13](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L13)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:13
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:13](https://github.com/aiao-io/r
 plannedQty: PlannedQuantity;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:11](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L11)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:11
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:11](https://github.com/aiao-io/r
 target: ResolveTarget;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:10](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L10)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:10

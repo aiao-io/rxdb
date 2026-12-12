@@ -1,6 +1,6 @@
 # BomViewState
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:66](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L66)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:66
 
 三端使用同一状态；后台刷新保留原节点，避免销毁未变路径的 DOM。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:66](https://github.com/aiao-io/r
 editor: BomLineEditorState;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:74](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L74)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:74
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:74](https://github.com/aiao-io/r
 error: unknown;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:72](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L72)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:72
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:72](https://github.com/aiao-io/r
 nodes: readonly BomViewNode[];
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:68](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L68)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:68
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:68](https://github.com/aiao-io/r
 phase: 'error' | 'loading' | 'idle' | 'empty' | 'success';
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:67](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L67)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:67
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:67](https://github.com/aiao-io/r
 quantityError: unknown;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:71](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L71)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:71
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:71](https://github.com/aiao-io/r
 refreshing: boolean;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:73](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L73)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:73
 
 ---
 
@@ -76,7 +76,7 @@ truncated:
   | null;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:70](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L70)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:70
 
 ---
 
@@ -86,4 +86,4 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:70](https://github.com/aiao-io/r
 unresolved: readonly BomViewCandidate[];
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:69](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L69)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:69

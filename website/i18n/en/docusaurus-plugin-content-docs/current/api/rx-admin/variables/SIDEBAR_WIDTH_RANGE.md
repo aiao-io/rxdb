@@ -4,7 +4,7 @@
 const SIDEBAR_WIDTH_RANGE: object;
 ```
 
-Defined in: [layout/sidebar-drag.ts:4](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L4)
+Defined in: [rx-admin/src/layout/sidebar-drag.ts:4](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/sidebar-drag.ts#L4)
 
 侧栏宽度（px）的可调范围：偏好 `sidebar.width` 的取值约束与拖拽手柄共用同一份。
 

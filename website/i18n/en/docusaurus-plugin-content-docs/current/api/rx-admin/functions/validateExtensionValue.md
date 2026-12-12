@@ -4,7 +4,7 @@
 function validateExtensionValue(extension, value): boolean;
 ```
 
-Defined in: [preferences/schema/extension.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/extension.ts#L12)
+Defined in: [rx-admin/src/preferences/schema/extension.ts:12](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/schema/extension.ts#L12)
 
 校验扩展取值是否符合其声明。
 

@@ -1,6 +1,6 @@
 # DbInfoEntity
 
-Defined in: [types.ts:204](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L204)
+Defined in: [rx-devtools/src/types.ts:204](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L204)
 
 `DB_INFO` 中单个实体的摘要。
 
@@ -12,7 +12,7 @@ Defined in: [types.ts:204](https://github.com/aiao-io/rx/blob/167a80d18ca1984200
 encryptedFields: string[];
 ```
 
-Defined in: [types.ts:210](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L210)
+Defined in: [rx-devtools/src/types.ts:210](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L210)
 
 该实体被 metadata 标记为加密的顶层字段名；查询结果里这些字段已被遮罩。
 
@@ -24,7 +24,7 @@ Defined in: [types.ts:210](https://github.com/aiao-io/rx/blob/167a80d18ca1984200
 name: string;
 ```
 
-Defined in: [types.ts:206](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L206)
+Defined in: [rx-devtools/src/types.ts:206](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L206)
 
 实体名（不含 namespace）。
 
@@ -36,6 +36,6 @@ Defined in: [types.ts:206](https://github.com/aiao-io/rx/blob/167a80d18ca1984200
 namespace: string;
 ```
 
-Defined in: [types.ts:208](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L208)
+Defined in: [rx-devtools/src/types.ts:208](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L208)
 
 实体所属 namespace；未声明时为 `'public'`。

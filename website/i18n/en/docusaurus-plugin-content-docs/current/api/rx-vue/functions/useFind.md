@@ -4,7 +4,7 @@
 function useFind<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:325](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L325)
+Defined in: [rx-vue/src/hooks.ts:325](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-vue/src/hooks.ts#L325)
 
 查找匹配条件的多个实体
 

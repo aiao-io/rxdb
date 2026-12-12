@@ -4,7 +4,7 @@ sidebar_label: 'PGliteRepository⟨T⟩'
 
 # PGliteRepository`<T>`
 
-Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:21](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L21)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:21](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L21)
 
 数据仓库管理接口
 
@@ -41,7 +41,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:21](https://gi
 new PGliteRepository<T>(adapter, EntityType): PGliteRepository<T>;
 ```
 
-Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:18](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L18)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:18](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L18)
 
 #### Parameters
 
@@ -66,7 +66,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:18](https:
 protected adapter: RxDBAdapterPGlite;
 ```
 
-Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:19](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L19)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:19](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L19)
 
 #### Inherited from
 
@@ -80,7 +80,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:19](https:
 readonly EntityType: T;
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:20](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/repository/RepositoryBase.d.ts#L20)
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:20
 
 #### Inherited from
 
@@ -94,7 +94,7 @@ Defined in: [rx/dist/repository/RepositoryBase.d.ts:20](https://github.com/aiao-
 readonly metadata: EntityMetadata;
 ```
 
-Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:16](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L16)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:16](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L16)
 
 #### Inherited from
 
@@ -108,7 +108,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:16](https:
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:19](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/repository/RepositoryBase.d.ts#L19)
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:19
 
 #### Inherited from
 
@@ -122,7 +122,7 @@ Defined in: [rx/dist/repository/RepositoryBase.d.ts:19](https://github.com/aiao-
 protected static _STATIC_METHODS: string[];
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:29](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/repository/RepositoryBase.d.ts#L29)
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:29
 
 子类声明的"静态方法名"清单，用于把 `User.findOne(...)` 这样的方法
 注入到实体类上（EntityManager.init 时挂）。
@@ -146,7 +146,7 @@ Defined in: [rx/dist/repository/RepositoryBase.d.ts:29](https://github.com/aiao-
 get static staticMethods(): string[];
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:37](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/repository/RepositoryBase.d.ts#L37)
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:37
 
 当前类（含继承链上各层）声明的全部静态方法名
 
@@ -175,7 +175,7 @@ protected addQueryCache(
 ): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:48](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L48)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:48](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L48)
 
 把结果行合进身份映射。
 
@@ -203,7 +203,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:48](https:
 count(options): Promise<number>;
 ```
 
-Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:52](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L52)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:52](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L52)
 
 查询实体数量
 
@@ -231,7 +231,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:52](https://gi
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:58](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L58)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:58](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L58)
 
 创建实体
 
@@ -259,7 +259,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:58](https://gi
 createEntityRef(data): EntityInstanceType<T>;
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:50](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/repository/RepositoryBase.d.ts#L50)
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 
 创建（或复用）一个实体引用
 
@@ -293,7 +293,7 @@ Defined in: [rx/dist/repository/RepositoryBase.d.ts:50](https://github.com/aiao-
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:40](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L40)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:40](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L40)
 
 查询多个实体
 
@@ -326,7 +326,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:40](https://gi
 findAll(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:46](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L46)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:46](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L46)
 
 #### Parameters
 
@@ -346,7 +346,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:46](https://gi
 findByRowIds(rowIds): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:33](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L33)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:33](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L33)
 
 通过行 ID 列表查询实体
 用于 handle_rxdb_change 中根据 NOTIFY 事件的 rowIds 查询实体
@@ -375,7 +375,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:33](https:
 findOne(options): Promise<InstanceType<T> | undefined>;
 ```
 
-Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:34](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L34)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:34](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L34)
 
 #### Parameters
 
@@ -395,7 +395,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:34](https://gi
 get(id): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:22](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L22)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:22](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L22)
 
 #### Parameters
 
@@ -417,7 +417,7 @@ getEntityRef(id):
   | undefined;
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:57](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/repository/RepositoryBase.d.ts#L57)
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:57
 
 按 ID 在当前进程的实体缓存中查找实体
 
@@ -446,7 +446,7 @@ Defined in: [rx/dist/repository/RepositoryBase.d.ts:57](https://github.com/aiao-
 hasEntityRef(id): boolean;
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:68](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/repository/RepositoryBase.d.ts#L68)
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:68
 
 判定当前进程的实体缓存里是否有指定 ID
 
@@ -479,7 +479,7 @@ Defined in: [rx/dist/repository/RepositoryBase.d.ts:68](https://github.com/aiao-
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:99](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L99)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:99](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L99)
 
 删除实体
 
@@ -507,7 +507,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:99](https://gi
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:78](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L78)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:78](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L78)
 
 更新实体
 
@@ -547,7 +547,7 @@ Supabase 返回新建实例，入参实体的基线不前移、`patch` 不清空
 updateEntity(entity, update): void;
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:80](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/repository/RepositoryBase.d.ts#L80)
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:80
 
 用 `update` 覆盖实体字段
 

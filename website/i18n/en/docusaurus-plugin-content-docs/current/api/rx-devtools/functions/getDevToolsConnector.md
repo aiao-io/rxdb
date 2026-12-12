@@ -4,7 +4,7 @@
 function getDevToolsConnector(options?): DevToolsConnector;
 ```
 
-Defined in: [connector.ts:1098](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/connector.ts#L1098)
+Defined in: [rx-devtools/src/connector.ts:1098](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector.ts#L1098)
 
 获取或创建全局 AiaoRX DevTools 连接器。
 

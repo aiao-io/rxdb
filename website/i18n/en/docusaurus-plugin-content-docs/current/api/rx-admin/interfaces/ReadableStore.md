@@ -4,7 +4,7 @@ sidebar_label: 'ReadableStore⟨T⟩'
 
 # ReadableStore`<T>`
 
-Defined in: [store.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L10)
+Defined in: [rx-admin/src/store.ts:10](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L10)
 
 同步快照 + 订阅源。
 
@@ -31,7 +31,7 @@ Angular 的 `toSignal`。`value` 必须在输入未变时保持引用稳定。
 readonly changes$: Observable<T>;
 ```
 
-Defined in: [store.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L14)
+Defined in: [rx-admin/src/store.ts:14](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L14)
 
 回放当前值并推送后续变更的可观察对象。
 
@@ -43,7 +43,7 @@ Defined in: [store.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca19842001
 readonly value: T;
 ```
 
-Defined in: [store.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L12)
+Defined in: [rx-admin/src/store.ts:12](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L12)
 
 当前值的同步快照。
 
@@ -55,7 +55,7 @@ Defined in: [store.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca19842001
 subscribe(listener): () => void;
 ```
 
-Defined in: [store.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L20)
+Defined in: [rx-admin/src/store.ts:20](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L20)
 
 订阅后续变更，不回放当前值。
 
