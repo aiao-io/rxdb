@@ -108,7 +108,7 @@ PR CI 对 `migration` 清单执行 `bridgeTagExists` / `bridgeTagIsAncestor` / `
 checkout 必须取 tag。`bridgeTagSupportsProtocol` 只检查必要文件存在，不独立证明迁移语义正确。
 候选 normal/bridge 也会对比上一发布与源码常量，阻止把系统升级声明成普通发布。
 
-当前清单仍属于已经发布的 normal 0.0.28，`pnpm nx run @aiao/source:migration-release-gate` 在 schema 8 源码上通过是预期行为；
+当前清单仍属于已经发布的 normal 0.0.28，`pnpm nx run @aiao/source:migration-release-gate` 在 schema 9 源码上通过是预期行为；
 下一次清单改为 migration 后，必须对真实的 **v0.0.28→待发布版本** 组合重新验证。
 
 ### 迁移发布的关闭条件
@@ -120,7 +120,7 @@ checkout 必须取 tag。`bridgeTagSupportsProtocol` 只检查必要文件存在
 | v0.0.28 为当前提交祖先、schema 7 / codec 1                         | ✅ 可用 git tag 树与 `git merge-base --is-ancestor v0.0.28 HEAD` 复核 |
 | 新清单为 migration，桥接字段指向 v0.0.28，在最终发布提交上门禁通过 | ⬜ 待实际迁移发布                                                     |
 | 旧 bundle 策略实际执行，minimumVersion≥0.0.28、enforced=true       | ⬜ 待 owner 定案及验证                                                |
-| 从 schema 7 的真实旧库升级到 8，失败恢复及旧客户端拒绝符合契约     | ⬜ 待实际迁移发布验收                                                 |
+| 从 schema 7 的真实旧库升级到 9，失败恢复及旧客户端拒绝符合契约     | ⬜ 待实际迁移发布验收                                                 |
 
 证据应记录实际 tag、提交、命令与结果；不能复用 v0.0.26 的历史正例替代本次验收。
 
