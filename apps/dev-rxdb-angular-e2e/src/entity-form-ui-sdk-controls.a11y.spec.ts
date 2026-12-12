@@ -61,9 +61,11 @@ test.describe('表单的日期 / 时间 / 数字 / 颜色控件（US-548）', ()
     await page.getByRole('button', { name: '保存', exact: true }).click();
     await expect(page.getByRole('tab', { name: '基本信息' })).toHaveCount(0);
 
-    // 用列表叠在画布上的行入口重新打开这条记录
-    await page.getByTestId('entity-row').focus();
-    await page.keyboard.press('Enter');
+    // 空列表也有隐藏的行入口，等保存的记录显示出来再按回车。
+    const row = page.getByTestId('entity-row');
+    await expect(row).toBeVisible();
+    await row.press('Enter');
+    await expect(page.getByRole('tablist', { name: 'TypeDemo', exact: true })).toBeVisible();
     await expect(page.getByRole('tab', { name: '基本信息' })).toBeVisible();
     await expect(page.locator('[data-field="dateOnly"] [data-slot="date-picker-input"]')).toHaveValue(
       picked!.replaceAll('-', '/')
