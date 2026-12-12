@@ -238,7 +238,7 @@ const expectOk = (result: CommitImportResult): Extract<CommitImportResult, { ok:
   return result;
 };
 
-/** 一条只读语句：前像核对读业务表发的那几条。 */
+/** 一条只读语句：前像核对读业务表发的那几条，以及损坏守卫读 ChangeSet 行的那条。 */
 const isSelect = (sql: string): boolean => sql.startsWith('SELECT ');
 
 /**
@@ -627,7 +627,9 @@ describe('前像核对：每个单元写之前的那一行，要与叠到它时�
     expectOk(await importOnce(scene, [recordOf({ commitId: R1, parentIds: [H], units })]));
 
     const statements = scene.probe.statements;
-    expect(statements.filter(isSelect)).toEqual([
+    // 损坏守卫经 `executor.query` 读 ChangeSet 行，那条另算；这里看的是前像核对读业务表的那一条。
+    const businessReads = statements.filter(sql => isSelect(sql) && !sql.includes(fakeTableRef(CommitChangeSet)));
+    expect(businessReads).toEqual([
       `SELECT "id", "title" FROM ${fakeTableRef(SceneNote)} WHERE "id" IN ('note-h', 'note-1')`
     ]);
     expect(statements.findIndex(isSelect)).toBeLessThan(statements.findIndex(sql => sql.startsWith('UPDATE ')));

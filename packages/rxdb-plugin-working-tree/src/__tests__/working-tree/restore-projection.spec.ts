@@ -278,7 +278,12 @@ describe('业务表回写的就是这同一份差异（US-320 AC3）', () => {
     expectOk(await restoreOnce(scene, { commitId: BASELINE }));
 
     // CAS 排第一：没命中时一个字节都不该落，包括业务表。
-    const writes = scene.probe.trace.filter(step => ['query', 'mergeChanges', 'saveMany'].includes(step));
+    // 损坏守卫经 `executor.query` 读 ChangeSet 行（SELECT），那是读不是写：`query` 按它发出的那条语句分。
+    // `trace` 与 `statements` 都按调用顺序记，第 n 个 `query` 就是第 n 条语句。
+    const statements = [...scene.probe.statements];
+    const writes = scene.probe.trace.filter(step =>
+      step === 'query' ? !/^SELECT\b/i.test(statements.shift() ?? '') : ['mergeChanges', 'saveMany'].includes(step)
+    );
     expect(writes).toEqual(['query', 'mergeChanges', 'saveMany', 'saveMany']);
   });
 

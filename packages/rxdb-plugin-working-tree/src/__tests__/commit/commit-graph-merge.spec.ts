@@ -224,7 +224,10 @@ describe('restore()：沿第一父链撤销，侧枝上的目标单独拒绝（U
     const result = await restoreTo(scene, 'S1');
 
     expect(result).toEqual({ ok: false, reason: 'side_branch_target' });
-    expect(scene.probe.trace.filter(step => ['saveMany', 'query', 'mergeChanges'].includes(step))).toEqual([]);
+    // 损坏守卫经 `executor.query` 发 SELECT 读 ChangeSet 行，「出现过 query 这一步」不再等于写过：
+    // 看语句本身——发出去的只有 SELECT，且没有任何保存 / 合并步骤。
+    expect(scene.probe.statements.every(sql => /^SELECT\b/i.test(sql))).toBe(true);
+    expect(scene.probe.trace.filter(step => ['saveMany', 'mergeChanges'].includes(step))).toEqual([]);
   });
 });
 
