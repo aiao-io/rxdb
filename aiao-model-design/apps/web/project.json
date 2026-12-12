@@ -136,7 +136,7 @@
         }
       ],
       "options": {
-        "command": "node packages/rxdb-client-generator/dist/cli.js aiao-model-design/apps/web/rxdb-models.config.ts"
+        "command": "node packages/rx-client-generator/dist/cli.js aiao-model-design/apps/web/rxdb-models.config.ts"
       }
     }
   }

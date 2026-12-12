@@ -1,11 +1,11 @@
-vi.mock('@aiao/rxdb-plugin-tree', () => vi.importMock('@aiao/rxdb'));
+vi.mock('@aiao/rx-plugin-tree', () => vi.importMock('@aiao/rx'));
 
 import { DOCUMENT } from '@angular/common';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@aiao/rxdb', () => ({
+vi.mock('@aiao/rx', () => ({
   RxDB: class {},
   Entity: () => (target: unknown) => target,
   EntityBase: class {},
@@ -31,7 +31,7 @@ const mockGeneratorState = vi.hoisted(() => ({
   throwValue: undefined as unknown
 }));
 
-vi.mock('@aiao/rxdb-client-generator', () => ({
+vi.mock('@aiao/rx-client-generator', () => ({
   RxDBClientGenerator: class {
     addEntity(opts: unknown) {
       mockGeneratorState.addEntityCalls.push(opts);
@@ -52,7 +52,7 @@ vi.mock('fflate', () => ({
   zipSync: vi.fn(() => new Uint8Array([80, 75, 3, 4]))
 }));
 
-import type { KeyValuePropertyMetadata } from '@aiao/rxdb';
+import type { KeyValuePropertyMetadata } from '@aiao/rx';
 import type { DesignEntity, DesignIndex, DesignProperty, DesignRelation } from '../../models/index.js';
 import { CodeGeneratorService } from '../../services/code-generator.service';
 import { ModelValidatorService } from '../../services/model-validator.service';

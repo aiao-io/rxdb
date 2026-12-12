@@ -1,5 +1,5 @@
-import type { RxDB } from '@aiao/rxdb';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import type { RxDB } from '@aiao/rx';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SEED_VERSION } from '../disk/disk-volume';

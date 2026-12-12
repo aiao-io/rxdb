@@ -23,7 +23,7 @@
  * @module @modules/rxdb-devtools-panel/wire/relay
  */
 
-import { isDevToolsV2Envelope, type DevToolsV2EnvelopeShape } from '@aiao/rxdb-devtools';
+import { isDevToolsV2Envelope, type DevToolsV2EnvelopeShape } from '@aiao/rx-devtools';
 import { isDevToolsMessage, type DevToolsMessage } from './types';
 
 /**

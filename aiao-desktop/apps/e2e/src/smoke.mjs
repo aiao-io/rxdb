@@ -42,7 +42,7 @@ await using artifact = await snapshotDesktopArtifact(sourceRoot);
 const { root } = artifact;
 const productionScripts = globSync('**/*.js', { cwd: root });
 const devtoolsBundled = productionScripts.filter(file =>
-  /@aiao\/rxdb-devtools|__AIAO_RXDB_DEVTOOLS__/.test(readFileSync(join(root, file), 'utf8'))
+  /@aiao\/rx-devtools|__AIAO_RX_DEVTOOLS__/.test(readFileSync(join(root, file), 'utf8'))
 );
 if (devtoolsBundled.length > 0) throw new Error(`生产构建包含 RxDB DevTools：${devtoolsBundled.join(', ')}`);
 

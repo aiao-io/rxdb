@@ -1,11 +1,11 @@
-import { useI18n } from '@aiao/rxdb-i18n-react';
-import { EntityList } from '@aiao/rxdb-model-react';
-import { useRxDB } from '@aiao/rxdb-react';
+import { useI18n } from '@aiao/rx-i18n-react';
+import { EntityList } from '@aiao/rx-model-react';
+import { useRxDB } from '@aiao/rx-react';
 import { useParams } from 'react-router-dom';
 import { findWorkbenchEntity } from '../entities/entity-registry';
 
 /**
- * 实体列表页：路由参数命名的实体经 rxdb-model 的 `EntityList` 渲染，
+ * 实体列表页：路由参数命名的实体经 rx-model 的 `EntityList` 渲染，
  * 未注册或不可见的实体给出失败态（US-526 AC 的「失败态」落点）。
  */
 export default function EntityListPage() {

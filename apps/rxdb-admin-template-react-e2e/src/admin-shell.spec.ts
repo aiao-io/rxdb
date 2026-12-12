@@ -9,7 +9,7 @@ import {
 } from './e2e-utils.js';
 
 /**
- * 后台外壳（@aiao/rxdb-admin）在 rxdb-admin-template-react 里的验收：
+ * 后台外壳（@aiao/rx-admin）在 rxdb-admin-template-react 里的验收：
  * 偏好抽屉（外观 / 布局 / 快捷键 / 通用 / 拓展）、页签栏、命令面板、锁屏、多语言。
  * 每个用例一个全新 context，偏好与页签都从默认值起步。
  */

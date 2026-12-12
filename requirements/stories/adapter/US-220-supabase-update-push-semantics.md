@@ -33,14 +33,14 @@ INVEST 检查清单:
 
 本地 UPDATE 产生的 `patch` 只含变更过的列。依据：
 
-- [`IRxDBChange`](../../../packages/rxdb/src/system/change.ts) 的契约注释写明「UPDATE: `patch = { 变更字段的新值 }`（仅记录变更字段，增量数据，**不含 id**）」；
-- SQLite 的更新触发器（[`trigger_sql.ts`](../../../packages/rxdb-adapter-sqlite-core/src/table/trigger_sql.ts)）逐列以 `WHERE OLD.col IS NOT NEW.col` 收集，
-  PGlite 的同名文件（[`trigger_sql.ts`](../../../packages/rxdb-adapter-pglite/src/table/trigger_sql.ts)）用 `IS DISTINCT FROM`；
-- [`compactChanges()`](../../../packages/rxdb/src/sync-contract/compact-changes.ts) 把同一实体的多条 UPDATE 用 `Object.assign` 合并，结果仍是部分列。
+- [`IRxDBChange`](../../../packages/rx/src/system/change.ts) 的契约注释写明「UPDATE: `patch = { 变更字段的新值 }`（仅记录变更字段，增量数据，**不含 id**）」；
+- SQLite 的更新触发器（[`trigger_sql.ts`](../../../packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts)）逐列以 `WHERE OLD.col IS NOT NEW.col` 收集，
+  PGlite 的同名文件（[`trigger_sql.ts`](../../../packages/rx-adapter-pglite/src/table/trigger_sql.ts)）用 `IS DISTINCT FROM`；
+- [`compactChanges()`](../../../packages/rx/src/sync-contract/compact-changes.ts) 把同一实体的多条 UPDATE 用 `Object.assign` 合并，结果仍是部分列。
 
-推送时 [`build_merge_changes_payload()`](../../../packages/rxdb-adapter-supabase/src/supabase.merge-changes.ts) 原先把它组装成
-`{ id, ...patch, updatedBy }` 交给 [`rxdb_batch_upsert`](../../../docker/sql/04-rxdb-utils-functions.sql)；现在 UPDATE 单独分组为 `p_updates`，交给 `rxdb_batch_update`。
-[`applyAuditFields()`](../../../packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.utils.ts) 的注释说明更新路径**刻意不下发** `createdBy`，
+推送时 [`build_merge_changes_payload()`](../../../packages/rx-adapter-supabase/src/supabase.merge-changes.ts) 原先把它组装成
+`{ id, ...patch, updatedBy }` 交给 [`rxdb_batch_upsert`](../../../docker/sql/04-rx-utils-functions.sql)；现在 UPDATE 单独分组为 `p_updates`，交给 `rxdb_batch_update`。
+[`applyAuditFields()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.utils.ts) 的注释说明更新路径**刻意不下发** `createdBy`，
 所以 UPDATE 载荷里永远没有归属列。`rxdb_batch_upsert` 对每一行执行：
 
 ```sql
@@ -72,19 +72,19 @@ SELECT `USING (true)`、INSERT `WITH CHECK (owner = uid)`、UPDATE `USING (true)
 没有冲突，直接走 INSERT 分支，插入 `{"id":"c9","owner":null,"title":"ghost"}`：未下发的列全是 NULL。带 NOT NULL 列的表上则落回症状 1。
 
 **客户端后果（推断，读代码得出，未实跑）。** 症状 1～3 都让整个 `rxdb_mutations` 事务回滚，客户端走
-[`throwPushFailure()`](../../../packages/rxdb-plugin-sync/src/push-repository.ts)，水位线不推进，下一轮原样重发同一批。
-参考 demo [`apps/dev-rxdb-supabase`](../../../apps/dev-rxdb-supabase/src/app/todo-interactions.ts) 的 `persistCompleted()` 只改 `completed`，
+[`throwPushFailure()`](../../../packages/rx-plugin-sync/src/push-repository.ts)，水位线不推进，下一轮原样重发同一批。
+参考 demo [`apps/dev-rx-supabase`](../../../apps/dev-rx-supabase/src/app/todo-interactions.ts) 的 `persistCompleted()` 只改 `completed`，
 该应用的 Todo 按 Full 同步推送，所以「勾选一条 todo 之后该仓库的推送一直失败」在参考 demo 上就能触发。
 
 **为什么现有测试没拦住。** 连真实数据库、经推送路径的 spec 在 UPDATE 时都恰好带上了 NOT NULL 列，且都没开 RLS：
 
-- [`sync-data-integrity.spec.ts`](../../../packages/rxdb-adapter-supabase/src/__tests__/sync-data-integrity.spec.ts)
-  与 [`sync-multi-operations.spec.ts`](../../../packages/rxdb-adapter-supabase/src/__tests__/sync-multi-operations.spec.ts) 的更新都改了 `title`；
-- [`pull-push-changes.spec.ts`](../../../packages/rxdb-adapter-supabase/src/__tests__/pull-push-changes.spec.ts) 用的是含 `title` 的 patch；
-- [`filter-sync-snapshots.spec.ts`](../../../packages/rxdb-adapter-supabase/src/__tests__/filter-sync-snapshots.spec.ts) 手工补了 `title`。
+- [`sync-data-integrity.spec.ts`](../../../packages/rx-adapter-supabase/src/__tests__/sync-data-integrity.spec.ts)
+  与 [`sync-multi-operations.spec.ts`](../../../packages/rx-adapter-supabase/src/__tests__/sync-multi-operations.spec.ts) 的更新都改了 `title`；
+- [`pull-push-changes.spec.ts`](../../../packages/rx-adapter-supabase/src/__tests__/pull-push-changes.spec.ts) 用的是含 `title` 的 patch；
+- [`filter-sync-snapshots.spec.ts`](../../../packages/rx-adapter-supabase/src/__tests__/filter-sync-snapshots.spec.ts) 手工补了 `title`。
 
-[`test-todo.spec.ts`](../../../packages/rxdb-adapter-supabase/src/__tests__/test-todo.spec.ts) 的更新走 `SupabaseRepository.update`
-的 PostgREST `.update()`，不经 `rxdb_mutations`，不受影响。demo 的 e2e [`remote-sync.spec.ts`](../../../apps/dev-rxdb-supabase-e2e/src/remote-sync.spec.ts)
+[`test-todo.spec.ts`](../../../packages/rx-adapter-supabase/src/__tests__/test-todo.spec.ts) 的更新走 `SupabaseRepository.update`
+的 PostgREST `.update()`，不经 `rxdb_mutations`，不受影响。demo 的 e2e [`remote-sync.spec.ts`](../../../apps/dev-rx-supabase-e2e/src/remote-sync.spec.ts)
 原先只覆盖新建 Todo 的推送，不覆盖勾选；AC#7 已补勾选用例。
 
 ## 范围边界
@@ -151,18 +151,18 @@ AC#7 由 `remote-sync.spec.ts`「pushes a completion toggle as an UPDATE …」�
 
 ## 实现文件
 
-| 路径                                                                                    | 说明                                                                                                                                                 |
-| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docker/sql/04-rxdb-utils-functions.sql`                                                | `rxdb_mutations` 新增 `p_updates`（#99 合入后共 6 参，DROP 旧签名）；新增 `rxdb_batch_update`、探针 `rxdb_existing_ids`、helper `rxdb_id_array_type` |
-| `packages/rxdb-adapter-supabase/src/supabase.merge-changes.ts`                          | UPDATE 单独分组为 `p_updates`，只带 `id` 与修改的列                                                                                                  |
-| `packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts`                             | `mergeChanges()` 下发 `p_updates`                                                                                                                    |
-| `packages/rxdb-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql`    | AC#1～5 与探针的 SQL 用例                                                                                                                            |
-| `packages/rxdb-adapter-supabase/src/__tests__/run-supabase-sql-security-regressions.sh` | 新用例登记进 `CASES`                                                                                                                                 |
-| `packages/rxdb-adapter-supabase/src/__tests__/update-push-semantics.spec.ts`            | AC#6 连真实数据库的推送 spec                                                                                                                         |
-| `packages/rxdb-adapter-supabase/src/__tests__/review-regressions.spec.ts`               | 载荷形状断言随 `p_updates` 更新                                                                                                                      |
-| `apps/dev-rxdb-supabase-e2e/src/remote-sync.spec.ts`                                    | AC#7 勾选推送用例                                                                                                                                    |
-| `packages/rxdb-adapter-supabase/README.md`、`website/docs/adapters/supabase.md`         | `rxdb_mutations` 参数、UPDATE 语义、错误码与探针已知限制                                                                                             |
-| `website/docs/migration/supabase-update-push.md`                                        | 先升级远端 SQL 再升级客户端；新旧组合与报错特征                                                                                                      |
+| 路径                                                                                  | 说明                                                                                                                                                 |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docker/sql/04-rx-utils-functions.sql`                                                | `rxdb_mutations` 新增 `p_updates`（#99 合入后共 6 参，DROP 旧签名）；新增 `rxdb_batch_update`、探针 `rxdb_existing_ids`、helper `rxdb_id_array_type` |
+| `packages/rx-adapter-supabase/src/supabase.merge-changes.ts`                          | UPDATE 单独分组为 `p_updates`，只带 `id` 与修改的列                                                                                                  |
+| `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts`                             | `mergeChanges()` 下发 `p_updates`                                                                                                                    |
+| `packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql`    | AC#1～5 与探针的 SQL 用例                                                                                                                            |
+| `packages/rx-adapter-supabase/src/__tests__/run-supabase-sql-security-regressions.sh` | 新用例登记进 `CASES`                                                                                                                                 |
+| `packages/rx-adapter-supabase/src/__tests__/update-push-semantics.spec.ts`            | AC#6 连真实数据库的推送 spec                                                                                                                         |
+| `packages/rx-adapter-supabase/src/__tests__/review-regressions.spec.ts`               | 载荷形状断言随 `p_updates` 更新                                                                                                                      |
+| `apps/dev-rx-supabase-e2e/src/remote-sync.spec.ts`                                    | AC#7 勾选推送用例                                                                                                                                    |
+| `packages/rx-adapter-supabase/README.md`、`website/docs/adapters/supabase.md`         | `rxdb_mutations` 参数、UPDATE 语义、错误码与探针已知限制                                                                                             |
+| `website/docs/migration/supabase-update-push.md`                                      | 先升级远端 SQL 再升级客户端；新旧组合与报错特征                                                                                                      |
 
 ## References
 

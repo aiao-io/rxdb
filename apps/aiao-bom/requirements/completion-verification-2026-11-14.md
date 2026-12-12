@@ -68,7 +68,7 @@
 pnpm --config.verifyDepsBeforeRun=false nx affected -t lint typecheck test test-memory test-browser build audit-lazy-backend e2e --output-style=static --skipRemoteCache --parallel=1 --nxBail
 ```
 
-第二轮串行执行 103m41s，已完成 448 项任务、179 项缓存命中。新版 59 项、旧版 40 项、Angular / React / Vue 示例 247 / 242 / 225 项及 Electron 应用 58 项 E2E 全部通过，文档站构建也通过；随后 `rxdb-adapter-electron:test-memory` 两项恢复测试因真实磁盘空间不足失败。失败后磁盘可用约 1.5 GiB，临时库已由测试自身清理。只清理本仓库旧 Nx 派生缓存与已核对缓存一致的网站构建目录，保留本轮有效缓存；原 24 / 96 MiB 两档、原并发配置、预算和断言不变，独立整包内存测试 2 / 2 通过，耗时 2m56s。随后继续完整门禁，未改业务或测试规模。缓存清理清单、原始失败和独立复验均已归档。
+第二轮串行执行 103m41s，已完成 448 项任务、179 项缓存命中。新版 59 项、旧版 40 项、Angular / React / Vue 示例 247 / 242 / 225 项及 Electron 应用 58 项 E2E 全部通过，文档站构建也通过；随后 `rx-adapter-electron:test-memory` 两项恢复测试因真实磁盘空间不足失败。失败后磁盘可用约 1.5 GiB，临时库已由测试自身清理。只清理本仓库旧 Nx 派生缓存与已核对缓存一致的网站构建目录，保留本轮有效缓存；原 24 / 96 MiB 两档、原并发配置、预算和断言不变，独立整包内存测试 2 / 2 通过，耗时 2m56s。随后继续完整门禁，未改业务或测试规模。缓存清理清单、原始失败和独立复验均已归档。
 
 主体实现于运行期间被记录为提交 `2c9a3347`，提交范围保持在本功能内；测试运行中的业务源文件未发生变化。后续工作区变化为验收文档、证据与全仓 E2E 自动生成的测量记录。
 

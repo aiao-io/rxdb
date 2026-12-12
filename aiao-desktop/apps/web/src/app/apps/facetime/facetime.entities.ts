@@ -1,4 +1,4 @@
-import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rx';
 
 import { CALL_KINDS, CallKind } from './facetime-log';
 

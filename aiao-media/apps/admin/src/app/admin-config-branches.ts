@@ -1,5 +1,5 @@
-import { assertUsableBranchId, type RxDBBranch } from '@aiao/rxdb';
-import type { MergePreview } from '@aiao/rxdb-plugin-history';
+import { assertUsableBranchId, type RxDBBranch } from '@aiao/rx';
+import type { MergePreview } from '@aiao/rx-plugin-history';
 
 /** 校验后台允许创建的本地配置分支标识。 */
 export function normalizeAdminConfigBranchId(value: string): string {

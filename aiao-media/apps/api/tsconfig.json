@@ -28,25 +28,25 @@
   ],
   "references": [
     {
-      "path": "../../../packages/rxdb-plugin-working-tree"
+      "path": "../../../packages/rx-plugin-working-tree"
     },
     {
-      "path": "../../../packages/rxdb-plugin-sync"
+      "path": "../../../packages/rx-plugin-sync"
     },
     {
-      "path": "../../../packages/rxdb-plugin-querycache"
+      "path": "../../../packages/rx-plugin-querycache"
     },
     {
-      "path": "../../../packages/rxdb-plugin-history"
+      "path": "../../../packages/rx-plugin-history"
     },
     {
-      "path": "../../../packages/rxdb-adapter-supabase"
+      "path": "../../../packages/rx-adapter-supabase"
     },
     {
-      "path": "../../../packages/rxdb-adapter-pglite"
+      "path": "../../../packages/rx-adapter-pglite"
     },
     {
-      "path": "../../../packages/rxdb"
+      "path": "../../../packages/rx"
     },
     {
       "path": "../../packages/domain"

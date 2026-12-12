@@ -2,10 +2,10 @@
 
 import '@angular/compiler';
 
-import { RxDBBackupError } from '@aiao/rxdb';
-import { I18n } from '@aiao/rxdb-i18n';
-import { I18N } from '@aiao/rxdb-i18n-angular';
-import { StorageBackendError } from '@aiao/rxdb-plugin-storage';
+import { RxDBBackupError } from '@aiao/rx';
+import { I18n } from '@aiao/rx-i18n';
+import { I18N } from '@aiao/rx-i18n-angular';
+import { StorageBackendError } from '@aiao/rx-plugin-storage';
 import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { expect, it, vi } from 'vitest';

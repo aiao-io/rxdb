@@ -26,7 +26,7 @@ tags: [rxdb, sync, backend, supabase, realtime, rls]
 ### In Scope
 
 - Node 后台服务运行本地 RxDB，使用 PGlite、SQLite 或已验证的本地 adapter。
-- 接入 `@aiao/rxdb-adapter-supabase`、`@aiao/rxdb-plugin-sync`，并按需接入 history 与 working-tree。
+- 接入 `@aiao/rx-adapter-supabase`、`@aiao/rx-plugin-sync`，并按需接入 history 与 working-tree。
 - 后台使用专用 Supabase Auth 身份或普通 JWT 同步，不把 service role 当作普通同步身份。
 - 启动时执行远端 backend identity、RLS、schema 和同步游标检查。
 - 支持业务实体的 pull、push、批量变更、断线重试、Realtime 通知和进程重启恢复。
@@ -81,14 +81,14 @@ tags: [rxdb, sync, backend, supabase, realtime, rls]
 
 ## 技术笔记
 
-仓库已有 [Supabase RxDB 适配器](../../../../packages/rxdb-adapter-supabase/README.md) 和 [同步插件](../../../../packages/rxdb-plugin-sync/README.md)，支持 `pullChanges`、`mergeChanges`、`pullChangesBatch`、Realtime、`syncManager.sync()` 和 `syncManager.syncBranches()`。该故事只同步业务实体和分支元数据，不把 `Commit`、`CommitChangeSet` 等系统实体直接加入普通同步。
+仓库已有 [Supabase RxDB 适配器](../../../../packages/rx-adapter-supabase/README.md) 和 [同步插件](../../../../packages/rx-plugin-sync/README.md)，支持 `pullChanges`、`mergeChanges`、`pullChangesBatch`、Realtime、`syncManager.sync()` 和 `syncManager.syncBranches()`。该故事只同步业务实体和分支元数据，不把 `Commit`、`CommitChangeSet` 等系统实体直接加入普通同步。
 
 后台服务使用普通 JWT 是安全边界：RLS 仍然生效，审计记录有明确服务账号，错误配置不会直接拥有全库读写权限。
 
 ## 实现文件
 
-- `packages/rxdb-adapter-supabase/` — Supabase remote adapter。
-- `packages/rxdb-plugin-sync/` — RxDB 双向同步和分支同步。
+- `packages/rx-adapter-supabase/` — Supabase remote adapter。
+- `packages/rx-plugin-sync/` — RxDB 双向同步和分支同步。
 - `aiao-media/apps/api/` — 后台服务和当前任务服务接线。
 - `aiao-media/infra/supabase/migrations/` — 业务实体、RLS、`rxdb_change` 和分支表。
 

@@ -7,7 +7,7 @@ mod registry;
 mod updater;
 mod workspace;
 
-use aiao_rxdb_tauri::commands::{self, DesktopHost};
+use aiao_rx_tauri::commands::{self, DesktopHost};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};

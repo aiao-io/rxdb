@@ -1,4 +1,4 @@
-import type { BomInstanceNodeView, BomInstanceTreeResult } from '@aiao/rxdb-plugin-bom';
+import type { BomInstanceNodeView, BomInstanceTreeResult } from '@aiao/rx-plugin-bom';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

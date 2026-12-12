@@ -6,7 +6,7 @@ import {
   type EntityType,
   type IRepository,
   type RxDBEvent
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /** 为不记录变更日志的本机实体接通 RxDB 查询与跨窗口事件。 */
 export function localRepository<T extends EntityType>(

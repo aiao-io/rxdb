@@ -78,7 +78,7 @@ INVEST 检查清单:
 
 - `aiao-desktop/apps/tauri/` — 手动升级、签名校验、版本状态和卸载接线
 - `aiao-desktop/apps/web/src/app/services/` — 关闭协商、迁移状态和错误展示
-- `packages/rxdb-adapter-tauri/` — 数据库迁移与故障恢复依赖的宿主能力
+- `packages/rx-adapter-tauri/` — 数据库迁移与故障恢复依赖的宿主能力
 - `aiao-desktop/requirements/evidence/` — 真实设备生命周期证据
 
 ## References

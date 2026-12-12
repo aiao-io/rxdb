@@ -1,5 +1,5 @@
 /**
- * 完整属性类型列表，对齐 @aiao/rxdb PropertyType 枚举的 11 种类型
+ * 完整属性类型列表，对齐 @aiao/rx PropertyType 枚举的 11 种类型
  */
 export const PROPERTY_TYPES = [
   'uuid',

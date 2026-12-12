@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, type UUID } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, type UUID } from '@aiao/rx';
 
 export const MEDIA_SYNC_RECORD_KINDS = ['draft', 'provider', 'work'] as const;
 export type MediaSyncRecordKind = (typeof MEDIA_SYNC_RECORD_KINDS)[number];

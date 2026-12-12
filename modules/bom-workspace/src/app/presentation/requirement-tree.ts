@@ -1,4 +1,4 @@
-import type { ExplosionResult, OutputLine, PenetrationRecord, RequirementLine } from '@aiao/rxdb-plugin-bom';
+import type { ExplosionResult, OutputLine, PenetrationRecord, RequirementLine } from '@aiao/rx-plugin-bom';
 import { buildPathTree } from './path-tree';
 
 /** 以完整发生项路径区分的展示节点，虚拟件与产出不伪装成投入需求。 */

@@ -4,11 +4,11 @@
 
 ## 已核对的实现落点
 
-- `packages/rxdb/src/repository/QueryManager.ts` 的 `createTask()` 已接受 runner、指纹、额外 `relationEntityTypes` 与 `autoCache`。
-- `packages/rxdb/src/repository/QueryManager.interface.ts` 的 `RepositoryQueryExtensions` 已提供插件查询类型扩展，不必预设新增查询引擎 API。
-- `packages/rxdb-plugin-graph/src/GraphRepository.ts` 的 `createGraphTask()` 已使用额外实体依赖及 `autoCache: false` 承载派生结果，可作为装配先例。
+- `packages/rx/src/repository/QueryManager.ts` 的 `createTask()` 已接受 runner、指纹、额外 `relationEntityTypes` 与 `autoCache`。
+- `packages/rx/src/repository/QueryManager.interface.ts` 的 `RepositoryQueryExtensions` 已提供插件查询类型扩展，不必预设新增查询引擎 API。
+- `packages/rx-plugin-graph/src/GraphRepository.ts` 的 `createGraphTask()` 已使用额外实体依赖及 `autoCache: false` 承载派生结果，可作为装配先例。
 - 现有 BOM 路线实体有 `validFrom` / `disabledAt`；独立审计确认数量与成本消费未落实停用判定。本轮修复以真实双后端失败用例为起点，不凭状态表认定已完成。
-- `rxdb-plugin-tree-{angular,react,vue}` 与 search 绑定已有薄框架包的发布、生命周期和测试约定。新包遵循它们的结构，不能把三框架运行时导入 BOM 核心包。
+- `rx-plugin-tree-{angular,react,vue}` 与 search 绑定已有薄框架包的发布、生命周期和测试约定。新包遵循它们的结构，不能把三框架运行时导入 BOM 核心包。
 
 ## R1：一个派生查询 Kernel，三个薄容器
 
@@ -85,7 +85,7 @@
 ## 实施证据（2026-10-18）
 
 - 已复核当前分支、规格、计划、合同与 constitution；第 10 步没有未完成的 checklist 文件，沿当前分支执行。生成器已发现并阅读源码；忽略文件覆盖依赖、构建与测试产物。可选 Git 前钩子跳过，初始工作区干净。
-- 路线红：`NX_DAEMON=false NX_ISOLATE_PLUGINS=false NX_NO_CLOUD=true pnpm nx test rxdb-plugin-bom --run src/__tests__/bom-routing-effectivity.spec.ts --coverage=false --output-style=stream`，54 条中 36 通过、18 失败（SQLite/PGlite）。分摊引用失效路线时数量/导出未拒绝，成本拒绝缺少发生项定位；生效边界与无路线历史回归已通过。
+- 路线红：`NX_DAEMON=false NX_ISOLATE_PLUGINS=false NX_NO_CLOUD=true pnpm nx test rx-plugin-bom --run src/__tests__/bom-routing-effectivity.spec.ts --coverage=false --output-style=stream`，54 条中 36 通过、18 失败（SQLite/PGlite）。分摊引用失效路线时数量/导出未拒绝，成本拒绝缺少发生项定位；生效边界与无路线历史回归已通过。
 
 - 路线绿：同一文件 54/54 通过，含分摊数量、根/递归成本、导出及无路线历史结果。
 - 依赖 spike 红：`bom-view-live.spec.ts` 在 SQLite/PGlite 的新增断言均失败，旧 watchView 未调用 QueryManager；四类既有存储事件用例能通过轮询，不能因此算依赖通道通过。

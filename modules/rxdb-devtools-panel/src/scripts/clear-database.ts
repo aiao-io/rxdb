@@ -12,7 +12,7 @@ export async function clearDatabase() {
   // 整体上限，必须小于面板侧 executeInInspectedWindow 的 15s —— 否则任何一步卡住，
   // 面板只能看到无信息量的「等待页面脚本执行结果超时」，看不出卡在哪。
   const CLEAR_DEADLINE_MS = 12_000;
-  const IDB_DELETE_REGISTRY_KEY = '__AIAO_RXDB_DEVTOOLS_IDB_DELETES__';
+  const IDB_DELETE_REGISTRY_KEY = '__AIAO_RX_DEVTOOLS_IDB_DELETES__';
 
   const isNoModificationAllowed = (error: unknown): boolean => {
     if (error instanceof DOMException) {
@@ -132,11 +132,11 @@ export async function clearDatabase() {
   const disconnectRxdb = async (): Promise<{ success: boolean; error: string | null }> => {
     const globalHelper = (
       window as unknown as {
-        __AIAO_RXDB_DEVTOOLS__?: {
+        __AIAO_RX_DEVTOOLS__?: {
           disconnectRxdb: (timeoutMs?: number) => Promise<{ success: boolean; error: string | null }>;
         };
       }
-    ).__AIAO_RXDB_DEVTOOLS__;
+    ).__AIAO_RX_DEVTOOLS__;
 
     if (globalHelper?.disconnectRxdb) {
       return globalHelper.disconnectRxdb(3000);
@@ -162,8 +162,8 @@ export async function clearDatabase() {
           payload?: { requestId?: string; success?: boolean; error?: string | null };
         };
 
-        if (data.source !== '@aiao/rxdb-devtools') return;
-        if (data.direction !== 'page-to-devtools' || data.type !== 'DISCONNECT_RXDB_RESULT') return;
+        if (data.source !== '@aiao/rx-devtools') return;
+        if (data.direction !== 'page-to-devtools' || data.type !== 'DISCONNECT_RX_RESULT') return;
         if (data.payload?.requestId !== requestId) return;
 
         cleanup();
@@ -175,13 +175,13 @@ export async function clearDatabase() {
 
       timeoutId = window.setTimeout(() => {
         cleanup();
-        resolve({ success: false, error: '等待 RxDB 断开超时' });
+        resolve({ success: false, error: '等待 AiaoRX 断开超时' });
       }, 3000);
 
       window.addEventListener('message', onMessage);
       window.postMessage(
         {
-          source: '@aiao/rxdb-devtools',
+          source: '@aiao/rx-devtools',
           direction: 'devtools-to-page',
           type: 'DISCONNECT_RXDB',
           payload: { requestId },
@@ -198,7 +198,7 @@ export async function clearDatabase() {
     try {
       const disconnectResult = await disconnectRxdb();
       if (!disconnectResult.success) {
-        throw new Error(disconnectResult.error || '断开 RxDB 失败');
+        throw new Error(disconnectResult.error || '断开 AiaoRX 失败');
       }
 
       // 等待底层 SQLite 句柄释放，避免 wal/journal 仍被占用

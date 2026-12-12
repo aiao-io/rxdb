@@ -1,4 +1,4 @@
-import type { BatchChangeItem, CellChangeEvent, EntityTableRecord } from '@aiao/rxdb-model-angular';
+import type { BatchChangeItem, CellChangeEvent, EntityTableRecord } from '@aiao/rx-model-angular';
 import { generateKeysBetween } from '@aiao/utils';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';

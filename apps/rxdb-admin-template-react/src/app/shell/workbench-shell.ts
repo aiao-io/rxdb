@@ -7,8 +7,8 @@ import {
   type DeepPartial,
   type PreferenceExtension,
   type StorageLike
-} from '@aiao/rxdb-admin';
-import { resolveUiLocale } from '@aiao/rxdb-i18n';
+} from '@aiao/rx-admin';
+import { resolveUiLocale } from '@aiao/rx-i18n';
 import type { ReactNode } from 'react';
 import { appConfig, type AppConfig } from '../app-config';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';

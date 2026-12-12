@@ -31,7 +31,7 @@ tags: [rxdb, web, offline, image, opfs, backup]
 ### In Scope
 
 - 首次启动建立随机 UUID 本机工作区，后续启动复用固定 bootstrap 记录 `aiao-local-profile-v1`，不把本机 ID 冒充服务器用户。基本功能不依赖本站业务 API、数据库、账号或 Supabase。
-- 应用数据使用本仓 `@aiao/rxdb` 与 wa-sqlite/IndexedDB，图片文件通过 `@aiao/rxdb-plugin-storage` 落 OPFS；WASM 随应用同源发布。依赖为 0.0.28 工作区包，由 Nx 构建前置准备，不使用跨仓源码软链或本地绝对路径。
+- 应用数据使用本仓 `@aiao/rx` 与 wa-sqlite/IndexedDB，图片文件通过 `@aiao/rx-plugin-storage` 落 OPFS；WASM 随应用同源发布。依赖为 0.0.28 工作区包，由 Nx 构建前置准备，不使用跨仓源码软链或本地绝对路径。
 - 供应商非敏感配置、独立凭据、结构化草稿、任务记录与作品分别管理；记录保留稳定 ID、schema/revision 和时间信息。当前本机实体使用 `SyncType.None`，可同步 DTO 使用独立数据库与原生 Supabase adapter/plugin，详见 MEDIA-US-302。
 - Tiptap 草稿保存正文、字段定义/值、模板 ID/版本与画幅；300 ms 防抖，显示未保存/保存中/已保存/冲突/失败。自己的保存回执不覆盖当前编辑器；跨标签使用 revision CAS，未保存输入冲突时让用户选择采用最新或保留当前，不无限重试覆盖。
 - 文件写入与关联回读成功后才声明本地已保存。OPFS 不可用、权限错误、容量不足或数据损坏均有明确状态，不静默降级到内存；写入/删除 journal 支持可识别中断恢复。

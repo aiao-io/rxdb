@@ -19,25 +19,25 @@
   ],
   "references": [
     {
-      "path": "../../packages/rxdb-plugin-bom/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-bom/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-wa-sqlite/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-wa-sqlite/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-sqlite-core/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-sqlite-core/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb/tsconfig.lib.json"
+      "path": "../../packages/rx/tsconfig.lib.json"
     },
     {
       "path": "../../packages/utils/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-angular/tsconfig.lib.json"
+      "path": "../../packages/rx-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-devtools/tsconfig.lib.json"
+      "path": "../../packages/rx-devtools/tsconfig.lib.json"
     }
   ]
 }

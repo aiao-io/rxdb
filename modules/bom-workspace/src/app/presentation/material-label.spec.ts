@@ -1,9 +1,4 @@
-import {
-  COPRODUCT_DATASET,
-  SCOOTER_DATASET,
-  SCOOTER_DATASET_D,
-  SCOOTER_DATASET_E
-} from '@aiao/rxdb-plugin-bom/testing';
+import { COPRODUCT_DATASET, SCOOTER_DATASET, SCOOTER_DATASET_D, SCOOTER_DATASET_E } from '@aiao/rx-plugin-bom/testing';
 import { describe, expect, it } from 'vitest';
 import { itemLabelById, itemNoById, materialLabel, materialName } from './material-label';
 

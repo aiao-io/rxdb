@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { Component, computed } from '@angular/core';
 
 /** 面板展示的语言：'zh' 目录是中文消息的双注册，归并展示为 zh-Hans。 */

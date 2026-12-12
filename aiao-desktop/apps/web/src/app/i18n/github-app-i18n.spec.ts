@@ -1,5 +1,5 @@
-import { I18n } from '@aiao/rxdb-i18n';
-import { I18N } from '@aiao/rxdb-i18n-angular';
+import { I18n } from '@aiao/rx-i18n';
+import { I18N } from '@aiao/rx-i18n-angular';
 import { EnvironmentInjector, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';

@@ -1,6 +1,6 @@
-import { RxDBPartialSyncError, type RxDB, type SyncResult } from '@aiao/rxdb';
-import { SupabaseDataError } from '@aiao/rxdb-adapter-supabase';
-import { RemoteBackendMismatchError } from '@aiao/rxdb-plugin-sync';
+import { RxDBPartialSyncError, type RxDB, type SyncResult } from '@aiao/rx';
+import { SupabaseDataError } from '@aiao/rx-adapter-supabase';
+import { RemoteBackendMismatchError } from '@aiao/rx-plugin-sync';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import assert from 'node:assert/strict';
 import test from 'node:test';

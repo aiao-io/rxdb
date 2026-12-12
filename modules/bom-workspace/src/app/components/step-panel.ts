@@ -1,4 +1,4 @@
-import type { PenetrationRecord, RequirementLine } from '@aiao/rxdb-plugin-bom';
+import type { PenetrationRecord, RequirementLine } from '@aiao/rx-plugin-bom';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { formatDecimal } from '../presentation/decimal-format';
 import { itemLabelById } from '../presentation/material-label';

@@ -1,6 +1,6 @@
-import { RxDB } from '@aiao/rxdb';
-import { InfiniteScrollingList, useAction, useCount } from '@aiao/rxdb-angular';
-import { Todo, TodoStaticTypes } from '@aiao/rxdb-test/entities';
+import { RxDB } from '@aiao/rx';
+import { InfiniteScrollingList, useAction, useCount } from '@aiao/rx-angular';
+import { Todo, TodoStaticTypes } from '@aiao/rx-test/entities';
 import { nextMacroTask } from '@aiao/utils';
 import { CdkVirtualScrollableElement, ScrollingModule } from '@angular/cdk/scrolling';
 import { isPlatformBrowser } from '@angular/common';

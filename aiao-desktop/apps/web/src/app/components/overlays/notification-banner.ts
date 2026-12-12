@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { Component, DestroyRef, computed, effect, inject } from '@angular/core';
 import {
   Toast,

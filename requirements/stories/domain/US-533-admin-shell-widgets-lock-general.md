@@ -28,7 +28,7 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 
 - 顶栏部件：搜索、语言、时区、主题、全屏、刷新、锁屏、偏好设置八个部件，按偏好的顺序与显隐渲染；偏好设置部件固定可见（隐藏后设置入口只剩快捷键）；
   抽屉的「通用」之外，部件的显隐与顺序在抽屉里以列表管理（拖拽与键盘移动）；窄屏下隐藏次要部件的文字与部分部件。
-- 语言：外壳文案命名空间 `rxdb-admin` 随包提供 `zh-Hans` 与 `en`，可并入应用已有的 `@aiao/rxdb-i18n` 运行时；切换后外壳全部文案即时更新并保留，`<html lang>` 随外壳语言同步（卸载时恢复宿主原值），读屏软件才会选对语音。
+- 语言：外壳文案命名空间 `rx-admin` 随包提供 `zh-Hans` 与 `en`，可并入应用已有的 `@aiao/rx-i18n` 运行时；切换后外壳全部文案即时更新并保留，`<html lang>` 随外壳语言同步（卸载时恢复宿主原值），读屏软件才会选对语音。
 - 时区：按地理分组列出常用时区、各自当前时间与 UTC 偏移，「跟随浏览器」可还原；生效时区用于外壳的日期格式化。
 - 锁屏：原生模态 `<dialog>` 遮住界面，首次使用要求设置密码，之后用密码解锁；Esc 与刷新不能绕过，锁定状态持久化并跨标签同步；
   忘记密码可确认后重置（数据不受影响）；密码以 PBKDF2-SHA256（Web Crypto）加盐哈希，环境缺少 `crypto.subtle` 时明确报错而不退让为弱哈希。
@@ -39,7 +39,7 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 
 ### Out of Scope
 
-- 把锁屏当作访问控制或数据加密使用；需要加密请使用 `@aiao/rxdb-adapter-encrypted`。
+- 把锁屏当作访问控制或数据加密使用；需要加密请使用 `@aiao/rx-adapter-encrypted`。
 - 服务端会话超时锁定、登录态联动。
 - 外壳文案之外的业务文案翻译（由应用的国际化运行时负责）。
 
@@ -59,25 +59,25 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 
 ## 技术笔记
 
-- [`LockController`](../../../packages/rxdb-admin/src/widgets/lock.ts)：锁定状态与密码哈希都存在本机存储，`webCryptoHasher` 在缺少 `crypto.subtle` 时抛错；
+- [`LockController`](../../../packages/rx-admin/src/widgets/lock.ts)：锁定状态与密码哈希都存在本机存储，`webCryptoHasher` 在缺少 `crypto.subtle` 时抛错；
   构造时读取已保存状态并监听 `storage` 事件，实现跨标签锁定。
-- [`visibleWidgets`](../../../packages/rxdb-admin/src/widgets/widget-order.ts) 合并偏好的顺序与隐藏列表并保证固定部件可见，`moveVisibleWidget` / `toggleWidgetHidden` 供抽屉的部件列表使用；
-  [`buildTimezoneEntries`](../../../packages/rxdb-admin/src/widgets/timezone.ts) 产出分组时区与偏移（统一 `GMT` 写法，规避不同 ICU 版本的差异）。
-- 水印由 [`watermarkBackground`](../../../packages/rxdb-admin/src/widgets/watermark.ts) 画成 `background-image`（`data:` URL），外壳 `watermark` 存储对三端是同一个 CSS 值。
+- [`visibleWidgets`](../../../packages/rx-admin/src/widgets/widget-order.ts) 合并偏好的顺序与隐藏列表并保证固定部件可见，`moveVisibleWidget` / `toggleWidgetHidden` 供抽屉的部件列表使用；
+  [`buildTimezoneEntries`](../../../packages/rx-admin/src/widgets/timezone.ts) 产出分组时区与偏移（统一 `GMT` 写法，规避不同 ICU 版本的差异）。
+- 水印由 [`watermarkBackground`](../../../packages/rx-admin/src/widgets/watermark.ts) 画成 `background-image`（`data:` URL），外壳 `watermark` 存储对三端是同一个 CSS 值。
 - 部件文字的显隐由样式契约按视口宽度控制（≤768px 隐藏文字，≤480px 隐藏语言 / 时区 / 全屏）。
 - 可访问名称必须包含按钮上全部可见文字（WCAG 2.5.3）：时区按钮的名称带偏移（「时区：GMT+8」），搜索按钮的名称带键帽（「搜索 ⌘ K」）。
 
 ## 实现文件
 
-- `packages/rxdb-admin/src/widgets/`、`src/i18n/` — 锁屏、水印、时区、全屏、部件顺序与外壳文案目录。
-- `packages/rxdb-admin-{react,vue,angular}/src/widgets/`、`src/lock/`、`src/watermark.*`、`src/layout/footer.*` — 三端部件、锁屏、水印与页脚。
+- `packages/rx-admin/src/widgets/`、`src/i18n/` — 锁屏、水印、时区、全屏、部件顺序与外壳文案目录。
+- `packages/rx-admin-{react,vue,angular}/src/widgets/`、`src/lock/`、`src/watermark.*`、`src/layout/footer.*` — 三端部件、锁屏、水印与页脚。
 - `apps/rxdb-admin-template-react-e2e/src/admin-shell.spec.ts`、`admin-shell.a11y.spec.ts` — 锁屏、语言、水印与页脚的组合验收。
 
 ## 验收证据
 
-- 核心单测：[部件、锁屏、水印、时区](../../../packages/rxdb-admin/src/__tests__/widgets/widgets.spec.ts)、[外壳装配](../../../packages/rxdb-admin/src/__tests__/shell/shell.spec.ts)。
-- 三端组件单测：[React 部件与上下文](../../../packages/rxdb-admin-react/src/__tests__/widgets-context.spec.tsx)和[锁屏](../../../packages/rxdb-admin-react/src/__tests__/palette-lock.spec.tsx)，
-  [Vue](../../../packages/rxdb-admin-vue/src/__tests__/widgets-context.spec.ts)，[Angular](../../../packages/rxdb-admin-angular/src/__tests__/widgets-context.spec.ts)。
+- 核心单测：[部件、锁屏、水印、时区](../../../packages/rx-admin/src/__tests__/widgets/widgets.spec.ts)、[外壳装配](../../../packages/rx-admin/src/__tests__/shell/shell.spec.ts)。
+- 三端组件单测：[React 部件与上下文](../../../packages/rx-admin-react/src/__tests__/widgets-context.spec.tsx)和[锁屏](../../../packages/rx-admin-react/src/__tests__/palette-lock.spec.tsx)，
+  [Vue](../../../packages/rx-admin-vue/src/__tests__/widgets-context.spec.ts)，[Angular](../../../packages/rx-admin-angular/src/__tests__/widgets-context.spec.ts)。
 - 真实工作台：[外壳验收](../../../apps/rxdb-admin-template-react-e2e/src/admin-shell.spec.ts)（锁屏、忘记密码、语言、水印与页脚）与 [a11y 走查](../../../apps/rxdb-admin-template-react-e2e/src/admin-shell.a11y.spec.ts)。
 
 ## References

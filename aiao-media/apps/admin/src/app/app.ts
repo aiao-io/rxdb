@@ -1,5 +1,5 @@
 import type { InstallationStatus } from '@aiao-media/api-contracts';
-import { AdminLayoutComponent, AdminPageDirective } from '@aiao/rxdb-admin-angular';
+import { AdminLayoutComponent, AdminPageDirective } from '@aiao/rx-admin-angular';
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';

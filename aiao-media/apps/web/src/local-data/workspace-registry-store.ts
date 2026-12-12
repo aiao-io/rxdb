@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType, type RxDBEvent, type UUID } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType, type RxDBEvent, type UUID } from '@aiao/rx';
 import { firstValueFrom, map, type Observable } from 'rxjs';
 import { configureLocalAdapter, localAdapterName } from '../platform/local-backend';
 import { localRepository } from './local-repository';

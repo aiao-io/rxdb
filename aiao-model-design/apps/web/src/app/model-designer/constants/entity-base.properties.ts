@@ -1,6 +1,6 @@
-import type { EntityPropertyMetadataOptions, EntityRelationMetadataOptions } from '@aiao/rxdb';
-import { ENTITY_BASE_METADATA_OPTIONS } from '@aiao/rxdb';
-import { TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS } from '@aiao/rxdb-plugin-tree';
+import type { EntityPropertyMetadataOptions, EntityRelationMetadataOptions } from '@aiao/rx';
+import { ENTITY_BASE_METADATA_OPTIONS } from '@aiao/rx';
+import { TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS } from '@aiao/rx-plugin-tree';
 import type { ExtendsOption } from './options';
 
 /**

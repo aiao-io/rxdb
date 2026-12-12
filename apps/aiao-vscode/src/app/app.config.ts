@@ -1,4 +1,4 @@
-import { provideRxDB } from '@aiao/rxdb-angular';
+import { provideRxDB } from '@aiao/rx-angular';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import {
   isDevMode,

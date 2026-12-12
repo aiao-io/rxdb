@@ -1,8 +1,8 @@
 import { MediaPromptTemplate } from '@aiao-media/domain';
-import { RxDB, SyncType, type UUID } from '@aiao/rxdb';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
-import { EntityListComponent, QueryTableComponent } from '@aiao/rxdb-model-angular';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
+import { RxDB, SyncType, type UUID } from '@aiao/rx';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { EntityListComponent, QueryTableComponent } from '@aiao/rx-model-angular';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Blob as NodeBlob, File as NodeFile } from 'node:buffer';
@@ -121,7 +121,7 @@ const workspaceQuery = (workspaceId: UUID) => ({
   rules: [{ field: 'workspaceId', operator: '=' as const, value: workspaceId }]
 });
 
-describe('Admin 配置实体：真实 rxdb-entity-list / 详情 / 表单 / 表格', () => {
+describe('Admin 配置实体：真实 rx-entity-list / 详情 / 表单 / 表格', () => {
   let rxdb: RxDB;
 
   const repository = () => rxdb.entityManager.getRepository(MediaPromptTemplate);

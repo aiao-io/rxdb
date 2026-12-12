@@ -38,7 +38,7 @@ Photos 的内置样片由桌面以同源 WebP 按需提供。Photos 的在线搜
 
 ## D-07：系统数据存在本地 SQLite
 
-系统数据都存在浏览器本地的一个 RxDB 库里：磁盘的目录树与元数据、系统设置、桌面图标位置、最近使用，以及各内置应用的数据。技术栈是 `@aiao/rxdb` 加 `@aiao/rxdb-adapter-sqlite-wasm`，接法与 dev-rxdb-angular 相同：OPFS 可用时，库文件在专用 Worker 里以 OPFSCoopSyncVFS 落在 OPFS，否则用 IndexedDB——这只是库文件的后备：文件体（[D-08](#d-08文件体由-storage-插件放在-opfs)）与 Vivari 镜像（[D-09](#d-09终端按需复制磁盘)）仍放在 OPFS，没有 OPFS 的浏览器上整块磁盘是否可用没有验收（见[验收台账](verification-report.md#尚未证明)）。用户于 2026-11-12 拍板：用仓库自己的 RxDB 与现成插件管理全部数据，不另造存储；适配器在 sqlite-wasm 与 wa-sqlite 之间选了前者，因为它带 FTS5。
+系统数据都存在浏览器本地的一个 RxDB 库里：磁盘的目录树与元数据、系统设置、桌面图标位置、最近使用，以及各内置应用的数据。技术栈是 `@aiao/rx` 加 `@aiao/rx-adapter-sqlite-wasm`，接法与 dev-rx-angular 相同：OPFS 可用时，库文件在专用 Worker 里以 OPFSCoopSyncVFS 落在 OPFS，否则用 IndexedDB——这只是库文件的后备：文件体（[D-08](#d-08文件体由-storage-插件放在-opfs)）与 Vivari 镜像（[D-09](#d-09终端按需复制磁盘)）仍放在 OPFS，没有 OPFS 的浏览器上整块磁盘是否可用没有验收（见[验收台账](verification-report.md#尚未证明)）。用户于 2026-11-12 拍板：用仓库自己的 RxDB 与现成插件管理全部数据，不另造存储；适配器在 sqlite-wasm 与 wa-sqlite 之间选了前者，因为它带 FTS5。
 
 首次打开时写入内置内容，之后保留所有改动，这取代了 [ADESK-US-101](stories/desktop/ADESK-US-101-desktop-shell-baseline.md) 范围里的「不保存状态」。初始数据按数据域各写一次：每个域在一个事务里写入数据和 `seed:<domain>` 标记，要么完整写入，要么什么都没写。改了内置内容只影响新库与抹掉后的磁盘，已有的库不会被覆盖；`/Applications` 下的 `.app` 包元数据是例外，它由应用清单投影，清单升级时补齐，见 [D-17](#d-17应用清单是唯一真相源applications-是系统投影)。外网内容（地图、天气、网页）不进库（[D-04](#d-04外网内容可缺失)）。
 
@@ -50,7 +50,7 @@ Photos 的内置样片由桌面以同源 WebP 按需提供。Photos 的在线搜
 
 ## D-08：文件体由 storage 插件放在 OPFS
 
-磁盘的目录树是 `@aiao/rxdb-plugin-tree` 的邻接表实体 `DesktopFile`，记录父子关系、名字、种类、大小、MIME 与修改时间。文件体交给 `@aiao/rxdb-plugin-storage`，按随机名平铺在 OPFS 的 `aiao-desktop-files/blobs/` 下，所以改名与移动只改目录树，不搬文件体。用户于 2026-11-12 在「内容也存 SQLite」和「交给 storage 插件」之间选了后者。
+磁盘的目录树是 `@aiao/rx-plugin-tree` 的邻接表实体 `DesktopFile`，记录父子关系、名字、种类、大小、MIME 与修改时间。文件体交给 `@aiao/rx-plugin-storage`，按随机名平铺在 OPFS 的 `aiao-desktop-files/blobs/` 下，所以改名与移动只改目录树，不搬文件体。用户于 2026-11-12 在「内容也存 SQLite」和「交给 storage 插件」之间选了后者。
 
 内置二进制样例包括程序生成的 PNG 和 PDF、合成音频 MP3，以及可在 Preview 播放的 H.264 MP4 和 MOV。Finder 与终端显示的大小取自文件实际内容，初始日期是首次复制进卷的时间。磁盘工具的「抹掉」会清除文件行与文件体，再写入内置内容。
 

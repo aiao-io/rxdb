@@ -71,11 +71,11 @@
 
 | 现状                                                                    | 新应用处理                                                                         |
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| 已有结构展开、数量、成本、反查、ECN、映射、实例追溯等领域能力           | 复用 `rxdb-plugin-bom` 及其仓储、事务和计算契约；按选中对象接入工作台              |
+| 已有结构展开、数量、成本、反查、ECN、映射、实例追溯等领域能力           | 复用 `rx-plugin-bom` 及其仓储、事务和计算契约；按选中对象接入工作台                |
 | 当前以 SC-100 与联产样本验收，八个业务页面分散入口                      | 保留旧应用；新应用以整车真实来源数据和结构表作为主入口                             |
 | `req-tree.ts` 已有折叠、键盘导航及默认 151 行的有界呈现                 | 复用交互语义与用例；主表换成 VTable，以真实滚动和增量数据访问覆盖数万行            |
 | `view-projection.ts` 已按发生项路径区分重复物料，但从完整 snapshot 投影 | 保留身份及计算语义；另验证按范围读取、分段投影和局部刷新，避免一次重算全部展开路径 |
-| `rxdb-model` 已有 VTable 工厂、主题和编辑器                             | 复用适合的编辑器与交互；现有 `autoWidth`、序号拖动等默认项需按 BOM 契约覆盖        |
+| `rx-model` 已有 VTable 工厂、主题和编辑器                               | 复用适合的编辑器与交互；现有 `autoWidth`、序号拖动等默认项需按 BOM 契约覆盖        |
 | 已有 100 个发生项的 API 基准和独立热字段基准                            | 作为底层参考；另建 50,000 行、真实浏览器、VTable 与 3D 同开的验收                  |
 | 旧库身份 `dev-rxdb-bom`，站点启用 COOP / COEP                           | 新库隔离；模型、WASM、Worker、CORS 与隔离头在部署环境共同验收                      |
 
@@ -232,6 +232,6 @@ flowchart LR
 
 公开来源的完整地址、获取状态、体积和 SHA-256 在[数据核查记录](aiao-bom-data-audit-2026-11-13.json)中。初次研究只读取 GLB 头及 JSON 段，研究记录中的 JSON 哈希不等于完整 GLB 哈希。后续实施已保存完整整车二进制，文件及完整 SHA-256 见 `apps/aiao-bom/public/models/eu-x9d13.glb` 与 `public/data/provenance.json`。
 
-本地依据：`apps/aiao-bom/README.md`、`src/app/app.routes.ts`、`src/app/components/req-tree.ts`、`packages/rxdb-plugin-bom/src/view-types.ts` / `view-projection.ts`、`packages/rxdb-model/src/entity-table/vtable/table-factory.ts`、`benchmarks/reports/bom-view-benchmark.json`。
+本地依据：`apps/aiao-bom/README.md`、`src/app/app.routes.ts`、`src/app/components/req-tree.ts`、`packages/rx-plugin-bom/src/view-types.ts` / `view-projection.ts`、`packages/rx-model/src/entity-table/vtable/table-factory.ts`、`benchmarks/reports/bom-view-benchmark.json`。
 
 VTable 官方依据：`visactor/VTable` 的 `tree_list.md`、`list-table-tree-lazy-load.md`、`performance/async-data.md` 和 `list_sort.md`；通过官方文档索引核对，并检查本地 `ListTable.d.ts`。外部资料描述能力，实际集成以仓库锁定版本与浏览器验证为准。

@@ -1,4 +1,4 @@
-import type { ExpansionNode } from '@aiao/rxdb-plugin-bom';
+import type { ExpansionNode } from '@aiao/rx-plugin-bom';
 import { buildPathTree } from './path-tree';
 
 /** 以发生项完整路径区分的反查展示节点。 */

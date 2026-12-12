@@ -1,7 +1,7 @@
-import { adminMessages, createAdminShell, pickThemes, type MenuNode } from '@aiao/rxdb-admin';
-import type { AdminIcon } from '@aiao/rxdb-admin-angular';
-import { I18n } from '@aiao/rxdb-i18n';
-import { modelMessages } from '@aiao/rxdb-model';
+import { adminMessages, createAdminShell, pickThemes, type MenuNode } from '@aiao/rx-admin';
+import type { AdminIcon } from '@aiao/rx-admin-angular';
+import { I18n } from '@aiao/rx-i18n';
+import { modelMessages } from '@aiao/rx-model';
 import {
   LucideClipboardList as ClipboardList,
   LucideFileText as FileText,

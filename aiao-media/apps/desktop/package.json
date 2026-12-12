@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@aiao/rxdb": "workspace:*",
-    "@aiao/rxdb-adapter-tauri": "workspace:*",
-    "@aiao/rxdb-plugin-storage": "workspace:*",
+    "@aiao/rx": "workspace:*",
+    "@aiao/rx-adapter-tauri": "workspace:*",
+    "@aiao/rx-plugin-storage": "workspace:*",
     "@angular/common": "22.2.4",
     "@angular/compiler": "22.2.4",
     "@angular/core": "22.2.4",

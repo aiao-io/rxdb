@@ -3,12 +3,12 @@
  * 所有 background、content、devtools 脚本共用的核心类型
  */
 
-export { RXDB_DEVTOOLS_MESSAGE } from '@aiao/rxdb-devtools';
+export { RX_DEVTOOLS_MESSAGE } from '@aiao/rx-devtools';
 import {
   isDevToolsMessage as isCoreDevToolsMessage,
-  RXDB_DEVTOOLS_MESSAGE,
+  RX_DEVTOOLS_MESSAGE,
   type MessageType as CoreMessageType
-} from '@aiao/rxdb-devtools';
+} from '@aiao/rx-devtools';
 
 /**
  * 只在扩展内部流通、核心库不认识的消息类型。
@@ -19,7 +19,7 @@ import {
  *
  * **已知的死协议面**：`BRANCH_SWITCHED` / `BRANCH_CREATED` / `BRANCH_DELETED` / `ERROR`
  * 这四个在全仓**没有任何产出点**（连接器对分支操作的回复走的是 `BRANCHES`，
- * 见 `packages/rxdb-devtools/src/connector.ts` 的 `#runBranchOp` → `#handleGetBranches`）。
+ * 见 `packages/rx-devtools/src/connector.ts` 的 `#runBranchOp` → `#handleGetBranches`）。
  * 面板侧有 handler、spec 里有手工 emit，但没有真实发送方。
  * 本次仍保留并给出严格规则 —— **删协议面是行为决策，不该混进一次安全修复里**；
  * 清理另行立项。
@@ -36,7 +36,7 @@ export type ExtensionMessageType = CoreMessageType | ExtensionOnlyMessageType;
  * @typeParam T - `payload` 的具体类型
  */
 export interface DevToolsMessage<T = unknown> {
-  source: typeof RXDB_DEVTOOLS_MESSAGE;
+  source: typeof RX_DEVTOOLS_MESSAGE;
   direction: 'page-to-devtools' | 'devtools-to-page';
   type: ExtensionMessageType;
   payload: T;
@@ -84,7 +84,7 @@ function hasExactEnvelopeKeys(value: Record<string, unknown>): boolean {
 
 function hasValidEnvelope(value: Record<string, unknown>): boolean {
   if (!hasExactEnvelopeKeys(value)) return false;
-  if (value['source'] !== RXDB_DEVTOOLS_MESSAGE) return false;
+  if (value['source'] !== RX_DEVTOOLS_MESSAGE) return false;
   if (value['direction'] !== 'page-to-devtools' && value['direction'] !== 'devtools-to-page') return false;
   if (!isNonNegativeSafeInteger(value['timestamp']) || !isNonNegativeSafeInteger(value['sequence'])) return false;
   if (Object.hasOwn(value, 'tabId') && !isPositiveSafeInteger(value['tabId'])) return false;
@@ -128,7 +128,7 @@ function isExtensionOnlyMessage(data: unknown): data is DevToolsMessage {
  * P0-1：这里原先是一份**自建的同名松校验**，只看 envelope
  * （source / direction 在集合内 / type 在白名单内 / 有 payload 键 / timestamp、sequence 是整数），
  * **不校验 payload 形状，也不校验 direction↔type 配对** ——
- * 而核心库 `@aiao/rxdb-devtools` 导出的同名函数本来就三样都查。
+ * 而核心库 `@aiao/rx-devtools` 导出的同名函数本来就三样都查。
  *
  * 同名遮蔽的结果是：核心库那份严校验在整个扩展里**一次都没被调用过**，
  * 下游全是 `message.payload as { message: string }` 这样的盲转。

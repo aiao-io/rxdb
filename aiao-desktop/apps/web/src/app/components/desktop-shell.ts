@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { DOCUMENT } from '@angular/common';
 import { Component, ViewEncapsulation, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';

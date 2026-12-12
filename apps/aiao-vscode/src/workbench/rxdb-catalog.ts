@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType, type Repository } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType, type Repository } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { githubProjectInfo, type WorkbenchCatalog, type WorkbenchProjectInfo } from './catalog.js';
 import { parseWorkbenchPreferences, parseWorkbenchProjectState } from './workbench-state.js';

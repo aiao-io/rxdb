@@ -5,8 +5,8 @@ import {
   type TransactionExecutor,
   type TransactionFun,
   type UUID
-} from '@aiao/rxdb';
-import type { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+} from '@aiao/rx';
+import type { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import {
   BomEcn,
   BomError,
@@ -40,7 +40,7 @@ import {
   type MappingGapsResult,
   type RequirementLine,
   type ResolutionContext
-} from '@aiao/rxdb-plugin-bom';
+} from '@aiao/rx-plugin-bom';
 import {
   deterministicId,
   goldenItemId,
@@ -53,7 +53,7 @@ import {
   SCOOTER_DATASET_F,
   SCOOTER_SEED_BATCH_NO,
   SCOOTER_SEED_TIMESTAMP
-} from '@aiao/rxdb-plugin-bom/testing';
+} from '@aiao/rx-plugin-bom/testing';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { BOM_WORKSPACE_CONFIG } from '../config';
@@ -75,7 +75,7 @@ import { loadRequirementBasis } from './presentation/requirement-basis';
  * 模块级导出是给单测留的直接打点口；生产路径只有 {@link BomDemoService} 的连接流程一处调用。
  */
 export const connectDevTools = (instance: RxDB): void => {
-  void import('@aiao/rxdb-devtools')
+  void import('@aiao/rx-devtools')
     .then(({ getDevToolsConnector }) => {
       const connector = getDevToolsConnector();
       connector.disconnect();
@@ -83,7 +83,7 @@ export const connectDevTools = (instance: RxDB): void => {
     })
     .catch((error: unknown) => {
       // 调试设施失败不该拖垮演示，但要报出来：chunk 加载失败多半是部署产物不全
-      console.error('[dev-rxdb-bom] DevTools 连接器加载失败', error);
+      console.error('[aiao-bom] DevTools 连接器加载失败', error);
     });
 };
 

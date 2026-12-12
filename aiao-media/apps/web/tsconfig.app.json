@@ -30,25 +30,25 @@
       "path": "../../packages/api-contracts/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb-plugin-sync/tsconfig.lib.json"
+      "path": "../../../packages/rx-plugin-sync/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb-plugin-storage/tsconfig.lib.json"
+      "path": "../../../packages/rx-plugin-storage/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb-plugin-history/tsconfig.lib.json"
+      "path": "../../../packages/rx-plugin-history/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb-devtools/tsconfig.lib.json"
+      "path": "../../../packages/rx-devtools/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb-adapter-wa-sqlite/tsconfig.lib.json"
+      "path": "../../../packages/rx-adapter-wa-sqlite/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb-adapter-supabase/tsconfig.lib.json"
+      "path": "../../../packages/rx-adapter-supabase/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb/tsconfig.lib.json"
+      "path": "../../../packages/rx/tsconfig.lib.json"
     }
   ]
 }

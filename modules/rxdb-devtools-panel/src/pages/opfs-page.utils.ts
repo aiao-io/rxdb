@@ -1,4 +1,4 @@
-import { resolveUiLocale } from '@aiao/rxdb-i18n';
+import { resolveUiLocale } from '@aiao/rx-i18n';
 import type { OPFSFile } from '../types/devtools.types';
 
 type InteractionTarget = Pick<Event, 'currentTarget' | 'target'>;

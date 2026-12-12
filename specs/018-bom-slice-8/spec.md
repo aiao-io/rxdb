@@ -4,7 +4,7 @@
 **Created**: 2026-10-16
 **Status**: Implemented
 
-**Input**: 首轮切片第 1~7 步已交付（建图 → 视图 → 展开 → 反查 → 数量 → 时间轴 → 双图与卷算，affected 全绿）；本步两件事：① 把 `aiao-bom` 从「验收面板」升级为**产品级应用**（参照 `dev-rxdb-angular` 的壳、导航、视觉与交互质量）；② 按 [epic 切片表](../../requirements/epics/epic-009-bom-domain-model.md#首轮可开工切片) 第 5 步与 [US-525 阶段 E](../../requirements/stories/domain/US-525-bom-end-to-end-demo.md) 的引导，交付配置选择、序列/批次有效性、扩展属性与导入导出。
+**Input**: 首轮切片第 1~7 步已交付（建图 → 视图 → 展开 → 反查 → 数量 → 时间轴 → 双图与卷算，affected 全绿）；本步两件事：① 把 `aiao-bom` 从「验收面板」升级为**产品级应用**（参照 `dev-rx-angular` 的壳、导航、视觉与交互质量）；② 按 [epic 切片表](../../requirements/epics/epic-009-bom-domain-model.md#首轮可开工切片) 第 5 步与 [US-525 阶段 E](../../requirements/stories/domain/US-525-bom-end-to-end-demo.md) 的引导，交付配置选择、序列/批次有效性、扩展属性与导入导出。
 
 - [US-517 可配置销售 BOM](../../requirements/stories/domain/US-517-configurable-sales-bom.md) — 全部 AC#1~#7
 - [US-518 序列 / 批次有效性](../../requirements/stories/domain/US-518-bom-unit-lot-effectivity.md) — 全部 AC#1~#10
@@ -16,7 +16,7 @@
 
 ### US0 demo 应用产品化（UX 升级，Priority: P0）
 
-- 应用壳：侧边栏分区导航（概览 / 展开 / 时间轴 / 双图映射 / 成本卷算 / 反查）+ 顶栏（应用名、库状态、重置入口）+ 内容区；参照 `dev-rxdb-angular` 的壳与 `dev-rxdb-angular` 页面质量（daisyUI 组件面、图标、卡片布局、加载/空/错误态）。
+- 应用壳：侧边栏分区导航（概览 / 展开 / 时间轴 / 双图映射 / 成本卷算 / 反查）+ 顶栏（应用名、库状态、重置入口）+ 内容区；参照 `dev-rx-angular` 的壳与 `dev-rx-angular` 页面质量（daisyUI 组件面、图标、卡片布局、加载/空/错误态）。
 - 现有「验收面板」单页按域拆成六页：概览（种子行数/批次/物料清单）、展开（BOM 树 + 七步算式面板）、时间轴（ECN 面板）、双图映射（双图 + 覆盖率/缺口）、成本卷算（逐层明细 + 缺失演示）、反查（where-used）。
 - 交互标准：每个动作有加载态（按钮禁用 + 进度）、结果区有数据态/空态/错误态；状态提示（成功/失败 toast 或内联）；表格与树有可读的层级与对齐；响应式布局。
 - 既有 17 条 e2e 的 `data-testid` 与行为断言在新 UI 下全部保持绿（验收面不缩水）。

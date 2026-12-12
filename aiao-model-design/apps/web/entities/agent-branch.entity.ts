@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 /**
  * 建模智能体正在预览的 AI 分支

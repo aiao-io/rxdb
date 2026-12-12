@@ -1,4 +1,4 @@
-import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rx';
 
 /**
  * 天气应用里的一座城市，`position` 排第一的是主城市（天气应用与小组件显示它的实况）。

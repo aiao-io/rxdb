@@ -1,6 +1,6 @@
 #!/bin/bash
 # RV-036 回归：证明两个"checkout"能在同一台机器上并行跑
-# rxdb-adapter-supabase 的隔离测试环境，互不撞容器名/端口，也不碰本机已经在跑的
+# rx-adapter-supabase 的隔离测试环境，互不撞容器名/端口，也不碰本机已经在跑的
 # 默认（非隔离）Supabase 栈。
 #
 # 这里用两个不同的 SUPABASE_CI_ID 覆盖值模拟"另一个 checkout"，而不是真的再

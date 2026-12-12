@@ -1,4 +1,4 @@
-import type { I18n } from '@aiao/rxdb-i18n';
+import type { I18n } from '@aiao/rx-i18n';
 
 /** 带 nameKey 的应用显示名来源（清单最小形状）。 */
 export interface NamedApp {

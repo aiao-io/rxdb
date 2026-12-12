@@ -1,4 +1,4 @@
-import { Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind } from '@aiao/rxdb';
+import { Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind } from '@aiao/rx';
 
 /** 会话所属场景，决定其历史消息的归属与隔离范围 */
 export type ChatSessionContextKind = 'model-designer' | 'assistant' | 'docs' | 'web-llm';

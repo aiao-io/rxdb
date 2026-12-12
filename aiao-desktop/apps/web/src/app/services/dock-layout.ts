@@ -1,4 +1,4 @@
-import { I18N } from '@aiao/rxdb-i18n-angular';
+import { I18N } from '@aiao/rx-i18n-angular';
 import { Service, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';

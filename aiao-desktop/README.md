@@ -1,6 +1,6 @@
 # aiao-desktop
 
-浏览器里的 macOS 风格桌面，用 Angular 实现：开机与锁屏、菜单栏、Dock、窗口管理、启动台、聚焦搜索、通知中心，以及启动台里的内置应用，其中「几猫3A大作」是随桌面发布的单文件 3D 游戏。独立部署的 B/S 应用以微前端方式接入，经 `@aiao/orbit` 运行在桌面的窗口里，第一个是 Aiao Code（<https://vscode.aiao.io>）。终端用 [Vivari](https://vivari.run) 在页面里运行 Node、npm、Bun 与 Python。产品没有服务端：系统数据（磁盘目录树、系统设置与各内置应用的数据）存在浏览器本地的 SQLite 里（`@aiao/rxdb`），文件体由 storage 插件放在 OPFS，刷新后都还在，磁盘工具的「抹掉」把磁盘卷恢复成初始内容。数据只在当前浏览器的这个站点（Origin）下：清除站点数据、换浏览器或换域名都看不到原来的数据，目前没有备份与导出。终端打开时把磁盘复制进 Vivari，Finder 与终端看到并修改的是同一块磁盘。界面语言跟随系统，中英双语、英文回退，可在「系统设置 → 语言与地区」即时切换（[ADESK-US-132](requirements/stories/desktop/ADESK-US-132-desktop-i18n.md)）。
+浏览器里的 macOS 风格桌面，用 Angular 实现：开机与锁屏、菜单栏、Dock、窗口管理、启动台、聚焦搜索、通知中心，以及启动台里的内置应用，其中「几猫3A大作」是随桌面发布的单文件 3D 游戏。独立部署的 B/S 应用以微前端方式接入，经 `@aiao/orbit` 运行在桌面的窗口里，第一个是 Aiao Code（<https://vscode.aiao.io>）。终端用 [Vivari](https://vivari.run) 在页面里运行 Node、npm、Bun 与 Python。产品没有服务端：系统数据（磁盘目录树、系统设置与各内置应用的数据）存在浏览器本地的 SQLite 里（`@aiao/rx`），文件体由 storage 插件放在 OPFS，刷新后都还在，磁盘工具的「抹掉」把磁盘卷恢复成初始内容。数据只在当前浏览器的这个站点（Origin）下：清除站点数据、换浏览器或换域名都看不到原来的数据，目前没有备份与导出。终端打开时把磁盘复制进 Vivari，Finder 与终端看到并修改的是同一块磁盘。界面语言跟随系统，中英双语、英文回退，可在「系统设置 → 语言与地区」即时切换（[ADESK-US-132](requirements/stories/desktop/ADESK-US-132-desktop-i18n.md)）。
 
 这是一个产品根目录：两个 Nx 应用共同组成同一个产品，按[应用级需求与项目治理办法](../requirements/application-governance.md)管理。产品需求、决策与验收台账见 [requirements](requirements/README.md)，目录边界与依赖规则见 [AGENTS.md](AGENTS.md)。
 
@@ -47,7 +47,7 @@ pnpm nx dev aiao-desktop
 
 Bun 可在终端执行 `bun app.ts`、`bun run <script>`、`bun add <package>` 和 `bun repl`，`bunx` 复用 npm/npx。Python 可执行 `python app.py`、`python -c "..."`、`python3` 与交互式 `python`；`pip` 安装的包在同一项目目录的脚本和 REPL 中都可导入。REPL 退出后文件回写到共享磁盘，脚本里的 `input()` 等待完整一行。Bun 由 Vivari 提供兼容实现，Python 使用 CPython WASM，兼容范围见终端资源说明。
 
-本地开发自动连接 `@aiao/rxdb-devtools`，安装仓库的 [RxDB DevTools 浏览器扩展](../apps/rxdb-devtools-extension/README.md) 后即可检查桌面数据库与实体。仅 `development` 构建启用；正式构建与正式构建预览均不加载连接器，冒烟会检查生产 JavaScript 里没有 DevTools 代码、页面没有 DevTools 全局入口。
+本地开发自动连接 `@aiao/rx-devtools`，安装仓库的 [RxDB DevTools 浏览器扩展](../apps/rxdb-devtools-extension/README.md) 后即可检查桌面数据库与实体。仅 `development` 构建启用；正式构建与正式构建预览均不加载连接器，冒烟会检查生产 JavaScript 里没有 DevTools 代码、页面没有 DevTools 全局入口。
 
 ## 验证
 

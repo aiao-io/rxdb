@@ -1,4 +1,4 @@
-import type { RawQueryResult, TransactionExecutor } from '@aiao/rxdb';
+import type { RawQueryResult, TransactionExecutor } from '@aiao/rx';
 
 import { migrateDesktopHome } from './desktop-home-migration';
 

@@ -1,4 +1,4 @@
-import { IconListEditor, lucideToSvgElement } from '@aiao/rxdb-model-angular';
+import { IconListEditor, lucideToSvgElement } from '@aiao/rx-model-angular';
 import type { ColumnsDefine } from '@visactor/vtable';
 import type { ColumnDefine, StylePropertyFunctionArg } from '@visactor/vtable/es/ts-types';
 import type { LucideIconData } from 'lucide-angular';

@@ -25,7 +25,7 @@ capabilities: []
 
 ### In Scope
 
-- **应用入口与视觉**：GitHub 作为 Aiao Desktop 预装内置应用登记，能够从 Applications、启动台和聚焦搜索打开，使用独立窗口和统一应用生命周期。工作区的布局、密度、颜色、选中行、分支工具栏、Changes / History 标签页、文件列表、提交框、差异面板、历史详情、可拖动分栏和键盘等效操作，以 `dev-rxdb-angular` 中现有 GitHub Desktop 形态为视觉参考。
+- **应用入口与视觉**：GitHub 作为 Aiao Desktop 预装内置应用登记，能够从 Applications、启动台和聚焦搜索打开，使用独立窗口和统一应用生命周期。工作区的布局、密度、颜色、选中行、分支工具栏、Changes / History 标签页、文件列表、提交框、差异面板、历史详情、可拖动分栏和键盘等效操作，以 `dev-rx-angular` 中现有 GitHub Desktop 形态为视觉参考。
 - **本地 OPFS Git**：每个仓库拥有独立的 OPFS 根，工作区文件、`.git`、objects、refs、HEAD、index 和仓库状态都由 Git 文件系统层管理。RxDB 只保存仓库目录、远端坐标、当前分支和界面所需索引等元数据，不与桌面虚拟磁盘共享同一路径。
 - **本地工作流**：新建、导入、打开和导出仓库；读取状态；查看工作区和暂存区差异；暂存、取消暂存、丢弃单文件改动；创建和切换分支；在有未提交改动时明确处理切换冲突；提交、查看历史和恢复可达提交。文本和二进制文件保留原始字节，路径冲突、超限和不支持的文件语义明确失败。
 - **持久化与并发**：Git 操作在独立 Worker 中执行，并用仓库级 Web Locks 串行化同仓库写入。刷新、关闭后重新打开、Worker 中断、配额不足、OPFS 写入失败或重复提交不能伪报成功，也不能覆盖最后一个可恢复版本。
@@ -83,7 +83,7 @@ capabilities: []
 
 ## 技术笔记
 
-- 视觉参考使用 [`working-tree.page.ts`](../../../../apps/dev-rxdb-angular/src/app/pages/working-tree/working-tree.page.ts)、其拆分组件和 [`styles.scss`](../../../../apps/dev-rxdb-angular/src/styles.scss) 中的 `.gd-*` 规则。复制视觉语言和交互信息架构，不复制 RxDB working-tree 的业务模型。
+- 视觉参考使用 [`working-tree.page.ts`](../../../../apps/dev-rx-angular/src/app/pages/working-tree/working-tree.page.ts)、其拆分组件和 [`styles.scss`](../../../../apps/dev-rx-angular/src/styles.scss) 中的 `.gd-*` 规则。复制视觉语言和交互信息架构，不复制 RxDB working-tree 的业务模型。
 - Git 核心优先复用 [`session.ts`](../../../../apps/aiao-vscode/src/workbench/session.ts) 的 `WorkbenchBackend` 契约、[`git-worker.ts`](../../../../apps/aiao-vscode/src/workbench/git/git-worker.ts) 的 Worker 调度、[`git-runtime.ts`](../../../../apps/aiao-vscode/src/workbench/git/git-runtime.ts) 的 OPFS 持久化与仓库锁，以及 [`git-archive.ts`](../../../../apps/aiao-vscode/src/workbench/git/git-archive.ts) 的导入导出约束。
 - GitHub 连接参考 [`github-api.ts`](../../../../apps/aiao-vscode/src/workbench/git/github/github-api.ts)、[`github-auth.ts`](../../../../apps/aiao-vscode/src/workbench/git/github/github-auth.ts)、[`github-backend.ts`](../../../../apps/aiao-vscode/src/workbench/git/github/github-backend.ts)、[`github-login.ts`](../../../../apps/aiao-vscode/src/workbench/git/github/github-login.ts) 和 [`github-session-store.ts`](../../../../apps/aiao-vscode/src/workbench/git/github/github-session-store.ts)。远端操作通过 GitHub API 完成，不把 Git Smart HTTP 当作浏览器直连能力。
 - 现有 [`github-oauth.ts`](../../../../aiao-desktop/apps/web/src/app/services/github-oauth.ts) 只允许预装的 Aiao Code 发起授权。GitHub 应用接入时要扩展应用来源校验和授权桥接，并保持 state、nonce、code verifier、用户手势、前台窗口和取消语义。
@@ -104,7 +104,7 @@ capabilities: []
 
 ## References
 
-- [GitHub Desktop 形态参考：dev-rxdb-angular working-tree](../../../../apps/dev-rxdb-angular/src/app/pages/working-tree/working-tree.page.ts)
+- [GitHub Desktop 形态参考：dev-rx-angular working-tree](../../../../apps/dev-rx-angular/src/app/pages/working-tree/working-tree.page.ts)
 - [Git Worker 与 OPFS 参考：aiao-vscode](../../../../apps/aiao-vscode/src/workbench/git/git-runtime.ts)
 - [GitHub API 与登录参考：aiao-vscode](../../../../apps/aiao-vscode/src/workbench/git/github/github-service.ts)
 - [浏览器代码工作区：Git + OPFS](../../../../requirements/domain-research/browser-git-opfs.md)

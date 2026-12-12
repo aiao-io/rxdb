@@ -6,7 +6,7 @@
 
 - 结构表和 3D 工作台：`apps/aiao-bom`。
 - 领域页面、业务服务与状态：`modules/bom-workspace`，通过领域路由显式提供配置。
-- 领域内核及 Angular / React / Vue 绑定：保留现有 `packages/rxdb-plugin-bom*`。
+- 领域内核及 Angular / React / Vue 绑定：保留现有 `packages/rx-plugin-bom*`。
 - BOM 应用故事、计划和验收资料：本目录；历史日期记录保留原有上下文，当前运行命令以应用 README 为准。
 - 需求结构检查及其回归：`../scripts/check-requirements.mjs` 与 `check-requirements.spec.mjs`，CI 统一调用新版任务。
 
@@ -34,7 +34,7 @@
 
 应用覆盖率 statements 90.94%、branches 82.31%、functions 90.26%、lines 94.94%，四项均通过 80% 门槛。本地 Cloudflare 回归 5/5 通过。末轮完整受影响门禁退出码为 0：112 个项目、455 项任务全部通过，耗时 129 分 23 秒，本地缓存命中 180/455（40%）。任务数以 Nx 最终汇总为准，包含 2 项没有命令输出的依赖任务。受影响基线固定为本轮开始前的 `89179282a1e166b0099299e097965bfcc15dad9b`，包含本轮期间已提交与未提交的整合改动。
 
-初轮完整门禁在 `rxdb-plugin-board:coverage` 遇到 4 项 PGlite 初始化 / 测试超时；单独复跑 167 项全部通过，Nx 将其标为 flaky。首轮直接追加并行参数导致命令包含重复参数，后续使用仓库 `test-all:log` 入口生成单一 `--parallel=1` 的完整门禁命令，全部目标与 `pnpm test-all` 一致，没有修改看板实现、断言或超时。
+初轮完整门禁在 `rx-plugin-board:coverage` 遇到 4 项 PGlite 初始化 / 测试超时；单独复跑 167 项全部通过，Nx 将其标为 flaky。首轮直接追加并行参数导致命令包含重复参数，后续使用仓库 `test-all:log` 入口生成单一 `--parallel=1` 的完整门禁命令，全部目标与 `pnpm test-all` 一致，没有修改看板实现、断言或超时。
 
 复验命令：
 

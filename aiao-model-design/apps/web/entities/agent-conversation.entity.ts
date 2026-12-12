@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 /**
  * 建模智能体的会话状态

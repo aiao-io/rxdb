@@ -1,4 +1,4 @@
-import { type IRepository } from '@aiao/rxdb';
+import { type IRepository } from '@aiao/rx';
 import { DestroyRef, InjectionToken, Service, inject } from '@angular/core';
 
 import { DesktopData, keyIs } from '../data/desktop-data';

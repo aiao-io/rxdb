@@ -1,7 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DEVTOOLS_TRANSPORT, DevToolsEndpointService } from '@modules/rxdb-devtools-panel';
-import { RXDB_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
+import { RX_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PortService } from './port.service';
 
@@ -48,7 +48,7 @@ function createPortHarness(): PortHarness {
 
 function validMessage(sequence = 0): DevToolsMessage {
   return {
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     direction: 'page-to-devtools',
     type: 'HANDSHAKE',
     payload: null,
@@ -92,7 +92,7 @@ describe('PortService', () => {
     service.activateTab();
 
     expect(harnesses[0]?.postMessage).toHaveBeenCalledWith({
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'devtools-to-page',
       type: 'INIT',
       payload: null,
@@ -112,7 +112,7 @@ describe('PortService', () => {
     service.sendMessage('SWITCH_BRANCH', 'feature');
 
     expect(harnesses[0]?.postMessage).toHaveBeenNthCalledWith(1, {
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'devtools-to-page',
       type: 'PING',
       payload: null,
@@ -136,7 +136,7 @@ describe('PortService', () => {
     const service = new PortService();
     service.activateTab();
     harnesses[0]?.emitMessage({
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'page-to-devtools',
       type: 'HANDSHAKE',
       payload: { protocolVersion: 2, capabilities: 'full' },

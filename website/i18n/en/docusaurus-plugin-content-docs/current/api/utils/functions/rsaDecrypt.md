@@ -4,19 +4,19 @@
 function rsaDecrypt(cipherText, privateKeyPem): Promise<string>;
 ```
 
-Defined in: [packages/utils/src/crypto/rsaDecrypt.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/utils/src/crypto/rsaDecrypt.ts#L27)
+Defined in: [utils/src/crypto/rsaDecrypt.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/crypto/rsaDecrypt.ts#L27)
 
-RSA decryption
+RSA 解密
 
 ## Parameters
 
-| Parameter       | Type     | Description               |
-| --------------- | -------- | ------------------------- |
-| `cipherText`    | `string` | Base64-encoded ciphertext |
-| `privateKeyPem` | `string` | PEM-format private key    |
+| Parameter       | Type     | Description     |
+| --------------- | -------- | --------------- |
+| `cipherText`    | `string` | Base64 编码密文 |
+| `privateKeyPem` | `string` | PEM 格式私钥    |
 
 ## Returns
 
 `Promise`&lt;`string`&gt;
 
-The decrypted plaintext
+解密后的明文

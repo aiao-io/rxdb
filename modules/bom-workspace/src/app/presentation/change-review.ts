@@ -8,7 +8,7 @@ import {
   type EcnImpactResult,
   type ExplosionResult,
   type RequirementLine
-} from '@aiao/rxdb-plugin-bom';
+} from '@aiao/rx-plugin-bom';
 import type { BomWorkspaceContext } from '../bom-workspace-state';
 
 /** 归集后的备料变化保留各路径来源，方便核对重复料贡献。 */

@@ -402,7 +402,7 @@ test('evidenceSymbols 只取正文里的符号名，链接文字与 URL 里的�
   assert.deepEqual([...evidenceSymbols('this.schemaManager.init();')], ['schemaManager', 'init']);
   // 但链接文字**本身就是反引号符号名**时它是 CONVENTIONS 优先级 1 的正体，必须留下
   assert.deepEqual(
-    [...evidenceSymbols('与 [`runIsolated`](../../../packages/rxdb/src/a.ts#L39) 的首错口径一致')],
+    [...evidenceSymbols('与 [`runIsolated`](../../../packages/rx/src/a.ts#L39) 的首错口径一致')],
     ['runIsolated']
   );
 });
@@ -465,7 +465,7 @@ test('叙述词扫描认得「（已修）」「历史快照」与带日期的�
       '### 发现 9：dispose() 零调用点（**未修**，随 C3）',
       '### PR-C4 第一片：授权矩阵（2026-09-05）',
       '本节以下两段是 2026-08-31 的历史快照，被下一节整节取代。',
-      '`dev-rxdb-tauri` 单测 24 文件 231 条（原 22 / 222）',
+      '`dev-rx-tauri` 单测 24 文件 231 条（原 22 / 222）',
       ''
     ].join('\n')
   );

@@ -1,5 +1,5 @@
-import { decimalAdd, decimalFromCanonical, decimalToCanonical, type CostNodeDetail } from '@aiao/rxdb-plugin-bom';
-import { COPRODUCT_DATASET } from '@aiao/rxdb-plugin-bom/testing';
+import { decimalAdd, decimalFromCanonical, decimalToCanonical, type CostNodeDetail } from '@aiao/rx-plugin-bom';
+import { COPRODUCT_DATASET } from '@aiao/rx-plugin-bom/testing';
 import {
   ChangeDetectionStrategy,
   Component,

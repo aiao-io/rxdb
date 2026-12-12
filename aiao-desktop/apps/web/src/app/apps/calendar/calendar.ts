@@ -11,7 +11,7 @@ import {
   viewChild
 } from '@angular/core';
 
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 
 import { CalendarEvent, CalendarEventDraft, CalendarStore, clockLabel, eventTime } from '../../services/calendar-store';
 import { Clock } from '../../services/clock';

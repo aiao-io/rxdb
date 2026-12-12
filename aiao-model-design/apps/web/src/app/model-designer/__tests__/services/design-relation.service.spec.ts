@@ -1,4 +1,4 @@
-vi.mock('@aiao/rxdb-plugin-tree', () => vi.importMock('@aiao/rxdb'));
+vi.mock('@aiao/rx-plugin-tree', () => vi.importMock('@aiao/rx'));
 
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,7 +19,7 @@ const mockState = vi.hoisted(() => ({
   mutationsSpy: vi.fn<(options: MutationsArg) => Promise<unknown[]>>()
 }));
 
-vi.mock('@aiao/rxdb', () => ({
+vi.mock('@aiao/rx', () => ({
   __decorateClass: (_d: unknown[], target: unknown) => target,
   RxDB: class {},
   Entity: () => (target: unknown) => target,
@@ -63,11 +63,11 @@ vi.mock('@aiao/rxdb', () => ({
   TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS: { properties: [], computedProperties: [], relations: [] }
 }));
 
-vi.mock('@aiao/rxdb-angular', () => ({
+vi.mock('@aiao/rx-angular', () => ({
   useFindAll: () => ({ value: () => mockState.relations })
 }));
 
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { DesignEntityService } from '../../services/design-entity.service';
 import { DesignRelationService } from '../../services/design-relation.service';
 

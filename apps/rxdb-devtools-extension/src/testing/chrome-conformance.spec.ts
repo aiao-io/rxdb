@@ -2,7 +2,7 @@
  * @fileoverview Chrome thin driver 的 conformance：同一份 suite，中继换成真实实现。
  *
  * @remarks
- * 与 `packages/rxdb-devtools/src/__tests__/testing/conformance.spec.ts` 的差别**只有一个
+ * 与 `packages/rx-devtools/src/__tests__/testing/conformance.spec.ts` 的差别**只有一个
  * `createNodes`**。判据、fixture、状态机断言、错误码表一行都没有复制过来 —— 这就是
  * US-904 AC#44 要的结构：平台副本不是被禁止的，是没地方写。
  *
@@ -18,7 +18,7 @@ import {
   createJsonConformanceDriver,
   runDevToolsControlPlaneSuite,
   runDevToolsDataPlaneSuite
-} from '@aiao/rxdb-devtools/testing';
+} from '@aiao/rx-devtools/testing';
 import { createChromeRelayNodes } from './chrome-relay-nodes';
 
 const driver = createJsonConformanceDriver(createFakeEndpointFactory(), {

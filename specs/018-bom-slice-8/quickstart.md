@@ -39,11 +39,11 @@ pnpm nx serve aiao-bom
 
 ```bash
 pnpm nx affected -t lint typecheck test test-memory test-browser build audit-lazy-backend e2e \
-  --base=main --exclude=rxdb-adapter-electron,dev-rxdb-react-e2e \
+  --base=main --exclude=rx-adapter-electron,dev-rx-react-e2e \
   --output-style=static --skipRemoteCache --parallel=2 --nxBail
-pnpm nx test rxdb-adapter-electron --fileParallelism=false --output-style=static
-pnpm nx run rxdb-adapter-electron:test-memory --output-style=static
-pnpm nx run dev-rxdb-react-e2e:e2e --output-style=static
+pnpm nx test rx-adapter-electron --fileParallelism=false --output-style=static
+pnpm nx run rx-adapter-electron:test-memory --output-style=static
+pnpm nx run dev-rx-react-e2e:e2e --output-style=static
 ```
 
 门禁修复包括 React QueryBuilder 的 StrictMode 初值引用清理，以及 CodeEditor React 在库构建时显式使用生产 JSX。前者复用原失败的筛选弹层回归，后者复用原失败的网站 SSR；未改变公共 API。多条独立 Nx 命令同时重建共享 `dist` 曾导致临时模块缺失，停止竞争后完整串行复验通过。

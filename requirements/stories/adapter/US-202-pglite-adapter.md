@@ -39,16 +39,16 @@ tags: [adapter, postgres]
 
 ## 实现文件
 
-- `packages/rxdb-adapter-pglite/src/RxDBAdapterPGlite.ts` — PGlite 适配器核心
-- `packages/rxdb-adapter-pglite/src/PGliteClient.ts` — PGlite WASM 封装
-- `packages/rxdb-adapter-pglite/src/transaction_pglite_result.ts` — 事务结果处理
-- `packages/rxdb-adapter-pglite/src/version/switch_transaction_id.ts` — 事务 ID 切换
-- `packages/rxdb-adapter-pglite/src/version/switch_branch.ts` — 分支切换实现
+- `packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts` — PGlite 适配器核心
+- `packages/rx-adapter-pglite/src/PGliteClient.ts` — PGlite WASM 封装
+- `packages/rx-adapter-pglite/src/transaction_pglite_result.ts` — 事务结果处理
+- `packages/rx-adapter-pglite/src/version/switch_transaction_id.ts` — 事务 ID 切换
+- `packages/rx-adapter-pglite/src/version/switch_branch.ts` — 分支切换实现
 
 ## 测试文件
 
-- `packages/rxdb-adapter-pglite/src/__tests__/RxDBAdapterPGlite.spec.ts` — 核心功能测试
-- `packages/rxdb-adapter-pglite/src/__tests__/transaction_pglite_result.spec.ts` — 事务测试
+- `packages/rx-adapter-pglite/src/__tests__/RxDBAdapterPGlite.spec.ts` — 核心功能测试
+- `packages/rx-adapter-pglite/src/__tests__/transaction_pglite_result.spec.ts` — 事务测试
 
 ## 参考
 

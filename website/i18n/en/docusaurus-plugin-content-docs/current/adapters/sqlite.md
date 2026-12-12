@@ -1,11 +1,11 @@
 # SQLite adapter
 
-`@aiao/rxdb-adapter-wa-sqlite` lets you run a SQLite database in the browser, based on [wa-sqlite](https://github.com/rhashimoto/wa-sqlite), with support for multiple virtual file systems (VFS) and run modes.
+`@aiao/rx-adapter-wa-sqlite` lets you run a SQLite database in the browser, based on [wa-sqlite](https://github.com/rhashimoto/wa-sqlite), with support for multiple virtual file systems (VFS) and run modes.
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite rxjs
+npm install @aiao/rx @aiao/rx-adapter-wa-sqlite rxjs
 ```
 
 ## Core concepts
@@ -25,8 +25,8 @@ The SQLite adapter supports several VFSs; consider both the support level and th
 ## Basic usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -56,7 +56,7 @@ Worker / SharedWorker files need to be **written by you**: use comlink's `expose
 ```typescript
 /// <reference lib="webworker" />
 
-import { WaSqliteClient } from '@aiao/rxdb-adapter-wa-sqlite';
+import { WaSqliteClient } from '@aiao/rx-adapter-wa-sqlite';
 import { expose } from 'comlink';
 
 const client = new WaSqliteClient();
@@ -67,7 +67,7 @@ expose(client);
 #### sqlite-shared.worker.ts
 
 ```typescript
-import { WaSqliteClient } from '@aiao/rxdb-adapter-wa-sqlite';
+import { WaSqliteClient } from '@aiao/rx-adapter-wa-sqlite';
 import { expose } from 'comlink';
 
 declare let self: SharedWorkerGlobalScope;
@@ -196,7 +196,7 @@ export default defineConfig({
   },
 
   optimizeDeps: {
-    exclude: ['@aiao/rxdb-adapter-wa-sqlite']
+    exclude: ['@aiao/rx-adapter-wa-sqlite']
   }
 });
 ```
@@ -231,7 +231,7 @@ const adapter = new RxDBAdapterWaSqlite(db, {
 Use transactions for batch operations (the correct entry point is the adapter's `transaction()`, see [Transactions](/model-mutation/transaction.md)):
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 const adapter = await rxdb.getAdapter('wa-sqlite');
 
@@ -366,8 +366,8 @@ if (available) {
 The example below defaults to IDB. Only call `initDatabase({ experimentalOPFS: true })` after completing the experimental OPFS evaluation; when enabled, it checks the host capabilities and errors when unsupported.
 
 ```typescript
-import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
+import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
 import { checkOPFSAvailable } from '@aiao/utils';
 
 // Define the entity

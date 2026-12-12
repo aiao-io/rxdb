@@ -1,4 +1,4 @@
-import type { BomInstanceTraceResult, BomInstanceTreeResult } from '@aiao/rxdb-plugin-bom';
+import type { BomInstanceTraceResult, BomInstanceTreeResult } from '@aiao/rx-plugin-bom';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BomDemoService, type BomDemoOutcome } from '../../bom-demo.service';

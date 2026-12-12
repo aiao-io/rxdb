@@ -1,5 +1,5 @@
-import { EntityType, IRepository, RxDB, TransactionExecutor } from '@aiao/rxdb';
-import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
+import { EntityType, IRepository, RxDB, TransactionExecutor } from '@aiao/rx';
+import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 import { Service, inject, signal } from '@angular/core';
 
 import { RETAINED_WORKSPACE_KEY } from './desktop-data-location';

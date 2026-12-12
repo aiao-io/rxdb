@@ -24,8 +24,8 @@
 
 ```bash
 NX_DAEMON=false NX_NO_CLOUD=true pnpm nx test rxdb --skipNxCache --skipRemoteCache --output-style=static
-NX_DAEMON=false NX_NO_CLOUD=true pnpm nx test rxdb-plugin-bom --skipNxCache --skipRemoteCache --output-style=static
-NX_DAEMON=false NX_NO_CLOUD=true pnpm nx run-many -t lint typecheck build --projects=rxdb,rxdb-plugin-bom --parallel=1 --skipRemoteCache --output-style=static
+NX_DAEMON=false NX_NO_CLOUD=true pnpm nx test rx-plugin-bom --skipNxCache --skipRemoteCache --output-style=static
+NX_DAEMON=false NX_NO_CLOUD=true pnpm nx run-many -t lint typecheck build --projects=rxdb,rx-plugin-bom --parallel=1 --skipRemoteCache --output-style=static
 NX_DAEMON=false NX_NO_CLOUD=true pnpm nx run-many -t audit-package-graph audit-api-surface audit-requirements --projects=@aiao/source --parallel=1 --skipRemoteCache --output-style=static
 ```
 
@@ -54,8 +54,8 @@ NX_DAEMON=false NX_NO_CLOUD=true pnpm nx run-many -t audit-package-graph audit-a
 
 ## 验收入口
 
-- `pnpm nx run rxdb-plugin-bom:test`
-- `pnpm nx run-many --projects=aiao-bom,aiao-bom-e2e,rxdb-plugin-bom-angular,rxdb-plugin-bom-react,rxdb-plugin-bom-vue --targets=lint,typecheck,spec-typecheck,test --parallel=1 --skipRemoteCache --output-style=static`
+- `pnpm nx run rx-plugin-bom:test`
+- `pnpm nx run-many --projects=aiao-bom,aiao-bom-e2e,rx-plugin-bom-angular,rx-plugin-bom-react,rx-plugin-bom-vue --targets=lint,typecheck,spec-typecheck,test --parallel=1 --skipRemoteCache --output-style=static`
 - `pnpm nx run aiao-bom-e2e:e2e`
 - `pnpm nx affected -t lint typecheck test test-memory test-browser build audit-lazy-backend e2e --parallel=1 --skipRemoteCache --output-style=static --nxBail`
 
@@ -76,7 +76,7 @@ NX_DAEMON=false NX_NO_CLOUD=true pnpm nx run-many -t audit-package-graph audit-a
 
 ## 2026-11-07 全量门禁追踪
 
-- 首次完整 affected 执行 12m13s，在 `rxdb-plugin-board:coverage` 停止：双库种子一致性用例超过默认 5 秒。单独重跑同一完整目标后，该文件两条用例均超时；不是一次观察超时，也没有算成通过。
+- 首次完整 affected 执行 12m13s，在 `rx-plugin-board:coverage` 停止：双库种子一致性用例超过默认 5 秒。单独重跑同一完整目标后，该文件两条用例均超时；不是一次观察超时，也没有算成通过。
 - 单独关闭覆盖率采样的两条诊断用例断言通过，耗时分别为 4.49s 与 3.45s，说明冷启动与真实库迁移已接近默认超时。仅为这两个双库集成用例声明 15 秒执行超时，保留所有数据一致性、固定 ID、审计时间与拒绝已有库写入的断言；完整覆盖率复验 22 文件、167/167 通过，四项覆盖率为 96.34% / 90.68% / 99.29% / 97.91%；lint 与类型检查共 38 任务通过。
 - 最新提交 8be72b3f 的 CI setup 全部通过，PR 标题修复已被真实远端验证；后续测试与 benchmark 结果仍待核对。
 
@@ -93,12 +93,12 @@ NX_DAEMON=false NX_NO_CLOUD=true pnpm nx run-many -t audit-package-graph audit-a
 - 对 cd12d084 启动完整 102 项目串行 affected 门禁，完整日志为 `/tmp/bom-final-affected-full.log`；执行结束前 C005 保持未完成。
 - 公网演示原先仍服务旧构建，首次主入口禁用；新增部署用例先在旧线上版本失败，新生产产物的预检、本地与公网 5/5 验收均通过。Worker 已更新为 c514c0c9-3b51-43ff-801e-0f3fd180f783，64 个发布资产与本地产物逐字节一致，详见 [Cloudflare 部署验收](cloudflare-deployment-verification.md)。
 
-- 上述 102 项目完整门禁已执行结束（21m15s，201 个目标，33 个命中本地缓存），在 `rxdb-adapter-electron:test` 失败：40 文件中 37 通过、3 失败，1392 项通过、3 项超时、8 项条件跳过，并有 1 条 PGlite `ErrnoError` 未处理异常。失败覆盖不同数据目录初始化、首次连接保留未知业务表及恢复中断状态；不能记为 C005 通过。保持原断言与超时，已启动同一完整测试包的文件串行诊断，结果仍待核实。
+- 上述 102 项目完整门禁已执行结束（21m15s，201 个目标，33 个命中本地缓存），在 `rx-adapter-electron:test` 失败：40 文件中 37 通过、3 失败，1392 项通过、3 项超时、8 项条件跳过，并有 1 条 PGlite `ErrnoError` 未处理异常。失败覆盖不同数据目录初始化、首次连接保留未知业务表及恢复中断状态；不能记为 C005 通过。保持原断言与超时，已启动同一完整测试包的文件串行诊断，结果仍待核实。
 - Electron 文件串行诊断完整通过（740.35s）：40 文件、1395 项通过、8 项条件跳过，无未处理异常。普通测试子项目设置 `maxWorkers: 2`，未改业务、断言或超时；随后实际默认 `test` 联同 lint/typecheck 共 29 个目标通过（6m36s，23/29 本地缓存命中），同样 40 文件、1395 项通过、8 项条件跳过，无未处理异常。语句/分支/函数/行覆盖率为 94.92% / 87.87% / 94.38% / 96.55%，四项均超过 80%。完整 affected 任务图已核对为 102 项目、414 个目标，包含所有八类门禁及其依赖，继续按原范围串行执行。
 
 ## 2026-11-07 导航同步修复与复验
 
-- 上述 102 项目、414 个目标的完整 affected 已执行结束：57m44s，执行到 394 个目标，145 个命中本地缓存；唯一失败为 `dev-rxdb-angular-e2e:e2e`，该套件 245 项通过、1 项失败，其余未执行目标保留未验证。完整日志为 `/tmp/bom-final-affected-resumed-clean.log`，C005 不计通过。
+- 上述 102 项目、414 个目标的完整 affected 已执行结束：57m44s，执行到 394 个目标，145 个命中本地缓存；唯一失败为 `dev-rx-angular-e2e:e2e`，该套件 245 项通过、1 项失败，其余未执行目标保留未验证。完整日志为 `/tmp/bom-final-affected-resumed-clean.log`，C005 不计通过。
 - 失败位置为 `board-restore.spec.ts` 的 US-539 AC#4：确认恢复会触发整页重载，紧接着读取活动数据库的 `page.evaluate` 遇到 `Execution context was destroyed`。Angular、React、Vue 三端同步改为点击前注册 `load` 等待，整页重载结束后再检查活动库；保留原库、新库、内容恢复及重开持久性断言，没有增加重试、sleep 或忽略异常。
 - 修复后三端各连续执行 3 次该用例，共 9/9 通过，单 worker、零重试；Angular、React、Vue 分别耗时 31.6s、25.8s、23.6s。三端副本审计 5 组同步；lint/typecheck 联同依赖共 122 个目标通过，112 个本地缓存命中，耗时 26.0s。日志为 `/tmp/bom-board-restore-copy-audit.log`、`/tmp/bom-board-restore-static.log`、`/tmp/bom-board-restore-repeat.log`。这些是修复范围的验证，不能替代完整 affected。
 - 提交 d9a6e866 的远端工作树性能门禁通过（run 42269038008，job 128070259237）：Linux x64 / AMD EPYC 9V74 80-Core Processor / Node 26.13.0；status 2.088 ≤ 2.658、diff 2.048 ≤ 2.868、restore 12.586 ≤ 13.230、commit 15.341 ≤ 15.538。该结论使用此画像已有 reference，不是旧 EPYC 9V45 或 EPYC 7763 的复测；预算、冻结 reference 与夹具未改。此次是 PR 相对门禁通过，未评估正式发行的绝对性能门禁。
@@ -153,7 +153,7 @@ NX_DAEMON=false NX_NO_CLOUD=true pnpm nx run-many -t audit-package-graph audit-a
 ## 2026-11-07 入口体积与基准依赖修复
 
 - 9a5d448b 的完整八类 affected 于 07:00:25（Asia/Shanghai）结束：102 项目、414 目标全部成功，197 本地缓存命中，耗时 90m47s；BOM 1554 项通过、三端完整浏览器分别 246/241/224 项通过，BOM 共享 51/51、应用生产浏览器 40/40。两个无日志 banner 的目标为 `nx:noop` 依赖聚合器，resolved task graph 对账无遗漏。
-- 随后独占串行的三项 BOM/Reach 基准均在测量前报 `ERR_MODULE_NOT_FOUND: @aiao/rxdb-plugin-bom`；历史 Reach 报告明确排除。原入口审计真实失败：core 静态 gzip 50,060 字节，其余四入口通过；完整 affected 与常规远端 CI 没有替代该手动门禁。
+- 随后独占串行的三项 BOM/Reach 基准均在测量前报 `ERR_MODULE_NOT_FOUND: @aiao/rx-plugin-bom`；历史 Reach 报告明确排除。原入口审计真实失败：core 静态 gzip 50,060 字节，其余四入口通过；完整 affected 与常规远端 CI 没有替代该手动门禁。
 - 通过 pnpm workspace 命令为 benchmarks 增加显式 BOM 依赖。将既有物料显示信息分块读取原样移至 `view-items.ts`，仅由异步快照入口按需加载，读取仍在同一事务内完成；公开入口、排序、分块大小、错误与返回合同保持原值。
 - 原体积审计复验为 core 静态 gzip 49,907 字节，testing 39,034、Angular 4,092、React 2,484、Vue 3,362；五入口均严格低于原 50,000 字节门槛。core 完整动态可达为 108,505 字节，不能把静态入口预算表述为整个包体积。core 仅余 93 字节，预算未放宽。
 - 完整 BOM 回归 89 文件、1554 项通过、1 项后端条件跳过；语句/分支/函数/行覆盖率为 96.31 / 89.72 / 97.29 / 97.77%，四项均达到本插件 80% 门槛。格式化及 BOM/benchmarks 静态检查共 38 目标通过；整个验证期间四个修改文件哈希稳定。
@@ -213,7 +213,7 @@ NX_DAEMON=false NX_NO_CLOUD=true pnpm nx run-many -t audit-package-graph audit-a
 - 03d86194 的完整回归在 11:36 退出 1：368 通过、2 条 PGlite 持久迁移超时、1 条条件跳过，另有浏览器断连运行错误；实际未完成全部 91 个文件，不据此生成全包覆盖率结论。源码指纹保持稳定。
 - 保留原 15 秒超时、原断言与单 worker，对 `bom-generated-storage.spec.ts` 和 `bom-instance-source.spec.ts` 独立复跑，两文件 32/32 通过；本次未复现原失败，不能据此宣称业务回归或全量通过。完整套件已再次启动，证据为 `/tmp/bom-current-repair/core-full-retry/evidence.json`；定向证据为 `/tmp/bom-current-repair/browser-failure-recheck/evidence.json`。
 - 隔离工作树 `/tmp/bom-main-integration-20261107` 已解决 main 依赖升级的 10 个冲突，保留双方 manifest 独立变化，BOM Angular 对齐 main 的 22.2.4。锁文件由 pnpm 按合并后的全部清单重建，并通过 frozen 校验；三份包组合知识产物按合并事实源重新生成并校验通过。补丁为 `/tmp/bom-current-repair/main-integration-review.patch`，尚未提交或应用到原分支。
-- 原工作区 `packages/rxdb/skills/aiao-rxdb/SKILL.md` 的 SHA256 仍为 `edf363ef9d1c0bf6f7db9000825ebee428cd6bfb12774a1eb8ed93b7d14f4f4f`，没有覆盖或纳入提交；真实样本、独立人工基线及目标工程师记录仍未取得，C007 不关闭。
+- 原工作区 `packages/rx/skills/aiao-rx/SKILL.md` 的 SHA256 仍为 `edf363ef9d1c0bf6f7db9000825ebee428cd6bfb12774a1eb8ed93b7d14f4f4f`，没有覆盖或纳入提交；真实样本、独立人工基线及目标工程师记录仍未取得，C007 不关闭。
 
 - 三端公共入口人工比对及 TypeScript AST 门禁通过：62 个公开包、100 个入口与基线一致；BOM 三端共享四种类型及三个运行时入口，状态容器按各框架约定包装。证据为 `/tmp/bom-current-repair/tri-framework-api-recheck.json`，只证明静态 API 对称。
 - 隔离合并在 frozen 安装后进入静态构建，因本机磁盘已满（ENOSPC）失败，不能记为通过或据此判定业务回归。空间恢复后保留源码、锁、生成物和失败日志，回收本轮隔离依赖目录；后续验证须使用显式隔离缓存路径。原分支完整 BOM 回归仍在同一进程执行，未因观察超时重启。

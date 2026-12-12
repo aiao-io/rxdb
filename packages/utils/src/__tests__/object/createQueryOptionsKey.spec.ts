@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createQueryOptionsKey } from '../../object/createQueryOptionsKey.js';
 import { createStableKey } from '../../object/createStableKey.js';
 
-const LABEL = 'RxDB query options';
+const LABEL = 'AiaoRX query options';
 
 /** 模拟 RxDB 实体：原型不是 `Object.prototype`，正是 createStableKey 显式拒绝的形状。 */
 class ProbeEntity {
@@ -13,7 +13,7 @@ class ProbeEntity {
   ) {}
 }
 
-/** 模拟 `packages/rxdb/src/entity/proxy.ts` 的包装：只有 set 陷阱，getPrototypeOf 透传。 */
+/** 模拟 `packages/rx/src/entity/proxy.ts` 的包装：只有 set 陷阱，getPrototypeOf 透传。 */
 const wrap = <T extends object>(entity: T): T =>
   new Proxy(entity, {
     set: (target, key, value) => Reflect.set(target, key, value)
@@ -128,7 +128,7 @@ describe('createQueryOptionsKey', () => {
     }
 
     expect(() => createQueryOptionsKey(cursorOptions(wrap(new BadEntity())), LABEL)).toThrow(
-      /RxDB query options must contain serializable values/
+      /AiaoRX query options must contain serializable values/
     );
   });
 

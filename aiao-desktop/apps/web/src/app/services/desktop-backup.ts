@@ -1,6 +1,6 @@
-import { getRxDBChangeEntityIdQueryValues } from '@aiao/rxdb';
-import { I18N } from '@aiao/rxdb-i18n-angular';
-import { StorageFileMeta } from '@aiao/rxdb-plugin-storage';
+import { getRxDBChangeEntityIdQueryValues } from '@aiao/rx';
+import { I18N } from '@aiao/rx-i18n-angular';
+import { StorageFileMeta } from '@aiao/rx-plugin-storage';
 import { DOCUMENT, PlatformLocation } from '@angular/common';
 import { Service, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';

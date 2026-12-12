@@ -19,7 +19,7 @@ capabilities: [rxdb:US-911]
 **我想要** 桌面界面跟随系统语言显示（中文系统显示中文，其他语言回退英文），并能在「系统设置 → 语言与地区」里选择界面语言、即时生效并持久保存
 **以便** 像 macOS 一样用自己的母语使用桌面，切换语言无需刷新页面。
 
-实现使用仓库已交付的 `@aiao/rxdb-i18n` 与 `@aiao/rxdb-i18n-angular`（rxdb:US-911），语言偏好存库内非版本化实体 `I18nSettings`（不进撤销/分支历史，跨标签页经 RxDBTabsGateway 跟随）。方案见 [plans/2026-11-24-desktop-i18n.md](../../plans/2026-11-24-desktop-i18n.md)。
+实现使用仓库已交付的 `@aiao/rx-i18n` 与 `@aiao/rx-i18n-angular`（rxdb:US-911），语言偏好存库内非版本化实体 `I18nSettings`（不进撤销/分支历史，跨标签页经 RxDBTabsGateway 跟随）。方案见 [plans/2026-11-24-desktop-i18n.md](../../plans/2026-11-24-desktop-i18n.md)。
 
 ## 设计决策
 

@@ -4,7 +4,7 @@ import {
   type BatchChangeItem,
   type CellChangeEvent,
   type EntityTableRecord
-} from '@aiao/rxdb-model-angular';
+} from '@aiao/rx-model-angular';
 import {
   ChangeDetectionStrategy,
   Component,

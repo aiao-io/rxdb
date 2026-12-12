@@ -30,16 +30,16 @@
       "path": "../../packages/code-editor-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb/tsconfig.lib.json"
+      "path": "../../packages/rx/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-sqlite-wasm/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-sqlite-wasm/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-angular/tsconfig.lib.json"
+      "path": "../../packages/rx-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-devtools/tsconfig.lib.json"
+      "path": "../../packages/rx-devtools/tsconfig.lib.json"
     },
     {
       "path": "../../packages/orbit/tsconfig.lib.json"

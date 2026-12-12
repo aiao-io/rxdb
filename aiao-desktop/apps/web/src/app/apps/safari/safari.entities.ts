@@ -1,4 +1,4 @@
-import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rx';
 
 /**
  * Safari 的收藏夹条目：起始页、收藏栏、侧栏与「书签」菜单共用，`position` 决定先后。

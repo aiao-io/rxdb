@@ -12,7 +12,7 @@
 
 ## Phase 2: US1 数据与增量维护，先红后绿
 
-- [x] R005 [US1] `packages/rxdb-plugin-bom/tests-reach/bom-reach-maintenance.spec.ts` 双后端先红后绿，覆盖作用域、正长度对、consume和A×D增量；最小schema后真实14例12红/2绿。
+- [x] R005 [US1] `packages/rx-plugin-bom/tests-reach/bom-reach-maintenance.spec.ts` 双后端先红后绿，覆盖作用域、正长度对、consume和A×D增量；最小schema后真实14例12红/2绿。
 - [x] R006 [US1] 同测试覆盖重边/菱形替代路径/最后支持删除、端点/方向更新与rollback，独立递归oracle逐对比较。
 - [x] R007 [US1] `src/reach/entities.ts` 已定义四业务列、双向索引、system权限和log:false，系统贡献兼容旧entities配置。
 - [x] R008 [US1] `src/reach/reach-ddl.ts` / `reach-sql.ts` 实现双后端集合维护，经 `plugin.ts` 最小接线，失败随源语句原子回滚。
@@ -37,7 +37,7 @@
 ## Phase 5: 收益和需求收口
 
 - [x] R020 测量及策略决策完成：隔离5预热/20交错样本、原始SQL/计划、10k物料seed 434895.99ms与44000闭包对；真实新增/删除/qty写p95为26.498/42.070/4.819ms，均≤100ms；100物料/120边迁移单次回填440对，建表5.257ms、migration.up19.613ms。写测仅3个新增物料、每轮闭包净变化1对，不外推大扇出；极限10000路径仍超过16ms并原样记为未达预算，不据此宣称全场景通过或启用剪枝。
-- [x] R021 补 `packages/rxdb-plugin-bom/README.md` 的派生数据/维护/迁移边界与公共TSDoc，更新API baseline和必要生成物；完成strict、零警告lint、四项覆盖率、build及受影响Nx门禁。
+- [x] R021 补 `packages/rx-plugin-bom/README.md` 的派生数据/维护/迁移边界与公共TSDoc，更新API baseline和必要生成物；完成strict、零警告lint、四项覆盖率、build及受影响Nx门禁。
 - [x] R022 依据实际证据回写US-510阶段B AC#3～#10/#12、US-507 AC#13、US-509 AC#8/#14～#16及 `specs/024-bom-reach/quickstart.md`；没有实际执行的测量/测试保持未完成。
 
 ## Dependencies 与并行边界

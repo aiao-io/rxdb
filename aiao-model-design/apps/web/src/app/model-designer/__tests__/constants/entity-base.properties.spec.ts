@@ -1,8 +1,8 @@
-vi.mock('@aiao/rxdb-plugin-tree', () => vi.importMock('@aiao/rxdb'));
+vi.mock('@aiao/rx-plugin-tree', () => vi.importMock('@aiao/rx'));
 
 import { describe, expect, it } from 'vitest';
 
-vi.mock('@aiao/rxdb', () => ({
+vi.mock('@aiao/rx', () => ({
   RxDB: class {},
   Entity: () => (target: unknown) => target,
   EntityBase: class {},

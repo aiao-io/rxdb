@@ -1,4 +1,4 @@
-import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rx';
 import type { PlaitElement } from '@plait/core';
 
 /** 旧版无边记的本地笔迹。首次打开 Drawnix 画板时读取。 */

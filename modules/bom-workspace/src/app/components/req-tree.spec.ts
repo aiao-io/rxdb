@@ -1,4 +1,4 @@
-import type { ExplosionResult, RequirementLine } from '@aiao/rxdb-plugin-bom';
+import type { ExplosionResult, RequirementLine } from '@aiao/rx-plugin-bom';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ReqTree } from './req-tree';

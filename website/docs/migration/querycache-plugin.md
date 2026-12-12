@@ -1,6 +1,6 @@
 # QueryCache 读引擎拆包
 
-`SyncType.QueryCache` 的读引擎从 `@aiao/rxdb` 搬进 `@aiao/rxdb-plugin-querycache`，离线写的**出站队列**同期搬进 `@aiao/rxdb-plugin-sync`。**这是破坏性变更**：用到该同步策略的应用必须装齐三个插件包并注册，否则 `connect()` 会直接抛错。
+`SyncType.QueryCache` 的读引擎从 `@aiao/rx` 搬进 `@aiao/rx-plugin-querycache`，离线写的**出站队列**同期搬进 `@aiao/rx-plugin-sync`。**这是破坏性变更**：用到该同步策略的应用必须装齐三个插件包并注册，否则 `connect()` 会直接抛错。
 
 没有 `SyncType.QueryCache` 实体的应用不受影响，升级即可——core 因此少掉约 1,500 行只有少数应用用得上的读路径。
 
@@ -10,21 +10,21 @@
 
 QueryCache 一条完整的读写路径横跨三个包，缺一不可：
 
-| 能力              | 提供方                         | 说明                                                             |
-| ----------------- | ------------------------------ | ---------------------------------------------------------------- |
-| QueryCache 读引擎 | `@aiao/rxdb-plugin-querycache` | 回源远端、比对 `updatedAt`、写本地缓存                           |
-| 离线写出站队列    | `@aiao/rxdb-plugin-sync`       | 读引擎靠它区分「远端没返回」和「本地离线写过」                   |
-| 同步历史桥        | `@aiao/rxdb-plugin-history`    | sync 插件 `inject: ['plugin:history']`，是它进入 active 的硬前置 |
+| 能力              | 提供方                       | 说明                                                             |
+| ----------------- | ---------------------------- | ---------------------------------------------------------------- |
+| QueryCache 读引擎 | `@aiao/rx-plugin-querycache` | 回源远端、比对 `updatedAt`、写本地缓存                           |
+| 离线写出站队列    | `@aiao/rx-plugin-sync`       | 读引擎靠它区分「远端没返回」和「本地离线写过」                   |
+| 同步历史桥        | `@aiao/rx-plugin-history`    | sync 插件 `inject: ['plugin:history']`，是它进入 active 的硬前置 |
 
 ```bash
-pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-querycache
+pnpm add @aiao/rx-plugin-history @aiao/rx-plugin-sync @aiao/rx-plugin-querycache
 ```
 
 ```diff
- import { RxDB, SyncType } from '@aiao/rxdb';
-+import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-+import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-+import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
+ import { RxDB, SyncType } from '@aiao/rx';
++import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
++import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
++import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
 
  const db = new RxDB({ dbName: 'shop', entities: [CachedProduct] });
  db.adapter('sqlite', /* … */).adapter('supabase', /* … */);
@@ -48,7 +48,7 @@ pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-quer
 
 ```text
 Entity 'CachedProduct' declares SyncType.QueryCache but no engine is installed.
-Install '@aiao/rxdb-plugin-querycache' and register it via rxdb.use(rxDBPluginQueryCache).
+Install '@aiao/rx-plugin-querycache' and register it via rxdb.use(rxDBPluginQueryCache).
 ```
 
 只装 querycache、漏了 sync 时，第一道护栏放行，第二道拦下——所以务必三个包一起装。漏了 history 时 sync 插件根本不会安装（依赖未满足，控制台一条告警），出站槽同样是空的。
@@ -57,11 +57,11 @@ Install '@aiao/rxdb-plugin-querycache' and register it via rxdb.use(rxDBPluginQu
 
 ### 3. 直接实例化 `QueryCacheRepository` 的代码
 
-`QueryCacheRepository` 从 `@aiao/rxdb` 的公开面移除，改名为插件包的 `QueryCacheEngine`：
+`QueryCacheRepository` 从 `@aiao/rx` 的公开面移除，改名为插件包的 `QueryCacheEngine`：
 
 ```diff
--import { QueryCacheRepository } from '@aiao/rxdb';
-+import { QueryCacheEngine } from '@aiao/rxdb-plugin-querycache';
+-import { QueryCacheRepository } from '@aiao/rx';
++import { QueryCacheEngine } from '@aiao/rx-plugin-querycache';
 
 -const repo = new QueryCacheRepository('Product', remoteAdapter, localAdapter);
 +const repo = new QueryCacheEngine('Product', remoteAdapter, localAdapter);
@@ -71,7 +71,7 @@ Install '@aiao/rxdb-plugin-querycache' and register it via rxdb.use(rxDBPluginQu
 
 ## 留在 core 的东西
 
-搬走的是**消费者**，不是契约。下列符号仍从 `@aiao/rxdb` 导出，适配器作者与出站写回路径继续用它们，import 路径不用改：
+搬走的是**消费者**，不是契约。下列符号仍从 `@aiao/rx` 导出，适配器作者与出站写回路径继续用它们，import 路径不用改：
 
 | 符号                                                       | 用途                   |
 | ---------------------------------------------------------- | ---------------------- |
@@ -81,14 +81,14 @@ Install '@aiao/rxdb-plugin-querycache' and register it via rxdb.use(rxDBPluginQu
 | `QueryCachePendingWriteIds`                                | 出站队列占用查询       |
 | `RxDBQueryCacheCapabilityError`                            | 适配器能力不足时的错误 |
 
-注意 `QueryCachePendingWriteIds` 是**契约**，留在 core 的只是这张接口；填它的实现（离线期本地改动重放回远端的那条出站路径）在 `@aiao/rxdb-plugin-sync` 里，core 的 `rxdb.queryCacheOutbox()` 槽由该插件在连接纪元内注册。
+注意 `QueryCachePendingWriteIds` 是**契约**，留在 core 的只是这张接口；填它的实现（离线期本地改动重放回远端的那条出站路径）在 `@aiao/rx-plugin-sync` 里，core 的 `rxdb.queryCacheOutbox()` 槽由该插件在连接纪元内注册。
 
 ## 插件作者 / 适配器作者
 
 core 新增了一个**策略轴运行期槽位**，用来接住读引擎：
 
 ```typescript
-import type { QueryCacheEngineFactory, QueryCacheSession, QueryCacheSessionContext } from '@aiao/rxdb';
+import type { QueryCacheEngineFactory, QueryCacheSession, QueryCacheSessionContext } from '@aiao/rx';
 
 rxdb.queryCacheEngine(factory, scope); // 带纪元作用域注册，断连时随之撤销
 rxdb.getQueryCacheEngine(); // 读槽位，未装插件时为 undefined

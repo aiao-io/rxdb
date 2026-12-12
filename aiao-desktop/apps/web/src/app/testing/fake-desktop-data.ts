@@ -1,4 +1,4 @@
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { vi } from 'vitest';
 

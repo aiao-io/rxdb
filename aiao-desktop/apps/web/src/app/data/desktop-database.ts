@@ -1,7 +1,7 @@
-import { getEntityMetadata, RxDB, SyncType, type IRxDBAdapter } from '@aiao/rxdb';
-import type { SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
-import { createOpfsStorageFilesystem, rxDBPluginStorage, type StorageFilesystem } from '@aiao/rxdb-plugin-storage';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
+import { getEntityMetadata, RxDB, SyncType, type IRxDBAdapter } from '@aiao/rx';
+import type { SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
+import { createOpfsStorageFilesystem, rxDBPluginStorage, type StorageFilesystem } from '@aiao/rx-plugin-storage';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
 import { checkOPFSAvailable } from '@aiao/utils';
 
 import { USER_PROFILE } from '../shared/user-profile';
@@ -13,12 +13,12 @@ import { DESKTOP_ENTITIES } from './entities';
 import { SchemaGuard } from './schema-guard';
 import { TabSync } from './tab-sync';
 
-/** 本地适配器名：`@aiao/rxdb-adapter-sqlite-wasm`。 */
+/** 本地适配器名：`@aiao/rx-adapter-sqlite-wasm`。 */
 export const DESKTOP_ADAPTER = 'sqlite-wasm' as const;
 /** storage 插件在 OPFS 里存放文件体的根目录。 */
 export const FILES_ROOT = 'aiao-desktop-files';
 
-/** 和 dev-rxdb-angular 相同的选择：OPFS 可用时库文件落在 OPFS（必须在专用 Worker 里），否则用 IndexedDB。 */
+/** 和 dev-rx-angular 相同的选择：OPFS 可用时库文件落在 OPFS（必须在专用 Worker 里），否则用 IndexedDB。 */
 export async function localOptions(baseHref: string, options: DesktopDatabaseOptions): Promise<SqliteOptions> {
   if (options.inWorker) return { vfs: 'opfs', wasmUrl: `${baseHref}sqlite-wasm/wa-sqlite.wasm` };
   if (await checkOPFSAvailable())
@@ -162,7 +162,7 @@ export function createDesktopDatabase(baseHref: string, options: DesktopDatabase
   TABS.set(rxdb, new TabSync());
   rxdb.init();
   if (import.meta.env.DEV) {
-    void import('@aiao/rxdb-devtools').then(({ getDevToolsConnector }) => {
+    void import('@aiao/rx-devtools').then(({ getDevToolsConnector }) => {
       getDevToolsConnector().init(rxdb, getEntityMetadata);
     });
   }

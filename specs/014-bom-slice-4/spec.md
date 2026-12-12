@@ -22,7 +22,7 @@
 
 ### US2 确定性种子与手写 golden（US-525 阶段 A 的数据底座，Priority: P1）
 
-- `packages/rxdb-plugin-bom/src/testing/scooter-dataset.ts`：电动滑板车 `SC-100` 一份数据集，覆盖阶段 A 的硬形状——PCBA 下同一 10kΩ 电阻分属三条逻辑行（三组位号、qty 各不同，AC#2）；线束 `WH-01` D 版 `default_phantom = true`、头 1 m 基准（AC#4）；M3 螺钉经直连与虚拟件两条路径被使用（AC#6）；层级 ≥ 5；装配/组件损耗与定量行让算式面板七步都有值。
+- `packages/rx-plugin-bom/src/testing/scooter-dataset.ts`：电动滑板车 `SC-100` 一份数据集，覆盖阶段 A 的硬形状——PCBA 下同一 10kΩ 电阻分属三条逻辑行（三组位号、qty 各不同，AC#2）；线束 `WH-01` D 版 `default_phantom = true`、头 1 m 基准（AC#4）；M3 螺钉经直连与虚拟件两条路径被使用（AC#6）；层级 ≥ 5；装配/组件损耗与定量行让算式面板七步都有值。
 - **确定性**：每个 `id` 由业务键确定性派生、`createdAt`/`updatedAt` 取固定基准、日期字面值、`loadHistory` 批次号不含随机成分——两遍装载逐字节相同，与宿主当日无关（AC#1）。
 - `scooter-golden.ts`：**全部手写**，不调用被测 kernel；每条路径（行发生项 id 序列）按阶段的七步中间值（P / P' / G / G' / D / 穿透 / 需求行取整值）与最终数量。
 
@@ -39,7 +39,7 @@
 ## 功能需求
 
 1. **位号是发生项的 1:N 子表**：位号引用发生项 ID（描述「那一段时间的那组值」）；随发生项删除级联（CASCADE）。
-2. **种子落插件不落 app**：`packages/rxdb-plugin-bom/src/testing/`，vitest 与 demo 共用同一份；装载顺序固定（阶段 A 单层）。
+2. **种子落插件不落 app**：`packages/rx-plugin-bom/src/testing/`，vitest 与 demo 共用同一份；装载顺序固定（阶段 A 单层）。
 3. **分阶段 golden 的骨架**：golden 结构按阶段组织（本步只有阶段 A 的层），不受新层影响的路径各阶段值逐位相同（为 B~F 预留结构）。
 4. **算式面板是展示不是重算**：七步中间值由 `explodeBom` 返回；面板与单测的数字来自同一组输入。
 5. **demo 单端即可**（US-522 才要三端）：`apps/aiao-bom` Angular；`pnpm nx serve aiao-bom` 起在 `127.0.0.1:4310`。

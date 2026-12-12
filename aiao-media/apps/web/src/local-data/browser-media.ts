@@ -34,9 +34,9 @@ import {
   type TranscriptResult,
   type VideoResultMetadata
 } from '@aiao-media/api-contracts';
-import type { EntityStaticType, EntityType, FindAllOptions, IRepository, RxDBEvent } from '@aiao/rxdb';
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
-import type { StorageFilesystem } from '@aiao/rxdb-plugin-storage';
+import type { EntityStaticType, EntityType, FindAllOptions, IRepository, RxDBEvent } from '@aiao/rx';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import type { StorageFilesystem } from '@aiao/rx-plugin-storage';
 import { defer, distinctUntilChanged, firstValueFrom, map, Observable, Subject, takeUntil } from 'rxjs';
 import {
   configureLocalAdapter,
@@ -601,7 +601,7 @@ export class LocalMediaStore {
     };
   }
   static async open(userId: string): Promise<LocalMediaStore> {
-    const { rxDBPluginStorage } = await import('@aiao/rxdb-plugin-storage');
+    const { rxDBPluginStorage } = await import('@aiao/rx-plugin-storage');
     if ('__aiaoRxdbDesktopHost__' in globalThis || 'aiaoDesktop' in globalThis)
       throw new LocalMediaError('unavailable', '当前图片 MVP 仅支持 Web；桌面数据未打开或迁移。');
     if (
@@ -1721,7 +1721,7 @@ export class LocalMediaStore {
     };
   }
   private projectPreference(
-    executor: import('@aiao/rxdb').TransactionExecutor,
+    executor: import('@aiao/rx').TransactionExecutor,
     events: RxDBEvent[],
     key: string,
     payload: string,

@@ -74,8 +74,8 @@
 ## 复现入口
 
 ```bash
-pnpm nx run rxdb-plugin-bom:test-reach
-pnpm nx run rxdb-plugin-bom:test-pg
+pnpm nx run rx-plugin-bom:test-reach
+pnpm nx run rx-plugin-bom:test-pg
 pnpm nx run benchmarks:typecheck
 pnpm nx run benchmarks:benchmark-bom-reach-prototype
 ```

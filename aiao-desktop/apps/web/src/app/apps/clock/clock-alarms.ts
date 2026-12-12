@@ -1,6 +1,6 @@
 import { Service, effect, inject, signal, untracked } from '@angular/core';
 
-import { I18N } from '@aiao/rxdb-i18n-angular';
+import { I18N } from '@aiao/rx-i18n-angular';
 
 import { Preferences } from '../../data/preferences';
 import { AppNotifications, NotificationSource } from '../../services/app-notifications';

@@ -1,5 +1,5 @@
-import { PropertyType } from '@aiao/rxdb';
-import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
+import { PropertyType } from '@aiao/rx';
+import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rx-plugin-tree';
 
 import type { DiskPath } from './disk-path';
 

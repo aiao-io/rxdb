@@ -1,5 +1,5 @@
-import type { IRepository } from '@aiao/rxdb';
-import type { RxdbFileStorage } from '@aiao/rxdb-plugin-storage';
+import type { IRepository } from '@aiao/rx';
+import type { RxdbFileStorage } from '@aiao/rx-plugin-storage';
 
 import { DesktopFile } from './desktop-file.entity';
 import { mimeTypeOf } from './disk-kinds';

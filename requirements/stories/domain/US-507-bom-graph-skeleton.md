@@ -89,8 +89,8 @@ AC#2 / #3 要 [US-508](US-508-bom-view-resolution.md) 的 imprecise 解析规则
 
 **现有两个插件都不可复用，这是本故事必须新建 schema 的原因。**
 
-`@aiao/rxdb-plugin-graph` 的边表工厂（`graph_edge_entity.ts` 的默认导出）硬编码了一条组合唯一索引
-[`sourceId_targetId`](../../../packages/rxdb-plugin-graph/src/graph_edge_entity.ts)：
+`@aiao/rx-plugin-graph` 的边表工厂（`graph_edge_entity.ts` 的默认导出）硬编码了一条组合唯一索引
+[`sourceId_targetId`](../../../packages/rx-plugin-graph/src/graph_edge_entity.ts)：
 
 ```ts
 { name: 'sourceId_targetId', unique: true, properties: ['sourceId', 'targetId'] },
@@ -99,10 +99,10 @@ AC#2 / #3 要 [US-508](US-508-bom-view-resolution.md) 的 imprecise 解析规则
 注释自述其意图是「防止节点间创建重复边」——即**同一对节点间禁止多条边**，与 AC#1 直接冲突。
 BOM 是多重图（multigraph），不是简单图。
 
-`@aiao/rxdb-plugin-tree` 的 `TreeAdjacencyListEntityBase` 是**单父**邻接表（`parentId`），
+`@aiao/rx-plugin-tree` 的 `TreeAdjacencyListEntityBase` 是**单父**邻接表（`parentId`），
 BOM 是多父 DAG，同样不可复用。
 
-**落点：已实现的独立包 `packages/rxdb-plugin-bom`**（依据 owner 2026-10-02 的新建决定）。另一条路——扩 graph 插件支持
+**落点：已实现的独立包 `packages/rx-plugin-bom`**（依据 owner 2026-10-02 的新建决定）。另一条路——扩 graph 插件支持
 multigraph + 富边属性——是破坏性变更、要过 api-baseline，不取。graph 插件允许成环的既有语义保持不变。
 
 **BOM 头挂修订而不是挂物料，因此没有独立的 `version` 轴。** 「这张 BOM 长什么样」这个问题的答案
@@ -169,14 +169,14 @@ SQLite 也没有事务提交期触发器。所以落点是**状态转移**：
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/src/entities.ts`、`src/repository.ts` — BOM 实体声明与仓储
-- `packages/rxdb-plugin-bom/src/backend/bom-trigger-ddl.ts` — 发布、结构归属与 ECN 写入协议
-- `packages/rxdb-plugin-bom/tests-reach/` — 归属更新拒绝后的闭包不变与零写入回归
+- `packages/rx-plugin-bom/src/entities.ts`、`src/repository.ts` — BOM 实体声明与仓储
+- `packages/rx-plugin-bom/src/backend/bom-trigger-ddl.ts` — 发布、结构归属与 ECN 写入协议
+- `packages/rx-plugin-bom/tests-reach/` — 归属更新拒绝后的闭包不变与零写入回归
 
 ## References
 
 - [epic-009 BOM 领域模型](../../epics/epic-009-bom-domain-model.md)
-- [`sourceId_targetId`](../../../packages/rxdb-plugin-graph/src/graph_edge_entity.ts) — 边表唯一索引，不可复用的证据锚点
+- [`sourceId_targetId`](../../../packages/rx-plugin-graph/src/graph_edge_entity.ts) — 边表唯一索引，不可复用的证据锚点
 - [US-030 实体元数据层的声明式存储约束](../core/US-030-declarative-storage-constraints.md) — 前置：阶段 A 的 SQLite 版本门槛（US-030 AC#7，本故事 AC#5 / #10 的触发器动态消息）与阶段 C（本故事 AC#9 的发生项区间排他）；跨行聚合不在其范围
 - [US-509 DAG 约束与环路检测下沉存储层](US-509-bom-dag-cycle-detection.md) — 插件触发器先例；SQLite 宿主版本门槛
 - [US-515 变更管理](US-515-bom-change-management.md) — 已发布头的写入协议（AC#10 的放行形态）

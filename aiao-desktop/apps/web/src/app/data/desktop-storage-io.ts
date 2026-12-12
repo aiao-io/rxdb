@@ -1,4 +1,4 @@
-import type { StorageFilesystem } from '@aiao/rxdb-plugin-storage';
+import type { StorageFilesystem } from '@aiao/rx-plugin-storage';
 
 import { DesktopBackupError, DesktopBackupFile } from './desktop-backup-archive';
 import { THUMBNAIL_DIRECTORY } from './desktop-data-location';

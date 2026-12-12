@@ -11,7 +11,7 @@
 
 ## 审查范围
 
-覆盖 BOM 核心包 `packages/rxdb-plugin-bom`、BOM 应用 `apps/aiao-bom`、应用测试与 E2E、SQLite/PGlite 相关后端 DDL、需求与规格文件，以及该分支新增或修改的公共 API。
+覆盖 BOM 核心包 `packages/rx-plugin-bom`、BOM 应用 `apps/aiao-bom`、应用测试与 E2E、SQLite/PGlite 相关后端 DDL、需求与规格文件，以及该分支新增或修改的公共 API。
 
 ## 发现
 
@@ -26,8 +26,8 @@
 - `aiao-bom:typecheck` 通过。
 - `aiao-bom:lint` 通过。
 - `aiao-bom:test` 通过。
-- `pnpm nx run rxdb-plugin-bom:test --skip-nx-cache --run` 执行时间过长后手动停止，未将其登记为测试失败，也未据此推断业务缺陷。
+- `pnpm nx run rx-plugin-bom:test --skip-nx-cache --run` 执行时间过长后手动停止，未将其登记为测试失败，也未据此推断业务缺陷。
 
 ## 结论
 
-相对 `origin/main` 未发现可登记的 P0、P1、P2 或 P3 代码问题。完整 `rxdb-plugin-bom` 测试因本次执行时长未完成，属于验证范围限制。
+相对 `origin/main` 未发现可登记的 P0、P1、P2 或 P3 代码问题。完整 `rx-plugin-bom` 测试因本次执行时长未完成，属于验证范围限制。

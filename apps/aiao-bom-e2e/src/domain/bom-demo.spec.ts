@@ -11,7 +11,7 @@ import {
   SCOOTER_SEED_BATCH_NO,
   SCOOTER_SEED_TIMESTAMP,
   deterministicId
-} from '@aiao/rxdb-plugin-bom/testing';
+} from '@aiao/rx-plugin-bom/testing';
 import { Page, expect, test } from '@playwright/test';
 import {
   SCOOTER_REQUIREMENT_ROWS,

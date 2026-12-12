@@ -26,19 +26,19 @@
       "path": "../../modules/bom-workspace/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-working-tree/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-working-tree/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-history/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-history/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-bom/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-bom/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-wa-sqlite/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-wa-sqlite/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb/tsconfig.lib.json"
+      "path": "../../packages/rx/tsconfig.lib.json"
     }
   ]
 }

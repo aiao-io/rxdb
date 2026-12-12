@@ -1,4 +1,4 @@
-import type { ExplosionResult, MappingGap, RequirementLine } from '@aiao/rxdb-plugin-bom';
+import type { ExplosionResult, MappingGap, RequirementLine } from '@aiao/rx-plugin-bom';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { BomDemoService } from '../bom-demo.service';
 import { materialLabel } from '../presentation/material-label';

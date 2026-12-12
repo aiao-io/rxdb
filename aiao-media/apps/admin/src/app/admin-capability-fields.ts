@@ -13,7 +13,7 @@ import {
   type MediaCapability,
   type MediaCapabilityOperation
 } from '@aiao-media/api-contracts';
-import type { EntityFormData, FormFieldConfig } from '@aiao/rxdb-model';
+import type { EntityFormData, FormFieldConfig } from '@aiao/rx-model';
 
 export const operations: Record<MediaCapabilityOperation, string> = {
   'speech-to-text': 'MiniMax 语音转文字',

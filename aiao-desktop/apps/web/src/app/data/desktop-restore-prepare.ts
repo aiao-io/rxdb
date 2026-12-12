@@ -1,5 +1,5 @@
-import type { IRxDBAdapter, RxDB } from '@aiao/rxdb';
-import type { StorageFilesystem } from '@aiao/rxdb-plugin-storage';
+import type { IRxDBAdapter, RxDB } from '@aiao/rx';
+import type { StorageFilesystem } from '@aiao/rx-plugin-storage';
 
 import { DesktopFile } from '../disk/desktop-file.entity';
 import { MAX_DESKTOP_BACKUP_BYTES, decodeDesktopBackup } from './desktop-backup-archive';

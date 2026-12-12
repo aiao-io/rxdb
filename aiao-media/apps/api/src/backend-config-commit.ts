@@ -3,7 +3,7 @@ import type {
   MediaConfigCommitOperation,
   MediaConfigCommitStatus
 } from '@aiao-media/domain';
-import type { RxDB, UUID } from '@aiao/rxdb';
+import type { RxDB, UUID } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 
 export interface BackendConfigCommitRemote {

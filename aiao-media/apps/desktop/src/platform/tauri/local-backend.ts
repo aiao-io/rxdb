@@ -1,6 +1,6 @@
-import type { RxDB } from '@aiao/rxdb';
-import type { DesktopHostTransport } from '@aiao/rxdb-adapter-tauri';
-import type { StorageFilesystem } from '@aiao/rxdb-plugin-storage';
+import type { RxDB } from '@aiao/rx';
+import type { DesktopHostTransport } from '@aiao/rx-adapter-tauri';
+import type { StorageFilesystem } from '@aiao/rx-plugin-storage';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 
@@ -19,7 +19,7 @@ function apiOrigin(): string {
 }
 let transport: Promise<DesktopHostTransport> | null = null;
 async function sharedTransport(): Promise<DesktopHostTransport> {
-  transport ??= import('@aiao/rxdb-adapter-tauri').then(({ createTauriHostTransport }) =>
+  transport ??= import('@aiao/rx-adapter-tauri').then(({ createTauriHostTransport }) =>
     createTauriHostTransport({ invoke, listen, target: 'main' })
   );
   return transport;
@@ -42,13 +42,13 @@ export async function persistNativeProfile(profileId: string): Promise<void> {
 }
 /** 数据库和原图共享受限的应用宿主传输。 */
 export async function configureLocalAdapter(db: RxDB): Promise<void> {
-  const { RxDBAdapterTauri } = await import('@aiao/rxdb-adapter-tauri');
+  const { RxDBAdapterTauri } = await import('@aiao/rx-adapter-tauri');
   const channel = await sharedTransport();
   db.adapter(localAdapterName, host => new RxDBAdapterTauri(host, { transport: channel }));
 }
 /** 原图保存在应用数据目录，目录名与备份标识保持稳定。 */
 export async function localFilesystem(rootDir: string): Promise<StorageFilesystem> {
-  const { createDesktopStorageFilesystem } = await import('@aiao/rxdb-plugin-storage/desktop');
+  const { createDesktopStorageFilesystem } = await import('@aiao/rx-plugin-storage/desktop');
   return createDesktopStorageFilesystem({ transport: await sharedTransport() })(rootDir, { localAdapterName });
 }
 /** 原生标记和数据库位于同一持久域，清理 WebView 缓存不能绕过兼容守卫。 */

@@ -1,4 +1,4 @@
-import type { MergePreview } from '@aiao/rxdb-plugin-history';
+import type { MergePreview } from '@aiao/rx-plugin-history';
 import { describe, expect, it } from 'vitest';
 import {
   describeAdminConfigMerge,

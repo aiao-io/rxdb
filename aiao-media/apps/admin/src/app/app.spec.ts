@@ -1,4 +1,4 @@
-import { provideAdminShell } from '@aiao/rxdb-admin-angular';
+import { provideAdminShell } from '@aiao/rx-admin-angular';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, vi } from 'vitest';

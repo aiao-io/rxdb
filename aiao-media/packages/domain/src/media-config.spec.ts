@@ -1,4 +1,4 @@
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   MediaConfigCommit,
@@ -18,8 +18,8 @@ import {
 
 type EntityConstructor<T extends object> = new (initData?: Partial<T>) => T;
 
-const entityManagerSymbol = Symbol.for('@aiao/rxdb/ɵEntityManager');
-const proxySymbol = Symbol.for('@aiao/rxdb/ɵProxy');
+const entityManagerSymbol = Symbol.for('@aiao/rx/ɵEntityManager');
+const proxySymbol = Symbol.for('@aiao/rx/ɵProxy');
 
 function instantiateWithoutDatabase<T extends object>(EntityType: EntityConstructor<T>): T {
   const prototype = EntityType.prototype as object;

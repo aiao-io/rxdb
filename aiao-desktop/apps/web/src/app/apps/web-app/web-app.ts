@@ -1,6 +1,6 @@
 import { OPEN_WORKSPACE_FILE_METHOD } from '@aiao/orbit/desktop';
 import type { OrbitDragRegion } from '@aiao/orbit/window';
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import {
   afterNextRender,
   Component,

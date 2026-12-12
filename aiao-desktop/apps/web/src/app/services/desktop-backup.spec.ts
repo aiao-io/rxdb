@@ -1,7 +1,7 @@
 import '@angular/compiler';
 
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
-import { RxDBAdapterTauri } from '@aiao/rxdb-adapter-tauri';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { RxDBAdapterTauri } from '@aiao/rx-adapter-tauri';
 import { PlatformLocation } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,8 +17,8 @@ import { DesktopBackup } from './desktop-backup';
 import { FileSystem } from './file-system';
 
 const { filesystemFactory } = vi.hoisted(() => ({ filesystemFactory: vi.fn() }));
-vi.mock('@aiao/rxdb-plugin-storage', async original => ({
-  ...(await original<typeof import('@aiao/rxdb-plugin-storage')>()),
+vi.mock('@aiao/rx-plugin-storage', async original => ({
+  ...(await original<typeof import('@aiao/rx-plugin-storage')>()),
   createOpfsStorageFilesystem: filesystemFactory
 }));
 

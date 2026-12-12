@@ -1,4 +1,4 @@
-vi.mock('@aiao/rxdb-plugin-tree', () => vi.importMock('@aiao/rxdb'));
+vi.mock('@aiao/rx-plugin-tree', () => vi.importMock('@aiao/rx'));
 
 import { generateKeysBetween } from '@aiao/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +7,7 @@ const mockState = vi.hoisted(() => ({
   items: [] as Array<Record<string, unknown> | EntityBase>
 }));
 
-vi.mock('@aiao/rxdb', () => ({
+vi.mock('@aiao/rx', () => ({
   EntityBase: class {
     [key: string]: unknown;
     constructor(data: Record<string, unknown> = {}) {
@@ -26,7 +26,7 @@ vi.mock('@aiao/rxdb', () => ({
   }
 }));
 
-import { EntityBase } from '@aiao/rxdb';
+import { EntityBase } from '@aiao/rx';
 import {
   compareSortOrder,
   nextSortOrder,

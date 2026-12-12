@@ -36,7 +36,7 @@
 ## Project Structure
 
 ```text
-packages/rxdb-plugin-bom/src/
+packages/rx-plugin-bom/src/
   entities.ts / plugin.ts / index.ts / types.ts / repository.ts
   instance.ts
   backend/instance-node-ddl.ts / instance-source-ddl.ts / bom-trigger-ddl.ts

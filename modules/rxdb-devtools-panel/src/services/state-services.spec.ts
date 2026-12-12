@@ -1,6 +1,6 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { RXDB_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
+import { RX_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastService } from '../components/toast.component';
 import { DEVTOOLS_TRANSPORT } from '../transport';
@@ -24,7 +24,7 @@ class PortStub {
       direction: 'page-to-devtools',
       payload,
       sequence: 0,
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       timestamp: 0,
       type
     });
@@ -164,7 +164,7 @@ describe('DatabaseStateService', () => {
       data: [],
       entityName: 'todos',
       error: 'boom',
-      _meta: { errorCode: 'RXDB_NOT_READY' }
+      _meta: { errorCode: 'RX_NOT_READY' }
     } satisfies EntityData);
     port.emit('DISCONNECT');
 

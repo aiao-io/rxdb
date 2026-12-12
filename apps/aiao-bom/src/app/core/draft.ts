@@ -1,4 +1,4 @@
-import { DECIMAL_CANONICAL_RE, decimalFromCanonical, decimalIsNegative } from '@aiao/rxdb-plugin-bom';
+import { DECIMAL_CANONICAL_RE, decimalFromCanonical, decimalIsNegative } from '@aiao/rx-plugin-bom';
 import type { BomDataset, Diagnostic, DraftState, Occurrence } from './types';
 export const validQuantity = (value: unknown): value is string =>
   typeof value === 'string' &&

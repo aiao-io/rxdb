@@ -3,7 +3,7 @@
 Once the database is connected, create a `Todo` and call `save()` to insert it. Edit the same instance and call `save()` again to update its stored row. This example uses the entity from [Getting Started](/getting-started/README.md).
 
 ```ts
-import { getEntityStatus } from '@aiao/rxdb';
+import { getEntityStatus } from '@aiao/rx';
 
 const todo = new Todo();
 todo.title = 'Review the English guide';

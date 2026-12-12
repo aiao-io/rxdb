@@ -2,135 +2,134 @@
   "budgetBytes": 50000,
   "entries": {
     "core": {
-      "path": "packages/rxdb-plugin-bom/dist/index.js",
-      "entryGzipBytes": 14765,
+      "path": "packages/rx-plugin-bom/dist/index.js",
+      "entryGzipBytes": 13918,
       "static": {
-        "gzipBytes": 49793,
-        "rawBytes": 161445,
+        "gzipBytes": 47859,
+        "rawBytes": 157457,
         "files": [
-          "packages/rxdb-plugin-bom/dist/index.js",
-          "packages/rxdb-plugin-bom/dist/history-api-BR_oCm63.js",
-          "packages/rxdb-plugin-bom/dist/structural-trigger-ddl-IJJ5PAHK.js",
-          "packages/rxdb-plugin-bom/dist/repository-CS9gC2Ir.js",
-          "packages/rxdb-plugin-bom/dist/resolver-BjDKp8Mm.js",
-          "packages/rxdb-plugin-bom/dist/joint-cost-error-CSQ-q2ZJ.js",
-          "packages/rxdb-plugin-bom/dist/versions-9M5VsJZK.js",
-          "packages/rxdb-plugin-bom/dist/export-contract-DPP7iyOJ.js"
+          "packages/rx-plugin-bom/dist/index.js",
+          "packages/rx-plugin-bom/dist/structural-trigger-ddl-B_KIjwCk.js",
+          "packages/rx-plugin-bom/dist/history-api-k1Q_XsmN.js",
+          "packages/rx-plugin-bom/dist/resolver-BsJI3_0a.js",
+          "packages/rx-plugin-bom/dist/joint-cost-error-CXUhyhPW.js",
+          "packages/rx-plugin-bom/dist/versions-BVo8ad-N.js",
+          "packages/rx-plugin-bom/dist/export-contract-Dbfuj749.js"
         ],
-        "external": ["@aiao/rxdb", "rxjs"]
+        "external": ["@aiao/rx", "rxjs"]
       },
       "reachable": {
-        "gzipBytes": 107852,
-        "rawBytes": 370127,
+        "gzipBytes": 108189,
+        "rawBytes": 370374,
         "files": [
-          "packages/rxdb-plugin-bom/dist/index.js",
-          "packages/rxdb-plugin-bom/dist/history-api-BR_oCm63.js",
-          "packages/rxdb-plugin-bom/dist/expansion-CrzpIB9x.js",
-          "packages/rxdb-plugin-bom/dist/resolver-BjDKp8Mm.js",
-          "packages/rxdb-plugin-bom/dist/resolver-engine-CY9NIXir.js",
-          "packages/rxdb-plugin-bom/dist/history-loader-CkWyh0jE.js",
-          "packages/rxdb-plugin-bom/dist/repository-CS9gC2Ir.js",
-          "packages/rxdb-plugin-bom/dist/explosion-DAuyDOiS.js",
-          "packages/rxdb-plugin-bom/dist/versions-9M5VsJZK.js",
-          "packages/rxdb-plugin-bom/dist/structural-trigger-ddl-IJJ5PAHK.js",
-          "packages/rxdb-plugin-bom/dist/joint-cost-error-CSQ-q2ZJ.js",
-          "packages/rxdb-plugin-bom/dist/export-contract-DPP7iyOJ.js",
-          "packages/rxdb-plugin-bom/dist/cost-CvdIiD42.js",
-          "packages/rxdb-plugin-bom/dist/ecn-G6C63WDY.js",
-          "packages/rxdb-plugin-bom/dist/integration-Z7e6KFL2.js",
-          "packages/rxdb-plugin-bom/dist/bom-trigger-ddl-DFGisxBi.js",
-          "packages/rxdb-plugin-bom/dist/instance-BRmXt1sZ.js",
-          "packages/rxdb-plugin-bom/dist/bom-map-DTSbMOwX.js"
+          "packages/rx-plugin-bom/dist/index.js",
+          "packages/rx-plugin-bom/dist/structural-trigger-ddl-B_KIjwCk.js",
+          "packages/rx-plugin-bom/dist/history-api-k1Q_XsmN.js",
+          "packages/rx-plugin-bom/dist/explosion-B6L5o9uP.js",
+          "packages/rx-plugin-bom/dist/expansion-BP1GKleW.js",
+          "packages/rx-plugin-bom/dist/resolver-BsJI3_0a.js",
+          "packages/rx-plugin-bom/dist/resolver-engine-DNfi63PW.js",
+          "packages/rx-plugin-bom/dist/versions-BVo8ad-N.js",
+          "packages/rx-plugin-bom/dist/view-items-BnBj0LJi.js",
+          "packages/rx-plugin-bom/dist/history-loader-BU6Fwkdp.js",
+          "packages/rx-plugin-bom/dist/joint-cost-error-CXUhyhPW.js",
+          "packages/rx-plugin-bom/dist/export-contract-Dbfuj749.js",
+          "packages/rx-plugin-bom/dist/cost-BtD0xsaL.js",
+          "packages/rx-plugin-bom/dist/ecn-dvuF11xr.js",
+          "packages/rx-plugin-bom/dist/integration-S2wqaU-2.js",
+          "packages/rx-plugin-bom/dist/bom-trigger-ddl-Deh3YC9S.js",
+          "packages/rx-plugin-bom/dist/instance-DKhNMvaI.js",
+          "packages/rx-plugin-bom/dist/installed-ddl-DD7nyAPt.js",
+          "packages/rx-plugin-bom/dist/bom-map-DEQwtv17.js"
         ],
-        "external": ["@aiao/rxdb", "rxjs"]
+        "external": ["@aiao/rx", "rxjs"]
       },
       "withinBudget": true
     },
     "testing": {
-      "path": "packages/rxdb-plugin-bom/dist/testing/index.js",
-      "entryGzipBytes": 11161,
+      "path": "packages/rx-plugin-bom/dist/testing/index.js",
+      "entryGzipBytes": 11136,
       "static": {
-        "gzipBytes": 39155,
-        "rawBytes": 149597,
+        "gzipBytes": 37851,
+        "rawBytes": 147199,
         "files": [
-          "packages/rxdb-plugin-bom/dist/testing/index.js",
-          "packages/rxdb-plugin-bom/dist/history-api-BR_oCm63.js",
-          "packages/rxdb-plugin-bom/dist/repository-CS9gC2Ir.js",
-          "packages/rxdb-plugin-bom/dist/history-loader-CkWyh0jE.js"
+          "packages/rx-plugin-bom/dist/testing/index.js",
+          "packages/rx-plugin-bom/dist/history-api-k1Q_XsmN.js",
+          "packages/rx-plugin-bom/dist/history-loader-BU6Fwkdp.js"
         ],
-        "external": ["@aiao/rxdb", "rxjs"]
+        "external": ["@aiao/rx", "rxjs"]
       },
       "reachable": {
-        "gzipBytes": 52634,
-        "rawBytes": 190554,
+        "gzipBytes": 52080,
+        "rawBytes": 189613,
         "files": [
-          "packages/rxdb-plugin-bom/dist/testing/index.js",
-          "packages/rxdb-plugin-bom/dist/history-api-BR_oCm63.js",
-          "packages/rxdb-plugin-bom/dist/expansion-CrzpIB9x.js",
-          "packages/rxdb-plugin-bom/dist/resolver-BjDKp8Mm.js",
-          "packages/rxdb-plugin-bom/dist/resolver-engine-CY9NIXir.js",
-          "packages/rxdb-plugin-bom/dist/history-loader-CkWyh0jE.js",
-          "packages/rxdb-plugin-bom/dist/repository-CS9gC2Ir.js",
-          "packages/rxdb-plugin-bom/dist/explosion-DAuyDOiS.js",
-          "packages/rxdb-plugin-bom/dist/versions-9M5VsJZK.js"
+          "packages/rx-plugin-bom/dist/testing/index.js",
+          "packages/rx-plugin-bom/dist/history-api-k1Q_XsmN.js",
+          "packages/rx-plugin-bom/dist/explosion-B6L5o9uP.js",
+          "packages/rx-plugin-bom/dist/expansion-BP1GKleW.js",
+          "packages/rx-plugin-bom/dist/resolver-BsJI3_0a.js",
+          "packages/rx-plugin-bom/dist/resolver-engine-DNfi63PW.js",
+          "packages/rx-plugin-bom/dist/versions-BVo8ad-N.js",
+          "packages/rx-plugin-bom/dist/view-items-BnBj0LJi.js",
+          "packages/rx-plugin-bom/dist/history-loader-BU6Fwkdp.js"
         ],
-        "external": ["@aiao/rxdb", "rxjs"]
+        "external": ["@aiao/rx", "rxjs"]
       },
       "withinBudget": true
     },
     "angular": {
-      "path": "dist/packages/rxdb-plugin-bom-angular/fesm2022/aiao-rxdb-plugin-bom-angular.mjs",
-      "entryGzipBytes": 4092,
+      "path": "dist/packages/rx-plugin-bom-angular/fesm2022/aiao-rx-plugin-bom-angular.mjs",
+      "entryGzipBytes": 4090,
       "static": {
-        "gzipBytes": 4092,
-        "rawBytes": 22297,
-        "files": ["dist/packages/rxdb-plugin-bom-angular/fesm2022/aiao-rxdb-plugin-bom-angular.mjs"],
-        "external": ["@aiao/rxdb-plugin-bom", "@angular/core"]
+        "gzipBytes": 4090,
+        "rawBytes": 22293,
+        "files": ["dist/packages/rx-plugin-bom-angular/fesm2022/aiao-rx-plugin-bom-angular.mjs"],
+        "external": ["@aiao/rx-plugin-bom", "@angular/core"]
       },
       "reachable": {
-        "gzipBytes": 4092,
-        "rawBytes": 22297,
-        "files": ["dist/packages/rxdb-plugin-bom-angular/fesm2022/aiao-rxdb-plugin-bom-angular.mjs"],
-        "external": ["@aiao/rxdb-plugin-bom", "@angular/core"]
+        "gzipBytes": 4090,
+        "rawBytes": 22293,
+        "files": ["dist/packages/rx-plugin-bom-angular/fesm2022/aiao-rx-plugin-bom-angular.mjs"],
+        "external": ["@aiao/rx-plugin-bom", "@angular/core"]
       },
       "withinBudget": true
     },
     "react": {
-      "path": "packages/rxdb-plugin-bom-react/dist/index.js",
-      "entryGzipBytes": 2484,
+      "path": "packages/rx-plugin-bom-react/dist/index.js",
+      "entryGzipBytes": 2482,
       "static": {
-        "gzipBytes": 2484,
-        "rawBytes": 7226,
-        "files": ["packages/rxdb-plugin-bom-react/dist/index.js"],
-        "external": ["@aiao/rxdb-plugin-bom", "react", "react/jsx-runtime"]
+        "gzipBytes": 2482,
+        "rawBytes": 7224,
+        "files": ["packages/rx-plugin-bom-react/dist/index.js"],
+        "external": ["@aiao/rx-plugin-bom", "react", "react/jsx-runtime"]
       },
       "reachable": {
-        "gzipBytes": 2484,
-        "rawBytes": 7226,
-        "files": ["packages/rxdb-plugin-bom-react/dist/index.js"],
-        "external": ["@aiao/rxdb-plugin-bom", "react", "react/jsx-runtime"]
+        "gzipBytes": 2482,
+        "rawBytes": 7224,
+        "files": ["packages/rx-plugin-bom-react/dist/index.js"],
+        "external": ["@aiao/rx-plugin-bom", "react", "react/jsx-runtime"]
       },
       "withinBudget": true
     },
     "vue": {
-      "path": "packages/rxdb-plugin-bom-vue/dist/index.js",
-      "entryGzipBytes": 3362,
+      "path": "packages/rx-plugin-bom-vue/dist/index.js",
+      "entryGzipBytes": 3360,
       "static": {
-        "gzipBytes": 3362,
-        "rawBytes": 8736,
-        "files": ["packages/rxdb-plugin-bom-vue/dist/index.js"],
-        "external": ["@aiao/rxdb-plugin-bom", "vue"]
+        "gzipBytes": 3360,
+        "rawBytes": 8734,
+        "files": ["packages/rx-plugin-bom-vue/dist/index.js"],
+        "external": ["@aiao/rx-plugin-bom", "vue"]
       },
       "reachable": {
-        "gzipBytes": 3362,
-        "rawBytes": 8736,
-        "files": ["packages/rxdb-plugin-bom-vue/dist/index.js"],
-        "external": ["@aiao/rxdb-plugin-bom", "vue"]
+        "gzipBytes": 3360,
+        "rawBytes": 8734,
+        "files": ["packages/rx-plugin-bom-vue/dist/index.js"],
+        "external": ["@aiao/rx-plugin-bom", "vue"]
       },
       "withinBudget": true
     }
   },
-  "generatedAt": "2026-10-28T08:43:47.218Z",
+  "generatedAt": "2026-12-12T10:40:43.079Z",
   "method": "TypeScript AST遍历包内相对静态import/export及字面动态import；每文件gzip(level=6)求和，外部peer依赖另列",
-  "node": "v26.12.0"
+  "node": "v26.13.0"
 }

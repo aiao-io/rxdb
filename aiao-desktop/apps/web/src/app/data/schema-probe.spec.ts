@@ -1,4 +1,4 @@
-import { EntityType, getEntityMetadata } from '@aiao/rxdb';
+import { EntityType, getEntityMetadata } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DesktopFile } from '../disk/desktop-file.entity';

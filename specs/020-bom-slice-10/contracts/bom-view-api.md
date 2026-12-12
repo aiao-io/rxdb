@@ -1,6 +1,6 @@
 # Contract: BOM View API
 
-**Date**: 2026-10-18。依赖 spike 和双后端回归已收敛下列合同；最终类型以 `packages/rxdb-plugin-bom/src/view-types.ts` 为准。
+**Date**: 2026-10-18。依赖 spike 和双后端回归已收敛下列合同；最终类型以 `packages/rx-plugin-bom/src/view-types.ts` 为准。
 
 ## 输入与入口
 

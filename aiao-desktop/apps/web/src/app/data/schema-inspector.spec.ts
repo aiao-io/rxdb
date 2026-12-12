@@ -1,5 +1,5 @@
-import { getEntityMetadata, WorktreeTableSet } from '@aiao/rxdb';
-import { sqliteGetTableNameByMetadata } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { getEntityMetadata, WorktreeTableSet } from '@aiao/rx';
+import { sqliteGetTableNameByMetadata } from '@aiao/rx-adapter-sqlite-wasm';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DesktopFile } from '../disk/desktop-file.entity';

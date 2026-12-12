@@ -7,13 +7,13 @@
   "include": ["../web/src/**/*.ts", "src/platform/tauri/**/*.ts"],
   "references": [
     {
-      "path": "../../../packages/rxdb-plugin-storage/tsconfig.lib.json"
+      "path": "../../../packages/rx-plugin-storage/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb-adapter-tauri/tsconfig.lib.json"
+      "path": "../../../packages/rx-adapter-tauri/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb/tsconfig.lib.json"
+      "path": "../../../packages/rx/tsconfig.lib.json"
     }
   ]
 }

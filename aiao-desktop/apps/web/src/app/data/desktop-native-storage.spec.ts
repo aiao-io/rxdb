@@ -1,5 +1,5 @@
-import type { RxDB } from '@aiao/rxdb';
-import { DESKTOP_HOST_PROTOCOL_VERSION, RxDBAdapterTauri } from '@aiao/rxdb-adapter-tauri';
+import type { RxDB } from '@aiao/rx';
+import { DESKTOP_HOST_PROTOCOL_VERSION, RxDBAdapterTauri } from '@aiao/rx-adapter-tauri';
 import { checkOPFSAvailable } from '@aiao/utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

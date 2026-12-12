@@ -1,7 +1,7 @@
 /**
  * @fileoverview BOM demo e2e 共用的种子期望值与交互助手
  *
- * 期望值一律从 `@aiao/rxdb-plugin-bom/testing` 派生（行数常量由包内全量种子测试按真实落库守住），
+ * 期望值一律从 `@aiao/rx-plugin-bom/testing` 派生（行数常量由包内全量种子测试按真实落库守住），
  * 四个 spec 共用，改种子不需要同步 e2e。
  */
 
@@ -10,7 +10,7 @@ import {
   SCOOTER_GOLDEN,
   SCOOTER_SEED_ROW_COUNTS,
   deterministicId
-} from '@aiao/rxdb-plugin-bom/testing';
+} from '@aiao/rx-plugin-bom/testing';
 import { expect, type Locator, type Page } from '@playwright/test';
 
 /** SC-100 全量种子（A～F 层）装载后的行数，与概览「数据版本与记录统计」逐项对应。 */

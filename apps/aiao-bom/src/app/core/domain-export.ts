@@ -1,4 +1,4 @@
-import { parseImportPayload, validateImportRecords } from '@aiao/rxdb-plugin-bom';
+import { parseImportPayload, validateImportRecords } from '@aiao/rx-plugin-bom';
 import { validateDraft } from './draft';
 import type { DraftState, Occurrence } from './types';
 

@@ -1,7 +1,7 @@
-import { RxDB, SyncType, type EntityType } from '@aiao/rxdb';
-import { RxDBAdapterElectron, type DesktopHostTransport } from '@aiao/rxdb-adapter-electron';
-import { createElectronSqliteHost } from '@aiao/rxdb-adapter-electron/host';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
+import { RxDB, SyncType, type EntityType } from '@aiao/rx';
+import { RxDBAdapterElectron, type DesktopHostTransport } from '@aiao/rx-adapter-electron';
+import { createElectronSqliteHost } from '@aiao/rx-adapter-electron/host';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

@@ -23,7 +23,7 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** 使用 RxDB DevTools 的开发者
+**作为** 使用 AiaoRX DevTools 的开发者
 **我想要** 检查 bigint/binary 字段和 change
 **以便** 文档、事件和冲突不会因 JSON 序列化限制而消失
 
@@ -80,9 +80,9 @@ type DevToolsBinaryValue = { $rxdb: 1; type: 'binary'; encoding: 'base64url'; va
 
 ## 实现文件
 
-- `packages/rxdb-devtools/src/serializer.ts` — 版本化 DevTools 值表示
-- `packages/rxdb-devtools/src/connector.ts` — 文档、事件与冲突统一入口
-- `packages/rxdb-devtools/src/__tests__/` — wire、脱敏与回归测试
+- `packages/rx-devtools/src/serializer.ts` — 版本化 DevTools 值表示
+- `packages/rx-devtools/src/connector.ts` — 文档、事件与冲突统一入口
+- `packages/rx-devtools/src/__tests__/` — wire、脱敏与回归测试
 - `apps/rxdb-devtools-extension/` — 类型标签和 unsupported 状态展示
 
 ## References

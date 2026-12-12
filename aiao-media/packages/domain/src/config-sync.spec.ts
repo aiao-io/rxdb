@@ -1,4 +1,4 @@
-import { CORE_SYSTEM_ENTITIES, SyncType, getEntityMetadata, isSystemEntity } from '@aiao/rxdb';
+import { CORE_SYSTEM_ENTITIES, SyncType, getEntityMetadata, isSystemEntity } from '@aiao/rx';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import {

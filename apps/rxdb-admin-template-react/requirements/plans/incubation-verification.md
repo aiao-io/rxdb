@@ -33,14 +33,14 @@ pnpm nx run rxdb-admin-template-react:test \
   --excludeTaskDependencies \
   --skipNxCache \
   --output-style=static \
-  --args='--coverage --coverage.include=app-html-plugin.ts --coverage.include=src/app/app-config.ts --coverage.include=src/app/entities/entity-registry.ts --coverage.include=src/app/rxdb/setup_rxdb.ts --coverage.include=src/app/shell/workbench-shell.ts --coverage.reporter=text --coverage.reporter=json-summary --coverage.reporter=json --coverage.reportsDirectory=../../coverage/apps/rxdb-admin-template-react-changes --coverage.thresholds.lines=80 --coverage.thresholds.branches=80 --coverage.thresholds.functions=80 --coverage.thresholds.statements=80'
+  --args='--coverage --coverage.include=app-html-plugin.ts --coverage.include=src/app/app-config.ts --coverage.include=src/app/entities/entity-registry.ts --coverage.include=src/app/rx/setup_rx.ts --coverage.include=src/app/shell/workbench-shell.ts --coverage.reporter=text --coverage.reporter=json-summary --coverage.reporter=json --coverage.reportsDirectory=../../coverage/apps/rxdb-admin-template-react-changes --coverage.thresholds.lines=80 --coverage.thresholds.branches=80 --coverage.thresholds.functions=80 --coverage.thresholds.statements=80'
 ```
 
 报告输出到 `coverage/apps/rxdb-admin-template-react-changes/coverage-summary.json` 与 `coverage-final.json`，由命令重新生成，不作为仓库内必须存在的链接目标。
 
 ## 未构建依赖时的配置加载
 
-应用 Vite 配置直接从后台核心源码注入首屏脚本工厂，HTML 插件只保留公共包的类型依赖。即使 `@aiao/rxdb-admin` 尚无构建产物，Nx 仍可读取应用配置与项目图。
+应用 Vite 配置直接从后台核心源码注入首屏脚本工厂，HTML 插件只保留公共包的类型依赖。即使 `@aiao/rx-admin` 尚无构建产物，Nx 仍可读取应用配置与项目图。
 
 - `pnpm nx exec --projects=@aiao/source --excludeTaskDependencies -- node --test scripts/check-workspace.spec.mjs`：8 条通过；[配置加载回归](../../../../scripts/check-workspace.spec.mjs) 在临时目录模拟公共包未构建，验证真实 Vite 配置加载和首屏主题脚本。
 - `pnpm nx run rxdb-admin-template-react:test app-config.spec.ts --run --maxWorkers=1`：3 条通过；验证应用配置契约、存储命名空间与真实 HTML 转换。

@@ -13,7 +13,7 @@ The SQLite family and PGlite behave identically and throw the same error class o
 The rule syntax reuses `RuleGroup` from queries (`combinator` + `rules`), narrowed to the subset that looks at a single row, plus `ref` for field-to-field comparison:
 
 ```ts
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'BomLine',
@@ -147,7 +147,7 @@ import {
   exclusionRangeExpressionPG,
   getEntityMetadata,
   type MigrationType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 const LEGACY = 'ex_SerialLedger_serial_no_overlap_<old hash>'; // from the drift error's extra
 
@@ -176,7 +176,7 @@ Do not use `RENAME CONSTRAINT` instead: the name matches and the drift check pas
 SQLite family (SQLite has no dynamic SQL, so the `_i` and `_u` triggers each fetch their original text, replace the constraint name, and rebuild):
 
 ```typescript
-import { compileExclusionConstraint, exclusionTriggerNames, getEntityMetadata, type MigrationType } from '@aiao/rxdb';
+import { compileExclusionConstraint, exclusionTriggerNames, getEntityMetadata, type MigrationType } from '@aiao/rx';
 
 const LEGACY = 'ex_SerialLedger_serial_no_overlap_<old hash>'; // from the drift error's extra, with the _i / _u suffix stripped
 

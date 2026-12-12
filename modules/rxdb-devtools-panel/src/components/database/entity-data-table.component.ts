@@ -1,11 +1,6 @@
-import type { DevToolsEntityField, DevToolsEntityFieldType, DevToolsEntityModel } from '@aiao/rxdb-devtools';
-import {
-  actionsColumn,
-  buildPropertyColumn,
-  type EntityTableRecord,
-  type PropertyColumnConfig
-} from '@aiao/rxdb-model';
-import { EntityTableComponent } from '@aiao/rxdb-model-angular';
+import type { DevToolsEntityField, DevToolsEntityFieldType, DevToolsEntityModel } from '@aiao/rx-devtools';
+import { actionsColumn, buildPropertyColumn, type EntityTableRecord, type PropertyColumnConfig } from '@aiao/rx-model';
+import { EntityTableComponent } from '@aiao/rx-model-angular';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import type { ColumnDefine, ListTableConstructorOptions } from '@visactor/vtable/es/ts-types/index.js';
 import { PanelI18nService } from '../../services/panel-i18n.service';
@@ -115,7 +110,7 @@ export function buildEntityDataColumns(
   imports: [EntityTableComponent, DevToolsValueComponent],
   template: `
     <div class="relative h-full min-h-0">
-      <rxdb-entity-table
+      <rx-entity-table
         [columns]="columns()"
         [loading]="loading()"
         [records]="records()"

@@ -1,4 +1,4 @@
-import { type EntityType, type RxDB } from '@aiao/rxdb';
+import { type EntityType, type RxDB } from '@aiao/rx';
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocalMediaStore, LocalPreference } from './browser-media';

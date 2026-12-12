@@ -6,7 +6,7 @@ BOM本轮已完成：spec011～024的256条任务全部勾选，19条BOM故事�
 
 ## 最终完整门禁
 
-> 证据说明（2026-10-19 补记）：本页与各切片记录里的「本地日志」都是当时会话写在本机 `/private/tmp` 的临时日志，未归档，已不可复核，文中只保留文件名作历史标识。可复核的证据是仓库内 `benchmarks/reports/` 的归档报告，以及 PR #129 的 CI：[run 39191346858](https://github.com/aiao-io/rxdb/actions/runs/39191346858)（评审头 17a0ef5f）与 [run 39218306973](https://github.com/aiao-io/rxdb/actions/runs/39218306973)（d8542b3c），两轮均 25/25 job 通过；Playwright 附件保留 7 天。
+> 证据说明（2026-10-19 补记）：本页与各切片记录里的「本地日志」都是当时会话写在本机 `/private/tmp` 的临时日志，未归档，已不可复核，文中只保留文件名作历史标识。可复核的证据是仓库内 `benchmarks/reports/` 的归档报告，以及 PR #129 的 CI：[run 39191346858](https://github.com/aiao-io/rx/actions/runs/39191346858)（评审头 17a0ef5f）与 [run 39218306973](https://github.com/aiao-io/rx/actions/runs/39218306973)（d8542b3c），两轮均 25/25 job 通过；Playwright 附件保留 7 天。
 
 本地日志`bom-affected-final-serial.log`（未留存）确认最终完整affected EXIT0：86项目、351任务、324本地缓存命中、12m14。lint、typecheck、spec-typecheck、test、test-memory、test-browser、build、audit-lazy-backend、e2e全部通过。
 
@@ -26,16 +26,16 @@ BOM共享合计51/51，独立BOM demo24/24（新增联产及原23条）通过。
 
 以下为本轮有效summary的语句/分支/函数/行百分比。8包官方门禁全部EXIT0、0包低于阈值。
 
-| 包                       |  语句 |  分支 |  函数 |    行 | 门槛 |
-| ------------------------ | ----: | ----: | ----: | ----: | ---: |
-| rxdb                     | 95.56 | 92.29 | 96.16 | 96.27 |   90 |
-| rxdb-adapter-sqlite-core | 94.79 | 90.09 | 93.78 | 95.92 |   80 |
-| rxdb-adapter-pglite      | 94.99 | 87.53 | 94.32 | 96.47 |   80 |
-| rxdb-plugin-bom          | 95.05 | 85.72 | 96.21 | 96.56 |   80 |
-| rxdb-plugin-bom-angular  | 99.01 |   100 |   100 | 98.66 |   80 |
-| rxdb-plugin-bom-react    | 89.31 | 87.30 | 95.34 | 92.59 |   80 |
-| rxdb-plugin-bom-vue      |   100 | 97.36 |   100 |   100 |   80 |
-| rxdb-plugin-search       | 93.50 | 84.80 | 96.80 | 94.70 |   80 |
+| 包                     |  语句 |  分支 |  函数 |    行 | 门槛 |
+| ---------------------- | ----: | ----: | ----: | ----: | ---: |
+| rxdb                   | 95.56 | 92.29 | 96.16 | 96.27 |   90 |
+| rx-adapter-sqlite-core | 94.79 | 90.09 | 93.78 | 95.92 |   80 |
+| rx-adapter-pglite      | 94.99 | 87.53 | 94.32 | 96.47 |   80 |
+| rx-plugin-bom          | 95.05 | 85.72 | 96.21 | 96.56 |   80 |
+| rx-plugin-bom-angular  | 99.01 |   100 |   100 | 98.66 |   80 |
+| rx-plugin-bom-react    | 89.31 | 87.30 | 95.34 | 92.59 |   80 |
+| rx-plugin-bom-vue      |   100 | 97.36 |   100 |   100 |   80 |
+| rx-plugin-search       | 93.50 | 84.80 | 96.80 | 94.70 |   80 |
 
 正式证据为本地日志`bom-final-coverage-eight-packages.log`（未留存）。每包分别执行一次`pnpm nx run @aiao/source:audit-coverage --args='--projects=<name> --check'`，共8次；Nx23会拆逗号args列表，早期`bom-final-coverage-audit.log`仅评估rxdb一包，不作为8包结论。
 

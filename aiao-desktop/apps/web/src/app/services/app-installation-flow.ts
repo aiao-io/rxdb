@@ -1,4 +1,4 @@
-import { I18N } from '@aiao/rxdb-i18n-angular';
+import { I18N } from '@aiao/rx-i18n-angular';
 import { Service, computed, inject, signal } from '@angular/core';
 
 import { ApprovedRelease } from '../data/approved-catalog';

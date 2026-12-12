@@ -1,4 +1,4 @@
-import type { ExplosionManifest } from '@aiao/rxdb-plugin-bom';
+import type { ExplosionManifest } from '@aiao/rx-plugin-bom';
 import { describe, expect, it } from 'vitest';
 import { assertExportSnapshot, ExportSnapshotChangedError } from './export-snapshot';
 

@@ -6,7 +6,7 @@ import {
   type CostNodeDetail,
   type ExplosionResult,
   type RequirementLine
-} from '@aiao/rxdb-plugin-bom';
+} from '@aiao/rx-plugin-bom';
 import {
   afterNextRender,
   ChangeDetectionStrategy,

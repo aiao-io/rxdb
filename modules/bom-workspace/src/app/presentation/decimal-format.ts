@@ -1,4 +1,4 @@
-import { decimalFromCanonical, decimalToCanonical, roundToDecimalPlaces } from '@aiao/rxdb-plugin-bom';
+import { decimalFromCanonical, decimalToCanonical, roundToDecimalPlaces } from '@aiao/rx-plugin-bom';
 
 /** 展示小数位数；省略尾零适用于单位成本和数量。 */
 export interface DecimalFormatOptions {

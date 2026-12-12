@@ -18,9 +18,9 @@ Git 重开与普通构建的实测入口和证据由 US-404 统一维护。固�
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | 三框架编辑器      | [US-402](../../../../requirements/stories/ui/US-402-code-editor.md)、[`findLanguageByName` / `SUPPORT_LANGUAGES`](../../../../packages/code-editor/src/languages.ts) | 文本编辑、语言支持与主题；不包含项目文件系统、编译器或运行器         |
 | 浏览器 Git + OPFS | [`GitWorkbenchRuntime`](../../../../apps/aiao-vscode/src/workbench/git/git-runtime.ts)                                                                               | 固定 JSPI 的工作区内核；导入导出、异常恢复和多 Worker 行为有独立验收 |
-| OPFS 文件管理     | [`OpfsStorageFilesystem`](../../../../packages/rxdb-plugin-storage/src/filesystem/opfs-filesystem.ts)                                                                | 可借鉴目录与流式文件处理；storage 的窄接口不能直接当 Git 的 Node fs  |
-| 代码文件预览      | [`OpfsFilePreview`](../../../../apps/dev-rxdb-react/src/app/pages/opfs/components/OpfsFilePreview.tsx)                                                               | 代码只读展示，不执行项目                                             |
-| 数据库实体历史    | [working-tree 包](../../../../packages/rxdb-plugin-working-tree/README.md)                                                                                           | 管 adapter 写入的实体变更，不管理 Git objects / refs / index         |
+| OPFS 文件管理     | [`OpfsStorageFilesystem`](../../../../packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts)                                                                  | 可借鉴目录与流式文件处理；storage 的窄接口不能直接当 Git 的 Node fs  |
+| 代码文件预览      | [`OpfsFilePreview`](../../../../apps/dev-rx-react/src/app/pages/opfs/components/OpfsFilePreview.tsx)                                                                 | 代码只读展示，不执行项目                                             |
+| 数据库实体历史    | [working-tree 包](../../../../packages/rx-plugin-working-tree/README.md)                                                                                             | 管 adapter 写入的实体变更，不管理 Git objects / refs / index         |
 
 复验方式：阅读上述符号；`pnpm nx show projects --json` 可核对存在 aiao-vscode 应用项目。
 Git 原型的已知限制与选型依据以 [Git + OPFS 研究](../../../../requirements/domain-research/browser-git-opfs.md)为准。

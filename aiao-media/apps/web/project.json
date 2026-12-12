@@ -1,6 +1,6 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["rxdb", "rxdb-adapter-wa-sqlite", "rxdb-plugin-storage"],
+  "implicitDependencies": ["rx", "rx-adapter-wa-sqlite", "rx-plugin-storage"],
   "name": "aiao-media",
   "prefix": "app",
   "projectType": "application",
@@ -364,7 +364,7 @@
       "inputs": [
         "{projectRoot}/scripts/prepare-rxdb-assets.mjs",
         "{workspaceRoot}/pnpm-lock.yaml",
-        "{workspaceRoot}/packages/rxdb-adapter-wa-sqlite/**/*"
+        "{workspaceRoot}/packages/rx-adapter-wa-sqlite/**/*"
       ],
       "outputs": ["{projectRoot}/public/wa-sqlite/wa-sqlite-async.wasm"],
       "options": {

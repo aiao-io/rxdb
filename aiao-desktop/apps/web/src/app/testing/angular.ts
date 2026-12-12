@@ -1,6 +1,6 @@
 import '@angular/compiler';
 
-import { I18N } from '@aiao/rxdb-i18n-angular';
+import { I18N } from '@aiao/rx-i18n-angular';
 import { DOCUMENT } from '@angular/common';
 import { Provider, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';

@@ -1,6 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 
 import { PopoverService } from '../../services/popover';
 import { FocusTrap } from '../../shared/focus-trap';

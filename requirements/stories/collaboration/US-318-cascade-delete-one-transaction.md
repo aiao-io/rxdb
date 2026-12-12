@@ -29,7 +29,7 @@ INVEST 检查清单:
 
 ## 背景（改动之前）
 
-1. 变更由 SQLite 触发器记录，事务号在生成触发器时写进去（[`generate_table_trigger_sql`](../../../packages/rxdb-adapter-sqlite-core/src/table/trigger_sql.ts) 的 `transactionId` 选项）。单条删除不在事务里，外键级联在子表上触发的删除也就各记各的，没有事务号。
+1. 变更由 SQLite 触发器记录，事务号在生成触发器时写进去（[`generate_table_trigger_sql`](../../../packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts) 的 `transactionId` 选项）。单条删除不在事务里，外键级联在子表上触发的删除也就各记各的，没有事务号。
 2. 删除客户之后的历史（dev 栈访客的订单页：客户带证件、一张订单、一条订单项、订单项挂一个分类），`history().histories$` 最新在前：
 
    ```text
@@ -82,22 +82,22 @@ INVEST 检查清单:
 
 验收证据：
 
-- AC#1～#4、#6：`packages/rxdb-adapter-sqlite-core/src/__tests__/shared-cascade-mutation.suite.ts` 的「级联写入与源删除记成一个事务（US-318）」，各 SQLite 适配器入口复用（`pnpm nx run-many -t test --projects=rxdb-adapter-sqlite-core,rxdb-adapter-wa-sqlite,rxdb-adapter-sqlite-wasm,rxdb-adapter-sqlite,rxdb-adapter-sqliteai,rxdb-adapter-electron`）；PGlite 的同一组断言在 `packages/rxdb-adapter-pglite/src/__tests__/cascade-delete-transaction.spec.ts`；`packages/rxdb/src/__tests__/schema/SchemaManager.spec.ts` 守 `isReferenced`。
-- AC#1、#2：真栈上 `apps/dev-rxdb-supabase-e2e/src/orders-sync.spec.ts` 的「US-231 AC#12～#14」用例——删掉有证件、订单、订单项与分类关联的客户，点一次撤销全部回来。
-- AC#5：同一用例再删一次并推送，Bob 拉取后客户、订单、订单项与关联都不在了、分类还在；按 README 起栈后 `pnpm nx run dev-rxdb-supabase-e2e:e2e-remote`。
+- AC#1～#4、#6：`packages/rx-adapter-sqlite-core/src/__tests__/shared-cascade-mutation.suite.ts` 的「级联写入与源删除记成一个事务（US-318）」，各 SQLite 适配器入口复用（`pnpm nx run-many -t test --projects=rx-adapter-sqlite-core,rx-adapter-wa-sqlite,rx-adapter-sqlite-wasm,rx-adapter-sqlite,rx-adapter-sqliteai,rx-adapter-electron`）；PGlite 的同一组断言在 `packages/rx-adapter-pglite/src/__tests__/cascade-delete-transaction.spec.ts`；`packages/rx/src/__tests__/schema/SchemaManager.spec.ts` 守 `isReferenced`。
+- AC#1、#2：真栈上 `apps/dev-rx-supabase-e2e/src/orders-sync.spec.ts` 的「US-231 AC#12～#14」用例——删掉有证件、订单、订单项与分类关联的客户，点一次撤销全部回来。
+- AC#5：同一用例再删一次并推送，Bob 拉取后客户、订单、订单项与关联都不在了、分类还在；按 README 起栈后 `pnpm nx run dev-rx-supabase-e2e:e2e-remote`。
 
 ## 技术笔记
 
 - 两条路：删除入口检测到实体有 `CASCADE` / `SET NULL` 的子关系时开一个事务再删（触发器随事务带上事务号，与 `saveMany` 同一机制）；或者所有删除都走事务。前者改动面小，后者口径简单，实现前比一下单条删除的开销再定。
-- 级联由数据库执行，RxDB 不知道删掉了哪些子行——不改成在 JS 里逐个删子行，那会和数据库的外键动作重复。
+- 级联由数据库执行，AiaoRX 不知道删掉了哪些子行——不改成在 JS 里逐个删子行，那会和数据库的外键动作重复。
 - 推送压缩已经按事务处理（`saveMany` 的路径），归进事务之后推送载荷的形状不变；US-037 的子在前删除排序照旧。
 
 ## 实现文件
 
-- `packages/rxdb/src/entity/` — 删除入口的事务包装（`remove` / `removeMany`）
-- `packages/rxdb-adapter-sqlite-core/src/` — 如需在适配器侧补事务号
-- `packages/rxdb-adapter-sqlite-core/src/__tests__/shared-cascade-mutation.suite.ts` — 一致性用例
-- `packages/rxdb-plugin-history/src/__tests__/` — 撤销用例
+- `packages/rx/src/entity/` — 删除入口的事务包装（`remove` / `removeMany`）
+- `packages/rx-adapter-sqlite-core/src/` — 如需在适配器侧补事务号
+- `packages/rx-adapter-sqlite-core/src/__tests__/shared-cascade-mutation.suite.ts` — 一致性用例
+- `packages/rx-plugin-history/src/__tests__/` — 撤销用例
 
 ## References
 

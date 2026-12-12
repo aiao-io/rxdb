@@ -3,13 +3,13 @@ import {
   createMediaConfigSyncOptions,
   templateAttributionMigration
 } from '@aiao-media/domain';
-import { RxDB, type EntityType } from '@aiao/rxdb';
-import { RxDBAdapterSqlite, type SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
-import { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
+import { RxDB, type EntityType } from '@aiao/rx';
+import { RxDBAdapterSqlite, type SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
+import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { normalizeAdminUserId } from './admin-rxdb';
 

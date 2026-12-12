@@ -59,7 +59,7 @@
   "dependencies": {
     "@ai-sdk/angular": "3.0.64",
     "@aiao/orbit": "workspace:*",
-    "@aiao/rxdb-plugin-tree": "workspace:*",
+    "@aiao/rx-plugin-tree": "workspace:*",
     "@angular/cdk": "22.2.6",
     "@angular/common": "22.2.4",
     "@angular/compiler": "22.2.4",
@@ -163,11 +163,11 @@
     "zone.js": "0.16.2"
   },
   "devDependencies": {
-    "@aiao/rxdb": "workspace:*",
-    "@aiao/rxdb-adapter-pglite": "workspace:*",
-    "@aiao/rxdb-i18n": "workspace:*",
-    "@aiao/rxdb-i18n-angular": "workspace:*",
-    "@aiao/rxdb-plugin-history": "workspace:*",
+    "@aiao/rx": "workspace:*",
+    "@aiao/rx-adapter-pglite": "workspace:*",
+    "@aiao/rx-i18n": "workspace:*",
+    "@aiao/rx-i18n-angular": "workspace:*",
+    "@aiao/rx-plugin-history": "workspace:*",
     "@analogjs/vite-plugin-angular": "^3.0.0",
     "@analogjs/vitest-angular": "^3.0.0",
     "@angular-devkit/architect": "0.2202.6",

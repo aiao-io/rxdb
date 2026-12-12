@@ -1,4 +1,4 @@
-import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rx';
 
 /**
  * 地图里收藏的一处地点，按收藏先后（`createdAt`）排列。

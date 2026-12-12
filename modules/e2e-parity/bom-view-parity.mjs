@@ -1,4 +1,4 @@
-import { decimalFromCanonical, decimalMul, decimalToCanonical } from '@aiao/rxdb-plugin-bom';
+import { decimalFromCanonical, decimalMul, decimalToCanonical } from '@aiao/rx-plugin-bom';
 import AxeBuilder from '@axe-core/playwright';
 
 const DEMO = '[data-testid="bom-view-demo"]';
@@ -303,7 +303,7 @@ export function registerBomViewParity(test, expect) {
       const [message, code, payloadText] = (await failure.innerText()).split('\n');
       const result = { message, code, payload: JSON.parse(payloadText) };
       expect(result).toEqual({
-        message: `[rxdb-plugin-bom] 检测到环：${fixture.items.draft}`,
+        message: `[rx-plugin-bom] 检测到环：${fixture.items.draft}`,
         code: 'BOM_CYCLE',
         payload: { path: [fixture.items.draft], unionOnly: false }
       });

@@ -1,4 +1,4 @@
-import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rx';
 
 /**
  * 字体册里装着的一个字体族（本机已安装的字体目录），`position` 决定它在 Family 列表里的次序。

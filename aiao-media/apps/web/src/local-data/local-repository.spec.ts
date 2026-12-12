@@ -1,4 +1,4 @@
-import type { RxDBEvent } from '@aiao/rxdb';
+import type { RxDBEvent } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { LocalPreference } from './browser-media';
 import { localRepository } from './local-repository';

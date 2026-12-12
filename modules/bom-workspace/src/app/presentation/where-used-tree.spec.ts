@@ -1,4 +1,4 @@
-import type { ExpansionNode } from '@aiao/rxdb-plugin-bom';
+import type { ExpansionNode } from '@aiao/rx-plugin-bom';
 import { describe, expect, it } from 'vitest';
 import { buildWhereUsedTree } from './where-used-tree';
 

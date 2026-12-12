@@ -41,7 +41,7 @@
 
 ### User Story 4 - BOM 图骨架实体（US-507 阶段 A/B，Priority: P1）
 
-新建 `packages/rxdb-plugin-bom`：`item` / `item_revision`（`default_phantom` 随修订、`serialized` 随物料）/ `bom_header`（挂修订，`draft`/`released`，唯一键 `(parent_revision_id, bom_type, org_id, alternative_no)`）/ `bom_line`（逻辑行，`(bom_header_id, line_no)` 唯一）/ `bom_line_occurrence`（行发生项，区间排他，`child_revision_id` NULL=imprecise 且必须属于 `child_item_id`）。同一子件可挂多条逻辑行（多重图）。已发布修订除状态转移外不可改；结构归属列创建后不可改；已发布头的成员写入按 US-515 协议（首轮无 ECN，全部拒绝）。
+新建 `packages/rx-plugin-bom`：`item` / `item_revision`（`default_phantom` 随修订、`serialized` 随物料）/ `bom_header`（挂修订，`draft`/`released`，唯一键 `(parent_revision_id, bom_type, org_id, alternative_no)`）/ `bom_line`（逻辑行，`(bom_header_id, line_no)` 唯一）/ `bom_line_occurrence`（行发生项，区间排他，`child_revision_id` NULL=imprecise 且必须属于 `child_item_id`）。同一子件可挂多条逻辑行（多重图）。已发布修订除状态转移外不可改；结构归属列创建后不可改；已发布头的成员写入按 US-515 协议（首轮无 ECN，全部拒绝）。
 
 **Independent Test**：三行同子件并存；相邻发生项接受、重叠拒绝；修订不属于子件拒绝；直连 SQL 改结构归属列 / 已发布数据全部拒绝；`default_phantom` 随修订取值。
 
@@ -72,7 +72,7 @@
 6. **错误归一**：`RxDBCheckViolationError`（PG 23514 / SQLite `CHECK constraint failed`）、`RxDBExclusionViolationError`（PG 23P01 / SQLite `rxdb:exclusion_violation:` 前缀消息）、`RxDBConstraintDriftError`；条件唯一复用现有唯一冲突口径；三类都进 `RxDBError` 体系、api-baseline 登记。
 7. **区间排他语义**：相等列 `=`（NULL 不相等，与 PG EXCLUDE 一致）；区间维时间列 `tstzrange` / 整数 `int8range`，`bounds` 限 `[)` / `[]`；端点 NULL 即无界；全部维同时相交才冲突；SQLite 触发器对 UPDATE 按主键排除被更新行自身（AC#12）；触发器名为约束名加 `_i` / `_u`。
 8. **重放路径**（AC#14）：「截止旧行 + 新开一行」的 undo/redo 与分支切换重放必须通过——两侧 `execute_switch_actions` 的执行顺序改为 deletes → updates → inserts（并核对更新对新插行的外键依赖），`dispatch_switch_events` 遍历顺序同步。
-9. **BOM 插件架构**：完全照抄 `rxdb-plugin-search` 的 DDL 下发机制——`inject: ['adapter:local']`、`bootstrapTransaction`、按 adapter 名分后端注册表（sqlite 家族 / pglite）、幂等靠 `RxDBMigration` 记录名签名；包骨架照抄 `rxdb-plugin-graph`。
+9. **BOM 插件架构**：完全照抄 `rx-plugin-search` 的 DDL 下发机制——`inject: ['adapter:local']`、`bootstrapTransaction`、按 adapter 名分后端注册表（sqlite 家族 / pglite）、幂等靠 `RxDBMigration` 记录名签名；包骨架照抄 `rx-plugin-graph`。
 10. **结构归属列不可改**：`item_revision.item_id`、头的 `parent_revision_id` / `bom_type` / `org_id`、逻辑行的 `bom_header_id`、发生项的 `bom_line_id`——UPDATE 触发器拒绝（`BomWriteProtocolError` 点名列），草稿里也不可改；「移动」= 草稿里删除重建（US-507 AC#13）。
 11. **已发布修订不可改**：除 `draft → released` 状态转移外全部拒绝（`BomWriteProtocolError`），转移要求 `effective_from` 非空；`released → draft` 拒绝（发布不可逆，与决策 4 一致）（US-507 AC#14）。
 12. **已发布头成员写入协议**：成员表（逻辑行、发生项）INSERT/UPDATE/DELETE 触发器查所属头状态，已发布即拒（首轮无 ECN，全部拒绝）；`rxdb:bom_write_protocol:` 前缀，归一为 `BomWriteProtocolError`（US-507 AC#10）。
@@ -86,7 +86,7 @@
 ## 约束与门禁
 
 - TS strict / ESLint 零警告 / TSDoc；核心包（rxdb）覆盖率 ≥ 90%，插件与适配器包 ≥ 80%
-- api-baseline：`pnpm audit:api-surface:update`（rxdb 新增导出 + 新包 `rxdb-plugin-bom` 基线）
+- api-baseline：`pnpm audit:api-surface:update`（rxdb 新增导出 + 新包 `rx-plugin-bom` 基线）
 - `requirements/package-graph.json` 登记新包；`tsconfig.base.json` paths 登记
 - Tauri：`--locked` 门禁要求两份 Cargo.lock 同步更新；cargo-check / clippy / test / conformance 全绿
 - 双后端等价：每条存储约束在 SQLite family 与 PGlite 上要么都支持、要么显式声明不支持，不做静默降级

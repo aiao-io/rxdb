@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { Component, Directive, computed, inject, input } from '@angular/core';
 import { dueToday } from '../../apps/reminders/reminders-model';
 import { Reminder } from '../../apps/reminders/reminders.entities';

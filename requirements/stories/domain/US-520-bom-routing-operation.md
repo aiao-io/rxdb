@@ -114,7 +114,7 @@ AC#4 拒绝而不归一化，与 [US-512](US-512-bom-substitute-group.md) AC#5 �
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 工序挂接与分摊
+- `packages/rx-plugin-bom/` — 工序挂接与分摊
 
 ## 首轮切片第 5 步关闭记录
 

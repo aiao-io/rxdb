@@ -1,4 +1,4 @@
-import type { RelationEntityObservable, UUID } from '@aiao/rxdb';
+import type { RelationEntityObservable, UUID } from '@aiao/rx';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { RELATION_KINDS } from '../../constants/relation';

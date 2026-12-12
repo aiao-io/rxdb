@@ -1,5 +1,5 @@
-import { deterministicStringify } from '@aiao/rxdb';
-import type { BomExportPayload, ExplosionManifest } from '@aiao/rxdb-plugin-bom';
+import { deterministicStringify } from '@aiao/rx';
+import type { BomExportPayload, ExplosionManifest } from '@aiao/rx-plugin-bom';
 
 /** 真实导出快照已与页面确认过的解析依据分离。 */
 export class ExportSnapshotChangedError extends Error {

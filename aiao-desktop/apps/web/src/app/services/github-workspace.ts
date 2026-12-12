@@ -1,6 +1,6 @@
 import type { OrbitValue } from '@aiao/orbit';
 import { decodeBase64, encodeBase64, type DesktopWorkspaceRequest } from '@aiao/orbit/desktop';
-import { I18N } from '@aiao/rxdb-i18n-angular';
+import { I18N } from '@aiao/rx-i18n-angular';
 import { DestroyRef, inject, Service } from '@angular/core';
 import { Subject } from 'rxjs';
 import { HOME, isRequiredDiskPath, isWithin, parentOf, samePath, toVmPath, type DiskPath } from '../disk/disk-path';

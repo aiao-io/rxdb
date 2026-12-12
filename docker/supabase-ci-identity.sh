@@ -2,7 +2,7 @@
 # 由 checkout 的绝对路径派生确定性隔离标识（RV-036）。
 #
 # `container_name:` 全局唯一，compose 的 -p/--project-name 对它不生效——多个
-# checkout 同时跑 rxdb-adapter-supabase 的 test-env 会直接撞同名容器/撞
+# checkout 同时跑 rx-adapter-supabase 的 test-env 会直接撞同名容器/撞
 # init-db.sh 固定 docker exec 的目标。这里把 compose project 名、五个容器名
 # 都换成按 checkout 路径派生的唯一值，Kong 端口交给 docker 动态分配后另行落盘
 # （见 supabase-ci-up.sh），不在这里猜一个固定端口去碰撞。

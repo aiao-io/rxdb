@@ -1,6 +1,6 @@
 @use 'tailwindcss';
 @import '@angular/cdk/overlay-prebuilt.css';
-@import '../../../../packages/rxdb-model-angular/tailwind.css';
+@import '../../../../packages/rx-model-angular/tailwind.css';
 @source '.';
 @plugin 'daisyui' {
   themes:

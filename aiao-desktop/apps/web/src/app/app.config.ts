@@ -1,5 +1,5 @@
-import { provideRxDB } from '@aiao/rxdb-angular';
-import { provideI18n } from '@aiao/rxdb-i18n-angular';
+import { provideRxDB } from '@aiao/rx-angular';
+import { provideI18n } from '@aiao/rx-i18n-angular';
 import { PlatformLocation } from '@angular/common';
 import { ApplicationConfig, inject, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
 

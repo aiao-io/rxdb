@@ -1,4 +1,4 @@
-import type { UUID } from '@aiao/rxdb';
+import type { UUID } from '@aiao/rx';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';

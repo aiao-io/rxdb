@@ -1,6 +1,6 @@
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rxdb-adapter-wa-sqlite';
-import { BOM_ENTITIES, rxDBPluginBom } from '@aiao/rxdb-plugin-bom';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
+import { BOM_ENTITIES, rxDBPluginBom } from '@aiao/rx-plugin-bom';
 
 export const createBomDatabase = (databaseName: string): RxDB => {
   const rxdb = new RxDB({

@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { Orientation, type SerializedDockview } from 'dockview-core';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';

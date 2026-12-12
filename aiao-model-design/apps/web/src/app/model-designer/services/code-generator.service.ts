@@ -8,8 +8,8 @@ import {
   type OnUpdateAction,
   type PropertyType,
   type RelationKind
-} from '@aiao/rxdb';
-import { RxDBClientGenerator } from '@aiao/rxdb-client-generator';
+} from '@aiao/rx';
+import { RxDBClientGenerator } from '@aiao/rx-client-generator';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { zipSync } from 'fflate';

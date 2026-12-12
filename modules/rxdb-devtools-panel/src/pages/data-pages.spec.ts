@@ -15,7 +15,7 @@ import { StoragePage } from './storage.page';
 const ENTITY_ERROR_KINDS: Record<string, EntityErrorKind | undefined> = {
   ENTITY_NOT_FOUND: 'entity-not-found',
   ENTITY_AMBIGUOUS: 'entity-ambiguous',
-  RXDB_NOT_READY: 'rxdb-not-ready',
+  RX_NOT_READY: 'rxdb-not-ready',
   KEYRING_LOCKED: 'keyring-locked'
 };
 
@@ -204,7 +204,7 @@ describe('StoragePage', () => {
     expect(page.error()).toBe('StorageFileMeta returned invalid or duplicate entity data');
   });
 
-  // 「对端没装 @aiao/rxdb-plugin-storage」是可解释的正常状态，不是查询失败：
+  // 「对端没装 @aiao/rx-plugin-storage」是可解释的正常状态，不是查询失败：
   // 页面用告知性 banner 说明，而不是把它渲染成红色错误。
   it('reports a missing plugin instead of an error when the entity is not registered', () => {
     state.setEntityData({
@@ -297,7 +297,7 @@ describe('OpfsPage', () => {
    * US-904 阶段 D AC#47 / US-905 AC#6：`runtime` 只用于显示，不参与任何行为判定。
    *
    * @remarks
-   * 与 `apps/dev-rxdb-tauri/src/devtools/tauri-vfs-providers.spec.ts` 那条同口径，只是落在 UI 侧：
+   * 与 `apps/dev-rx-tauri/src/devtools/tauri-vfs-providers.spec.ts` 那条同口径，只是落在 UI 侧：
    * 换掉 `runtime` 之后，页面**除了这一个显示值以外**读出来的东西必须逐项不变。
    * 光断言「显示对了」挡不住有人日后拿 runtime 去分叉逻辑。
    */

@@ -21,14 +21,14 @@ tags: [framework, vue]
 
 | #   | 前置条件                                                 | 操作                                        | 预期结果                       | 状态 |
 | --- | -------------------------------------------------------- | ------------------------------------------- | ------------------------------ | ---- |
-| 1   | 调用 `provideRxDB(rxdb)`                                 | 子组件 `injectRxDB()`                       | 获取 RxDB 实例                 | ✅   |
+| 1   | 调用 `provideRxDB(rxdb)`                                 | 子组件 `injectRxDB()`                       | 获取 AiaoRX 实例               | ✅   |
 | 2   | 使用 `useFind(Entity, options)`                          | 数据变更                                    | reactive 对象自动更新          | ✅   |
 | 3   | 查询选项接受 `Ref<T>` / `ComputedRef<T>`                 | 选项变化                                    | 查询自动重新执行               | ✅   |
 | 4   | scope 销毁                                               | `onScopeDispose` 触发                       | 自动取消 RxJS 订阅             | ✅   |
 | 5   | `useGet/useFindOne/useFindOneOrFail/useFindAll/useCount` | 调用                                        | 均可用                         | ✅   |
 | 6   | `useFindByCursor` composable                             | 游标分页                                    | 返回正确的分页数据             | ✅   |
 | 7   | `InfiniteScroll` composable                              | 滚动到底部                                  | 自动加载下一页                 | ✅   |
-| 8   | Graph composables；Tree 在 `rxdb-plugin-tree-vue`        | 使用树形/图数据实体                         | 提供对应 API                   | ✅   |
+| 8   | Graph composables；Tree 在 `rx-plugin-tree-vue`          | 使用树形/图数据实体                         | 提供对应 API                   | ✅   |
 | 9   | 返回 `RxDBResource<T>`                                   | 与 Angular/React 对比                       | 接口完全一致                   | ✅   |
 | 10  | `provideRxDB` 收 `RxDBSource`                            | 传实例 / Promise / 工厂                     | 三端接受同一联合类型           | ✅   |
 | 11  | 数据库尚未就绪                                           | `useRxDB()` / `useRxDBOptional()`           | 前者抛错、后者返回 `undefined` | ✅   |
@@ -49,10 +49,10 @@ tags: [framework, vue]
 
 ## 实现文件
 
-- `packages/rxdb-vue/src/rxdb-vue.ts` — Vue 响应式封装
-- `packages/rxdb-vue/src/hooks.ts` — Composables 核心（含 `useGraphNeighbors` / `useGraphPaths` 等 Graph composables）
-- `packages/rxdb-plugin-tree-vue/src/use-tree.ts` — Tree composables（`useFindDescendants` 等，随 tree 插件外移）
-- `packages/rxdb-vue/src/useInfiniteScroll.ts` — 无限滚动
+- `packages/rx-vue/src/rx-vue.ts` — Vue 响应式封装
+- `packages/rx-vue/src/hooks.ts` — Composables 核心（含 `useGraphNeighbors` / `useGraphPaths` 等 Graph composables）
+- `packages/rx-plugin-tree-vue/src/use-tree.ts` — Tree composables（`useFindDescendants` 等，随 tree 插件外移）
+- `packages/rx-vue/src/useInfiniteScroll.ts` — 无限滚动
 
 ## 参考
 

@@ -7,7 +7,7 @@ export default defineConfig({
   cacheDir: '../../node_modules/.vite/apps/aiao-vscode',
   plugins: [angular({ tsconfig: `${import.meta.dirname}/tsconfig.spec.json` })],
   resolve: {
-    // @aiao/code-editor-angular 与 @aiao/rxdb-angular 没有发布型 exports，测试按 base paths 走源码
+    // @aiao/code-editor-angular 与 @aiao/rx-angular 没有发布型 exports，测试按 base paths 走源码
     tsconfigPaths: true
   },
   // 工作台的 OPFS Git 与 JSPI WASM 需要跨源隔离；基准浏览器用例与 vitest 的浏览器实例共用此服务

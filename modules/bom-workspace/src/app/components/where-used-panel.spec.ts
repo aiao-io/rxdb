@@ -1,4 +1,4 @@
-import type { ExpansionNode, ExpansionResult } from '@aiao/rxdb-plugin-bom';
+import type { ExpansionNode, ExpansionResult } from '@aiao/rx-plugin-bom';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

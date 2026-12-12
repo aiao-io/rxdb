@@ -1,6 +1,6 @@
-import { EntityType, RxDB, WorktreeTableSet, getEntityMetadata } from '@aiao/rxdb';
-import { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
-import { RxDBAdapterSqlite, SqliteOptions, sqliteGetTableNameByMetadata } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { EntityType, RxDB, WorktreeTableSet, getEntityMetadata } from '@aiao/rx';
+import { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import { RxDBAdapterSqlite, SqliteOptions, sqliteGetTableNameByMetadata } from '@aiao/rx-adapter-sqlite-wasm';
 
 import type { DesktopLocationGuard } from './desktop-location-guard';
 import type { SchemaGuard } from './schema-guard';

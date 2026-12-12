@@ -1,4 +1,4 @@
-import type { IRepository, TransactionExecutor } from '@aiao/rxdb';
+import type { IRepository, TransactionExecutor } from '@aiao/rx';
 import { ErrorHandler, Service, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, merge } from 'rxjs';

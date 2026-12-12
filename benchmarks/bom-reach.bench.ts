@@ -1,5 +1,5 @@
-import { RxDB, type TransactionFun } from '@aiao/rxdb';
-import type { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDB, type TransactionFun } from '@aiao/rx';
+import type { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import {
   BomHeader,
   BomItem,
@@ -11,8 +11,8 @@ import {
   type ExpansionResult,
   type HistoryHeaderInput,
   type ResolutionContext
-} from '@aiao/rxdb-plugin-bom';
-import { deterministicId, reachDiamonds } from '@aiao/rxdb-plugin-bom/testing';
+} from '@aiao/rx-plugin-bom';
+import { deterministicId, reachDiamonds } from '@aiao/rx-plugin-bom/testing';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { cpus, totalmem } from 'node:os';
 import { resolve } from 'node:path';

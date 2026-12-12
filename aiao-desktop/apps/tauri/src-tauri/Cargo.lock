@@ -21,7 +21,7 @@ dependencies = [
 name = "aiao-desktop"
 version = "0.1.0"
 dependencies = [
- "aiao-rxdb-tauri",
+ "aiao-rx-tauri",
  "base64 0.22.1",
  "drag",
  "objc2-app-kit",
@@ -38,7 +38,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "aiao-rxdb-tauri"
+name = "aiao-rx-tauri"
 version = "0.0.25"
 dependencies = [
  "libc",

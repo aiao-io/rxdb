@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rxdb';
+import type { RxDB, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { TICKER_SEEDS } from './stocks-data';

@@ -1,4 +1,4 @@
-import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rx';
 
 /**
  * 日历列表里的一个日历（Home、Work…）：既是筛选器也是颜色来源，事件自身没有颜色，继承所属日历。

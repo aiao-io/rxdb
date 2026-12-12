@@ -117,7 +117,7 @@ D 是 [US-511](US-511-bom-quantity-semantics.md) 阶段 B2 的前置。驱动场
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 路线、工作中心与费率实体
+- `packages/rx-plugin-bom/` — 路线、工作中心与费率实体
 
 ## 首轮切片第 5 步关闭记录
 

@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal } from '@angular/core';
 
 import { DESKTOP_WIDGET_DEFS, DesktopWidgetId, DesktopWidgets } from '../../services/desktop-widgets';

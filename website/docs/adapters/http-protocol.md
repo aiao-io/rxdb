@@ -5,12 +5,12 @@ sidebar_position: 2
 # HTTP QueryCache 协议规范
 
 > 面向**任何语言后端**（Node / Go / Python / Java / …）的对接规范。
-> 你不需要理解 RxDB 内部，只要实现下面这组 REST 端点，RxDB 前端就能把你的 API
+> 你不需要理解 AiaoRX 内部，只要实现下面这组 REST 端点，AiaoRX 前端就能把你的 API
 > 当作 QueryCache 的**远端事实源**。
 
 ## 定位
 
-这组协议对应 RxDB 的 `SyncType.QueryCache`：
+这组协议对应 AiaoRX 的 `SyncType.QueryCache`：
 
 - **远端（你的后端）是权威事实源**，读写都以你为准；
 - 客户端 SQLite 只做**行缓存**，从不保存远端没有的行；
@@ -492,7 +492,7 @@ Access-Control-Expose-Headers: ETag
 只是条件请求一次都不命中。它表现为带宽白花，而不是故障——因此几乎不可能在联调阶段被发现。
 同源部署时这个头可以省，跨源时它是条件请求能否生效的唯一开关。
 
-浏览器端的完整复现见 `apps/dev-rxdb-http`（前端 4300 / 后端 4301，故意不同源）。
+浏览器端的完整复现见 `apps/dev-rx-http`（前端 4300 / 后端 4301，故意不同源）。
 
 ---
 

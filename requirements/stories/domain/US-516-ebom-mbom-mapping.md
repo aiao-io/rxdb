@@ -163,7 +163,7 @@ MBOM 随后也改了——映射前后都是同一对 ID，引用本身不知道
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — `bom_map` 与差异查询
+- `packages/rx-plugin-bom/` — `bom_map` 与差异查询
 
 ## References
 

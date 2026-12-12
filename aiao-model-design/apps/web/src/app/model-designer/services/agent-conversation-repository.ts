@@ -1,5 +1,5 @@
 import type { ModelOp, ModelSnapshot } from '@aiao-model-design/model-ops';
-import { RxDB, type UUID } from '@aiao/rxdb';
+import { RxDB, type UUID } from '@aiao/rx';
 import { inject, Injectable } from '@angular/core';
 import type { ChatSessionPersistedState } from '@trigger.dev/sdk/chat';
 import type { UIMessage } from 'ai';

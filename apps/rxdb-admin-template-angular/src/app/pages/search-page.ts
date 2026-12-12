@@ -1,7 +1,7 @@
-import { injectAdminStore } from '@aiao/rxdb-admin-angular';
-import { useRxDB } from '@aiao/rxdb-angular';
-import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { useSearch } from '@aiao/rxdb-plugin-search-angular';
+import { injectAdminStore } from '@aiao/rx-admin-angular';
+import { useRxDB } from '@aiao/rx-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
+import { useSearch } from '@aiao/rx-plugin-search-angular';
 import { Component, computed, signal } from '@angular/core';
 import { entityDisplayName, fieldDisplayName } from '../entities/entity-labels';
 import { visibleEntityEntries } from '../entities/entity-registry';
@@ -76,8 +76,7 @@ export class SearchResults {
   imports: [SearchResults],
   template: ` @if (error(); as failure) {
       <div class="page-host items-center justify-center gap-2 p-8" data-testid="search-load-failed" role="alert">
-        <span class="text-error font-semibold">{{ t('app.loadFailed') }}</span
-        ><span>{{ failure }}</span>
+        <span class="text-error font-semibold">{{ t('app.loadFailed') }}</span><span>{{ failure }}</span>
       </div>
     } @else if (ready()) {
       <app-search-results />

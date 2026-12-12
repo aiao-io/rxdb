@@ -11,7 +11,7 @@ import {
   viewChild
 } from '@angular/core';
 
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { bindDrag } from '@ui-sdk/core';
 
 import { localWriteFailureMessage } from '../../data/local-write-error';

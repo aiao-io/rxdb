@@ -23,7 +23,7 @@
 | `adapter/`       | SQLite / PGlite / Supabase / sqliteai / 小程序 / 桌面适配器   | US-201~299 |
 | `collaboration/` | 版本控制、撤销/重做、迁移协作                                 | US-301~399 |
 | `ui/`            | 代码编辑器等跨框架 UI 组件                                    | US-401~499 |
-| `plugin/`        | RxDB plugin 包（workspace / storage / graph）                 | US-501~506 |
+| `plugin/`        | AiaoRX plugin 包（workspace / storage / graph）               | US-501~506 |
 | `domain/`        | 领域解决方案：BOM 业务领域模型 / 模型驱动后台管理框架         | US-507~599 |
 | `tooling/`       | 门禁、基线与发布工具链（不是产品能力）                        | US-601~699 |
 | `future/`        | 搜索 / 加密 / DevTools 等扩展能力（按编号段分拣，不按交付期） | US-700~999 |
@@ -151,7 +151,7 @@ inherited_acs:
 
 ✅ 符号名作链接文字 + 原文引用，不带行号：
 
-[`RxDB.#install_plugin()`](../packages/rxdb/src/RxDB.ts) 被放在 `try` 块**之外**：
+[`RxDB.#install_plugin()`](../packages/rx/src/RxDB.ts) 被放在 `try` 块**之外**：
 
 ```ts
 this.#install_plugin();

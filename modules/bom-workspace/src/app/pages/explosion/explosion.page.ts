@@ -1,4 +1,4 @@
-import type { PenetrationRecord, RequirementLine } from '@aiao/rxdb-plugin-bom';
+import type { PenetrationRecord, RequirementLine } from '@aiao/rx-plugin-bom';
 import {
   afterNextRender,
   ChangeDetectionStrategy,

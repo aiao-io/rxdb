@@ -1,4 +1,4 @@
-import type { EntityTableRecord } from '@aiao/rxdb-model-angular';
+import type { EntityTableRecord } from '@aiao/rx-model-angular';
 
 export type DetailTab = 'properties' | 'relations' | 'indexes';
 

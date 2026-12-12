@@ -1,4 +1,4 @@
-import { StorageFilesystem, createOpfsStorageFilesystem } from '@aiao/rxdb-plugin-storage';
+import { StorageFilesystem, createOpfsStorageFilesystem } from '@aiao/rx-plugin-storage';
 import { Service, inject } from '@angular/core';
 
 import { DesktopData } from '../data/desktop-data';

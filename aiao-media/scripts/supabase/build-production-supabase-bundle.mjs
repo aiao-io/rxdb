@@ -11,10 +11,10 @@ const outputDefault = resolve(applicationRoot, 'tmp/production-supabase-bundle.s
  * 001-local-account-checks.sql 是本地开发探针，001-local-storage-standin.sql 是本地 Storage 替身，故意不在清单中。
  */
 export const productionSources = [
-  'docker/sql/01-rxdb-system-tables.sql',
-  'docker/sql/02-rxdb-sync-functions.sql',
-  'docker/sql/04-rxdb-utils-functions.sql',
-  'docker/sql/production/rxdb-change-grants.sql',
+  'docker/sql/01-rx-system-tables.sql',
+  'docker/sql/02-rx-sync-functions.sql',
+  'docker/sql/04-rx-utils-functions.sql',
+  'docker/sql/production/rx-change-grants.sql',
   'aiao-media/infra/supabase/migrations/002-product-workspaces.sql',
   'aiao-media/infra/supabase/migrations/003-rxdb-product-permissions.sql',
   'aiao-media/infra/supabase/migrations/004-admin-foundation.sql',

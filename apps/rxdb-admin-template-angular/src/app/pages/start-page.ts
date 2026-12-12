@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 @Component({

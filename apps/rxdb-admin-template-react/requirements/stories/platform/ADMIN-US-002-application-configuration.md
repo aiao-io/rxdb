@@ -50,7 +50,7 @@ capabilities: [rxdb:US-526, rxdb:US-530]
 ## 实现文件
 
 - `apps/rxdb-admin-template-react/app.config.json` — 应用标识配置。
-- `apps/rxdb-admin-template-react/src/app/rxdb/setup_rxdb.ts` — 数据库配置接线。
+- `apps/rxdb-admin-template-react/src/app/rx/setup_rx.ts` — 数据库配置接线。
 - `apps/rxdb-admin-template-react/src/app/shell/workbench-shell.ts` — 品牌与存储接线。
 - `apps/rxdb-admin-template-react/src/app/entities/entity-registry.ts` — 实体可见性。
 - `apps/rxdb-admin-template-react/index.html` / `vite.config.mts` — HTML 与首屏主题接线。
@@ -60,4 +60,4 @@ capabilities: [rxdb:US-526, rxdb:US-530]
 - [US-526 工作台能力](../../../../../requirements/stories/domain/US-526-admin-workbench.md)
 - [US-530 外壳偏好能力](../../../../../requirements/stories/domain/US-530-admin-shell-preferences-appearance.md)
 - [D-03 数据兼容与宿主边界](../../decisions.md#d-03数据兼容与宿主边界)
-- [PR #199](https://github.com/aiao-io/rxdb/pull/199)
+- [PR #199](https://github.com/aiao-io/rx/pull/199)

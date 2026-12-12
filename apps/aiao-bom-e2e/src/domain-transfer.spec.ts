@@ -1,4 +1,4 @@
-import { RxDBBackupArchiveReader } from '@aiao/rxdb';
+import { RxDBBackupArchiveReader } from '@aiao/rx';
 import { expect, test, type Download, type Page } from '@playwright/test';
 import { Blob as NodeBlob } from 'node:buffer';
 import { mkdir, writeFile } from 'node:fs/promises';

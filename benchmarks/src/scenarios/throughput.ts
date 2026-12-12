@@ -1,5 +1,5 @@
-import type { RxDB } from '@aiao/rxdb';
-import { Todo } from '@aiao/rxdb-test/entities';
+import type { RxDB } from '@aiao/rx';
+import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { getExpectation } from '../analysis/benchmark-rating';
 import type { BenchmarkResult, ScenarioRunOptions } from '../constants';

@@ -82,10 +82,10 @@ AC#3 遵守「无 fallback 兜底」：配置不完整时返回部分结构，�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/src/entities.ts` — 配置四实体与引用约束
-- `packages/rxdb-plugin-bom/src/resolve/config-condition.ts` / `config-validate.ts` — 语法、引用、完整性、冲突与共享解析过滤
-- `packages/rxdb-plugin-bom/src/repository.ts` — 保存期校验
-- `packages/rxdb-plugin-bom/src/__tests__/bom-config.spec.ts` — 双后端解析、保存与保守并集环回归
+- `packages/rx-plugin-bom/src/entities.ts` — 配置四实体与引用约束
+- `packages/rx-plugin-bom/src/resolve/config-condition.ts` / `config-validate.ts` — 语法、引用、完整性、冲突与共享解析过滤
+- `packages/rx-plugin-bom/src/repository.ts` — 保存期校验
+- `packages/rx-plugin-bom/src/__tests__/bom-config.spec.ts` — 双后端解析、保存与保守并集环回归
 
 ## 第 8 步关闭记录
 

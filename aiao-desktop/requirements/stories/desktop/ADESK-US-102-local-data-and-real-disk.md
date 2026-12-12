@@ -23,7 +23,7 @@ capabilities: []
 
 ### In Scope
 
-- 本地库：`@aiao/rxdb` + `@aiao/rxdb-adapter-sqlite-wasm`，OPFS 可用时库文件在 OPFS（[D-07](../../decisions.md#d-07系统数据存在本地-sqlite)）。系统设置、桌面图标位置、最近使用与各内置应用的数据都在库里，首次打开写入内置内容，之后保留改动。
+- 本地库：`@aiao/rx` + `@aiao/rx-adapter-sqlite-wasm`，OPFS 可用时库文件在 OPFS（[D-07](../../decisions.md#d-07系统数据存在本地-sqlite)）。系统设置、桌面图标位置、最近使用与各内置应用的数据都在库里，首次打开写入内置内容，之后保留改动。
 - 磁盘：目录树是 tree 插件的 `DesktopFile` 实体，文件体由 storage 插件放在 OPFS（[D-08](../../decisions.md#d-08文件体由-storage-插件放在-opfs)）；改写前虚拟文件系统里的全部条目都变成真文件，大小与日期是真实值；废纸篓是 `~/.Trash`，应用是带 `Contents/Info.plist` 的程序包。
 - Finder、桌面图标（来自 `~/Desktop`）、聚焦搜索、TextEdit（读写真实内容）、预览（显示文件本身）与 Dock 的废纸篓都读同一块磁盘；磁盘工具的「抹掉」恢复内置内容。
 - 包管理器：全新浏览器存储中可首次加载 npm/npx、pnpm、Yarn 与 Corepack；npm 能安装依赖并交给 Node 执行。

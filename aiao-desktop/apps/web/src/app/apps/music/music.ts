@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { combineLatest, map } from 'rxjs';
 
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 
 import { DesktopAppServices } from '../../services/desktop-app-services';
 

@@ -27,7 +27,7 @@
 import { pathToFileURL } from 'node:url';
 
 /** 唯一的桌面 e2e。tauri 的 smoke 不叫 e2e，只进发布链路。 */
-export const DESKTOP_E2E_PROJECT = 'dev-rxdb-electron-e2e';
+export const DESKTOP_E2E_PROJECT = 'dev-rx-electron-e2e';
 
 /**
  * 合并成一个 job 串行跑的 e2e 任务。
@@ -45,11 +45,11 @@ export const E2E_GROUPS = [
     key: 'light',
     target: 'e2e',
     projects: [
-      'dev-rxdb-http-e2e',
-      'dev-rxdb-board-e2e',
-      'dev-rxdb-supabase-e2e',
+      'dev-rx-http-e2e',
+      'dev-rx-board-e2e',
+      'dev-rx-supabase-e2e',
       'rxdb-devtools-extension-e2e',
-      'dev-rxdb-p2p-e2e'
+      'dev-rx-p2p-e2e'
     ]
   },
   {
@@ -60,14 +60,14 @@ export const E2E_GROUPS = [
   {
     key: 'remote',
     target: 'e2e-remote',
-    projects: ['dev-rxdb-supabase-e2e', 'dev-rxdb-p2p-e2e']
+    projects: ['dev-rx-supabase-e2e', 'dev-rx-p2p-e2e']
   }
 ];
 
 const TARGETS = ['e2e', 'e2e-remote'];
 
-/** 剥掉共有的 `dev-rxdb-` 前缀和 `-e2e` 后缀，只留区分彼此的那一段。不匹配的名字原样保留。 */
-const shortName = project => project.replace(/^dev-rxdb-/, '').replace(/-e2e$/, '');
+/** 剥掉共有的 `dev-rx-` 前缀和 `-e2e` 后缀，只留区分彼此的那一段。不匹配的名字原样保留。 */
+const shortName = project => project.replace(/^dev-rx-/, '').replace(/-e2e$/, '');
 
 /**
  * 组内各短名再剥掉共有的 `xxx-` 前缀：admin 组显示成 `angular, react, vue`，

@@ -50,7 +50,7 @@ import type { Theme } from '../types/devtools.types';
         <div class="card bg-base-200">
           <div class="card-body">
             <h3 class="card-title text-sm">{{ t('settings.about') }}</h3>
-            <p class="text-xs opacity-70">RxDB DevTools v{{ version }} (Angular)</p>
+            <p class="text-xs opacity-70">AiaoRX DevTools v{{ version }} (Angular)</p>
           </div>
         </div>
 
@@ -185,7 +185,7 @@ export class SettingsPage {
       .then(res => {
         const errors: string[] = [];
         if (!res?.rxdb?.success && res?.rxdb?.error) {
-          errors.push(`RxDB: ${res.rxdb.error}`);
+          errors.push(`AiaoRX: ${res.rxdb.error}`);
         }
         if (!res?.opfs?.success && res?.opfs?.error) {
           errors.push(`OPFS: ${res.opfs.error}`);

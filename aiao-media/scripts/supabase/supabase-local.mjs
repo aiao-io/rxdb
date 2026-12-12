@@ -177,10 +177,10 @@ async function main(action) {
     await compose(['--profile', 'studio', 'logs', '--tail', '60', ...(action === 'logs-follow' ? ['--follow'] : [])]);
   } else if (action === 'migrate') {
     const core = [
-      '01-rxdb-system-tables.sql',
-      '02-rxdb-sync-functions.sql',
-      '04-rxdb-utils-functions.sql',
-      'production/rxdb-change-grants.sql'
+      '01-rx-system-tables.sql',
+      '02-rx-sync-functions.sql',
+      '04-rx-utils-functions.sql',
+      'production/rx-change-grants.sql'
     ];
     const files = [
       ...core.map(name => resolve(workspaceRoot, '../docker/sql', name)),

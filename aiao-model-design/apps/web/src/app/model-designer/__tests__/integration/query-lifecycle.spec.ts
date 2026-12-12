@@ -1,4 +1,4 @@
-import { type RuleGroup, type RxDB } from '@aiao/rxdb';
+import { type RuleGroup, type RxDB } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   ChatMessage,

@@ -6,7 +6,7 @@
 
 | 面         | 现状                                                                                                                                                                                                                           | 落点                                                                                                                                       |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 元数据选项 | `EntityMetadataOptions`（`packages/rxdb/src/entity/entity-options.interface.ts` L111–281）；`EntityIndexMetadataOptions`（`property-types.interface.ts` L501–531，自有字段仅 `properties` / `normalized`）                     | `checks` / `exclusions` 加在 `indexes` 与 `foreignKeys` 之间；`where` 加在 `EntityIndexMetadataOptions`；属性级 `check` 落在属性接口公共基 |
+| 元数据选项 | `EntityMetadataOptions`（`packages/rx/src/entity/entity-options.interface.ts` L111–281）；`EntityIndexMetadataOptions`（`property-types.interface.ts` L501–531，自有字段仅 `properties` / `normalized`）                       | `checks` / `exclusions` 加在 `indexes` 与 `foreignKeys` 之间；`where` 加在 `EntityIndexMetadataOptions`；属性级 `check` 落在属性接口公共基 |
 | 元数据合并 | `transitionMetadata()`（`metadata-transition.ts` L159–230）按 `name` Map 合并 indexes / foreignKeys，子类覆盖父类，L263–270 回写                                                                                               | `checkMap` / `exclusionMap` 照抄同一模式；属性级 check 编译后以属性名为键参与覆盖                                                          |
 | 元数据校验 | `metadata-validate.ts` `validateEntityMetadata()`，`MetadataValidationRule` 字符串联合（现 17 项）                                                                                                                             | 新增 CHECK / 排他 / where 的规则名                                                                                                         |
 | 字面量     | `system/sql-literal.ts`：`quoteSqlIdentifier` / `sqlStringLiteral` / `sqlIntegerLiteral` / `sqlBooleanLiteral` / `sqlTimestampLiteral`，全部「转不动就拒绝」                                                                   | 新增非整数字面量；CHECK 编译路径放核心（`entity/check-sql.ts`），两适配器共用                                                              |
@@ -17,11 +17,11 @@
 | 错误归一   | `RxDBError` 子类模式（RxDBError.ts）；`isUniqueConstraintViolation`（migration.ts L216–224）PG 23505 + SQLite 文本                                                                                                             | 新增 23514 / 23P01 / `rxdb:` 前缀判别，同口径                                                                                              |
 | 重放顺序   | 两侧 `version/execute_switch_actions.ts` 均 deletes → inserts → updates；`dispatch_switch_events` 随同                                                                                                                         | 改 deletes → updates → inserts，事件分发顺序同步（AC#14）                                                                                  |
 | Tauri      | rusqlite 0.32.1（libsqlite3-sys 0.30.1 → SQLite 3.46.0）；`--locked` 门禁两份 Cargo.lock；0.33 破坏面仅 `create_scalar_function` `FnMut→Fn`（现有闭包已满足，预计零代码改动）；registry 有离线源码                             | Cargo.toml 版本号 + 两份 lock + 文档回写                                                                                                   |
-| 插件先例   | graph（包骨架 / 实体装饰器 / 测试样板）；search（后端注册表 + `bootstrapTransaction` DDL 下发 + 迁移记录签名 + 错误家族）；pglite `btree_gist` 在 `@electric-sql/pglite/dist/contrib` 可用                                     | `packages/rxdb-plugin-bom` 新建                                                                                                            |
+| 插件先例   | graph（包骨架 / 实体装饰器 / 测试样板）；search（后端注册表 + `bootstrapTransaction` DDL 下发 + 迁移记录签名 + 错误家族）；pglite `btree_gist` 在 `@electric-sql/pglite/dist/contrib` 可用                                     | `packages/rx-plugin-bom` 新建                                                                                                              |
 
 ## 设计
 
-### 1. US-030 类型与编译（packages/rxdb/src/entity/）
+### 1. US-030 类型与编译（packages/rx/src/entity/）
 
 新文件 `entity/check-rule.interface.ts`：
 
@@ -80,7 +80,7 @@ export interface EntityCheckMetadataOptions {
 
 ### 5. 漂移检查（新适配器方法 + RxDB.ts 调用点）
 
-- `rxdb-adapter.ts` 新增可选方法 `checkEntityConstraintDrift?(EntityTypes: EntityType[]): Promise<void>`（与 `reconcileEntityIndexes` 同款可选契约）。
+- `rx-adapter.ts` 新增可选方法 `checkEntityConstraintDrift?(EntityTypes: EntityType[]): Promise<void>`（与 `reconcileEntityIndexes` 同款可选契约）。
 - `RxDB.ts` L1114 之后：实体声明了约束（checks / 带 where 唯一索引 / exclusions）时调用；方法缺席 → 按 AC#6 抛「该适配器不支持声明的存储约束」；方法抛 `RxDBConstraintDriftError`（携带 `missing` / `extra` 名单）。
 - **PGlite 实现**：按 schema 查 `pg_constraint`（contype `c`/`x`）+ `pg_indexes` 索引名，与元数据生成名集合比对（只比 `ck_`/`uq_`/`ex_` 前缀对象，AC#16）。
 - **SQLite 实现**：查 `sqlite_master`——type=`table` 的 `sql` 文本中 `CONSTRAINT "ck_…"` 出现集、type=`index` 的 `uq_…` 名、type=`trigger` 的 `ex_…_i/_u` 名，与生成名集合比对。
@@ -96,9 +96,9 @@ export interface EntityCheckMetadataOptions {
 - 两侧 apply 顺序改 **deletes → updates → inserts**；`dispatch_switch_events` 遍历顺序同步。
 - 核对：更新动作的补丁若引用本批新插行的外键值会被新顺序破坏——实现期检查动作生成器确认 FK 列是否可能出现在 update 补丁中；若存在真实依赖，仅对声明 `exclusions` 的实体应用新顺序并写清理由（首版预计：BOM 结构归属列不可改、普通实体重放无此依赖，全局新顺序可行——以测试为准，全量既有套件回归兜底）。
 
-### 8. BOM 插件（packages/rxdb-plugin-bom）
+### 8. BOM 插件（packages/rx-plugin-bom）
 
-包骨架照抄 graph（package.json exports / tsconfig 三件套 / vite.config.mts / project.json / eslint.config.mjs），依赖：`@aiao/rxdb`（peer `workspace:^`）、`@aiao/rxdb-adapter-sqlite-core`、`@aiao/utils`；devDep `@aiao/rxdb-adapter-wa-sqlite` + `@aiao/rxdb-adapter-pglite`（双后端测试）。
+包骨架照抄 graph（package.json exports / tsconfig 三件套 / vite.config.mts / project.json / eslint.config.mjs），依赖：`@aiao/rx`（peer `workspace:^`）、`@aiao/rx-adapter-sqlite-core`、`@aiao/utils`；devDep `@aiao/rx-adapter-wa-sqlite` + `@aiao/rx-adapter-pglite`（双后端测试）。
 
 实体（`@BomEntity` 包装装饰器 + 具体 `@Entity` 类，namespace `bom`）：
 
@@ -121,22 +121,22 @@ export interface EntityCheckMetadataOptions {
 
 ### 9. Tauri rusqlite 升级（同 PR）
 
-`rust/Cargo.toml` `rusqlite = "0.33"`（features 不变）→ 两份 Cargo.lock 经 `cargo update -p rusqlite` 更新（`apps/dev-rxdb-tauri/src-tauri/Cargo.lock` 一并）→ `cargo-check / cargo-clippy / cargo-test / test-conformance` 全绿（预期零代码改动）。文档回写：US-030 版本矩阵行、US-217 L340、epic-009 L191、`website/docs/adapters/backup.md`、engine.rs 注释。
+`rust/Cargo.toml` `rusqlite = "0.33"`（features 不变）→ 两份 Cargo.lock 经 `cargo update -p rusqlite` 更新（`apps/dev-rx-tauri/src-tauri/Cargo.lock` 一并）→ `cargo-check / cargo-clippy / cargo-test / test-conformance` 全绿（预期零代码改动）。文档回写：US-030 版本矩阵行、US-217 L340、epic-009 L191、`website/docs/adapters/backup.md`、engine.rs 注释。
 
 ### 10. 测试矩阵（TDD，红→绿）
 
-| 面                                                | 位置                                                                                                 |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| 元数据合并 / 校验（AC#9/#15/#17）                 | `packages/rxdb/src/__tests__/entity/metadata-transition.<主题>.spec.ts`、`metadata-validate.spec.ts` |
-| 编译 / 命名（哈希确定性、int4 域、字面量）        | `__tests__/entity/check-sql.spec.ts`、`__tests__/system/sql-literal.spec.ts`                         |
-| DDL 文本                                          | sqlite-core / pglite `__tests__/table/`（可执行 spec 仿 pglite 先例）                                |
-| 版本门槛（AC#7）                                  | sqlite-core 单测（mock client `version()`）                                                          |
-| CHECK / 条件唯一 / 排他执行（AC#1~#4/#8/#12/#13） | 双后端可执行：sqlite-core shared suite（wa-sqlite 宿主）+ pglite spec                                |
-| 漂移（AC#10/#11/#16、AC#6）                       | 双后端可执行（先建裸表 → 声明约束 → init 断言）                                                      |
-| AC#14 重放                                        | sqlite-core + pglite `execute_switch_actions` 回归（既有共享套件 + 新用例）                          |
-| BOM AC#1/#6~#9/#11/#13/#14                        | `packages/rxdb-plugin-bom/src/__tests__/`（wa-sqlite + pglite 双后端集成）                           |
-| 十进制 AC#22 存储段 / AC#23                       | 同上，直连 SQL 负例 + API 规范化正反例                                                               |
-| Tauri                                             | cargo 三目标 + conformance                                                                           |
+| 面                                                | 位置                                                                                               |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 元数据合并 / 校验（AC#9/#15/#17）                 | `packages/rx/src/__tests__/entity/metadata-transition.<主题>.spec.ts`、`metadata-validate.spec.ts` |
+| 编译 / 命名（哈希确定性、int4 域、字面量）        | `__tests__/entity/check-sql.spec.ts`、`__tests__/system/sql-literal.spec.ts`                       |
+| DDL 文本                                          | sqlite-core / pglite `__tests__/table/`（可执行 spec 仿 pglite 先例）                              |
+| 版本门槛（AC#7）                                  | sqlite-core 单测（mock client `version()`）                                                        |
+| CHECK / 条件唯一 / 排他执行（AC#1~#4/#8/#12/#13） | 双后端可执行：sqlite-core shared suite（wa-sqlite 宿主）+ pglite spec                              |
+| 漂移（AC#10/#11/#16、AC#6）                       | 双后端可执行（先建裸表 → 声明约束 → init 断言）                                                    |
+| AC#14 重放                                        | sqlite-core + pglite `execute_switch_actions` 回归（既有共享套件 + 新用例）                        |
+| BOM AC#1/#6~#9/#11/#13/#14                        | `packages/rx-plugin-bom/src/__tests__/`（wa-sqlite + pglite 双后端集成）                           |
+| 十进制 AC#22 存储段 / AC#23                       | 同上，直连 SQL 负例 + API 规范化正反例                                                             |
+| Tauri                                             | cargo 三目标 + conformance                                                                         |
 
 ### 11. 门禁与回写
 

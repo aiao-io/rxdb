@@ -1,0 +1,7 @@
+# QueryDropMode
+
+```ts
+type QueryDropMode = 'before' | 'after' | 'into';
+```
+
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L19)

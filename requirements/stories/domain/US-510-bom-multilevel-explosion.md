@@ -125,9 +125,9 @@ AC#10 的三个预算值是测试输入，让「返回路径数」先于另两�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/src/resolve/expansion.ts` — 按上下文逐层展开与反查、预算和取消
-- `packages/rxdb-plugin-bom/src/reach/` — 物料级闭包、增量维护、判环与系统迁移
-- `packages/rxdb-plugin-bom/tests-reach/` — 52条维护、旧库/备份与上下文兼容回归
+- `packages/rx-plugin-bom/src/resolve/expansion.ts` — 按上下文逐层展开与反查、预算和取消
+- `packages/rx-plugin-bom/src/reach/` — 物料级闭包、增量维护、判环与系统迁移
+- `packages/rx-plugin-bom/tests-reach/` — 52条维护、旧库/备份与上下文兼容回归
 - `benchmarks/bom-reach.bench.ts` — 主数据热路径与通过 `--reach-prototype` 启动的隔离剪枝原型
 
 ## 首轮切片第 2 步关闭记录
@@ -140,7 +140,7 @@ AC#10 的三个预算值是测试输入，让「返回路径数」先于另两�
 - [US-507 BOM 图骨架](US-507-bom-graph-skeleton.md) — 前置；行发生项与两层行身份
 - [US-509 DAG 约束与环路检测](US-509-bom-dag-cycle-detection.md) — 可达性表同时服务环检测
 - [US-508 BOM 视图解析](US-508-bom-view-resolution.md) — 前置；`ResolutionContext` 与 AC#7 的生效期语义来源
-- [`GRAPH_MAX_PATH_EXPANSIONS`](../../../packages/rxdb-plugin-graph/src/constants.ts) — 路径扩展预算的仓库先例
+- [`GRAPH_MAX_PATH_EXPANSIONS`](../../../packages/rx-plugin-graph/src/constants.ts) — 路径扩展预算的仓库先例
 
 ## 最终验收
 

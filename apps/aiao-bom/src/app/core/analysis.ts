@@ -1,4 +1,4 @@
-import { decimalAdd, decimalFromCanonical, decimalMul, decimalToCanonical } from '@aiao/rxdb-plugin-bom';
+import { decimalAdd, decimalFromCanonical, decimalMul, decimalToCanonical } from '@aiao/rx-plugin-bom';
 import { validateDraft, validQuantity } from './draft';
 import type { DraftState } from './types';
 export function analyzeDraft(draft: DraftState, plannedQuantity: string) {

@@ -1,4 +1,4 @@
-import { I18N } from '@aiao/rxdb-i18n-angular';
+import { I18N } from '@aiao/rx-i18n-angular';
 import { DOCUMENT } from '@angular/common';
 import { Service, computed, effect, inject, signal, untracked } from '@angular/core';
 

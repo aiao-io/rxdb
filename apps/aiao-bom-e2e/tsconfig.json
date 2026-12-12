@@ -25,10 +25,10 @@
   ],
   "references": [
     {
-      "path": "../../packages/rxdb-plugin-bom"
+      "path": "../../packages/rx-plugin-bom"
     },
     {
-      "path": "../../packages/rxdb"
+      "path": "../../packages/rx"
     }
   ]
 }

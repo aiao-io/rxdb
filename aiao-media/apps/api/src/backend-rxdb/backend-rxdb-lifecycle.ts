@@ -1,6 +1,6 @@
-import { RxDBIdentityMismatchError, RxDBPartialSyncError, type RxDB, type SyncResult } from '@aiao/rxdb';
-import { SupabaseDataError } from '@aiao/rxdb-adapter-supabase';
-import { RemoteBackendMismatchError } from '@aiao/rxdb-plugin-sync';
+import { RxDBIdentityMismatchError, RxDBPartialSyncError, type RxDB, type SyncResult } from '@aiao/rx';
+import { SupabaseDataError } from '@aiao/rx-adapter-supabase';
+import { RemoteBackendMismatchError } from '@aiao/rx-plugin-sync';
 import { BackendRxdbAccessError } from './backend-rxdb-auth.ts';
 import type { BackendRxdbSession } from './backend-rxdb.ts';
 

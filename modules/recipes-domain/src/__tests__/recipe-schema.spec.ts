@@ -1,4 +1,4 @@
-import { getEntityMetadata, PropertyType } from '@aiao/rxdb';
+import { getEntityMetadata, PropertyType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import { Recipe } from '../recipe-entity.js';

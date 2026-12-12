@@ -109,7 +109,7 @@ Aiao Desktop 当前是在浏览器里运行的 macOS 风格桌面，把本地文
 
 ## 平台与应用
 
-根 [requirements](../../requirements/README.md) 管可复用的平台能力，本目录管 Aiao Desktop 的产品需求与集成，管理规则沿用 [app-template](../../requirements/app-template/README.md) 与[应用级需求与项目治理办法](../../requirements/application-governance.md)。产品依赖的平台包（`@aiao/rxdb` 及其适配器与插件、`@aiao/orbit`）按应用故事的 `capabilities` 显式引用；Tauri 本地工作区使用 `rxdb:US-210`。Orbit 的使用与兼容约定见 [D-11](decisions.md#d-11集成应用经-orbit-隔离运行)。应用故事只引用平台故事，不复制平台故事，也不继承它的完成状态。
+根 [requirements](../../requirements/README.md) 管可复用的平台能力，本目录管 Aiao Desktop 的产品需求与集成，管理规则沿用 [app-template](../../requirements/app-template/README.md) 与[应用级需求与项目治理办法](../../requirements/application-governance.md)。产品依赖的平台包（`@aiao/rx` 及其适配器与插件、`@aiao/orbit`）按应用故事的 `capabilities` 显式引用；Tauri 本地工作区使用 `rxdb:US-210`。Orbit 的使用与兼容约定见 [D-11](decisions.md#d-11集成应用经-orbit-隔离运行)。应用故事只引用平台故事，不复制平台故事，也不继承它的完成状态。
 
 产品结构与命令见[产品 README](../README.md)，目录边界与依赖方向见 [AGENTS.md](../AGENTS.md)。结构门禁只证明文档一致，不能代替浏览器里的验收。
 

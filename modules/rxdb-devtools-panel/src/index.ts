@@ -1,5 +1,5 @@
 /**
- * @fileoverview RxDB DevTools 面板 UI 的平台中立入口。
+ * @fileoverview AiaoRX DevTools 面板 UI 的平台中立入口。
  *
  * @remarks
  * 这是一个 `private: true` 的**内部** library，不发 npm、不计入公开包统计：

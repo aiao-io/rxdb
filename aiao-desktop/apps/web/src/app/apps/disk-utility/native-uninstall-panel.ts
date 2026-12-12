@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { Component, inject, input } from '@angular/core';
 
 import { NATIVE_EXIT_HOST, type NativeExitIntent } from '../../services/native-exit';

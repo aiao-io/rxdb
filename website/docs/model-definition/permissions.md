@@ -6,7 +6,7 @@
 - `'system'`：只留给系统写，用户经公开写入口写会被当场拒绝并指名实体与操作
 - `{ requires: '<权限名>' }`：按这一行所属的作用域判定，调用者在那个作用域上要有这项成员权限，见[按作用域的成员权限](#scoped-member-permissions)
 
-同一份声明同时驱动两件事：写入口的快速失败（抛 `PermissionDeniedError`），以及实体管理界面（Angular / React / Vue 的 `EntityList`）的新增、编辑、删除入口显隐。权限声明在 `@aiao/rxdb` 核心包里，不需要额外安装。
+同一份声明同时驱动两件事：写入口的快速失败（抛 `PermissionDeniedError`），以及实体管理界面（Angular / React / Vue 的 `EntityList`）的新增、编辑、删除入口显隐。权限声明在 `@aiao/rx` 核心包里，不需要额外安装。
 
 :::warning 这是快速失败，不是防御边界
 权限判定只设在公开写入口（门面 `Repository` 与 `EntityManager`）。适配器 / 执行器层的写不判定——同步拉取、迁移、历史回放、工作树物化都走那一层。所以「没报错」不代表「拦住了」；要真正的不可变需要 SQL 触发器兜底，那超出了本模型的语义。
@@ -24,7 +24,7 @@
 
 ## 声明方式
 
-权限类型来自 `@aiao/rxdb`：
+权限类型来自 `@aiao/rx`：
 
 ```ts
 type EntityOperation = 'create' | 'update' | 'delete';
@@ -44,7 +44,7 @@ interface EntityPermissionOptions {
 在 `@Entity` 装饰器的 `permissions` 键上声明：
 
 ```ts
-import { Entity, EntityBase } from '@aiao/rxdb';
+import { Entity, EntityBase } from '@aiao/rx';
 
 @Entity({
   name: 'ExchangeRate',
@@ -85,7 +85,7 @@ export class ExchangeRate extends EntityBase {}
 
 系统表是「15 张表各自显式声明」：核心 5 张 + working-tree 插件贡献 10 张，每张都在自己的 `@Entity` 上写着 `permissions: SYSTEM_ENTITY_PERMISSIONS`（即三操作都为 `'system'`）。
 
-核心 5 张（`packages/rxdb/src/system/`、`packages/rxdb/src/grants/`）：
+核心 5 张（`packages/rx/src/system/`、`packages/rx/src/grants/`）：
 
 | 实体             | 说明                                           |
 | ---------------- | ---------------------------------------------- |
@@ -95,7 +95,7 @@ export class ExchangeRate extends EntityBase {}
 | `RxDBSync`       | 同步水位表                                     |
 | `RxDBGrantState` | 授权快照（单行，见下文「按作用域的成员权限」） |
 
-working-tree 贡献 10 张（`@aiao/rxdb-plugin-working-tree`）：
+working-tree 贡献 10 张（`@aiao/rx-plugin-working-tree`）：
 
 | 实体                              |
 | --------------------------------- |
@@ -177,11 +177,11 @@ try {
 
 ## 三框架入口派生
 
-实体管理界面的入口显隐统一由 `@aiao/rxdb-model` 的 `deriveEntityCapabilities()` 从元数据派生：
+实体管理界面的入口显隐统一由 `@aiao/rx-model` 的 `deriveEntityCapabilities()` 从元数据派生：
 
 ```ts
-import { getEntityMetadata } from '@aiao/rxdb';
-import { deriveEntityCapabilities } from '@aiao/rxdb-model';
+import { getEntityMetadata } from '@aiao/rx';
+import { deriveEntityCapabilities } from '@aiao/rx-model';
 
 const { canCreate, canEdit, canDelete } = deriveEntityCapabilities(getEntityMetadata(Invoice), {
   readOnly: rxdb.readOnly,
@@ -201,9 +201,9 @@ const { canCreate, canEdit, canDelete } = deriveEntityCapabilities(getEntityMeta
 
 三框架的 `EntityList` 走同一条派生路径：
 
-- Angular：`@aiao/rxdb-model-angular` 的 `rxdb-entity-list` 组件
-- React：`@aiao/rxdb-model-react` 的 `EntityList` 组件
-- Vue：`@aiao/rxdb-model-vue` 的 `EntityList` 组件
+- Angular：`@aiao/rx-model-angular` 的 `rx-entity-list` 组件
+- React：`@aiao/rx-model-react` 的 `EntityList` 组件
+- Vue：`@aiao/rx-model-vue` 的 `EntityList` 组件
 
 详情对话框的关系 Tab 内嵌的就是 `EntityList`，被关联实体走同一派生，不需要为关系 Tab 单独配置。
 
@@ -220,7 +220,7 @@ const { canCreate, canEdit, canDelete } = deriveEntityCapabilities(getEntityMeta
 ### 声明作用域与所需权限
 
 ```ts
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'CatalogItem',
@@ -275,7 +275,7 @@ interface PermissionRuleViolation extends PermissionViolation {
 ```
 
 ```ts
-import { isPermissionRuleViolation, PermissionDeniedError } from '@aiao/rxdb';
+import { isPermissionRuleViolation, PermissionDeniedError } from '@aiao/rx';
 
 try {
   await item.save();
@@ -327,7 +327,7 @@ rxdb.grants.snapshot$.subscribe(render); // 订阅时先交出当前值，之后
 自己拼界面时用同一套派生：
 
 ```ts
-import { deriveCreateCapability, deriveRowCapabilities, deriveWriteBlockedReason } from '@aiao/rxdb-model';
+import { deriveCreateCapability, deriveRowCapabilities, deriveWriteBlockedReason } from '@aiao/rx-model';
 
 const context = { readOnly: rxdb.readOnly, grants: rxdb.grants.snapshot };
 const { canEdit, canDelete, editReason } = deriveRowCapabilities(metadata, row, context);
@@ -346,7 +346,7 @@ const tenants = allTenants.filter(t => deriveCreateCapability(metadata, { tenant
 本机判定用的是**上一次取到的快照**：
 
 - **离线**：远端连接时连不上远端，沿用上次的快照，连接照常完成；远端没部署授权函数这类配置错误则让连接失败（Supabase 报 `SupabaseConfigError`，点名函数与部署文档）。
-- **降权窗口**：远端刚把某人从管理员降为员工，本机在下一次刷新（下一轮同步、或应用调 `refresh()`）之前还按旧快照放行。这期间写下的修改推送时由服务端拒绝，按逐实体回执对齐本机（见[被拒的推送](../plugins/rxdb-plugin-sync/README.md#被拒的推送)）；同步刷新快照之后，本机写当场被拒。
+- **降权窗口**：远端刚把某人从管理员降为员工，本机在下一次刷新（下一轮同步、或应用调 `refresh()`）之前还按旧快照放行。这期间写下的修改推送时由服务端拒绝，按逐实体回执对齐本机（见[被拒的推送](../plugins/rx-plugin-sync/README.md#被拒的推送)）；同步刷新快照之后，本机写当场被拒。
 
 :::warning 快速失败，不是安全边界
 本机判定只是让越权的写当场失败、不留一条注定被拒的待推修改。它挡不住直接改本地库、走适配器 / 执行器层的写；真正的边界只在服务端的 RLS。

@@ -6,7 +6,7 @@ import {
   type EntityType,
   type MigrationType,
   type SyncOptions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   MEDIA_TEMPLATE_PUBLICATION_FIELDS,
   MediaConfigCommit,

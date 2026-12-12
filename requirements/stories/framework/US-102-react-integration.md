@@ -21,14 +21,14 @@ tags: [framework, react]
 
 | #   | 前置条件                                                 | 操作                                | 预期结果                       | 状态 |
 | --- | -------------------------------------------------------- | ----------------------------------- | ------------------------------ | ---- |
-| 1   | 包裹 `<RxDBProvider>`                                    | 子组件调用 `useRxDB()`              | 获取 RxDB 实例                 | ✅   |
+| 1   | 包裹 `<RxDBProvider>`                                    | 子组件调用 `useRxDB()`              | 获取 AiaoRX 实例               | ✅   |
 | 2   | 使用 `useFind(Entity, options)`                          | 数据变更                            | 触发 React 重渲染              | ✅   |
 | 3   | 返回 `RxDBResource<T>`                                   | 与 Angular/Vue 对比                 | 跨框架 API 一致                | ✅   |
 | 4   | 组件卸载                                                 | `useEffect` cleanup 触发            | 自动取消 RxJS 订阅             | ✅   |
 | 5   | `useGet/useFindOne/useFindOneOrFail/useFindAll/useCount` | 调用                                | 均可用                         | ✅   |
 | 6   | `useFindByCursor` hook                                   | 游标分页                            | 返回正确的分页数据             | ✅   |
 | 7   | `useInfiniteScroll` hook                                 | 滚动到底部                          | 自动加载下一页并追加到列表     | ✅   |
-| 8   | Graph hooks；Tree hooks 在 `rxdb-plugin-tree-react`      | 使用树形/图数据实体                 | 提供对应 API                   | ✅   |
+| 8   | Graph hooks；Tree hooks 在 `rx-plugin-tree-react`        | 使用树形/图数据实体                 | 提供对应 API                   | ✅   |
 | 9   | React 组件卸载                                           | InfiniteScroll 订阅存在             | 自动取消订阅无内存泄漏         | ✅   |
 | 10  | `db` 收 `RxDBSource`                                     | 传实例 / Promise / 工厂             | 三端接受同一联合类型           | ✅   |
 | 11  | 数据库尚未就绪                                           | `useRxDB()` / `useRxDBOptional()`   | 前者抛错、后者返回 `undefined` | ✅   |
@@ -50,10 +50,10 @@ tags: [framework, react]
 
 ## 实现文件
 
-- `packages/rxdb-react/src/rxdb-react.tsx` — Provider + Hooks 核心
-- `packages/rxdb-react/src/hooks.ts` — Hooks 实现（含 `useGraphNeighbors` / `useGraphPaths` 等 Graph hooks）
-- `packages/rxdb-plugin-tree-react/src/use-tree.ts` — Tree hooks（`useFindDescendants` 等，随 tree 插件外移）
-- `packages/rxdb-react/src/useInfiniteScroll.ts` — 无限滚动
+- `packages/rx-react/src/rx-react.tsx` — Provider + Hooks 核心
+- `packages/rx-react/src/hooks.ts` — Hooks 实现（含 `useGraphNeighbors` / `useGraphPaths` 等 Graph hooks）
+- `packages/rx-plugin-tree-react/src/use-tree.ts` — Tree hooks（`useFindDescendants` 等，随 tree 插件外移）
+- `packages/rx-react/src/useInfiniteScroll.ts` — 无限滚动
 
 ## 参考
 

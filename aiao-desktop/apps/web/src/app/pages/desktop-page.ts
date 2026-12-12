@@ -1,4 +1,4 @@
-import { I18N, useI18n } from '@aiao/rxdb-i18n-angular';
+import { I18N, useI18n } from '@aiao/rx-i18n-angular';
 import { Component, DestroyRef, ViewEncapsulation, afterNextRender, effect, inject } from '@angular/core';
 
 import { ClockAlarms } from '../apps/clock/clock-alarms';

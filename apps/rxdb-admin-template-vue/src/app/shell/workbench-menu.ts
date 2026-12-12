@@ -1,6 +1,6 @@
-import type { EntityType } from '@aiao/rxdb';
-import type { MenuNode } from '@aiao/rxdb-admin';
-import type { I18n } from '@aiao/rxdb-i18n';
+import type { EntityType } from '@aiao/rx';
+import type { MenuNode } from '@aiao/rx-admin';
+import type { I18n } from '@aiao/rx-i18n';
 import { ArchiveRestore, Boxes, Search, Tags, Wrench } from '@lucide/vue';
 import type { Component as AdminIcon } from 'vue';
 import { entityDisplayName } from '../entities/entity-labels';

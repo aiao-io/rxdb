@@ -85,6 +85,6 @@ T001-T003 文档、共享实体与触发器打底；T004-T008 六页应用与配
 
 ## 门禁必要修复
 
-全量 e2e 暴露 React QueryBuilder 在 StrictMode 清理并重建服务后跳过同引用 initialQuery 的缺陷：列表仍标记筛选，重开的面板却没有条件。沿用 `apps/dev-rxdb-react-e2e/src/entity-model.spec.ts`「筛选弹层按条件重查，重置后恢复全量」作为既有失败回归，清理服务时同步清除初值引用标记，不改变 API。复验该回归、模型包测试与整个 React e2e 套件。
+全量 e2e 暴露 React QueryBuilder 在 StrictMode 清理并重建服务后跳过同引用 initialQuery 的缺陷：列表仍标记筛选，重开的面板却没有条件。沿用 `apps/dev-rx-react-e2e/src/entity-model.spec.ts`「筛选弹层按条件重查，重置后恢复全量」作为既有失败回归，清理服务时同步清除初值引用标记，不改变 API。复验该回归、模型包测试与整个 React e2e 套件。
 
 网站首页生产 SSR 暴露 `code-editor-react` 构建产物错误包含开发版 `jsxDEV`：Nx 在进程内推断 Vite 配置时留下 `NODE_ENV=development`，后续构建继承后生成开发调用，生产 React 中该函数不可用。库配置在 `command === 'build'` 时显式选择生产 JSX；沿用原失败的 `website:site-build` 和完整 `website:build` 回归，不覆盖调用环境、不绕过缓存或 SSG。

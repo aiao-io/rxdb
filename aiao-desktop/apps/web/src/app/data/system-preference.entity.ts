@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 /**
  * 系统级的一条键值：系统设置（外观、壁纸、Dock…）、桌面图标位置、最近使用，以及各数据域的种子标记。

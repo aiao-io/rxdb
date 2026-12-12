@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { Component, ElementRef, ViewEncapsulation, computed, inject, signal, viewChildren } from '@angular/core';
 import { Menubar as SdkMenubar } from '@ui-sdk/angular/menubar';
 

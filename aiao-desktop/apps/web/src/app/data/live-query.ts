@@ -1,4 +1,4 @@
-import type { EntityType } from '@aiao/rxdb';
+import type { EntityType } from '@aiao/rx';
 import { ErrorHandler, Signal, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { EMPTY, Observable, catchError, defer, from, switchMap } from 'rxjs';

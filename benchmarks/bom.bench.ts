@@ -7,7 +7,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { cpus } from 'node:os';
 import { dirname, resolve } from 'node:path';
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import {
   BomHeader,
   BomInstanceNode,
@@ -15,8 +15,8 @@ import {
   BomLine,
   BomLineOccurrence,
   type BomViewSnapshot
-} from '@aiao/rxdb-plugin-bom';
-import { loadBomViewFixture } from '@aiao/rxdb-plugin-bom/testing';
+} from '@aiao/rx-plugin-bom';
+import { loadBomViewFixture } from '@aiao/rx-plugin-bom/testing';
 import { filter, firstValueFrom, map, ReplaySubject, timeout } from 'rxjs';
 import { summarise } from './node/bench-stats.ts';
 

@@ -52,7 +52,7 @@ requirements/reviews/
   review.template.md
   rxdb/
     RV-<uuid>.md
-  rxdb-angular/
+  rx-angular/
     RV-<uuid>-<slug>.md
   aiao__source/
     RV-<uuid>.md

@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { ApplicationRegistry } from '../../services/application-registry';
 import { appDisplayName } from '../../services/desktop-app-name';

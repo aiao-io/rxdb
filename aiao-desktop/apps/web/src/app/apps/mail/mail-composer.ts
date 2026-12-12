@@ -1,6 +1,6 @@
 import { DestroyRef, Service, effect, inject, signal } from '@angular/core';
 
-import { I18N } from '@aiao/rxdb-i18n-angular';
+import { I18N } from '@aiao/rx-i18n-angular';
 
 import { DesktopData } from '../../data/desktop-data';
 import { ALL_ROWS } from '../../data/live-query';

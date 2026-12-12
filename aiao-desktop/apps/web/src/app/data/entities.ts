@@ -1,5 +1,5 @@
-import type { EntityType } from '@aiao/rxdb';
-import { i18nEntities } from '@aiao/rxdb-i18n';
+import type { EntityType } from '@aiao/rx';
+import { i18nEntities } from '@aiao/rx-i18n';
 
 import { CLOCK_ENTITIES } from '../apps/clock/clock.entities';
 import { CONTACTS_ENTITIES } from '../apps/contacts/contacts.entities';

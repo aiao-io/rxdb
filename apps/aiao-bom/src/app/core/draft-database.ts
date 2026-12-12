@@ -1,7 +1,7 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import { firstValueFrom } from 'rxjs';
 import { parseImport } from './draft';
 import type { DraftCommit, DraftState } from './types';

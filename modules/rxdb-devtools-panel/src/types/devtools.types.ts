@@ -1,7 +1,7 @@
 /**
  * DevTools Panel 类型定义
  */
-import type { DbModelInfoPayload, DevToolsEntityModel, EntityDataPayload } from '@aiao/rxdb-devtools';
+import type { DbModelInfoPayload, DevToolsEntityModel, EntityDataPayload } from '@aiao/rx-devtools';
 
 /** 序列化事件 */
 export interface SerializedEvent {

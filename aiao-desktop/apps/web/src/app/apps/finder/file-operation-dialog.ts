@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { Component, ElementRef, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 
 import { DESKTOP, DiskPath, HOME, TRASH, isWithin } from '../../disk/disk-path';

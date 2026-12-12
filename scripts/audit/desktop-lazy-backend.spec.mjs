@@ -242,18 +242,18 @@ test('首屏图里的动态 import() 指向不存在的 chunk 时失败', async 
 
 test('产物不存在时报错并给出 build 命令，而不是跳过', async () => {
   await assert.rejects(
-    () => auditDemo({ project: 'dev-rxdb-electron', dist: 'dist/apps/does-not-exist' }),
-    /请先执行：pnpm nx build dev-rxdb-electron/
+    () => auditDemo({ project: 'dev-rx-electron', dist: 'dist/apps/does-not-exist' }),
+    /请先执行：pnpm nx build dev-rx-electron/
   );
 });
 
 test('不带参数是全部 demo，带名字取子集，不认识的名字报错', () => {
   assert.deepEqual(selectDemos([]), DEMOS);
   assert.deepEqual(
-    selectDemos(['dev-rxdb-tauri']).map(({ project }) => project),
-    ['dev-rxdb-tauri']
+    selectDemos(['dev-rx-tauri']).map(({ project }) => project),
+    ['dev-rx-tauri']
   );
-  assert.throws(() => selectDemos(['dev-rxdb-electorn']), /未知的 demo：dev-rxdb-electorn/);
+  assert.throws(() => selectDemos(['dev-rx-electorn']), /未知的 demo：dev-rx-electorn/);
 });
 
 test('适配器名与探针键不在标记里 —— 它们本来就该待在主 chunk', () => {

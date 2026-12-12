@@ -92,7 +92,7 @@
 
 ### 4.4 展开列表的缩进不等于父子层级（P1，代码确认）
 
-[需求组件](../../../../modules/bom-workspace/src/app/components/req-tree.ts) 直接按结果数组顺序渲染，用路径长度缩进；[展开引擎](../../../../packages/rxdb-plugin-bom/src/quantity/explosion.ts) 按逐层 frontier 处理。浏览器也观察到顶层车架、控制板、电池组、螺钉先出现，随后才出现芯片、电阻、电芯等下一层节点。仅靠缩进不能让用户准确知道下一层属于哪个装配。
+[需求组件](../../../../modules/bom-workspace/src/app/components/req-tree.ts) 直接按结果数组顺序渲染，用路径长度缩进；[展开引擎](../../../../packages/rx-plugin-bom/src/quantity/explosion.ts) 按逐层 frontier 处理。浏览器也观察到顶层车架、控制板、电池组、螺钉先出现，随后才出现芯片、电阻、电芯等下一层节点。仅靠缩进不能让用户准确知道下一层属于哪个装配。
 
 改进：用完整 occurrence path 构建展示树，按父分支排列；保留同物料的不同发生项和位号。虚拟件应保留可解释的穿透位置或路径说明。选中节点显示完整业务路径，并提供分支折叠与“反查此物料”。可先复用反查已有的路径树经验，计算仍使用领域层原结果。
 

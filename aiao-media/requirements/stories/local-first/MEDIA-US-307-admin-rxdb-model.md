@@ -26,11 +26,11 @@ tags: [rxdb, rxdb-model, admin, angular, forms]
 ### In Scope
 
 - 为模板、Provider Policy、平台模型和工作区配置定义共享领域实体、schema、关系和字段元数据。
-- Admin 使用 `@aiao/rxdb-model-angular` 的 Entity List、Entity Detail、Entity Form、Entity Table 和 Query Builder。
+- Admin 使用 `@aiao/rx-model-angular` 的 Entity List、Entity Detail、Entity Form、Entity Table 和 Query Builder。
 - 页面读取和编辑本地 RxDB，保存后进入同步和 working-tree 捕获流程。
 - 表单支持字段类型、必填、格式、权限、revision/CAS 和服务端错误显示。
 - 列表、详情和编辑页面显示同步状态、冲突状态、未提交变更和最近一次提交。
-- 复用 `@aiao/rxdb-model` 的跨框架领域接口；Angular 是本产品当前实现端，React/Vue 对称性由公共包继续保证。
+- 复用 `@aiao/rx-model` 的跨框架领域接口；Angular 是本产品当前实现端，React/Vue 对称性由公共包继续保证。
 
 ### Out of Scope
 
@@ -74,14 +74,14 @@ tags: [rxdb, rxdb-model, admin, angular, forms]
 
 ## 技术笔记
 
-相关公共包为 [@aiao/rxdb-model](../../../../packages/rxdb-model/README.md) 和 [@aiao/rxdb-model-angular](../../../../packages/rxdb-model-angular/README.md)。当前 Admin 主要由 [admin-console.ts](../../../apps/admin/src/app/admin-console.ts) 手写 signals、模板和远端请求状态；迁移时先把模板、策略和平台模型抽成 RxDB entity，再接入 Entity List/Detail/Form。
+相关公共包为 [@aiao/rx-model](../../../../packages/rx-model/README.md) 和 [@aiao/rx-model-angular](../../../../packages/rx-model-angular/README.md)。当前 Admin 主要由 [admin-console.ts](../../../apps/admin/src/app/admin-console.ts) 手写 signals、模板和远端请求状态；迁移时先把模板、策略和平台模型抽成 RxDB entity，再接入 Entity List/Detail/Form。
 
 `rxdb-model` 只负责模型驱动的显示、编辑和交互，不改变 Supabase RLS、RPC 或 Edge Function 的权限边界。
 
 ## 实现文件
 
-- `packages/rxdb-model/` — 跨框架实体模型和字段能力。
-- `packages/rxdb-model-angular/` — Angular 组件绑定。
+- `packages/rx-model/` — 跨框架实体模型和字段能力。
+- `packages/rx-model-angular/` — Angular 组件绑定。
 - `aiao-media/apps/admin/src/app/admin-console.ts` — 当前 Admin 配置入口，迁移目标。
 - `aiao-media/packages/domain/` — Aiao Media 共享领域实体目标目录。
 

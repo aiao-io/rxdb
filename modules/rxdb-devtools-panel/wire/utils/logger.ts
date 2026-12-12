@@ -19,7 +19,7 @@ export function shouldLog(level: LogLevel, development = isDevelopment): boolean
 }
 
 class Logger {
-  private readonly prefix = '[RxDB DevTools]';
+  private readonly prefix = '[AiaoRX DevTools]';
 
   debug(message: string, data?: unknown): void {
     this.log('debug', message, data);

@@ -6,11 +6,11 @@ import ts from 'typescript';
 
 const root = resolve(import.meta.dirname, '../..');
 const entries = {
-  core: 'packages/rxdb-plugin-bom/dist/index.js',
-  testing: 'packages/rxdb-plugin-bom/dist/testing/index.js',
-  angular: 'dist/packages/rxdb-plugin-bom-angular/fesm2022/aiao-rxdb-plugin-bom-angular.mjs',
-  react: 'packages/rxdb-plugin-bom-react/dist/index.js',
-  vue: 'packages/rxdb-plugin-bom-vue/dist/index.js'
+  core: 'packages/rx-plugin-bom/dist/index.js',
+  testing: 'packages/rx-plugin-bom/dist/testing/index.js',
+  angular: 'dist/packages/rx-plugin-bom-angular/fesm2022/aiao-rx-plugin-bom-angular.mjs',
+  react: 'packages/rx-plugin-bom-react/dist/index.js',
+  vue: 'packages/rx-plugin-bom-vue/dist/index.js'
 };
 const budget = 50_000;
 const gzipBytes = file => gzipSync(readFileSync(file), { level: 6 }).length;

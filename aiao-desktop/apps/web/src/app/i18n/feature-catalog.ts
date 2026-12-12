@@ -1,5 +1,5 @@
-import type { I18n } from '@aiao/rxdb-i18n';
-import { I18N, useI18n } from '@aiao/rxdb-i18n-angular';
+import type { I18n } from '@aiao/rx-i18n';
+import { I18N, useI18n } from '@aiao/rx-i18n-angular';
 import { inject } from '@angular/core';
 import { DESKTOP_I18N_NAMESPACE } from './desktop-i18n';
 

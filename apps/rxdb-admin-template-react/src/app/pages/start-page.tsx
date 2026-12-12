@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-react';
+import { useI18n } from '@aiao/rx-i18n-react';
 import { Link } from 'react-router-dom';
 
 /** 首次操作前提供录入与恢复入口，避免空工作台提前初始化。 */

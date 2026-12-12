@@ -1,5 +1,5 @@
-import { getEntityMetadata, RxDB } from '@aiao/rxdb';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { getEntityMetadata, RxDB } from '@aiao/rx';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -20,7 +20,7 @@ const { init, getDevToolsConnector, opfsAvailable } = vi.hoisted(() => {
   return { init, getDevToolsConnector: vi.fn(() => ({ init })), opfsAvailable: vi.fn(async () => false) };
 });
 
-vi.mock('@aiao/rxdb-devtools', () => ({ getDevToolsConnector }));
+vi.mock('@aiao/rx-devtools', () => ({ getDevToolsConnector }));
 vi.mock('@aiao/utils', async importOriginal => ({
   ...(await importOriginal<typeof import('@aiao/utils')>()),
   checkOPFSAvailable: opfsAvailable

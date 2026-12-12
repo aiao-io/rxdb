@@ -1,5 +1,5 @@
-import { RxDB, UUID } from '@aiao/rxdb';
-import { useFindAll } from '@aiao/rxdb-angular';
+import { RxDB, UUID } from '@aiao/rx';
+import { useFindAll } from '@aiao/rx-angular';
 import { computed, inject, Injectable, type Signal } from '@angular/core';
 import { INVERSE_RELATION_KIND, RELATION_KINDS, type RelationKind } from '../constants';
 import { DesignRelation } from '../models/index.js';

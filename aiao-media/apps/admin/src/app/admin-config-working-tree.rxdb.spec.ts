@@ -4,10 +4,10 @@ import {
   MediaProviderPolicy,
   type MediaConfigCommitEnvelope
 } from '@aiao-media/domain';
-import { RxDB, SyncType, type UUID } from '@aiao/rxdb';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginWorkingTree, type WorkingTreeCommitEvent } from '@aiao/rxdb-plugin-working-tree';
+import { RxDB, SyncType, type UUID } from '@aiao/rx';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginWorkingTree, type WorkingTreeCommitEvent } from '@aiao/rx-plugin-working-tree';
 import { Blob as NodeBlob, File as NodeFile } from 'node:buffer';
 import { webcrypto } from 'node:crypto';
 import { firstValueFrom } from 'rxjs';

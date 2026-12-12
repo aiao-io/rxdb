@@ -3,7 +3,7 @@ import type {
   CommitChangeUnitContent,
   CommitLogEntry,
   WorkingTreeCommitEvent
-} from '@aiao/rxdb-plugin-working-tree';
+} from '@aiao/rx-plugin-working-tree';
 import { Subject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import {

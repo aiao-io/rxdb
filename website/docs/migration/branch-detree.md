@@ -10,7 +10,7 @@
 | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
 | `RxDBBranch` 静态方法                                      | `findDescendants` / `findAncestors` / `countDescendants` / `countAncestors` |
 | `LocalRxDBBranchRepository` / `RemoteRxDBBranchRepository` | 同名的四个方法                                                              |
-| `@aiao/rxdb` 顶层导出                                      | `RxDBBranchTreeRuleGroup` 类型                                              |
+| `@aiao/rx` 顶层导出                                        | `RxDBBranchTreeRuleGroup` 类型                                              |
 
 分支的其余查询（`find` / `findAll` / `findOne` / `count` / `get` 等）与 `parentId`、`parent$`、`children$` 全部保留，用法不变。
 

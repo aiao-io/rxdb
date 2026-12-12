@@ -109,7 +109,7 @@ for (const [name, breakIt, error] of BROKEN) {
 }
 
 /** 某个工作区根下的 e2e spec 路径：golden 按「spec 所在目录 / ../../../modules/e2e-parity」定位。 */
-const specPathUnder = root => join(root, 'apps', 'dev-rxdb-angular-e2e', 'src', 'entity-model-parity.spec.ts');
+const specPathUnder = root => join(root, 'apps', 'dev-rx-angular-e2e', 'src', 'entity-model-parity.spec.ts');
 
 test('checked-in golden：格式与版本对得上，易失字段全是占位符', () => {
   const golden = loadParityGolden(specPathUnder(join(import.meta.dirname, '../..')));

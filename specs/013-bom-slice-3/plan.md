@@ -4,7 +4,7 @@
 
 ## 技术上下文（第 1、2 步已就位）
 
-- `@aiao/rxdb-plugin-bom`：实体、双后端触发器（结构列 / 已发布协议 / 十进制格式 / 追溯发布 / 判环 / 历史批次）、`resolve/`（解析、历史装载、展开/反查）、`decimal.utils.ts`（入口规范化，34 位有效数字）
+- `@aiao/rx-plugin-bom`：实体、双后端触发器（结构列 / 已发布协议 / 十进制格式 / 追溯发布 / 判环 / 历史批次）、`resolve/`（解析、历史装载、展开/反查）、`decimal.utils.ts`（入口规范化，34 位有效数字）
 - US-030 阶段 A：CHECK DSL（and/or 组合、`null`/`notNull`、字段间 `ref` 比较），编译进实体 `checks`
 - 测试装配：双后端共享断言、`loadHistory` 建 fixture、`tableRef(backend, table)` 直连 SQL
 

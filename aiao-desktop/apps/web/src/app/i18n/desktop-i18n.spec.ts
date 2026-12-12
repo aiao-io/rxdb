@@ -1,4 +1,4 @@
-import { I18n } from '@aiao/rxdb-i18n';
+import { I18n } from '@aiao/rx-i18n';
 import { describe, expect, it, vi } from 'vitest';
 
 import {

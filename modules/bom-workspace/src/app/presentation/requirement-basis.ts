@@ -1,4 +1,4 @@
-import type { RequirementLine } from '@aiao/rxdb-plugin-bom';
+import type { RequirementLine } from '@aiao/rx-plugin-bom';
 import type { RequirementCalculationBasis } from '../components/step-panel';
 
 interface BasisQueryResult {

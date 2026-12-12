@@ -78,7 +78,7 @@ tags: [rxdb, branch, commit, sync, config, audit]
 
 ## 技术笔记
 
-现有 [working-tree 插件](../../../../packages/rxdb-plugin-working-tree/README.md) 已提供 `status()`、`diff()`、`commit()`、`discard()`、`restore()`、`listCommits()`、`commitChanges()`、分支切换和合并能力；Supabase 同步已有 `syncBranches()`。但 RxDB 内部系统表不是普通业务同步范围，因此本故事采用领域级投影，而不是把内部提交图直接暴露给 Supabase。
+现有 [working-tree 插件](../../../../packages/rx-plugin-working-tree/README.md) 已提供 `status()`、`diff()`、`commit()`、`discard()`、`restore()`、`listCommits()`、`commitChanges()`、分支切换和合并能力；Supabase 同步已有 `syncBranches()`。但 RxDB 内部系统表不是普通业务同步范围，因此本故事采用领域级投影，而不是把内部提交图直接暴露给 Supabase。
 
 推荐领域表：
 
@@ -89,8 +89,8 @@ tags: [rxdb, branch, commit, sync, config, audit]
 
 ## 实现文件
 
-- `packages/rxdb-plugin-working-tree/` — working-tree、分支和提交能力。
-- `packages/rxdb-plugin-sync/` — 业务变更和分支同步。
+- `packages/rx-plugin-working-tree/` — working-tree、分支和提交能力。
+- `packages/rx-plugin-sync/` — 业务变更和分支同步。
 - `aiao-media/infra/supabase/migrations/` — commit projection 表和原子应用 RPC。
 - `aiao-media/apps/admin/src/app/admin-console.ts` — 当前配置管理入口，迁移目标。
 - `aiao-media/apps/api/` — 后台同步与配置应用服务。

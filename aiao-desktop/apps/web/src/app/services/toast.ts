@@ -1,4 +1,4 @@
-import { I18N } from '@aiao/rxdb-i18n-angular';
+import { I18N } from '@aiao/rx-i18n-angular';
 import { Service, inject, signal } from '@angular/core';
 
 /** 没有真实去处的操作用一条短提示代替，2.1 秒后自动消失。 */

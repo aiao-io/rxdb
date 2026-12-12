@@ -1,4 +1,4 @@
-import type { RequirementLine } from '@aiao/rxdb-plugin-bom';
+import type { RequirementLine } from '@aiao/rx-plugin-bom';
 import { describe, expect, it } from 'vitest';
 import { materialChanges } from './change-review';
 

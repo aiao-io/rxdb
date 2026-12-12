@@ -5,7 +5,7 @@ import type {
   DevToolsPanelNegotiationState,
   DevToolsPanelRequestResult,
   DevToolsProviderDomain
-} from '@aiao/rxdb-devtools';
+} from '@aiao/rx-devtools';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';

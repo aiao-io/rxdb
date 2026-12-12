@@ -4,22 +4,22 @@
 
 ## 交付物
 
-| 项                  | 落点                                                                                                                                                                                                                                       |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| US-030 阶段 A/B/C   | `packages/rxdb/src/entity/`（类型 / 合并 / 校验 / 编译）、`system/sql-literal.ts`、`system/constraint-violations.ts`、`RxDBError.ts`（三个新错误类）、`RxDB.ts`（漂移检查调用点）、两适配器的建表 DDL / 排他触发器 / 漂移实现 / 写路径归一 |
-| SQLite ≥ 3.47 门槛  | `RxDBAdapterSqliteBase.connect()`（每实例一次、点名实际版本与门槛）                                                                                                                                                                        |
-| Tauri rusqlite 0.33 | `packages/rxdb-adapter-tauri/rust/Cargo.toml` + 两份 Cargo.lock（SQLite 3.48.0），代码零改动                                                                                                                                               |
-| US-507 阶段 A/B     | `packages/rxdb-plugin-bom`（新包）：五个实体、BomRepository、双后端触发器 DDL、十进制值合同                                                                                                                                                |
-| qty 存储段          | `decimal.utils.ts`（入口规范化）+ 双后端格式触发器（US-511 AC#22 ①/②、AC#23）                                                                                                                                                              |
+| 项                  | 落点                                                                                                                                                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| US-030 阶段 A/B/C   | `packages/rx/src/entity/`（类型 / 合并 / 校验 / 编译）、`system/sql-literal.ts`、`system/constraint-violations.ts`、`RxDBError.ts`（三个新错误类）、`RxDB.ts`（漂移检查调用点）、两适配器的建表 DDL / 排他触发器 / 漂移实现 / 写路径归一 |
+| SQLite ≥ 3.47 门槛  | `RxDBAdapterSqliteBase.connect()`（每实例一次、点名实际版本与门槛）                                                                                                                                                                      |
+| Tauri rusqlite 0.33 | `packages/rx-adapter-tauri/rust/Cargo.toml` + 两份 Cargo.lock（SQLite 3.48.0），代码零改动                                                                                                                                               |
+| US-507 阶段 A/B     | `packages/rx-plugin-bom`（新包）：五个实体、BomRepository、双后端触发器 DDL、十进制值合同                                                                                                                                                |
+| qty 存储段          | `decimal.utils.ts`（入口规范化）+ 双后端格式触发器（US-511 AC#22 ①/②、AC#23）                                                                                                                                                            |
 
 ## 测试与门禁（截至当日）
 
-- `rxdb-plugin-bom`:test — 22/22 通过（wa-sqlite + pglite 双后端）；覆盖率 96.9% 语句 / 88.7% 分支（≥ 80%）
+- `rx-plugin-bom`:test — 22/22 通过（wa-sqlite + pglite 双后端）；覆盖率 96.9% 语句 / 88.7% 分支（≥ 80%）
 - `rxdb`:test — 全量通过（含 3 个新 spec；内联快照随 `checks` 字段新增更新）
-- `rxdb-adapter-sqlite-core`:test — 全量通过（含版本门槛单测；既有 mock 版本 3.0.0 → 3.53.1）
-- `rxdb-adapter-wa-sqlite`:test — 876 通过（含 `constraintSuite`：CHECK / 条件唯一 / 区间排他 / AC#14 重放 / 漂移）
-- `rxdb-adapter-pglite`:test — 全量通过（含 `constraints.spec.ts`）
-- `rxdb-adapter-tauri:cargo-check / cargo-clippy / cargo-test` — 全绿（rusqlite 0.33，零代码改动）
+- `rx-adapter-sqlite-core`:test — 全量通过（含版本门槛单测；既有 mock 版本 3.0.0 → 3.53.1）
+- `rx-adapter-wa-sqlite`:test — 876 通过（含 `constraintSuite`：CHECK / 条件唯一 / 区间排他 / AC#14 重放 / 漂移）
+- `rx-adapter-pglite`:test — 全量通过（含 `constraints.spec.ts`）
+- `rx-adapter-tauri:cargo-check / cargo-clippy / cargo-test` — 全绿（rusqlite 0.33，零代码改动）
 - `audit:api-surface:update` — rxdb 新导出 + 新包基线已登记
 
 ## 排障记录（第 1 步踩过的坑）
@@ -44,7 +44,7 @@ US-508（视图解析）+ US-509（判环，不依赖可达性表的 AC）+ US-5
 当前Tauri门禁入口与CI一致：
 
 ```bash
-pnpm nx run-many -t cargo-clippy cargo-test test-conformance -p rxdb-adapter-tauri --output-style=stream --parallel=1
+pnpm nx run-many -t cargo-clippy cargo-test test-conformance -p rx-adapter-tauri --output-style=stream --parallel=1
 ```
 
 `cargo-clippy --all-targets`包含类型检查，`test-conformance`依赖`build-test-host`及上游构建。本轮Rust与lock文件未改，精确缓存可复用；以下记录包含依赖sqlite-core的真实conformance复验。

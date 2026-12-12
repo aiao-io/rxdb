@@ -1,11 +1,11 @@
-vi.mock('@aiao/rxdb-plugin-tree', () => vi.importMock('@aiao/rxdb'));
+vi.mock('@aiao/rx-plugin-tree', () => vi.importMock('@aiao/rx'));
 
 import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@aiao/rxdb', () => ({
+vi.mock('@aiao/rx', () => ({
   __decorateClass: (_d: unknown[], target: unknown) => target,
   RxDB: class {},
   Entity: () => (target: unknown) => target,
@@ -43,11 +43,11 @@ vi.mock('@aiao/rxdb', () => ({
   TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS: { properties: [], computedProperties: [], relations: [] }
 }));
 
-vi.mock('@aiao/rxdb-angular', () => ({
+vi.mock('@aiao/rx-angular', () => ({
   useFindAll: () => ({ value: () => [] })
 }));
 
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { DEFAULT_TRANSLATIONS } from '../../i18n';
 import { AiOperationGuardService } from '../../services/ai-operation-guard.service';
 import { CLIENT_PACKAGE_ADAPTER } from '../../services/client-package-adapter';

@@ -10,46 +10,46 @@
   "include": ["app.config.json", "*.ts", "*.mts", "src/**/*.ts"],
   "references": [
     {
-      "path": "../../packages/rxdb-test/tsconfig.lib.json"
+      "path": "../../packages/rx-test/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-angular/tsconfig.lib.json"
+      "path": "../../packages/rx-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-search-angular/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-search-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-search/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-search/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-history/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-history/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-model-angular/tsconfig.lib.json"
+      "path": "../../packages/rx-model-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-model/tsconfig.lib.json"
+      "path": "../../packages/rx-model/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-i18n-angular/tsconfig.lib.json"
+      "path": "../../packages/rx-i18n-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-i18n/tsconfig.lib.json"
+      "path": "../../packages/rx-i18n/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-devtools/tsconfig.lib.json"
+      "path": "../../packages/rx-devtools/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-admin-angular/tsconfig.lib.json"
+      "path": "../../packages/rx-admin-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-sqlite-wasm/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-sqlite-wasm/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb/tsconfig.lib.json"
+      "path": "../../packages/rx/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-admin/tsconfig.lib.json"
+      "path": "../../packages/rx-admin/tsconfig.lib.json"
     }
   ]
 }

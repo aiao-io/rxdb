@@ -23,13 +23,13 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** 同时装了草稿缓存（`@aiao/rxdb-plugin-workspace`）与 storage 或工作树插件的应用开发者
+**作为** 同时装了草稿缓存（`@aiao/rx-plugin-workspace`）与 storage 或工作树插件的应用开发者
 **我想要** 草稿缓存只收用户新建、尚未保存的实体，版本化域对不写变更日志的实体在每条写入口上给出同一个归类
 **以便** `workspace.list()` 不被库自己的簿记行与文件元数据塞满，批量写与 raw 写不被错拦，文档如实说明文件不随版本
 
 ## 症状
 
-用 Playwright 在 `dev-rxdb-angular`（装了 storage、workspace 与工作树插件）上从空库走一遍，每步之后直接读 IndexedDB 里
+用 Playwright 在 `dev-rx-angular`（装了 storage、workspace 与工作树插件）上从空库走一遍，每步之后直接读 IndexedDB 里
 草稿缓存的 `workspace` 对象仓库，按 `namespace:entity` 计数新增的键：
 
 | 步骤                 | 新增的草稿                                  |
@@ -49,17 +49,17 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 
 由读源码确认：
 
-1. **草稿缓存的系统表名单是模块加载时的快照。** [`RxDBPluginWorkspace.ts`](../../../packages/rxdb-plugin-workspace/src/RxDBPluginWorkspace.ts)
+1. **草稿缓存的系统表名单是模块加载时的快照。** [`RxDBPluginWorkspace.ts`](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts)
    的 `SYSTEM_ENTITY_IDENTITIES` 由 `[RxDBBranch, RxDBChange, RxDBMigration, RxDBSync]` 算出，插件经 `registerSystemEntities()`
-   追加的系统表（工作树插件贡献的十张）不在其中。核心 [`system-entities.ts`](../../../packages/rxdb/src/system/system-entities.ts)
+   追加的系统表（工作树插件贡献的十张）不在其中。核心 [`system-entities.ts`](../../../packages/rx/src/system/system-entities.ts)
    对 `SYSTEM_ENTITIES` 写明：「不要在模块加载期把它 `map` 成一份派生常量」。
 2. **不写变更日志的实体没有 CREATE / REMOVE 事件。** 实体构造器经 `EntityManager` 的代理派发 NEW（`instantiate()` 同样如此）；
-   CREATE / UPDATE / REMOVE 只从 `rxdb_change` 行派生（sqlite-core 与 PGlite 各自的 `handle_rxdb_change.ts`），而 `log: false`
+   CREATE / UPDATE / REMOVE 只从 `rxdb_change` 行派生（sqlite-core 与 PGlite 各自的 `handle_rx_change.ts`），而 `log: false`
    的表不建变更日志触发器。草稿缓存只在 CREATE / REMOVE 时收尾，`log: false` 实体的草稿于是永远等不到清除。
    `StorageFileMeta` 声明了 `log: false`，由 `StorageService` 经 `entityManager.instantiate()` 造出。
    后来 [US-222](../adapter/US-222-unlogged-entity-delete-live-query.md) 让删行（`remove()` 与批量删除）为这类实体补派 REMOVE；
    保存仍不派 CREATE，草稿照样等不到清除，排除照旧成立。
-3. **版本化域对 `log: false` 的业务实体前后不一。** [`versioned-domain.ts`](../../../packages/rxdb-plugin-working-tree/src/working-tree/versioned-domain.ts)
+3. **版本化域对 `log: false` 的业务实体前后不一。** [`versioned-domain.ts`](../../../packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts)
    的 `buildVersionedDomain` 只把 QueryCache 判成 untracked，`StorageFileMeta` 被判成 tracked：事务写入口从不捕获它
    （挂载点 1 只读变更日志增量），批量写入口却按版本化实体拒绝（`gateBulkWrite` 抛 `WorkingTreeWriteRejectedError`），
    raw 写也按版本化表拦截。这违反 epic-006 [版本化域](../../epics/epic-006-working-tree-commits.md#版本化域tracked--untracked)
@@ -81,7 +81,7 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 
 - 让 `log: false` 的写派发 CREATE / UPDATE / REMOVE 事件：各适配器的实体事件都只从变更日志派生，storage 自带 `watch()`。
   其中 REMOVE 后来由 [US-222](../adapter/US-222-unlogged-entity-delete-live-query.md) 补上
-- storage 文件转内容寻址：触发条件见 [epic-006 多检出位](../../epics/epic-006-working-tree-commits.md#rxdb-plugin-storage文件不进版本控制)
+- storage 文件转内容寻址：触发条件见 [epic-006 多检出位](../../epics/epic-006-working-tree-commits.md#rx-plugin-storage文件不进版本控制)
 - 多检出位的任何阶段
 
 ## 验收标准
@@ -103,10 +103,10 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-复验方式：AC 1～5 见 `pnpm nx test rxdb-plugin-workspace`（`describe('不收的实体：插件系统表与关闭变更日志的实体')`）与
-`pnpm nx run rxdb-plugin-workspace:test-browser`（「关闭变更日志的实体不进草稿缓存」）；AC 6～9 见 `pnpm nx test rxdb-plugin-working-tree`
+复验方式：AC 1～5 见 `pnpm nx test rx-plugin-workspace`（`describe('不收的实体：插件系统表与关闭变更日志的实体')`）与
+`pnpm nx run rx-plugin-workspace:test-browser`（「关闭变更日志的实体不进草稿缓存」）；AC 6～9 见 `pnpm nx test rx-plugin-working-tree`
 的 `untracked-domain.spec.ts`、`capture-runtime-mount-points.spec.ts` 与 `write-entry-matrix.spec.ts`；AC 10 见
-`pnpm nx e2e dev-rxdb-angular-e2e -- src/storage.spec.ts src/working-tree.spec.ts --grep 草稿缓存`，把 `RxDBPluginWorkspace.ts`
+`pnpm nx e2e dev-rx-angular-e2e -- src/storage.spec.ts src/working-tree.spec.ts --grep 草稿缓存`，把 `RxDBPluginWorkspace.ts`
 换回改动前的版本时这两条各自报出泄漏的键（`storage:StorageFileMeta:*`；`rxdb:Commit:*` 等四条）；AC 12 见 `pnpm audit:*` 各项。
 
 ## 技术笔记
@@ -124,15 +124,15 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 
 ## 实现文件
 
-- `packages/rxdb-plugin-workspace/src/RxDBPluginWorkspace.ts` — 草稿收录判定
-- `packages/rxdb-plugin-working-tree/src/working-tree/versioned-domain.ts` — 第四类归类与混用守卫
-- `packages/rxdb-plugin-working-tree/src/working-tree/{write-entry-matrix,capture-hook}.ts` — 目标类别改名、建域时传 `log`
-- `packages/rxdb-plugin-working-tree/src/commit/commit-error-codes.ts` — `mixed_versioned_cache_transaction` 的文档口径限定为 QueryCache
-- `packages/rxdb/src/entity/entity-options.interface.ts` — `log` 选项的 TSDoc
-- `apps/dev-rxdb-angular-e2e/src/{storage,working-tree}.spec.ts` — AC 10
+- `packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts` — 草稿收录判定
+- `packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts` — 第四类归类与混用守卫
+- `packages/rx-plugin-working-tree/src/working-tree/{write-entry-matrix,capture-hook}.ts` — 目标类别改名、建域时传 `log`
+- `packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts` — `mixed_versioned_cache_transaction` 的文档口径限定为 QueryCache
+- `packages/rx/src/entity/entity-options.interface.ts` — `log` 选项的 TSDoc
+- `apps/dev-rx-angular-e2e/src/{storage,working-tree}.spec.ts` — AC 10
 
 ## References
 
-- [PR #122](https://github.com/aiao-io/rxdb/pull/122)（squash `b109ba33`）— 交付
+- [PR #122](https://github.com/aiao-io/rx/pull/122)（squash `b109ba33`）— 交付
 - [epic-006 多检出位对 storage 与 workspace 插件的影响](../../epics/epic-006-working-tree-commits.md#对-storage-与-workspace-插件的影响)
 - [epic-006 版本化域](../../epics/epic-006-working-tree-commits.md#版本化域tracked--untracked)

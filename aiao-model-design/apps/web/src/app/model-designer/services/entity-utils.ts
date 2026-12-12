@@ -1,4 +1,4 @@
-import type { EntityBase } from '@aiao/rxdb';
+import type { EntityBase } from '@aiao/rx';
 import { generateKeyBetween, generateKeysBetween } from '@aiao/utils';
 
 /**

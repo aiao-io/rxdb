@@ -1,13 +1,13 @@
 # Schema migrations
 
-When an entity's structure changes (new fields, renames, data backfills), run a one-time data change before the database connects using RxDB's **migration script** mechanism.
+When an entity's structure changes (new fields, renames, data backfills), run a one-time data change before the database connects using AiaoRX's **migration script** mechanism.
 
 ## Migration mechanism
 
 Migration scripts are declared in the `migrations` array of the `RxDB` configuration; each migration implements `MigrationType`:
 
 ```typescript
-import type { MigrationType, TransactionExecutor } from '@aiao/rxdb';
+import type { MigrationType, TransactionExecutor } from '@aiao/rx';
 
 interface MigrationType {
   name: string; // unique name; migrations run sorted by name
@@ -27,7 +27,7 @@ Execution rules:
 
 ## Built-in system migrations
 
-The SQLite-family adapters and PGlite automatically upgrade the system tables RxDB maintains itself, before application migrations, business repositories, and the new change triggers are enabled. Applications do not need to write migration scripts for `rxdb_change`.
+The SQLite-family adapters and PGlite automatically upgrade the system tables AiaoRX maintains itself, before application migrations, business repositories, and the new change triggers are enabled. Applications do not need to write migration scripts for `rxdb_change`.
 
 - System migrations first take an exclusive upgrade lock on the backend to exclude old write transactions in flight; if the lock cannot be acquired, `connect()` aborts.
 - DDL, legacy data compatibility handling, trigger rebuilding, and the system version watermark commit in the same transaction. Any step failing rolls the whole thing back; fix the problem and reconnect to retry.
@@ -42,7 +42,7 @@ System migrations run inside **one backend-exclusive transaction** (`BEGIN EXCLU
 - DDL, legacy data compatibility handling, trigger rebuilding, and the system version watermark commit in the same transaction; any step failing rolls the whole thing back, and after a crash the database remains at its pre-transaction state — no half-migrated schema is left behind.
 - Migrations therefore have **no intermediate state needing manual cleanup**: fix the problem and reconnect to retry; no manual edits to any system table.
 
-> RxDB does **not** provide a cross-tab / worker / process writer lease or epoch fencing. Exclusivity only extends to SQLite / PGlite's own locks: it can block transactions that are writing at the same time, but it cannot block an old client that "connected earlier, hung for a long time, and recovers later". That kind of cross-realm exclusion must be handled by the release system (see the next section).
+> AiaoRX does **not** provide a cross-tab / worker / process writer lease or epoch fencing. Exclusivity only extends to SQLite / PGlite's own locks: it can block transactions that are writing at the same time, but it cannot block an old client that "connected earlier, hung for a long time, and recovers later". That kind of cross-realm exclusion must be handled by the release system (see the next section).
 
 ## Release order
 
@@ -61,7 +61,7 @@ System migrations are one-way upgrades. An upgraded database is not promised to 
 ## Declaring migrations
 
 ```typescript
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 
 const db = new RxDB({

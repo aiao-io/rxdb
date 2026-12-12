@@ -1,4 +1,4 @@
-import type { CostRollupResult, ExplosionResult, RequirementLine, ResolutionContext } from '@aiao/rxdb-plugin-bom';
+import type { CostRollupResult, ExplosionResult, RequirementLine, ResolutionContext } from '@aiao/rx-plugin-bom';
 import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, type Router } from '@angular/router';

@@ -1,4 +1,4 @@
-import type { ExplosionResult, OutputLine, RequirementLine, UnresolvedAlternative } from '@aiao/rxdb-plugin-bom';
+import type { ExplosionResult, OutputLine, RequirementLine, UnresolvedAlternative } from '@aiao/rx-plugin-bom';
 import {
   afterNextRender,
   ChangeDetectionStrategy,

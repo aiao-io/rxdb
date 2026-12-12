@@ -61,7 +61,7 @@ INVEST 检查清单:
 
 - **`apps/aiao-bom`**：Angular demo，展开树 + **算式面板** + 评估日切换 + EBOM/MBOM 双图对比
 - **一份确定性种子数据集**：一台电动滑板车 `SC-100`，落
-  `packages/rxdb-plugin-bom/src/testing/scooter-dataset.ts`，**demo 与 vitest 用例共用同一份**；
+  `packages/rx-plugin-bom/src/testing/scooter-dataset.ts`，**demo 与 vitest 用例共用同一份**；
   `id` 与审计时间戳由种子固定给出，`loadHistory` 的批次号可复现（见技术笔记「确定性的归属」）
 - **分层种子**：同一台车按阶段分层装载，每层只**追加**该阶段 schema 已存在的实体（A：物料 / 修订 / 头 / 行与位号；
   B：替代组、`flow_direction`、工艺路线与工序损耗；C：ECN；D：映射与成本输入；E：`attr_def` / `ext`、序列与批次有效性、
@@ -71,7 +71,7 @@ INVEST 检查清单:
   加层不扰动旧结构），受影响的路径（如阶段 B 加入工序损耗后的投料）在新阶段给出新值
 - **算式面板**：选中任一展开行，按 [US-511](US-511-bom-quantity-semantics.md) 七步公式
   逐步列出中间值与单位（`P` / `P'` / `G` / `G'` / `G''` / 换算 `D` / 穿透），每步标出取自哪个字段；各阶段可用步骤见上表
-- **手工 golden 表**：`packages/rxdb-plugin-bom/src/testing/scooter-golden.ts`，每条路径发生项、每个阶段的单位、七步中间值、最终数量，
+- **手工 golden 表**：`packages/rx-plugin-bom/src/testing/scooter-golden.ts`，每条路径发生项、每个阶段的单位、七步中间值、最终数量，
   以及材料 / 加工 / 制费 / 抵减与总额，**全部手写**，不调用被测 kernel 生成
 - **评估日（as-of date）显式入参**：页面顶部输入，驱动 [US-508](US-508-bom-view-resolution.md)
   的生效期过滤；**不读系统时钟**。阶段 E 起同排加序列号（`unit`）输入，不填 = 不带 unit 解析
@@ -186,7 +186,7 @@ vitest 另有一条反证：卸掉触发器后，表单写入成环边**成功**
 demo 单端即可，先例是 US-214（`status: Done`，只有 Angular 前端）：
 本仓铁律「三框架 API 必须对称」约束的是**包的导出面**，不是 demo app 的数量。
 
-**种子落插件而非 app**：`packages/rxdb-plugin-bom/src/testing/scooter-dataset.ts`。
+**种子落插件而非 app**：`packages/rx-plugin-bom/src/testing/scooter-dataset.ts`。
 理由是 vitest 用例与 demo 共用同一份数据后，demo 就是那批单测的**可视化视图**——
 单测断言的数字和页面上显示的数字来自同一组输入，两边对不上时先怀疑的是实现而不是样例。
 放进 app 则两边各自演化，很快就不再是同一台滑板车。
@@ -194,8 +194,8 @@ demo 单端即可，先例是 US-214（`status: Done`，只有 Angular 前端）
 **确定性的归属：种子与固定输入，不是通用 ID 策略。** AC#1 的逐字节相同由 `scooter-dataset.ts` 兑现：
 `id` 由业务键派生，`createdAt` / `updatedAt` 取固定基准，日期是字面值，全部显式传入。
 引擎只给**未赋值**的属性套默认值，构造期传入的 `id` / `createdAt` 会覆盖默认的 `uuid()` 与当前时刻
-（[`fillInitValue`](../../../packages/rxdb/src/entity/entity.utils.ts) 的说明：`readonly` 是「创建后不可改」，不是「构造时不可传入」），
-先例是 [`seedRxdbStore`](../../../apps/dev-rxdb-http-server/src/rxdb-store.ts) 经 `entityManager.instantiate` 传入 `id` / `createdAt` / `updatedAt`；
+（[`fillInitValue`](../../../packages/rx/src/entity/entity.utils.ts) 的说明：`readonly` 是「创建后不可改」，不是「构造时不可传入」），
+先例是 [`seedRxdbStore`](../../../apps/dev-rx-http-server/src/rx-store.ts) 经 `entityManager.instantiate` 传入 `id` / `createdAt` / `updatedAt`；
 所以 [US-507](US-507-bom-graph-skeleton.md) 的实体不必声明确定性 ID 策略。插件侧只有一个前提：[US-508](US-508-bom-view-resolution.md)
 `loadHistory` 写出的批次号可复现、不含随机成分——这条合同归属 US-508 的历史装载通道，本故事只消费它；种子的装载顺序固定（A→F 层依次追加）。
 
@@ -219,8 +219,8 @@ owner 需要一个**完整功能的 BOM 演示应用**（`apps/aiao-bom` 独立 
 
 | 阶段 | 文件                                                                      | 说明                                     |
 | :--- | :------------------------------------------------------------------------ | :--------------------------------------- |
-| A    | `packages/rxdb-plugin-bom/src/testing/scooter-dataset.ts`                 | 已交付；确定性种子，与 vitest 用例共用   |
-| A    | `packages/rxdb-plugin-bom/src/testing/scooter-golden.ts`                  | 已交付；手写 golden 表，不由 kernel 生成 |
+| A    | `packages/rx-plugin-bom/src/testing/scooter-dataset.ts`                   | 已交付；确定性种子，与 vitest 用例共用   |
+| A    | `packages/rx-plugin-bom/src/testing/scooter-golden.ts`                    | 已交付；手写 golden 表，不由 kernel 生成 |
 | A    | `apps/aiao-bom/`                                                          | 已交付；Angular demo，展开树 + 算式面板  |
 | A    | `apps/aiao-bom-e2e/`                                                      | 已交付；playwright                       |
 | C    | `apps/aiao-bom/` 评估日与 ECN 面板                                        | 已交付                                   |
@@ -228,7 +228,7 @@ owner 需要一个**完整功能的 BOM 演示应用**（`apps/aiao-bom` 独立 
 | E    | `apps/aiao-bom/` 扩展属性、序列 / 批次、配置与导出 / 导入面板             | 已交付                                   |
 | F    | `modules/bom-workspace/src/app/pages/instances/` 与 `bom-demo.service.ts` | 已交付；实例树、换件历史、追溯与来源保护 |
 
-本轮联产扩展另落在`packages/rxdb-plugin-bom/src/testing/coproduct-dataset.ts`、`modules/bom-workspace/src/app/pages/cost/cost.page.ts`及`apps/aiao-bom-e2e/src/domain/bom-coproduct.spec.ts`；种子6/6已通过，包含新增联产的demo24/24已通过（2026-10-18时点）。
+本轮联产扩展另落在`packages/rx-plugin-bom/src/testing/coproduct-dataset.ts`、`modules/bom-workspace/src/app/pages/cost/cost.page.ts`及`apps/aiao-bom-e2e/src/domain/bom-coproduct.spec.ts`；种子6/6已通过，包含新增联产的demo24/24已通过（2026-10-18时点）。
 
 产品体验改进另落在`apps/aiao-bom-e2e/src/domain/bom-redesign.spec.ts`（4 条）与`bom-product-workflow.spec.ts`（6 条），共用期望值与交互助手在`apps/aiao-bom-e2e/src/support.ts`；demo e2e 现共 34 条，入账与 CI 证据见[验收留档](../../../specs/021-bom-closure/story-validation-history.md#us-525)。
 

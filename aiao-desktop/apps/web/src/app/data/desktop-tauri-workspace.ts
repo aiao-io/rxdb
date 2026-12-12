@@ -1,7 +1,7 @@
-import type { RxDB } from '@aiao/rxdb';
-import { RxDBAdapterTauri, TAURI_ADAPTER_NAME, createTauriHostTransport } from '@aiao/rxdb-adapter-tauri';
-import type { StorageFilesystem } from '@aiao/rxdb-plugin-storage';
-import { createDesktopStorageFilesystem } from '@aiao/rxdb-plugin-storage/desktop';
+import type { RxDB } from '@aiao/rx';
+import { RxDBAdapterTauri, TAURI_ADAPTER_NAME, createTauriHostTransport } from '@aiao/rx-adapter-tauri';
+import type { StorageFilesystem } from '@aiao/rx-plugin-storage';
+import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 

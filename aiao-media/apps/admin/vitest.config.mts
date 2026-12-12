@@ -10,37 +10,37 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: '@aiao/rxdb-admin-angular',
-        replacement: resolve(import.meta.dirname, '../../../packages/rxdb-admin-angular/src/index.ts')
+        find: '@aiao/rx-admin-angular',
+        replacement: resolve(import.meta.dirname, '../../../packages/rx-admin-angular/src/index.ts')
       },
       {
-        find: '@aiao/rxdb-i18n-angular',
-        replacement: resolve(import.meta.dirname, '../../../packages/rxdb-i18n-angular/src/index.ts')
+        find: '@aiao/rx-i18n-angular',
+        replacement: resolve(import.meta.dirname, '../../../packages/rx-i18n-angular/src/index.ts')
       },
       {
-        find: '@aiao/rxdb-model-angular',
-        replacement: resolve(import.meta.dirname, '../../../packages/rxdb-model-angular/src/index.ts')
+        find: '@aiao/rx-model-angular',
+        replacement: resolve(import.meta.dirname, '../../../packages/rx-model-angular/src/index.ts')
       },
       {
-        find: '@aiao/rxdb-model/headless',
-        replacement: resolve(import.meta.dirname, '../../../packages/rxdb-model/src/headless.ts')
+        find: '@aiao/rx-model/headless',
+        replacement: resolve(import.meta.dirname, '../../../packages/rx-model/src/headless.ts')
       },
       {
-        find: '@aiao/rxdb-model',
-        replacement: resolve(import.meta.dirname, '../../../packages/rxdb-model/src/index.ts')
+        find: '@aiao/rx-model',
+        replacement: resolve(import.meta.dirname, '../../../packages/rx-model/src/index.ts')
       },
-      { find: '@aiao/rxdb', replacement: resolve(import.meta.dirname, '../../../packages/rxdb/src/index.ts') },
+      { find: '@aiao/rx', replacement: resolve(import.meta.dirname, '../../../packages/rx/src/index.ts') },
       {
-        find: '@aiao/rxdb-angular',
-        replacement: resolve(import.meta.dirname, '../../../packages/rxdb-angular/src/index.ts')
-      },
-      {
-        find: '@aiao/rxdb-i18n',
-        replacement: resolve(import.meta.dirname, '../../../packages/rxdb-i18n/src/index.ts')
+        find: '@aiao/rx-angular',
+        replacement: resolve(import.meta.dirname, '../../../packages/rx-angular/src/index.ts')
       },
       {
-        find: '@aiao/rxdb-plugin-history',
-        replacement: resolve(import.meta.dirname, '../../../packages/rxdb-plugin-history/src/index.ts')
+        find: '@aiao/rx-i18n',
+        replacement: resolve(import.meta.dirname, '../../../packages/rx-i18n/src/index.ts')
+      },
+      {
+        find: '@aiao/rx-plugin-history',
+        replacement: resolve(import.meta.dirname, '../../../packages/rx-plugin-history/src/index.ts')
       },
       { find: '@aiao/utils', replacement: resolve(import.meta.dirname, '../../../packages/utils/src/index.ts') }
     ]

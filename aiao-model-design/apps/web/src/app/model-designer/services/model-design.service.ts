@@ -1,5 +1,5 @@
-import { RxDB } from '@aiao/rxdb';
-import { useFindAll } from '@aiao/rxdb-angular';
+import { RxDB } from '@aiao/rx';
+import { useFindAll } from '@aiao/rx-angular';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { DEFAULT_MODEL_NAME, generateCopyName } from '../constants/naming';
 import { DesignEntity, DesignIndex, DesignProperty, DesignRelation, ModelDesign } from '../models/index.js';

@@ -8,10 +8,10 @@ If the old data can be discarded or re-synced from a remote, just replace the ad
 
 ```typescript
 // Before: wa-sqlite
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 // After: PGlite
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
 const rxdb = new RxDB({ dbName: 'myapp', entities: [Todo] });

@@ -1,4 +1,4 @@
-import type { EntityType, RxDB, TransactionExecutor } from '@aiao/rxdb';
+import type { EntityType, RxDB, TransactionExecutor } from '@aiao/rx';
 
 import { CLOCK_ENTITIES } from '../apps/clock/clock.entities';
 import { CONTACTS_ENTITIES } from '../apps/contacts/contacts.entities';

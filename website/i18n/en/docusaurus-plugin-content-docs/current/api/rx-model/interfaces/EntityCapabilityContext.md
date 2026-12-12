@@ -1,0 +1,37 @@
+# EntityCapabilityContext
+
+Defined in: [rx-model/src/entity-capabilities.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L36)
+
+[deriveEntityCapabilities](/api/rx-model/functions/deriveEntityCapabilities.md) 的实例侧上下文。
+
+## Properties
+
+### grants? \{#grants\}
+
+```ts
+readonly grants?: RxDBGrantSnapshot;
+```
+
+Defined in: [rx-model/src/entity-capabilities.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L50)
+
+授权快照（`rxdb.grants.snapshot`，US-029）：规则形式的操作按它派生
+
+#### Remarks
+
+没传与快照未取到一样，规则形式一律关闭。界面要随快照变化重算（订阅 `rxdb.grants.snapshot$`）。
+
+---
+
+### readOnly? \{#readonly\}
+
+```ts
+readonly readOnly?: boolean;
+```
+
+Defined in: [rx-model/src/entity-capabilities.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L43)
+
+实体所在的实例是只读的（`rxdb.readOnly`，如只读检出位，US-313）：三项全关。
+
+#### Remarks
+
+只读实例的公开写入口一律抛 `RxDBReadOnlyError`，出了写控件也只会点出一个错误。

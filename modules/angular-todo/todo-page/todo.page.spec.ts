@@ -1,5 +1,5 @@
-import { getEntityStatus, RxDB, type UUID } from '@aiao/rxdb';
-import { Task } from '@aiao/rxdb-test/entities';
+import { getEntityStatus, RxDB, type UUID } from '@aiao/rx';
+import { Task } from '@aiao/rx-test/entities';
 import type { FixedRowDrop } from '@aiao/utils';
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
 import { NO_ERRORS_SCHEMA, provideZonelessChangeDetection, signal } from '@angular/core';
@@ -22,18 +22,18 @@ const entityMocks = vi.hoisted(() => {
   return { MockTask, save };
 });
 
-vi.mock('@aiao/rxdb-angular', async importOriginal => {
-  const actual = await importOriginal<typeof import('@aiao/rxdb-angular')>();
+vi.mock('@aiao/rx-angular', async importOriginal => {
+  const actual = await importOriginal<typeof import('@aiao/rx-angular')>();
   return { ...actual, useFindAll: angularMocks.useFindAll };
 });
 
-vi.mock('@aiao/rxdb-test/entities', async importOriginal => {
-  const actual = await importOriginal<typeof import('@aiao/rxdb-test/entities')>();
+vi.mock('@aiao/rx-test/entities', async importOriginal => {
+  const actual = await importOriginal<typeof import('@aiao/rx-test/entities')>();
   return { ...actual, Task: entityMocks.MockTask };
 });
 
-vi.mock('@aiao/rxdb', async importOriginal => {
-  const actual = await importOriginal<typeof import('@aiao/rxdb')>();
+vi.mock('@aiao/rx', async importOriginal => {
+  const actual = await importOriginal<typeof import('@aiao/rx')>();
   return {
     ...actual,
     getEntityStatus: vi.fn(() => ({ fingerprint: 'todo-fp' }))

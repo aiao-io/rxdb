@@ -1,4 +1,4 @@
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { describe, expect, it } from 'vitest';
 
 import { loadDesktopSqlite } from './desktop-database';

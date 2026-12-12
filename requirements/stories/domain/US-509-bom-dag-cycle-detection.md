@@ -72,30 +72,30 @@ tags: [domain, bom, graph, integrity]
 
 ## 技术笔记
 
-**本故事没有脱离 BOM 场景的独立病灶**：无环是 BOM 的领域约束，不是 `@aiao/rxdb-plugin-graph` 的缺陷。
+**本故事没有脱离 BOM 场景的独立病灶**：无环是 BOM 的领域约束，不是 `@aiao/rx-plugin-graph` 的缺陷。
 图插件的 `type: 'directed-graph'` 声明的是有向，不是无环；`addEdge` 按 `(sourceId, targetId)` upsert，
 成环与自环都能写入，这是**既定语义**——`directed-weighted.spec.ts`「查找循环交易」、
 `directed-unweighted.spec.ts` / `undirected-unweighted.spec.ts`「自环边场景（当前实现允许）」与
 `graph-semantics.spec.ts`「自环边」等用例把它钉住。读侧由
-[`query_graph_sql.ts`](../../../packages/rxdb-plugin-graph/src/sqlite/query_graph_sql.ts) 的 `cycle` 判定与
+[`query_graph_sql.ts`](../../../packages/rx-plugin-graph/src/sqlite/query_graph_sql.ts) 的 `cycle` 判定与
 `GRAPH_MAX_PATH_EXPANSIONS` 保证终止，`findPaths` 只返回节点不重复的路径（`fromId === toId` 时返回真实环路，如 `A→B→A`）。BOM 需要的是在这之上**再加**一条写入期约束。
 
-**「存储层」不是一个普适的位置，它到哪一层取决于适配器。** 适配器见 `packages/rxdb-adapter-*`
+**「存储层」不是一个普适的位置，它到哪一层取决于适配器。** 适配器见 `packages/rx-adapter-*`
 （其中 `sqlite-core` 是 SQLite 家族的共享层、`encrypted` 是内建加密库，都没有 `IRxDBAdapter` 实现；
 `electron` 有 SQLite 与 PGlite 两个入口），按 DDL 归谁掌控分三档：
 
 | 档           | 适配器                                                                                                                  | 环约束落在哪  | AC#5 是否成立           |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------- |
 | DDL 本仓掌控 | `sqlite` / `sqlite-wasm` / `wa-sqlite` / `sqliteai` / `electron` / `tauri` / `miniprogram`（DDL 由 `sqlite-core` 生成） | SQLite 触发器 | ✅                      |
-| DDL 本仓掌控 | `pglite` / `electron` 的 PGlite 入口（`@aiao/rxdb-adapter-electron/pglite`，继承 `RxDBAdapterPGlite`）                  | PG 触发器     | ✅                      |
+| DDL 本仓掌控 | `pglite` / `electron` 的 PGlite 入口（`@aiao/rx-adapter-electron/pglite`，继承 `RxDBAdapterPGlite`）                    | PG 触发器     | ✅                      |
 | DDL 在远端   | `supabase` / `http`                                                                                                     | 本仓发不出去  | ❌，按 AC#6 / AC#7 降级 |
 
 触发器生成有现成先例：FTS 按方言各有一份生成器，PGlite 的
-[`fts/build-fts-triggers.ts`](../../../packages/rxdb-adapter-pglite/src/fts/build-fts-triggers.ts) 与 SQLite 共享层的
-[`fts5/build-fts-triggers.ts`](../../../packages/rxdb-adapter-sqlite-core/src/fts5/build-fts-triggers.ts)。可复用的是机制，不是那份 SQL。
+[`fts/build-fts-triggers.ts`](../../../packages/rx-adapter-pglite/src/fts/build-fts-triggers.ts) 与 SQLite 共享层的
+[`fts5/build-fts-triggers.ts`](../../../packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts)。可复用的是机制，不是那份 SQL。
 
 **降级必须是显式的，这是本仓已经付过一次学费的地方。**
-[`@aiao/rxdb-plugin-working-tree` 的 README](../../../packages/rxdb-plugin-working-tree/README.md)
+[`@aiao/rx-plugin-working-tree` 的 README](../../../packages/rx-plugin-working-tree/README.md)
 在「能力边界」一节里写的是：
 
 > 不假装拦得住比拦不住更重要：一道号称拦得住却拦不住的门禁，会让人把「没报错」当成「没被绕过」。
@@ -166,10 +166,10 @@ ECN 改期、备选切换都会在**没有任何行写入**的情况下改变解
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/src/reach/cycle-ddl.ts` — 物料对点查、单条成环见证与128硬停
-- `packages/rxdb-plugin-bom/src/reach/remote.ts`、`src/resolve/cycle-constraint-ddl.ts` — 远端导出、作用域锁与事务边界
-- `packages/rxdb-plugin-bom/tests-reach/`、`tests-pg/` — 双后端闭包与真实 PostgreSQL 并发回归
-- `packages/rxdb-plugin-graph/` — 可选：给图插件加 opt-in 的写入期无环约束，默认行为不变
+- `packages/rx-plugin-bom/src/reach/cycle-ddl.ts` — 物料对点查、单条成环见证与128硬停
+- `packages/rx-plugin-bom/src/reach/remote.ts`、`src/resolve/cycle-constraint-ddl.ts` — 远端导出、作用域锁与事务边界
+- `packages/rx-plugin-bom/tests-reach/`、`tests-pg/` — 双后端闭包与真实 PostgreSQL 并发回归
+- `packages/rx-plugin-graph/` — 可选：给图插件加 opt-in 的写入期无环约束，默认行为不变
 
 ## 首轮切片第 2 步关闭记录
 

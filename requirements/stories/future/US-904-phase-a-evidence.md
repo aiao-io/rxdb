@@ -27,12 +27,12 @@
 
 ```bash
 # 门禁（推荐）：自动构建扩展产物后跑断言
-pnpm nx e2e dev-rxdb-electron-e2e --grep "US-904 阶段 A"
+pnpm nx e2e dev-rx-electron-e2e --grep "US-904 阶段 A"
 
 # 只跑探针、拿原始 findings（路径不写死版本，避免升级后失效）
 pnpm nx build rxdb-devtools-extension
 ELECTRON_RUN_AS_NODE= "$(node -p 'require("electron")')" \
-  apps/dev-rxdb-electron/tools/devtools-mv3-probe.mjs \
+  apps/dev-rx-electron/tools/devtools-mv3-probe.mjs \
   "$PWD/apps/rxdb-devtools-extension/dist" /tmp/us904.json
 ```
 
@@ -45,11 +45,11 @@ ELECTRON_RUN_AS_NODE= "$(node -p 'require("electron")')" \
 
 fixture：
 
-- `apps/dev-rxdb-electron/tools/devtools-mv3-probe.mjs` —— 真实 Electron 主进程，加载真实扩展产物、
+- `apps/dev-rx-electron/tools/devtools-mv3-probe.mjs` —— 真实 Electron 主进程，加载真实扩展产物、
   开真实 DevTools，只记录事实，不做判定。
-- `apps/dev-rxdb-electron-e2e/src/devtools-mv3-feasibility.spec.ts` —— 逐条断言，缺 finding 即红。
+- `apps/dev-rx-electron-e2e/src/devtools-mv3-feasibility.spec.ts` —— 逐条断言，缺 finding 即红。
 
-两个文件不被 `apps/dev-rxdb-electron/src-electron/` 的任何模块 import。删除它们，生产主进程一行不改，
+两个文件不被 `apps/dev-rx-electron/src-electron/` 的任何模块 import。删除它们，生产主进程一行不改，
 不留任何运行时 fallback（阶段 A 技术约束要求）。
 
 ## AC 逐项证据
@@ -74,7 +74,7 @@ fixture：
 
 ### AC#2 — `chrome.devtools.panels.create` + 一次完整往返 ✅ 关键项
 
-RxDB panel 真实出现在 DevTools **主** tab 条中。tab 元素的 id 才是稳定标识（内建面板 `tab-elements`，
+AiaoRX panel 真实出现在 DevTools **主** tab 条中。tab 元素的 id 才是稳定标识（内建面板 `tab-elements`，
 扩展面板 `tab-chrome-extension://<扩展 id><面板标题>`）—— 标题随 DevTools locale 变，id 不变：
 
 ```text

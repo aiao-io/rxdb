@@ -1,4 +1,4 @@
-import { RxDBBackupError } from '@aiao/rxdb';
+import { RxDBBackupError } from '@aiao/rx';
 
 import type { DesktopRestoreRequest } from './desktop-restore.worker';
 

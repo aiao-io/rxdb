@@ -11,10 +11,10 @@
       "path": "../../packages/model-ops/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb-client-generator/tsconfig.lib.json"
+      "path": "../../../packages/rx-client-generator/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb-model-angular/tsconfig.lib.json"
+      "path": "../../../packages/rx-model-angular/tsconfig.lib.json"
     },
     {
       "path": "../../../packages/code-editor-angular/tsconfig.lib.json"
@@ -23,22 +23,22 @@
       "path": "../../../packages/utils/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb-adapter-electron/tsconfig.lib.json"
+      "path": "../../../packages/rx-adapter-electron/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb-plugin-history/tsconfig.lib.json"
+      "path": "../../../packages/rx-plugin-history/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb-adapter-sqlite-wasm/tsconfig.lib.json"
+      "path": "../../../packages/rx-adapter-sqlite-wasm/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb-angular/tsconfig.lib.json"
+      "path": "../../../packages/rx-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb-plugin-tree/tsconfig.lib.json"
+      "path": "../../../packages/rx-plugin-tree/tsconfig.lib.json"
     },
     {
-      "path": "../../../packages/rxdb/tsconfig.lib.json"
+      "path": "../../../packages/rx/tsconfig.lib.json"
     }
   ]
 }

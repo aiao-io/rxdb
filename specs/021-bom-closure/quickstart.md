@@ -5,10 +5,10 @@
 ## 执行方式
 
 ```bash
-pnpm nx run rxdb-plugin-bom:test-pg
+pnpm nx run rx-plugin-bom:test-pg
 ```
 
-使用本机 `initdb` / `pg_ctl` 自动创建并清理临时 PostgreSQL，只监听独占 Unix socket。`RXDB_BOM_PG_BIN` 可指定二进制目录，不接收或访问外部数据库 URL。
+使用本机 `initdb` / `pg_ctl` 自动创建并清理临时 PostgreSQL，只监听独占 Unix socket。`RX_BOM_PG_BIN` 可指定二进制目录，不接收或访问外部数据库 URL。
 
 ## 已确认的功能红
 

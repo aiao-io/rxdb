@@ -26,11 +26,11 @@ epic-001~006 按**产品能力**分组（核心引擎、同步、UI、未来能�
 [epic-007](epic-007-public-api-gates.md) 按**发布约束**分组，
 [epic-008](epic-008-lifecycle-scope.md) 是**横切实现约束**。BOM 领域模型三者都不是：
 
-- 它不是引擎能力——`@aiao/rxdb` 不会因为它多出一个查询原语，挂进 epic-001 会让「核心 MVP」的愿景失真；
+- 它不是引擎能力——`@aiao/rx` 不会因为它多出一个查询原语，挂进 epic-001 会让「核心 MVP」的愿景失真；
 - 它是**应用领域模型**：一层建立在现有实体/仓储/活查询之上的行业语义。
 
-领域与引擎的边界由当前声明面决定：[`EntityMetadataOptions`](../../packages/rxdb/src/entity/entity-options.interface.ts)
-已有 CHECK、条件唯一与区间排他；[`getEntityStorageMetadata`](../../packages/rxdb/src/entity/storage-override.ts)
+领域与引擎的边界由当前声明面决定：[`EntityMetadataOptions`](../../packages/rx/src/entity/entity-options.interface.ts)
+已有 CHECK、条件唯一与区间排他；[`getEntityStorageMetadata`](../../packages/rx/src/entity/storage-override.ts)
 合并实例级生成列与高级索引，见 [US-030](../stories/core/US-030-declarative-storage-constraints.md)。
 BOM 的写入期有向无环约束属于领域规则，由 [US-509](../stories/domain/US-509-bom-dag-cycle-detection.md)
 与 `reach/` 的存储维护实现，不改变通用 graph 插件允许环的语义。
@@ -170,7 +170,7 @@ Stem           ×1 EA   [2021-08-08, ∞)            → Metal Bar 1 ×1
 | 未声明的前置                                            | 各故事 References 已逐条标「前置」，并按阶段 / AC 写明依赖                                                                                                                                                                                                                                                                                                       |
 | US-525 的评估日 AC 没有归属                             | 已成为 [US-508](../stories/domain/US-508-bom-view-resolution.md) AC#7 / #8（`as_of_date` 必填、不读系统时钟）                                                                                                                                                                                                                                                    |
 | ECN 要写已发布头，US-507 AC#10 又禁写                   | [US-515 已发布头的写入协议](../stories/domain/US-515-bom-change-management.md#已发布头的写入协议)：只放行挂在 `draft` ECN 上的写入与状态转移级联；US-508 按 ECN 状态定可见性；首轮无 ECN，全部拒绝                                                                                                                                                               |
-| 动态错误消息的 SQLite 宿主版本门槛                      | [US-030](../stories/core/US-030-declarative-storage-constraints.md) AC#7 按连接的实际版本校验；Tauri 的 [Rust 依赖清单](../../packages/rxdb-adapter-tauri/rust/Cargo.toml) 使用 rusqlite 0.33 + bundled，不再以升级依赖作为未完成前置                                                                                                                            |
+| 动态错误消息的 SQLite 宿主版本门槛                      | [US-030](../stories/core/US-030-declarative-storage-constraints.md) AC#7 按连接的实际版本校验；Tauri 的 [Rust 依赖清单](../../packages/rx-adapter-tauri/rust/Cargo.toml) 使用 rusqlite 0.33 + bundled，不再以升级依赖作为未完成前置                                                                                                                              |
 | US-509 自反边依赖 US-030 的 CHECK                       | 自反边改由同一可达性触发器拒绝（US-509 AC#2，路径长度 0），不再依赖 US-030，进首轮验收                                                                                                                                                                                                                                                                           |
 | US-511 阶梯行按「同头同子件」成组，与 US-507 多重图冲突 | 阶梯以 `(bom_header_id, tier_group_no)` 成组（[US-511](../stories/domain/US-511-bom-quantity-semantics.md) AC#6 / #19）                                                                                                                                                                                                                                          |
 | US-525 固定日期种子撞禁止追溯生效                       | [US-508](../stories/domain/US-508-bom-view-resolution.md) 历史装载通道（AC#13 / #14，可审计而非不可绕过）；种子按阶段分层追加                                                                                                                                                                                                                                    |

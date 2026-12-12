@@ -4,19 +4,19 @@
 
 ## 交付物
 
-| 项                                               | 落点                                                                                                                                                                                                                                     |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| US-508 视图解析（首轮 AC#1~#11/#13~#15/#17/#18） | `packages/rxdb-plugin-bom/src/resolve/`（`resolution.ts` 类型、`bom-sql.ts` 方言与 SQL、`resolver.ts`、`history-loader.ts`）；追溯发布双后端触发器 + `released_effective_from` 部分唯一索引；`BomHistoryBatch` 实体与 append-only 触发器 |
-| US-509 判环（首轮 AC#1~#3/#5~#7/#9~#12/#14/#17） | `backend/bom-trigger-ddl.ts`（双后端递归 CTE 判环触发器）、`resolve/cycle-analysis.ts`（`union_only` 区间分析）、`resolve/cycle-constraint-ddl.ts`（远端 PG DDL 导出）、`plugin.ts`（http/supabase fail-fast + 同步拒绝）                |
-| US-510 阶段 A（AC#1/#2/#11 + AC#7/#10 下钻部分） | `resolve/expansion.ts`（BFS 逐层 `expandBom` / `whereUsed`、预算结算、`assertCompleteResolution`）、`bom-sql.ts`（按前沿集合的子件/使用方 SQL）                                                                                          |
-| 插件收尾                                         | `plugin.ts` 门面（`resolve` / `loadHistory` / `expandBom` / `whereUsed` / `cycleConstraintDdlForRemotePg`）、错误家族（`BomCycleError` / `BomTruncationError` 等）、`BomLocalAdapter` 最小适配器面、api-baseline 更新                    |
+| 项                                               | 落点                                                                                                                                                                                                                                   |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| US-508 视图解析（首轮 AC#1~#11/#13~#15/#17/#18） | `packages/rx-plugin-bom/src/resolve/`（`resolution.ts` 类型、`bom-sql.ts` 方言与 SQL、`resolver.ts`、`history-loader.ts`）；追溯发布双后端触发器 + `released_effective_from` 部分唯一索引；`BomHistoryBatch` 实体与 append-only 触发器 |
+| US-509 判环（首轮 AC#1~#3/#5~#7/#9~#12/#14/#17） | `backend/bom-trigger-ddl.ts`（双后端递归 CTE 判环触发器）、`resolve/cycle-analysis.ts`（`union_only` 区间分析）、`resolve/cycle-constraint-ddl.ts`（远端 PG DDL 导出）、`plugin.ts`（http/supabase fail-fast + 同步拒绝）              |
+| US-510 阶段 A（AC#1/#2/#11 + AC#7/#10 下钻部分） | `resolve/expansion.ts`（BFS 逐层 `expandBom` / `whereUsed`、预算结算、`assertCompleteResolution`）、`bom-sql.ts`（按前沿集合的子件/使用方 SQL）                                                                                        |
+| 插件收尾                                         | `plugin.ts` 门面（`resolve` / `loadHistory` / `expandBom` / `whereUsed` / `cycleConstraintDdlForRemotePg`）、错误家族（`BomCycleError` / `BomTruncationError` 等）、`BomLocalAdapter` 最小适配器面、api-baseline 更新                  |
 
 ## 测试与门禁（截至当日）
 
-- `rxdb-plugin-bom`:test — 110/110 通过（7 个 spec，wa-sqlite + pglite 双后端）；覆盖率 97.65% 语句 / 90.71% 分支 / 93.12% 函数 / 98.62% 行（四指标 ≥ 80%）
-- `rxdb-plugin-bom`:lint / :typecheck — 零警告 / 零错误
-- `audit:api-surface` — 51 个公开包基线一致（rxdb-plugin-bom 基线随新导出更新）
-- affected full（272 任务）— **272/272 全绿**（两次门禁中 `dev-rxdb-http-server:test` 与 `dev-rxdb-angular-e2e:e2e` 因本机并行负载出现钩子超时 / 拖拽 flaky，与本改动无关；单跑均全绿后第三次全量 272/272 通过，nx 标记 2 个 flaky 任务）
+- `rx-plugin-bom`:test — 110/110 通过（7 个 spec，wa-sqlite + pglite 双后端）；覆盖率 97.65% 语句 / 90.71% 分支 / 93.12% 函数 / 98.62% 行（四指标 ≥ 80%）
+- `rx-plugin-bom`:lint / :typecheck — 零警告 / 零错误
+- `audit:api-surface` — 51 个公开包基线一致（rx-plugin-bom 基线随新导出更新）
+- affected full（272 任务）— **272/272 全绿**（两次门禁中 `dev-rx-http-server:test` 与 `dev-rx-angular-e2e:e2e` 因本机并行负载出现钩子超时 / 拖拽 flaky，与本改动无关；单跑均全绿后第三次全量 272/272 通过，nx 标记 2 个 flaky 任务）
 
 ## 排障记录（第 2 步踩过的坑）
 

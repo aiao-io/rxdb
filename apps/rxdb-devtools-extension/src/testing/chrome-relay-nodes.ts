@@ -8,7 +8,7 @@
  * 1. `background` 段 = 真实的 {@link createBackgroundController}；
  * 2. `content` 段 = 真实的 `bridge-core` 三个转发函数。
  *
- * 时钟、探针、scenario 旋钮、排空策略与两端端点全部沿用 `@aiao/rxdb-devtools/testing`
+ * 时钟、探针、scenario 旋钮、排空策略与两端端点全部沿用 `@aiao/rx-devtools/testing`
  * 的同一份装配 —— 不是靠约定不复制，是结构上没地方复制。
  *
  * **这里模拟了什么、没模拟什么，必须说清楚。** 被测的是中继的**判定与路由逻辑**：
@@ -20,8 +20,8 @@
  * @module apps/rxdb-devtools-extension/testing/chrome-relay-nodes
  */
 
-import type { FakeRelayNode, JsonDriverNodeFactory, JsonDriverNodes } from '@aiao/rxdb-devtools/testing';
-import { RXDB_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';
+import type { FakeRelayNode, JsonDriverNodeFactory, JsonDriverNodes } from '@aiao/rx-devtools/testing';
+import { RX_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';
 import { createBackgroundController, type BackgroundPort } from '../background/background-core';
 import { forwardExtensionMessage, forwardPageMessage } from '../content/bridge-core';
 
@@ -83,7 +83,7 @@ function frameOf(ledger: FrameLedger, message: unknown): string {
  */
 function initMessage(): unknown {
   return {
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     direction: 'devtools-to-page',
     type: 'INIT',
     payload: null,

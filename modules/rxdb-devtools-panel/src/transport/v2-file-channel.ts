@@ -3,7 +3,7 @@ import {
   type DevToolsChunkSink,
   type DevToolsPanelEndpoint,
   type DevToolsPanelRequestResult
-} from '@aiao/rxdb-devtools';
+} from '@aiao/rx-devtools';
 import type {
   DevToolsFileChannel,
   DevToolsFileEntry,
@@ -91,7 +91,7 @@ function sourceOf(file: File): { totalBytes: number; read(offset: number, length
  * 一条路，它在这里拿不到——
  *
  * - WebKit（macOS / Linux 的 Tauri webview）根本没有 `showSaveFilePicker`，这条事实已被
- *   `apps/dev-rxdb-tauri-e2e/src/desktop-webview-capability.spec.ts` 的能力表冻结；
+ *   `apps/dev-rx-tauri-e2e/src/desktop-webview-capability.spec.ts` 的能力表冻结；
  * - 面板在 DevTools 里是一个**跨源 iframe**，File System Access 需要的权限策略在那里给不到。
  *
  * 所以这里如实写成「先攒后存」，并把代价标出来，而不是加一个几乎永远走不到的 picker 分支

@@ -1,6 +1,6 @@
-import { RxDB, SyncType, type AdapterRepositoryConstructor } from '@aiao/rxdb';
-import { PGliteRepository, RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
-import { BOM_ENTITIES, RxDBPluginBom, rxDBPluginBom } from '@aiao/rxdb-plugin-bom';
+import { RxDB, SyncType, type AdapterRepositoryConstructor } from '@aiao/rx';
+import { PGliteRepository, RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { BOM_ENTITIES, RxDBPluginBom, rxDBPluginBom } from '@aiao/rx-plugin-bom';
 
 export const createBomBenchmarkDatabase = async (options: { prefix: string; userId?: string; legacy?: boolean }) => {
   const db = new RxDB({

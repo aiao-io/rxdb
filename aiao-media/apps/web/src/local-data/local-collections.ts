@@ -7,7 +7,7 @@ import {
   type RxDB,
   type RxDBEvent,
   type TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { publicProvider } from '../app/local-provider';
 import { validateAudioSubmissionBook } from './audio-submissions';
 import { validateNotebook } from './draft-notebook';

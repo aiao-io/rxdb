@@ -86,7 +86,7 @@ describe('panel assembly on a fake host', () => {
     const page = (fixture.nativeElement as HTMLElement).querySelector(selector);
     expect(page).not.toBeNull();
     // 守卫放行后才有内容；只要还卡在「等待连接」就说明装配没打通。
-    expect(page?.textContent).not.toContain('Waiting for RxDB connection');
+    expect(page?.textContent).not.toContain('Waiting for AiaoRX connection');
   });
 
   it('shows the access prompt the host reports instead of page content', async () => {

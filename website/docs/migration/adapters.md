@@ -8,10 +8,10 @@ Aiao 的模型与查询语义与存储后端解耦：同一套实体定义可运
 
 ```typescript
 // 之前：wa-sqlite
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 // 之后：PGlite
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
 const rxdb = new RxDB({ dbName: 'myapp', entities: [Todo] });

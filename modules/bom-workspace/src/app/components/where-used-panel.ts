@@ -1,4 +1,4 @@
-import type { ExpansionResult } from '@aiao/rxdb-plugin-bom';
+import type { ExpansionResult } from '@aiao/rx-plugin-bom';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';

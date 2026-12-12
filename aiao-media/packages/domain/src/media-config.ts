@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, type UUID } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, type UUID } from '@aiao/rx';
 
 /** 配置实体的公共字段，服务于 Supabase RLS、CAS 和分支同步。 */
 export abstract class MediaConfigEntity extends EntityBase {

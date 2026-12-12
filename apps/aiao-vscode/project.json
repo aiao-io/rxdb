@@ -1,10 +1,10 @@
 {
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "implicitDependencies": [
-    "rxdb",
-    "rxdb-adapter-sqlite-wasm",
-    "rxdb-angular",
-    "rxdb-devtools",
+    "rx",
+    "rx-adapter-sqlite-wasm",
+    "rx-angular",
+    "rx-devtools",
     "code-editor",
     "code-editor-angular"
   ],
@@ -80,13 +80,13 @@
           },
           {
             "glob": "wa-sqlite.wasm",
-            "input": "./packages/rxdb-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist",
+            "input": "./packages/rx-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist",
             "output": "./sqlite-wasm/",
             "followSymlinks": true
           },
           {
             "glob": "wa-sqlite-async.wasm",
-            "input": "./packages/rxdb-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist",
+            "input": "./packages/rx-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist",
             "output": "./sqlite-wasm/",
             "followSymlinks": true
           }

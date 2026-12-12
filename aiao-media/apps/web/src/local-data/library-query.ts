@@ -1,4 +1,4 @@
-import type { FindOptions, RuleGroup } from '@aiao/rxdb';
+import type { FindOptions, RuleGroup } from '@aiao/rx';
 import type { LocalImageWork } from './browser-media';
 
 /** 本机图片作品的元数据筛选与 SQL 分页参数。 */

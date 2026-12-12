@@ -5,9 +5,9 @@ import {
   MediaProviderPolicy,
   type MediaConfigCommitEnvelope
 } from '@aiao-media/domain';
-import { RxDBBranch, type EntityType, type RxDB, type UUID } from '@aiao/rxdb';
-import { EntityListComponent } from '@aiao/rxdb-model-angular';
-import type { MergePreview } from '@aiao/rxdb-plugin-history';
+import { RxDBBranch, type EntityType, type RxDB, type UUID } from '@aiao/rx';
+import { EntityListComponent } from '@aiao/rx-model-angular';
+import type { MergePreview } from '@aiao/rx-plugin-history';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -304,7 +304,7 @@ export function toAdminConfigCommitView(
         }
         @if (databaseReady()) {
           <div class="model-config-list">
-            <rxdb-entity-list
+            <rx-entity-list
               [fixedFormData]="fixedFormData()"
               [fixedQuery]="workspaceQuery()"
               [name]="name()"

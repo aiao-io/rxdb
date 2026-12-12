@@ -5,11 +5,11 @@ sidebar_position: 2
 # HTTP QueryCache protocol specification
 
 > An integration spec for backends in **any language** (Node / Go / Python / Java / …).
-> You do not need to understand RxDB internals — implement the REST endpoints below and the RxDB frontend can treat your API as the **remote source of truth** for its QueryCache.
+> You do not need to understand AiaoRX internals — implement the REST endpoints below and the AiaoRX frontend can treat your API as the **remote source of truth** for its QueryCache.
 
 ## Positioning
 
-This protocol corresponds to RxDB's `SyncType.QueryCache`:
+This protocol corresponds to AiaoRX's `SyncType.QueryCache`:
 
 - **The remote (your backend) is the authoritative source of truth**; reads and writes all defer to you;
 - the client SQLite acts only as a **row cache** and never keeps rows the remote does not have;
@@ -480,7 +480,7 @@ the next request naturally carries no `If-None-Match`, so the backend always ret
 conditional requests just never hit. It shows up as wasted bandwidth rather than a fault — which is why it is nearly impossible to catch during
 integration testing. Same-origin deployments can omit this header; cross-origin it is the single switch deciding whether conditional requests work at all.
 
-The full browser reproduction is in `apps/dev-rxdb-http` (frontend 4300 / backend 4301, deliberately cross-origin).
+The full browser reproduction is in `apps/dev-rx-http` (frontend 4300 / backend 4301, deliberately cross-origin).
 
 ---
 

@@ -1,5 +1,5 @@
-import { I18n } from '@aiao/rxdb-i18n';
-import { provideI18n } from '@aiao/rxdb-i18n-angular';
+import { I18n } from '@aiao/rx-i18n';
+import { provideI18n } from '@aiao/rx-i18n-angular';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 

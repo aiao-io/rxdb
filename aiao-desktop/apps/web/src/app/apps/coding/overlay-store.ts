@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { DESKTOP_ADAPTER, loadDesktopSqlite, localOptions } from '../../data/desktop-database';
 import type { DesktopLocationGuard } from '../../data/desktop-location-guard';
 import { USER_PROFILE } from '../../shared/user-profile';

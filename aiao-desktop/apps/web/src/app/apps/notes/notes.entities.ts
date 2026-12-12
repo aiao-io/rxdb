@@ -1,4 +1,4 @@
-import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rx';
 
 /**
  * 备忘录里的一条笔记。`body` 是可编辑区里的 HTML，`title` 保存时从正文的首个标题取出；

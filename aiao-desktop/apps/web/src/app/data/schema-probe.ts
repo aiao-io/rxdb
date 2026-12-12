@@ -1,4 +1,4 @@
-import { EntityType, getEntityMetadata } from '@aiao/rxdb';
+import { EntityType, getEntityMetadata } from '@aiao/rx';
 
 import { SchemaProbe } from './schema-version';
 import { SystemPreference } from './system-preference.entity';

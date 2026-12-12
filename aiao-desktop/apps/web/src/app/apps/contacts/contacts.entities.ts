@@ -1,4 +1,4 @@
-import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rx';
 
 /**
  * 通讯录里的一位联系人。`position` 是列表里的顺序（初始数据的顺序不是按字母排的），

@@ -21,7 +21,7 @@
 
 ## Technical Context 与范围
 
-TS strict、既有 RxDB 实体元数据、SQLite 与 PGlite 的 SQL 触发器、Vitest 双后端测试、现有 Nx benchmark 入口。主要改 `rxdb-plugin-bom`；不预设修改 `rxdb` 引擎，不增加后台作业或三端绑定 API。
+TS strict、既有 RxDB 实体元数据、SQLite 与 PGlite 的 SQL 触发器、Vitest 双后端测试、现有 Nx benchmark 入口。主要改 `rx-plugin-bom`；不预设修改 `rxdb` 引擎，不增加后台作业或三端绑定 API。
 
 生产文件拟分为 `src/reach/entities.ts`、`src/reach/reach-ddl.ts`、`src/reach/reach-sql.ts`；`entities.ts`/插件入口只接线。判环与维护各一个职责，避免继续把算法堆进巨大 `bom-trigger-ddl.ts`。`resolve/expansion.ts`/`bom-sql.ts` 只接经过基准证明的候选读取优化。
 

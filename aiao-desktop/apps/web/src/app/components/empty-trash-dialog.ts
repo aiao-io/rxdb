@@ -1,6 +1,6 @@
 import { Component, output } from '@angular/core';
 
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 
 import {
   AlertDialog,

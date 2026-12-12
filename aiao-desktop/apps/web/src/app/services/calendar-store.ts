@@ -1,4 +1,4 @@
-import { I18N } from '@aiao/rxdb-i18n-angular';
+import { I18N } from '@aiao/rx-i18n-angular';
 import { DestroyRef, Service, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 

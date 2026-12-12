@@ -1,6 +1,6 @@
-import { isRxDBBackupError } from '@aiao/rxdb';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
-import { createOpfsStorageFilesystem } from '@aiao/rxdb-plugin-storage';
+import { isRxDBBackupError } from '@aiao/rx';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { createOpfsStorageFilesystem } from '@aiao/rx-plugin-storage';
 
 import { dataLocation, requireRestoreGeneration } from './desktop-data-location';
 import { DESKTOP_ADAPTER, createDesktopDatabase } from './desktop-database';

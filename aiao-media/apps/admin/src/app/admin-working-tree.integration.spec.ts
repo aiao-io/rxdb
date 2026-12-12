@@ -1,4 +1,4 @@
-import type { CommitChangeSetPage, CommitChangeUnitContent, CommitLogEntry } from '@aiao/rxdb-plugin-working-tree';
+import type { CommitChangeSetPage, CommitChangeUnitContent, CommitLogEntry } from '@aiao/rx-plugin-working-tree';
 import { Subject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import {

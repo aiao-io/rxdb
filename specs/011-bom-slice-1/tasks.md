@@ -9,7 +9,7 @@
 
 独立验收：双后端拒绝越界写入且错误类一致（AC#1/#2/#8）；白名单外规则元数据期拒绝（AC#9）；init 漂移抛错点名缺失/多余（AC#10/#11/#16）；继承同名覆盖（AC#17）；字面量超值域 / 非法名元数据期拒绝（AC#15）；低版本宿主 init 失败（AC#7）。
 
-- [x] T003 [US1] 在 `packages/rxdb/src/entity/` 定义 `CheckRule` / `CheckRuleGroup` / `EntityCheckMetadataOptions`，`EntityMetadataOptions.checks` + 属性级 `check`；`transitionMetadata` 合并（`checkMap`）；`metadata.interface.ts` 补类型；先写 metadata-transition / metadata-validate 红测试（AC#17 / 白名单 / 命名 / 值域规则）
+- [x] T003 [US1] 在 `packages/rx/src/entity/` 定义 `CheckRule` / `CheckRuleGroup` / `EntityCheckMetadataOptions`，`EntityMetadataOptions.checks` + 属性级 `check`；`transitionMetadata` 合并（`checkMap`）；`metadata.interface.ts` 补类型；先写 metadata-transition / metadata-validate 红测试（AC#17 / 白名单 / 命名 / 值域规则）
 - [x] T004 [US1] `sql-literal.ts` 补非整数字面量；新建 `entity/check-sql.ts` 编译路径（含 `ref`、`in/between`、IS NULL、8 位哈希约束命名）；`check-sql.spec.ts` + `sql-literal.spec.ts` 红→绿
 - [x] T005 [US1] sqlite-core + pglite 建表 DDL 生成 CHECK（`CONSTRAINT "ck_…" CHECK (…)`）；DDL 文本测试红→绿
 - [x] T006 [US1] sqlite-core 共享层 SQLite ≥ 3.47.0 版本门槛（每实例一次、点名实际版本与门槛）；mock 单测红→绿
@@ -41,7 +41,7 @@
 
 独立验收：三行同子件并存（AC#1）；phantom 随修订 / serialized 随物料（AC#6/#7）；相邻发生项接受、重叠拒绝（AC#8/#9）；修订不属于子件拒绝（AC#11）；结构列与已发布数据直连改写全拒（AC#13/#14）；已发布头成员写入全拒（AC#10 发生项部分）；qty 规范串存取（US-511 AC#22 ①存储段/②、AC#23）。
 
-- [x] T020 [US4] 新建 `packages/rxdb-plugin-bom` 包骨架（package.json/project.json/tsconfig×3/vite.config.mts/eslint/README/LICENSE）+ `tsconfig.base.json` paths + `requirements/package-graph.json` 登记；空包 lint/typecheck/test/build 过
+- [x] T020 [US4] 新建 `packages/rx-plugin-bom` 包骨架（package.json/project.json/tsconfig×3/vite.config.mts/eslint/README/LICENSE）+ `tsconfig.base.json` paths + `requirements/package-graph.json` 登记；空包 lint/typecheck/test/build 过
 - [x] T021 [US4] `item` / `item_revision` 实体 + `@BomEntity` 装饰器 + 结构列/已发布修订不可改触发器（AC#14）；双后端测试 AC#6/#7/#14 红→绿
 - [x] T022 [US4] `bom_header` / `bom_line` / `bom_line_occurrence` 实体 + 排他声明（US-030 C）+ 组合外键（AC#11）+ 结构列触发器（AC#13）；双后端测试 AC#1/#8/#9/#11/#13 红→绿
 - [x] T023 [US4] 已发布头成员写协议触发器（AC#10）+ `BomWriteProtocolError` / `BomPublishValidationError` 错误家族 + 发布转移校验（`effective_from` 非空、`released→draft` 拒）；双后端测试红→绿

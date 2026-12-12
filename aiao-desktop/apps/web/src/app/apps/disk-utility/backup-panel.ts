@@ -1,5 +1,5 @@
-import { isRxDBBackupError } from '@aiao/rxdb';
-import { StorageBackendError } from '@aiao/rxdb-plugin-storage';
+import { isRxDBBackupError } from '@aiao/rx';
+import { StorageBackendError } from '@aiao/rx-plugin-storage';
 import { Component, inject, signal } from '@angular/core';
 
 import {

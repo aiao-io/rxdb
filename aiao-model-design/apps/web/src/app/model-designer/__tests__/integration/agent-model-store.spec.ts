@@ -1,5 +1,5 @@
 import type { ModelOp } from '@aiao-model-design/model-ops';
-import { type RxDB } from '@aiao/rxdb';
+import { type RxDB } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {

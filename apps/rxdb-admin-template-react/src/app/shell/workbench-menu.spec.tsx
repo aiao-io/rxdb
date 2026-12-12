@@ -1,4 +1,4 @@
-import { I18n } from '@aiao/rxdb-i18n';
+import { I18n } from '@aiao/rx-i18n';
 import { describe, expect, it } from 'vitest';
 import { ENTITIES } from '../entities/asset-entities';
 import {
@@ -16,8 +16,8 @@ describe('工作台导航国际化', () => {
       catalogs: [
         { locale: 'en', namespace: 'workbench', messages: domainEnMessages },
         { locale: 'zh-Hans', namespace: 'workbench', messages: domainZhMessages },
-        { locale: 'en', namespace: 'rxdb-model', messages: domainModelEnMessages },
-        { locale: 'zh-Hans', namespace: 'rxdb-model', messages: domainModelZhMessages }
+        { locale: 'en', namespace: 'rx-model', messages: domainModelEnMessages },
+        { locale: 'zh-Hans', namespace: 'rx-model', messages: domainModelZhMessages }
       ],
       namespace: 'workbench'
     });

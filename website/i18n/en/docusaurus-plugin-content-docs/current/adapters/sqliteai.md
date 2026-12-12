@@ -1,18 +1,18 @@
 # SQLiteAI adapter
 
-`@aiao/rxdb-adapter-sqliteai` provides SQLite support with AI extensions, based on [@sqliteai/sqlite-wasm](https://www.npmjs.com/package/@sqliteai/sqlite-wasm). On top of standard SQLite capabilities it builds in vector storage and similarity search, suiting scenarios that need local AI inference or semantic retrieval.
+`@aiao/rx-adapter-sqliteai` provides SQLite support with AI extensions, based on [@sqliteai/sqlite-wasm](https://www.npmjs.com/package/@sqliteai/sqlite-wasm). On top of standard SQLite capabilities it builds in vector storage and similarity search, suiting scenarios that need local AI inference or semantic retrieval.
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-sqliteai
+npm install @aiao/rx @aiao/rx-adapter-sqliteai
 ```
 
 ## Basic usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterSqliteai } from '@aiao/rxdb-adapter-sqliteai';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterSqliteai } from '@aiao/rx-adapter-sqliteai';
 
 const rxdb = new RxDB({
   dbName: 'demo',
@@ -80,7 +80,7 @@ rxdb.adapter(
 
 ```typescript
 // sqliteai.worker.ts
-import { SqliteaiClient } from '@aiao/rxdb-adapter-sqliteai';
+import { SqliteaiClient } from '@aiao/rx-adapter-sqliteai';
 import { expose } from 'comlink';
 
 expose(new SqliteaiClient());
@@ -101,8 +101,8 @@ rxdb.adapter(
 ## Using with the encryption adapter
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterSqliteai } from '@aiao/rxdb-adapter-sqliteai';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterSqliteai } from '@aiao/rx-adapter-sqliteai';
 
 const rxdb = new RxDB({
   dbName: 'app',

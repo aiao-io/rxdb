@@ -1,5 +1,5 @@
-import { getEntityMetadata, type RxDB } from '@aiao/rxdb';
-import { getDevToolsConnector } from '@aiao/rxdb-devtools';
+import { getEntityMetadata, type RxDB } from '@aiao/rx';
+import { getDevToolsConnector } from '@aiao/rx-devtools';
 
 let owner: symbol | null = null;
 

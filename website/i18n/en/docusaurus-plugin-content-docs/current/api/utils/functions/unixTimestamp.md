@@ -4,12 +4,12 @@
 function unixTimestamp(): number;
 ```
 
-Defined in: [packages/utils/src/date/unixTimestamp.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/utils/src/date/unixTimestamp.ts#L5)
+Defined in: [utils/src/date/unixTimestamp.ts:5](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/date/unixTimestamp.ts#L5)
 
-Gets the current Unix timestamp in seconds
+获取当前 Unix 时间戳（秒）
 
 ## Returns
 
 `number`
 
-The current time's Unix timestamp (integer seconds)
+当前时间的 Unix 时间戳（整数秒）

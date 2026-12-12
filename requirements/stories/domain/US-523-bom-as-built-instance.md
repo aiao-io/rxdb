@@ -115,13 +115,13 @@ AC#4 的「装机区间可查」意味着实例节点需要 `installed_at` / `re
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/src/entities.ts` / `plugin.ts` / `index.ts` — 安装事实实体与实例查询入口
-- `packages/rxdb-plugin-bom/src/instance.ts` — 按实际修订展开、历史区间与序列/批次追溯
-- `packages/rxdb-plugin-bom/src/backend/instance-node-ddl.ts` / `instance-source-ddl.ts` — 安装事实不变量与来源删除保护
-- `packages/rxdb-plugin-bom/src/repository.ts` — 来源删除预检与关联清理的事务边界
-- `packages/rxdb-plugin-bom/src/testing/scooter-dataset.ts` — SC-100 两台整机的确定性阶段 F 种子
-- `packages/rxdb-plugin-bom/src/__tests__/bom-instance.spec.ts` / `bom-instance-source.spec.ts` / `bom-instance-scale.spec.ts` — 双后端节点、来源保护与规模隔离回归
-- `packages/rxdb-plugin-bom/src/__tests__/bom-scooter-f.spec.ts` — 双后端阶段 F 种子与 A～E 整机计算不变回归
+- `packages/rx-plugin-bom/src/entities.ts` / `plugin.ts` / `index.ts` — 安装事实实体与实例查询入口
+- `packages/rx-plugin-bom/src/instance.ts` — 按实际修订展开、历史区间与序列/批次追溯
+- `packages/rx-plugin-bom/src/backend/instance-node-ddl.ts` / `instance-source-ddl.ts` — 安装事实不变量与来源删除保护
+- `packages/rx-plugin-bom/src/repository.ts` — 来源删除预检与关联清理的事务边界
+- `packages/rx-plugin-bom/src/testing/scooter-dataset.ts` — SC-100 两台整机的确定性阶段 F 种子
+- `packages/rx-plugin-bom/src/__tests__/bom-instance.spec.ts` / `bom-instance-source.spec.ts` / `bom-instance-scale.spec.ts` — 双后端节点、来源保护与规模隔离回归
+- `packages/rx-plugin-bom/src/__tests__/bom-scooter-f.spec.ts` — 双后端阶段 F 种子与 A～E 整机计算不变回归
 - `modules/bom-workspace/src/app/pages/instances/` / `bom-demo.service.ts` — 实例树、换件历史、追溯与主数据改版对照
 - `apps/aiao-bom-e2e/src/domain/bom-demo.spec.ts` — US-525 AC#21/#22 消费方回归
 

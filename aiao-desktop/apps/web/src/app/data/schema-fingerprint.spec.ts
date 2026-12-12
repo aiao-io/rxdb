@@ -1,5 +1,5 @@
-import { computeRxDBSchemaFingerprint } from '@aiao/rxdb';
-import { i18nEntities } from '@aiao/rxdb-i18n';
+import { computeRxDBSchemaFingerprint } from '@aiao/rx';
+import { i18nEntities } from '@aiao/rx-i18n';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 

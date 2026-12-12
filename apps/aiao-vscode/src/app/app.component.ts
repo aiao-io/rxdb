@@ -1,6 +1,6 @@
 import { DESKTOP_WORKSPACE_PROJECT_ID_PROP, OPEN_WORKSPACE_FILE_METHOD, getDesktop } from '@aiao/orbit/desktop';
 import { getCurrentWindow } from '@aiao/orbit/window';
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ApplicationRef,

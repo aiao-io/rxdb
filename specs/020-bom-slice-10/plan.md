@@ -14,7 +14,7 @@
 - **复用依赖**：`Repository.queryManager.createTask()`、`RepositoryQueryExtensions`、`QueryTask.relationEntityTypes`，以及现有 BOM resolve/expand/explode、完整性检查、错误与写入协议。
 - **存储**：已有 SQLite/PGlite BOM 实体；不新增持久化视图表，不把框架状态或折叠状态写入主数据。
 - **测试**：Vitest 双后端 kernel/生命周期回归；真实组件测试；三端 Playwright 共用 fixture 与断言，记录并比较真实 DOM 元素引用。
-- **交付**：现有 `rxdb-plugin-bom` 共享层加三个 `rxdb-plugin-bom-{angular,react,vue}` 薄绑定包，以及三个现有框架 demo 的消费页与文档。
+- **交付**：现有 `rx-plugin-bom` 共享层加三个 `rx-plugin-bom-{angular,react,vue}` 薄绑定包，以及三个现有框架 demo 的消费页与文档。
 - **范围**：US-522 AC#1～12、US-520 AC#11 / US-524 AC#7；其他状态漂移由独立证据审计后回写，不作为本轮额外开发。
 
 ## Constitution Check
@@ -33,7 +33,7 @@
 
 ### 路线有效域先红后修
 
-在 `packages/rxdb-plugin-bom/src/__tests__/bom-routing.spec.ts` 补真实双后端用例：停用前、停用当天、停用后，覆盖单工序挂接与分摊，错误同时点名路线和发生项。有效域为 `[validFrom, disabledAt)`；没有路线与已选路线失效是两种语义。
+在 `packages/rx-plugin-bom/src/__tests__/bom-routing.spec.ts` 补真实双后端用例：停用前、停用当天、停用后，覆盖单工序挂接与分摊，错误同时点名路线和发生项。有效域为 `[validFrom, disabledAt)`；没有路线与已选路线失效是两种语义。
 
 数量、成本和导出的消费链复用同一有效域检查；先保留原计算结果，再做最小修复。保存期继续负责引用完整性，不用路线停用删除历史工序或改写已发布行。修改路线状态也应能使活视图失效。
 
@@ -68,7 +68,7 @@
 
 ## Phase 2: 薄绑定与组件
 
-三个包通过现有 Nx 生成器与包管理器建立，沿用 `rxdb-plugin-tree-{angular,react,vue}` / search 绑定的构建、peer dependencies、测试与发布约定。实际生成器由主会话按 `nx-generate` 发现，不手写临时路径别名代替 workspace 链接。
+三个包通过现有 Nx 生成器与包管理器建立，沿用 `rx-plugin-tree-{angular,react,vue}` / search 绑定的构建、peer dependencies、测试与发布约定。实际生成器由主会话按 `nx-generate` 发现，不手写临时路径别名代替 workspace 链接。
 
 `useBomView(db, input)` 在三端同名，输出同一组 `state/commands`；Angular signal、Vue ref、React plain snapshot 是允许的容器差异。订阅、取消、输入切换与业务错误规则来自共享 handle。React 重复挂载、Angular 销毁与 Vue scope 销毁分别验证清理；不复制业务 reducer 或域校验。
 
@@ -83,14 +83,14 @@ specs/020-bom-slice-10/
   spec.md / plan.md / research.md / tasks.md
   contracts/bom-view-api.md
 
-packages/rxdb-plugin-bom/src/
+packages/rx-plugin-bom/src/
   view.ts / view-state.ts
   plugin.ts / repository.ts / index.ts
   quantity/explosion.ts / quantity/cost.ts
   __tests__/bom-view.spec.ts / bom-view-lifecycle.spec.ts / bom-routing.spec.ts
   testing/bom-view-fixture.ts
 
-packages/rxdb-plugin-bom-{angular,react,vue}/
+packages/rx-plugin-bom-{angular,react,vue}/
   src/use-bom-view.* / bom-tree.* / bom-line-editor.* / index.ts
   src/__tests__/*.spec.*
   README.md

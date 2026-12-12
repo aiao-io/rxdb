@@ -1,4 +1,4 @@
-import type { ExplosionManifest, ImportDiagnostic } from '@aiao/rxdb-plugin-bom';
+import type { ExplosionManifest, ImportDiagnostic } from '@aiao/rx-plugin-bom';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';

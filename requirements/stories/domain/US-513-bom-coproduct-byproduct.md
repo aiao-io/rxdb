@@ -144,11 +144,11 @@ AC#5 的理由：允许 `consume` 边带负用量等于给同一件事留了两�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/src/entities.ts` — 四值物料流与显式份额
-- `packages/rxdb-plugin-bom/src/backend/coproduct-trigger-ddl.ts` — 保存/发布/ECN运行投影不变量
-- `packages/rxdb-plugin-bom/src/coproduct.ts`、`src/quantity/{joint-cost,cost,explosion}.ts` — 同快照输出、共同量子分配、来源成本与L缩放
-- `packages/rxdb-plugin-bom/src/resolve/{integration,export-contract,import-contract}.ts` — v1兼容与v2依赖合同
-- `packages/rxdb-plugin-bom/src/__tests__/bom-coproduct*.spec.ts` — 双后端核心、集成与共享种子回归
+- `packages/rx-plugin-bom/src/entities.ts` — 四值物料流与显式份额
+- `packages/rx-plugin-bom/src/backend/coproduct-trigger-ddl.ts` — 保存/发布/ECN运行投影不变量
+- `packages/rx-plugin-bom/src/coproduct.ts`、`src/quantity/{joint-cost,cost,explosion}.ts` — 同快照输出、共同量子分配、来源成本与L缩放
+- `packages/rx-plugin-bom/src/resolve/{integration,export-contract,import-contract}.ts` — v1兼容与v2依赖合同
+- `packages/rx-plugin-bom/src/__tests__/bom-coproduct*.spec.ts` — 双后端核心、集成与共享种子回归
 
 ## 首轮切片第 5 步关闭记录
 

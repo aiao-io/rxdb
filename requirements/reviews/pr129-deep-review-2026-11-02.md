@@ -4,14 +4,14 @@ title: PR #129 BOM 领域闭环与三框架绑定深度评审
 status: Open
 created: 2026-11-02
 updated: 2026-11-07
-pr: https://github.com/aiao-io/rxdb/pull/129
+pr: https://github.com/aiao-io/rx/pull/129
 ---
 
 # Review：PR #129 BOM 领域闭环与三框架绑定
 
 ## 评审基线与范围
 
-- PR：[#129](https://github.com/aiao-io/rxdb/pull/129)
+- PR：[#129](https://github.com/aiao-io/rx/pull/129)
 - 分支：`claude/bom-related-work-77235b`
 - 评审 HEAD：`f002ee898c95f584136173593e87c17997e66546`
 - 与 `origin/main` 的 merge-base：`94e89be7dcd25575d2f9b5d560e1861fc645e78c`
@@ -30,10 +30,10 @@ pr: https://github.com/aiao-io/rxdb/pull/129
 
 **证据锚点**
 
-- [packages/rxdb-plugin-bom/src/coproduct.ts:73](../../packages/rxdb-plugin-bom/src/coproduct.ts#L73) `visibleOutputs()` 的过滤条件。
-- [packages/rxdb-plugin-bom/src/coproduct.ts:85](../../packages/rxdb-plugin-bom/src/coproduct.ts#L85)～[94](../../packages/rxdb-plugin-bom/src/coproduct.ts#L94)：父修订/头与发生项日期有过滤，输出修订日期和 ECN 生效日缺失。
-- [packages/rxdb-plugin-bom/src/coproduct.ts:100](../../packages/rxdb-plugin-bom/src/coproduct.ts#L100)：查询直接把 `o.childRevisionId` 当作输出修订返回，未 join `item_revision` 做时点校验。
-- [packages/rxdb-plugin-bom/src/coproduct.ts:145](../../packages/rxdb-plugin-bom/src/coproduct.ts#L145)～[171](../../packages/rxdb-plugin-bom/src/coproduct.ts#L171)：`readJointProduction()` 将 `visibleOutputs()` 结果组装成联产输出并参与固定份额成本分配。
+- [packages/rx-plugin-bom/src/coproduct.ts:73](../../packages/rx-plugin-bom/src/coproduct.ts#L73) `visibleOutputs()` 的过滤条件。
+- [packages/rx-plugin-bom/src/coproduct.ts:85](../../packages/rx-plugin-bom/src/coproduct.ts#L85)～[94](../../packages/rx-plugin-bom/src/coproduct.ts#L94)：父修订/头与发生项日期有过滤，输出修订日期和 ECN 生效日缺失。
+- [packages/rx-plugin-bom/src/coproduct.ts:100](../../packages/rx-plugin-bom/src/coproduct.ts#L100)：查询直接把 `o.childRevisionId` 当作输出修订返回，未 join `item_revision` 做时点校验。
+- [packages/rx-plugin-bom/src/coproduct.ts:145](../../packages/rx-plugin-bom/src/coproduct.ts#L145)～[171](../../packages/rx-plugin-bom/src/coproduct.ts#L171)：`readJointProduction()` 将 `visibleOutputs()` 结果组装成联产输出并参与固定份额成本分配。
 
 **后果**
 
@@ -45,14 +45,14 @@ pr: https://github.com/aiao-io/rxdb/pull/129
 
 ## 三框架与公共包核查
 
-- `rxdb-plugin-bom-angular/src/index.ts`、`rxdb-plugin-bom-react/src/index.ts`、`rxdb-plugin-bom-vue/src/index.ts` 共享类型导出一致：`BomViewCommands`、`BomViewInput`、`BomViewState`；运行时入口均为 `useBomView`，组件均提供 `BomTree` 与 `BomLineEditor`。
+- `rx-plugin-bom-angular/src/index.ts`、`rx-plugin-bom-react/src/index.ts`、`rx-plugin-bom-vue/src/index.ts` 共享类型导出一致：`BomViewCommands`、`BomViewInput`、`BomViewState`；运行时入口均为 `useBomView`，组件均提供 `BomTree` 与 `BomLineEditor`。
 - 三端命令集合均由共享 `BomViewCommands` 提供：`setInput`、`refresh`、`toggle`、`loadOccurrence`、`saveOccurrence`、`calculate`。框架差异仅在 signal / React 快照 / Vue shallowRef 的绑定语义，未发现单端缺 API。
 - 核心 BOM 包与 SQLite/PGlite 适配器都切换到实例生效的 `getEntityStorageMetadata()`；公共存储指纹、影子表和漂移检查同步纳入 generated columns / advanced indexes。此处未发现与本发现独立的高置信缺陷。
 
 ## 验证记录
 
-- `pnpm nx show project rxdb-plugin-bom --json`：通过（使用 Node 26 与 `npm_config_manage_package_manager_versions=false` 绕过本机 pnpm shim 问题）。
-- `pnpm nx run rxdb-plugin-bom:test --run --maxWorkers=1`：执行到 723 个通过、151 个跳过；浏览器覆盖率阶段因共享 `node_modules` symlink 指向 `/private/tmp/rxdb-pr129-fix`，Vitest/Vite 拒绝外部 PGlite WASM/coverage 模块，最终 6 个文件、46 个测试失败、264 个执行错误。失败是测试运行环境的文件服务边界（日志含 `request id ... is outside of Vite serving allow list` 与 `Failed to fetch dynamically imported module ... @vitest/coverage-v8/browser`），不能作为本分支业务行为通过证据。
+- `pnpm nx show project rx-plugin-bom --json`：通过（使用 Node 26 与 `npm_config_manage_package_manager_versions=false` 绕过本机 pnpm shim 问题）。
+- `pnpm nx run rx-plugin-bom:test --run --maxWorkers=1`：执行到 723 个通过、151 个跳过；浏览器覆盖率阶段因共享 `node_modules` symlink 指向 `/private/tmp/rxdb-pr129-fix`，Vitest/Vite 拒绝外部 PGlite WASM/coverage 模块，最终 6 个文件、46 个测试失败、264 个执行错误。失败是测试运行环境的文件服务边界（日志含 `request id ... is outside of Vite serving allow list` 与 `Failed to fetch dynamically imported module ... @vitest/coverage-v8/browser`），不能作为本分支业务行为通过证据。
 - 评审期间曾用临时 Vite `server.fs.allow` 复跑；浏览器 runner 在构建完成后未进入稳定结果，临时配置已删除，未把验证文件写入分支。
 - 未执行完整 `test-all` / e2e；原因是核心浏览器 runner 已被环境边界阻断，且本报告只提交评审文档。
 

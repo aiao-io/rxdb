@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rxdb';
+import type { RxDB, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { ALBUM_SEED_DATA, PLAYLIST_SEED_DATA, SONG_SEED_DATA } from './music-data';

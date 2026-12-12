@@ -67,7 +67,7 @@ INVEST 检查清单:
 
 ## 技术笔记
 
-- Tauri 侧复用 `@aiao/rxdb-adapter-tauri` 与 Rust 宿主的 SQLite 连接能力，桌面数据库不能通过多个 IPC 调用伪造跨连接事务。
+- Tauri 侧复用 `@aiao/rx-adapter-tauri` 与 Rust 宿主的 SQLite 连接能力，桌面数据库不能通过多个 IPC 调用伪造跨连接事务。
 - 工作区导入使用临时目录和临时数据库完成校验，全部通过后再切换活动目录；活动工作区不能被半成品覆盖。
 - 备份包格式与浏览器版已有完整备份故事保持一致。若需要新增 Tauri 专属元数据，应增加版本字段并保留旧包的拒绝路径。
 - 用户选择的外部文件导入仍由独立的文件授权故事负责，不把 Tauri 的宿主权限直接暴露给内置应用或集成应用。
@@ -76,7 +76,7 @@ INVEST 检查清单:
 
 - `aiao-desktop/apps/tauri/` — Tauri 宿主、数据目录和 IPC 接线
 - `aiao-desktop/apps/web/src/app/data/` — 工作区存储抽象和迁移入口
-- `packages/rxdb-adapter-tauri/` — Tauri SQLite 平台能力
+- `packages/rx-adapter-tauri/` — Tauri SQLite 平台能力
 - `aiao-desktop/apps/e2e/` — 浏览器备份格式与行为回归
 - `aiao-desktop/requirements/evidence/` — 真实设备迁移和故障恢复证据
 

@@ -1,6 +1,6 @@
 import { Chat } from '@ai-sdk/angular';
 import { describeChanges, diffSnapshots, hasModelOps, type ModelSnapshot } from '@aiao-model-design/model-ops';
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { computed, effect, inject, Injectable, InjectionToken, signal, untracked } from '@angular/core';
 import type { ChatSessionPersistedState } from '@trigger.dev/sdk/chat';
 import type { UIMessage } from 'ai';

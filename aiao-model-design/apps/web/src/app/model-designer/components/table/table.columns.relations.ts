@@ -1,4 +1,4 @@
-import { SafeListEditor } from '@aiao/rxdb-model-angular';
+import { SafeListEditor } from '@aiao/rx-model-angular';
 import type { ColumnsDefine } from '@visactor/vtable';
 import { ColumnDefine, StylePropertyFunctionArg } from '@visactor/vtable/es/ts-types';
 

@@ -1,4 +1,4 @@
-import { decimalFromCanonical, decimalSub, decimalToCanonical } from '@aiao/rxdb-plugin-bom';
+import { decimalFromCanonical, decimalSub, decimalToCanonical } from '@aiao/rx-plugin-bom';
 import { validQuantity } from './draft';
 import { MARKETS, type Occurrence, type Structure } from './types';
 

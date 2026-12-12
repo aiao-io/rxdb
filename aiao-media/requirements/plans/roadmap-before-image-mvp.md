@@ -95,6 +95,6 @@ MEDIA-US-004 已实现本地网关/缓存/Host 加固与审查用源站模板、
 
 2026-10-05 CST：保存声明与原结果清理准入另需 acknowledgeSaved:true 与同 executor/DB 的保护 job/result stores。原 jobId 与冻结结果 pin 防重放，mark→私有 quarantine/身份/hash核对→delete→引用清除→completion 不吞 unknown；旧 business/session/file restore 不重新删除或派发。saved:true 只是客户端声明，不证明本地副本，不退 consumed quota/实际费用；未放开提交/对账、default/main/三空 source 与故事/AC不变，可信修复/补偿/生产接线仍缺。
 
-2026-10-05 CST：[主创作区本机优先优化](../stories/local-first/local-first-studio.md)把已验证/解锁账号的主 promptState 接入 @aiao/rxdb 原子 snapshot、公开 Repository 活查询与 300 ms 防抖保存，正文/模板/未填写字段刷新恢复；dirty 跨窗口保留输入并明确 CAS 处理。匿名公共图库不读写私有数据；保存不生成/上传/同步/ACK，不把 Demo Blob 当作品。旧显式/同步草稿与文件不替换，锁定/切账号/迟到结果清 UI，真实 IME 与生产生成仍待验；统一音视频本机文件另见后续说明。
+2026-10-05 CST：[主创作区本机优先优化](../stories/local-first/local-first-studio.md)把已验证/解锁账号的主 promptState 接入 @aiao/rx 原子 snapshot、公开 Repository 活查询与 300 ms 防抖保存，正文/模板/未填写字段刷新恢复；dirty 跨窗口保留输入并明确 CAS 处理。匿名公共图库不读写私有数据；保存不生成/上传/同步/ACK，不把 Demo Blob 当作品。旧显式/同步草稿与文件不替换，锁定/切账号/迟到结果清 UI，真实 IME 与生产生成仍待验；统一音视频本机文件另见后续说明。
 
 2026-10-05 CST：音视频本机文件闭环新增 additive 作品记录与实际 WAV/MP4 文件，保存后回读校验、账号锁内验证再 ACK；刷新/过期后仍可本机播放下载，失败回执不丢本地副本，写入/删除中断可恢复。公开 Repository 活查询与窄跨窗口提示不在每次主编辑器保存时扫描大媒体文件；授权离线与桌面原生重启另验。生产三空证据源、收费门禁、无跨设备文件同步与故事/AC 状态不变。

@@ -1,14 +1,14 @@
 # Vue 用法
 
-`@aiao/rxdb-model-vue` 提供实体列表、详情、表单、对话框、表格与查询构建器的 Vue 3 组件，API 命名、行为与 Angular / React 端功能等价。
+`@aiao/rx-model-vue` 提供实体列表、详情、表单、对话框、表格与查询构建器的 Vue 3 组件，API 命名、行为与 Angular / React 端功能等价。
 
 ## 安装与集成
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-model @aiao/rxdb-model-vue
+npm install @aiao/rx @aiao/rx-model @aiao/rx-model-vue
 ```
 
-组件自己经 `@aiao/rxdb-vue` 读取数据库，祖先组件须先用 `provideRxDB()` 提供实例（见 [Vue 集成](/frameworks/vue.md)）。页面本身不需要再调 `injectRxDB()`：它只读取已注入的实例，不做任何初始化。
+组件自己经 `@aiao/rx-vue` 读取数据库，祖先组件须先用 `provideRxDB()` 提供实例（见 [Vue 集成](/frameworks/vue.md)）。页面本身不需要再调 `injectRxDB()`：它只读取已注入的实例，不做任何初始化。
 
 ## 实体列表
 
@@ -16,7 +16,7 @@ npm install @aiao/rxdb @aiao/rxdb-model @aiao/rxdb-model-vue
 
 ```vue
 <script lang="ts" setup>
-import { EntityList } from '@aiao/rxdb-model-vue';
+import { EntityList } from '@aiao/rx-model-vue';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -43,7 +43,7 @@ const name = computed(() => String(route.params.name ?? ''));
 
 ```vue
 <script lang="ts" setup>
-import { EntityDetail, type EntityFormData } from '@aiao/rxdb-model-vue';
+import { EntityDetail, type EntityFormData } from '@aiao/rx-model-vue';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -83,7 +83,7 @@ function onSaved(data: EntityFormData): void {
 
 ```vue
 <script lang="ts" setup>
-import { EntityForm, type EntityFormData, type FormFieldConfig } from '@aiao/rxdb-model-vue';
+import { EntityForm, type EntityFormData, type FormFieldConfig } from '@aiao/rx-model-vue';
 import { ref } from 'vue';
 
 const fields = ref<FormFieldConfig[]>([]); // 通常由 buildFormFields(metadata, mode) 产出
@@ -121,7 +121,7 @@ props：`fields`（`FormFieldConfig[]`）、`data`（`EntityFormData`）、`mode
 
 ```vue
 <script lang="ts" setup>
-import { QueryBuilder, type FieldMetadata, type RxDBQueryOutput, type ValidationResult } from '@aiao/rxdb-model-vue';
+import { QueryBuilder, type FieldMetadata, type RxDBQueryOutput, type ValidationResult } from '@aiao/rx-model-vue';
 import { ref } from 'vue';
 
 const fields = ref<FieldMetadata[]>([]);

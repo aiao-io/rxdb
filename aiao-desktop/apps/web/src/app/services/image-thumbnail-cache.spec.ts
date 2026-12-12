@@ -8,8 +8,8 @@ import { fakeLocks } from '../testing/fake-tab-sync';
 import { ImageThumbnailCache } from './image-thumbnail-cache';
 
 const { opfs, encode } = vi.hoisted(() => ({ opfs: vi.fn(), encode: vi.fn() }));
-vi.mock('@aiao/rxdb-plugin-storage', async importOriginal => ({
-  ...(await importOriginal<typeof import('@aiao/rxdb-plugin-storage')>()),
+vi.mock('@aiao/rx-plugin-storage', async importOriginal => ({
+  ...(await importOriginal<typeof import('@aiao/rx-plugin-storage')>()),
   createOpfsStorageFilesystem: opfs
 }));
 vi.mock('../shared/image-thumbnail', async importOriginal => ({

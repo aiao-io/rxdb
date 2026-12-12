@@ -6,7 +6,7 @@ import { BOM_WORKSPACE_CONFIG } from './config';
 
 const { createDatabase } = vi.hoisted(() => ({ createDatabase: vi.fn() }));
 vi.mock('./database', () => ({ createBomDatabase: createDatabase }));
-vi.mock('@aiao/rxdb-devtools', () => ({ getDevToolsConnector: () => ({ init: vi.fn(), disconnect: vi.fn() }) }));
+vi.mock('@aiao/rx-devtools', () => ({ getDevToolsConnector: () => ({ init: vi.fn(), disconnect: vi.fn() }) }));
 
 const database = (name: string) => {
   const bytes = new TextEncoder().encode(`backup:${name}`);

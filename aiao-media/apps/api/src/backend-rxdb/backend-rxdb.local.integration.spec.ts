@@ -3,7 +3,7 @@ import {
   ENTITY_REMOTE_REMOVE_EVENT,
   ENTITY_REMOTE_UPDATE_EVENT,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { createClient } from '@supabase/supabase-js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';

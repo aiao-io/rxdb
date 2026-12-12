@@ -1,30 +1,30 @@
 # 历史与同步拆包
 
-历史 / 撤销重做 / 分支从 `@aiao/rxdb` 搬进 `@aiao/rxdb-plugin-history`，推拉同步搬进 `@aiao/rxdb-plugin-sync`。**这是破坏性变更**：core 不再自动创建 `versionManager`，同步方法也换了挂载点。
+历史 / 撤销重做 / 分支从 `@aiao/rx` 搬进 `@aiao/rx-plugin-history`，推拉同步搬进 `@aiao/rx-plugin-sync`。**这是破坏性变更**：core 不再自动创建 `versionManager`，同步方法也换了挂载点。
 
 只用本地存储、不碰历史与同步的应用不受影响，升级即可。
 
 ## 先确认你要装哪几个包
 
-| 你在用的能力                                        | 需要的包                                             |
-| --------------------------------------------------- | ---------------------------------------------------- |
-| 只有本地读写                                        | 不装插件                                             |
-| 撤销重做 / 历史查询 / 分支（`rxdb.versionManager`） | `@aiao/rxdb-plugin-history`                          |
-| 推拉同步（`syncRepository` / `push` / `pull` 等）   | `+ @aiao/rxdb-plugin-sync`                           |
-| `SyncType.QueryCache` 实体                          | `+ @aiao/rxdb-plugin-querycache`（三个包一起，见下） |
+| 你在用的能力                                        | 需要的包                                           |
+| --------------------------------------------------- | -------------------------------------------------- |
+| 只有本地读写                                        | 不装插件                                           |
+| 撤销重做 / 历史查询 / 分支（`rxdb.versionManager`） | `@aiao/rx-plugin-history`                          |
+| 推拉同步（`syncRepository` / `push` / `pull` 等）   | `+ @aiao/rx-plugin-sync`                           |
+| `SyncType.QueryCache` 实体                          | `+ @aiao/rx-plugin-querycache`（三个包一起，见下） |
 
 同步插件声明 `inject: ['plugin:history']`：历史插件是它进入 active 的硬前置。**装 sync 必须同时装 history**，只装 sync 时宿主不安装它、只告警一次，`rxdb.syncManager` 这个槽位于是不存在。
 
 ## 1. 装包并注册
 
 ```bash
-pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
+pnpm add @aiao/rx-plugin-history @aiao/rx-plugin-sync
 ```
 
 ```diff
- import { RxDB, SyncType } from '@aiao/rxdb';
-+import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-+import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+ import { RxDB, SyncType } from '@aiao/rx';
++import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
++import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 
  const rxdb = new RxDB({ dbName: 'my-app', entities: [Todo] , sync: { … } });
  rxdb.adapter('wa-sqlite', /* … */).adapter('supabase', /* … */);
@@ -103,7 +103,7 @@ rxdb.syncManager; // ❌ 槽位已删除
 
 | 症状                                                    | 原因                                         |
 | ------------------------------------------------------- | -------------------------------------------- |
-| `import` 处类型不存在（`Property 'versionManager' …`）  | 没装 `@aiao/rxdb-plugin-history`             |
+| `import` 处类型不存在（`Property 'versionManager' …`）  | 没装 `@aiao/rx-plugin-history`               |
 | 类型有、运行时 `undefined`                              | 装了包但没 `use()`，或还没 `await connect()` |
 | `rxdb.syncManager` 恒为 `undefined`，控制台一条依赖告警 | 装了 sync 但没装 history                     |
 | `versionManager.syncRepository is not a function`       | 同步方法已搬到 `syncManager`（见上面对照表） |

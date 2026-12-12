@@ -1,10 +1,4 @@
-import {
-  getEntityMetadata,
-  type EntityType,
-  type RxDB,
-  type TransactionExecutor,
-  type TransactionFun
-} from '@aiao/rxdb';
+import { getEntityMetadata, type EntityType, type RxDB, type TransactionExecutor, type TransactionFun } from '@aiao/rx';
 import {
   BomEcn,
   BomError,
@@ -25,8 +19,8 @@ import {
   type CostRollupResult,
   type ExplosionResult,
   type RequirementLine
-} from '@aiao/rxdb-plugin-bom';
-import { deterministicId, goldenItemId } from '@aiao/rxdb-plugin-bom/testing';
+} from '@aiao/rx-plugin-bom';
+import { deterministicId, goldenItemId } from '@aiao/rx-plugin-bom/testing';
 import { TestBed } from '@angular/core/testing';
 import { DatabaseSync } from 'node:sqlite';
 import { of } from 'rxjs';
@@ -34,8 +28,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BomDemoService, connectDevTools } from './bom-demo.service';
 import type { BomWorkspaceContext } from './bom-workspace-state';
 
-vi.mock('@aiao/rxdb-plugin-bom', async importOriginal => ({
-  ...(await importOriginal<typeof import('@aiao/rxdb-plugin-bom')>()),
+vi.mock('@aiao/rx-plugin-bom', async importOriginal => ({
+  ...(await importOriginal<typeof import('@aiao/rx-plugin-bom')>()),
   rollupCost: vi.fn(),
   confirmMapping: vi.fn(),
   explodeBom: vi.fn(),
@@ -47,7 +41,7 @@ const { initDevTools, disconnectDevTools } = vi.hoisted(() => ({
   initDevTools: vi.fn(),
   disconnectDevTools: vi.fn()
 }));
-vi.mock('@aiao/rxdb-devtools', () => ({
+vi.mock('@aiao/rx-devtools', () => ({
   getDevToolsConnector: vi.fn(() => ({ init: initDevTools, disconnect: disconnectDevTools }))
 }));
 

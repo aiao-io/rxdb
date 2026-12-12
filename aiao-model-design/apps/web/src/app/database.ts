@@ -1,5 +1,5 @@
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
+import { RxDB, SyncType } from '@aiao/rx';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
 import {
   AgentBranch,
   AgentConversation,
@@ -15,8 +15,8 @@ import {
 /** 创建并连接设计器的持久化本地数据库。 */
 export async function createDesignerDatabase(): Promise<RxDB> {
   const [{ RxDBAdapterSqlite }, { rxDBPluginHistory }] = await Promise.all([
-    import('@aiao/rxdb-adapter-sqlite-wasm'),
-    import('@aiao/rxdb-plugin-history')
+    import('@aiao/rx-adapter-sqlite-wasm'),
+    import('@aiao/rx-plugin-history')
   ]);
   const database = new RxDB({
     dbName: 'aiao-model-design',

@@ -1,4 +1,4 @@
-import { decimalAdd, decimalCmp, decimalFromCanonical, decimalToCanonical } from '@aiao/rxdb-plugin-bom';
+import { decimalAdd, decimalCmp, decimalFromCanonical, decimalToCanonical } from '@aiao/rx-plugin-bom';
 import type { BomDataset, BomRow, Occurrence, Part, QueryResult, QuerySpec, Structure } from './types';
 const collator = new Intl.Collator('zh-CN', { numeric: true });
 export class BomIndex {

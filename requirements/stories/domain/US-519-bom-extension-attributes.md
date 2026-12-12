@@ -50,7 +50,7 @@ tags: [domain, bom, extensibility, schema]
 本分支已实现 AC#3/#7：`createBomExtStorage` 按消费方声明生成热字段与索引，
 `createBomExtStorageMigration` 审计存量值后安装，`filterByAttr` 透明选择已声明生成列或 GIN 查询形态。
 基础校验和查询语义仍可独立使用；不开启索引时结果不变，开启后的计划命中由
-[`bom-hot-fields.spec.ts`](../../../packages/rxdb-plugin-bom/src/__tests__/bom-hot-fields.spec.ts) 与
+[`bom-hot-fields.spec.ts`](../../../packages/rx-plugin-bom/src/__tests__/bom-hot-fields.spec.ts) 与
 [spec023 验收](../../../specs/023-bom-hot-fields/validation.md) 复核。
 查询计划断言只覆盖明示的后端、数据和操作符，不把可选加速扩大成任意查询都会自动命中索引。
 
@@ -92,11 +92,11 @@ AC#3/#7与[US-030阶段D](../core/US-030-declarative-storage-constraints.md)已�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/src/resolve/ext-attr.ts` — 元数据写入校验与类型化过滤，`filterByAttr` 同快照消费
-- `packages/rxdb-plugin-bom/src/ext-storage.ts` — 热字段声明、透明查询计划与显式存量迁移
-- `packages/rxdb-plugin-bom/src/repository.ts` / `entities.ts` — 三层扩展属性与强制保存入口
-- `packages/rxdb-plugin-bom/src/__tests__/bom-ext-attr.spec.ts` — 双后端缺字段/null/类型/日期一致性
-- `packages/rxdb-plugin-bom/src/__tests__/bom-hot-fields.spec.ts`、`bom-generated-storage.spec.ts` — 双后端计划命中、持久迁移与写入重放
+- `packages/rx-plugin-bom/src/resolve/ext-attr.ts` — 元数据写入校验与类型化过滤，`filterByAttr` 同快照消费
+- `packages/rx-plugin-bom/src/ext-storage.ts` — 热字段声明、透明查询计划与显式存量迁移
+- `packages/rx-plugin-bom/src/repository.ts` / `entities.ts` — 三层扩展属性与强制保存入口
+- `packages/rx-plugin-bom/src/__tests__/bom-ext-attr.spec.ts` — 双后端缺字段/null/类型/日期一致性
+- `packages/rx-plugin-bom/src/__tests__/bom-hot-fields.spec.ts`、`bom-generated-storage.spec.ts` — 双后端计划命中、持久迁移与写入重放
 
 ## 第 8 步关闭记录
 

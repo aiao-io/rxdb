@@ -1,4 +1,4 @@
-import type { RequirementLine } from '@aiao/rxdb-plugin-bom';
+import type { RequirementLine } from '@aiao/rx-plugin-bom';
 import { describe, expect, it, vi, type Mock } from 'vitest';
 import { loadRequirementBasis, type RequirementBasisAdapter } from './requirement-basis';
 

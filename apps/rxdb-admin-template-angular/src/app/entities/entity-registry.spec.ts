@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { ENTITIES } from './asset-entities';
 import { findWorkbenchEntity, visibleEntityEntries } from './entity-registry';

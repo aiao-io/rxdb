@@ -119,9 +119,9 @@ AC#8 与 US-510 AC#11、US-514 AC#11 同一裁决：截断或未解析的结构�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/src/resolve/integration.ts` — 同快照导出、逐行 SAVEPOINT 与整批草稿导入
-- `packages/rxdb-plugin-bom/src/resolve/import-contract.ts` / `export-contract.ts` — 稳定形状、自然键、十进制与确定性诊断
-- `packages/rxdb-plugin-bom/src/__tests__/bom-import-export.spec.ts` — 双后端原子、重导、子表、外键与发布回归
+- `packages/rx-plugin-bom/src/resolve/integration.ts` — 同快照导出、逐行 SAVEPOINT 与整批草稿导入
+- `packages/rx-plugin-bom/src/resolve/import-contract.ts` / `export-contract.ts` — 稳定形状、自然键、十进制与确定性诊断
+- `packages/rx-plugin-bom/src/__tests__/bom-import-export.spec.ts` — 双后端原子、重导、子表、外键与发布回归
 
 ## 第 8 步关闭记录
 

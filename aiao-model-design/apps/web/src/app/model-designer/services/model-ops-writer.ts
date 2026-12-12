@@ -1,5 +1,5 @@
 import type { ModelOp } from '@aiao-model-design/model-ops';
-import type { RxDB, UUID } from '@aiao/rxdb';
+import type { RxDB, UUID } from '@aiao/rx';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { DesignEntity, DesignIndex, DesignProperty, DesignRelation } from '../models/index.js';
 import { calculateLayout } from './ai-model-layout';

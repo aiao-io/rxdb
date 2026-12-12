@@ -1,4 +1,4 @@
-vi.mock('@aiao/rxdb-plugin-tree', () => vi.importMock('@aiao/rxdb'));
+vi.mock('@aiao/rx-plugin-tree', () => vi.importMock('@aiao/rx'));
 
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
@@ -13,7 +13,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * DesignerComponent 挂载时会自动创建默认设计 `schema`（无设计时），没有它
  * 默认创建会失败并把 `lastError` 弄脏。
  */
-vi.mock('@aiao/rxdb', () => ({
+vi.mock('@aiao/rx', () => ({
   __decorateClass: (_d: unknown[], target: unknown) => target,
   RxDB: class {},
   Entity: () => (target: unknown) => target,
@@ -44,7 +44,7 @@ function failQuery(entityName: string, error: Error): void {
   queryErrors.get(entityName)?.set(error);
 }
 
-vi.mock('@aiao/rxdb-angular', () => ({
+vi.mock('@aiao/rx-angular', () => ({
   useFindAll: (EntityType: { name?: string }) => {
     const key = EntityType?.name ?? 'unknown';
     let error = queryErrors.get(key);
@@ -56,7 +56,7 @@ vi.mock('@aiao/rxdb-angular', () => ({
   }
 }));
 
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import DesignerComponent from '../../designer.component';
 import { DEFAULT_TRANSLATIONS, MODEL_DESIGNER_TRANSLATIONS } from '../../i18n/translations';
 import { DesignerStateService } from '../../services/designer-state.service';

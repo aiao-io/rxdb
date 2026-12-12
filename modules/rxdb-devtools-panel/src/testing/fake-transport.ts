@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import {
-  RXDB_DEVTOOLS_MESSAGE,
+  RX_DEVTOOLS_MESSAGE,
   type DevToolsMessage,
   type ExtensionMessageType
 } from '@modules/rxdb-devtools-panel/wire';
@@ -59,7 +59,7 @@ export class FakeDevToolsTransport implements DevToolsTransport {
   /** 模拟页面侧发来一条消息。 */
   emit(type: ExtensionMessageType, payload: unknown = null): void {
     const message: DevToolsMessage = {
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'page-to-devtools',
       type,
       payload,

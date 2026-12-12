@@ -38,8 +38,8 @@ export type ManifestVariant = 'default' | typeof DESKTOP_DEV_MODE;
 export function createManifest(variant: ManifestVariant) {
   return {
     manifest_version: 3 as const,
-    name: 'RxDB DevTools',
-    description: '检查 RxDB 本地优先数据库：实时事件流、实体数据、分支、OPFS 文件与存储管理。',
+    name: 'AiaoRX DevTools',
+    description: '检查 AiaoRX 本地优先数据库：实时事件流、实体数据、分支、OPFS 文件与存储管理。',
     version: pkg.version,
     icons: {
       16: 'public/icon-16.png',

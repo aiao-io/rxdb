@@ -36,8 +36,8 @@ pnpm nx serve aiao-bom
 Vue 首轮失败由普通文本字段使用 `@change` 延迟同步引起：重绘清空 Invoice 标题，保存触发数据库 NOT NULL 拒绝。确定性单测先复现空输入，再将默认文本输入改为 `@input` 同步。Vue 模型 16 个文件、326 条测试及 lint/typecheck/build 共 35 个任务通过，29 个缓存命中，耗时 21.5s；覆盖率为语句 90.41%、分支 85.65%、函数 83.39%、行 91.90%。已有 e2e 断言辅助函数 `expectFitsHorizontally` 登记到 `assertFunctionNames` 后，`--max-warnings=0` 的 lint 复验通过（1 个目标，1.5s）。
 
 ```bash
-pnpm nx test rxdb-plugin-bom --testNamePattern='^(?!.*实例图规模隔离)' --coverage --coverage.reporter=text --coverage.reporter=json-summary
-pnpm nx test rxdb-plugin-bom --testNamePattern='实例图规模隔离'
+pnpm nx test rx-plugin-bom --testNamePattern='^(?!.*实例图规模隔离)' --coverage --coverage.reporter=text --coverage.reporter=json-summary
+pnpm nx test rx-plugin-bom --testNamePattern='实例图规模隔离'
 pnpm nx run aiao-bom-e2e:e2e --output-style=static
 ```
 
@@ -72,16 +72,16 @@ Chromium 首屏 first-paint 44ms / FCP 148ms；测量使用本地静态资源与
 以下是实际使用的首轮 affected、剩余目标和 Electron 命令；均使用上述统一环境，并保留本地缓存。
 
 ```bash
-pnpm nx affected -t lint typecheck test test-memory test-browser build audit-lazy-backend e2e --base=main --exclude=rxdb-plugin-bom,rxdb-adapter-electron --output-style=static --skipRemoteCache --parallel=2 --nxBail
+pnpm nx affected -t lint typecheck test test-memory test-browser build audit-lazy-backend e2e --base=main --exclude=rx-plugin-bom,rx-adapter-electron --output-style=static --skipRemoteCache --parallel=2 --nxBail
 
-pnpm nx run-many -t lint typecheck test test-browser build audit-lazy-backend e2e --projects=rxdb-model-vue,dev-rxdb-vue,dev-rxdb-vue-e2e,dev-rxdb-http-e2e,dev-rxdb-supabase-e2e,rxdb-devtools-extension-e2e,rxdb-adapter-supabase --parallel=1 --nxBail --output-style=static --skipRemoteCache
+pnpm nx run-many -t lint typecheck test test-browser build audit-lazy-backend e2e --projects=rx-model-vue,dev-rx-vue,dev-rx-vue-e2e,dev-rx-http-e2e,dev-rx-supabase-e2e,rxdb-devtools-extension-e2e,rx-adapter-supabase --parallel=1 --nxBail --output-style=static --skipRemoteCache
 
-pnpm nx run-many -t lint typecheck build --projects=rxdb-adapter-electron --parallel=1 --output-style=static
-pnpm nx test rxdb-adapter-electron --fileParallelism=false --output-style=stream
-pnpm nx run rxdb-adapter-electron:test-memory --output-style=stream
+pnpm nx run-many -t lint typecheck build --projects=rx-adapter-electron --parallel=1 --output-style=static
+pnpm nx test rx-adapter-electron --fileParallelism=false --output-style=stream
+pnpm nx run rx-adapter-electron:test-memory --output-style=stream
 
-pnpm nx run dev-rxdb-vue-e2e:lint --max-warnings=0
-pnpm nx run rxdb-adapter-supabase:test-env-down
+pnpm nx run dev-rx-vue-e2e:lint --max-warnings=0
+pnpm nx run rx-adapter-supabase:test-env-down
 ```
 
 本轮以分段验收完成：BOM 常规/规模/覆盖率与页面回归先完成，首轮 affected 的真实 Vue 缺陷修复后补齐其余目标，Electron 单独串行验证。首轮 affected 未一次通过；各段包含重复依赖，任务数分别报告、不相加。上述分段门禁现已全部完成，当前 checkout 的 Supabase 隔离容器与网络已清理。

@@ -1,4 +1,4 @@
-import { I18N } from '@aiao/rxdb-i18n-angular';
+import { I18N } from '@aiao/rx-i18n-angular';
 import { DestroyRef, InjectionToken, Service, effect, inject, signal, untracked } from '@angular/core';
 
 import { ApplicationRegistry } from './application-registry';

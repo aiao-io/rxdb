@@ -23,7 +23,7 @@ describe('Aiao Media 管理后台外壳', () => {
 });
 
 it('宿主运行时同时包含外壳和模型文案目录', () => {
-  expect(adminShell.i18n.t('common.save', undefined, 'rxdb-model')).toBe('保存');
-  expect(adminShell.i18n.t('detail.basic', undefined, 'rxdb-model')).toBe('基本信息');
-  expect(adminShell.i18n.t('text.a91e87b292', undefined, 'rxdb-model')).not.toBe('text.a91e87b292');
+  expect(adminShell.i18n.t('common.save', undefined, 'rx-model')).toBe('保存');
+  expect(adminShell.i18n.t('detail.basic', undefined, 'rx-model')).toBe('基本信息');
+  expect(adminShell.i18n.t('text.a91e87b292', undefined, 'rx-model')).not.toBe('text.a91e87b292');
 });

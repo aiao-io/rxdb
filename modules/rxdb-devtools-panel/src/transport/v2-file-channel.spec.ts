@@ -5,7 +5,7 @@ import type {
   DevToolsPanelRequestResult,
   DevToolsPanelUploadRequest,
   DevToolsPanelUploadResult
-} from '@aiao/rxdb-devtools';
+} from '@aiao/rx-devtools';
 import { describe, expect, it, vi } from 'vitest';
 import { createDevToolsV2FileChannel } from './v2-file-channel';
 

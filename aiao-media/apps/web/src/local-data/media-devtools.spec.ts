@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDB, RxDBBranch, SyncType } from '@aiao/rxdb';
+import { getEntityMetadata, RxDB, RxDBBranch, SyncType } from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { connectMediaDevTools as connectProductionDevTools } from './media-devtools';
 import { connectMediaDevTools } from './media-devtools.development';
@@ -9,7 +9,7 @@ const connector = vi.hoisted(() => {
   return { init, disconnect, get: vi.fn(() => ({ init, disconnect })) };
 });
 
-vi.mock('@aiao/rxdb-devtools', () => ({ getDevToolsConnector: connector.get }));
+vi.mock('@aiao/rx-devtools', () => ({ getDevToolsConnector: connector.get }));
 
 function database(name: string): RxDB {
   return new RxDB({

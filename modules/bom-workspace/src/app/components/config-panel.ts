@@ -1,4 +1,4 @@
-import type { ExplosionResult } from '@aiao/rxdb-plugin-bom';
+import type { ExplosionResult } from '@aiao/rx-plugin-bom';
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BomDemoService } from '../bom-demo.service';

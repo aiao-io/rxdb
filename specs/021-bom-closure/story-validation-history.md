@@ -40,7 +40,7 @@ AC#13的结构归属不可改与Reach零写入追加段已具独立证据：Reac
 
 ### 首轮切片第 1 步关闭记录
 
-阶段 A/B 已交付（`packages/rxdb-plugin-bom`）：AC#1/#6/#7/#8/#9/#11/#14 全关；
+阶段 A/B 已交付（`packages/rx-plugin-bom`）：AC#1/#6/#7/#8/#9/#11/#14 全关；
 AC#10/#13 的发生项部分已关（⚠️），位号子表部分随阶段 C（第 4 步）；AC#2/#3 随第 2 步（US-508 imprecise 解析）、
 AC#4/#5/#12 随阶段 C。AC#14 的 `released → draft` 按「发布不可逆」拒绝（决策 4），发布转移要求 `effective_from` 非空。
 
@@ -50,7 +50,7 @@ AC#4/#5/#12 随阶段 C。AC#14 的 `released → draft` 按「发布不可逆�
 
 ### 首轮切片第 2 步关闭记录
 
-首轮 AC#1~#11 / #13~#15 / #17 / #18 全关（`packages/rxdb-plugin-bom`，双后端 wa-sqlite / pglite 同断言）：
+首轮 AC#1~#11 / #13~#15 / #17 / #18 全关（`packages/rx-plugin-bom`，双后端 wa-sqlite / pglite 同断言）：
 显式 `ResolutionContext`（`as_of_date` 必填、不读系统时钟）；父修订按时点取已发布最新或显式指定；
 released 头 + 生效窗口 `[effective_from, effective_to)` 含评估日；imprecise 子件修订取「released 且
 `effective_from ≤ as_of_date`」的最新（唯一性由 AC#10 的部分唯一索引保证）；多备选手动未指定 → `unresolved` + 候选。
@@ -70,7 +70,7 @@ AC#8/#15/#16补关Reach追加段：真实存储先点查物料对，再取单条
 
 ### 首轮切片第 2 步关闭记录
 
-首轮 AC#1~#3 / #5~#7 / #9~#12 / #14 / #17 全关（`packages/rxdb-plugin-bom`，双后端同断言）：
+首轮 AC#1~#3 / #5~#7 / #9~#12 / #14 / #17 全关（`packages/rx-plugin-bom`，双后端同断言）：
 `(bom_type, org_id)` 物料级并集的递归 CTE 判环（深度硬上限 128、三态判定），递归项到达父物料即停止延伸——
 路径终止于父正是错误消息要的环路径，也避免多重边成环时 UNION ALL 不去重导致的指数爆炸；
 自环是路径长度 0 的退化环（AC#2）；绕过 adapter 直连写库仍被拒（AC#5）；`union_only` 由插件 API 层
@@ -87,7 +87,7 @@ AC#4 已关（随 US-513 阶段 A）：`flow_direction` 列落地，判环触发
 
 ### 真实 PostgreSQL 关闭记录
 
-2026-10-18：`pnpm nx run rxdb-plugin-bom:test-pg` 在独立临时 PostgreSQL 16.15 集群通过 8/8 用例，关闭 AC#13。先确认原始 DDL 的 schema 部署功能红，再修正 `bom` schema、camelCase 列名、父物料解析与方向更新触发入口。Read Committed 用真实 `pg_locks` 等待同步证明锁后重检；Repeatable Read / Serializable 预先建立快照后均被拒绝；跨类型/组织反序取锁得到 `40P01` 且各作用域无环。自环、非 consume 更新与作用域隔离同批通过。服务只监听独占 Unix socket，集群启动与清理均已验证；记录见 [spec021 quickstart](quickstart.md)。
+2026-10-18：`pnpm nx run rx-plugin-bom:test-pg` 在独立临时 PostgreSQL 16.15 集群通过 8/8 用例，关闭 AC#13。先确认原始 DDL 的 schema 部署功能红，再修正 `bom` schema、camelCase 列名、父物料解析与方向更新触发入口。Read Committed 用真实 `pg_locks` 等待同步证明锁后重检；Repeatable Read / Serializable 预先建立快照后均被拒绝；跨类型/组织反序取锁得到 `40P01` 且各作用域无环。自环、非 consume 更新与作用域隔离同批通过。服务只监听独占 Unix socket，集群启动与清理均已验证；记录见 [spec021 quickstart](quickstart.md)。
 
 ## US-510
 
@@ -101,7 +101,7 @@ AC#4 已关（随 US-513 阶段 A）：`flow_direction` 列落地，判环触发
 
 ### 首轮切片第 2 步关闭记录
 
-阶段 A 已交付（`packages/rxdb-plugin-bom`，双后端同断言）：AC#1 / #2 / #11 全关；AC#7 / #10 的
+阶段 A 已交付（`packages/rx-plugin-bom`，双后端同断言）：AC#1 / #2 / #11 全关；AC#7 / #10 的
 下钻部分（生效窗口滤除、预算截断）已关（⚠️），可达性表部分随阶段 B。
 实现：`expandBom` / `whereUsed` 按 BFS 逐层取解析后的发生项（与 US-508 同口径），路径为行发生项 id 序列
 （根→节点；反查保持同一方向）；预算结算在 TS 侧逐层进行——深度是 SQL 侧唯一硬停，展开数 / 返回路径数
@@ -119,7 +119,7 @@ AC#4 已关（随 US-513 阶段 A）：`flow_direction` 列落地，判环触发
 
 ### 首轮切片第 3 步关闭记录
 
-阶段 A / C / B1 已交付（`packages/rxdb-plugin-bom`，双后端同断言）：AC#2~#12 / #14~#22 / #24~#26 全关
+阶段 A / C / B1 已交付（`packages/rx-plugin-bom`，双后端同断言）：AC#2~#12 / #14~#22 / #24~#26 全关
 （AC#22 的存储 / 回读与入口规范化段已在第 1 步关闭，展开段随本步完成；AC#23 第 1 步已关）。
 实现要点：
 
@@ -142,7 +142,7 @@ AC#1 / #13（工序损耗）随阶段 B2（US-520 / US-524 落地后）。
 
 ### 首轮切片第 5 步关闭记录
 
-阶段 B2 已交付（`packages/rxdb-plugin-bom`，双后端同断言）：AC#1/#13 全关——七步第 5 步
+阶段 B2 已交付（`packages/rx-plugin-bom`，双后端同断言）：AC#1/#13 全关——七步第 5 步
 工序损耗：从投料工序（含）至末工序逐道累乘（每道工序各自的 `scrap_convention`），分摊行每份额
 从自己的工序起算；`steps.operationScrapped` 进算式面板；`EXPLOSION_ALGORITHM_VERSION` 升 `'2'`。
 AC#1 的 34 位 golden `220.8247422680412371134020618556701` → 需求行 221 逐字断言。
@@ -153,7 +153,7 @@ AC#1 的 34 位 golden `220.8247422680412371134020618556701` → 需求行 221 �
 
 ### 首轮切片第 5 步关闭记录
 
-非 ECN 场景已交付（`packages/rxdb-plugin-bom`，双后端同断言）：AC#1~#5/#7/#8/#10~#13/#15 全关。
+非 ECN 场景已交付（`packages/rx-plugin-bom`，双后端同断言）：AC#1~#5/#7/#8/#10~#13/#15 全关。
 `bom_substitute_group` 一等实体（(headerId, code) 唯一 + 单行 CHECK AC#10）；成员列挂行发生项
 （概率 9 位小数域两后端保存即拒）；发布转移按生效域桶校验（恰好一个 primary / priority 不并列 /
 合计恒 1 定点整数 10⁹ 比较，错误还原规范串）；已发布头组/成员写入拒绝；展开分流（proportional
@@ -172,7 +172,7 @@ ECN 场景（AC#6/#9/#14）随 US-515 同批关闭。
 
 ### 首轮切片第 5 步关闭记录
 
-阶段 A 已交付（`packages/rxdb-plugin-bom`，双后端同断言）：AC#1/#3/#4/#5/#6/#8/#9/#10/#11 全关。
+阶段 A 已交付（`packages/rx-plugin-bom`，双后端同断言）：AC#1/#3/#4/#5/#6/#8/#9/#10/#11 全关。
 `flow_direction` 三值列 + 判环/可达性只认 `consume`（US-509 AC#4 同批关闭）；`by_product` 子件 =
 头父件发布拒绝；consume 负用量复用格式触发器非负域；展开分流——`by_product` 产出量按 `P'` 缩放
 （`is_fixed_qty` 按批）、`scrap_out` 进产出列表不进需求行、「无投入」头整次拒绝、自回流分列。
@@ -220,7 +220,7 @@ AC#3/#7按真实计划关闭：10000行、50条命中，原filterByAttr API在�
 
 ### 首轮切片第 5 步关闭记录
 
-非 ECN 场景已交付（`packages/rxdb-plugin-bom`，双后端同断言）：AC#1~#10 全关。
+非 ECN 场景已交付（`packages/rx-plugin-bom`，双后端同断言）：AC#1~#10 全关。
 行挂 `operation_seq`（保存期校验：头已挂路由时工序必须在序集内）+ `bom_line_operation_split`
 分摊子表（9 位小数域、`(occurrenceId, operationSeq)` 唯一、`occurrenceId` 结构列不可改、
 与 `operation_seq` 互斥 AC#6）；发布转移校验分摊合计恒 1（定点整数）；展开第 5 步——
@@ -261,7 +261,7 @@ AC#7与US-520 AC#11已由spec020的54/54双后端回归补齐：路线在`[valid
 
 ### 首轮切片第 5 步关闭记录
 
-阶段 A（除 AC#7 的展开面）与阶段 D 已交付（`packages/rxdb-plugin-bom`，双后端同断言）：
+阶段 A（除 AC#7 的展开面）与阶段 D 已交付（`packages/rx-plugin-bom`，双后端同断言）：
 AC#1/#2/#6/#8/#9/#10/#11 全关。`work_center` / `routing`（唯一键与 BOM 头对齐）/
 `routing_operation`（(routingId, operationSeq) 唯一、工作中心引用完整性、工序损耗与各自
 `scrap_convention` 同 US-511 记法）；头挂 `routing_id`（FK，指向不存在路线保存拒绝）。
@@ -281,7 +281,7 @@ AC#7 的「停用后不入结果」展开面随 US-520 AC#11 同批（阶段 C �
 | `bom-redesign.spec.ts`         |    4 | 已有数据重开直接可用且取消重置不丢数据；成本按业务精度展示并可展开原值；窄屏导航可关闭且无横向溢出；反查树鼠标/键盘折叠与窄屏                                                                                            |
 | `bom-product-workflow.spec.ts` |    6 | 计划量改后结果待更新、重新展开后下载保留同一批量；搜索→快捷反查→回到结构及刷新保留条件；10 台生产引导贯穿结构/成本/反查；375px 导航焦点循环与 Escape；导入草稿离页刷新后显式勾选再发布；重复 M3 发生项各自路径与窄屏返回 |
 
-口径校准：`aiao-bom-e2e` 现共 34 条（`bom-demo.spec.ts` 23 + `bom-coproduct.spec.ts` 1 + 上表 10）。各切片与故事里的「demo24/24」「原23条」是 2026-10-18 最终门禁时点的统计（当时只有前两份 spec），保留为历史记录。34 条的可复核证据：PR #129 CI [run 39218306973](https://github.com/aiao-io/rxdb/actions/runs/39218306973)（d8542b3c）的 `e2e (bom)` lane「Running 34 tests using 1 worker / 34 passed」。
+口径校准：`aiao-bom-e2e` 现共 34 条（`bom-demo.spec.ts` 23 + `bom-coproduct.spec.ts` 1 + 上表 10）。各切片与故事里的「demo24/24」「原23条」是 2026-10-18 最终门禁时点的统计（当时只有前两份 spec），保留为历史记录。34 条的可复核证据：PR #129 CI [run 39218306973](https://github.com/aiao-io/rx/actions/runs/39218306973)（d8542b3c）的 `e2e (bom)` lane「Running 34 tests using 1 worker / 34 passed」。
 
 ### 2026-10-18 当前实现补记
 
@@ -290,7 +290,7 @@ AC#7 的「停用后不入结果」展开面随 US-520 AC#11 同批（阶段 C �
 ### 首轮切片第 4 步关闭记录
 
 阶段 A 已交付（AC#1~#6 全绿）：
-`packages/rxdb-plugin-bom/src/testing/`（`scooter-dataset.ts` 确定性种子——id 由业务键 FNV-1a
+`packages/rx-plugin-bom/src/testing/`（`scooter-dataset.ts` 确定性种子——id 由业务键 FNV-1a
 派生、审计时间戳固定基准、批次号常量，两遍装载全表 dump 逐字节相同；`scooter-golden.ts`
 手写 golden 表，不由被测 kernel 生成）、`apps/aiao-bom`（Angular：展开树 + 七步算式面板
 （第 5 步显示「工序损耗未交付」）+ 评估日显式输入 + 直连写入按钮 + 位号发布校验演示 +

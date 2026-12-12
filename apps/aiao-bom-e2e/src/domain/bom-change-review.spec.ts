@@ -1,4 +1,4 @@
-import { deterministicId } from '@aiao/rxdb-plugin-bom/testing';
+import { deterministicId } from '@aiao/rx-plugin-bom/testing';
 import { expect, test, type Download, type Page } from '@playwright/test';
 import { acceptDialog, overviewPath, revealDetails, SCOOTER_SEED_ROWS } from './support';
 

@@ -1,4 +1,4 @@
-import type { ExplosionResult, RequirementLine } from '@aiao/rxdb-plugin-bom';
+import type { ExplosionResult, RequirementLine } from '@aiao/rx-plugin-bom';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';

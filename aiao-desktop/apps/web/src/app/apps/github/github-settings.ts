@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { Component, input, model, output, signal } from '@angular/core';
 import { LucideDynamicIcon, LucideHome, LucidePaintbrush, LucideUserRound } from '@lucide/angular';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/angular/tabs';

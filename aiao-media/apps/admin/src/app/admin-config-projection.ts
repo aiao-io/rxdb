@@ -11,7 +11,7 @@ import type {
   CommitLogOptions,
   WorkingTreeCommitEvent,
   WorkingTreeManager
-} from '@aiao/rxdb-plugin-working-tree';
+} from '@aiao/rx-plugin-working-tree';
 import { Observable, Subject, type Subscription } from 'rxjs';
 import type { ProductClient } from './product-client';
 

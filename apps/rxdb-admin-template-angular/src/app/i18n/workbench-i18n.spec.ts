@@ -10,7 +10,7 @@ describe('工作台共享国际化运行时', () => {
       expect(runtime.t('app.title')).toBe('设备管理');
       expect(runtime.t('app.brandTitle')).toBe('设备');
       expect(runtime.t('backup.title')).toBe('Backup');
-      expect(runtime.resolve('entity.assets.Asset.property.name', 'rxdb-model').value).toBe('Name');
+      expect(runtime.resolve('entity.assets.Asset.property.name', 'rx-model').value).toBe('Name');
     } finally {
       runtime.destroy();
     }

@@ -2,14 +2,14 @@
 
 ## Migrating from the enterprise packages
 
-The open-source `@aiao/rxdb-model` / `@aiao/rxdb-model-angular` are ported from the enterprise packages of the same name; the React / Vue bindings (`@aiao/rxdb-model-react` / `@aiao/rxdb-model-vue`) are the symmetric three-framework delivery of the same component set. Migration notes:
+The open-source `@aiao/rx-model` / `@aiao/rx-model-angular` are ported from the enterprise packages of the same name; the React / Vue bindings (`@aiao/rx-model-react` / `@aiao/rx-model-vue`) are the symmetric three-framework delivery of the same component set. Migration notes:
 
 - **Icon library**: uses the repository-standard icon package (lucide icon data), replacing the enterprise package's old dependency; the icon data format is unchanged.
 - **Table engine**: keeps the enterprise technical choice of VTable, pinned to the 1.26.x series, provided by consumers as a peer dependency.
 - **Styling strategy**: the consumer styling pipeline is Tailwind + daisyUI class names; the component packages do not publish compiled CSS (see [Styling](styling.md)). The enterprise packages' old style artifacts no longer apply.
 - **Copy**: UI and error copy stays in Chinese; if internationalization is needed later, it is a separate project.
 
-`rxdb-model` is a projection layer over entity metadata (forms / details / tables / query builder); it introduces no new collections or schema and needs no data migration.
+`rx-model` is a projection layer over entity metadata (forms / details / tables / query builder); it introduces no new collections or schema and needs no data migration.
 
 ## Action column delete predicate
 

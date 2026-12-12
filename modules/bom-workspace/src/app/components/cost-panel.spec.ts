@@ -1,5 +1,5 @@
-import type { CostNodeDetail, CostRollupResult } from '@aiao/rxdb-plugin-bom';
-import { COPRODUCT_DATASET } from '@aiao/rxdb-plugin-bom/testing';
+import type { CostNodeDetail, CostRollupResult } from '@aiao/rx-plugin-bom';
+import { COPRODUCT_DATASET } from '@aiao/rx-plugin-bom/testing';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';

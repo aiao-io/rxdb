@@ -1,5 +1,5 @@
 import { sampleShop } from '@aiao-model-design/model-ops/testing';
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import '@angular/compiler';
 import { Injector } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';

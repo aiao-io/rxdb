@@ -1,4 +1,4 @@
-import type { EntityMetadataOptions } from '@aiao/rxdb';
+import type { EntityMetadataOptions } from '@aiao/rx';
 import type { GeneratedFile, ModelValidationResult } from './interfaces/designer.interface';
 import type { DesignEntity, DesignRelation } from './models/index.js';
 import type { CodeGeneratorService } from './services/code-generator.service';

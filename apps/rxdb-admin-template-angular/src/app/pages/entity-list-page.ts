@@ -1,6 +1,6 @@
-import { useRxDB } from '@aiao/rxdb-angular';
-import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { EntityListComponent } from '@aiao/rxdb-model-angular';
+import { useRxDB } from '@aiao/rx-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
+import { EntityListComponent } from '@aiao/rx-model-angular';
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -9,7 +9,7 @@ import { findWorkbenchEntity } from '../entities/entity-registry';
   selector: 'app-entity-list-page',
   imports: [EntityListComponent],
   template: ` @if (found()) {
-      <div class="page-host"><rxdb-entity-list [name]="name()" [namespace]="namespace()" /></div>
+      <div class="page-host"><rx-entity-list [name]="name()" [namespace]="namespace()" /></div>
     } @else {
       <div class="page-host items-center justify-center gap-2 p-8" data-testid="entity-load-failed" role="alert">
         <span class="text-error font-semibold">{{ t('entity.loadFailed') }}</span>

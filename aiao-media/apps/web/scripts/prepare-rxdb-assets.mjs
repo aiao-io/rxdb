@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const adapter = createRequire(require.resolve('@aiao/rxdb-adapter-wa-sqlite/package.json'));
+const adapter = createRequire(require.resolve('@aiao/rx-adapter-wa-sqlite/package.json'));
 const wasm = resolve(dirname(adapter.resolve('wa-sqlite/package.json')), 'dist/wa-sqlite-async.wasm');
 const output = resolve(import.meta.dirname, '../public/wa-sqlite');
 await mkdir(output, { recursive: true });

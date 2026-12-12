@@ -1,4 +1,4 @@
-import { Entity, EntityBase, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, SyncType } from '@aiao/rx';
 
 import { RECIPE_SCHEMA } from './recipe-schema.js';
 
@@ -6,7 +6,7 @@ import { RECIPE_SCHEMA } from './recipe-schema.js';
  * Recipe —— 前后端共用的唯一实体类，装饰器声明的是前端的 QueryCache 策略。
  *
  * @remarks
- * 后端（`apps/dev-rxdb-http-server`）不另开实体类：它在自己的 `RxDB` 实例上用
+ * 后端（`apps/dev-rx-http-server`）不另开实体类：它在自己的 `RxDB` 实例上用
  * `syncOverrides` 把本类整体替换为 `None + local: pglite`（US-026），本声明原样不动。
  *
  * `syncStaleTime: 0` 关掉「刚同步过」记忆：默认的 1000ms 窗口是给翻页交互省 round-trip 用的，

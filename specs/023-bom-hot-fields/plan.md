@@ -4,17 +4,17 @@
 
 ## 已核对的事实与可复用落点
 
-| 当前实现                                                                                                               | 复用方式与边界                                                                                                                                                 |
-| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/rxdb/src/entity/property-types.interface.ts:513` 的 `EntityIndexMetadataOptions` 只有列、normalized 与 where | 新字段保持可选；`properties` 与新 `expression` 互斥，旧索引不换名、不改变补建策略。                                                                            |
-| `entity/metadata-transition.ts` 的继承 Map 合并、`metadata-validate.ts` 的注册期校验                                   | 生成列按 name 合并；校验源、类型、循环/冲突与方法组合。不要把生成列塞入现有可写属性。                                                                          |
-| `entity/constraint-name.ts` 与 `system/constraint-drift.ts`                                                            | 复用规范化哈希、63 UTF-8 字节限制与缺失/多余错误；当前只管 `ck_`/`uq_`/`ex_`，不能把新增对象混进历史 `idx_`。                                                  |
-| 两端 `table/create_table_sql.ts`；PG 的 `create_tables_sql.ts`                                                         | 生成列随表创建，表达式/方法索引排在列创建之后；保留 PG 已有“全部表/关系列 → 索引/约束 → 触发器”的执行阶段。                                                    |
-| 两端 `table/check-entity-constraints.ts`                                                                               | 扩展只读目录读取：SQLite `table_xinfo`/`sqlite_master`，PG `pg_attribute`/`pg_attrdef`/`pg_index`/`pg_am`/`pg_opclass`。当前只比较名字，D 阶段必须比实际定义。 |
-| `RxDB.ts:1100～1127`                                                                                                   | 用户 migrations → 缺表创建 → 漂移检查 → PG 普通索引 reconcile；新对象纳入漂移而从 reconcile 排除。                                                             |
-| `rxdb-plugin-bom/src/entities.ts` 的三层 `ext`                                                                         | 实际是 `PropertyType.string`，SQLite TEXT、PG varchar；不能照故事标题假定列已是 jsonb。引擎原生 `PropertyType.json` 才映射 PG jsonb。                          |
-| `resolve/ext-attr.ts` 的 `validateExtWrite`、`buildExtFilterSql`、`filterByAttr`                                       | 保留 `attr_def` 校验、缺值/类型语义和旧签名；内部编译器接收已解析的存储计划，把原过滤改写为生成列或 GIN。                                                      |
-| 两端 `entity/*sql.ts`、`table/trigger_sql.ts`、`version/execute_switch_actions.ts`                                     | 现有写入/日志多从可写属性集取列，继续排除派生列；重点审计 SQLite 批量 INSERT 写全列与重放列列表。                                                              |
+| 当前实现                                                                                                             | 复用方式与边界                                                                                                                                                 |
+| -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/rx/src/entity/property-types.interface.ts:513` 的 `EntityIndexMetadataOptions` 只有列、normalized 与 where | 新字段保持可选；`properties` 与新 `expression` 互斥，旧索引不换名、不改变补建策略。                                                                            |
+| `entity/metadata-transition.ts` 的继承 Map 合并、`metadata-validate.ts` 的注册期校验                                 | 生成列按 name 合并；校验源、类型、循环/冲突与方法组合。不要把生成列塞入现有可写属性。                                                                          |
+| `entity/constraint-name.ts` 与 `system/constraint-drift.ts`                                                          | 复用规范化哈希、63 UTF-8 字节限制与缺失/多余错误；当前只管 `ck_`/`uq_`/`ex_`，不能把新增对象混进历史 `idx_`。                                                  |
+| 两端 `table/create_table_sql.ts`；PG 的 `create_tables_sql.ts`                                                       | 生成列随表创建，表达式/方法索引排在列创建之后；保留 PG 已有“全部表/关系列 → 索引/约束 → 触发器”的执行阶段。                                                    |
+| 两端 `table/check-entity-constraints.ts`                                                                             | 扩展只读目录读取：SQLite `table_xinfo`/`sqlite_master`，PG `pg_attribute`/`pg_attrdef`/`pg_index`/`pg_am`/`pg_opclass`。当前只比较名字，D 阶段必须比实际定义。 |
+| `RxDB.ts:1100～1127`                                                                                                 | 用户 migrations → 缺表创建 → 漂移检查 → PG 普通索引 reconcile；新对象纳入漂移而从 reconcile 排除。                                                             |
+| `rx-plugin-bom/src/entities.ts` 的三层 `ext`                                                                         | 实际是 `PropertyType.string`，SQLite TEXT、PG varchar；不能照故事标题假定列已是 jsonb。引擎原生 `PropertyType.json` 才映射 PG jsonb。                          |
+| `resolve/ext-attr.ts` 的 `validateExtWrite`、`buildExtFilterSql`、`filterByAttr`                                     | 保留 `attr_def` 校验、缺值/类型语义和旧签名；内部编译器接收已解析的存储计划，把原过滤改写为生成列或 GIN。                                                      |
+| 两端 `entity/*sql.ts`、`table/trigger_sql.ts`、`version/execute_switch_actions.ts`                                   | 现有写入/日志多从可写属性集取列，继续排除派生列；重点审计 SQLite 批量 INSERT 写全列与重放列列表。                                                              |
 
 ## 最小兼容 API 建议
 

@@ -1,4 +1,4 @@
-import { RxDB, UUID } from '@aiao/rxdb';
+import { RxDB, UUID } from '@aiao/rx';
 import { computed, inject, Injectable, linkedSignal, signal, type Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import type { PropertyType } from '../constants/options';

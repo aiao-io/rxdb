@@ -13,7 +13,7 @@
 
 ## 数据来源
 
-- 直接复用 `@aiao/rxdb-plugin-history` 与 `@aiao/rxdb-plugin-working-tree`，不修改公共插件。
+- 直接复用 `@aiao/rx-plugin-history` 与 `@aiao/rx-plugin-working-tree`，不修改公共插件。
 - 每个数据集使用独立 wa-sqlite 库 `aiao-bom-2-worktrees-<encoded-datasetId>`，持久化于 IndexedDB VFS。
 - 每个工作分支对应真实 RxDB branch 和持久可写 checkout。挂载后通过当前适配器事务读写草稿文档。
 - 自动保存、挂载、提交和恢复串行执行。提交和恢复携带分支激活代际、HEAD revision、工作树 revision，冲突直接报告。

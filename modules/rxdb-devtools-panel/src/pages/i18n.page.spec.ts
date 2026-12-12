@@ -1,4 +1,4 @@
-import type { DevToolsI18nSnapshot } from '@aiao/rxdb-devtools';
+import type { DevToolsI18nSnapshot } from '@aiao/rx-devtools';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';

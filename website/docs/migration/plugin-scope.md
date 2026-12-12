@@ -147,11 +147,11 @@ BroadcastChannel 按纪元建立和关闭。断开连接后的草稿增删不会
 
 直接持有插件实例（而不是走 `db.storage`）的代码需要补一次判空。
 
-同一个 RxDB 实例上装了两个 storage 插件实例时，后装的那个整个 `install()` 都是空操作——不再有 `#ownsStorage` 之类的记账，「谁装谁拆」由作用域保证。
+同一个 AiaoRX 实例上装了两个 storage 插件实例时，后装的那个整个 `install()` 都是空操作——不再有 `#ownsStorage` 之类的记账，「谁装谁拆」由作用域保证。
 
 ### 搜索插件不再自己发起 `connect()`
 
-`@aiao/rxdb-plugin-search` 过去在 `install()` 里自己调 `db.connect(localAdapterName)` 把连接顶起来。现在它改为声明 `inject: ['adapter:local']`，由调度器在本地适配器就绪之后再装——插件不再替你连接。
+`@aiao/rx-plugin-search` 过去在 `install()` 里自己调 `db.connect(localAdapterName)` 把连接顶起来。现在它改为声明 `inject: ['adapter:local']`，由调度器在本地适配器就绪之后再装——插件不再替你连接。
 
 ```diff
  db.use(rxDBPluginSearch);
@@ -162,7 +162,7 @@ BroadcastChannel 按纪元建立和关闭。断开连接后的草稿增删不会
 漏掉这一行的表现是：插件停在等待态，`db.search()` 抛「插件没装」，控制台上有一句
 
 ```text
-[RxDB] Plugin 'search' is not installed: unsatisfied dependencies [adapter:local]
+[AiaoRX] Plugin 'search' is not installed: unsatisfied dependencies [adapter:local]
 ```
 
 按路由懒加载的应用要把 `connect()` 放进进入搜索页的守卫里，别指望搜索插件顺带把连接带起来。

@@ -4,7 +4,7 @@
 
 ## 技术上下文（第 1 步已就位）
 
-- `@aiao/rxdb-plugin-bom`：五个实体、双后端触发器（结构列 / 已发布协议 / 十进制格式）、`DO $$` 块触发器先例、BomRepository 门面
+- `@aiao/rx-plugin-bom`：五个实体、双后端触发器（结构列 / 已发布协议 / 十进制格式）、`DO $$` 块触发器先例、BomRepository 门面
 - US-030 阶段 B/C：部分唯一索引（`uq_` 命名 + 漂移）、区间排他、SQLite ≥ 3.47（`RAISE` 表达式）
 - 测试装配：双后端共享断言、实体单例注册（同后端共享 adapter）、`tableRef(backend, table)` 直连 SQL 辅助
 

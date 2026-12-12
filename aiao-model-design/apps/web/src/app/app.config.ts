@@ -1,4 +1,4 @@
-import { provideRxDB } from '@aiao/rxdb-angular';
+import { provideRxDB } from '@aiao/rx-angular';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, signal } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { HttpAgentGateway } from './adapters/agent-gateway';

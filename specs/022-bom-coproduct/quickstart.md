@@ -29,7 +29,7 @@ SQLite更新原先强制整行回填，现复用既有mergeQueryCache逐字段�
 ## 复现入口
 
 ```bash
-pnpm nx run rxdb-plugin-bom:test --run src/__tests__/bom-coproduct.spec.ts src/__tests__/bom-coproduct-integration.spec.ts --coverage=false
+pnpm nx run rx-plugin-bom:test --run src/__tests__/bom-coproduct.spec.ts src/__tests__/bom-coproduct-integration.spec.ts --coverage=false
 pnpm nx serve aiao-bom
 ```
 

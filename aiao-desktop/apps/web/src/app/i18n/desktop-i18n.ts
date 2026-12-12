@@ -1,5 +1,5 @@
-import type { RxDB } from '@aiao/rxdb';
-import { I18n, type MessageCatalog } from '@aiao/rxdb-i18n';
+import type { RxDB } from '@aiao/rx';
+import { I18n, type MessageCatalog } from '@aiao/rx-i18n';
 
 import { DESKTOP_MESSAGES_EN } from './messages-en';
 

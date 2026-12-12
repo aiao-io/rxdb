@@ -4,14 +4,14 @@
 
 ## 启用全文搜索插件
 
-以 `@aiao/rxdb-plugin-search` 为例（`sqlite-wasm` / `sqlite` / `sqliteai` 走 SQLite FTS5 后端，`pglite` 走 `pg-tsvector` 后端，均已放行）：
+以 `@aiao/rx-plugin-search` 为例（`sqlite-wasm` / `sqlite` / `sqliteai` 走 SQLite FTS5 后端，`pglite` 走 `pg-tsvector` 后端，均已放行）：
 
 ```typescript
 // 1. 安装
-// pnpm add @aiao/rxdb-plugin-search @aiao/rxdb-adapter-sqlite-wasm
+// pnpm add @aiao/rx-plugin-search @aiao/rx-adapter-sqlite-wasm
 
 // 2. 在数据库配置中注册插件
-import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
+import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
 
 const db = new RxDB({
   dbName: 'myapp',
@@ -46,22 +46,22 @@ export class Article extends EntityBase {
 
 搜索插件的框架层同功能对称：
 
-| 框架    | 包                                 | 入口          |
-| :------ | :--------------------------------- | :------------ |
-| Angular | `@aiao/rxdb-plugin-search-angular` | `useSearch()` |
-| React   | `@aiao/rxdb-plugin-search-react`   | `useSearch()` |
-| Vue     | `@aiao/rxdb-plugin-search-vue`     | `useSearch()` |
+| 框架    | 包                               | 入口          |
+| :------ | :------------------------------- | :------------ |
+| Angular | `@aiao/rx-plugin-search-angular` | `useSearch()` |
+| React   | `@aiao/rx-plugin-search-react`   | `useSearch()` |
+| Vue     | `@aiao/rx-plugin-search-vue`     | `useSearch()` |
 
 ## 启用工作树插件
 
-工作树与提交历史（`@aiao/rxdb-plugin-working-tree`）的启用路径与搜索插件不同：它声明系统贡献，因此 **`use()` 必须排在 `connect()` 之前**，连接后还要 `enable()` 一次：
+工作树与提交历史（`@aiao/rx-plugin-working-tree`）的启用路径与搜索插件不同：它声明系统贡献，因此 **`use()` 必须排在 `connect()` 之前**，连接后还要 `enable()` 一次：
 
 ```typescript
 // 1. 安装
-// pnpm add @aiao/rxdb-plugin-working-tree
+// pnpm add @aiao/rx-plugin-working-tree
 
 // 2. 注册——必须在 connect() 之前，否则核心在建表时抛错
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
 const db = new RxDB({ dbName: 'myapp', entities: [Todo] });
 db.use(rxDBPluginWorkingTree);
@@ -71,7 +71,7 @@ await db.connect('sqlite-wasm');
 await db.workingTree.enable();
 ```
 
-`enable()` 之后库里会留下能力水位行；**没装本插件的客户端再打开这个库会被拒绝连接**并报出该装的包名。从未启用过工作树的库不装本包零成本。完整流程见[工作树拆包](/migration/working-tree-split.md)，API 见[工作树与提交历史插件](/plugins/rxdb-plugin-working-tree/README.md)。
+`enable()` 之后库里会留下能力水位行；**没装本插件的客户端再打开这个库会被拒绝连接**并报出该装的包名。从未启用过工作树的库不装本包零成本。完整流程见[工作树拆包](/migration/working-tree-split.md)，API 见[工作树与提交历史插件](/plugins/rx-plugin-working-tree/README.md)。
 
 ## 升级已启用的插件
 

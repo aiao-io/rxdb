@@ -54,7 +54,7 @@ export const shell = {
         noInlineScripts: [...document.scripts].every(
           script => script.src !== '' || script.textContent.includes('boot-splash')
         ),
-        noDevtools: !('__AIAO_RXDB_DEVTOOLS__' in window)
+        noDevtools: !('__AIAO_RX_DEVTOOLS__' in window)
       };
     });
 

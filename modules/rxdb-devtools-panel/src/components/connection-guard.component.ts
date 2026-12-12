@@ -35,8 +35,8 @@ import { DEVTOOLS_HOST_ACCESS } from '../transport';
       <div class="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
         <div class="loading loading-spinner loading-lg"></div>
         <div>
-          <h2 class="text-lg font-semibold">Waiting for RxDB connection...</h2>
-          <p class="mt-2 text-sm opacity-70">Make sure the page has RxDB DevTools plugin enabled.</p>
+          <h2 class="text-lg font-semibold">Waiting for AiaoRX connection...</h2>
+          <p class="mt-2 text-sm opacity-70">Make sure the page has AiaoRX DevTools plugin enabled.</p>
         </div>
       </div>
     }

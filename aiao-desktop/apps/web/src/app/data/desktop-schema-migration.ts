@@ -1,5 +1,5 @@
-import type { RxDB } from '@aiao/rxdb';
-import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
+import type { RxDB } from '@aiao/rx';
+import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 
 import { SCHEMA_RECORD_KEY, runUpgrade } from './schema-version';
 import { SystemPreference } from './system-preference.entity';

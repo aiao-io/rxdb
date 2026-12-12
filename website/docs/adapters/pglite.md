@@ -1,11 +1,11 @@
 # PGlite 适配器
 
-`@aiao/rxdb-adapter-pglite` 提供了在浏览器中运行 PostgreSQL 数据库的能力，基于 [PGlite](https://github.com/electric-sql/pglite) 实现，让你在浏览器中使用完整的 PostgreSQL 功能。
+`@aiao/rx-adapter-pglite` 提供了在浏览器中运行 PostgreSQL 数据库的能力，基于 [PGlite](https://github.com/electric-sql/pglite) 实现，让你在浏览器中使用完整的 PostgreSQL 功能。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-pglite @electric-sql/pglite
+npm install @aiao/rx @aiao/rx-adapter-pglite @electric-sql/pglite
 ```
 
 ## 核心概念
@@ -33,8 +33,8 @@ PGlite 支持多种存储方式：
 
 ```typescript
 import { firstValueFrom } from 'rxjs';
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
 const rxdb = new RxDB({
@@ -122,7 +122,7 @@ const settings = await firstValueFrom(
 
 ### 3. 全文搜索
 
-PGlite 原生支持 PostgreSQL 的 `tsvector` / GIN 索引；当前 rxdb 元数据 API 暂未直接暴露这些扩展字段，需要通过 raw SQL 自行创建索引。结构化字段的全文搜索请优先使用 [`@aiao/rxdb-plugin-search`](/plugins/rxdb-plugin-search/README.md)：本适配器已支持（pg-tsvector 后端）；SQLite 家族里兼容 sqlite-wasm / sqlite / sqliteai（FTS5 后端），wa-sqlite 与小程序适配器尚未放行。
+PGlite 原生支持 PostgreSQL 的 `tsvector` / GIN 索引；当前 rxdb 元数据 API 暂未直接暴露这些扩展字段，需要通过 raw SQL 自行创建索引。结构化字段的全文搜索请优先使用 [`@aiao/rx-plugin-search`](/plugins/rx-plugin-search/README.md)：本适配器已支持（pg-tsvector 后端）；SQLite 家族里兼容 sqlite-wasm / sqlite / sqliteai（FTS5 后端），wa-sqlite 与小程序适配器尚未放行。
 
 ### 4. 数组类型
 
@@ -154,7 +154,7 @@ const posts = await firstValueFrom(
 PGlite 支持完整的 ACID 事务（正确入口是适配器的 `transaction()`，见[事务](/model-mutation/transaction.md)）：
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 const adapter = await rxdb.getAdapter('pglite');
 
@@ -173,7 +173,7 @@ await adapter.transaction(async (executor: TransactionExecutor) => {
 
 ### 触发器
 
-PGlite 支持数据库触发器（通过 RxDB 的钩子机制）：
+PGlite 支持数据库触发器（通过 AiaoRX 的钩子机制）：
 
 ```typescript
 @Entity({
@@ -254,7 +254,7 @@ console.log('查询计划:', result);
 使用事务批量执行操作：
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 const adapter = await rxdb.getAdapter('pglite');
 
@@ -364,7 +364,7 @@ if ('storage' in navigator && 'persist' in navigator.storage) {
 
 ### 从 SQLite 迁移到 PGlite
 
-RxDB 没有整库导出/导入 API。保留数据的迁移方式是：保持旧库连接，用公开的查询/写入 API 把数据搬进一个**新 `dbName`** 的目标库，校验后再断开旧库（口径见[适配器切换与数据迁移](/migration/adapters.md)）。
+AiaoRX 没有整库导出/导入 API。保留数据的迁移方式是：保持旧库连接，用公开的查询/写入 API 把数据搬进一个**新 `dbName`** 的目标库，校验后再断开旧库（口径见[适配器切换与数据迁移](/migration/adapters.md)）。
 
 ```typescript
 import { firstValueFrom } from 'rxjs';
@@ -406,8 +406,8 @@ await sqliteRxdb.disconnect('wa-sqlite');
 ## 完整示例
 
 ```typescript
-import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
 // 定义实体

@@ -1,5 +1,5 @@
-import { Entity, EntityBase, PropertyType, RelationKind, __decorateClass } from '@aiao/rxdb';
-import { TreeAdjacencyListEntityBase } from '@aiao/rxdb-plugin-tree';
+import { Entity, EntityBase, PropertyType, RelationKind, __decorateClass } from '@aiao/rx';
+import { TreeAdjacencyListEntityBase } from '@aiao/rx-plugin-tree';
 let ModelDesign = class extends EntityBase {};
 ModelDesign = __decorateClass(
   [

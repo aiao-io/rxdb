@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 
 import { DesktopData } from '../../data/desktop-data';

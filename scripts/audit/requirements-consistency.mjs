@@ -1106,7 +1106,7 @@ export function evidenceSymbols(text) {
  * 这是 CONVENTIONS 优先级 1 的正体 ``[`symbolName`](path/to/file.ts)``：链接文字声称这个符号
  * 就在这个文件里，归属**无歧义**——不像散在证据单元里的符号，可能分属同段点名的好几个文件。
  *
- * 三类不是断言，不校验：`@aiao/rxdb` 这种包名（指向包内某个文件只是导航）、含 `/` 的路径、
+ * 三类不是断言，不校验：`@aiao/rx` 这种包名（指向包内某个文件只是导航）、含 `/` 的路径、
  * 太短的词。带参签名 `mergeChanges(a, b?)` 取函数名；`Class#member` / `Class.method()` 取末段
  * ——私有名 `#priv` 走子串匹配照样命中。
  *

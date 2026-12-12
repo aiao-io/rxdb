@@ -21,7 +21,7 @@ dependencies = [
 name = "aiao-media"
 version = "0.1.0"
 dependencies = [
- "aiao-rxdb-tauri",
+ "aiao-rx-tauri",
  "rfd",
  "serde_json",
  "tauri",
@@ -30,7 +30,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "aiao-rxdb-tauri"
+name = "aiao-rx-tauri"
 version = "0.0.25"
 dependencies = [
  "libc",

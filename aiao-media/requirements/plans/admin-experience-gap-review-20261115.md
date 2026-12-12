@@ -56,7 +56,7 @@
 - [后台路由](../../apps/admin/src/app/app.routes.ts)、[菜单](../../apps/admin/src/app/admin-shell.ts)、[页面组装](../../apps/admin/src/app/app.html)、[i18n provider](../../apps/admin/src/app/app.config.ts)。
 - [后台业务模板](../../apps/admin/src/app/admin-console.html)、[业务交互](../../apps/admin/src/app/admin-console.ts)、[直连接口](../../apps/admin/src/app/product-client.ts)、[Edge Function](../../infra/supabase/functions/admin-api/index.ts)。
 - [配置页面与水合](../../apps/admin/src/app/admin-config-model.ts)、[配置投影](../../apps/admin/src/app/admin-config-projection.ts)、[领域实体](../../packages/domain/src/media-config.ts)、[完整模板契约](../../packages/api-contracts/src/prompt-template.ts)、[应用 RPC](../../infra/supabase/migrations/020-admin-direct-config-apply.sql)。
-- [模型 i18n 接线](../../../packages/rxdb-model-angular/src/i18n.ts)、[模型文案目录](../../../packages/rxdb-model/src/messages.ts)、[外壳文案工厂](../../../packages/rxdb-admin/src/i18n/index.ts)。
+- [模型 i18n 接线](../../../packages/rx-model-angular/src/i18n.ts)、[模型文案目录](../../../packages/rx-model/src/messages.ts)、[外壳文案工厂](../../../packages/rx-admin/src/i18n/index.ts)。
 
 ## 先统一需求口径
 

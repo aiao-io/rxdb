@@ -7,16 +7,16 @@
 
 ## 评审结论
 
-| 编号 | 方案                                 | 可行性                       | 评审结论                                                                                                                                                      |
-| ---- | ------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | 用户认证直接走 Supabase Auth         | ✅ 可行                      | Web 已经这样做；Admin 应统一使用 Supabase Auth，不再把密码交给 Cloudflare Worker。                                                                            |
-| 2    | 图片直接存 Supabase Storage          | ✅ 已落地                    | 保留当前私有 bucket、RLS、TUS 续传、摘要校验和生命周期协议，不再增加图片代理。                                                                                |
-| 3    | 登录注册直接走 Supabase              | ✅ 可行                      | Web/Admin 共用 Auth 会话；生产环境补齐 SMTP、邮箱确认、找回密码和注册限制。                                                                                   |
-| 4    | 后台直接调用 Supabase                | ✅ 有条件可行                | 业务表、受保护 view、普通 RPC 直接调用 Supabase；Auth Admin API、封禁/解禁用户、`service_role`/secret 操作必须经过 Edge Function。                            |
-| 5    | 队列使用 Supabase PGMQ               | ✅ 技术可行，⚠️ 暂不直接替换 | 立即做 PoC。PGMQ 适合作为任务调度层，但不能替代任务状态、结果存储、幂等和长任务消费者。当前 Durable Object 继续保留，PoC 通过后再决定切换。                   |
-| 6    | 后台服务也使用 RxDB 同步             | ✅ 可行，建议采用            | 后台 Node 服务运行本地 RxDB，通过 `@aiao/rxdb-adapter-supabase` 和 `@aiao/rxdb-plugin-sync` 与 Supabase 双向同步；同步身份使用普通 JWT，不使用 service role。 |
-| 7.1  | 使用 `rxdb-model` 做后台显示和编辑   | ✅ 可行，建议采用            | Admin 领域实体统一接入 `rxdb-model`，让列表、详情、表单、校验、撤销和本地编辑都走 RxDB。                                                                      |
-| 7.2  | 使用 RxDB 分支和提交逻辑同步配置变更 | ✅ 可行，⚠️ 需要领域投影     | 业务变更和分支元数据已有同步能力；完整 `Commit`/`CommitChangeSet` 图不能直接依赖普通同步，需要新增领域级 commit projection 和后台应用协议。                   |
+| 编号 | 方案                                 | 可行性                       | 评审结论                                                                                                                                                  |
+| ---- | ------------------------------------ | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | 用户认证直接走 Supabase Auth         | ✅ 可行                      | Web 已经这样做；Admin 应统一使用 Supabase Auth，不再把密码交给 Cloudflare Worker。                                                                        |
+| 2    | 图片直接存 Supabase Storage          | ✅ 已落地                    | 保留当前私有 bucket、RLS、TUS 续传、摘要校验和生命周期协议，不再增加图片代理。                                                                            |
+| 3    | 登录注册直接走 Supabase              | ✅ 可行                      | Web/Admin 共用 Auth 会话；生产环境补齐 SMTP、邮箱确认、找回密码和注册限制。                                                                               |
+| 4    | 后台直接调用 Supabase                | ✅ 有条件可行                | 业务表、受保护 view、普通 RPC 直接调用 Supabase；Auth Admin API、封禁/解禁用户、`service_role`/secret 操作必须经过 Edge Function。                        |
+| 5    | 队列使用 Supabase PGMQ               | ✅ 技术可行，⚠️ 暂不直接替换 | 立即做 PoC。PGMQ 适合作为任务调度层，但不能替代任务状态、结果存储、幂等和长任务消费者。当前 Durable Object 继续保留，PoC 通过后再决定切换。               |
+| 6    | 后台服务也使用 RxDB 同步             | ✅ 可行，建议采用            | 后台 Node 服务运行本地 RxDB，通过 `@aiao/rx-adapter-supabase` 和 `@aiao/rx-plugin-sync` 与 Supabase 双向同步；同步身份使用普通 JWT，不使用 service role。 |
+| 7.1  | 使用 `rxdb-model` 做后台显示和编辑   | ✅ 可行，建议采用            | Admin 领域实体统一接入 `rxdb-model`，让列表、详情、表单、校验、撤销和本地编辑都走 RxDB。                                                                  |
+| 7.2  | 使用 RxDB 分支和提交逻辑同步配置变更 | ✅ 可行，⚠️ 需要领域投影     | 业务变更和分支元数据已有同步能力；完整 `Commit`/`CommitChangeSet` 图不能直接依赖普通同步，需要新增领域级 commit projection 和后台应用协议。               |
 
 最终建议是：**Supabase 负责 Auth、业务数据、RLS、Storage、普通 RPC 和未来的 PGMQ；RxDB 负责前端与后台的本地数据模型、离线读写、同步、分支和提交；Edge Function 只承载 Auth Admin、封禁用户以及所有 service role/secret 操作；Cloudflare/Node 只保留长任务、provider secret 和任务消费者边界。**
 
@@ -67,7 +67,7 @@ Cloudflare 绑定见 [wrangler.json](../../apps/api/wrangler.json)。当前服�
 
 ### RxDB 已具备后台同步的基础
 
-仓库已有 [Supabase RxDB 适配器](../../../packages/rxdb-adapter-supabase/README.md) 和 [同步插件](../../../packages/rxdb-plugin-sync/README.md)，已具备：
+仓库已有 [Supabase RxDB 适配器](../../../packages/rx-adapter-supabase/README.md) 和 [同步插件](../../../packages/rx-plugin-sync/README.md)，已具备：
 
 - Supabase 作为 remote adapter；
 - 本地 SQLite/PGlite/wa-sqlite；
@@ -82,7 +82,7 @@ Cloudflare 绑定见 [wrangler.json](../../apps/api/wrangler.json)。当前服�
 
 ### RxDB 已具备工作树和提交基础，但提交图尚未成为普通同步协议
 
-[working-tree 插件](../../../packages/rxdb-plugin-working-tree/README.md) 已有：
+[working-tree 插件](../../../packages/rx-plugin-working-tree/README.md) 已有：
 
 - `status()`；
 - `diff()`；
@@ -402,10 +402,10 @@ Backend RxDB service
 
 相关能力已经存在：
 
-- [@aiao/rxdb-model](../../../packages/rxdb-model/README.md)；
-- [@aiao/rxdb-model-angular](../../../packages/rxdb-model-angular/README.md)；
-- [@aiao/rxdb-model-react](../../../packages/rxdb-model-react/README.md)；
-- [@aiao/rxdb-model-vue](../../../packages/rxdb-model-vue/README.md)。
+- [@aiao/rx-model](../../../packages/rx-model/README.md)；
+- [@aiao/rx-model-angular](../../../packages/rx-model-angular/README.md)；
+- [@aiao/rx-model-react](../../../packages/rx-model-react/README.md)；
+- [@aiao/rx-model-vue](../../../packages/rx-model-vue/README.md)。
 
 Angular 侧已有 `EntityListComponent`、`EntityDetailComponent`、`EntityFormComponent`、`EntityTableComponent`、`QueryTableComponent` 和 Query Builder。Admin 当前主要由 [admin-console.ts](../../apps/admin/src/app/admin-console.ts) 手写 Angular signals、模板和远端请求状态。
 
@@ -752,7 +752,7 @@ PoC 必须与当前 Durable Object 并行，不能先删除现有实现。至少
 - [Supabase PGMQ](https://supabase.com/docs/guides/queues/pgmq)
 - [Supabase Edge Function limits](https://supabase.com/docs/guides/functions/limits)
 - [Supabase Edge Function secrets](https://supabase.com/docs/guides/functions/secrets)
-- [RxDB Supabase adapter](../../../packages/rxdb-adapter-supabase/README.md)
-- [RxDB sync plugin](../../../packages/rxdb-plugin-sync/README.md)
-- [RxDB working-tree plugin](../../../packages/rxdb-plugin-working-tree/README.md)
-- [RxDB model](../../../packages/rxdb-model/README.md)
+- [RxDB Supabase adapter](../../../packages/rx-adapter-supabase/README.md)
+- [RxDB sync plugin](../../../packages/rx-plugin-sync/README.md)
+- [RxDB working-tree plugin](../../../packages/rx-plugin-working-tree/README.md)
+- [RxDB model](../../../packages/rx-model/README.md)

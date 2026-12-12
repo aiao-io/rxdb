@@ -42,8 +42,8 @@ tags: [domain, bom, effectivity, aerospace]
 
 日期/序列/批次过滤、候选消歧与三维重叠约束有双后端回归。AC#12 的插件 API 与直连 SQL 写入守卫已补齐，
 空集合的新建和更新均拒绝；批量写入遇到非法发生项整批回滚。新增 8 条用例先失败，修复后连同既有有效性回归 29/29 通过，
-见 [`bom-lot-write.spec.ts`](../../../packages/rxdb-plugin-bom/src/__tests__/bom-lot-write.spec.ts) 与
-[`bom-unit-lot.spec.ts`](../../../packages/rxdb-plugin-bom/src/__tests__/bom-unit-lot.spec.ts)。本故事保持 In Review，等待最终门禁、评审与合并。
+见 [`bom-lot-write.spec.ts`](../../../packages/rx-plugin-bom/src/__tests__/bom-lot-write.spec.ts) 与
+[`bom-unit-lot.spec.ts`](../../../packages/rx-plugin-bom/src/__tests__/bom-unit-lot.spec.ts)。本故事保持 In Review，等待最终门禁、评审与合并。
 
 旧库中的 `[]` 保留原值，`parseLotCodes('[]')` 继续解析为空集合，读取时不匹配指定批次。
 升级重放 DDL 不把它自动转换为表示全部批次的 NULL。后续修改旧空集合记录时也拒绝写入，调用方须显式修正为 NULL 或非空批次集合。
@@ -97,7 +97,7 @@ PG GiST 对数组没有默认运算符类，NULL 在 `EXCLUDE` 里又永不冲�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；多维有效性解析
+- `packages/rx-plugin-bom/` — 待建；多维有效性解析
 
 ## References
 

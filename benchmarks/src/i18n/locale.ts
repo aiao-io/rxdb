@@ -1,4 +1,4 @@
-import { resolveUiLocale, type UiLocale } from '@aiao/rxdb-i18n';
+import { resolveUiLocale, type UiLocale } from '@aiao/rx-i18n';
 import { parseHostLocale, type HostLocale } from '@modules/orbit';
 
 /** 独立运行时持久化用户语言选择的 localStorage 键。 */

@@ -40,7 +40,7 @@ pnpm nx run aiao-media:serve
 - 前端是 Angular 开发服务器，改源码自动刷新。首次运行会先构建依赖包和 wasm 资源，之后命中缓存。
 - 后端是 [proxy.conf.mjs](proxy.conf.mjs) 在同一进程内启动的 Worker，代理全部 `/api/**`，包括 `/api/models`、`/api/installation`、`/api/templates` 和任务接口；未配置的产品服务返回 JSON 错误，不会落到前端 HTML。此入口不启动 Supabase；需要本地账号、后台和完整平台服务时，使用 `pnpm nx run aiao-media:dev`。
 - 数据保存在浏览器的 OPFS / IndexedDB，不需要数据库或 `.env`。
-- 开发构建自动接入 RxDB DevTools 浏览器扩展，检查当前工作区的媒体数据库；切换工作区时连接随之切换。生产和桌面构建使用空实现，产物不包含 `@aiao/rxdb-devtools`。
+- 开发构建自动接入 RxDB DevTools 浏览器扩展，检查当前工作区的媒体数据库；切换工作区时连接随之切换。生产和桌面构建使用空实现，产物不包含 `@aiao/rx-devtools`。
 - 未配置 `AIAO_SUPABASE_URL` 和 `AIAO_SUPABASE_ANON_KEY` 时不显示注册/登录入口。完整本地环境由 `pnpm nx dev aiao-media` 自动注入公开 Supabase 配置。
 
 ### 无 Supabase：生产形态预览

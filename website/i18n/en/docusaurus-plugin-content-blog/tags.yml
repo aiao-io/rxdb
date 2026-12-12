@@ -1,7 +1,7 @@
 rxdb:
-  label: RxDB
+  label: AiaoRX
   permalink: /rxdb
-  description: Updates and thoughts related to the RxDB project
+  description: Updates and thoughts related to the AiaoRX project
 
 Local-first:
   label: Local-first
