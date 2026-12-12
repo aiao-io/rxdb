@@ -1,5 +1,5 @@
-import { provideAdminShell } from '@aiao/rxdb-admin-angular';
-import { createTestShell } from '@aiao/rxdb-admin/testing';
+import { provideAdminShell, type AdminIcon } from '@aiao/rxdb-admin-angular';
+import { createTestShell, type TestShell } from '@aiao/rxdb-admin/testing';
 import type { I18n } from '@aiao/rxdb-i18n';
 import { provideI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
@@ -91,7 +91,7 @@ class DummyPage {}
 
 describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线，ADMIN-US-267）', () => {
   let fixture: ComponentFixture<App>;
-  let shell: ReturnType<typeof createTestShell>['shell'];
+  let shell: TestShell<AdminIcon>['shell'];
   let router: Router;
   let runtime: I18n;
   let resolveLoad: (() => void) | undefined;
@@ -120,7 +120,7 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
   };
 
   const byTestId = (id: string): HTMLElement | null => document.querySelector(`[data-testid="${id}"]`);
-  const allByTestId = (id: string): HTMLElement[] => [...document.querySelectorAll(`[data-testid="${id}"]`)];
+  const allByTestId = (id: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)];
   const menu = (): HTMLElement => byTestId('admin-menu') as HTMLElement;
 
   /** 把位置信号设为工作台，授权用给定的权限。 */
@@ -148,7 +148,7 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
     mocks.mountSlot.mockClear();
     mocks.mounted.length = 0;
     mocks.layout.setShowSidebar(true);
-    shell = createTestShell({
+    shell = createTestShell<AdminIcon>({
       brand: { title: '工作台' },
       widgets: ['sync', 'presence', 'bell'].map(key => ({ key, label: key, pinned: true }))
     }).shell;

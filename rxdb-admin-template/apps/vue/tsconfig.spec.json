@@ -7,7 +7,7 @@
     "moduleResolution": "bundler"
   },
   "extends": "../../../tsconfig.base.json",
-  "include": ["app.config.json", "*.ts", "*.mts", "src/**/*.ts", "src/**/*.vue"],
+  "include": ["app.config.json", "src/e2e-fixture/space-access.json", "*.ts", "*.mts", "src/**/*.ts", "src/**/*.vue"],
   "references": [
     {
       "path": "../../../packages/rxdb-test/tsconfig.lib.json"

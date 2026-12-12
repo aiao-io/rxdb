@@ -9,6 +9,7 @@ import { createWorkbenchI18n } from './i18n/workbench-i18n';
 import { workbenchShell as shellMock } from './shell/workbench-shell';
 
 const mocks = vi.hoisted(() => ({
+  layout: { showSidebar: true },
   session: {
     user: { id: 'u1' } as { id: string } | null,
     addEventListener: vi.fn<(type: string, listener: () => void) => void>(),
@@ -84,6 +85,7 @@ vi.mock('./router', async () => ({ navigating: (await import('vue')).ref(false) 
 vi.mock('./shell/auth-gate', () => ({ loginUrl: (target: string) => `/login?redirect=${encodeURIComponent(target)}` }));
 vi.mock('./shell/workbench-shell', async () => {
   const { reactive } = await import('vue');
+  mocks.layout = reactive(mocks.layout);
   return {
     isHeaderWidgetKey: (key: string) => ['sync', 'presence', 'bell'].includes(key),
     SHOW_ACCOUNT_KEY: 'showAccount',
@@ -91,7 +93,7 @@ vi.mock('./shell/workbench-shell', async () => {
     SHOW_SETTINGS_KEY: 'showSettings',
     workbenchShell: {
       tabs: { value: { tabs: [] }, close: vi.fn(), togglePin: vi.fn() },
-      layout: { value: reactive({ showSidebar: true }) },
+      layout: { value: mocks.layout },
       preferences: { value: reactive({ extension: {} }) }
     }
   };
@@ -157,7 +159,7 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
     mocks.session.user = { id: 'u1' };
     mocks.session.addEventListener.mockReset();
     mocks.session.removeEventListener.mockReset();
-    shellMock.layout.value.showSidebar = true;
+    mocks.layout.showSidebar = true;
   });
 
   afterEach(() => {
@@ -288,12 +290,12 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
       expect(groups()).not.toContain('space-settings');
       expect(container.querySelector('[data-testid="workbench-settings"]')).toBeNull();
       // 没有侧栏时按钮补进顶栏：设置组不在，顶栏同样没有（账号菜单仍在）
-      Object.assign(shellMock.layout.value, { showSidebar: false });
+      mocks.layout.showSidebar = false;
       await nextTick();
       expect(container.querySelector('[data-testid="workbench-settings"]')).toBeNull();
       expect(container.querySelector('[data-testid="account-menu-mock"]')).not.toBeNull();
 
-      Object.assign(shellMock.layout.value, { showSidebar: true });
+      mocks.layout.showSidebar = true;
       enterWorkbench(['read', 'edit', 'manage']);
       await nextTick();
       expect(groups()).toContain('space-settings');
@@ -305,10 +307,10 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
       enterWorkbench(['read', 'edit', 'manage']);
       await nextTick();
       expect(container.querySelectorAll('[data-testid="workbench-settings"]')).toHaveLength(1);
-      shellMock.layout.value.showSidebar = false;
+      mocks.layout.showSidebar = false;
       await nextTick();
       expect(container.querySelectorAll('[data-testid="workbench-settings"]')).toHaveLength(2);
-      shellMock.layout.value.showSidebar = true;
+      mocks.layout.showSidebar = true;
       await nextTick();
       expect(container.querySelectorAll('[data-testid="workbench-settings"]')).toHaveLength(1);
     });
@@ -335,7 +337,7 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
       await nextTick();
       expect(layout()?.dataset['menuToggle']).toBe('false');
       // 没有侧栏时账号菜单与设置按钮同样受开关控制
-      shellMock.layout.value.showSidebar = false;
+      mocks.layout.showSidebar = false;
       await nextTick();
       expect(container.querySelectorAll('[data-testid="workbench-settings"]')).toHaveLength(0);
       expect(container.querySelector('[data-testid="account-menu-mock"]')).toBeNull();

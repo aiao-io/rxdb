@@ -1,5 +1,5 @@
 import { RxDB, SyncType } from '@aiao/rxdb';
-import { PaletteController } from '@aiao/rxdb-admin';
+import { createTestShell, type TestShell } from '@aiao/rxdb-admin/testing';
 import type { I18n } from '@aiao/rxdb-i18n';
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 import { spaceAccessOf, type mountCollaboration } from '@rxdb-admin-template/collaboration';
@@ -21,7 +21,7 @@ const mocks = vi.hoisted(() => ({
   access: undefined as unknown as (canEdit: boolean) => unknown,
   shell: {
     i18n: undefined as unknown as I18n,
-    palette: undefined as unknown as { registerSource: PaletteController['registerSource'] }
+    palette: undefined as unknown as TestShell['shell']['palette']
   },
   dispose: vi.fn<() => void>(),
   mount: vi.fn<typeof mountCollaboration>()
@@ -66,6 +66,7 @@ describe('外壳「刷新」重挂当前页（页签右键刷新，ADMIN-US-236�
   let app: App | undefined;
   let router: Router;
   let searchable: RxDB;
+  let shell: TestShell['shell'];
 
   beforeEach(() => {
     // 与生产同构：路由出口包在 Suspense 里（app-layout.vue），空间页是站点根下的异步父组件（orUnreachable 包装的动态导入，
@@ -96,10 +97,8 @@ describe('外壳「刷新」重挂当前页（页签右键刷新，ADMIN-US-236�
     mocks.workbench.state = { branch: null };
     mocks.workbench.listeners.clear();
     mocks.shell.i18n = createWorkbenchI18n();
-    mocks.shell.palette = new PaletteController({
-      preferences: { value: { palette: { recents: 5, maxResults: 8, groupLimit: 8 } } },
-      storage: { getItem: () => null, setItem: () => undefined }
-    });
+    shell = createTestShell().shell;
+    mocks.shell.palette = shell.palette;
     mocks.mount.mockReset().mockReturnValue(mocks.dispose);
     mocks.dispose.mockReset();
   });
@@ -110,6 +109,7 @@ describe('外壳「刷新」重挂当前页（页签右键刷新，ADMIN-US-236�
     container.remove();
     mocks.workbench.spaceDatabase = undefined;
     mocks.shell.i18n.destroy();
+    shell.destroy();
     await searchable.destroy();
   });
 
