@@ -671,16 +671,17 @@ function memberChoice(ctx: Context, stage: Stage, member: Member): HTMLElement {
   const checked = stage.reviewers.includes(member.id);
   const choice = element('label', '', 'flex cursor-pointer items-center gap-2 text-sm');
   const control = reviewerBox(ctx, stage, member.id, checked);
-  control.setAttribute('aria-label', member.email);
   control.disabled = !canReview && !checked;
-  if (!canReview) control.dataset['ineligible'] = 'no-review';
   choice.append(control, userElement('span', member.email, 'break-all'));
-  if (canReview) return choice;
-  choice.append(
-    checked ?
-      element('span', '（已没有审核权：移除他或恢复他的审核权后才能保存）', 'text-xs text-error')
-    : element('span', '（没有审核权）', 'text-xs text-base-content/70')
-  );
+  const note =
+    canReview ? null
+    : checked ? element('span', '（已没有审核权：移除他或恢复他的审核权后才能保存）', 'text-xs text-error')
+    : element('span', '（没有审核权）', 'text-xs text-base-content/70');
+  // ui-sdk 的复选框不从外面的 label 取名称：标注写进名称，读屏随复选框一起读出
+  control.setAttribute('aria-label', `${member.email}${note?.textContent ?? ''}`);
+  if (!note) return choice;
+  control.dataset['ineligible'] = 'no-review';
+  choice.append(note);
   return choice;
 }
 function leftChoice(ctx: Context, stage: Stage, id: string): HTMLElement {

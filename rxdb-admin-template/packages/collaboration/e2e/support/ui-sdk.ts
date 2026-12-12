@@ -1,15 +1,19 @@
-import type { Locator } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 
 /**
  * 在 ui-sdk 下拉里选一项：点开触发按钮，再点弹层里 `value` 对得上的选项（弹层挂在 body 上，只认当前可见的那一个）。
- * 原生下拉的 `selectOption` 在这里不适用。
+ * 原生下拉的 `selectOption` 在这里不适用。页面在展开期间整块重绘（例如实时推来的新讨论）会把下拉连同弹层一起换掉，选项在点到之前
+ * 就脱离了文档：这时对新的下拉重新展开再选，直到点中为止。
  *
  * @param trigger - 下拉的触发按钮（按标签、测试标识或角色取到）
  * @param value - 选项的取值
  */
 export async function chooseItem(trigger: Locator, value: string): Promise<void> {
-  await trigger.click();
-  await trigger.page().locator(`ui-select-item[value="${value}"]:visible`).click();
+  const item = trigger.page().locator(`ui-select-item[value="${value}"]:visible`);
+  await expect(async () => {
+    if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click({ timeout: 2000 });
+    await item.click({ timeout: 2000 });
+  }).toPass({ timeout: 15_000 });
 }
 
 /**

@@ -115,6 +115,8 @@ describe('对话框', () => {
     expect(first.box.getAttribute('aria-labelledby')).toBe(first.box.querySelector('h2')?.id);
     expect(first.box.querySelector('h2')?.textContent).toBe('邀请已创建');
     expect(first.box.textContent).toContain('说明');
+    // 标题栏不是页面级的横幅地标：对话框打开时页面上不出现第二个 banner（axe 的 landmark-no-duplicate-banner）
+    expect(first.box.querySelector('header')?.getAttribute('role')).toBe('none');
   });
 
   it('showModal 打开：内容显示；close 关闭并移除，并派发 close 事件（只一次）', async () => {

@@ -782,6 +782,8 @@ export function modal(title: string, options: { icon?: IconName; description?: s
   box.hidden = true;
   box.setAttribute('aria-labelledby', id);
   const header = element('header', '', 'flex items-start gap-3');
+  // 对话框不是分节内容，里面的 header 会被读成页面级的横幅地标、与外壳的 banner 重复：只当排版容器用
+  header.setAttribute('role', 'none');
   if (options.icon) header.append(iconTile(options.icon));
   const text = element('div', '', 'min-w-0 flex-1 space-y-1');
   const heading = element('h2', title, 'text-lg font-semibold');

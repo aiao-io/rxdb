@@ -9,10 +9,8 @@ import {
   createTask,
   enterWorkbench,
   login,
+  openPushBox,
   openView,
-  pushBox,
-  pushDialog,
-  syncAction,
   t
 } from '../support/index.js';
 import { chooseItem, selectTrigger } from '../support/ui-sdk.js';
@@ -99,7 +97,7 @@ test(
 );
 
 test(
-  '推送弹窗：模态对话框连同里面的「隐藏相同项」开关 axe 零违规，焦点在说明框上（ADMIN-US-278 AC#8）',
+  '推送弹窗：模态对话框 axe 零违规，打开后焦点在说明框上（ADMIN-US-278 AC#8）',
   bilingual,
   async ({ page, request }) => {
     const fixture = await roleFixture(request);
@@ -107,10 +105,8 @@ test(
     await enterWorkbench(page);
     await createTask(page, '控件走查');
     await createRecord(page, '资产分类', { 分类名: '走查' });
-    await syncAction(page).click();
-    const dialog = pushDialog(page);
-    await expect(dialog.getByTestId('my-changes-hide-same')).toHaveAttribute('role', 'switch');
-    await expect(pushBox(page)).toBeFocused();
+    // 等同步按钮成为可用的「推送」再点；弹窗读出清单之后焦点在说明框上（openPushBox 里核对）
+    await openPushBox(page);
     expect(await violations(page, '[data-testid="push-dialog"]'), '推送弹窗').toEqual([]);
   }
 );

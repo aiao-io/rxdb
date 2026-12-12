@@ -320,6 +320,8 @@ describe('配置的校验与提示（ADMIN-US-243 AC#5、AC#11）', () => {
     expect(carol.disabled).toBe(true);
     expect(carol.dataset['ineligible']).toBe('no-review');
     expect(carol.closest('label')!.textContent).toContain('（没有审核权）');
+    // 标注是复选框名称的一部分：ui-sdk 的复选框不从外面的 label 取名称，读屏要随复选框一起读出标注
+    expect(carol.getAttribute('aria-label')).toMatch(/^carol.*（没有审核权）$/);
     expect(reviewer(cards(view)[0], 'bob').disabled).toBe(false);
   });
 
@@ -361,6 +363,7 @@ describe('配置的校验与提示（ADMIN-US-243 AC#5、AC#11）', () => {
     const carol = reviewer(card(), 'carol');
     expect([carol.checked, carol.disabled, carol.dataset['ineligible']]).toEqual([true, false, 'no-review']);
     expect(carol.closest('label')!.textContent).toContain('已没有审核权');
+    expect(carol.getAttribute('aria-label')).toMatch(/^carol.*（已没有审核权/);
     const dave = reviewer(card(), 'dave-0123456789');
     expect(dave.dataset['ineligible']).toBe('left');
     expect(dave.closest('label')!.textContent).toContain('已离开的成员 dave-0123456…');
