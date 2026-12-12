@@ -112,6 +112,7 @@
       "// cache": "在工作区外复制四个 headless 构建产物，验证 exports、类型文件和无 VTable 导入。",
       "executor": "nx:run-commands",
       "cache": false,
+      "inputs": ["{workspaceRoot}/scripts/audit/headless-consumer.mjs", "^production"],
       "dependsOn": [
         {
           "target": "build",
