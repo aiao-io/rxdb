@@ -304,7 +304,7 @@ export function toAdminConfigCommitView(
         }
         @if (databaseReady()) {
           <div class="model-config-list">
-            <rxdb-entity-list
+            <rx-entity-list
               [fixedFormData]="fixedFormData()"
               [fixedQuery]="workspaceQuery()"
               [name]="name()"

@@ -154,7 +154,7 @@ describe('AdminConfigModelComponent 状态', () => {
     expect(fixture.componentInstance.permission()).toBe('unknown');
     expect(root.querySelector('app-admin-config-commit')).toBeNull();
     expect(root.querySelector('form.commit-form')).toBeNull();
-    expect(root.querySelector('rxdb-entity-list')).toBeNull();
+    expect(root.querySelector('rx-entity-list')).toBeNull();
     expect(root.textContent).toContain('重新读取');
   });
 
@@ -165,7 +165,7 @@ describe('AdminConfigModelComponent 状态', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(fixture.componentInstance.databaseReady()).toBe(false);
     expect(root.querySelector('[role="alert"]')?.textContent).toContain('没有');
-    expect(root.querySelector('rxdb-entity-list')).toBeNull();
+    expect(root.querySelector('rx-entity-list')).toBeNull();
     expect(root.querySelector('button')).toBeNull();
   });
 });

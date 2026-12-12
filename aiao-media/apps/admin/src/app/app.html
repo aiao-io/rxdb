@@ -1,5 +1,5 @@
 @if (session(); as signedIn) {
-  <rxdb-admin-layout [menu]="menu" [navigating]="navigating()" [url]="url()">
+  <rx-admin-layout [menu]="menu" [navigating]="navigating()" [url]="url()">
     <svg [lucideIcon]="Clapperboard" [size]="18" aria-hidden="true" brandIcon></svg>
     <span class="admin-account" headerEnd>
       <a class="btn btn-ghost btn-sm" aria-label="打开用户端" href="/">
@@ -49,7 +49,7 @@
         }
       }
     </ng-container>
-  </rxdb-admin-layout>
+  </rx-admin-layout>
 } @else {
   <main class="access-shell">
     <header>

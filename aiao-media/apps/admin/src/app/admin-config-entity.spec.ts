@@ -121,7 +121,7 @@ const workspaceQuery = (workspaceId: UUID) => ({
   rules: [{ field: 'workspaceId', operator: '=' as const, value: workspaceId }]
 });
 
-describe('Admin 配置实体：真实 rxdb-entity-list / 详情 / 表单 / 表格', () => {
+describe('Admin 配置实体：真实 rx-entity-list / 详情 / 表单 / 表格', () => {
   let rxdb: RxDB;
 
   const repository = () => rxdb.entityManager.getRepository(MediaPromptTemplate);
