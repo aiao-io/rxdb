@@ -166,6 +166,8 @@ describe('对话框', () => {
     const name = element('input');
     box.append(name);
     dialog.showModal();
+    // 刚接入文档的对话框，ui-sdk 要到稍后的微任务里才显示内容：showModal() 返回时内容已不再隐藏，紧接着的 focus() 才落得下
+    expect(box.hidden).toBe(false);
     name.focus();
     await new Promise(resolve => setTimeout(resolve, 20));
     expect(dialog.open).toBe(true);

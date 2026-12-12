@@ -15,6 +15,14 @@ export async function expectUnpushed(page: Page, count?: number) {
   else if (count === undefined) await expect(unpushedCount(page)).toBeVisible();
   else await expect(unpushedCount(page)).toHaveText(` · ${t('未推送 {v0}', { v0: count })}`);
 }
+/**
+ * 芯片下拉里一条分支那一项：D-35 起菜单是纯列表，一项只写分支名（状态与条数到分支页看），按全名匹配，「调价」不会匹配到「调价二」。
+ */
+const branchMenuItem = (page: Page, name: string) =>
+  page
+    .getByTestId('branch-menu')
+    .getByTestId('branch-menu-item')
+    .filter({ hasText: new RegExp(`^${escapeRegExp(name)}$`) });
 /** 芯片下拉里「我的分支」的名称（打开下拉读出后收起）。 */
 export async function branchMenuNames(page: Page): Promise<string[]> {
   await branchChip(page).click();
@@ -22,16 +30,12 @@ export async function branchMenuNames(page: Page): Promise<string[]> {
   await expect(items.first()).toBeVisible();
   const texts = await items.allTextContents();
   await page.keyboard.press('Escape');
-  return texts.slice(1).map(text => text.split(' · ')[0] ?? '');
+  return texts.slice(1);
 }
 /** 经芯片下拉切到一条分支（此设备没有的先取回），等芯片显示它。 */
 export async function openBranch(page: Page, name: string) {
   await branchChip(page).click();
-  await page
-    .getByTestId('branch-menu')
-    .getByTestId('branch-menu-item')
-    .filter({ hasText: new RegExp(`^${escapeRegExp(name)} · `) })
-    .click();
+  await branchMenuItem(page, name).click();
   await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: name }), firstOpenOnNewDevice);
 }
 
@@ -55,14 +59,14 @@ export async function switchByKeyboard(page: Page, name: string | null) {
     const steps = await menu.evaluate((list, target) => {
       const items = [...list.querySelectorAll<HTMLElement>('[role="menuitem"]')];
       const wanted = items.findIndex(item =>
-        target === null ? item.dataset['branchId'] === 'trunk' : (item.textContent ?? '').startsWith(`${target} · `)
+        target === null ? item.dataset['branchId'] === 'trunk' : item.textContent === target
       );
       const from = items.indexOf(document.activeElement as HTMLElement);
       return (wanted - from + items.length) % items.length;
     }, name);
     for (let step = 0; step < steps; step++) await page.keyboard.press('ArrowDown');
     if (name === null) await expect(focused).toHaveAttribute('data-branch-id', 'trunk', { timeout: 2000 });
-    else await expect(focused).toContainText(`${name} · `, { timeout: 2000 });
+    else await expect(focused).toHaveText(name, { timeout: 2000 });
     await page.keyboard.press('Enter');
     // 切换确实发生：下拉收起，芯片显示目标位置（切换期间芯片会消失又重绘，等它回来）
     await expect(menu).toHaveCount(0, { timeout: 2000 });
@@ -459,12 +463,8 @@ export async function accept(
  */
 export async function expectMergedArchived(page: Page, name: string) {
   await branchChip(page).click();
-  await expect(
-    page
-      .getByTestId('branch-menu')
-      .getByTestId('branch-menu-item')
-      .filter({ hasText: new RegExp(`^${name} · `) })
-  ).toHaveCount(0);
+  await expect(page.getByTestId('branch-menu').getByTestId('branch-menu-item').first()).toBeVisible();
+  await expect(branchMenuItem(page, name)).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.goto('/branches');
   const row = page

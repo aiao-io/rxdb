@@ -810,8 +810,9 @@ export function modal(title: string, options: { icon?: IconName; description?: s
     dialog.remove();
   };
   dialog.showModal = () => {
-    // 原生 <dialog> 的写法是 showModal() 之后同步 focus() 指定落点；ui-sdk 却在打开之后（微任务里）才按 initial-focus 移焦点，
-    // 会把这个落点挪到第一个可聚焦元素上。打开后的第一次聚焦就是调用方指定的落点：记成 initial-focus，ui-sdk 移焦点时就落在它上面；
+    // 原生 <dialog> 的写法是 showModal() 之后同步 focus() 指定落点。ui-sdk 对刚接入文档的对话框要到稍后的微任务里才显示内容、
+    // 再按 initial-focus 移焦点：内容还隐藏时 focus() 落不下，之后焦点又被挪到第一个可聚焦元素上。所以这里先去掉内容的 hidden，
+    // 让紧接着的 focus() 落得下；打开后的第一次聚焦就是调用方指定的落点，记成 initial-focus，ui-sdk 移焦点时就落在它上面。
     // 调用方没有指定时，第一次聚焦是 ui-sdk 自己按默认规则做的，记下也不改变结果
     box.addEventListener(
       'focusin',
@@ -821,6 +822,7 @@ export function modal(title: string, options: { icon?: IconName; description?: s
       { once: true }
     );
     dialog.open = true;
+    box.hidden = false;
   };
   dialog.close = () => {
     dialog.open = false;
