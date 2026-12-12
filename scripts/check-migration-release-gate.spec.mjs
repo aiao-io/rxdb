@@ -253,6 +253,75 @@ test('历史重写后用完整发布树确认同名 tag 和上一个发布', asy
   assert.match(unrelated.stderr, /release tag v0\.0\.28 has no matching tree in HEAD history/);
 });
 
+test('改名后的迁移发布可以校验使用 rxdb 路径的 v0.0.28 桥接标签', async t => {
+  const cwd = await realpath(await mkdtemp(join(tmpdir(), 'migration-release-rename-')));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const script = join(cwd, 'scripts', 'check-migration-release-gate.mjs');
+  const manifestPath = join(cwd, 'migration-release.json');
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args], {
+      cwd,
+      encoding: 'utf8'
+    }).trim();
+  const write = async (file, content) => {
+    const absolutePath = join(cwd, file);
+    await mkdir(dirname(absolutePath), { recursive: true });
+    await writeFile(absolutePath, content);
+  };
+
+  const taggedSources = {
+    'packages/rxdb/package.json': JSON.stringify({ name: '@aiao/rxdb', version: '0.0.28' }),
+    'packages/rxdb/src/system/migration.ts': 'export const RXDB_SYSTEM_SCHEMA_VERSION = 7 as const;\n',
+    'packages/rxdb/src/system/change-codec.ts': 'export const RXDB_CHANGE_CODEC_VERSION = 1 as const;\n',
+    'packages/rxdb/src/RxDB.ts': '',
+    'packages/rxdb/src/rxdb-adapter.ts': '',
+    'packages/rxdb-adapter-pglite/src/RxDBAdapterPGlite.ts': '',
+    'packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts': ''
+  };
+  await Promise.all(Object.entries(taggedSources).map(([file, content]) => write(file, content)));
+  git('init', '--quiet');
+  git('add', 'packages');
+  const release = git('commit-tree', git('write-tree'), '-m', '发布快照');
+  git('update-ref', 'HEAD', release);
+  git('tag', 'v0.0.28', release);
+
+  const manifest = migrationManifest();
+  manifest.bridge = { tag: 'v0.0.28', version: '0.0.28' };
+  manifest.oldBundlePolicy.minimumVersion = '0.0.28';
+  manifest.release.version = '0.0.29';
+  manifest.release.changeCodecUpgrade = false;
+  await Promise.all([
+    write('packages/rx/package.json', JSON.stringify({ name: '@aiao/rx', version: '0.0.29' })),
+    write(SYSTEM_SCHEMA_VERSION_SOURCE, 'export const RX_SYSTEM_SCHEMA_VERSION = 9 as const;\n'),
+    write(CHANGE_CODEC_VERSION_SOURCE, 'export const RX_CHANGE_CODEC_VERSION = 1 as const;\n'),
+    write('migration-release.json', JSON.stringify(manifest)),
+    mkdir(dirname(script), { recursive: true })
+  ]);
+  await copyFile(new URL('./check-migration-release-gate.mjs', import.meta.url), script);
+  const check = () =>
+    spawnSync(process.execPath, [script, '--check', manifestPath], {
+      cwd,
+      encoding: 'utf8',
+      env: { ...process.env, GITHUB_REF_TYPE: 'branch' }
+    });
+
+  const valid = check();
+  assert.equal(valid.status, 0, valid.stderr);
+
+  manifest.release.systemSchemaUpgrade = false;
+  await write('migration-release.json', JSON.stringify(manifest));
+  const invalid = check();
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stderr, /system schema version changed from 7 .* to 9/);
+
+  const normal = normalManifest();
+  normal.release.version = '0.0.29';
+  await write('migration-release.json', JSON.stringify(normal));
+  const blocked = check();
+  assert.equal(blocked.status, 1);
+  assert.match(blocked.stderr, /changes system schema version since previous release v0\.0\.28 \(7 -> 9\)/);
+});
+
 test('migration 候选发布不走上一个发布的相等比对', () => {
   const errors = validateManifest(migrationManifest(), {
     ...passingHooks,

@@ -58,8 +58,23 @@ const LAST_INELIGIBLE_BRIDGE_VERSION = '0.0.25';
 // 系统版本常量的声明位置与取值口径；`bridgeTagVersionConstants` 钩子按同一口径从 tag 上读。
 export const SYSTEM_SCHEMA_VERSION_SOURCE = 'packages/rx/src/system/migration.ts';
 export const CHANGE_CODEC_VERSION_SOURCE = 'packages/rx/src/system/change-codec.ts';
-const SYSTEM_SCHEMA_VERSION_PATTERN = /export const RX_SYSTEM_SCHEMA_VERSION\s*=\s*(\d+)/;
-const CHANGE_CODEC_VERSION_PATTERN = /export const RX_CHANGE_CODEC_VERSION\s*=\s*(\d+)/;
+const VERSION_CONSTANT_PATTERNS = {
+  rx: {
+    systemSchema: /export const RX_SYSTEM_SCHEMA_VERSION\s*=\s*(\d+)/,
+    changeCodec: /export const RX_CHANGE_CODEC_VERSION\s*=\s*(\d+)/
+  },
+  rxdb: {
+    systemSchema: /export const RXDB_SYSTEM_SCHEMA_VERSION\s*=\s*(\d+)/,
+    changeCodec: /export const RXDB_CHANGE_CODEC_VERSION\s*=\s*(\d+)/
+  }
+};
+
+const parseSourceVersionConstants = (schemaSource, codecSource, patterns) => {
+  const schema = typeof schemaSource === 'string' ? schemaSource.match(patterns.systemSchema) : null;
+  const codec = typeof codecSource === 'string' ? codecSource.match(patterns.changeCodec) : null;
+  if (!schema || !codec) return null;
+  return { systemSchemaVersion: Number(schema[1]), changeCodecVersion: Number(codec[1]) };
+};
 
 /**
  * 从两份源码文本里解析系统版本常量。
@@ -67,12 +82,8 @@ const CHANGE_CODEC_VERSION_PATTERN = /export const RX_CHANGE_CODEC_VERSION\s*=\s
  * @param {string | null} codecSource `change-codec.ts` 的内容
  * @returns {{ systemSchemaVersion: number, changeCodecVersion: number } | null} 任一解析不出即 null
  */
-export const parseVersionConstants = (schemaSource, codecSource) => {
-  const schema = typeof schemaSource === 'string' ? schemaSource.match(SYSTEM_SCHEMA_VERSION_PATTERN) : null;
-  const codec = typeof codecSource === 'string' ? codecSource.match(CHANGE_CODEC_VERSION_PATTERN) : null;
-  if (!schema || !codec) return null;
-  return { systemSchemaVersion: Number(schema[1]), changeCodecVersion: Number(codec[1]) };
-};
+export const parseVersionConstants = (schemaSource, codecSource) =>
+  parseSourceVersionConstants(schemaSource, codecSource, VERSION_CONSTANT_PATTERNS.rx);
 
 // 旧 bundle 处置策略白名单：migration 发布必须从中选一项，未列出的值一律拒绝。
 const SUPPORTED_OLD_BUNDLE_STRATEGIES = new Set([
@@ -368,17 +379,40 @@ const createReleaseTagHistory = () => {
  */
 const gitFileAtTag = (tag, file) => {
   try {
-    return execFileSync('git', ['show', `${tag}^{commit}:${file}`], { encoding: 'utf8' });
+    return execFileSync('git', ['show', `${tag}^{commit}:${file}`], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    });
   } catch {
     return null;
   }
 };
 
-const gitTagVersionConstants = tag =>
-  parseVersionConstants(
-    gitFileAtTag(tag, SYSTEM_SCHEMA_VERSION_SOURCE),
-    gitFileAtTag(tag, CHANGE_CODEC_VERSION_SOURCE)
+const gitTagHasFile = (tag, file) => {
+  try {
+    execFileSync('git', ['cat-file', '-e', `${tag}^{commit}:${file}`], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const gitTagCoreDirectory = tag => {
+  const directories = Object.keys(VERSION_CONSTANT_PATTERNS).filter(directory =>
+    gitTagHasFile(tag, `packages/${directory}/package.json`)
   );
+  return directories.length === 1 ? directories[0] : null;
+};
+
+const gitTagVersionConstants = tag => {
+  const core = gitTagCoreDirectory(tag);
+  if (!core) return null;
+  return parseSourceVersionConstants(
+    gitFileAtTag(tag, `packages/${core}/src/system/migration.ts`),
+    gitFileAtTag(tag, `packages/${core}/src/system/change-codec.ts`),
+    VERSION_CONSTANT_PATTERNS[core]
+  );
+};
 
 // CI 的 checkout 必须带 tag（fetch-tags），否则候选发布无法与历史发布比对。
 const gitPreviousReleaseTag = (version, isTagInHistory) =>
@@ -391,20 +425,14 @@ const gitPreviousReleaseTag = (version, isTagInHistory) =>
   );
 
 const gitTagSupportsProtocol = tag => {
-  const requiredFiles = [
-    'packages/rx/src/RxDB.ts',
-    'packages/rx/src/rx-adapter.ts',
-    'packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts',
-    'packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts'
-  ];
-  return requiredFiles.every(file => {
-    try {
-      execFileSync('git', ['cat-file', '-e', `${tag}^{commit}:${file}`], { stdio: 'ignore' });
-      return true;
-    } catch {
-      return false;
-    }
-  });
+  const core = gitTagCoreDirectory(tag);
+  if (!core) return false;
+  return [
+    `packages/${core}/src/RxDB.ts`,
+    `packages/${core}/src/${core}-adapter.ts`,
+    `packages/${core}-adapter-pglite/src/RxDBAdapterPGlite.ts`,
+    `packages/${core}-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts`
+  ].every(file => gitTagHasFile(tag, file));
 };
 
 /**
