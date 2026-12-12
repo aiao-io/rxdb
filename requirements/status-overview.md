@@ -11,9 +11,9 @@
 | ✅ Done        | 100  |
 | 🚧 In Progress | 13   |
 | 👀 In Review   | 20   |
-| 📝 Backlog     | 27   |
+| 📝 Backlog     | 32   |
 | 🚫 Blocked     | 0    |
-| **合计**       | 160  |
+| **合计**       | 165  |
 
 统计只包含带 story frontmatter 的文件。辅助证据和无故事文件的候选不计数；同编号的辅助文件不算另一条故事。
 Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关闭而自动通过。当前可开工条件见 roadmap 与各故事的阶段表。
@@ -275,6 +275,14 @@ US-704～US-707 已获 owner 授权，US-708 会话层由 owner 决定在 PR #17
 - 👀 [US-316 撤销/重做的多仓库作用域：几个实体合起来撤，跨它们的事务整条撤](stories/collaboration/US-316-multi-repository-history-scope.md)
 - 👀 [US-317 待推送清单：与待推数同一口径的历史项流](stories/collaboration/US-317-pushable-histories.md)
 - 👀 [US-318 本地外键级联删除与源删除记进同一个事务：一次撤销整组恢复，互相引用的也撤得回来](stories/collaboration/US-318-cascade-delete-one-transaction.md)
+
+### [服务端公共包（open-core 上游）](epics/epic-018-server-public-packages.md)
+
+- ⬜ [US-912 信令服务抽包：@aiao/rx-signaling](stories/future/US-912-rx-signaling-package.md)
+- ⬜ [US-913 Supabase JWT 本地验签包：@aiao/supabase-jwt](stories/future/US-913-supabase-jwt-package.md)
+- ⬜ [US-914 脱敏错误上报包：@aiao/error-reporting](stories/future/US-914-error-reporting-package.md)
+- ⬜ [US-915 Supabase SQL 模板包：@aiao/supabase-sql](stories/future/US-915-supabase-sql-templates-package.md)
+- ⬜ [US-916 Supabase 开发配套包：@aiao/supabase-dev](stories/future/US-916-supabase-dev-package.md)
 
 ## 前置阻塞（不体现在 Blocked 计数里）
 
