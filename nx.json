@@ -153,6 +153,12 @@
       "inputs": ["default", "^production"],
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}", "{workspaceRoot}/coverage/{projectRoot}-browser"]
     },
+    "e2e-remote": {
+      "inputs": ["default", "^production"]
+    },
+    "audit-secrets": {
+      "inputs": ["default", "^production"]
+    },
     "//": {
       "0": "c",
       "1": "o",

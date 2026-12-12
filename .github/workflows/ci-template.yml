@@ -100,7 +100,7 @@ jobs:
   # affected 是**任务级**的（nx.json 不设 `affected.legacy`，Nx 24 默认）：
   # `nx show projects --affected --withTarget=<t>` 只列出「<t> 任务的输入被本次 diff 触达」的项目，
   # 判定用的就是任务 hash 的同一份输入计划（inputs / ^production / 依赖产物 / lockfile 按包细分）。
-  # 实测只改 packages/rxdb 的一个 spec：build 89→0、test 93→1、e2e 15→1、lint 113→1
+  # 实测只改 packages/rxdb 的一个 spec：build 89→0、test 93→1、e2e 15→0、lint 113→1
   # （typecheck 仍有 90：TS project references 让下游 typecheck 读上游的产物，Nx 按产物传递选中）。
   # README 属于 production，改它仍会经 ^production 触达全部下游，这一点与 legacy 相同。
   # 代价是 inputs 写窄了会漏测 —— 这与「写窄了会命中陈旧缓存」是同一个 bug，修 inputs，别回退 legacy。
