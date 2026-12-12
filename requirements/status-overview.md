@@ -11,9 +11,9 @@
 | ✅ Done        | 131  |
 | 🚧 In Progress | 13   |
 | 👀 In Review   | 4    |
-| 📝 Backlog     | 48   |
+| 📝 Backlog     | 53   |
 | 🚫 Blocked     | 0    |
-| **合计**       | 196  |
+| **合计**       | 201  |
 
 统计只包含带 story frontmatter 的文件。辅助证据和无故事文件的候选不计数；同编号的辅助文件不算另一条故事。
 Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关闭而自动通过。当前可开工条件见 roadmap 与各故事的阶段表。
@@ -305,6 +305,14 @@ US-237 / US-039 / US-238 是 2026-11-28 owner 定方向「连 Supabase 走平台
 - ⬜ [US-239 Supabase 团队成员、邀请与协作实时：邀请绑定已验证邮箱、撤权即时生效、私有频道的业务通知与在线成员](stories/adapter/US-239-supabase-team-membership-realtime.md)
 - ⬜ [US-321 Supabase 上的提交图远端交换：服务端存提交与引用，按预期头上传、分页下载，跨设备保留提交身份](stories/collaboration/US-321-supabase-commit-exchange.md)
 - ⬜ [US-322 仅经 PR 写入：实体声明写入模式，共享数据只能经绑定候选的审核与原子合并改变](stories/collaboration/US-322-pr-only-write-mode.md)
+
+### [服务端公共包（open-core 上游）](epics/epic-018-server-public-packages.md)
+
+- ⬜ [US-912 信令服务抽包：@aiao/rxdb-signaling](stories/future/US-912-rxdb-signaling-package.md)
+- ⬜ [US-913 Supabase JWT 本地验签包：@aiao/supabase-jwt](stories/future/US-913-supabase-jwt-package.md)
+- ⬜ [US-914 脱敏错误上报包：@aiao/error-reporting](stories/future/US-914-error-reporting-package.md)
+- ⬜ [US-915 Supabase SQL 模板包：@aiao/supabase-sql](stories/future/US-915-supabase-sql-templates-package.md)
+- ⬜ [US-916 Supabase 开发配套包：@aiao/supabase-dev](stories/future/US-916-supabase-dev-package.md)
 
 ## 前置阻塞（不体现在 Blocked 计数里）
 
