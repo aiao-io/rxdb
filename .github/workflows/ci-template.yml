@@ -675,14 +675,7 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: |
           set -euo pipefail
-          EXTRA_ARGS=()
-          if [ "$COVERAGE" = "true" ]; then
-            EXTRA_ARGS+=(--coverage --coverage.reporter=json --coverage.reporter=json-summary --coverage.reporter=lcovonly)
-          fi
-          if [ -n "$SHARD" ]; then
-            EXTRA_ARGS+=("--shard=$SHARD")
-          fi
-          pnpm exec nx run-many -t "$TARGET" -p "$PROJECTS" --output-style=stream --parallel=1 "${EXTRA_ARGS[@]}"
+          node scripts/ci/run-test-lane.mjs .nx-test-task-graph.json "$TARGET" "$PROJECTS" "$COVERAGE" "$SHARD"
 
       # 只传门禁和 Codecov 真正要读的四种文件。html 报告有几百 MB，
       # 传上去除了拖慢 CI 没人看。
@@ -987,6 +980,7 @@ jobs:
         env:
           PROJECTS: ${{ matrix.projects }}
           TARGET: ${{ matrix.target }}
+          AIAO_PLAYWRIGHT_CHANNEL: ${{ matrix.projects == 'aiao-media-e2e' && 'chromium' || '' }}
           # 桌面冒烟（game 组）：CI 慢机上真游戏以软件 WebGL ~1fps 渲染、主线程饱和，
           # 生命周期检查改用替身页（信号链路照常验证，真帧证据留本地与强机）。其余项目忽略此变量。
           E2E_GAME_STANDIN: '1'
@@ -1012,16 +1006,27 @@ jobs:
       #   pnpm exec playwright show-trace <zip>
       # 第二条 path 是为了兜住 dev-rx-react-e2e —— 它覆写了 reporter，
       # html 报告落在 playwright-report/ 而不是 preset 的 test-output/playwright/report/。
-      # 组 job 有多个应用，路径用 `apps/*-e2e/` 通配；只有本 job 跑过的应用才会有这两个目录。
+      - name: Resolve Playwright artifact paths
+        if: ${{ !cancelled() }}
+        id: e2e_paths
+        env:
+          PROJECTS: ${{ matrix.projects }}
+        run: |
+          set -euo pipefail
+          IFS=, read -r -a projects <<< "$PROJECTS"
+          paths=("test-output/*-e2e/**")
+          for project in "${projects[@]}"; do
+            root=$(pnpm exec nx show project "$project" --json | jq -er '.root')
+            paths+=("$root/test-output/playwright/**" "$root/playwright-report/**")
+          done
+          printf '%s\n' 'paths<<EOF' "${paths[@]}" EOF >> "$GITHUB_OUTPUT"
+
       - name: Upload Playwright artifacts
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: playwright-${{ matrix.key }}
-          path: |
-            apps/*-e2e/test-output/playwright/**
-            apps/*-e2e/playwright-report/**
-            test-output/*-e2e/**
+          path: ${{ steps.e2e_paths.outputs.paths }}
           retention-days: 7
           if-no-files-found: ignore
 
@@ -1248,7 +1253,11 @@ jobs:
         with:
           targets: search-ci,bench-working-tree-ci,bench-sortable-batch
           projects: benchmarks
-      - run: pnpm exec nx run-many -t search-ci bench-working-tree-ci bench-sortable-batch -p benchmarks --output-style=stream --parallel=1
+      # 测量沿用 reference 冻结时的默认堆，避免继承构建阶段的 6 GiB 设置而改变 GC 行为。
+      - name: Run performance gates
+        env:
+          NODE_OPTIONS: ''
+        run: pnpm exec nx run-many -t search-ci bench-working-tree-ci bench-sortable-batch -p benchmarks --output-style=stream --parallel=1
 
       - name: Upload benchmark reports
         if: ${{ always() }}

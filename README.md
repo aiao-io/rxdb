@@ -168,6 +168,10 @@ The project is working toward a stable 1.0 release. Current work focuses on publ
 - [Compatibility matrix](https://rx.aiao.io/en/docs/compatibility)
 - [English support plan](requirements/english-support-plan.md)
 
+## Applications
+
+[Aiao Media](aiao-media/apps/web/README.md) is a local-first image creation app incubated in this repository, with product requirements, deployment and browser validation. Run it with `pnpm nx run aiao-media:serve`.
+
 ## Contributing
 
 Pull requests are welcome. Please read the [contribution guide](CONTRIBUTING.md) before changing code. Chinese readers can use the [简体中文贡献指南](CONTRIBUTING.zh-CN.md).
