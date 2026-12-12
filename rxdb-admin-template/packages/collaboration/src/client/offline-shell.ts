@@ -100,7 +100,17 @@ export async function prepareOfflineShell(version: string = appVersion()): Promi
   );
   const registration = await navigator.serviceWorker.register('/collaboration-sw.js', { scope });
   const worker = await activeWorker(registration);
-  await new Promise<void>((resolve, reject) => {
+  const resources = () => new Set(performance.getEntriesByType('resource').map(entry => entry.name));
+  const initial = resources();
+  await cacheShell(worker, version, [...initial]);
+  // 接管之前已发出的脚本请求不会触发 Worker 的 fetch，加载完成后才出现在资源计时里。
+  const lateScripts = [...resources()].filter(url => url.endsWith('.js') && !initial.has(url));
+  if (lateScripts.length) await cacheShell(worker, version, lateScripts);
+  return true;
+}
+
+function cacheShell(worker: ServiceWorker, version: string, urls: string[]): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
     const channel = new MessageChannel();
     const timer = setTimeout(() => {
       channel.port1.close();
@@ -112,10 +122,6 @@ export async function prepareOfflineShell(version: string = appVersion()): Promi
       if (event.data?.ok) resolve();
       else reject(new Error('离线页面缓存失败'));
     };
-    worker.postMessage(
-      { type: 'cache-shell', urls: performance.getEntriesByType('resource').map(entry => entry.name), version },
-      [channel.port2]
-    );
+    worker.postMessage({ type: 'cache-shell', urls, version }, [channel.port2]);
   });
-  return true;
 }

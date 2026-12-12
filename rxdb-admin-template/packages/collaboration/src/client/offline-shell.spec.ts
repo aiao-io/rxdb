@@ -67,6 +67,34 @@ describe('离线页面外壳的准备', () => {
     await expect(prepareOfflineShell()).resolves.toBe(true);
   }, 1000);
 
+  it('首次接管期间才加载完的脚本在返回就绪前补进同一代缓存，只补缺少的脚本', async () => {
+    const { worker } = fakeWorker();
+    stubBrowser({ active: worker });
+    const entries = [{ name: 'https://app.example/main.js' }];
+    vi.stubGlobal('performance', { getEntriesByType: () => entries });
+    worker.postMessage.mockImplementationOnce((_, ports) => {
+      entries.push({ name: 'https://app.example/sync.js' }, { name: 'https://app.example/sync.js' });
+      entries.push({ name: 'https://app.example/collaboration-api/config' });
+      ports[0].postMessage({ ok: true });
+    });
+    await expect(prepareOfflineShell('build-1')).resolves.toBe(true);
+    expect(worker.postMessage.mock.calls.map(([message]) => message)).toEqual([
+      { type: 'cache-shell', urls: ['https://app.example/main.js'], version: 'build-1' },
+      { type: 'cache-shell', urls: ['https://app.example/sync.js'], version: 'build-1' }
+    ]);
+  });
+
+  it('补缓存失败时不报告离线就绪', async () => {
+    const { worker } = fakeWorker('activated', 'fail');
+    stubBrowser({ active: worker });
+    worker.postMessage.mockImplementationOnce((_, ports) => {
+      vi.stubGlobal('performance', { getEntriesByType: () => [{ name: 'https://app.example/sync.js' }] });
+      ports[0].postMessage({ ok: true });
+    });
+    await expect(prepareOfflineShell()).rejects.toThrow('离线页面缓存失败');
+    expect(worker.postMessage).toHaveBeenCalledTimes(2);
+  });
+
   it('等安装中的 Service Worker 激活后才发送缓存请求', async () => {
     const { worker, become } = fakeWorker('installing');
     stubBrowser({ installing: worker });
