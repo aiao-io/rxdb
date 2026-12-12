@@ -5,7 +5,7 @@ status: Backlog
 priority: High
 epic: ADMIN-EPIC-004
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-12
 tags: [admin, security, supabase, projection, collaboration]
 dependsOn: [ADMIN-US-219]
 capabilities: []
@@ -40,6 +40,7 @@ capabilities: []
 - 投影的读取条件（邮箱未验证的成员读得到主干，归 [ADMIN-US-280](ADMIN-US-280-read-policy-matches-grants.md)）
 - 把视图改成按调用者权限执行，或改掉「视图读私有表」这一结构：读取函数、私有频道的授权与全部读面都建立在它上面
 - 安装平台的日志同步 SQL（归 ADMIN-US-281）；本故事不装任何平台对象
+- 平台自己的表在整库授权之后的保护：平台的系统表脚本末尾除了整库授权，还关掉平台的日志表、分支表与远端身份表的行级安全，拒写触发器管不到它们。这一半由 ADMIN-US-281 的安装步骤（不对已有数据的库执行这份脚本）与安装集核对负责
 - 三端界面：没有界面改动，不按端各做一遍
 
 ## 验收标准
@@ -61,9 +62,9 @@ capabilities: []
 
 - 原型见[实施计划的附录](../../plans/mixed-write-tasks.md#附录sql-原型) D 段：一个只抛权限错误的触发器函数，加每个视图上 `INSTEAD OF INSERT OR UPDATE OR DELETE` 的行级触发器，遍历 `public` 里名字以 `admin_` 开头的视图。同前缀的四张表（`admin_shared`、`admin_changes`、`admin_audit`、`admin_workspace_versions`）不是视图，不挂，它们由 AC#3 的行级安全守住。
 - 触发器按行触发：更新或删除没有命中任何行时不报错、返回 0 行。AC#2 的请求因此都指向存在的行。
-- 全量重跑的顺序：命令服务每次启动都经 [`applyMigrations()`](../../../packages/collaboration/src/server/migrate.ts) 按文件名全量重跑迁移。加固迁移遍历的是执行到那一刻已有的视图；文件名排在它后面的迁移新建的视图，要到下一次全量重跑才会被补上。所以新视图的迁移要自己挂触发器或调用同一个辅助函数，AC#6 的核对把关。`CREATE OR REPLACE VIEW` 不丢触发器；先删后建的视图会丢，要在同一个迁移里重新挂。
+- 全量重跑的顺序：每次发布，流水线第 1 步都经 [`applyMigrations()`](../../../packages/collaboration/src/server/migrate.ts) 按文件名全量重跑迁移（部署期的一次性命令，命令入口自己不迁移；本地开发的准备脚本与全栈用例的测试服务起栈时同样全量重跑）。加固迁移遍历的是执行到那一刻已有的视图；文件名排在它后面的迁移新建的视图，要到下一次全量重跑才会被补上。所以新视图的迁移要自己挂触发器或调用同一个辅助函数，AC#6 的核对把关。`CREATE OR REPLACE VIEW` 不丢触发器；先删后建的视图会丢，要在同一个迁移里重新挂。
 - 核对的位置：产品已有迁移核对（Nx 目标 `rxdb-admin-template:migration-check`：干净栈上执行两次迁移、导出结构并核对目录）与结构基线，AC#5、AC#6 加在这一层。集成用例跑在没有 PostgREST 的临时 PostgreSQL 上，可以在数据库层切换到登录角色验证同样的拒绝，作为 AC#1～AC#3 的补充而不是替代。
-- 误授权的来源，供手册引用：[平台的系统表脚本](../../../../docker/sql/01-rxdb-system-tables.sql)末尾对 `public` 里已有的表与视图整库授权。在空库上它先于产品迁移执行，没有影响；对已有的 Admin 库执行时才有。
+- 误授权的来源，供手册引用：[平台的系统表脚本](../../../../docker/sql/01-rxdb-system-tables.sql)末尾对 `public` 里已有的表与视图整库授权。在空库上它先于产品迁移执行，没有影响；对已有的 Admin 库执行时才有。装了平台同步 SQL 的库上，恢复办法不只是重跑产品迁移：这份脚本同时关掉了平台三张表的行级安全，要先重跑平台的生产权限脚本，顺序与数据比对见 ADMIN-US-281 AC#6。
 - 推断，交付时实测：表权限被放开之后，重跑产品迁移会把它收回，因为 15 个视图在迁移里各有一条 `REVOKE`。验证时只测了加固之后写入被拒，没有单独测「不加固、只重跑产品迁移」能否收回。
 
 ## 实现文件
